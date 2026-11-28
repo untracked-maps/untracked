@@ -3,9 +3,9 @@ set -euo pipefail
 
 [ "${CLAUDE_CODE_REMOTE:-}" = true ] || exit 0
 
-NODE_24=/opt/node24/bin
+NODE_26=/opt/node26/bin
 
-echo "export PATH=\"$NODE_24:\$PATH\"" >> "$CLAUDE_ENV_FILE"
-export PATH="$NODE_24:$PATH"
+echo "export PATH=\"$NODE_26:\$PATH\"" >> "$CLAUDE_ENV_FILE"
+export PATH="$NODE_26:$PATH"
 
 exec "$CLAUDE_PROJECT_DIR/.devcontainer/setup.sh"
