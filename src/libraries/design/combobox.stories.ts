@@ -1,0 +1,564 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { type Component, createRawSnippet, mount, type Snippet, unmount } from 'svelte';
+import type { ComboboxPanel, ComboboxProps } from './combobox.presenter';
+import Combobox from './combobox.svelte';
+
+type FruitCombobox = Component<ComboboxProps<string>>;
+
+type Story = StoryObj<FruitCombobox>;
+
+const fruitCombobox: FruitCombobox = Combobox;
+
+const FRUITS: readonly string[] = ['Apple', 'Apricot', 'Avocado'];
+
+const LABELS = { field: 'Search a fruit', clear: 'Clear the fruit', options: 'Fruits' };
+
+const option = createRawSnippet((fruit: () => string, active: () => boolean) => ({
+  render: (): string => `<span data-active="${active()}">${fruit()}</span>`
+}));
+
+const elsewhereIn = (canvasElement: HTMLElement): HTMLElement => {
+  const button = canvasElement.appendChild(document.createElement('button'));
+  button.textContent = 'Elsewhere';
+  return button;
+};
+
+const panelSnippet = (name: string, panels?: ReplaySubject<ComboboxPanel>): Snippet<[ComboboxPanel]> =>
+  createRawSnippet((panel: () => ComboboxPanel) => ({
+    render: (): string => `<section aria-label="${name}"><p>${name}</p></section>`,
+    setup: (): void => panels?.next(panel())
+  }));
+
+const toldWhileOpen =
+  (text: string) =>
+  (open: boolean): string =>
+    open ? text : '';
+
+const BASE_ARGS = {
+  labels: LABELS,
+  options: of(FRUITS),
+  keyOf: (fruit: string): string => fruit,
+  textOf: (fruit: string): string => fruit,
+  option,
+  statusOf: (): string => '',
+  onWake: (): void => undefined,
+  onQuery: (): void => undefined,
+  onChoose: (): void => undefined
+};
+
+const field = (): HTMLElement => screen.getByRole('combobox', { name: 'Search a fruit' });
+
+const listbox = (): HTMLElement => screen.getByRole('listbox', { hidden: true });
+
+const typed = async (text = 'a'): Promise<void> => {
+  await userEvent.type(field(), text);
+};
+
+export const TheFieldHintsAtWhatToType: Story = {
+  play: async () => {
+    await expect(field()).toHaveAttribute('placeholder', 'Search a fruit');
+  }
+};
+
+export const TheFieldWaitsForThePageToBeReady: Story = {
+  args: { ready: false },
+  play: async () => {
+    await expect(field()).toBeDisabled();
+  }
+};
+
+export const TheFieldIsNamedByItsLabel: Story = {
+  play: async () => {
+    await expect(field()).toBeVisible();
+  }
+};
+
+export const TheFieldIsCollapsedBeforeTheVisitorTypes: Story = {
+  play: async () => {
+    await expect(field()).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+export const TheFieldExpandsOnTheOptionsOnceTheVisitorTypes: Story = {
+  play: async () => {
+    await typed();
+    await expect(field()).toHaveAttribute('aria-expanded', 'true');
+  }
+};
+
+export const TheOptionsAreDrawnByTheirSnippetInTheListNamedByItsLabel: Story = {
+  play: async () => {
+    await typed();
+    await expect(screen.getByRole('listbox', { name: 'Fruits' })).toHaveTextContent('AppleApricotAvocado');
+  }
+};
+
+export const TheListStaysHiddenWithoutOptions: Story = {
+  args: { options: of([]) },
+  play: async () => {
+    await typed();
+    await expect(listbox()).not.toBeVisible();
+  }
+};
+
+const queries: string[] = [];
+
+export const TheTextTypedIsSentAsQuery: Story = {
+  args: {
+    onQuery: (query: string): void => {
+      queries.push(query);
+    }
+  },
+  play: async () => {
+    await typed('ap');
+    expect(queries).toEqual(['a', 'ap']);
+  }
+};
+
+const woken = new ReplaySubject<true>(1);
+
+export const TheFieldWakesWhenItGetsTheFocus: Story = {
+  args: { onWake: (): void => woken.next(true) },
+  play: async () => {
+    field().focus();
+    expect(await firstValueFrom(woken)).toBe(true);
+  }
+};
+
+export const ArrowDownMakesTheFirstOptionActive: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(screen.getByRole('option', { name: 'Apple' })).toHaveAttribute('aria-selected', 'true');
+  }
+};
+
+export const ArrowUpMakesTheLastOptionActive: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(screen.getByRole('option', { name: 'Avocado' })).toHaveAttribute('aria-selected', 'true');
+  }
+};
+
+export const TheFieldNamesTheActiveOption: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(field()).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Apple' }).id);
+  }
+};
+
+export const TheFieldNamesNoOptionWhileNoneIsActive: Story = {
+  play: async () => {
+    await typed();
+    await expect(field()).not.toHaveAttribute('aria-activedescendant');
+  }
+};
+
+const enterChoices: string[] = [];
+
+export const EnterChoosesTheActiveOption: Story = {
+  args: {
+    onChoose: (fruit: string): void => {
+      enterChoices.push(fruit);
+    }
+  },
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(enterChoices).toEqual(['Apricot']);
+  }
+};
+
+const noChoices: string[] = [];
+
+export const EnterChoosesNothingWhileNoOptionIsActive: Story = {
+  args: {
+    onChoose: (fruit: string): void => {
+      noChoices.push(fruit);
+    }
+  },
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{Enter}');
+    expect(noChoices).toEqual([]);
+  }
+};
+
+export const AnotherKeyIsLeftToTheField: Story = {
+  play: async () => {
+    await typed('av');
+    await userEvent.keyboard('{ArrowLeft}o');
+    await expect(field()).toHaveValue('aov');
+  }
+};
+
+const pointerChoices: string[] = [];
+
+export const PressingAnOptionChoosesIt: Story = {
+  args: {
+    onChoose: (fruit: string): void => {
+      pointerChoices.push(fruit);
+    }
+  },
+  play: async () => {
+    await typed();
+    await userEvent.click(screen.getByRole('option', { name: 'Avocado' }));
+    expect(pointerChoices).toEqual(['Avocado']);
+  }
+};
+
+export const TheChosenOptionFillsTheField: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.click(screen.getByRole('option', { name: 'Apricot' }));
+    await expect(field()).toHaveValue('Apricot');
+  }
+};
+
+export const TheListClosesOnceAnOptionIsChosen: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.click(screen.getByRole('option', { name: 'Apricot' }));
+    await expect(field()).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+export const NoClearButtonWhileTheFieldIsEmpty: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Clear the fruit' })).not.toBeInTheDocument();
+  }
+};
+
+export const TheClearButtonEmptiesTheField: Story = {
+  play: async () => {
+    await typed('apple');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the fruit' }));
+    await expect(field()).toHaveValue('');
+  }
+};
+
+export const TheClearButtonGivesTheFocusBackToTheField: Story = {
+  play: async () => {
+    await typed('apple');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the fruit' }));
+    await expect(field()).toHaveFocus();
+  }
+};
+
+export const TheStatusTellsWhatItsParentSaysWhileOpen: Story = {
+  args: { options: of([]), statusOf: toldWhileOpen('Nothing found') },
+  play: async () => {
+    await typed();
+    await expect(screen.getByRole('status')).toHaveTextContent('Nothing found');
+  }
+};
+
+export const TheStatusIsSilentWhileItsParentSaysNothing: Story = {
+  play: async () => {
+    await expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  }
+};
+
+export const TheStatusIsOnlyAnnouncedWhileTheOptionsAreShown: Story = {
+  args: { statusOf: toldWhileOpen('Three fruits') },
+  play: async () => {
+    await typed();
+    await expect(screen.getByRole('status')).toHaveStyle({ position: 'absolute' });
+  }
+};
+
+export const TheLeadShowsWhileTheFieldIsOpen: Story = {
+  args: { lead: panelSnippet('Lead') },
+  play: async () => {
+    field().focus();
+    await expect(await screen.findByRole('region', { name: 'Lead' })).toBeVisible();
+  }
+};
+
+export const TheLeadIsHiddenWhileTheFieldIsClosed: Story = {
+  args: { lead: panelSnippet('Lead') },
+  play: async () => {
+    await expect(screen.queryByRole('region', { name: 'Lead' })).not.toBeInTheDocument();
+  }
+};
+
+export const TheSuggestionsShowWhileTheFieldIsOpen: Story = {
+  args: { suggestions: panelSnippet('Suggestions') },
+  play: async () => {
+    field().focus();
+    await expect(await screen.findByRole('region', { name: 'Suggestions' })).toBeVisible();
+  }
+};
+
+export const TheSuggestionsWaitForTheirParentToOfferThem: Story = {
+  args: { suggestions: panelSnippet('Suggestions'), offersSuggestions: (): boolean => false },
+  play: async () => {
+    field().focus();
+    await expect(screen.queryByRole('region', { name: 'Suggestions' })).not.toBeInTheDocument();
+  }
+};
+
+const settled = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelSettlesTheFieldOnText: Story = {
+  args: { suggestions: panelSnippet('Suggestions', settled) },
+  play: async () => {
+    field().focus();
+    (await firstValueFrom(settled)).settle('Apricot');
+    await waitFor(() => expect(field()).toHaveValue('Apricot'));
+  }
+};
+
+const focused = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelGivesTheFocusBackToTheField: Story = {
+  args: { lead: panelSnippet('Lead', focused) },
+  play: async ({ canvasElement }) => {
+    field().focus();
+    const panel = await firstValueFrom(focused);
+    elsewhereIn(canvasElement).focus();
+    panel.focusField();
+    await expect(field()).toHaveFocus();
+  }
+};
+
+export const TheListClosesOnceTheFocusLeaves: Story = {
+  play: async ({ canvasElement }) => {
+    await typed();
+    elsewhereIn(canvasElement).focus();
+    await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
+  }
+};
+
+const uses: boolean[] = [];
+
+export const ItsParentIsToldWhenItIsInUse: Story = {
+  args: {
+    onOpen: (open: boolean): void => {
+      uses.push(open);
+    }
+  },
+  play: async () => {
+    field().focus();
+    await waitFor(() => expect(uses).toEqual([false, true]));
+  }
+};
+
+const openClosings = new Subject<void>();
+
+export const AskedToCloseWhileOpenItClosesTheList: Story = {
+  args: { closings: openClosings },
+  play: async () => {
+    await typed();
+    openClosings.next();
+    await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
+  }
+};
+
+const closedClosings = new Subject<void>();
+
+export const AskedToCloseWhileClosedItEmptiesTheField: Story = {
+  args: { closings: closedClosings },
+  play: async ({ canvasElement }) => {
+    await typed();
+    elsewhereIn(canvasElement).focus();
+    closedClosings.next();
+    await waitFor(() => expect(field()).toHaveValue(''));
+  }
+};
+
+export const PressingThePanelKeepsTheFocusInTheField: Story = {
+  args: { lead: panelSnippet('Lead') },
+  play: async () => {
+    field().focus();
+    await userEvent.click(await screen.findByRole('region', { name: 'Lead' }));
+    await expect(field()).toHaveFocus();
+  }
+};
+
+export const TheFieldCanBeTypedInOnceThePageIsReady: Story = {
+  play: async () => {
+    await expect(field()).toBeEnabled();
+  }
+};
+
+export const TheOtherOptionsStayUnselected: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(screen.getByRole('option', { name: 'Apple' })).toHaveAttribute('aria-selected', 'false');
+  }
+};
+
+export const TheCaretStaysAtTheEndOfTheTextWhileMovingThroughTheOptions: Story = {
+  play: async () => {
+    await typed('ap');
+    await userEvent.keyboard('{ArrowUp}x');
+    await expect(field()).toHaveValue('apx');
+  }
+};
+
+export const PressingAnOptionKeepsTheFocusInTheField: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.click(screen.getByRole('option', { name: 'Apricot' }));
+    await expect(field()).toHaveFocus();
+  }
+};
+
+export const EachOptionHasItsOwnId: Story = {
+  play: async () => {
+    await typed();
+    expect(new Set(screen.getAllByRole('option').map((listed) => listed.id)).size).toBe(3);
+  }
+};
+
+const clearButton = (): HTMLElement | null => screen.queryByRole('button', { name: 'Clear the fruit' });
+
+export const TheClearButtonAppearsOnceSomethingIsTyped: Story = {
+  play: async () => {
+    await typed();
+    await waitFor(() => expect(clearButton()).toBeVisible());
+  }
+};
+
+export const TheClearButtonIs46PxWide: Story = {
+  play: async () => {
+    await typed();
+    await waitFor(() => expect(clearButton()).toHaveStyle({ inlineSize: '46px' }));
+  }
+};
+
+export const TheClearButtonGoesAwayWithTheText: Story = {
+  play: async () => {
+    await typed('apple');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the fruit' }));
+    await waitFor(() => expect(clearButton()).not.toBeInTheDocument());
+  }
+};
+
+const keptClosings = new Subject<void>();
+
+export const AskedToCloseTheFirstTimeItKeepsTheText: Story = {
+  args: { closings: keptClosings },
+  play: async () => {
+    await typed('apple');
+    keptClosings.next();
+    await expect(field()).toHaveValue('apple');
+  }
+};
+
+type Uses = { readonly opens: boolean[]; readonly closings: Subject<void> };
+
+const usesSeen = (): Uses => ({ opens: [], closings: new Subject<void>() });
+
+const usesArgs = (seen: Uses): NonNullable<Story['args']> => ({
+  closings: seen.closings,
+  onOpen: (open: boolean): void => {
+    seen.opens.push(open);
+  }
+});
+
+const closedAtFirst = usesSeen();
+
+export const ItIsNotInUseAtFirst: Story = {
+  args: usesArgs(closedAtFirst),
+  play: () => {
+    expect(closedAtFirst.opens).toEqual([false]);
+  }
+};
+
+const inUseOnceTyped = usesSeen();
+
+export const ItIsInUseOnceTheVisitorTypes: Story = {
+  args: usesArgs(inUseOnceTyped),
+  play: async () => {
+    await typed('apple');
+    await waitFor(() => expect(inUseOnceTyped.opens).toEqual([false, true]));
+  }
+};
+
+const inUseOncePressed = usesSeen();
+
+export const ItIsInUseOnceItsFieldIsPressed: Story = {
+  args: usesArgs(inUseOncePressed),
+  play: async () => {
+    await userEvent.click(field());
+    await waitFor(() => expect(inUseOncePressed.opens).toEqual([false, true]));
+  }
+};
+
+const inUseAgain = usesSeen();
+
+export const AskedToCloseOnTextItTellsAgainItIsInUse: Story = {
+  args: usesArgs(inUseAgain),
+  play: async () => {
+    await typed('apple');
+    inUseAgain.closings.next();
+    await waitFor(() => expect(inUseAgain.opens).toEqual([false, true, true]));
+  }
+};
+
+const notInUseOnce = usesSeen();
+
+export const AskedToCloseOnAnEmptyFieldItTellsOnceItIsNoLongerInUse: Story = {
+  args: usesArgs(notInUseOnce),
+  play: async () => {
+    await userEvent.click(field());
+    notInUseOnce.closings.next();
+    await waitFor(() => expect(notInUseOnce.opens).toEqual([false, true, false]));
+  }
+};
+
+const notInUseOnceCleared = usesSeen();
+
+export const ItIsNoLongerInUseOnceAskedToCloseTwice: Story = {
+  args: usesArgs(notInUseOnceCleared),
+  play: async () => {
+    await typed('apple');
+    notInUseOnceCleared.closings.next();
+    notInUseOnceCleared.closings.next();
+    await waitFor(() => expect(notInUseOnceCleared.opens).toEqual([false, true, true, false]));
+  }
+};
+
+const untold = new Subject<void>();
+
+export const AskedToCloseWithNoOneToldItKeepsTheTextLeft: Story = {
+  args: { closings: untold },
+  play: async () => {
+    await typed('apple');
+    untold.next();
+    await expect(field()).toHaveValue('apple');
+  }
+};
+
+export const RequestToFocusTheFieldIsIgnoredOnceTheComboboxIsGone: Story = {
+  play: async ({ canvasElement }) => {
+    const panels = new ReplaySubject<ComboboxPanel>(1);
+    const target = canvasElement.appendChild(document.createElement('div'));
+    const removed = mount(fruitCombobox, {
+      target,
+      props: {
+        ...BASE_ARGS,
+        labels: { field: 'Removed fruit', clear: 'Clear', options: 'Removed fruits' },
+        suggestions: panelSnippet('Removed suggestions', panels)
+      }
+    });
+    target.querySelector<HTMLElement>('[role=combobox]')?.focus();
+    const gone = await firstValueFrom(panels);
+    await unmount(removed);
+    expect(() => gone.focusField()).not.toThrow();
+  }
+};
+
+const meta: Meta<FruitCombobox> = {
+  component: fruitCombobox,
+  args: BASE_ARGS
+};
+
+export default meta;

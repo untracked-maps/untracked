@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
-import { type ComponentProps, createRawSnippet, mount, type Snippet, unmount } from 'svelte';
+import { type ComponentProps, createRawSnippet, type Snippet } from 'svelte';
 import { on } from 'svelte/events';
 import type { ComboboxPanel as SearchPanel } from '#libraries/design/combobox.presenter';
 import type { Found } from '../../../../domain/found';
@@ -42,51 +42,13 @@ export const TheFieldOffersToSearchPlace: Story = {
   }
 };
 
-export const TheFieldCannotBeTypedInBeforeThePageIsReady: Story = {
-  args: { ready: false },
-  play: async () => {
-    await expect(field()).toBeDisabled();
-  }
-};
-
-export const TheFieldCanBeTypedInOnceThePageIsReady: Story = {
-  play: async () => {
-    await expect(field()).toBeEnabled();
-  }
-};
-
 export const TheFieldHintsAtWhatToType: Story = {
   play: async () => {
     await expect(field()).toHaveAttribute('placeholder', 'Search a place or an address');
   }
 };
 
-export const TheFieldIsCollapsedBeforeTheVisitorTypes: Story = {
-  args: { state: of(FOUND) },
-  play: async () => {
-    await expect(field()).toHaveAttribute('aria-expanded', 'false');
-  }
-};
-
-const woken = new ReplaySubject<true>(1);
-
-export const TheFieldWakesTheSearchWhenItGetsTheFocus: Story = {
-  args: { onWake: (): void => woken.next(true) },
-  play: async () => {
-    await userEvent.click(field());
-    expect(await firstValueFrom(woken)).toBe(true);
-  }
-};
-
 const queries = new ReplaySubject<string>(1);
-
-export const TheFieldPassesOnWhatTheVisitorTypes: Story = {
-  args: { onQuery: (query: string): void => queries.next(query) },
-  play: async () => {
-    await typed('tour eif');
-    expect(await firstValueFrom(queries)).toBe('tour eif');
-  }
-};
 
 export const TheFieldSaysNothingBeforeTheVisitorTypes: Story = {
   args: { state: of(FOUND) },
@@ -440,8 +402,6 @@ export const TheLeadSettlesTheFieldThroughThePanel: Story = {
 
 const clearField = (): HTMLElement => screen.getByRole('combobox');
 
-const clearButton = (): HTMLElement | null => screen.queryByRole('button', { name: 'Clear the search' });
-
 const typedIn = async (): Promise<void> => {
   await userEvent.type(clearField(), 'orsay');
 };
@@ -456,37 +416,6 @@ const CLEAR_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
   suggestions: createRawSnippet(() => ({ render: (): string => '<p>Recent places</p>' }))
 };
 
-export const IsAbsentWhileNothingIsTyped: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await expect(clearButton()).not.toBeInTheDocument();
-  }
-};
-
-export const AppearsOnceSomethingIsTyped: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await typedIn();
-    await waitFor(() => expect(clearButton()).toBeVisible());
-  }
-};
-
-export const Is46PxWideAsInThePreviousApp: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await typedIn();
-    await waitFor(() => expect(clearButton()).toHaveStyle({ inlineSize: '46px' }));
-  }
-};
-
-export const EmptiesTheField: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await typedThenCleared();
-    await waitFor(() => expect(clearField()).toHaveValue(''));
-  }
-};
-
 export const SearchesNothingAnyMore: Story = {
   args: { ...CLEAR_ARGS, onQuery: (query: string): void => queries.next(query) },
   play: async () => {
@@ -495,27 +424,11 @@ export const SearchesNothingAnyMore: Story = {
   }
 };
 
-export const GivesTheFocusBackToTheField: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await typedThenCleared();
-    await expect(clearField()).toHaveFocus();
-  }
-};
-
 export const OffersTheSuggestionsOfAnEmptyFieldAgain: Story = {
   args: { ...CLEAR_ARGS },
   play: async () => {
     await typedThenCleared();
     await expect(await screen.findByText('Recent places')).toBeVisible();
-  }
-};
-
-export const GoesAwayWithTheText: Story = {
-  args: { ...CLEAR_ARGS },
-  play: async () => {
-    await typedThenCleared();
-    await waitFor(() => expect(clearButton()).not.toBeInTheDocument());
   }
 };
 
@@ -597,8 +510,6 @@ const FLEURS: Place = { ...ORSAY, id: 'orsay-fleurs', name: 'Orsay Fleurs', kind
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
-const KEYS_MUSEUM = /Musée d'Orsay/u;
-
 const FLORIST = /Orsay Fleurs/u;
 
 const keysField = (): HTMLElement => screen.getByRole('combobox');
@@ -617,58 +528,6 @@ const KEYS_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
   state: of<SearchState>({ kind: 'found', query: 'orsay', places: [ORSAY, FLEURS] })
 };
 
-export const MakeAnOptionActiveWithTheDownArrow: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['ArrowDown']);
-    await waitFor(() => expect(screen.getByRole('option', { name: KEYS_MUSEUM })).toHaveAttribute('aria-selected', 'true'));
-  }
-};
-
-export const TellAssistiveTechnologiesWhichOptionIsActive: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['ArrowDown', 'ArrowDown']);
-    await waitFor(() =>
-      expect(keysField()).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: FLORIST }).id)
-    );
-  }
-};
-
-export const LeaveTheOtherOptionsUnselected: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['ArrowUp']);
-    await waitFor(() => expect(screen.getByRole('option', { name: KEYS_MUSEUM })).toHaveAttribute('aria-selected', 'false'));
-  }
-};
-
-export const PointToNoOptionBeforeAnArrowIsPressed: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysListed();
-    await expect(keysField()).not.toHaveAttribute('aria-activedescendant');
-  }
-};
-
-const chosenWithEnter = new ReplaySubject<Found>(1);
-
-export const ChooseTheActiveOptionWithEnter: Story = {
-  args: { ...KEYS_ARGS, onChoose: (place: Found): void => chosenWithEnter.next(place) },
-  play: async () => {
-    await keysTyped(['ArrowDown', 'Enter']);
-    expect(await firstValueFrom(chosenWithEnter)).toBe(ORSAY);
-  }
-};
-
-export const LeaveEnterAloneWhileNoOptionIsActive: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['Enter']);
-    await expect(keysField()).toHaveAttribute('aria-expanded', 'true');
-  }
-};
-
 export const WriteTheNameOfTheChosenPlaceInTheField: Story = {
   args: { ...KEYS_ARGS },
   play: async () => {
@@ -682,67 +541,6 @@ export const SearchTheNameOfTheChosenPlace: Story = {
   play: async () => {
     await keysTyped(['ArrowUp', 'Enter']);
     expect(await firstValueFrom(queries)).toBe('Orsay Fleurs');
-  }
-};
-
-export const CollapseTheListOncePlaceIsChosen: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['ArrowDown', 'Enter']);
-    await waitFor(() => expect(keysField()).toHaveAttribute('aria-expanded', 'false'));
-  }
-};
-
-export const KeepTheCaretAtTheEndOfTheTextWhenMovingThroughTheOptions: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['ArrowUp', 'x']);
-    await waitFor(() => expect(keysField()).toHaveValue('orsayx'));
-  }
-};
-
-export const LeaveOtherKeysToTheField: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysTyped(['s']);
-    await waitFor(() => expect(keysField()).toHaveValue('orsays'));
-  }
-};
-
-const chosenWithThePointer = new ReplaySubject<Found>(1);
-
-export const ThePointerChoosesThePlacePressed: Story = {
-  args: { ...KEYS_ARGS, onChoose: (place: Found): void => chosenWithThePointer.next(place) },
-  play: async () => {
-    await keysListed();
-    await userEvent.click(screen.getByRole('option', { name: FLORIST }));
-    expect(await firstValueFrom(chosenWithThePointer)).toBe(FLEURS);
-  }
-};
-
-export const ThePointerKeepsTheFocusInTheFieldWhilePlaceIsPressed: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysListed();
-    await userEvent.click(screen.getByRole('option', { name: FLORIST }));
-    await expect(keysField()).toHaveFocus();
-  }
-};
-
-export const TheListCollapsesWhenTheFieldLosesTheFocus: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysListed();
-    await userEvent.tab();
-    await waitFor(() => expect(keysField()).toHaveAttribute('aria-expanded', 'false'));
-  }
-};
-
-export const EachPlaceOfferedHasItsOwnId: Story = {
-  args: { ...KEYS_ARGS },
-  play: async () => {
-    await keysListed();
-    expect(new Set(screen.getAllByRole('option').map((option) => option.id)).size).toBe(2);
   }
 };
 
@@ -787,8 +585,6 @@ const closingAskedToClose = async (recorded: Seen, times: readonly unknown[]): P
   times.map(() => recorded.closings.next());
 };
 
-const collapsing = seen();
-
 const CLOSING_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
   state: of<SearchState>({
     kind: 'found',
@@ -812,34 +608,6 @@ const CLOSING_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
   })
 };
 
-export const WhenAskedToCloseItCollapsesTheList: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(collapsing) },
-  play: async () => {
-    await closingAskedToClose(collapsing, ['once']);
-    await waitFor(() => expect(closingField()).toHaveAttribute('aria-expanded', 'false'));
-  }
-};
-
-const keeping = seen();
-
-export const WhenAskedToCloseItKeepsTheTextTheFirstTime: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(keeping) },
-  play: async () => {
-    await closingAskedToClose(keeping, ['once']);
-    await expect(closingField()).toHaveValue('orsay');
-  }
-};
-
-const clearing = seen();
-
-export const WhenAskedToCloseItClearsTheFieldTheSecondTime: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(clearing) },
-  play: async () => {
-    await closingAskedToClose(clearing, ['once', 'twice']);
-    await waitFor(() => expect(closingField()).toHaveValue(''));
-  }
-};
-
 const searchingNothing = seen();
 
 export const WhenAskedToCloseItSearchesNothingAnyMoreOnceCleared: Story = {
@@ -847,77 +615,6 @@ export const WhenAskedToCloseItSearchesNothingAnyMoreOnceCleared: Story = {
   play: async () => {
     await closingAskedToClose(searchingNothing, ['once', 'twice']);
     expect(await firstValueFrom(searchingNothing.queries)).toBe('');
-  }
-};
-
-const closedAtFirst = seen();
-
-export const ItIsClosedAtFirst: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(closedAtFirst) },
-  play: () => {
-    expect(closedAtFirst.opens).toEqual([false]);
-  }
-};
-
-const openOnceTyped = seen();
-
-export const ItIsOpenOnceTheVisitorTypes: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(openOnceTyped) },
-  play: async () => {
-    await closingAskedToClose(openOnceTyped, []);
-    await waitFor(() => expect(openOnceTyped.opens).toEqual([false, true]));
-  }
-};
-
-const openOncePressed = seen();
-
-export const ItIsOpenOnceItsFieldIsPressed: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(openOncePressed) },
-  play: async () => {
-    await userEvent.click(closingField());
-    await waitFor(() => expect(openOncePressed.opens).toEqual([false, true]));
-  }
-};
-
-const openAgain = seen();
-
-export const ItTellsAgainItIsOpenWhenAskedToCloseWithTextLeftInTheField: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(openAgain) },
-  play: async () => {
-    await closingAskedToClose(openAgain, ['once']);
-    await waitFor(() => expect(openAgain.opens).toEqual([false, true, true]));
-  }
-};
-
-const closedOnce = seen();
-
-export const ItTellsOnceItIsClosedWhenAskedToCloseWithAnEmptyField: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(closedOnce) },
-  play: async () => {
-    await userEvent.click(closingField());
-    closedOnce.closings.next();
-    await waitFor(() => expect(closedOnce.opens).toEqual([false, true, false]));
-  }
-};
-
-const closedOnceCleared = seen();
-
-export const ItIsClosedOnceTheFieldIsCleared: Story = {
-  args: { ...CLOSING_ARGS, ...argsOf(closedOnceCleared) },
-  play: async () => {
-    await closingAskedToClose(closedOnceCleared, ['once', 'twice']);
-    await waitFor(() => expect(closedOnceCleared.opens).toEqual([false, true, true, false]));
-  }
-};
-
-const untold = new Subject<void>();
-
-export const AskedToCloseWithNoOneToldWhenItOpensItKeepsTheTextLeftInItsField: Story = {
-  args: { ...CLOSING_ARGS, closings: untold },
-  play: async () => {
-    await userEvent.type(closingField(), 'orsay');
-    untold.next();
-    await expect(closingField()).toHaveValue('orsay');
   }
 };
 
@@ -936,39 +633,6 @@ export const ThePanelOpensAsSoonAsTheFieldGetsTheFocusWithoutClick: Story = {
   play: async () => {
     field().focus();
     await waitFor(() => expect(shownSuggestions()).toBeVisible());
-  }
-};
-
-export const ThePanelClosesOnceTheFocusLeavesForTheRestOfThePage: Story = {
-  args: { suggestions: lifecycleSuggestions },
-  play: async ({ canvasElement }) => {
-    const elsewhere = canvasElement.appendChild(document.createElement('button'));
-    elsewhere.textContent = 'Elsewhere';
-    field().focus();
-    await screen.findByRole('region', { name: 'Suggestions' });
-    elsewhere.focus();
-    await waitFor(() => expect(shownSuggestions()).not.toBeInTheDocument());
-  }
-};
-
-export const RequestToFocusTheFieldIsIgnoredOnceThePanelIsGone: Story = {
-  play: async ({ canvasElement }) => {
-    const panels = new ReplaySubject<SearchPanel>(1);
-    const target = canvasElement.appendChild(document.createElement('div'));
-    const removed = mount(SearchPlaces, {
-      target,
-      props: {
-        state: of(IDLE),
-        onWake: (): void => undefined,
-        onQuery: (): void => undefined,
-        onChoose: (): void => undefined,
-        suggestions: suggestionsTelling(panels)
-      }
-    });
-    target.querySelector<HTMLElement>('[role=combobox]')?.focus();
-    const gone = await firstValueFrom(panels);
-    await unmount(removed);
-    expect(() => gone.focusField()).not.toThrow();
   }
 };
 
