@@ -618,7 +618,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts"],
       "linter": {
         "rules": {
           "nursery": {
@@ -648,7 +648,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts", "tests/e2e/**"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts", "**/*.story.ts", "tests/e2e/**"],
       "linter": {
         "rules": {
           "complexity": {
@@ -694,12 +694,44 @@
       }
     },
     {
-      "includes": ["**/*.stories.ts", ".storybook/**"],
+      "includes": ["**/*.stories.ts", "**/*.story.ts", ".storybook/**"],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off",
-            "useExportsLast": "off"
+            "useExportsLast": "off",
+            "noMagicNumbers": "off",
+            "noExcessiveLinesPerFile": "off"
+          },
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          },
+          "nursery": {
+            "noNull": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.stories.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/libraries/design/bottom-sheet.svelte",
+        "src/features/places/abilities/show-street-view/ui/slots/street-view.slot.svelte"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off",
+            "useSemanticElements": "off"
           }
         }
       }

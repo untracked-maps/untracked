@@ -8,7 +8,7 @@ const MOUFFETARD = /^40 Rue Mouffetard/u;
 
 const MOUFFETARD_VIEW = /#map=16\.5\/48\.850\d*\/2\.265\d*$/u;
 
-const FIRST_OPTION = /-place-0$/u;
+const FIRST_OPTION = /-option-0$/u;
 
 const RIVOLI = /^Rue de Rivoli Street · 75001 Paris/u;
 

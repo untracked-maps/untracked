@@ -59,7 +59,7 @@ export const FORBIDDEN_GLOBAL: IForbiddenRuleType[] = [
     name: 'not-to-test',
     severity: 'error',
     comment: 'Production code never depends on a test file. Move what is shared into the code under test.',
-    from: {},
+    from: { pathNot: TESTS },
     to: { path: TESTS }
   },
   {

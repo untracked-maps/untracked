@@ -71,6 +71,7 @@
       subject={place.id}
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
+      contentLabel={m.sheet_content()}
       {onClose}
       onHeight={onSheetHeight}
     >
@@ -104,7 +105,14 @@
       </section>
     </BottomSheet>
   {:else if $sheet.status === 'missing'}
-    <BottomSheet subject="missing" growLabel={m.sheet_grow()} reduceLabel={m.sheet_reduce()} {onClose} onHeight={onSheetHeight}>
+    <BottomSheet
+      subject="missing"
+      growLabel={m.sheet_grow()}
+      reduceLabel={m.sheet_reduce()}
+      contentLabel={m.sheet_content()}
+      {onClose}
+      onHeight={onSheetHeight}
+    >
       <section aria-labelledby="{uid}-missing" {@attach closedWhenAsked(closings, onClose)}>
         <Floating>
           <div class="heading">

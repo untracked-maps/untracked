@@ -41,6 +41,7 @@
       subject={card.reportHref}
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
+      contentLabel={m.sheet_content()}
       {onClose}
       onHeight={onSheetHeight}
     >

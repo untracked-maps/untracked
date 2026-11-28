@@ -1,0 +1,107 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { expect, within } from 'storybook/test';
+import WhoSeesWhat from './who-sees-what.svelte';
+
+const meta: Meta<typeof WhoSeesWhat> = {
+  component: WhoSeesWhat
+};
+
+export default meta;
+
+type Story = StoryObj<typeof WhoSeesWhat>;
+
+const termsOf = (canvasElement: HTMLElement, service: string): readonly (string | null)[] =>
+  within(canvasElement)
+    .getAllByRole('term')
+    .filter((term) => term.closest('section')?.querySelector('h2')?.textContent === service)
+    .map((term) => term.textContent);
+
+export const IsTitledAfterTheQuestionItAnswers: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('Who sees what');
+  }
+};
+
+export const NamesTheProviderOfTheBasemap: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 2, name: 'OpenFreeMap' })).toBeVisible();
+  }
+};
+
+export const SaysWhatTheProviderOfTheBasemapSees: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      within(canvas.getByRole('region', { name: 'OpenFreeMap' })).getByText(
+        'Your IP address and the area of the map you look at.'
+      )
+    ).toBeVisible();
+  }
+};
+
+export const SaysWhatTheAppKeepsAboutTheVisitor: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Untracked Maps keeps nothing about you.', { exact: false })).toBeVisible();
+  }
+};
+
+export const HeadsWhatEachServiceSeesAndWhyTheAppCallsIt: Story = {
+  play: ({ canvasElement }) => {
+    expect(termsOf(canvasElement, 'OpenFreeMap')).toEqual(['What it sees', 'Why']);
+  }
+};
+
+export const SaysWhyTheAppCallsTheProviderOfTheBasemap: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('To draw the basemap.')).toBeVisible();
+  }
+};
+
+export const NamesTheProviderOfTheSatellitePhotosAndTheBikeLanes: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 2, name: 'IGN Géoplateforme' })).toBeVisible();
+  }
+};
+
+export const SaysThatIgnIsAskedForNothingUntilTheVisitorChoosesWhatItDraws: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByText('Only once you choose the satellite view or show the bike lanes', { exact: false })
+    ).toBeVisible();
+  }
+};
+
+export const SaysThatIgnPublishesNothingAboutItsAccessLogs: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('IGN publishes no statement on how long it keeps access logs.')).toBeVisible();
+  }
+};
+
+export const HeadsWhenTheAppCallsEachServiceAndWhatItSaysAboutItsAccessLogs: Story = {
+  play: ({ canvasElement }) => {
+    expect(termsOf(canvasElement, 'IGN Géoplateforme')).toEqual(['What it sees', 'Why', 'When', 'Access logs']);
+  }
+};
+
+export const NamesTheProviderOfTheTransitLines: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 2, name: 'Île-de-France Mobilités' })).toBeVisible();
+  }
+};
+
+export const SaysThatIleDeFranceMobilitesDoesNotSeeTheAreaTheVisitorLooksAt: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('so it does not tell the area you look at', { exact: false })).toBeVisible();
+  }
+};
+
+export const SaysThatIleDeFranceMobilitesIsAskedForNothingUntilTheVisitorShowsTheTransitLines: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Only once you show the transit lines', { exact: false })).toBeVisible();
+  }
+};
+
+export const SaysThatIleDeFranceMobilitesPublishesNothingAboutItsAccessLogs: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('run by Opendatasoft, keeps access logs', { exact: false })).toBeVisible();
+  }
+};

@@ -114,6 +114,13 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [pre-push]
+      - id: stories
+        name: stories
+        entry: pnpm test:stories
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
       - id: cucumber
         name: cucumber
         entry: pnpm test:cucumber

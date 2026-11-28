@@ -73,9 +73,9 @@
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
   import { addressesChosenAt } from '#features/search/abilities/search-places/domain/chosen-place';
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
-  import type { SearchPanel } from '#features/search/abilities/search-places/ui/components/combobox.presenter';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
   import { m } from '#i18n/messages';
+  import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import '#libraries/design/tokens.css';
   import { localizeHref } from '#i18n/runtime';
   import { browser } from '$app/env';
@@ -165,14 +165,14 @@
     : of([]);
 
   const chooseRecent =
-    ({ settle }: SearchPanel) =>
+    ({ settle }: ComboboxPanel) =>
     (recent: RecentPlace): void => {
       settle(recent.name);
       choosePlace('search')(recent);
     };
 
   const clearRecents =
-    ({ focusField }: SearchPanel) =>
+    ({ focusField }: ComboboxPanel) =>
     (): void => {
       focusField();
       clearedRecents.next();

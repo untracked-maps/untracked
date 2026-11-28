@@ -23,6 +23,7 @@
     readonly children: Snippet;
     readonly growLabel: string;
     readonly reduceLabel: string;
+    readonly contentLabel: string;
     readonly opening?: SheetStop;
     readonly subject?: unknown;
     readonly covered?: boolean;
@@ -32,7 +33,17 @@
 
   type Touching = TouchEvent & { readonly currentTarget: HTMLElement };
 
-  const { children, growLabel, reduceLabel, opening = 'half', subject, covered = false, onHeight, onClose }: Props = $props();
+  const {
+    children,
+    growLabel,
+    reduceLabel,
+    contentLabel,
+    opening = 'half',
+    subject,
+    covered = false,
+    onHeight,
+    onClose
+  }: Props = $props();
 
   const PHONE = '(max-width: 699px) and (orientation: portrait), (max-width: 559px)';
 
@@ -133,7 +144,9 @@
 >
   <div
     class={['scroller', $sheet.stop === 'full' && 'scrolls']}
-    role="presentation"
+    role="group"
+    aria-label={contentLabel}
+    tabindex="0"
     ontouchstart={touched}
     ontouchmove={moved}
     ontouchend={released}
@@ -271,6 +284,7 @@
     .covered {
       display: none;
     }
+
     .content :global(.floating) {
       padding: 1.125rem 1.375rem 1.375rem;
     }

@@ -1,4 +1,4 @@
-export const TESTS = '[.](?:spec|steps|e2e|stories)[.]ts$';
+export const TESTS = '[.](?:(?:spec|steps|e2e|stories|story)[.]ts|story[.]svelte)$';
 
 export const ENTRY_POINTS: string[] = [
   '^src/routes/',

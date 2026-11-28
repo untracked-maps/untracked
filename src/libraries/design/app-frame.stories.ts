@@ -1,0 +1,133 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { expect, waitFor } from 'storybook/test';
+import { createRawSnippet, type Snippet } from 'svelte';
+import AppFrame from './app-frame.svelte';
+
+const text = (content: string): Snippet => createRawSnippet(() => ({ render: (): string => `<p>${content}</p>` }));
+
+const block = (height: number, marks = ''): string => `<div ${marks} style="block-size: ${height}px">Block</div>`;
+
+const topBar = (height: number): string =>
+  `<div data-sheet-top style="position: fixed; inset-block-start: 0; block-size: ${height}px">Bar</div>`;
+
+const main = (content: string): Snippet => createRawSnippet(() => ({ render: (): string => `<div>${content}</div>` }));
+
+const footer = (canvasElement: HTMLElement): HTMLElement | null => canvasElement.querySelector('footer');
+
+const meta: Meta<typeof AppFrame> = {
+  component: AppFrame,
+  args: { children: text('Content'), bottom: text('Bottom') }
+};
+
+export default meta;
+
+type Story = StoryObj<typeof AppFrame>;
+
+const overSheet: Story = {
+  args: { children: main(block(10)), bottom: createRawSnippet(() => ({ render: (): string => block(48) })) },
+  globals: { viewport: { value: 'phone' } }
+};
+
+export const PutsTheContentInTheMainLandmark: Story = {
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByRole('main')).toHaveTextContent('Content'));
+  }
+};
+
+export const PutsTheBottomInTheFooterLandmark: Story = {
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByRole('contentinfo')).toHaveTextContent('Bottom'));
+  }
+};
+
+export const KeepsTheBottomOnTheInlineEnd: Story = {
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(canvas.getByText('Bottom').getBoundingClientRect().right).toBe(
+        canvas.getByRole('contentinfo').getBoundingClientRect().right
+      )
+    );
+  }
+};
+
+export const RestsInPlaceWithoutBottomSheet: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, sheetHeight: 0 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px' }));
+  }
+};
+
+export const RisesAboveBottomSheet: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, sheetHeight: 150 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -146px' }));
+  }
+};
+
+export const StaysVisibleWhileItFitsAboveTheSheet: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, sheetHeight: 150 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'visible' }));
+  }
+};
+
+export const HidesWhenItNoLongerFitsAboveTheSheet: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, sheetHeight: 789 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'hidden' }));
+  }
+};
+
+export const FitsExactlyBetweenTheSheetAndTheTopOfTheScreen: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, sheetHeight: 788 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'visible' }));
+  }
+};
+
+export const CountsWhatThePageStacksAboveTheFooter: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, children: main(block(640, 'data-sheet-stack')), sheetHeight: 150 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'hidden' }));
+  }
+};
+
+export const LeavesRoomForTheTopBarThePageMarks: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, children: main(topBar(700)), sheetHeight: 150 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'hidden' }));
+  }
+};
+
+export const LeavesRoomForTheLowestOfTheTopBars: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, children: main([100, 700, 50].map(topBar).join('')), sheetHeight: 150 },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'hidden' }));
+  }
+};
+
+export const ShowsAgainOnceTheSheetIsLowEnough: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async ({ args, canvasElement, mount }) => {
+    await mount(AppFrame, { props: { ...args, sheetHeight: 800 } });
+    await mount(AppFrame, { props: { ...args, sheetHeight: 150 } });
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'visible' }));
+  }
+};
+
+export const FollowsTheSheetWhenItGrows: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async ({ args, canvasElement, mount }) => {
+    await mount(AppFrame, { props: { ...args, sheetHeight: 150 } });
+    await mount(AppFrame, { props: { ...args, sheetHeight: 388 } });
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -384px' }));
+  }
+};

@@ -38,7 +38,7 @@
     "prepare": "paraglide-js compile --project ./project.inlang --outdir ./.paraglide --strategy url baseLocale --emit-ts-declarations --silent && svelte-kit sync",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:component": "vitest run --project component --project stories",
+    "test:component": "vitest run --project component",
     "test:cucumber": "NODE_OPTIONS='--import tsx' cucumber-js --format usage-json:.cucumber/usage.json && tsx src/libraries/cucumber-usage/cli.ts .cucumber/usage.json",
     "test:e2e": "playwright test",
     "test:lighthouse": "pnpm test:lighthouse:en && pnpm test:lighthouse:fr",
@@ -48,6 +48,7 @@
     "test:mutation": "stryker run",
     "test:mutation:incremental": "stryker run --incremental",
     "test:size": "size-limit",
+    "test:stories": "vitest run --project stories --coverage --coverage.include='src/{features,libraries}/**/*.svelte' --coverage.exclude='**/*.story.svelte' --coverage.exclude='src/features/*/ui/layouts/**' --coverage.exclude=src/features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte",
     "test:unit": "vitest run --project unit --coverage",
     "test:watch": "vitest"
   },

@@ -115,7 +115,7 @@
     >
       <CloseIcon />
     </button>
-    <div class="pano">
+    <section class="pano" aria-label={m.street_view_panorama()} tabindex="0">
       <img
         src={source($view.image)}
         alt={m.street_view_image({ nom: $view.name })}
@@ -123,7 +123,7 @@
         height="1000"
         decoding="async"
       />
-    </div>
+    </section>
     <p class="viewer-credit">{m.place_photos_credit()}</p>
   </dialog>
 {/if}

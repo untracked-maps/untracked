@@ -1,6 +1,5 @@
 import { m } from '#i18n/messages';
 import type { SearchState } from '../../domain/search-places';
-import type { Combobox } from './combobox.presenter';
 
 const foundMessageOf = (count: number): string =>
   count === 1 ? m.search_places_found_one() : m.search_places_found_many({ count });
@@ -18,6 +17,7 @@ const messageOf = (state: SearchState): string => {
   return state.kind === 'unavailable' ? m.search_places_unavailable() : '';
 };
 
-const statusOf = ({ open, state }: Combobox): string => (open ? messageOf(state) : '');
+const statusOf = (open: boolean, state: SearchState | undefined): string =>
+  open && state !== undefined ? messageOf(state) : '';
 
 export { statusOf };

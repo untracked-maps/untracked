@@ -38,9 +38,10 @@ export const FORBIDDEN_TESTS: IForbiddenRuleType[] = [
   {
     name: 'stories-of-their-own-component',
     severity: 'error',
-    comment: 'A story exercises the component whose name it bears, and through it all it holds: it imports no other component.',
+    comment:
+      'A story exercises the component whose name it bears, and through it all it holds: it imports no other component, but the harness of the same name that frames it.',
     from: { path: '^(.+)/([^/]+)[.]stories[.]ts$' },
-    to: { path: '[.]svelte$', pathNot: '^$1/$2[.]svelte$' }
+    to: { path: '[.]svelte$', pathNot: '^$1/$2(?:[.]story)?[.]svelte$' }
   },
   {
     name: 'feature-stories-of-pages-and-slots',

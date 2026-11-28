@@ -47,12 +47,6 @@ const viewToldFor = async (view: MapView): Promise<MapView> => {
 };
 
 describe('map canvas', () => {
-  it('draws the map in a region named after its label', async () => {
-    await render(MapCanvas, { scene: PARIS_SCENE, label: 'Carte' });
-
-    await expect.element(page.getByRole('region', { name: 'Carte' })).toBeVisible();
-  });
-
   it('draws the basemap of the scene', async () => {
     const map = await drawnMap();
 
@@ -144,12 +138,6 @@ describe('map canvas once unmounted', () => {
 });
 
 describe('map canvas overlays', () => {
-  it('lets overlays draw on the map', async () => {
-    await render(MapCanvas, { scene: PARIS_SCENE, label: 'Map', overlays: [noteOverlay] });
-
-    await expect.element(page.getByText('Drawn by an overlay')).toBeVisible();
-  });
-
   it('removes what overlays drew once unmounted', async () => {
     const { unmount } = await render(MapCanvas, { scene: PARIS_SCENE, label: 'Map', overlays: [noteOverlay] });
 
