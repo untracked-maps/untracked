@@ -1,6 +1,6 @@
 const REGION_SUBTAG = /-.*/u;
 
-const languageOf = (tag: string): string => tag.toLowerCase().replace(REGION_SUBTAG, '');
+const languageOf = (tag: string): string => tag.trim().toLowerCase().replace(REGION_SUBTAG, '');
 
 export const suggestedLocale = (
   available: readonly string[],
