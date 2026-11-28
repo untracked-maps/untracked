@@ -22,6 +22,7 @@
     "src/features/*/abilities/*/domain/**",
     "src/features/*/abilities/*/implementation/*/**",
     "src/features/*/abilities/*/ui/components/**",
-    "src/features/*/abilities/*/ui/pages/**"
+    "src/features/*/abilities/*/ui/pages/**",
+    ".storybook"
   ]
 }
