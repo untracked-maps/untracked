@@ -16,7 +16,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - **Architecture**: dependency-cruiser and folderslint enforce [0006](docs/decisions/0006-features-and-abilities-on-a-hexagonal-core.md). Features never import each other; abilities never import each other; domains import only themselves and the packages of `DOMAIN_PACKAGES`: `rxjs` and the libraries that implement a standard ([0012](docs/decisions/0012-the-shape-of-external-data-comes-from-a-standard.md)). No barrel file: modules are imported directly, through the `#features/*` subpath imports from routes. Do not add a package exception to `.dependency-cruiser.ts` without a reason in the commit.
 - **Types**: strict TypeScript 6 with the extra flags of `tsconfig.json`; `svelte-check` fails on warnings. Everything exported has an explicit type; no `enum` or `namespace`. No `any`, no `as` casts but `as const`, no `!`: Biome enforces all three.
 - **Generated code** never goes in `src`: `pnpm lint:generated` fails when git ignores any file under `src`, on every commit and in CI after the build. Tools write their output at the root, in a hidden folder, as SvelteKit and Paraglide do.
-- **Tests**: 100 % coverage, every mutant killed, tests in random order, no retry.
+- **Tests**: 100 % coverage of each file by the unit tests, every mutant killed, tests in random order, no retry.
 - **Other checks** ([0027](docs/decisions/0027-static-checks-by-tools-fast-hooks-and-every-check-in-ci.md)): every message translated in every locale, French spelling with cspell, no duplicated code with jscpd, valid HTML with html-validate, no broken link (between Markdown files with remark-validate-links at each commit, to other sites with lychee every week), no unused Cucumber step.
 - **Biome** lints and formats; **knip** fails on unused files, exports and dependencies; **typos** checks spelling, except in French files: those `_typos.toml` names, such as `fr.json`. Put French text, the fake places' included, in a file of that name, or typos rewrites its words in English.
 
@@ -38,7 +38,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - Never skip a test, whatever the test. A deleted test needs no issue: coverage and mutation decide.
 - Each test writes its own inputs, in the scenario's tables or in the test itself: never the fake places, Faker or a JSON file of another folder, as dependency-cruiser enforces ([0026](docs/decisions/0026-tests-without-mocks-each-suite-proving-one-thing.md)).
 - No mocks or spies: pass fakes for ports and observe returned values. One assertion per test, no loop or branch in a test body. The `.grit/` plugins enforce no mock and one assertion per test. Test names state the behaviour.
-- Component tests are `*.svelte.spec.ts` and run in Chromium; unit tests are `*.spec.ts`; an ability's rules are Gherkin scenarios in `<ability>.ability.md`.
+- Component tests are `*.svelte.spec.ts` and run in Chromium (`pnpm test:component`); unit tests are `*.spec.ts`, run in Node (`pnpm test:unit`), and import neither Vitest's browser mode, nor Playwright, nor Testing Library, nor a component; an ability's rules are Gherkin scenarios in `<ability>.ability.md`.
 - Accessibility targets WCAG 2.2 AA; the end-to-end tests run axe-core.
 - In end-to-end tests, never wait for a text that depends on the map's centre while the map flies, and never time an animation.
 

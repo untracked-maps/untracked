@@ -100,9 +100,16 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: vitest
-        name: vitest
-        entry: pnpm test:coverage
+      - id: unit-tests
+        name: unit tests
+        entry: pnpm test:unit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+      - id: component-tests
+        name: component tests
+        entry: pnpm test:component
         language: system
         pass_filenames: false
         always_run: true

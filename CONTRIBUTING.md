@@ -92,7 +92,8 @@ pnpm preview
 | `pnpm lint:spelling`                                   | Checks the spelling of the French messages                                         |
 | `pnpm lint:html`                                       | Validates the built pages, after `pnpm build`                                      |
 | `pnpm test`                                            | Runs unit and component tests                                                      |
-| `pnpm test:coverage`                                   | Same, with coverage                                                                |
+| `pnpm test:unit`                                       | Runs the unit tests, without a browser, with coverage file by file                 |
+| `pnpm test:component`                                  | Runs the component tests, in Chromium                                              |
 | `pnpm test:cucumber`                                   | Runs the abilities' Gherkin scenarios                                              |
 | `pnpm test:e2e`                                        | Builds the site and runs the end-to-end tests                                      |
 | `pnpm test:mutation`                                   | Runs mutation testing                                                              |
