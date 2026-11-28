@@ -1,0 +1,61 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { expect } from 'storybook/test';
+import type { ZoomStep } from '../components/zoom-overlay';
+import ZoomButtons from './zoom-buttons.slot.svelte';
+
+const meta: Meta<typeof ZoomButtons> = {
+  component: ZoomButtons,
+  args: { onZoom: (): void => undefined }
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ZoomButtons>;
+
+const zoomedIn: ZoomStep[] = [];
+
+const zoomedOut: ZoomStep[] = [];
+
+export const CanBePressedOnceReady: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Zoom out' })).toBeEnabled();
+  }
+};
+
+export const CannotZoomInUntilTheAppIsReady: Story = {
+  args: { ready: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Zoom in' })).toBeDisabled();
+  }
+};
+
+export const CannotZoomOutUntilTheAppIsReady: Story = {
+  args: { ready: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  }
+};
+
+export const ZoomsInOnceThePlusButtonIsPressed: Story = {
+  args: {
+    onZoom: (step: ZoomStep): void => {
+      zoomedIn.push(step);
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Zoom in' }));
+    expect(zoomedIn).toEqual(['in']);
+  }
+};
+
+export const ZoomsOutOnceTheMinusButtonIsPressed: Story = {
+  args: {
+    onZoom: (step: ZoomStep): void => {
+      zoomedOut.push(step);
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Zoom out' }));
+    expect(zoomedOut).toEqual(['out']);
+  }
+};

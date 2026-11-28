@@ -618,7 +618,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts"],
       "linter": {
         "rules": {
           "nursery": {

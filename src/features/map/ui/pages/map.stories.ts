@@ -1,0 +1,95 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { expect } from 'storybook/test';
+import { createRawSnippet, type Snippet } from 'svelte';
+import MapPage from './map.svelte';
+
+const SLOTS = [
+  'search',
+  'kinds',
+  'notice',
+  'placeSheet',
+  'spotSheet',
+  'districtSheet',
+  'languageSuggestion',
+  'map',
+  'outage',
+  'welcome',
+  'streetView',
+  'credits',
+  'layersMenu',
+  'zoom',
+  'locate'
+] as const;
+
+type Slot = (typeof SLOTS)[number];
+
+const slotted = (name: Slot): Snippet =>
+  createRawSnippet(() => ({ render: (): string => `<output data-slot="${name}">${name}</output>` }));
+
+const slots: Readonly<Record<Slot, Snippet>> = {
+  search: slotted('search'),
+  kinds: slotted('kinds'),
+  notice: slotted('notice'),
+  placeSheet: slotted('placeSheet'),
+  spotSheet: slotted('spotSheet'),
+  districtSheet: slotted('districtSheet'),
+  languageSuggestion: slotted('languageSuggestion'),
+  map: slotted('map'),
+  outage: slotted('outage'),
+  welcome: slotted('welcome'),
+  streetView: slotted('streetView'),
+  credits: slotted('credits'),
+  layersMenu: slotted('layersMenu'),
+  zoom: slotted('zoom'),
+  locate: slotted('locate')
+};
+
+const slotsIn = (container: Element, selector: string): readonly string[] =>
+  [...container.querySelectorAll(`${selector} [data-slot]`)].map((slot) => slot.getAttribute('data-slot') ?? '');
+
+const meta: Meta<typeof MapPage> = {
+  component: MapPage,
+  args: slots
+};
+
+export default meta;
+
+type Story = StoryObj<typeof MapPage>;
+
+export const NamesTheApp: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 1 })).toHaveTextContent('Untracked Maps');
+  }
+};
+
+export const ReadsItsSlotsFromTheSearchToTheLocateButton: Story = {
+  play: ({ canvasElement }) => {
+    expect([...canvasElement.querySelectorAll('[data-slot]')].map((slot) => slot.getAttribute('data-slot'))).toEqual(SLOTS);
+  }
+};
+
+export const KeepsTheSearchAndTheSheetsAtTheTop: Story = {
+  play: ({ canvasElement }) => {
+    expect(slotsIn(canvasElement, '[data-sheet-top]')).toEqual([
+      'search',
+      'kinds',
+      'notice',
+      'placeSheet',
+      'spotSheet',
+      'districtSheet',
+      'languageSuggestion'
+    ]);
+  }
+};
+
+export const PutsTheNoticesUnderTheKinds: Story = {
+  play: ({ canvasElement }) => {
+    expect(slotsIn(canvasElement, '[data-notice-under]')).toEqual(['kinds']);
+  }
+};
+
+export const StacksTheControlsOverTheSheets: Story = {
+  play: ({ canvasElement }) => {
+    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['layersMenu', 'zoom', 'locate']);
+  }
+};
