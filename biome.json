@@ -648,7 +648,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts", "tests/e2e/**"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts", "tests/e2e/**"],
       "linter": {
         "rules": {
           "complexity": {
