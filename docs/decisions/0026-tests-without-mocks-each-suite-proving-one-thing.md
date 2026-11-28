@@ -48,9 +48,13 @@ Gherkin scenarios are written before the code, for business rules only. A featur
 
 The unit tests prove the domain, the presenters and the logic of the libraries, and nothing that needs a browser: no interface, the map included, is unit tested. The unit and component tests are two suites, each its own job in CI, run in parallel. The unit tests alone cover the domain, the presenters and the logic of the libraries at 100 % file by file; a file that only drives the map or the page is excluded by name, as from mutation. A unit test imports neither the browser mode, nor a browser driver, nor a component.
 
-### Stories for every page and component
+### Stories of the pages, the slots and the library components
 
-Today components are tested by Vitest in Chromium. The target is Storybook: stories in the Component Story Format, with their interactions written with Testing Library, become the only component tests, for every page and every component, on behaviours only, in a real headless browser. Accessibility is checked in them and blocks, story coverage is 100 %, a story that plays an action holds an assertion, and there is no screenshot comparison. A compatibility trial with SvelteKit comes first. Target, tracked by #149, then #150, #151, #152 and #153 for the migration.
+Storybook stories in the Component Story Format, with their interactions written with Testing Library, are the component tests, on behaviours only, in a real headless browser: Storybook's SvelteKit framework and its Vitest add-on play them in Chromium, in the component tests job. Accessibility is checked in them and blocks, story coverage is 100 %, a story that plays an action holds an assertion, and there is no screenshot comparison.
+
+Each route renders one page, and fills its slots, the components it puts into the page from other abilities or features. In a feature, only pages and slots have stories: one file beside each page, `<name>.stories.ts`, and one beside each slot, `<name>.slot.stories.ts`; the other components of the feature are reached through the page or the slot that holds them. Each component of a library has its own stories, and a generic component, such as a dialog, a popover or a combobox, belongs in a library. A story imports no component but the one whose name it bears, and dependency-cruiser checks it, as it checks that a feature's stories sit only beside a page or a slot.
+
+Today the former component tests still run beside the stories, in Vitest in Chromium. Their migration is a target, tracked by #150, #151, #152 and #153, after the page of the map becomes a page of a feature with slots (#157).
 
 ### Integration tests: the same scenarios on in-memory, then real adapters
 
@@ -76,7 +80,7 @@ The mutation of pull requests, the stories and the integration profile that bloc
 - Good, because a refactoring that keeps behaviour breaks no test: no test checks a call.
 - Bad, because hand-written fakes are code to maintain, and an in-memory adapter can drift from the real one until its integration test runs.
 - Bad, because the code that drives the map or the page is not mutated: only its stories check it.
-- Bad, because the move to stories rewrites every component test, and depends on a trial whose outcome is not known.
+- Bad, because the move to stories rewrites every component test.
 - Bad, because a journey that fails says less about where than a narrow test would.
 - Neutral, because the mutation runner repeats a few options of the test configuration, kept in step by hand.
 

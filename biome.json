@@ -692,6 +692,17 @@
           }
         }
       }
+    },
+    {
+      "includes": ["**/*.stories.ts", ".storybook/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off",
+            "useExportsLast": "off"
+          }
+        }
+      }
     }
   ],
   "plugins": [
