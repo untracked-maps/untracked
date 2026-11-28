@@ -4,7 +4,7 @@ Thank you for wanting to improve Untracked Maps. This guide explains how to get 
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org) 24 or later.
+- [Node.js](https://nodejs.org) 26 or later.
 - [pnpm](https://pnpm.io), at the version pinned in `package.json`.
 - [Graphviz](https://graphviz.org), only to generate the architecture documentation.
 - A system [Chrome](https://www.google.com/chrome/), only to run Lighthouse on Ubuntu, whose AppArmor profile refuses the sandbox of Playwright's Chromium.
@@ -23,7 +23,7 @@ The setup installs the locked dependencies, the git hooks that check each commit
 
 ### In a Dev Container
 
-Open the repository in an editor that reads [Dev Containers](https://containers.dev), such as VS Code, a JetBrains IDE or GitHub Codespaces: `.devcontainer/devcontainer.json` builds an environment with Node.js 24 and pnpm, then runs the setup. CI builds the same container and runs the commit hooks inside it.
+Open the repository in an editor that reads [Dev Containers](https://containers.dev), such as VS Code, a JetBrains IDE or GitHub Codespaces: `.devcontainer/devcontainer.json` builds an environment with Node.js 26 and pnpm, then runs the setup. CI builds the same container and runs the commit hooks inside it.
 
 ### Behind a filtered network
 
@@ -36,24 +36,25 @@ The setup and the checks reach these hosts; allow them rather than install anyth
 | `go.dev`, `dl.google.com`, `proxy.golang.org`, `sum.golang.org`                                                                           | Go, for actionlint and gitleaks     |
 | `releases.astral.sh`, `pypi.org`, `files.pythonhosted.org`                                                                                | uv and Python, for zizmor and typos |
 | `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`                                                                            | Playwright's Chromium               |
-| `nodejs.org`                                                                                                                              | Node.js 24, where it is missing     |
+| `nodejs.org`                                                                                                                              | Node.js 26, where it is missing     |
 | `static.rust-lang.org`, `index.crates.io`, `static.crates.io`                                                                             | Rust, for mdbook-lint               |
 | `tiles.openfreemap.org`                                                                                                                   | the basemap, for Lighthouse         |
 
 ### In Claude Code's cloud sessions
 
-`.claude/cloud-session.sh` runs at the start of each cloud session: it puts Node.js 24 in front of the image's Node.js 22, for the whole session, then runs the setup. In the environment's settings, set the network access to **Limited** with **Allow package managers**, add `go.dev`, `dl.google.com`, `releases.astral.sh`, `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `static.rust-lang.org`, `index.crates.io`, `static.crates.io` and `tiles.openfreemap.org` to the allowed domains, and give this setup script, which installs Node.js 24 in `/opt/node24` after checking its checksum:
+`.claude/cloud-session.sh` runs at the start of each cloud session: it puts Node.js 26 in front of the image's Node.js 22, for the whole session, then runs the setup. In the environment's settings, set the network access to **Limited** with **Allow package managers**, add `go.dev`, `dl.google.com`, `releases.astral.sh`, `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `static.rust-lang.org`, `index.crates.io`, `static.crates.io` and `tiles.openfreemap.org` to the allowed domains, and give this setup script, which installs Node.js 26 in `/opt/node26` after checking its checksum:
 
 ```bash
 cd /tmp
-URL=https://nodejs.org/dist/latest-v24.x
+URL=https://nodejs.org/dist/latest-v26.x
 curl -fsSLO "$URL/SHASUMS256.txt"
-FILE=$(grep -oE 'node-v24[.0-9]+-linux-x64[.]tar[.]xz' SHASUMS256.txt)
+FILE=$(grep -oE 'node-v26[.0-9]+-linux-x64[.]tar[.]xz' SHASUMS256.txt)
 curl -fsSLO "$URL/$FILE"
 grep " $FILE\$" SHASUMS256.txt | sha256sum -c -
-mkdir -p /opt/node24
-tar -xJf "$FILE" -C /opt/node24 --strip-components=1
-/opt/node24/bin/corepack enable pnpm
+mkdir -p /opt/node26
+tar -xJf "$FILE" -C /opt/node26 --strip-components=1
+/opt/node26/bin/npm install --global corepack@0.36.0
+/opt/node26/bin/corepack enable pnpm
 ```
 
 Name this environment `untracked`, and check at the start of each session that it runs there: a session can start on another environment, such as `Default`, whose network refuses the hosts above.
