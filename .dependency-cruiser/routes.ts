@@ -23,12 +23,12 @@ export const FORBIDDEN_ROUTES: IForbiddenRuleType[] = [
     }
   },
   {
-    name: 'routes-render-pages-and-slots',
+    name: 'routes-render-pages-layouts-and-slots',
     severity: 'error',
     comment:
-      'A route renders one page of a feature and fills its slots: of the components of a feature, it imports only ' +
-      'pages and slots, never one of the components that a page or a slot holds.',
+      'A route renders one page or one layout of a feature and fills its slots: of the components of a feature, it ' +
+      'imports only pages, layouts and slots, never one of the components that they hold.',
     from: { path: '^src/routes/' },
-    to: { path: '^src/features/.+/ui/.+[.]svelte$', pathNot: '^src/features/.+/ui/(?:pages|slots)/[^/]+[.]svelte$' }
+    to: { path: '^src/features/.+/ui/.+[.]svelte$', pathNot: '^src/features/.+/ui/(?:pages|layouts|slots)/[^/]+[.]svelte$' }
   }
 ];

@@ -47,9 +47,9 @@ Adapters are given by function application, never through a container of depende
 
 A route holds no rule and no markup of its own: it applies use cases to adapters, plugs the output of one ability into the input of another, and hands everything to the page of a feature. A signal from the interface, such as the end of a move of the map, passes through the route without logic. Since a route only wires, its length follows the number of abilities it assembles, and the linter's limit of lines per file does not apply to it.
 
-### The page lives in a feature, with slots
+### The page and the layout live in a feature, with slots
 
-Each route renders one page, the component of a feature in its `ui/pages/` folder. The page receives through slots what other abilities or features show, so that two abilities show together without importing each other: a slot is the component that a route puts into a page, in the `ui/slots/` folder of its ability or feature, named `<name>.slot.svelte`. A slot that gathers several abilities, such as the sheet of a place or the menu of the layers, receives their parts as slots in turn, which the route fills too. Of the components of a feature, a route imports only pages and slots, and holds no markup of its own besides them; dependency-cruiser checks the imports. The properties of a page are grouped into objects of the domain rather than passed one by one.
+Each route renders one page, the component of a feature in its `ui/pages/` folder. The page receives through slots what other abilities or features show, so that two abilities show together without importing each other: a slot is the component that a route puts into a page, in the `ui/slots/` folder of its ability or feature, named `<name>.slot.svelte`. A slot that gathers several abilities, such as the sheet of a place or the menu of the layers, receives their parts as slots in turn, which the route fills too. Likewise, each layout route renders one layout, the component of a feature in its `ui/layouts/` folder, named `<name>.layout.svelte`, and fills its children and its slots. Of the components of a feature, a route imports only pages, layouts and slots, and holds no markup of its own besides them; dependency-cruiser checks the imports. The properties of a page are grouped into objects of the domain rather than passed one by one.
 
 ### No module beside a route
 
