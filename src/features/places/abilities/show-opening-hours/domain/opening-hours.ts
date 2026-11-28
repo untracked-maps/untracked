@@ -66,8 +66,8 @@ const locationOf = ({ coordinates, country }: Where): Location | undefined =>
   country === undefined
     ? undefined
     : {
-        lat: coordinates.latitude,
-        lon: coordinates.longitude,
+        lat: String(coordinates.latitude),
+        lon: String(coordinates.longitude),
         address: { [COUNTRY_CODE]: country.code.toLowerCase(), state: country.region }
       };
 

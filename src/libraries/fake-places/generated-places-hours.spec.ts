@@ -21,7 +21,7 @@ const LYON: FakeZone = {
 
 const PLACES = generatedPlaces(LYON, 800);
 
-const IN_FRANCE = { lat: 45.76, lon: 4.84, address: { ['country_code' as const]: 'fr', state: '' } };
+const IN_FRANCE = { lat: '45.76', lon: '4.84', address: { ['country_code' as const]: 'fr', state: '' } };
 
 const hoursOf = ({ tags }: FakePlace): string | undefined => tags?.['opening_hours'];
 
