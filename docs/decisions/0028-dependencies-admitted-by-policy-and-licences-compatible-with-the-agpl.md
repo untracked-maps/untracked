@@ -18,7 +18,7 @@ How should a third-party package reach the repository and the browser, so that a
 ## Decision Drivers
 
 - No third-party code runs on a machine, in CI or in the browser without a lockfile, a delay and an explicit decision.
-- A vulnerability in what ships fails the build; one in a development tool blocks the push, since a tool runs on the machines of contributors and in CI.
+- A vulnerability in any dependency fails the build, a development tool's included, since a tool runs on the machines of contributors and in CI.
 - Every dependency that ships has a licence compatible with the AGPL, and its notices are served with the site.
 - Updates come by themselves, grouped, and pass every check like any change.
 
@@ -43,7 +43,7 @@ Renovate proposes the updates weekly, after the same delay, minor and patch upda
 
 ### Vulnerabilities found by OSV-Scanner, code by CodeQL
 
-OSV-Scanner reads a CycloneDX SBOM of the lockfile: a vulnerability in a production dependency fails the build; those of development dependencies, which never ship, are reported to code scanning, and `pnpm audit` refuses a push while any dependency, development included, has a known vulnerability: a tool runs on the machines of contributors and in CI, and its alerts went unseen while the audit read the production dependencies only. CodeQL analyses the code with its extended security queries on each pull request, on the main branch and weekly. OpenSSF Scorecard rates the practices of the repository. Each release attaches the SBOM of its production dependencies.
+OSV-Scanner reads a CycloneDX SBOM of the lockfile: a vulnerability in a production dependency fails the build; those of development dependencies fail it too, and are reported to code scanning; `pnpm audit` refuses a push while any dependency, development included, has a known vulnerability: a tool runs on the machines of contributors and in CI, and its alerts went unseen while the audit read the production dependencies only. CodeQL analyses the code with its extended security queries on each pull request, on the main branch and weekly. OpenSSF Scorecard rates the practices of the repository. Each release attaches the SBOM of its production dependencies.
 
 ### Licences compatible with the AGPL
 
