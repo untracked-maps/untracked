@@ -1505,3 +1505,50 @@ export const MarkPlaceWithoutReservationWithTick: Story = {
     await waitFor(() => expect(signOfFacts('No reservations')).toBe(TICK_FACTS));
   }
 };
+
+const VERSAILLES_SHOWN: SheetPlace = {
+  id: 'versailles',
+  name: 'Château de Versailles',
+  kind: 'monument',
+  coordinates: { longitude: 2.120_36, latitude: 48.804_85 }
+};
+
+const OUT_OF_AREA_SHOWN =
+  'This place is outside the cities covered by our detailed data: only the information of the map is shown.';
+
+const outOfAreaShown: PlaceSheet = { status: 'open', place: VERSAILLES_SHOWN, from: 'link', outOfArea: true };
+
+export const SaysOnlyTheMapIsShownForPlaceOutOfArea: Story = {
+  args: renderedShown(outOfAreaShown).args,
+  play: async () => {
+    await waitFor(() => expect(screen.getByText(OUT_OF_AREA_SHOWN)).toBeVisible());
+  }
+};
+
+export const SaysItLastForPlaceOutOfArea: Story = {
+  args: renderedShown(outOfAreaShown).args,
+  play: async () => {
+    await waitFor(() => expect(screen.getByText(OUT_OF_AREA_SHOWN).nextElementSibling).toBeNull());
+  }
+};
+
+export const KeepsNameOfPlaceOutOfArea: Story = {
+  args: renderedShown(outOfAreaShown).args,
+  play: async () => {
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Château de Versailles' })).toBeVisible());
+  }
+};
+
+export const ShowsNoFooterToCorrectPlaceOutOfArea: Story = {
+  args: renderedShown(outOfAreaShown).args,
+  play: async () => {
+    await waitFor(() => expect(screen.queryByText('Is something missing or wrong?')).toBeNull());
+  }
+};
+
+export const SaysNothingOfCoverageForPlaceInsideCity: Story = {
+  args: renderedShown(openedShown(LUIGI_SHOWN)).args,
+  play: async () => {
+    await waitFor(() => expect(screen.queryByText(OUT_OF_AREA_SHOWN)).toBeNull());
+  }
+};
