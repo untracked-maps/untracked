@@ -711,6 +711,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["**/*.stories.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
     }
   ],
   "plugins": [
