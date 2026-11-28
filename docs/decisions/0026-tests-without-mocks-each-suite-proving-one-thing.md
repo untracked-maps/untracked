@@ -46,7 +46,7 @@ Gherkin scenarios are written before the code, for business rules only. A featur
 
 ### Unit tests, without a browser
 
-The unit tests prove the domain, the presenters and the logic of the libraries, and nothing that needs a browser: no interface, the map included, is unit tested. Today one suite runs the unit and component tests together, under one coverage threshold. The target is two suites, each its own job in CI, run in parallel, and a coverage of 100 % file by file of the domain, the presenters and the logic of the libraries, by the unit tests alone. Target, tracked by #144.
+The unit tests prove the domain, the presenters and the logic of the libraries, and nothing that needs a browser: no interface, the map included, is unit tested. The unit and component tests are two suites, each its own job in CI, run in parallel. The unit tests alone cover the domain, the presenters and the logic of the libraries at 100 % file by file; a file that only drives the map or the page is excluded by name, as from mutation. A unit test imports neither the browser mode, nor a browser driver, nor a component.
 
 ### Stories for every page and component
 
@@ -127,3 +127,4 @@ The components would be mutated too. A browser error under load counts as a kill
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-28, marc-gavanier: the unit and component suites split.

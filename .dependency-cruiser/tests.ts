@@ -17,5 +17,22 @@ export const FORBIDDEN_TESTS: IForbiddenRuleType[] = [
       'A test reads only the JSON files of its own folder, the data it tests, never a data set shared with other tests. The check of the translations reads them all.',
     from: { path: `^(.+)/[^/]+${TESTS}`, pathNot: '^src/libraries/i18n/messages[.]spec[.]ts$' },
     to: { path: '[.]json$', pathNot: '^$1/[^/]+[.]json$' }
+  },
+  {
+    name: 'unit-tests-without-browser',
+    severity: 'error',
+    comment:
+      'A unit test runs without a browser: it never imports Vitest browser mode, Playwright, Testing Library or a Svelte component, which only the component tests run in Chromium.',
+    from: { path: '[.]spec[.]ts$', pathNot: '[.]svelte[.]spec[.]ts$' },
+    to: {
+      path: [
+        '(?:^|node_modules/)vitest/browser',
+        '(?:^|node_modules/)@vitest/browser',
+        '(?:^|node_modules/)vitest-browser-',
+        '(?:^|node_modules/)(?:@playwright/|playwright(?:-core)?(?:/|$))',
+        '(?:^|node_modules/)@testing-library/',
+        '[.]svelte$'
+      ]
+    }
   }
 ];

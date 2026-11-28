@@ -42,7 +42,7 @@ The unit tests of a domain exercise it through its highest entry point: the use 
 
 ### Every file of the domain covered by its own unit tests
 
-The domain, the presenters and the logic of the libraries are covered entirely by unit tests alone, file by file, in lines, branches, functions and statements; a branch that only another suite reaches is not covered. Today the threshold applies to the code as a whole, and the component tests count toward it. Target, tracked by #144.
+The domain, the presenters and the logic of the libraries are covered entirely by unit tests alone, file by file, in lines, branches, functions and statements; a branch that only another suite reaches is not covered.
 
 ### Consequences
 
@@ -88,3 +88,4 @@ Small tests close to the code. But a branch reached only by a scenario is not ch
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-28, marc-gavanier: coverage measured file by file, by the unit tests alone.

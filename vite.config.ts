@@ -78,15 +78,22 @@ const config: ViteUserConfig = defineConfig({
     sequence: { shuffle: true },
     coverage: {
       provider: 'v8',
-      thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
-      include: ['src/{features,libraries,configuration}/**/*.{ts,svelte}'],
-      exclude: ['**/index.ts', '**/*.steps.ts', 'src/libraries/*/cli.ts']
+      thresholds: { lines: 100, branches: 100, functions: 100, statements: 100, perFile: true },
+      include: ['src/{configuration,features,libraries}/**/*.ts'],
+      exclude: [
+        '**/*.spec.ts',
+        '**/*.steps.ts',
+        'src/libraries/*/cli.ts',
+        '**/ui/**/!(*.presenter).ts',
+        'src/features/map/abilities/show-map/implementation/openfreemap/style/{boundaries,buildings,colours,fonts,house-numbers,land,pedestrian,places,rail,road-names,roads,sprite,sprite-icons,stations,tiles,water}.ts',
+        'src/libraries/design/{long-press,map-covers}.ts'
+      ]
     },
     projects: [
       {
         extends: './vite.config.ts',
         test: {
-          name: 'client',
+          name: 'component',
           browser: {
             enabled: true,
             provider: playwright(),
@@ -101,7 +108,7 @@ const config: ViteUserConfig = defineConfig({
       {
         extends: './vite.config.ts',
         test: {
-          name: 'server',
+          name: 'unit',
           environment: 'node',
           include: ['src/**/*.spec.ts'],
           exclude: ['src/**/*.svelte.spec.ts']
