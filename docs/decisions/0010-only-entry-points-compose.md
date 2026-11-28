@@ -49,7 +49,7 @@ A route holds no rule and no markup of its own: it applies use cases to adapters
 
 ### The page lives in a feature, with slots
 
-The component of a page lives in a feature, and receives what other abilities or features show through slots, which the route fills, so that two abilities show together without importing each other. The properties of a page are grouped into objects of the domain rather than passed one by one.
+Each route renders one page, the component of a feature in its `ui/pages/` folder. The page receives through slots what other abilities or features show, so that two abilities show together without importing each other: a slot is the component that a route puts into a page, in the `ui/slots/` folder of its ability or feature, named `<name>.slot.svelte`. A slot that gathers several abilities, such as the sheet of a place or the menu of the layers, receives their parts as slots in turn, which the route fills too. Of the components of a feature, a route imports only pages and slots, and holds no markup of its own besides them; dependency-cruiser checks the imports. The properties of a page are grouped into objects of the domain rather than passed one by one.
 
 ### No module beside a route
 
