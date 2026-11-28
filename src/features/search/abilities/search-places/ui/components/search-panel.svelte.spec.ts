@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { SearchState } from '../../domain/search-places';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 import type { SearchPanel } from './combobox.presenter';
-import SearchPlaces from './search-places.svelte';
 
 const IDLE: Observable<SearchState> = of({ kind: 'idle' });
 

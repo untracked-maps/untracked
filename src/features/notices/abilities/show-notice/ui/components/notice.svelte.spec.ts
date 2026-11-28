@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Notice } from '../../domain/show-notice';
-import NoticeCard from './notice.svelte';
+import NoticeCard from '../slots/notice.slot.svelte';
 
 type Seen = {
   readonly events: string[];

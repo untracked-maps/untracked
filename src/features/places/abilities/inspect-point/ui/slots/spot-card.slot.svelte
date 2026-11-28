@@ -13,7 +13,7 @@
   import '#libraries/design/tokens.css';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
-  import { spotCardOf } from './spot-card.presenter';
+  import { spotCardOf } from '../components/spot-card.presenter';
 
   type Props = {
     readonly spot: Observable<InspectedSpot>;

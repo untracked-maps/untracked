@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import ZoomButtons from './zoom-buttons.svelte';
+import ZoomButtons from '../slots/zoom-buttons.slot.svelte';
 import type { ZoomStep } from './zoom-overlay';
 
 const pressed = async (name: string): Promise<readonly ZoomStep[]> => {

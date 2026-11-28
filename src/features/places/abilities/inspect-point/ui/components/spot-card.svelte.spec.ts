@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
-import SpotCard from './spot-card.svelte';
+import SpotCard from '../slots/spot-card.slot.svelte';
 
 const LOUVRE: Coordinates = { longitude: 2.337_64, latitude: 48.860_61 };
 

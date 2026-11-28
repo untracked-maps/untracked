@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type Locator, page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { RecentPlace, RecentPlaces } from '../../domain/recent-searches';
-import RecentSearches from './recent-searches.svelte';
+import RecentSearches from '../slots/recent-searches.slot.svelte';
 
 const LOUVRE: RecentPlace = {
   id: 'musee-du-louvre',

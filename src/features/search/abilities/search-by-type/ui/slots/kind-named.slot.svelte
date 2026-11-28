@@ -3,8 +3,8 @@
   import { m } from '#i18n/messages';
   import Suggestion from '#libraries/design/suggestion.svelte';
   import type { CategoryKey } from '../../domain/categories';
-  import CategoryDot from './category-dot.svelte';
-  import { nameOf } from './category-names.presenter';
+  import CategoryDot from '../components/category-dot.svelte';
+  import { nameOf } from '../components/category-names.presenter';
 
   type Props = {
     readonly named: Observable<CategoryKey | undefined>;

@@ -5,7 +5,7 @@
   import { getLocale } from '#i18n/runtime';
   import '#libraries/design/tokens.css';
   import type { Glance } from '../../domain/glance-at-place';
-  import { toldOf } from './place-glance.presenter';
+  import { toldOf } from '../components/place-glance.presenter';
 
   type Props = {
     readonly glance: Observable<Glance>;

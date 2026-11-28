@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { HoursView } from '../../domain/show-opening-hours';
-import OpeningStatus from './opening-status.svelte';
+import OpeningStatus from '../slots/opening-status.slot.svelte';
 
 const OPEN: HoursView = {
   status: 'known',

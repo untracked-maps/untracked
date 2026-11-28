@@ -4,8 +4,8 @@
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import '#libraries/design/tokens.css';
   import type { Photos } from '../../domain/show-photos';
-  import { photoLoaded } from './photo-loaded';
-  import PhotoViewer from './photo-viewer.svelte';
+  import { photoLoaded } from '../components/photo-loaded';
+  import PhotoViewer from '../components/photo-viewer.svelte';
 
   type Props = {
     readonly photos: Observable<Photos>;

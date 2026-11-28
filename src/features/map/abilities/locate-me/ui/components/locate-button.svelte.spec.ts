@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { locateMe } from '../../domain/locate-me';
 import { inMemoryLocate } from '../../implementation/in-memory/in-memory-locate';
-import LocateButton from './locate-button.svelte';
+import LocateButton from '../slots/locate-button.slot.svelte';
 
 const NOTRE_DAME = { kind: 'located', position: { longitude: 2.3499, latitude: 48.853 } } as const;
 

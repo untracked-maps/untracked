@@ -8,7 +8,7 @@
   import '#libraries/design/sheet-card.css';
   import '#libraries/design/tokens.css';
   import type { DistrictSheet } from '../../domain/open-district';
-  import { districtShownOf } from './district-sheet.presenter';
+  import { districtShownOf } from '../components/district-sheet.presenter';
 
   type Props = {
     readonly sheet: Observable<DistrictSheet>;

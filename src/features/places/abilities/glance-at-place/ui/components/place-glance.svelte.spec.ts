@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Glance } from '../../domain/glance-at-place';
-import PlaceGlance from './place-glance.svelte';
+import PlaceGlance from '../slots/place-glance.slot.svelte';
 
 const hours = createRawSnippet(() => ({ render: (): string => '<div><dt>Opening hours</dt><dd>Open</dd></div>' }));
 

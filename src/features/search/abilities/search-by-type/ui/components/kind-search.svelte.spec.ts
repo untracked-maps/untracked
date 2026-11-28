@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import type { Place } from '../../../../domain/place';
 import type { CategoryKey } from '../../domain/categories';
 import type { KindSearch } from '../../domain/search-by-type';
-import KindSearchPanel from './kind-search.svelte';
+import KindSearchPanel from '../slots/kind-search.slot.svelte';
 
 const GARCIA: Place = {
   id: 'cafe-garcia',

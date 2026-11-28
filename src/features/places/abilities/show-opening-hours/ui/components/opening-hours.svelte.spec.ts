@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { WeekDay } from '../../domain/opening-hours';
 import type { HoursView } from '../../domain/show-opening-hours';
-import OpeningHours from './opening-hours.svelte';
+import OpeningHours from '../slots/opening-hours.slot.svelte';
 
 const NINE_TO_SEVEN = { kind: 'open', ranges: [{ from: { hour: 9, minute: 0 }, to: { hour: 19, minute: 0 } }] } as const;
 

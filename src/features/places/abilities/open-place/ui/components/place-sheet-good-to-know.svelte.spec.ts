@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { PlaceSheet } from '../../domain/open-place';
-import PlaceSheetCard from './place-sheet.svelte';
+import PlaceSheetCard from '../slots/place-sheet.slot.svelte';
 
 const BUTTES_CHAUMONT: PlaceSheet = {
   status: 'open',

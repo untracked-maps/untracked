@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
-import PhotoStrip from './photo-strip.svelte';
+import PhotoStrip from '../slots/photo-strip.slot.svelte';
 
 const NAME = 'Café de Flore';
 

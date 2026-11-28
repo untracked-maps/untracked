@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { ThemeChoice } from '../../domain/choose-theme';
 import { localThemeChoice } from '../../implementation/browser/local-theme-choice';
-import ThemeSwitcher from './theme-switcher.svelte';
+import ThemeSwitcher from '../slots/theme-switcher.slot.svelte';
 
 describe('theme switcher', () => {
   it('groups the themes under a label', async () => {

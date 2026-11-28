@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Glance } from '../../domain/glance-at-place';
-import PlaceFreshness from './place-freshness.svelte';
+import PlaceFreshness from '../slots/place-freshness.slot.svelte';
 
 const VERIFIED: Glance = { columns: [], freshness: { state: 'verified', checked: { year: 2026, month: 3 } } };
 

@@ -5,7 +5,7 @@
   import '#libraries/design/tokens.css';
   import type { StationView } from '../../domain/show-station';
   import type { Coordinates } from '../../domain/station-exits';
-  import { accessText, exitsCut, exitsShown, exitText, lineName, toldText } from './station.presenter';
+  import { accessText, exitsCut, exitsShown, exitText, lineName, toldText } from '../components/station.presenter';
 
   type Props = {
     readonly station: Observable<StationView>;

@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import type { Found } from '../../../../domain/found';
 import type { Place } from '../../../../domain/place';
 import type { SearchState } from '../../domain/search-places';
-import SearchPlaces from './search-places.svelte';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 
 const ORSAY: Place = {
   id: 'musee-d-orsay',

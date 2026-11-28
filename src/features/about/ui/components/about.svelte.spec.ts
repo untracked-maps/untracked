@@ -2,7 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import About from './about.svelte';
+import About from '../slots/about.slot.svelte';
 
 const languages = createRawSnippet(() => ({ render: (): string => '<nav aria-label="Language"></nav>' }));
 

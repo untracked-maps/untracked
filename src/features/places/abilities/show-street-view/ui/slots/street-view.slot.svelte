@@ -8,8 +8,8 @@
   import '../../../../ui/components/viewer-frame.css';
   import { fadeAfter, touchPoints } from '../../../../ui/components/swipe-down';
   import type { StreetView } from '../../domain/show-street-view';
-  import { type StreetGesture, type StreetGestureEvent, streetGesture } from './street-gesture';
-  import { thumbShown } from './thumb-shown.presenter';
+  import { type StreetGesture, type StreetGestureEvent, streetGesture } from '../components/street-gesture';
+  import { thumbShown } from '../components/thumb-shown.presenter';
 
   type Props = {
     readonly view: Observable<StreetView>;

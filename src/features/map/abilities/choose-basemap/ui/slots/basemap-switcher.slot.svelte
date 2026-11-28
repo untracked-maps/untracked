@@ -3,7 +3,7 @@
   import { m } from '#i18n/messages';
   import PictureChoice from '#libraries/design/picture-choice.svelte';
   import type { Basemap } from '../../domain/choose-basemap';
-  import { basemapOptions } from './basemap-switcher.presenter';
+  import { basemapOptions } from '../components/basemap-switcher.presenter';
 
   type Props = {
     readonly basemap: Observable<Basemap>;

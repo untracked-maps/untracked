@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { DistrictSheet } from '../../domain/open-district';
-import DistrictSheetCard from './district-sheet.svelte';
+import DistrictSheetCard from '../slots/district-sheet.slot.svelte';
 
 const MARAIS: DistrictSheet = {
   status: 'open',

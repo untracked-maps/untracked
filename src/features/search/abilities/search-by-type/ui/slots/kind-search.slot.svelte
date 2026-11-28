@@ -11,11 +11,11 @@
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import { type CategoryKey, CHIPS } from '../../domain/categories';
   import type { KindSearch } from '../../domain/search-by-type';
-  import CategoryDot from './category-dot.svelte';
-  import { nameOf } from './category-names.presenter';
-  import KindDot from './kind-dot.svelte';
-  import { categoryShownOf, categoryToggled } from './kind-search.presenter';
-  import { statusOf } from './kind-search-status.presenter';
+  import CategoryDot from '../components/category-dot.svelte';
+  import { nameOf } from '../components/category-names.presenter';
+  import KindDot from '../components/kind-dot.svelte';
+  import { categoryShownOf, categoryToggled } from '../components/kind-search.presenter';
+  import { statusOf } from '../components/kind-search-status.presenter';
 
   type Props = {
     readonly search: Observable<KindSearch>;

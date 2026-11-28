@@ -5,7 +5,7 @@
   import '#libraries/design/tokens.css';
   import { merge, type Observable, tap } from 'rxjs';
   import type { MapScene, MapView } from '../../domain/show-map';
-  import { camerasOf, viewOf } from './camera.presenter';
+  import { camerasOf, viewOf } from '../components/camera.presenter';
 
   type MapOverlay = (map: MapLibreMap) => Observable<unknown>;
 

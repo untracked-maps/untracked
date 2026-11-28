@@ -3,8 +3,8 @@ import { createRawSnippet, type Snippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 import type { SearchPanel } from './combobox.presenter';
-import SearchPlaces from './search-places.svelte';
 
 const SUGGESTIONS = ['<section aria-label=Suggestions>', '<p>Try these</p>', '</section>'].join('');
 

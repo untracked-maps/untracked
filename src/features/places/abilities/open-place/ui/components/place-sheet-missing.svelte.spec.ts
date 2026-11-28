@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { PlaceSheet } from '../../domain/open-place';
-import PlaceSheetCard from './place-sheet.svelte';
+import PlaceSheetCard from '../slots/place-sheet.slot.svelte';
 
 const MISSING: PlaceSheet = { status: 'missing', at: { longitude: 2.29, latitude: 48.86 } };
 
