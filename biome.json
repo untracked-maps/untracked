@@ -700,7 +700,14 @@
           "style": {
             "noDefaultExport": "off",
             "useExportsLast": "off",
+            "noMagicNumbers": "off",
             "noExcessiveLinesPerFile": "off"
+          },
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          },
+          "nursery": {
+            "noNull": "off"
           }
         }
       }

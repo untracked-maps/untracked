@@ -48,7 +48,7 @@
     "test:mutation": "stryker run",
     "test:mutation:incremental": "stryker run --incremental",
     "test:size": "size-limit",
-    "test:stories": "vitest run --project stories --coverage --coverage.include='src/libraries/design/**/*.svelte' --coverage.include='src/features/{about,appearance,languages,map,not-found,notices,privacy}/**/*.svelte' --coverage.exclude='**/*.story.svelte' --coverage.exclude=src/features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte",
+    "test:stories": "vitest run --project stories --coverage --coverage.include='src/libraries/design/**/*.svelte' --coverage.include='src/features/{places,about,appearance,languages,map,not-found,notices,privacy}/**/*.svelte' --coverage.exclude='**/*.story.svelte' --coverage.exclude=src/features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte",
     "test:unit": "vitest run --project unit --coverage",
     "test:watch": "vitest"
   },
