@@ -130,7 +130,7 @@ repos:
         stages: [pre-push]
       - id: pnpm-audit
         name: pnpm audit
-        entry: pnpm audit --prod
+        entry: pnpm audit
         language: system
         pass_filenames: false
         always_run: true
