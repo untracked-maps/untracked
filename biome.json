@@ -648,7 +648,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts", "**/*.stories.ts", "tests/e2e/**"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts", "**/*.story.ts", "tests/e2e/**"],
       "linter": {
         "rules": {
           "complexity": {
@@ -694,12 +694,13 @@
       }
     },
     {
-      "includes": ["**/*.stories.ts", ".storybook/**"],
+      "includes": ["**/*.stories.ts", "**/*.story.ts", ".storybook/**"],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off",
-            "useExportsLast": "off"
+            "useExportsLast": "off",
+            "noExcessiveLinesPerFile": "off"
           }
         }
       }
