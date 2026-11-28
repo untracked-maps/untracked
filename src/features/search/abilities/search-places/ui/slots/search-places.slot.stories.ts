@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
+import { firstValueFrom, NEVER, of, ReplaySubject, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet, type Snippet } from 'svelte';
 import { on } from 'svelte/events';
@@ -45,6 +45,14 @@ export const TheFieldOffersToSearchPlace: Story = {
 export const TheFieldHintsAtWhatToType: Story = {
   play: async () => {
     await expect(field()).toHaveAttribute('placeholder', 'Search a place or an address');
+  }
+};
+
+export const TheFieldTakesTextBeforeAnySearchState: Story = {
+  args: { state: NEVER },
+  play: async () => {
+    await typed();
+    await expect(field()).toHaveValue('louvre');
   }
 };
 

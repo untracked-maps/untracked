@@ -30,6 +30,10 @@ describe('suggestions of a search', () => {
     expect(offersSuggestions(false, { kind: 'idle' })).toBe(false);
   });
 
+  it('are offered before anything is searched', () => {
+    expect(offersSuggestions(true, undefined)).toBe(true);
+  });
+
   it('give way to the search once the visitor types', () => {
     expect(offersSuggestions(true, { kind: 'searching', query: 'louvre' })).toBe(false);
   });

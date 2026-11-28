@@ -769,6 +769,6 @@ export const LetsTheKeyboardReachItsContent: Story = {
   args: { ...MAIN_STORY.args, opening: 'full' },
   play: async (context) => {
     await context.userEvent.tab();
-    await waitFor(() => expect(context.canvas.getByRole('region', { name: 'Sheet content' })).toHaveFocus());
+    await waitFor(() => expect(context.canvas.getByRole('group', { name: 'Sheet content' })).toHaveFocus());
   }
 };

@@ -17,6 +17,7 @@ const messageOf = (state: SearchState): string => {
   return state.kind === 'unavailable' ? m.search_places_unavailable() : '';
 };
 
-const statusOf = (open: boolean, state: SearchState): string => (open ? messageOf(state) : '');
+const statusOf = (open: boolean, state: SearchState | undefined): string =>
+  open && state !== undefined ? messageOf(state) : '';
 
 export { statusOf };

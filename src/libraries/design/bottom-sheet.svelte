@@ -142,8 +142,9 @@
   data-sheet-open={!covered || undefined}
   {@attach sized(height, covered)}
 >
-  <section
+  <div
     class={['scroller', $sheet.stop === 'full' && 'scrolls']}
+    role="group"
     aria-label={contentLabel}
     tabindex="0"
     ontouchstart={touched}
@@ -166,7 +167,7 @@
       </div>
       {@render children()}
     </div>
-  </section>
+  </div>
 </div>
 
 <style>

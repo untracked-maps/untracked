@@ -16,6 +16,10 @@ describe('status of a search', () => {
     expect(statusOf(false, { kind: 'searching', query: 'louvre' })).toBe('');
   });
 
+  it('is silent before the search has a state', () => {
+    expect(statusOf(true, undefined)).toBe('');
+  });
+
   it('is silent before the visitor types', () => {
     expect(statusOf(true, { kind: 'idle' })).toBe('');
   });
