@@ -5,7 +5,7 @@
   import '#libraries/design/tokens.css';
   import type { StationView } from '../../domain/show-station';
   import type { Coordinates } from '../../domain/station-exits';
-  import { accessText, exitText, lineName, toldText } from './station.presenter';
+  import { accessText, exitsCut, exitsShown, exitText, lineName, toldText } from './station.presenter';
 
   type Props = {
     readonly station: Observable<StationView>;
@@ -18,13 +18,9 @@
 
   const uid = $props.id();
 
-  const FIRST_EXITS = 4;
-
   const opened = new Subject<string>();
 
   const allExitsOf = opened.pipe(startWith(undefined));
-
-  const cut = (id: string, count: number): boolean => $allExitsOf !== id && count > FIRST_EXITS;
 
   const coloured =
     (colour: string, textColour: string) =>
@@ -76,9 +72,7 @@
     <section aria-labelledby="{uid}-exits">
       <h3 id="{uid}-exits">{m.station_exits()}</h3>
       <ul class="exits">
-        {#each cut($station.id, $station.exits.length)
-          ? $station.exits.slice(0, FIRST_EXITS)
-          : $station.exits as exit, index (index)}
+        {#each exitsShown($station.exits, $station.id, $allExitsOf) as exit, index (index)}
           <li>
             <button type="button" onclick={(): void => onExit(exit.coordinates)}>
               <span class="square" aria-hidden="true"></span>
@@ -88,7 +82,7 @@
           </li>
         {/each}
       </ul>
-      {#if cut($station.id, $station.exits.length)}
+      {#if exitsCut($station.exits, $station.id, $allExitsOf)}
         <button type="button" class="all" onclick={(): void => opened.next($station.id)}>
           {m.station_all_exits({ count: $station.exits.length })}
         </button>

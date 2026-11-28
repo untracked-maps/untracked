@@ -79,7 +79,7 @@
           <div class="heading">
             <hgroup>
               <h2 id="{uid}-name">{place.name}</h2>
-              <p>{$typed ?? typeOf(place)}</p>
+              <p>{typeOf(place, $typed)}</p>
               {@render local(localNameOf(place))}
             </hgroup>
             {@render freshness?.()}

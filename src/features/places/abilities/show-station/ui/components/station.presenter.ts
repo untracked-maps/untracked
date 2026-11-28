@@ -66,4 +66,12 @@ const linesServed = (view: StationView): string | undefined => {
   return [...new Set(lines.map(familyOf))].map((family) => FAMILY_NAMES[family]({ ref: refsOf(lines, family) })).join(' · ');
 };
 
-export { accessText, exitText, lineName, linesServed, toldText };
+const FIRST_EXITS = 4;
+
+const exitsCut = (exits: readonly unknown[], station: string, whole: string | undefined): boolean =>
+  whole !== station && exits.length > FIRST_EXITS;
+
+const exitsShown = <Exit>(exits: readonly Exit[], station: string, whole: string | undefined): readonly Exit[] =>
+  exitsCut(exits, station, whole) ? exits.slice(0, FIRST_EXITS) : exits;
+
+export { accessText, exitsCut, exitsShown, exitText, lineName, linesServed, toldText };

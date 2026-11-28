@@ -161,3 +161,13 @@ describe('the type of a place', () => {
     expect(typeOf({ kind: 'attraction', tags: Object.fromEntries([['toilets', 'yes']]) })).toBe('Attraction');
   });
 });
+
+describe('the type shown on the sheet of a place', () => {
+  it('is the type the visitor searched for', () => {
+    expect(typeOf({ kind: 'bakery' }, 'Vegan bakery')).toBe('Vegan bakery');
+  });
+
+  it('is the type of the place otherwise', () => {
+    expect(typeOf({ kind: 'bakery' }, undefined)).toBe('Bakery');
+  });
+});

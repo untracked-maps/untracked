@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
-import { freshnessText, toldOf } from './place-glance.presenter';
+import { freshnessText, isVerified, toldOf } from './place-glance.presenter';
 
 const away = (metres: number): string => toldOf({ kind: 'distance', metres }, 'en').value;
 
@@ -97,5 +97,15 @@ describe('the freshness line in French', () => {
 
   it('writes December as the last month', () => {
     expect(freshnessText({ state: 'verified', checked: { year: 2025, month: 12 } }, 'fr')).toBe('Infos vérifiées en déc. 2025');
+  });
+});
+
+describe('the freshness of a place', () => {
+  it('is verified when checked lately', () => {
+    expect(isVerified({ state: 'verified', checked: { year: 2025, month: 3 } })).toBe(true);
+  });
+
+  it('is not verified when checked long ago', () => {
+    expect(isVerified({ state: 'not verified', checked: { year: 2019, month: 3 } })).toBe(false);
   });
 });

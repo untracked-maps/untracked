@@ -106,7 +106,10 @@ const labelOf = ({ kind, tags }: Typed): Label => {
   return precise === undefined ? (TYPES.get(kind) ?? m.place_sheet_type_none) : PRECISE_TYPES[precise];
 };
 
-const typeOf = (place: Typed): string => {
+const typeOf = (place: Typed, searched?: string): string => {
+  if (searched !== undefined) {
+    return searched;
+  }
   const type = labelOf(place)();
   const cuisineName = CUISINES.get(place.cuisine);
   return cuisineName === undefined ? type : m.place_sheet_type_with_cuisine({ type, cuisine: cuisineName() });

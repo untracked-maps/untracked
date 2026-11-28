@@ -29,7 +29,7 @@
 
   const uid = $props.id();
 
-  const card = $derived($spot.kind === 'none' ? undefined : { ...spotCardOf($spot, $addressLine), at: $spot.spot });
+  const card = $derived(spotCardOf($spot, $addressLine));
 
   const copying = (address: string | undefined): ReturnType<typeof longPress> | undefined =>
     address === undefined ? undefined : longPress({ onPress: (): void => onCopy(address), vibrate });
