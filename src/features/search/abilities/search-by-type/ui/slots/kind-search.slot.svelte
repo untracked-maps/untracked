@@ -87,6 +87,7 @@
       {covered}
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
+      contentLabel={m.sheet_content()}
       onHeight={onSheetHeight}
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>

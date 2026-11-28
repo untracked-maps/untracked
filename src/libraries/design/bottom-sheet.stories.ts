@@ -147,6 +147,7 @@ const PANEL_STORY: Story = {
 const WINDOW_STORY: Story = {
   args: {
     growLabel: 'Grow',
+    contentLabel: 'Sheet content',
     reduceLabel: 'Reduce',
     children: createRawSnippet(() => ({
       render: (): string => '<div><p>Opening hours</p><dialog><p>Photo 1 of 3</p></dialog></div>'
@@ -760,5 +761,14 @@ export const UnderWindowStaysStillUnderFingerOnWindowOpenedFromIt: Story = {
   ...WINDOW_STORY,
   play: async (context) => {
     expect(await heightAfterSwipeOn(context, 'Photo 1 of 3')).toBe('still');
+  }
+};
+
+export const LetsTheKeyboardReachItsContent: Story = {
+  ...MAIN_STORY,
+  args: { ...MAIN_STORY.args, opening: 'full' },
+  play: async (context) => {
+    await context.userEvent.tab();
+    await waitFor(() => expect(context.canvas.getByRole('region', { name: 'Sheet content' })).toHaveFocus());
   }
 };

@@ -13,6 +13,11 @@ import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-pa
 
 const PATH_SEPARATOR = /[/\\]/u;
 
+const SCROLLABLE_REGIONS: readonly string[] = [
+  'src/libraries/design/bottom-sheet.svelte',
+  'src/features/places/abilities/show-street-view/ui/slots/street-view.slot.svelte'
+];
+
 const SVELTEKIT_ANNOUNCER_STYLE =
   'position: absolute; left: 0; top: 0; clip: rect(0 0 0 0); clip-path: inset(50%); overflow: hidden; white-space: nowrap; width: 1px; height: 1px';
 
@@ -36,7 +41,9 @@ const config: ViteUserConfig = defineConfig({
   plugins: [
     sveltekit({
       compilerOptions: {
-        runes: ({ filename }) => (filename.split(PATH_SEPARATOR).includes('node_modules') ? undefined : true)
+        runes: ({ filename }) => (filename.split(PATH_SEPARATOR).includes('node_modules') ? undefined : true),
+        warningFilter: ({ code, filename = '' }) =>
+          !(code === 'a11y_no_noninteractive_tabindex' && SCROLLABLE_REGIONS.some((region) => filename.endsWith(region)))
       },
       adapter: adapter(),
       version: { name: version },

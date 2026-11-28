@@ -7,9 +7,13 @@ type Point = readonly [x: number, y: number];
 
 type SheetContext = StoryContext<ComponentProps<typeof BottomSheet>>;
 
-const SHEET_LABELS = { growLabel: 'Enlarge the sheet', reduceLabel: 'Reduce the sheet' } as const;
+const SHEET_LABELS = {
+  growLabel: 'Enlarge the sheet',
+  reduceLabel: 'Reduce the sheet',
+  contentLabel: 'Sheet content'
+} as const;
 
-const sheetContent = (height: number, inner = '<a href="/">Details</a>'): Snippet =>
+const sheetContent = (height: number, inner = '<span>Details</span>'): Snippet =>
   createRawSnippet(() => ({ render: (): string => `<div style="block-size: ${height}px">${inner}</div>` }));
 
 const sheetIn = ({ canvasElement }: SheetContext): HTMLElement =>

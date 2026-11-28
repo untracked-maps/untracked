@@ -219,8 +219,8 @@ export const FollowsTheSpotInspected: Story = {
 };
 
 export const AnnouncesTheSpotInspected: Story = {
-  play: ({ canvas }) => {
-    expect(canvas.getByRole('region').closest('.spot')).toHaveAttribute('aria-live', 'polite');
+  play: async ({ canvas }) => {
+    expect((await canvas.findAllByRole('region')).at(-1)?.closest('.spot')).toHaveAttribute('aria-live', 'polite');
   }
 };
 
@@ -442,13 +442,16 @@ export const TellsTheHeightOfItsSheet: Story = inSheet({
 export const IsNotDrawnAsCardInsideTheSheet: Story = inSheet({
   play: async ({ canvas }) => {
     await settled();
-    expect(canvas.getByRole('region').querySelector('.floating')).toHaveStyle({ boxShadow: 'none', paddingTop: '0px' });
+    expect(canvas.getAllByRole('region').at(-1)?.querySelector('.floating')).toHaveStyle({
+      boxShadow: 'none',
+      paddingTop: '0px'
+    });
   }
 });
 
 export const TakesTheWholeWidthOfTheScreen: Story = inSheet({
   play: async ({ canvas }) => {
     await settled();
-    expect(canvas.getByRole('region')).toHaveStyle({ inlineSize: '390px' });
+    expect(canvas.getAllByRole('region').at(-1)).toHaveStyle({ inlineSize: '390px' });
   }
 });

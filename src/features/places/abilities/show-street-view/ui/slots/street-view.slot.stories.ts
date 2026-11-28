@@ -21,8 +21,6 @@ const opened = async ({ canvas, userEvent }: Context): Promise<void> => {
   await screen.findByRole('dialog', { name: `Street view: ${NAME}` });
 };
 
-const PANORAMA_NOT_FOCUSABLE = { a11y: { test: 'todo' } } as const;
-
 const panorama = (): Element => document.querySelector('.pano') ?? document.body;
 
 const heights = new BehaviorSubject(700);
@@ -73,7 +71,6 @@ type Story = StoryObj<typeof StreetView>;
 const onTallPhone = (): Promise<void> => page.viewport(412, 915);
 
 const touching = (story: Story): Story => ({
-  parameters: { a11y: { test: 'todo' } },
   beforeEach: onTallPhone,
   ...story,
   args: { view: of(RODIN), sheetHeight: of(0), source: (): string => PANORAMA, ...story.args }
@@ -127,7 +124,6 @@ export const Is112PxWideOnPhone: Story = {
 };
 
 export const TellsHowToLookAround: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     await waitFor(() => expect(screen.getByText('Street view · scroll to look around')).toBeVisible());
@@ -135,7 +131,6 @@ export const TellsHowToLookAround: Story = {
 };
 
 export const ShowsTheWholePicture: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     await waitFor(() => expect(screen.getByRole('img', { name: `360° view in front of ${NAME}` })).toBeVisible());
@@ -143,7 +138,6 @@ export const ShowsTheWholePicture: Story = {
 };
 
 export const CreditsThePictureAsSample: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     await waitFor(() => expect(screen.getByText('Sample image')).toBeVisible());
@@ -151,7 +145,6 @@ export const CreditsThePictureAsSample: Story = {
 };
 
 export const OpensFacingThePlace: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     expect(Math.round(panorama().scrollLeft)).toBe(Math.round(0.75 * panorama().scrollWidth - panorama().clientWidth / 2));
@@ -159,7 +152,6 @@ export const OpensFacingThePlace: Story = {
 };
 
 export const IsOnBlack: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     expect(getComputedStyle(screen.getByRole('dialog')).backgroundColor).toBe('rgb(0, 0, 0)');
@@ -167,7 +159,6 @@ export const IsOnBlack: Story = {
 };
 
 export const ClosesWithItsRoundButton: Story = {
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     await context.userEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -177,7 +168,6 @@ export const ClosesWithItsRoundButton: Story = {
 
 export const ClosesWhenAskedTo: Story = {
   args: { closable: { ...NEVER_ASKED, closings } },
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     closings.next();
@@ -194,7 +184,6 @@ export const TellsWhenItOpens: Story = {
       }
     }
   },
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     expect(toldOpening).toEqual([true]);
@@ -210,7 +199,6 @@ export const TellsWhenItCloses: Story = {
       }
     }
   },
-  parameters: PANORAMA_NOT_FOCUSABLE,
   play: async (context) => {
     await opened(context);
     await context.userEvent.click(screen.getByRole('button', { name: 'Close' }));
@@ -268,3 +256,11 @@ export const PutsThePictureBackWhenItLeavesTheScreen: Story = touching({
     await waitFor(() => expect(property('--drop')).toBe('0px'));
   }
 });
+
+export const LetsTheKeyboardReachThePanorama: Story = {
+  play: async (context) => {
+    await opened(context);
+    await context.userEvent.tab();
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Panorama, scroll it with the arrow keys' })).toHaveFocus());
+  }
+};

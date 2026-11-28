@@ -721,6 +721,19 @@
           }
         }
       }
+    },
+    {
+      "includes": [
+        "src/libraries/design/bottom-sheet.svelte",
+        "src/features/places/abilities/show-street-view/ui/slots/street-view.slot.svelte"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
     }
   ],
   "plugins": [
