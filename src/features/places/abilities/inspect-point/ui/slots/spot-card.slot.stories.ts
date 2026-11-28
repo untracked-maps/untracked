@@ -419,10 +419,10 @@ export const CanBeEnlargedWithTheGrip: Story = inSheet({
 });
 
 export const CanBeReducedOnceItFillsSmallScreen: Story = inSheet({
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas }) => {
     await settled();
     await page.viewport(390, 400);
-    await userEvent.click(await canvas.findByRole('button', { name: 'Enlarge the sheet' }));
+    await page.getByRole('button', { name: 'Enlarge the sheet' }).click();
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Reduce the sheet' })).toBeVisible(), { timeout: 4000 });
   }
 });
