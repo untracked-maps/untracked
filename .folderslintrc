@@ -19,6 +19,7 @@
     "src/features/*/implementation/*/**",
     "src/features/*/ui/components/**",
     "src/features/*/ui/pages/**",
+    "src/features/*/ui/layouts/**",
     "src/features/*/ui/slots/**",
     "src/features/*/abilities/*/domain/**",
     "src/features/*/abilities/*/implementation/*/**",
