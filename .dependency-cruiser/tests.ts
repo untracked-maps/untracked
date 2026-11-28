@@ -34,5 +34,23 @@ export const FORBIDDEN_TESTS: IForbiddenRuleType[] = [
         '[.]svelte$'
       ]
     }
+  },
+  {
+    name: 'stories-of-their-own-component',
+    severity: 'error',
+    comment: 'A story exercises the component whose name it bears, and through it all it holds: it imports no other component.',
+    from: { path: '^(.+)/([^/]+)[.]stories[.]ts$' },
+    to: { path: '[.]svelte$', pathNot: '^$1/$2[.]svelte$' }
+  },
+  {
+    name: 'feature-stories-of-pages-and-slots',
+    severity: 'error',
+    comment:
+      'In a feature, only pages and slots have stories: the other components are reached through the page or the slot that holds them.',
+    from: {
+      path: '^src/features/.+[.]stories[.]ts$',
+      pathNot: '^src/features/.+/ui/(?:pages|slots)/[^/]+[.]stories[.]ts$'
+    },
+    to: {}
   }
 ];
