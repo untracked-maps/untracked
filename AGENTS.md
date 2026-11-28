@@ -11,7 +11,7 @@ Untracked Maps is a static map web app. The [README](README.md) says what it doe
 
 `pnpm exec prek run --all-files --hook-stage pre-push` runs every check, tests included. Commits run the fast checks; pushes add Vitest, Cucumber and `pnpm audit`; CI runs them all, plus the end-to-end tests and Lighthouse.
 
-While working, run the fast checks on what you touch: `pnpm check`, Biome, and `pnpm exec vitest run <paths>`. Run the slow ones once, at the end of a change, to validate it: the end-to-end tests, `pnpm test:mutation:incremental` and `pnpm test:lighthouse:quick`; CI runs the full Lighthouse audit. When one fails, fix it, rerun that check, then the whole set once more.
+While working, run the fast checks on what you touch: `pnpm check`, Biome, and `pnpm exec vitest run <paths>`. The hooks check each commit and each push. The long checks, the end-to-end tests, mutation and Lighthouse, run in CI on each pull request: they need not run locally. When CI fails, fix the cause in a new commit.
 
 - **Architecture**: dependency-cruiser and folderslint enforce [0006](docs/decisions/0006-features-and-abilities-on-a-hexagonal-core.md). Features never import each other; abilities never import each other; domains import only themselves and the packages of `DOMAIN_PACKAGES`: `rxjs` and the libraries that implement a standard ([0012](docs/decisions/0012-the-shape-of-external-data-comes-from-a-standard.md)). No barrel file: modules are imported directly, through the `#features/*` subpath imports from routes. Do not add a package exception to `.dependency-cruiser.ts` without a reason in the commit.
 - **Types**: strict TypeScript 6 with the extra flags of `tsconfig.json`; `svelte-check` fails on warnings. Everything exported has an explicit type; no `enum` or `namespace`. No `any`, no `as` casts but `as const`, no `!`: Biome enforces all three.
@@ -33,11 +33,20 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 ## Writing tests
 
 - Test first: a failing test, the minimal code, then clean up, one behaviour at a time.
+- Gherkin comes before the code, for business rules only, never for what a screen shows.
+- A domain is tested through its main function, with doubles that hold no logic, and covered entirely, file by file ([0014](docs/decisions/0014-one-shape-of-the-domain-tested-through-its-use-case.md)).
+- Never skip a test, whatever the test. A deleted test needs no issue: coverage and mutation decide.
 - Each test writes its own inputs, in the scenario's tables or in the test itself: never the fake places, Faker or a JSON file of another folder, as dependency-cruiser enforces ([0026](docs/decisions/0026-tests-without-mocks-each-suite-proving-one-thing.md)).
 - No mocks or spies: pass fakes for ports and observe returned values. One assertion per test, no loop or branch in a test body. The `.grit/` plugins enforce no mock and one assertion per test. Test names state the behaviour.
 - Component tests are `*.svelte.spec.ts` and run in Chromium; unit tests are `*.spec.ts`; an ability's rules are Gherkin scenarios in `<ability>.ability.md`.
 - Accessibility targets WCAG 2.2 AA; the end-to-end tests run axe-core.
 - In end-to-end tests, never wait for a text that depends on the map's centre while the map flies, and never time an animation.
+
+## Working
+
+- Never pass `--no-verify` to git: the hooks are the first check, and the Claude Code settings of the repository refuse the command.
+- A large refactoring has its own pull request; a small one has its own commit, apart from the change of behaviour.
+- Every new automated rule is proven by a deliberate violation, shown in its pull request.
 
 ## Decisions
 
