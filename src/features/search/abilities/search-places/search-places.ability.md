@@ -155,3 +155,25 @@
 
 - When the visitor chooses a museum at 48.86061, 2.33764
 - Then the map is told nothing by the search
+
+## Rule: A result chosen opens the card of its spot, the sheet of its district or the sheet of its place
+
+### Scenario: An address chosen opens the card of its spot, with its address
+
+- When the visitor picks the result of kind "address" from the search
+- Then the card of the spot at 48.8585, 2.3262 opens, at "75007 Paris"
+
+### Scenario: A street chosen opens the card of its spot, with its address
+
+- When the visitor picks the result of kind "street" from the search
+- Then the card of the spot at 48.8585, 2.3262 opens, at "75007 Paris"
+
+### Scenario: A district chosen opens its sheet
+
+- When the visitor picks the result of kind "district" from the search
+- Then the sheet of the district "Saint-Germain" opens, in "75007 Paris"
+
+### Scenario: A place chosen opens its sheet, telling where it was chosen
+
+- When the visitor picks the result of kind "museum" from the kind list
+- Then the sheet of the place "chosen" opens, chosen from the "kind list"

@@ -1,7 +1,7 @@
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Found } from '../../../domain/found';
-import { addressesChosenAt } from './chosen-place';
+import { addressesChosenAt, type ChoiceOrigin, chosenOpened } from './chosen-place';
 
 type Chosen = Pick<Found, 'kind' | 'coordinates'>;
 
@@ -41,5 +41,48 @@ describe('where an address chosen stands', () => {
     scheduler().run(({ cold, expectObservable }) => {
       expectObservable(addressesChosenAt(cold('d', CHOSEN))).toBe('-');
     });
+  });
+});
+
+const RESULT = {
+  id: 'result',
+  name: 'Saint-Germain',
+  address: { postalCode: '75007', addressLocality: 'Paris', addressCountry: 'FR' },
+  coordinates: BAC
+};
+
+const openedBy = (kind: string, from: ChoiceOrigin): unknown => {
+  const opened: unknown[] = [];
+  chosenOpened({
+    spot: (spot) => {
+      opened.push({ spot });
+    },
+    district: (district) => {
+      opened.push({ district });
+    },
+    place: (place) => {
+      opened.push({ place });
+    }
+  })({ ...RESULT, kind }, from);
+  return opened;
+};
+
+describe('what a result chosen opens', () => {
+  it('is the card of the spot of an address, with its address', () => {
+    expect(openedBy('address', 'search')).toEqual([{ spot: { spot: BAC, address: RESULT.address } }]);
+  });
+
+  it('is the card of the spot of a street, with its address', () => {
+    expect(openedBy('street', 'search')).toEqual([{ spot: { spot: BAC, address: RESULT.address } }]);
+  });
+
+  it('is the sheet of a district, named with its postal code and locality', () => {
+    expect(openedBy('district', 'search')).toEqual([
+      { district: { name: 'Saint-Germain', postalCode: '75007', addressLocality: 'Paris', coordinates: BAC } }
+    ]);
+  });
+
+  it('is the sheet of a place, telling where it was chosen', () => {
+    expect(openedBy('museum', 'kind list')).toEqual([{ place: { id: 'result', from: 'kind list' } }]);
   });
 });

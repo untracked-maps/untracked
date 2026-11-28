@@ -1,6 +1,6 @@
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom, of, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { lazyOpeningHours } from './lazy-opening-hours';
+import { lazyOpeningHours, preloadedOpeningHours } from './lazy-opening-hours';
 
 describe('opening hours read by a library loaded on demand', () => {
   it('reads the opening hours of a place', async () => {
@@ -12,5 +12,11 @@ describe('opening hours read by a library loaded on demand', () => {
         country: { code: 'FR', region: 'Île-de-France' }
       })
     ).toBeDefined();
+  });
+});
+
+describe('opening hours preloaded once something is shown', () => {
+  it('tell nothing, and only load the library', async () => {
+    expect(await lastValueFrom(preloadedOpeningHours(of('shown', 'shown again')).pipe(toArray()))).toEqual([]);
   });
 });

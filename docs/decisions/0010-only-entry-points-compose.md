@@ -74,7 +74,7 @@ Today the home route holds its page's markup, imports modules beside it that wir
 
 ### Confirmation
 
-dependency-cruiser refuses that a feature imports another, an ability another, or a feature a route, and refuses that a route imports a file of another route. Review checks that a route holds no logic, until a rule can.
+dependency-cruiser refuses that a feature imports another, an ability another, or a feature a route, and refuses that a route imports any other file of the routes, its own folder included. Review checks that a route holds no logic, until a rule can.
 
 ## Pros and Cons of the Options
 
