@@ -53,6 +53,7 @@ curl -fsSLO "$URL/$FILE"
 grep " $FILE\$" SHASUMS256.txt | sha256sum -c -
 mkdir -p /opt/node26
 tar -xJf "$FILE" -C /opt/node26 --strip-components=1
+/opt/node26/bin/npm install --global corepack@0.36.0
 /opt/node26/bin/corepack enable pnpm
 ```
 

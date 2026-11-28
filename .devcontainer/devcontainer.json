@@ -1,7 +1,7 @@
 {
   "name": "Untracked Maps",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:26-trixie@sha256:294bebcbbc229249a8eb0867cf305e82aee9c307e95d46b02518c3335a663b51",
-  "onCreateCommand": "sudo corepack enable pnpm",
+  "onCreateCommand": "sudo npm install --global corepack@0.36.0 && sudo corepack enable pnpm",
   "postCreateCommand": ".devcontainer/setup.sh",
   "customizations": {
     "vscode": {
