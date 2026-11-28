@@ -83,6 +83,8 @@ const config: ViteUserConfig = defineConfig({
       include: ['src/{configuration,features,libraries}/**/*.ts'],
       exclude: [
         '**/*.spec.ts',
+        '**/*.stories.ts',
+        '**/*.story.ts',
         '**/*.steps.ts',
         'src/libraries/*/cli.ts',
         '**/ui/**/!(*.presenter).ts',
