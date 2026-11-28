@@ -3,10 +3,10 @@ import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet, mount, type Snippet, unmount } from 'svelte';
 import { on } from 'svelte/events';
+import type { ComboboxPanel as SearchPanel } from '#libraries/design/combobox.presenter';
 import type { Found } from '../../../../domain/found';
 import type { Place } from '../../../../domain/place';
 import type { SearchState } from '../../domain/search-places';
-import type { SearchPanel } from '../components/combobox.presenter';
 import SearchPlaces from './search-places.slot.svelte';
 
 type Story = StoryObj<typeof SearchPlaces>;
