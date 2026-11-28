@@ -8,13 +8,14 @@
   import { m } from '#i18n/messages';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import type { Place } from '../../../../domain/place';
-  import { detailsOf } from '../../../../ui/components/kind-labels';
+  import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import { type CategoryKey, CHIPS } from '../../domain/categories';
   import type { KindSearch } from '../../domain/search-by-type';
   import CategoryDot from './category-dot.svelte';
-  import { nameOf } from './category-names';
+  import { nameOf } from './category-names.presenter';
   import KindDot from './kind-dot.svelte';
-  import { statusOf } from './kind-search-status';
+  import { categoryShownOf, categoryToggled } from './kind-search.presenter';
+  import { statusOf } from './kind-search-status.presenter';
 
   type Props = {
     readonly search: Observable<KindSearch>;
@@ -30,14 +31,14 @@
 
   const uid = $props.id();
 
-  const shownCategory: CategoryKey | undefined = $derived('category' in $search ? $search.category : undefined);
+  const shownCategory: CategoryKey | undefined = $derived(categoryShownOf($search));
 
   const chipId = (category: CategoryKey): string => `${uid}-${category}`;
 
   const focusChip = (category: CategoryKey): void =>
     document.querySelector<HTMLElement>(`#${CSS.escape(chipId(category))}`)?.focus();
 
-  const toggle = (category: CategoryKey) => (): void => onChoose(category === shownCategory ? undefined : category);
+  const toggle = (category: CategoryKey) => (): void => onChoose(categoryToggled(shownCategory, category));
 
   const close = (category: CategoryKey) => (): void => {
     focusChip(category);

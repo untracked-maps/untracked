@@ -40,6 +40,15 @@ const isExpanded = (combobox: Combobox): boolean => combobox.open && optionsOf(c
 const activePlaceOf = (combobox: Combobox): Found | undefined =>
   isExpanded(combobox) ? optionsOf(combobox)[combobox.active] : undefined;
 
+const optionIdOf = (uid: string, index: number): string => `${uid}-place-${index}`;
+
+const activeOptionIdOf = (uid: string, combobox: Combobox): string | undefined =>
+  activePlaceOf(combobox) === undefined ? undefined : optionIdOf(uid, combobox.active);
+
+const hasText = ({ text }: Combobox): boolean => text !== '';
+
+const isInUse = (combobox: Combobox): boolean => combobox.open || hasText(combobox);
+
 const firstFor = (step: 1 | -1, count: number): number => (step === 1 ? 0 : count - 1);
 
 const moved = (combobox: Combobox, step: 1 | -1): Combobox => {
@@ -75,14 +84,18 @@ const comboboxOf = (state$: Observable<SearchState>, event$: Observable<Combobox
   merge(state$.pipe(map(searched)), event$).pipe(scan(next, CLOSED), startWith(CLOSED));
 
 export {
+  activeOptionIdOf,
   activePlaceOf,
   CLOSE,
   type Combobox,
   type ComboboxEvent,
   comboboxOf,
+  hasText,
   isExpanded,
+  isInUse,
   OPEN,
   offersSuggestions,
+  optionIdOf,
   optionsOf,
   type SearchPanel
 };

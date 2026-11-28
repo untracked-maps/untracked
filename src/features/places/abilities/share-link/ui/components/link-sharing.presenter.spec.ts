@@ -1,7 +1,7 @@
 import { type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { ShareLinkPorts } from '../../domain/share-link';
-import { linkSharing } from './link-sharing';
+import { linkSharing } from './link-sharing.presenter';
 
 const LINK = { title: 'Café de Flore', url: 'https://example.org/#map=17/48.85/2.33&place=flore' };
 

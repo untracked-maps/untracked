@@ -1,7 +1,7 @@
 import { type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { CopyText } from '../../domain/open-place';
-import { addressCopying } from './address-copying';
+import { addressCopying } from './address-copying.presenter';
 
 const ADDRESS = '172 Boulevard Saint-Germain, 75006 Paris';
 

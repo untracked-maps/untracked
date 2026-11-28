@@ -4,7 +4,7 @@
   import Suggestion from '#libraries/design/suggestion.svelte';
   import type { CategoryKey } from '../../domain/categories';
   import CategoryDot from './category-dot.svelte';
-  import { nameOf } from './category-names';
+  import { nameOf } from './category-names.presenter';
 
   type Props = {
     readonly named: Observable<CategoryKey | undefined>;

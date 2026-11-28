@@ -5,7 +5,7 @@
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
-  import { detailsOf } from '../../../../ui/components/kind-labels';
+  import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { RecentPlace, RecentPlaces } from '../../domain/recent-searches';
 
   type Props = {

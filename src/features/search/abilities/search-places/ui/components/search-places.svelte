@@ -12,21 +12,25 @@
   import { m } from '#i18n/messages';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
-  import { detailsOf } from '../../../../ui/components/kind-labels';
+  import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { SearchState } from '../../domain/search-places';
   import {
+    activeOptionIdOf,
     activePlaceOf,
     CLOSE,
     type Combobox,
     type ComboboxEvent,
     comboboxOf,
+    hasText,
     isExpanded,
+    isInUse,
     OPEN,
     offersSuggestions,
+    optionIdOf,
     optionsOf,
     type SearchPanel
   } from './combobox.presenter';
-  import { statusOf } from './search-status';
+  import { statusOf } from './search-status.presenter';
 
   type Props = {
     readonly state: Observable<SearchState>;
@@ -62,7 +66,7 @@
 
   const statusClass = $derived(isExpanded($combobox) ? 'announced' : undefined);
 
-  const optionId = (index: number): string => `${uid}-place-${index}`;
+  const optionId = (index: number): string => optionIdOf(uid, index);
 
   const typeText = (text: string): void => {
     events.next({ kind: 'typed', text });
@@ -98,8 +102,8 @@
     }
   };
 
-  const tellTextIsLeft = ({ text }: Combobox): void => {
-    if (text !== '') {
+  const tellTextIsLeft = (current: Combobox): void => {
+    if (hasText(current)) {
       onOpen(true);
     }
   };
@@ -116,7 +120,7 @@
 
   const closeNow = (): void => close($combobox);
 
-  const isOpen = $derived($combobox.open || $combobox.text !== '');
+  const isOpen = $derived(isInUse($combobox));
 
   $effect(() => onOpen(isOpen));
 
@@ -179,14 +183,14 @@
       aria-autocomplete="list"
       aria-expanded={isExpanded($combobox)}
       aria-controls="{uid}-places"
-      aria-activedescendant={activePlaceOf($combobox) === undefined ? undefined : optionId($combobox.active)}
+      aria-activedescendant={activeOptionIdOf(uid, $combobox)}
       value={$combobox.text}
       oninput={typed}
       onkeydown={press}
       onfocus={wake}
       onclick={open}
     />
-    {#if $combobox.text !== ''}
+    {#if hasText($combobox)}
       <button type="button" class="clear" tabindex="-1" aria-label={m.search_places_clear()} onclick={clear}>
         <CloseIcon />
       </button>

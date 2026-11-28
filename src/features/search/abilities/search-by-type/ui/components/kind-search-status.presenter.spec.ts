@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
-import { statusOf } from './kind-search-status';
+import { statusOf } from './kind-search-status.presenter';
 
 const BAKERY: Place = {
   id: 'bakery',

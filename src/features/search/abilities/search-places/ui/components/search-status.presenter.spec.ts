@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
 import type { SearchState } from '../../domain/search-places';
 import type { Combobox } from './combobox.presenter';
-import { statusOf } from './search-status';
+import { statusOf } from './search-status.presenter';
 
 const LOUVRE: Place = {
   id: 'louvre',

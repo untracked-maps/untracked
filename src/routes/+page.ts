@@ -15,9 +15,9 @@ import { type Notices, noticeBoard } from '#features/notices/abilities/show-noti
 import { type Opening, openPlace, type PlaceSheet } from '#features/places/abilities/open-place/domain/open-place';
 import { clipboardCopy } from '#features/places/abilities/open-place/implementation/browser/clipboard';
 import { prerenderedPlaces as prerenderedPlacesOfSheet } from '#features/places/abilities/open-place/implementation/prerendered/prerendered-places';
-import { addressCopying } from '#features/places/abilities/open-place/ui/components/address-copying';
+import { addressCopying } from '#features/places/abilities/open-place/ui/components/address-copying.presenter';
 import { shareSheet } from '#features/places/abilities/share-link/implementation/browser/share-sheet';
-import { linkSharing } from '#features/places/abilities/share-link/ui/components/link-sharing';
+import { linkSharing } from '#features/places/abilities/share-link/ui/components/link-sharing.presenter';
 import { type PlaceDot, showPlaces } from '#features/places/abilities/show-places/domain/show-places';
 import { prerenderedPlaces as prerenderedPlacesOnMap } from '#features/places/abilities/show-places/implementation/prerendered/prerendered-places';
 import { findAddress } from '#features/search/abilities/find-address/domain/find-address';
