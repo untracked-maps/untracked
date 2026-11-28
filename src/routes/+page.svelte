@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
   import { combineLatest, map, merge, NEVER, type Observable, of, ReplaySubject, Subject, tap } from 'rxjs';
+  import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
@@ -10,6 +11,9 @@
     locationFragment,
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
+  import { locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
+  import { locatedPosition } from '#features/map/abilities/locate-me/domain/located-position';
+  import { inMemoryLocate } from '#features/map/abilities/locate-me/implementation/in-memory/in-memory-locate';
   import { positionOverlay } from '#features/map/abilities/locate-me/ui/components/position-overlay';
   import LocateButton from '#features/map/abilities/locate-me/ui/slots/locate-button.slot.svelte';
   import { reportBasemapOutage } from '#features/map/abilities/report-basemap-outage/domain/report-basemap-outage';
@@ -33,11 +37,13 @@
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
+  import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
+  import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
   import PlaceGlance from '#features/places/abilities/glance-at-place/ui/slots/place-glance.slot.svelte';
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
-  import { placesOpenedAt } from '#features/places/abilities/open-place/domain/open-place';
+  import { openedPlaceOf, placesOpenedAt } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
@@ -45,10 +51,13 @@
   import PhotoStrip from '#features/places/abilities/show-photos/ui/slots/photo-strip.slot.svelte';
   import { placeDotAt } from '#features/places/abilities/show-places/ui/components/place-dot-at';
   import { placeDotsOverlay } from '#features/places/abilities/show-places/ui/components/place-dots-overlay';
+  import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
   import { stationExitsOverlay } from '#features/places/abilities/show-station/ui/components/station-exits-overlay';
   import StationSections from '#features/places/abilities/show-station/ui/slots/station-sections.slot.svelte';
   import StreetView from '#features/places/abilities/show-street-view/ui/slots/street-view.slot.svelte';
   import { touchedMapOverlay } from '#features/places/abilities/touch-the-map/ui/components/touched-map-overlay';
+  import { welcomeVisitor } from '#features/privacy/abilities/welcome-visitor/domain/welcome-visitor';
+  import { localAcknowledgement } from '#features/privacy/abilities/welcome-visitor/implementation/browser/local-acknowledgement';
   import WelcomeCard from '#features/privacy/abilities/welcome-visitor/ui/slots/welcome-card.slot.svelte';
   import { districtOutlineLayers } from '#features/search/abilities/open-district/ui/components/district-outline';
   import DistrictSheetCard from '#features/search/abilities/open-district/ui/slots/district-sheet.slot.svelte';
@@ -74,10 +83,6 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import type { PageProps } from './$types';
-  import { locating } from './locating';
-  import { placeGlance } from './place-glance';
-  import { photoSource } from './place-photos';
-  import { welcomed } from './welcome';
 
   const { data }: PageProps = $props();
 
@@ -103,7 +108,15 @@
 
   const basemapOutage: Observable<boolean> = reportBasemapOutage({ basemapEvents: basemap.basemapEvents })();
 
-  const { located, locate: locateMe, position } = locating(() => data.position);
+  const now = (): number => Date.now();
+
+  const locateRequests = new Subject<void>();
+
+  const located = locateMe({ locate: () => inMemoryLocate(data.position)() })(locateRequests);
+
+  const locateMeNow = (): void => locateRequests.next();
+
+  const position = locatedPosition(located);
 
   const zooms = new Subject<ZoomStep>();
 
@@ -191,9 +204,25 @@
     data.districts.sheet
   ]);
 
-  const glanced = $derived(placeGlance(data.places.sheet, data.hours.view, position));
+  const glanced: Observable<Glance> = $derived(
+    browser
+      ? glanceAtPlace({
+          opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
+          position,
+          hoursShown: data.hours.view.pipe(map(hoursShownIn)),
+          time: clock(now)
+        })
+      : of({ columns: [] })
+  );
 
-  const welcomeCard = welcomed();
+  const acknowledgement = browser ? localAcknowledgement(localStorage, WELCOME_STORAGE_KEY) : undefined;
+
+  const welcomeCard = {
+    shown: acknowledgement === undefined ? of(true) : welcomeVisitor({ acknowledged: acknowledgement.acknowledged })(),
+    acknowledge: (): void => acknowledgement?.acknowledge()
+  };
+
+  const photoSource = (path: string): string => `${resolve('/')}${path}`;
 
   const welcomeShown: Observable<boolean> = $derived(
     combineLatest([welcomeCard.shown, data.spots.sheetOpen, kindSearch]).pipe(
@@ -373,6 +402,6 @@
     <ZoomButtons onZoom={zoomBy} ready={browser} />
   {/snippet}
   {#snippet locate()}
-    <LocateButton status={located} onLocate={locateMe} ready={browser} />
+    <LocateButton status={located} onLocate={locateMeNow} ready={browser} />
   {/snippet}
 </MapPage>

@@ -1,4 +1,4 @@
-import { EMPTY, map, merge, type Observable, Subject, tap } from 'rxjs';
+import { EMPTY, map, merge, type Observable, of, Subject, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { BASEMAPS, type Basemap, chooseBasemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
 import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implementation/ign/ign-orthophotos';
@@ -12,17 +12,64 @@ import { showTransitLines, type TransitLine } from '#features/map/abilities/show
 import { idfmTransitLines } from '#features/map/abilities/show-transit-lines/implementation/idfm/idfm-transit-lines';
 import { type KeptOnDevice, keptInMemory, keptOnDevice } from '#features/map/implementation/browser/kept-on-device';
 import { type Notices, noticeBoard } from '#features/notices/abilities/show-notice/ui/components/notice-board';
-import { type Opening, openPlace, type PlaceSheet } from '#features/places/abilities/open-place/domain/open-place';
+import {
+  type InspectedSpot,
+  inspectPoint,
+  type LocatedSpot,
+  type Coordinates as SpotCoordinates
+} from '#features/places/abilities/inspect-point/domain/inspect-point';
+import { nearestAddress } from '#features/places/abilities/inspect-point/implementation/prerendered/nearest-address';
+import { prerenderedAddresses } from '#features/places/abilities/inspect-point/implementation/prerendered/prerendered-addresses';
+import {
+  anySheetOpen,
+  type SheetsAlone,
+  sheetsAlone
+} from '#features/places/abilities/keep-one-sheet-open/domain/keep-one-sheet-open';
+import {
+  type Opening,
+  openedPlaceOf,
+  openPlace,
+  type PlaceSheet
+} from '#features/places/abilities/open-place/domain/open-place';
 import { clipboardCopy } from '#features/places/abilities/open-place/implementation/browser/clipboard';
 import { prerenderedPlaces as prerenderedPlacesOfSheet } from '#features/places/abilities/open-place/implementation/prerendered/prerendered-places';
 import { addressCopying } from '#features/places/abilities/open-place/ui/components/address-copying.presenter';
 import { shareSheet } from '#features/places/abilities/share-link/implementation/browser/share-sheet';
 import { linkSharing } from '#features/places/abilities/share-link/ui/components/link-sharing.presenter';
+import { hoursPlaceOf, type Zone } from '#features/places/abilities/show-opening-hours/domain/hours-place';
+import { type HoursView, showOpeningHours } from '#features/places/abilities/show-opening-hours/domain/show-opening-hours';
+import {
+  lazyOpeningHours,
+  preloadedOpeningHours
+} from '#features/places/abilities/show-opening-hours/implementation/lazy/lazy-opening-hours';
+import { type Photos, showPhotos } from '#features/places/abilities/show-photos/domain/show-photos';
 import { type PlaceDot, showPlaces } from '#features/places/abilities/show-places/domain/show-places';
 import { prerenderedPlaces as prerenderedPlacesOnMap } from '#features/places/abilities/show-places/implementation/prerendered/prerendered-places';
+import { openedStationOf } from '#features/places/abilities/show-station/domain/opened-station';
+import { type StationView, showStation } from '#features/places/abilities/show-station/domain/show-station';
+import type { Coordinates } from '#features/places/abilities/show-station/domain/station-exits';
+import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
+import { pageShown } from '#features/places/abilities/show-station/implementation/browser/page-shown';
+import { fakeDepartures } from '#features/places/abilities/show-station/implementation/in-memory/fake-departures';
+import { prerenderedStation } from '#features/places/abilities/show-station/implementation/prerendered/prerendered-station';
+import { linesServed } from '#features/places/abilities/show-station/ui/components/station.presenter';
+import { type StreetView, showStreetView } from '#features/places/abilities/show-street-view/domain/show-street-view';
+import { prerenderedPicture } from '#features/places/abilities/show-street-view/implementation/prerendered/prerendered-picture';
 import { findAddress } from '#features/search/abilities/find-address/domain/find-address';
 import { lazyAddressBook } from '#features/search/abilities/find-address/implementation/lazy/lazy-address-book';
 import { prerenderedAddressBook } from '#features/search/abilities/find-address/implementation/prerendered/prerendered-address-book';
+import {
+  type District,
+  type DistrictSheet,
+  districtsFramedAt,
+  districtsOutlined,
+  type FramedDistrict,
+  type KnownOutline,
+  openDistrict
+} from '#features/search/abilities/open-district/domain/open-district';
+import { prerenderedOutlines } from '#features/search/abilities/open-district/implementation/prerendered/prerendered-outlines';
+import type { RecentPlace } from '#features/search/abilities/recent-searches/domain/recent-searches';
+import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
 import type { IndexPlaces } from '#features/search/abilities/search-places/domain/search-places';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
 import type { LoadPlaces } from '#features/search/domain/place';
@@ -32,10 +79,6 @@ import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
 import { browser } from '$app/env';
 import { resolve } from '$app/paths';
 import type { PageLoad } from './$types';
-import { type Districts, districtSheets } from './districts';
-import type { Zone } from './opening-hours';
-import { type SheetSections, sheetSections } from './sheet-sections';
-import { type Chosen, chosenOpened, type Spots, spotsInspected } from './spots';
 
 type MapLayers = {
   readonly basemap: KeptOnDevice<Basemap>;
@@ -61,7 +104,7 @@ type PlaceSheets = {
   readonly vibrate: (milliseconds: number) => void;
 };
 
-const placeSheets = (fetchPlaces: () => Promise<Response>, notices: Notices, closeOthers: () => void): PlaceSheets => {
+const placeSheets = (fetchPlaces: () => Promise<Response>, notices: Notices, alone: SheetsAlone): PlaceSheets => {
   const opened = new Subject<Opening>();
   const closed = new Subject<void>();
   return {
@@ -71,15 +114,66 @@ const placeSheets = (fetchPlaces: () => Promise<Response>, notices: Notices, clo
         details: async () => fetchFile(resolve('/data/place-details.json'))
       })
     })({ opened, closed }),
-    open: (opening): void => {
-      closeOthers();
-      opened.next(opening);
-    },
+    open: alone.opening('place', (opening: Opening) => opened.next(opening)),
     close: () => closed.next(),
     copy: addressCopying({ copyText: clipboardCopy(browser ? navigator.clipboard : undefined) }, notices.tell),
     vibrate: (milliseconds) => navigator.vibrate?.(milliseconds)
   };
 };
+
+type Districts = {
+  readonly sheet: Observable<DistrictSheet>;
+  readonly outlined: Observable<KnownOutline['outline'] | undefined>;
+  readonly framed: Observable<FramedDistrict>;
+  readonly open: (district: District) => void;
+  readonly close: () => void;
+};
+
+const districtSheets = (districtsUrl: string): Districts => {
+  const opened = new Subject<District>();
+  const closed = new Subject<void>();
+  const sheet = openDistrict({ loadOutlines: prerenderedOutlines(fetchFile, districtsUrl) })({ opened, closed });
+  return {
+    sheet,
+    outlined: districtsOutlined(sheet),
+    framed: districtsFramedAt(sheet),
+    open: (district): void => opened.next(district),
+    close: (): void => closed.next()
+  };
+};
+
+type Spots = {
+  readonly spot: Observable<InspectedSpot>;
+  readonly sheetOpen: Observable<boolean>;
+  readonly inspect: (spot: SpotCoordinates) => void;
+  readonly locate: (located: LocatedSpot) => void;
+  readonly dismiss: () => void;
+  readonly closeSheets: () => void;
+};
+
+type Sheets = {
+  readonly places: PlaceSheets;
+  readonly districts: Districts;
+  readonly dismissed: Subject<void>;
+  readonly alone: SheetsAlone;
+};
+
+const spotsInspected = ({ places, districts, dismissed, alone }: Sheets, addressesUrl: string): Spots => {
+  const inspected = new Subject<SpotCoordinates>();
+  const located = new Subject<LocatedSpot>();
+  const reverseGeocode = nearestAddress(prerenderedAddresses(fetchFile, addressesUrl));
+  const spot = inspectPoint({ reverseGeocode })({ inspected, located, dismissed });
+  return {
+    spot,
+    sheetOpen: anySheetOpen({ place: places.sheet, spot, district: districts.sheet }),
+    inspect: alone.opening('spot', (at: SpotCoordinates) => inspected.next(at)),
+    locate: alone.opening('spot', (at: LocatedSpot) => located.next(at)),
+    dismiss: () => dismissed.next(),
+    closeSheets: alone.closeAll
+  };
+};
+
+type Chosen = (place: RecentPlace, from: ChoiceOrigin) => void;
 
 const SHOWN_OR_HIDDEN = [false, true] as const;
 
@@ -87,6 +181,64 @@ const keptChoice = <Value>(key: string, values: readonly [Value, ...Value[]]): K
   browser ? keptOnDevice(localStorage, key, values) : keptInMemory(values);
 
 const fetchFile = (url: string): Promise<Response> => fetch(url);
+
+const now = (): number => Date.now();
+
+type HomeStation = {
+  readonly view: Observable<StationView>;
+  readonly lines: Observable<string | undefined>;
+  readonly touched: Observable<Coordinates>;
+  readonly touch: (at: Coordinates) => void;
+};
+
+const stationUrlOf = (id: string): string => resolve('/data/stations/[id].json', { id });
+
+const homeStation = (sheet: Observable<PlaceSheet>): HomeStation => {
+  const touched = new Subject<Coordinates>();
+  const view: Observable<StationView> = browser
+    ? showStation({
+        loadStation: prerenderedStation(fetchFile, stationUrlOf),
+        loadDepartures: fakeDepartures({ fetchFile, urlOf: stationUrlOf, now, failingAt: [] })
+      })({ opened: sheet.pipe(map(openedPlaceOf), map(openedStationOf)), time: clock(now), shown: pageShown(document) })
+    : of({ status: 'none' });
+  return { view, lines: view.pipe(map(linesServed)), touched, touch: (at): void => touched.next(at) };
+};
+
+type PlaceHours = {
+  readonly view: Observable<HoursView>;
+  readonly preloaded: (shown: Observable<unknown>) => Observable<never>;
+};
+
+const placeHours = (sheet: Observable<PlaceSheet>, zone: Zone): PlaceHours => ({
+  view: browser
+    ? showOpeningHours({ loadHoursReader: lazyOpeningHours })({
+        opened: sheet.pipe(map(openedPlaceOf), map(hoursPlaceOf(zone))),
+        time: clock(now)
+      })
+    : of({ status: 'none' }),
+  preloaded: preloadedOpeningHours
+});
+
+const panoramaxUrlOf = (id: string): string => resolve('/data/panoramax/[id].json', { id });
+
+const placeStreetView = (sheet: Observable<PlaceSheet>): Observable<StreetView> =>
+  browser
+    ? showStreetView({ loadPicture: prerenderedPicture(fetchFile, panoramaxUrlOf) })({ opened: sheet.pipe(map(openedPlaceOf)) })
+    : of({ status: 'none' });
+
+type SheetSections = {
+  readonly hours: PlaceHours;
+  readonly photos: Observable<Photos>;
+  readonly streetView: Observable<StreetView>;
+  readonly station: HomeStation;
+};
+
+const sheetSections = (sheet: Observable<PlaceSheet>, zone: Zone): SheetSections => ({
+  station: homeStation(sheet),
+  hours: placeHours(sheet, zone),
+  photos: showPhotos({ opened: sheet.pipe(map(openedPlaceOf)) }),
+  streetView: placeStreetView(sheet)
+});
 
 type Links = {
   readonly followed: Observable<unknown>;
@@ -156,19 +308,19 @@ const placesShownBeside = (fetchPlaces: () => Promise<Response>, places: PlaceSh
   return (zoom$) => shownOnMap(zoom$, openId);
 };
 
-const othersClosed = (dismissed: Subject<void>, districts: Districts) => (): void => {
-  dismissed.next();
-  districts.close();
-};
-
 export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
   const { theme } = await parent();
   const fetchPlaces = fetchedOnce(fetchFile, resolve('/data/places.json'));
   const notices = noticeBoard();
   const dismissed = new Subject<void>();
-  const districts = districtSheets(fetchFile, resolve('/data/districts.json'));
-  const places = placeSheets(fetchPlaces, notices, othersClosed(dismissed, districts));
-  const spots = spotsInspected({ places, districts, dismissed }, fetchFile, resolve('/data/addresses.json'));
+  const districts = districtSheets(resolve('/data/districts.json'));
+  const alone = sheetsAlone({
+    place: () => places.close(),
+    district: districts.close,
+    spot: () => dismissed.next()
+  });
+  const places = placeSheets(fetchPlaces, notices, alone);
+  const spots = spotsInspected({ places, districts, dismissed, alone }, resolve('/data/addresses.json'));
   return {
     ...data,
     search: searchSources(fetchPlaces),
@@ -178,7 +330,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     ...sheetSections(places.sheet, data.zone),
     spots,
     districts,
-    openChosen: chosenOpened({ places, districts, spots }),
+    openChosen: chosenOpened({ spot: spots.locate, district: alone.opening('district', districts.open), place: places.open }),
     links: sharedLinks(places, spots, notices),
     placesShown: placesShownBeside(fetchPlaces, places),
     layers: mapLayers(theme.colourScheme)
