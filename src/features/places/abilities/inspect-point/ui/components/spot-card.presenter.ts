@@ -67,7 +67,7 @@ type ShownCard = SpotCard & {
   readonly at: Coordinates;
 };
 
-const spotCardOf = (spot: InspectedSpot, line: AddressLine | undefined): ShownCard | undefined =>
-  spot.kind === 'none' ? undefined : { ...cardOf(spot, line), at: spot.spot };
+const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): ShownCard | undefined =>
+  spot.kind === 'none' ? undefined : { ...cardOf(spot, line()), at: spot.spot };
 
 export { spotCardOf };

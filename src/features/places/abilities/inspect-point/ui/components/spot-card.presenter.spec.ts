@@ -12,7 +12,7 @@ const RIVOLI: PostalAddress = {
   addressCountry: 'FR'
 };
 
-const lineAs = (line: string) => (): string => line;
+const lineAs = (line: string) => () => (): string => line;
 
 describe('spot card presenter', () => {
   it('titles the card with the street of the address', () => {
@@ -31,7 +31,9 @@ describe('spot card presenter', () => {
     expect(
       spotCardOf(
         { kind: 'address', spot: LOUVRE, address: RIVOLI },
-        ({ street = '', postalCode }) => `${street}, ${postalCode}`
+        () =>
+          ({ street = '', postalCode }): string =>
+            `${street}, ${postalCode}`
       )?.title
     ).toBe('Rue de Rivoli');
   });
@@ -55,15 +57,15 @@ describe('spot card presenter', () => {
 
 describe('spot card presenter, while the line of the address is being loaded', () => {
   it('titles the card of a spot', () => {
-    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, undefined)?.title).toBe('Selected spot');
+    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => undefined)?.title).toBe('Selected spot');
   });
 
   it('says the address is on its way under the title', () => {
-    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, undefined)?.subtitle).toBe('Address');
+    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => undefined)?.subtitle).toBe('Address');
   });
 
   it('gives no address to copy yet', () => {
-    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, undefined)?.address).toBeUndefined();
+    expect(spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => undefined)?.address).toBeUndefined();
   });
 });
 
@@ -117,10 +119,10 @@ describe('spot card presenter, without an address', () => {
 
 describe('the card shown for a spot', () => {
   it('is none while no spot is inspected', () => {
-    expect(spotCardOf({ kind: 'none' }, undefined)).toBeUndefined();
+    expect(spotCardOf({ kind: 'none' }, () => undefined)).toBeUndefined();
   });
 
   it('is placed at the spot inspected', () => {
-    expect(spotCardOf({ kind: 'looking', spot: LOUVRE }, undefined)?.at).toEqual(LOUVRE);
+    expect(spotCardOf({ kind: 'looking', spot: LOUVRE }, () => undefined)?.at).toEqual(LOUVRE);
   });
 });
