@@ -55,6 +55,7 @@ import { prerenderedStation } from '#features/places/abilities/show-station/impl
 import { linesServed } from '#features/places/abilities/show-station/ui/components/station.presenter';
 import { type StreetView, showStreetView } from '#features/places/abilities/show-street-view/domain/show-street-view';
 import { prerenderedPicture } from '#features/places/abilities/show-street-view/implementation/prerendered/prerendered-picture';
+import { type Area, coveredOnly } from '#features/places/domain/coverage';
 import { findAddress } from '#features/search/abilities/find-address/domain/find-address';
 import { lazyAddressBook } from '#features/search/abilities/find-address/implementation/lazy/lazy-address-book';
 import { prerenderedAddressBook } from '#features/search/abilities/find-address/implementation/prerendered/prerendered-address-book';
@@ -91,6 +92,11 @@ type MapLayers = {
   readonly bikeLanesOnMap: Observable<ColourScheme | undefined>;
 };
 
+type CoveredPlaces = {
+  readonly fetchPlaces: () => Promise<Response>;
+  readonly areas: readonly Area[];
+};
+
 type SearchSources = {
   readonly loadPlaces: LoadPlaces;
   readonly indexPlaces: IndexPlaces;
@@ -104,7 +110,7 @@ type PlaceSheets = {
   readonly vibrate: (milliseconds: number) => void;
 };
 
-const placeSheets = (fetchPlaces: () => Promise<Response>, notices: Notices, alone: SheetsAlone): PlaceSheets => {
+const placeSheets = ({ fetchPlaces, areas }: CoveredPlaces, notices: Notices, alone: SheetsAlone): PlaceSheets => {
   const opened = new Subject<Opening>();
   const closed = new Subject<void>();
   return {
@@ -112,7 +118,8 @@ const placeSheets = (fetchPlaces: () => Promise<Response>, notices: Notices, alo
       loadPlaces: prerenderedPlacesOfSheet({
         places: fetchPlaces,
         details: async () => fetchFile(resolve('/data/place-details.json'))
-      })
+      }),
+      areas
     })({ opened, closed }),
     open: alone.opening('place', (opening: Opening) => opened.next(opening)),
     close: () => closed.next(),
@@ -257,13 +264,13 @@ const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links
   };
 };
 
-const searchSources = (fetchPlaces: () => Promise<Response>): SearchSources => {
+const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => {
   const withAddresses = findAddress({
     loadAddresses: prerenderedAddressBook(fetchFile, resolve('/data/addresses.json')),
     indexAddresses: lazyAddressBook
   });
   return {
-    loadPlaces: prerenderedPlaces(fetchPlaces, resolve('/data/places.json')),
+    loadPlaces: () => prerenderedPlaces(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas))),
     indexPlaces: (places) => withAddresses(miniSearchIndex(places))
   };
 };
@@ -302,15 +309,17 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
   };
 };
 
-const placesShownBeside = (fetchPlaces: () => Promise<Response>, places: PlaceSheets): Loaded['placesShown'] => {
+const placesShownBeside = ({ fetchPlaces, areas }: CoveredPlaces, places: PlaceSheets): Loaded['placesShown'] => {
   const openId = places.sheet.pipe(map((sheet) => (sheet.status === 'open' ? sheet.place.id : undefined)));
-  const shownOnMap = showPlaces({ loadPlaces: prerenderedPlacesOnMap(fetchPlaces, resolve('/data/places.json')) });
+  const shownOnMap = showPlaces({
+    loadPlaces: () => prerenderedPlacesOnMap(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas)))
+  });
   return (zoom$) => shownOnMap(zoom$, openId);
 };
 
 export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
   const { theme } = await parent();
-  const fetchPlaces = fetchedOnce(fetchFile, resolve('/data/places.json'));
+  const covered: CoveredPlaces = { fetchPlaces: fetchedOnce(fetchFile, resolve('/data/places.json')), areas: data.areas };
   const notices = noticeBoard();
   const dismissed = new Subject<void>();
   const districts = districtSheets(resolve('/data/districts.json'));
@@ -319,11 +328,11 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     district: districts.close,
     spot: () => dismissed.next()
   });
-  const places = placeSheets(fetchPlaces, notices, alone);
+  const places = placeSheets(covered, notices, alone);
   const spots = spotsInspected({ places, districts, dismissed, alone }, resolve('/data/addresses.json'));
   return {
     ...data,
-    search: searchSources(fetchPlaces),
+    search: searchSources(covered),
     notices,
     sheetHeights: tallestSheet(),
     places,
@@ -332,7 +341,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     districts,
     openChosen: chosenOpened({ spot: spots.locate, district: alone.opening('district', districts.open), place: places.open }),
     links: sharedLinks(places, spots, notices),
-    placesShown: placesShownBeside(fetchPlaces, places),
+    placesShown: placesShownBeside(covered, places),
     layers: mapLayers(theme.colourScheme)
   };
 };
