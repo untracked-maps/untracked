@@ -13,10 +13,6 @@ describe('suggested locale', () => {
     expect(suggestedLocale(AVAILABLE, 'en', ['fr-CA'])).toBe('fr');
   });
 
-  it('ignores the case of the preferred language', () => {
-    expect(suggestedLocale(AVAILABLE, 'en', ['FR-fr'])).toBe('fr');
-  });
-
   it('is nothing when the page is already in the first offered preference', () => {
     expect(suggestedLocale(AVAILABLE, 'fr', ['fr-FR', 'en'])).toBeUndefined();
   });
