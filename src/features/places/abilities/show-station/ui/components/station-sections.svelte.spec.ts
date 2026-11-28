@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import type { LineDepartures } from '../../domain/next-departures';
 import type { StationView } from '../../domain/show-station';
 import type { Coordinates, StationExit } from '../../domain/station-exits';
-import StationSections from './station-sections.svelte';
+import StationSections from '../slots/station-sections.slot.svelte';
 
 const AT = { longitude: 2.355, latitude: 48.88 };
 

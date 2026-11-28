@@ -4,8 +4,8 @@ import { on } from 'svelte/events';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 import type { SearchPanel } from './combobox.presenter';
-import SearchPlaces from './search-places.svelte';
 
 const lead = createRawSnippet((searchPanel: () => SearchPanel) => ({
   render: (): string => ['<button>', 'Bakeries near you', '</button>'].join(''),

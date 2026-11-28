@@ -3,7 +3,7 @@
   import { m } from '#i18n/messages';
   import SegmentedControl from '#libraries/design/segmented-control.svelte';
   import type { ThemeChoice } from '../../domain/choose-theme';
-  import { themeOptions } from './theme-switcher.presenter';
+  import { themeOptions } from '../components/theme-switcher.presenter';
 
   type Props = {
     readonly choice: Observable<ThemeChoice>;

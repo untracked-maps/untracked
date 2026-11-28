@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { SearchState } from '../../domain/search-places';
-import SearchPlaces from './search-places.svelte';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 
 const FOUND: Observable<SearchState> = of({
   kind: 'found',

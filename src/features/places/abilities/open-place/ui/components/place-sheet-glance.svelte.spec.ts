@@ -3,7 +3,7 @@ import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { PlaceSheet } from '../../domain/open-place';
-import PlaceSheetCard from './place-sheet.svelte';
+import PlaceSheetCard from '../slots/place-sheet.slot.svelte';
 
 const FRESHNESS = createRawSnippet(() => ({ render: (): string => '<p data-part="freshness">Info verified</p>' }));
 

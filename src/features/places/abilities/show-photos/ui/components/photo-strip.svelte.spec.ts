@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { commands, page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Photos } from '../../domain/show-photos';
-import PhotoStrip from './photo-strip.svelte';
+import PhotoStrip from '../slots/photo-strip.slot.svelte';
 
 const NAME = 'Café de Flore';
 

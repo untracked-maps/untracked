@@ -4,7 +4,7 @@
   import { getLocale } from '#i18n/runtime';
   import '#libraries/design/tokens.css';
   import type { HoursView } from '../../domain/show-opening-hours';
-  import { statusOf } from './opening-status.presenter';
+  import { statusOf } from '../components/opening-status.presenter';
 
   type Props = {
     readonly hours: Observable<HoursView>;

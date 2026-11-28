@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
   import type { Basemap } from '../../domain/choose-basemap';
-  import { creditsSatellite } from './basemap-switcher.presenter';
+  import { creditsSatellite } from '../components/basemap-switcher.presenter';
 
   type Props = {
     readonly basemap: Observable<Basemap>;

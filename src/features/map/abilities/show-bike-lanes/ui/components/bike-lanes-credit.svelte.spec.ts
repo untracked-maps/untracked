@@ -2,7 +2,7 @@ import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import BikeLanesCredit from './bike-lanes-credit.svelte';
+import BikeLanesCredit from '../slots/bike-lanes-credit.slot.svelte';
 
 describe('bike lanes credit', () => {
   it('credits IGN, which serves the bike lanes, while they are shown', async () => {

@@ -2,7 +2,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import BasemapOutage from './basemap-outage.svelte';
+import BasemapOutage from '../slots/basemap-outage.slot.svelte';
 
 const OUTAGE_MESSAGE = 'The map background is not responding at the moment: streets and names may be missing.';
 

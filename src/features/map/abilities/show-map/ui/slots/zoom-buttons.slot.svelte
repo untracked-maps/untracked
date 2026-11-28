@@ -3,7 +3,7 @@
   import IconButton from '#libraries/design/icon-button.svelte';
   import MinusIcon from '#libraries/design/minus-icon.svelte';
   import PlusIcon from '#libraries/design/plus-icon.svelte';
-  import type { ZoomStep } from './zoom-overlay';
+  import type { ZoomStep } from '../components/zoom-overlay';
 
   type Props = {
     readonly onZoom: (step: ZoomStep) => void;

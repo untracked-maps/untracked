@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/components/language-suggestion.svelte';
+  import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import ContentPage from '#libraries/design/content-page.svelte';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';

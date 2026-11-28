@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { InspectedSpot } from '../../domain/inspect-point';
-import SpotCard from './spot-card.svelte';
+import SpotCard from '../slots/spot-card.slot.svelte';
 
 const RENNES: InspectedSpot = {
   kind: 'address',

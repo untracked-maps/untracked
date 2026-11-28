@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type Locator, page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { CategoryKey } from '../../domain/categories';
-import KindNamed from './kind-named.svelte';
+import KindNamed from '../slots/kind-named.slot.svelte';
 
 const shown = async (named: Observable<CategoryKey | undefined>): Promise<readonly string[]> => {
   const seen: string[] = [];

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { PlaceSheet, SheetPlace } from '../../domain/open-place';
-import PlaceSheetCard from './place-sheet.svelte';
+import PlaceSheetCard from '../slots/place-sheet.slot.svelte';
 
 const LUIGI: SheetPlace = {
   id: 'luigi',

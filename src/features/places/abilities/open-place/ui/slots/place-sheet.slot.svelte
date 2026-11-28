@@ -11,10 +11,10 @@
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
   import { localNameOf } from '../../domain/place-text';
-  import PlaceActions from './place-actions.svelte';
-  import { addressOf } from './place-address.presenter';
-  import PlaceSections from './place-sections.svelte';
-  import { typeOf } from './place-type.presenter';
+  import PlaceActions from '../components/place-actions.svelte';
+  import { addressOf } from '../components/place-address.presenter';
+  import PlaceSections from '../components/place-sections.svelte';
+  import { typeOf } from '../components/place-type.presenter';
 
   type Props = {
     readonly sheet: Observable<PlaceSheet>;

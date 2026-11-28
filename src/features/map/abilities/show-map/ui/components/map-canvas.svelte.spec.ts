@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { MapScene, MapView } from '../../domain/show-map';
-import MapCanvas from './map-canvas.svelte';
+import MapCanvas from '../slots/map-canvas.slot.svelte';
 
 const PARIS: MapView = { center: { longitude: 2.3522, latitude: 48.8566 }, zoom: 13 };
 const BASEMAP: StyleSpecification = {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import About from '#features/about/ui/components/about.svelte';
+  import About from '#features/about/ui/slots/about.slot.svelte';
   import { m } from '#i18n/messages';
   import { getLocale, type Locale, locales, localizeHref } from '#i18n/runtime';
   import AppFrame from '#libraries/design/app-frame.svelte';

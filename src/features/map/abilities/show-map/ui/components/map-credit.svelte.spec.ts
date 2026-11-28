@@ -2,7 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import MapCredit from './map-credit.svelte';
+import MapCredit from '../slots/map-credit.slot.svelte';
 
 describe('map credit', () => {
   it('credits the contributors of OpenStreetMap, with a link to its licence', async () => {

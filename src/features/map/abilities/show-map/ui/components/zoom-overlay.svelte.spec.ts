@@ -3,7 +3,7 @@ import { firstValueFrom, last, of, ReplaySubject, Subject, take } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { MapView } from '../../domain/show-map';
-import MapCanvas from './map-canvas.svelte';
+import MapCanvas from '../slots/map-canvas.slot.svelte';
 import { type ZoomStep, zoomOverlay } from './zoom-overlay';
 
 const EMPTY_STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };

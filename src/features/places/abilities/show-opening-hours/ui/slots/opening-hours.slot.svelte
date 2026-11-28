@@ -3,7 +3,7 @@
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
   import type { HoursView } from '../../domain/show-opening-hours';
-  import { dayOf, hoursOf } from './opening-hours.presenter';
+  import { dayOf, hoursOf } from '../components/opening-hours.presenter';
 
   type Props = {
     readonly hours: Observable<HoursView>;

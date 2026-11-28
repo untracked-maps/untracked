@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { welcomeVisitor } from '../../domain/welcome-visitor';
-import WelcomeCard from './welcome-card.svelte';
+import WelcomeCard from '../slots/welcome-card.slot.svelte';
 
 const LEARN_MORE = /^Learn more:/u;
 

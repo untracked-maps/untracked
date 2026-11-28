@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
 import type { StreetView as View } from '../../domain/show-street-view';
-import StreetView from './street-view.svelte';
+import StreetView from '../slots/street-view.slot.svelte';
 
 const NAME = 'Café de Flore';
 

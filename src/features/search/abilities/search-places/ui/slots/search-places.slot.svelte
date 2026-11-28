@@ -29,8 +29,8 @@
     optionIdOf,
     optionsOf,
     type SearchPanel
-  } from './combobox.presenter';
-  import { statusOf } from './search-status.presenter';
+  } from '../components/combobox.presenter';
+  import { statusOf } from '../components/search-status.presenter';
 
   type Props = {
     readonly state: Observable<SearchState>;

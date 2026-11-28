@@ -4,7 +4,7 @@ import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Found } from '../../../../domain/found';
 import type { SearchState } from '../../domain/search-places';
-import SearchPlaces from './search-places.svelte';
+import SearchPlaces from '../slots/search-places.slot.svelte';
 
 const HERE = { longitude: 2.337_64, latitude: 48.860_61 };
 

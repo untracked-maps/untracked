@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import type { Basemap } from '../../domain/choose-basemap';
-import BasemapSwitcher from './basemap-switcher.svelte';
-import SatelliteCredit from './satellite-credit.svelte';
+import BasemapSwitcher from '../slots/basemap-switcher.slot.svelte';
+import SatelliteCredit from '../slots/satellite-credit.slot.svelte';
 
 const chosen: Basemap[] = [];
 

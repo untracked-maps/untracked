@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-svelte';
 import { suggestLanguage } from '../../domain/suggest-language';
 import { localDismissal } from '../../implementation/browser/local-dismissal';
 import { browserPreferredLanguages } from '../../implementation/browser/preferred-languages';
-import LanguageSuggestion from './language-suggestion.svelte';
+import LanguageSuggestion from '../slots/language-suggestion.slot.svelte';
 
 const path = '/privacy';
 

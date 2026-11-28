@@ -7,7 +7,7 @@
   import InfoIcon from '#libraries/design/info-icon.svelte';
   import '#libraries/design/tokens.css';
   import type { Glance } from '../../domain/glance-at-place';
-  import { freshnessText, isVerified } from './place-glance.presenter';
+  import { freshnessText, isVerified } from '../components/place-glance.presenter';
 
   type Props = {
     readonly glance: Observable<Glance>;
