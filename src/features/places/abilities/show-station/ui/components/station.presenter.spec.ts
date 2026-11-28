@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LineDepartures } from '../../domain/next-departures';
 import type { StationView } from '../../domain/show-station';
-import { accessText, exitText, lineName, linesServed, toldText } from './station.presenter';
+import { accessText, exitsCut, exitsShown, exitText, lineName, linesServed, toldText } from './station.presenter';
 
 const AT = { longitude: 2.355, latitude: 48.88 };
 
@@ -91,5 +91,25 @@ describe('the lines served by a station', () => {
     [open({ status: 'known', lines: [] })]
   ])('are not told for %o', (view) => {
     expect(linesServed(view)).toBeUndefined();
+  });
+});
+
+describe('the exits of a station', () => {
+  const exits = ['1', '2', '3', '4', '5'];
+
+  it('are cut to the first four', () => {
+    expect(exitsShown(exits, 'nord', undefined)).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('are all shown once the visitor asks for them', () => {
+    expect(exitsShown(exits, 'nord', 'nord')).toEqual(exits);
+  });
+
+  it('are cut again in another station', () => {
+    expect(exitsCut(exits, 'est', 'nord')).toBe(true);
+  });
+
+  it('are not cut when there are four of them', () => {
+    expect(exitsCut(exits.slice(0, 4), 'nord', undefined)).toBe(false);
   });
 });

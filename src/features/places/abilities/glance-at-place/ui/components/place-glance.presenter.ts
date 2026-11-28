@@ -54,13 +54,17 @@ const toldOf = (column: Column, locale: string): Told => {
   }
 };
 
-const freshnessText = ({ state, checked: { year, month } }: Freshness, locale: string): string =>
-  state === 'verified'
+const isVerified = ({ state }: Freshness): boolean => state === 'verified';
+
+const freshnessText = (freshness: Freshness, locale: string): string => {
+  const { year, month } = freshness.checked;
+  return isVerified(freshness)
     ? m.place_freshness_verified({
         quand: new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
           Date.UTC(year, month - 1)
         )
       })
     : m.place_freshness_not_verified({ quand: year });
+};
 
-export { freshnessText, toldOf };
+export { freshnessText, isVerified, toldOf };

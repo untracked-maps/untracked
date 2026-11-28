@@ -8,6 +8,7 @@
   import '../../../../ui/components/viewer-frame.css';
   import type { Photos } from '../../domain/show-photos';
   import { fadeOf, type GestureEvent, isZoomed, type PhotoGesture, photoGesture } from './photo-gesture';
+  import { hasNext, hasPrevious, slideAt } from './photo-viewer.presenter';
 
   type Props = {
     readonly photos: Photos;
@@ -64,7 +65,7 @@
 
   const scrolled = (event: Scrolling): void => {
     const { scrollLeft, clientWidth } = event.currentTarget;
-    scrolls.next(Math.round(scrollLeft / clientWidth));
+    scrolls.next(slideAt(scrollLeft, clientWidth));
   };
 
   const touched = (event: Touching): void => {
@@ -142,7 +143,7 @@
       </li>
     {/each}
   </ul>
-  {#if $shown > 0}
+  {#if hasPrevious($shown)}
     <button
       type="button"
       class="viewer-round arrow previous"
@@ -152,7 +153,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
   {/if}
-  {#if $shown < photos.length - 1}
+  {#if hasNext($shown, photos.length)}
     <button
       type="button"
       class="viewer-round arrow next"

@@ -8,6 +8,7 @@
   import '#libraries/design/sheet-card.css';
   import '#libraries/design/tokens.css';
   import type { DistrictSheet } from '../../domain/open-district';
+  import { districtShownOf } from './district-sheet.presenter';
 
   type Props = {
     readonly sheet: Observable<DistrictSheet>;
@@ -20,7 +21,7 @@
 
   const uid = $props.id();
 
-  const district = $derived($sheet.status === 'open' ? $sheet.district : undefined);
+  const district = $derived(districtShownOf($sheet));
 </script>
 
 <div class="district" aria-live="polite">

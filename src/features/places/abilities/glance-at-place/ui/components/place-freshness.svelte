@@ -7,7 +7,7 @@
   import InfoIcon from '#libraries/design/info-icon.svelte';
   import '#libraries/design/tokens.css';
   import type { Glance } from '../../domain/glance-at-place';
-  import { freshnessText } from './place-glance.presenter';
+  import { freshnessText, isVerified } from './place-glance.presenter';
 
   type Props = {
     readonly glance: Observable<Glance>;
@@ -21,8 +21,8 @@
 </script>
 
 {#if freshness !== undefined}
-  <div class={freshness.state === 'verified' ? 'verified' : 'old'}>
-    {#if freshness.state === 'verified'}
+  <div class={isVerified(freshness) ? 'verified' : 'old'}>
+    {#if isVerified(freshness)}
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m5 12.5 4.5 4.5L19 7.5" />
       </svg>

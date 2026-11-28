@@ -3,7 +3,8 @@
   import '#libraries/design/tokens.css';
   import { longPress } from '#libraries/design/long-press';
   import type { SheetPlace } from '../../domain/open-place';
-  import { callLink, facebookPageOf, instagramAccountOf, linkOf, siteNameOf } from './place-contact.presenter';
+  import { callLink } from './place-contact.presenter';
+  import { detailsShown, pagesOf } from './place-pages.presenter';
 
   type Props = {
     readonly place: SheetPlace;
@@ -16,17 +17,10 @@
 
   const uid = $props.id();
 
-  const pages = $derived(
-    [
-      { label: m.place_sheet_website(), link: place.website, text: siteNameOf },
-      { label: m.place_sheet_menu(), link: place.menu, text: (): string => m.place_sheet_see_menu() },
-      { label: m.place_sheet_instagram(), link: place.instagram, text: instagramAccountOf },
-      { label: m.place_sheet_facebook(), link: place.facebook, text: facebookPageOf }
-    ].flatMap(({ link, ...line }) => (link === undefined ? [] : [{ ...line, link }]))
-  );
+  const pages = $derived(pagesOf(place));
 </script>
 
-{#if place.phone !== undefined || pages.length > 0 || address !== undefined}
+{#if detailsShown(place, address)}
   <section aria-labelledby="{uid}-details">
     <h3 id="{uid}-details">{m.place_sheet_details()}</h3>
     <dl>
@@ -39,7 +33,7 @@
       {#each pages as { label, link, text } (label)}
         <div>
           <dt>{label}</dt>
-          <dd><a href={linkOf(link)} target="_blank" rel="noopener">{text(link)}</a></dd>
+          <dd><a href={link} target="_blank" rel="noopener">{text}</a></dd>
         </div>
       {/each}
       {#if address !== undefined}

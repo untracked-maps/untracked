@@ -3,6 +3,7 @@
   import '#libraries/design/tokens.css';
   import type { SheetPlace } from '../../domain/open-place';
   import { callLink, linkOf } from './place-contact.presenter';
+  import { quickActionsShown } from './place-pages.presenter';
 
   type Props = {
     readonly place: SheetPlace;
@@ -11,7 +12,7 @@
   const { place }: Props = $props();
 </script>
 
-{#if place.phone !== undefined || place.website !== undefined}
+{#if quickActionsShown(place)}
   <div class="actions" data-sheet-actions>
     {#if place.phone !== undefined}
       <a href={callLink(place.phone)}>

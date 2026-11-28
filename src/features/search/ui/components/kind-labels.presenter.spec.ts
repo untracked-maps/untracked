@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailsOf } from './kind-labels';
+import { detailsOf } from './kind-labels.presenter';
 
 const RENNES = {
   houseNumber: '57',

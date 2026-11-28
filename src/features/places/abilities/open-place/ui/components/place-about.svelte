@@ -5,6 +5,7 @@
   import '#libraries/design/tokens.css';
   import type { SheetPlace } from '../../domain/open-place';
   import { textOf } from '../../domain/place-text';
+  import { aboutCut } from './place-about.presenter';
 
   type Props = {
     readonly place: SheetPlace;
@@ -21,7 +22,7 @@
 
   const whole = asked.pipe(startWith(undefined));
 
-  const cut = $derived(about?.long === true && $whole !== place.id);
+  const cut = $derived(aboutCut(about, place.id, $whole));
 
   const focusedOnceWhole = (text: HTMLElement): void => {
     asked.subscribe(() => text.focus());

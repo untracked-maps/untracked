@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { thumbShown } from './thumb-shown';
+import { thumbShown } from './thumb-shown.presenter';
 
 describe('the thumbnail of the shop front', () => {
   it.each([

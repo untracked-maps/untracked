@@ -2,7 +2,8 @@
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import PictureChoice from '#libraries/design/picture-choice.svelte';
-  import { BASEMAPS, type Basemap } from '../../domain/choose-basemap';
+  import type { Basemap } from '../../domain/choose-basemap';
+  import { basemapOptions } from './basemap-switcher.presenter';
 
   type Props = {
     readonly basemap: Observable<Basemap>;
@@ -11,12 +12,7 @@
 
   const { basemap, onChoose }: Props = $props();
 
-  const LABELS: Readonly<Record<Basemap, () => string>> = {
-    plan: m.basemap_plan,
-    satellite: m.basemap_satellite
-  };
-
-  const choices = BASEMAPS.map((value) => ({ value, label: LABELS[value]() }));
+  const choices = basemapOptions();
 </script>
 
 <PictureChoice legend={m.layers_label()} name="basemap" {choices} chosen={$basemap} {onChoose}>

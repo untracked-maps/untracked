@@ -54,7 +54,7 @@ const addressed = (spot: ShownSpot, address: string): Pick<SpotCard, 'title' | '
   return { title: street, subtitle: locality || coordinatesOf(spot.spot) };
 };
 
-const spotCardOf = (spot: ShownSpot, line: AddressLine | undefined): SpotCard => {
+const cardOf = (spot: ShownSpot, line: AddressLine | undefined): SpotCard => {
   const address = addressesOf(spot, line).at(0);
   return {
     ...(address === undefined ? unaddressed(spot) : addressed(spot, address)),
@@ -62,5 +62,12 @@ const spotCardOf = (spot: ShownSpot, line: AddressLine | undefined): SpotCard =>
     reportHref: noteHrefOf(spot.spot)
   };
 };
+
+type ShownCard = SpotCard & {
+  readonly at: Coordinates;
+};
+
+const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): ShownCard | undefined =>
+  spot.kind === 'none' ? undefined : { ...cardOf(spot, line()), at: spot.spot };
 
 export { spotCardOf };
