@@ -50,7 +50,7 @@ The unit tests prove the domain, the presenters and the logic of the libraries, 
 
 ### Stories for every page and component
 
-Today components are tested by Vitest in Chromium. The target is Storybook: stories in the Component Story Format, with their interactions written with Testing Library, become the only component tests, for every page and every component, on behaviours only, in a real headless browser. Accessibility is checked in them and blocks, story coverage is 100 %, a story that plays an action holds an assertion, and there is no screenshot comparison. A compatibility trial with SvelteKit comes first. Target, tracked by #149, then #150, #151, #152 and #153 for the migration.
+Today components are tested by Vitest in Chromium. The target is Storybook: stories in the Component Story Format, with their interactions written with Testing Library, become the only component tests, for every page and every component, on behaviours only, in a real headless browser. Accessibility is checked in them and blocks, story coverage is 100 %, a story that plays an action holds an assertion, and there is no screenshot comparison. The compatibility trial with SvelteKit passed: Storybook's SvelteKit framework and its Vitest add-on play the stories headless in Chromium, in the component tests job, and an accessibility error fails them. The migration of the component tests is a target, tracked by #150, #151, #152 and #153.
 
 ### Integration tests: the same scenarios on in-memory, then real adapters
 
@@ -76,7 +76,7 @@ The mutation of pull requests, the stories and the integration profile that bloc
 - Good, because a refactoring that keeps behaviour breaks no test: no test checks a call.
 - Bad, because hand-written fakes are code to maintain, and an in-memory adapter can drift from the real one until its integration test runs.
 - Bad, because the code that drives the map or the page is not mutated: only its stories check it.
-- Bad, because the move to stories rewrites every component test, and depends on a trial whose outcome is not known.
+- Bad, because the move to stories rewrites every component test.
 - Bad, because a journey that fails says less about where than a narrow test would.
 - Neutral, because the mutation runner repeats a few options of the test configuration, kept in step by hand.
 
