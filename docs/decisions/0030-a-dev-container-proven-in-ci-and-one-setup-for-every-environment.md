@@ -39,7 +39,7 @@ One script of the repository holds every step that depends on it: it checks the 
 
 ### A Dev Container, proven in CI
 
-The Dev Container starts from a Node.js image pinned by its digest, enables pnpm, then runs the setup. A CI job builds it and runs every commit hook inside.
+The Dev Container starts from a Node.js image pinned by its digest, enables pnpm, then runs the setup. A CI job builds it and runs every commit hook inside, on each pull request that changes what builds it: the files of `.devcontainer`, the hooks, the manifest, the lockfile or the settings of pnpm. The image and corepack are pinned, so nothing else can change the container.
 
 ### The same setup in remote sessions
 
@@ -77,7 +77,7 @@ Cached by the environment, and fast to start. Run apart from the repository, kep
 ### Where to find the detail
 
 - [The Dev Container and its setup](../../.devcontainer/)
-- [The Dev Container job in CI](../../.github/workflows/checks.yml)
+- [The Dev Container job in CI](../../.github/workflows/dev-container.yml)
 - [The contributing guide, with the hosts to allow](../../CONTRIBUTING.md)
 
 ### References

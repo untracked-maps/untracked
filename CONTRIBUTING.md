@@ -23,7 +23,7 @@ The setup installs the locked dependencies, the git hooks that check each commit
 
 ### In a Dev Container
 
-Open the repository in an editor that reads [Dev Containers](https://containers.dev), such as VS Code, a JetBrains IDE or GitHub Codespaces: `.devcontainer/devcontainer.json` builds an environment with Node.js 26 and pnpm, then runs the setup. CI builds the same container and runs the commit hooks inside it.
+Open the repository in an editor that reads [Dev Containers](https://containers.dev), such as VS Code, a JetBrains IDE or GitHub Codespaces: `.devcontainer/devcontainer.json` builds an environment with Node.js 26 and pnpm, then runs the setup. CI builds the same container and runs the commit hooks inside it, whenever a pull request changes what builds it.
 
 ### Behind a filtered network
 
