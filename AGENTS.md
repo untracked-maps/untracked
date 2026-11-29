@@ -28,7 +28,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - Routes are the only place where features meet and where adapters are passed to abilities ([0010](docs/decisions/0010-only-entry-points-compose.md)).
 - The Content Security Policy in `vite.config.ts` allows only the site itself: a feature that calls an external service adds it to `connect-src` ([0019](docs/decisions/0019-a-strict-content-security-policy-built-from-hashes.md)), and to the "Who sees what" page, with what it sees and why ([0018](docs/decisions/0018-the-browser-talks-only-to-declared-services.md)).
 - Every displayed text is a message in `messages/<locale>.json`, called through `m.<key>()` ([0016](docs/decisions/0016-translations-compiled-by-paraglide-without-a-redirect-by-language.md)).
-- No comments in code or configuration; the reasoning goes in the commit message or an ADR. The one exception is the version annotation next to a pinned hash: `# frozen: vX.Y.Z` in `.pre-commit-config.yaml` and `# vX.Y.Z` after a `uses:` SHA.
+- No comments in code or configuration; the reasoning goes in the commit message or a decision of `docs/decisions`. The one exception is the version annotation next to a pinned hash: `# frozen: vX.Y.Z` in `.pre-commit-config.yaml` and `# vX.Y.Z` after a `uses:` SHA.
 
 ## Writing tests
 
@@ -55,4 +55,4 @@ When a change takes an architecture decision, as [the rules of the decisions](do
 
 Never wait for the maintainer: an open question goes to an issue labelled `question` and the work goes on; a rule change is justified in its commit and reported by an issue, as the [contributing guide](CONTRIBUTING.md#questions-and-rule-changes) says.
 
-Keep the rebuild plan, #46, up to date: tick a step's box once its pull request is merged into `main`, with the numbers of its issue, its pull request and its ADR.
+Keep the rebuild plan, #46, up to date: tick a step's box once its pull request is merged into `main`, with the numbers of its issue, its pull request and its decision.
