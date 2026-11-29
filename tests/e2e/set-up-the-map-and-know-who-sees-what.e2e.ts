@@ -1,0 +1,66 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { about, journey, openedByTheLouvre } from './journey';
+
+const ONLY_ITS_OWN_SCRIPTS = /script-src 'self' 'sha256-/u;
+
+const ONLY_DECLARED_SERVICES =
+  /connect-src 'self' https:\/\/tiles[.]openfreemap[.]org https:\/\/data[.]geopf[.]fr https:\/\/data[.]iledefrance-mobilites[.]fr(?:;|$)/u;
+
+const DARK_SURFACE = 'rgb(28, 31, 36)';
+
+const policy = (page: Page): Locator => page.locator('meta[http-equiv="content-security-policy"]');
+
+const mapType = (page: Page): Locator => page.getByRole('dialog', { name: 'Map type' });
+
+const aboutButton = (page: Page): Locator => page.getByRole('button', { name: 'About this map' });
+
+journey.use({ colorScheme: 'light' });
+
+journey('a visitor wants to set up the map and know who sees what', async ({ page }) => {
+  await journey.step('opens a map that runs only its own scripts and talks only to declared services', async () => {
+    await openedByTheLouvre(page);
+    await expect(policy(page)).toHaveAttribute('content', ONLY_ITS_OWN_SCRIPTS);
+    await expect(policy(page)).toHaveAttribute('content', ONLY_DECLARED_SERVICES);
+  });
+
+  await journey.step('chooses the satellite view, credited to IGN', async () => {
+    await page.getByRole('button', { name: 'Show my position', disabled: false }).waitFor();
+    await page.getByRole('button', { name: 'Map type' }).click();
+    await mapType(page).getByRole('radio', { name: 'Satellite' }).check();
+    await expect(page.getByRole('link', { name: '© IGN BD ORTHO®' })).toBeVisible();
+  });
+
+  await journey.step('shows the transit lines, credited to Île-de-France Mobilités', async () => {
+    await mapType(page).getByRole('checkbox', { name: 'Transit lines' }).check();
+    await expect(page.getByRole('link', { name: '© Île-de-France Mobilités' })).toBeVisible();
+  });
+
+  await journey.step('chooses the dark theme', async () => {
+    await mapType(page).getByRole('radio', { name: 'Dark' }).check();
+    await expect(aboutButton(page)).toHaveCSS('background-color', DARK_SURFACE);
+  });
+
+  await journey.step('keeps its choices after a reload', async () => {
+    await page.reload();
+    await expect(page.getByRole('link', { name: '© IGN BD ORTHO®' })).toBeVisible();
+  });
+
+  await journey.step('reads the texts of the licences from About', async () => {
+    await aboutButton(page).click();
+    await about(page).getByRole('link', { name: 'License texts' }).click();
+    await expect(page.locator('body')).toContainText('GNU LESSER GENERAL PUBLIC LICENSE');
+  });
+
+  await journey.step('switches to French', async () => {
+    await page.goBack();
+    await aboutButton(page).click();
+    await about(page).getByRole('link', { name: 'Français' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  });
+
+  await journey.step('reads who sees what, in French', async () => {
+    await page.getByRole('button', { name: 'À propos de cette carte' }).click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Qui voit quoi' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qui voit quoi');
+  });
+});

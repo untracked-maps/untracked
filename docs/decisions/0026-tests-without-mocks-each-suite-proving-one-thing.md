@@ -62,7 +62,7 @@ Today the scenarios run on in-memory adapters only. The target is one set of sce
 
 ### A few end-to-end journeys
 
-Today many end-to-end tests each check a screen or a technical point. The target is two to four independent journeys, each named after what a person wants to do, and nothing else. A journey, and only a journey, may hold several assertions. It checks no accessibility, which the stories hold, and no test turns an accessibility setting, such as reduced motion, on to pass. Target, tracked by #155.
+Four independent journeys, each named after what a person wants to do, and nothing else: find a place and know whether one can go there now, see a place shared with one, explore what is around one, set up the map and know who sees what. Each has ten named steps at most, and covers much of the app without trying to cover all of it. A journey, and only a journey, may hold several assertions. It checks no accessibility, which the stories hold, and no test turns an accessibility setting, such as reduced motion, on to pass. A fixture refuses the external services, and fails a journey on an uncaught error or on a refusal of the Content Security Policy, which replaces the former technical checks; the policy itself is read in the journey that sets up the map. The run with a base path plays the same journeys.
 
 ### Mutation of the pure code, without a browser
 
