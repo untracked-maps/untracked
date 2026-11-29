@@ -1,5 +1,18 @@
 export const TESTS = '[.](?:(?:spec|steps|e2e|stories|story)[.]ts|story[.]svelte)$';
 
+export const COMPOSITION_TESTS = '[.](?:steps|e2e)[.]ts$';
+
+export const TEST_TOOLS: readonly string[] = [
+  'vitest',
+  'vitest-browser-svelte',
+  'fast-check',
+  'storybook',
+  '@storybook/sveltekit',
+  '@maplibre/maplibre-gl-style-spec'
+];
+
+export const TEST_TOOL_PATHS: readonly string[] = TEST_TOOLS.map((name) => `node_modules/${name}/`);
+
 export const ENTRY_POINTS: string[] = [
   '^src/routes/',
   '^src/hooks(?:[.]server)?[.]ts$',

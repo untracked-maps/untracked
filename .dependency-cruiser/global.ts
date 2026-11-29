@@ -1,5 +1,11 @@
 import type { IForbiddenRuleType } from 'dependency-cruiser';
-import { BUILD_TIME_CODE, BUILD_TIME_DEPENDENCIES, TESTS } from '#dependency-cruiser/shared';
+import {
+  BUILD_TIME_CODE,
+  BUILD_TIME_DEPENDENCIES,
+  COMPOSITION_TESTS,
+  TEST_TOOL_PATHS,
+  TESTS
+} from '#dependency-cruiser/shared';
 
 export const FORBIDDEN_GLOBAL: IForbiddenRuleType[] = [
   {
@@ -65,9 +71,14 @@ export const FORBIDDEN_GLOBAL: IForbiddenRuleType[] = [
   {
     name: 'not-to-dev-dep',
     severity: 'error',
-    comment: 'Code shipped to the browser depends on a devDependency. Declare the package in dependencies.',
-    from: { path: '^src/', pathNot: [TESTS, ...BUILD_TIME_CODE] },
-    to: { dependencyTypes: ['npm-dev'], dependencyTypesNot: ['type-only'], pathNot: ['node_modules/@types/'] }
+    comment:
+      'Code shipped to the browser, or its unit test, depends on a devDependency other than a test tool. Declare the package in dependencies.',
+    from: { path: '^src/', pathNot: [COMPOSITION_TESTS, ...BUILD_TIME_CODE] },
+    to: {
+      dependencyTypes: ['npm-dev'],
+      dependencyTypesNot: ['type-only'],
+      pathNot: ['node_modules/@types/', ...TEST_TOOL_PATHS]
+    }
   },
   {
     name: 'address-formatter-in-presenters-only',
@@ -80,12 +91,12 @@ export const FORBIDDEN_GLOBAL: IForbiddenRuleType[] = [
     ({ name, from, allowed }): IForbiddenRuleType => ({
       name,
       severity: 'error',
-      comment: `This code only runs at build time, and may use these development dependencies only: ${allowed.join(', ')}.`,
-      from: { path: from, pathNot: TESTS },
+      comment: `This code only runs at build time, and may use, with its unit tests, these development dependencies only: ${allowed.join(', ')}.`,
+      from: { path: from, pathNot: COMPOSITION_TESTS },
       to: {
         dependencyTypes: ['npm-dev'],
         dependencyTypesNot: ['type-only'],
-        pathNot: ['node_modules/@types/', ...allowed.map((dependency) => `node_modules/${dependency}/`)]
+        pathNot: ['node_modules/@types/', ...TEST_TOOL_PATHS, ...allowed.map((dependency) => `node_modules/${dependency}/`)]
       }
     })
   )
