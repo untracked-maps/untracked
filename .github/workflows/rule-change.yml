@@ -31,6 +31,7 @@ jobs:
           rules=(
             biome.json
             .grit
+            .editorconfig
             commitlint.config.ts
             commitlint.title.config.ts
             _typos.toml
@@ -38,24 +39,43 @@ jobs:
             .jscpd.json
             knip.json
             .markdownlint-cli2.jsonc
+            .htmlvalidate.json
             .dependency-cruiser.ts
             .dependency-cruiser
             .folderslintrc
+            .gitignore
             tsconfig.json
             tsconfig.mutation.json
-            .pre-commit-config.yaml
+            package.json
             pnpm-workspace.yaml
-            stryker.config.json
+            .pre-commit-config.yaml
+            vite.config.ts
+            vitest.browser-setup.ts
             vitest.mutation.config.ts
+            stryker.config.json
+            .storybook
+            cucumber.json
+            playwright.config.ts
             .size-limit.ts
             lighthouserc.json
+            renovate.json
+            release.config.ts
+            .devcontainer
+            .github/workflows
+            .github/actions
             .github/actionlint.yaml
-            .github/workflows/rule-change.yml
+            .github/zizmor.yml
+            .github/pull_request_template.md
+            .claude/settings.json
+            .claude/cloud-session.sh
             AGENTS.md
             CONTRIBUTING.md
-            .claude/settings.json
+            SECURITY.md
             docs/decisions
           )
+          case "$(git log -1 --format=%s "$SHA")" in
+            "chore(deps)"*) exit 0 ;;
+          esac
           changed=$(git diff --name-only HEAD^ HEAD -- "${rules[@]}")
           if [ -z "$changed" ]; then
             exit 0
