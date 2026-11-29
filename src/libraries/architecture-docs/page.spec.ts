@@ -7,7 +7,10 @@ const page = (comment: string): string =>
       { name: 'no-circular', comment, from: [], to: ['circular: true', 'path: ^src/'] },
       { name: 'no-orphans', comment: 'Unused.', from: ['orphan: true'], to: [] }
     ],
-    folders: ['src/routes', 'src/configuration'],
+    structure: [
+      { id: 'src-zones', message: 'Four zones.' },
+      { id: 'no-barrel', message: 'No barrel.' }
+    ],
     links: [
       { href: 'features.html', label: 'Features' },
       { href: 'https://example.org/adr', label: 'Decisions' }
@@ -35,8 +38,10 @@ describe('architecture page', () => {
     expect(page('"a" > b')).toContain('&quot;a&quot; &gt; b');
   });
 
-  it('lists the allowed folders one after the other', () => {
-    expect(page('')).toContain('<ul><li><code>src/routes</code></li><li><code>src/configuration</code></li></ul>');
+  it('lists the structure rules one after the other, each with its reason', () => {
+    expect(page('')).toContain(
+      '<tbody><tr><td><code>src-zones</code></td><td>Four zones.</td></tr><tr><td><code>no-barrel</code></td><td>No barrel.</td></tr></tbody>'
+    );
   });
 
   it('links the other generated documents one after the other', () => {

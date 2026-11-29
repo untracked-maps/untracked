@@ -205,6 +205,9 @@ importers:
         specifier: 5.58.0
         version: 5.58.0
     devDependencies:
+      '@asamarts/alint':
+        specifier: 0.22.1
+        version: 0.22.1
       '@basemaps/sprites':
         specifier: 8.0.0
         version: 8.0.0(@types/node@26.6.6)(supports-color@11.0.0)
@@ -301,9 +304,6 @@ importers:
       fast-check:
         specifier: 4.10.3
         version: 4.10.3
-      folderslint:
-        specifier: 1.2.0
-        version: 1.2.0
       fontnik:
         specifier: 0.7.7
         version: 0.7.7
@@ -361,6 +361,9 @@ importers:
       woff2-encoder:
         specifier: 2.0.0
         version: 2.0.0
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
 packages:
 
@@ -378,6 +381,41 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
+
+  '@asamarts/alint-darwin-arm64@0.22.1':
+    resolution: {integrity: sha512-UC7zaPJyUb6ZuO50U79FpMOnIxwWGx0fwbrWWk3n3o3uAU56WlgxQFktMygof8pVzMRDWw9cACvZHcJoUa2Atg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@asamarts/alint-darwin-x64@0.22.1':
+    resolution: {integrity: sha512-x9EBSvEkOb3t5x8MtLqwoOqDc+w/TLCNNmXkrN4DYo6LRTsh6Jd1h5knMjrJLAakPR6fQcitxBuB36W/bRlqQg==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@asamarts/alint-linux-arm64@0.22.1':
+    resolution: {integrity: sha512-NouYTBOt1UdxldZrooo4AMqv4OklZ5zoHNTNVwnnMvDAlDbWzN0BWJfzkLwm6yCIgsDTfWYJB+Go0QixNQIgKA==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@asamarts/alint-linux-x64@0.22.1':
+    resolution: {integrity: sha512-+zfrFIpsH3QXEGV+rt5UYAzU7KiaBakPA30tpP9GOOvs9sEbzHy36ouwe37Zx1JO7XMPsfYTkGgalpA650BSOQ==}
+    cpu: [x64]
+    os: [linux]
+
+  '@asamarts/alint-win32-arm64@0.22.1':
+    resolution: {integrity: sha512-OMxYp3F5gkxct8lfJNjFwGdHrMVEo22oIAP1W0ypAY1G0dMs/gNH04Jm8OC6msxD0rEct6AK63Hl4i2gQB/luQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@asamarts/alint-win32-x64@0.22.1':
+    resolution: {integrity: sha512-rR9pn6oUCc7VyKrvPflQFfcnabdXc/jfZdJgNlSVpnS13bQwCnR7Y+hPQFKbSMQpvOjHD+4dirFfpt3AK+Rp1g==}
+    cpu: [x64]
+    os: [win32]
+
+  '@asamarts/alint@0.22.1':
+    resolution: {integrity: sha512-nkFVIm+0L30nkeaHkwTxR3YfBuoZEVWYLl9/gCTIUVy+iyFcuqPNRDDH8A9aQYnYqEp64rqKygNq1SAybH5VbQ==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -4176,10 +4214,6 @@ packages:
     resolution: {integrity: sha512-kWyh8ADvHBFz6ua5xYOPnUroZTT/bwWfrCeL0Wj1dzG4/YOmOcfJ99W8dOVyyynJN35rZ9aCOtHChqQovV7yog==}
     engines: {node: '>=6'}
 
-  folderslint@1.2.0:
-    resolution: {integrity: sha512-NBH69ny3vv0UhZ/6Ifs2ee0nMW6n+XS0q0K9swM2yU+Sx8rzo5ssx13yy5pKy5/t05w1Rf2X2wAiv7LkGeCAGw==}
-    hasBin: true
-
   fontnik@0.7.7:
     resolution: {integrity: sha512-ksIBy3itR4h8Gr6r7qYjqw+XZANdB0Xr/pCOC53Gx0qe+WTiTjSqVJ54sEzdyCwFPP8E6GuXPaxg7X+taBYpbw==}
     engines: {node: '>=20'}
@@ -6907,6 +6941,33 @@ snapshots:
   '@actions/io@3.0.2': {}
 
   '@adobe/css-tools@4.5.0': {}
+
+  '@asamarts/alint-darwin-arm64@0.22.1':
+    optional: true
+
+  '@asamarts/alint-darwin-x64@0.22.1':
+    optional: true
+
+  '@asamarts/alint-linux-arm64@0.22.1':
+    optional: true
+
+  '@asamarts/alint-linux-x64@0.22.1':
+    optional: true
+
+  '@asamarts/alint-win32-arm64@0.22.1':
+    optional: true
+
+  '@asamarts/alint-win32-x64@0.22.1':
+    optional: true
+
+  '@asamarts/alint@0.22.1':
+    optionalDependencies:
+      '@asamarts/alint-darwin-arm64': 0.22.1
+      '@asamarts/alint-darwin-x64': 0.22.1
+      '@asamarts/alint-linux-arm64': 0.22.1
+      '@asamarts/alint-linux-x64': 0.22.1
+      '@asamarts/alint-win32-arm64': 0.22.1
+      '@asamarts/alint-win32-x64': 0.22.1
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -10582,12 +10643,6 @@ snapshots:
   flatted@3.4.4: {}
 
   flru@1.0.2: {}
-
-  folderslint@1.2.0:
-    dependencies:
-      chalk: 4.1.2
-      glob: 7.2.3
-      minimist: 1.2.8
 
   fontnik@0.7.7:
     dependencies:

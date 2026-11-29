@@ -40,6 +40,11 @@ export const BUILD_TIME_DEPENDENCIES: readonly {
     allowed: ['@basemaps/sprites']
   },
   {
+    name: 'architecture-docs-dependencies',
+    from: '^src/libraries/architecture-docs/',
+    allowed: ['yaml']
+  },
+  {
     name: 'prerendered-endpoints-dependencies',
     from: '^src/routes/.+/[+]server[.]ts$',
     allowed: ['@sveltejs/kit']

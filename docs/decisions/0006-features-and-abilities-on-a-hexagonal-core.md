@@ -73,7 +73,7 @@ A change of structure is carried out vertically, one ability at a time, and the 
 
 ### Confirmation
 
-dependency-cruiser checks the dependency rules, cycles and unreachable modules included, and folderslint checks the layout of every file the repository tracks, on each commit and in CI. Biome forbids barrel files and re-exports of a whole module.
+dependency-cruiser checks the dependency rules, cycles and unreachable modules included, and alint checks the layout and the names of every file the repository tracks, on each commit and in CI ([0008](0008-the-structure-and-names-of-files-checked-by-alint.md)). Biome forbids barrel files and re-exports of a whole module.
 
 ## Pros and Cons of the Options
 
@@ -99,14 +99,14 @@ Chosen first, as la Coop does, then dropped: importing through a barrel makes th
 
 - [The features and their abilities](../../src/features/)
 - [The dependency rules](../../.dependency-cruiser.ts)
-- [The layout of the folders](../../.folderslintrc)
+- [The rules of the structure](../../.alint.yml)
 
 ### References
 
 - [Hexagonal architecture](https://alistair.cockburn.us/hexagonal-architecture/)
 - [Vite's performance guide, on barrel files](https://vite.dev/guide/performance#avoid-barrel-files)
 - [dependency-cruiser](https://github.com/sverweij/dependency-cruiser)
-- [folderslint](https://github.com/denisraslov/folderslint)
+- [alint](https://github.com/asamarts/alint)
 
 ### History
 

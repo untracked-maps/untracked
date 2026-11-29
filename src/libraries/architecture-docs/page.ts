@@ -1,4 +1,5 @@
 import type { Rule } from './rules';
+import type { StructureRule } from './structure';
 
 type Link = {
   readonly href: string;
@@ -7,7 +8,7 @@ type Link = {
 
 type ArchitectureDocument = {
   readonly rules: readonly Rule[];
-  readonly folders: readonly string[];
+  readonly structure: readonly StructureRule[];
   readonly links: readonly Link[];
 };
 
@@ -20,11 +21,12 @@ const conditionList = (conditions: readonly string[]): string =>
 const ruleRow = ({ name, comment, from, to }: Rule): string =>
   `<tr><td><code>${escapeHtml(name)}</code></td><td>${escapeHtml(comment)}</td><td>${conditionList(from)}</td><td>${conditionList(to)}</td></tr>`;
 
-const folderItem = (folder: string): string => `<li><code>${escapeHtml(folder)}</code></li>`;
+const structureRow = ({ id, message }: StructureRule): string =>
+  `<tr><td><code>${escapeHtml(id)}</code></td><td>${escapeHtml(message)}</td></tr>`;
 
 const linkItem = ({ href, label }: Link): string => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`;
 
-const renderPage = ({ rules, folders, links }: ArchitectureDocument): string => `<!doctype html>
+const renderPage = ({ rules, structure, links }: ArchitectureDocument): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -43,8 +45,11 @@ img { max-width: 100%; }
 <ul>${links.map(linkItem).join('')}</ul>
 <h2>Dependencies</h2>
 <img src="dependencies.svg" alt="Dependencies between routes, features, abilities and libraries" />
-<h2>Allowed folders</h2>
-<ul>${folders.map(folderItem).join('')}</ul>
+<h2>Structure rules</h2>
+<table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>${structure.map(structureRow).join('')}</tbody>
+</table>
 <h2>Dependency rules</h2>
 <table>
 <thead><tr><th>Rule</th><th>Why</th><th>From</th><th>To</th></tr></thead>
