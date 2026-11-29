@@ -1,7 +1,8 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
 decision-makers:
+  - marc-gavanier
   - oertio
 ---
 
