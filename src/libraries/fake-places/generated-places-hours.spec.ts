@@ -14,6 +14,7 @@ const LYON: FakeZone = {
   locale: [fr, base],
   postcodes: ['69001', '69002', '69003'],
   bounds: { west: 4.79, south: 45.71, east: 4.9, north: 45.8 },
+  streetViewBox: { west: 4.79, south: 45.71, east: 4.9, north: 45.8 },
   districts: [],
   landmarks: [],
   beyond: []

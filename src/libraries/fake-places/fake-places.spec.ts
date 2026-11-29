@@ -23,6 +23,7 @@ const ZONE: FakeZone = {
   timeZone: 'Europe/Paris',
   locale: [fr, base],
   bounds: { west: 2.35, south: 48.855, east: 2.37, north: 48.865 },
+  streetViewBox: { west: 2.35, south: 48.855, east: 2.37, north: 48.865 },
   postcodes: ['75004'],
   landmarks: [landmarkOf('tour-saint-jacques'), landmarkOf('centre-pompidou', streetViewByHand('centre-pompidou'))],
   beyond: [
@@ -42,6 +43,17 @@ const ZONE: FakeZone = {
     }
   ],
   districts: []
+};
+
+const IN_LYON: FakeZone = {
+  ...ZONE,
+  bounds: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 },
+  streetViewBox: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 }
+};
+
+const WITH_STREET_VIEWS_ELSEWHERE: FakeZone = {
+  ...ZONE,
+  streetViewBox: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 }
 };
 
 describe('fake places', () => {
@@ -107,5 +119,13 @@ describe('fake pictures', () => {
 
   it('are drawn for generated places of the zone too', () => {
     expect(fakePictures(ZONE).length).toBeGreaterThan(1);
+  });
+
+  it('are drawn inside the street-view box of a zone elsewhere than Paris', () => {
+    expect(fakePictures(IN_LYON).length).toBeGreaterThan(1);
+  });
+
+  it('are drawn only inside the street-view box of the zone', () => {
+    expect(fakePictures(WITH_STREET_VIEWS_ELSEWHERE).map(({ id }) => id)).toEqual(['centre-pompidou']);
   });
 });

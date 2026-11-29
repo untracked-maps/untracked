@@ -12,6 +12,7 @@ const DINARD: FakeZone = {
   timeZone: 'Europe/Paris',
   locale: [fr, base],
   bounds: { west: -2.09, south: 48.61, east: -2.03, north: 48.64 },
+  streetViewBox: { west: -2.09, south: 48.61, east: -2.03, north: 48.64 },
   postcodes: ['35800'],
   landmarks: [
     {

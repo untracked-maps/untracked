@@ -11,6 +11,7 @@ const TWO_DISTRICTS: FakeZone = {
   timeZone: 'Europe/Paris',
   locale: [fr, base],
   bounds: { west: -2.03, south: 48.63, east: -1.92, north: 48.66 },
+  streetViewBox: { west: -2.03, south: 48.63, east: -1.92, north: 48.66 },
   postcodes: ['35400'],
   landmarks: [],
   beyond: [],

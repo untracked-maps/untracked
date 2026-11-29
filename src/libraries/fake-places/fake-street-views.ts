@@ -1,6 +1,7 @@
 import { base, Faker } from '@faker-js/faker';
 import { photoFile, SHADES } from './fake-photos';
 import type { FakePlace } from './fake-place';
+import type { FakeBox } from './fake-zone';
 import { familyOf } from './place-on-map';
 
 type FakeCoordinates = FakePlace['coordinates'];
@@ -40,8 +41,6 @@ const LAST_BEARING = 359;
 
 const CAMERA_DECIMALS = 6;
 
-const STREET_VIEW_BOX = { west: 2.224, south: 48.815, east: 2.47, north: 48.902 };
-
 const WITHOUT_STREET_VIEW: ReadonlySet<FakePlace['kind']> = new Set([
   'parking',
   'atm',
@@ -53,13 +52,13 @@ const WITHOUT_STREET_VIEW: ReadonlySet<FakePlace['kind']> = new Set([
   'station'
 ]);
 
-const inBox = ({ longitude, latitude }: FakeCoordinates): boolean =>
-  longitude >= STREET_VIEW_BOX.west &&
-  longitude <= STREET_VIEW_BOX.east &&
-  latitude >= STREET_VIEW_BOX.south &&
-  latitude <= STREET_VIEW_BOX.north;
+const inBox =
+  ({ west, south, east, north }: FakeBox) =>
+  ({ longitude, latitude }: FakeCoordinates): boolean =>
+    longitude >= west && longitude <= east && latitude >= south && latitude <= north;
 
-const mayHaveStreetView = (place: FakePlace): boolean => !WITHOUT_STREET_VIEW.has(place.kind) && inBox(place.coordinates);
+const mayHaveStreetView = (box: FakeBox, place: FakePlace): boolean =>
+  !WITHOUT_STREET_VIEW.has(place.kind) && inBox(box)(place.coordinates);
 
 const radians = (degrees: number): number => (degrees * Math.PI) / DEGREES_PER_HALF_TURN;
 
@@ -86,9 +85,9 @@ const viewed = (faker: Faker, place: FakePlace): Viewed => {
 };
 
 const drawn =
-  (faker: Faker) =>
+  (faker: Faker, box: FakeBox) =>
   (place: FakePlace): Viewed =>
-    mayHaveStreetView(place) && faker.datatype.boolean({ probability: SHARE_WITH_STREET_VIEW })
+    mayHaveStreetView(box, place) && faker.datatype.boolean({ probability: SHARE_WITH_STREET_VIEW })
       ? viewed(faker, place)
       : { place };
 
@@ -102,9 +101,9 @@ const gathered = (views: readonly Viewed[]): FakeStreetViews => ({
   pictures: views.flatMap(({ picture }) => (picture === undefined ? [] : [picture]))
 });
 
-const fakeStreetViews = (landmarks: readonly FakePlace[], others: readonly FakePlace[]): FakeStreetViews => {
+const fakeStreetViews = (box: FakeBox, landmarks: readonly FakePlace[], others: readonly FakePlace[]): FakeStreetViews => {
   const faker = new Faker({ locale: [base], seed: SEED });
-  return gathered([...landmarks.map(chosen(faker)), ...others.map(drawn(faker))]);
+  return gathered([...landmarks.map(chosen(faker)), ...others.map(drawn(faker, box))]);
 };
 
 const streetViewByHand = (id: string): Readonly<Record<string, string>> => ({ panoramax: id });
