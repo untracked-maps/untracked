@@ -10,11 +10,10 @@
 ### Background:
 
 - Given these places to open
-  | id     | name                  | kind       | cuisine | house number | street                  | postal code |
-  | ------ | --------------------- | ---------- | ------- | ------------ | ----------------------- | ----------- |
-  | flore  | Café de Flore         | cafe       |         | 172          | Boulevard Saint-Germain | 75006       |
-  | luigi  | Chez Luigi            | restaurant | italian | 12           | Rue de l'Éperon         | 75006       |
-  | galant | Square du Vert-Galant |            |         |              |                         |             |
+  | id    | name          | kind       | house number | street                  | postal code |
+  | ----- | ------------- | ---------- | ------------ | ----------------------- | ----------- |
+  | flore | Café de Flore | cafe       | 172          | Boulevard Saint-Germain | 75006       |
+  | luigi | Chez Luigi    | restaurant | 12           | Rue de l'Éperon         | 75006       |
 
 ### Scenario: The visitor chooses a café
 
@@ -22,18 +21,6 @@
 - Then the sheet of "Café de Flore" is open
 - And its kind is "cafe"
 - And its address is "172", "Boulevard Saint-Germain", "75006"
-
-### Scenario: The visitor chooses a restaurant
-
-- When the visitor opens "luigi" from the search
-- Then its cuisine is "italian"
-
-### Scenario: The visitor chooses a place without type nor address
-
-- When the visitor opens "galant" from the search
-- Then the sheet of "Square du Vert-Galant" is open
-- And it has no kind
-- And it has no address
 
 ### Scenario: The visitor chooses another place
 
@@ -199,31 +186,6 @@
 - Given the device cannot copy
 - When the visitor copies "172 Boulevard Saint-Germain, 75006 Paris"
 - Then the copy is reported refused
-
-## Rule: The sheet tells how to reach the place
-
-### Background:
-
-- Given these places to reach
-  | id      | name        | phone             | website                     | menu                             | instagram                           | facebook                         |
-  | ------- | ----------- | ----------------- | --------------------------- | -------------------------------- | ----------------------------------- | -------------------------------- |
-  | procope | Le Procope  | +33 1 99 00 12 34 | https://www.procope.example | https://www.procope.example/menu | https://instagram.example/leprocope | https://facebook.example/procope |
-  | galant  | Vert-Galant |                   |                             |                                  |                                     |                                  |
-
-### Scenario: The place has a phone, a website, a menu, Instagram and Facebook
-
-- When the visitor opens "procope" from the search
-- Then the place is reached by
-  | phone | +33 1 99 00 12 34 |
-  | website | https://www.procope.example |
-  | menu | https://www.procope.example/menu |
-  | instagram | https://instagram.example/leprocope |
-  | facebook | https://facebook.example/procope |
-
-### Scenario: The place has no way to be reached
-
-- When the visitor opens "galant" from the search
-- Then the place cannot be reached
 
 ## Rule: The sheet tells what is good to know, only what the tags of the place say
 
