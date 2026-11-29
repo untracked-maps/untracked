@@ -9,7 +9,7 @@
   import '#libraries/design/tokens.css';
   import ShareButton from '#libraries/design/share-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
-  import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
+  import { isOutOfArea, openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
   import { localNameOf } from '../../domain/place-text';
   import PlaceActions from '../components/place-actions.svelte';
   import { addressOf } from '../components/place-address.presenter';
@@ -101,6 +101,9 @@
           {@render photos?.(place.name)}
           {@render first?.()}
           <PlaceSections {place} {address} {onCopy} {vibrate} {hours} />
+          {#if isOutOfArea($sheet)}
+            <p class="contrib">{m.place_out_of_area()}</p>
+          {/if}
         </Floating>
       </section>
     </BottomSheet>
@@ -182,6 +185,13 @@
   hgroup .why {
     margin-block-start: var(--space-1);
     text-wrap: pretty;
+  }
+
+  .contrib {
+    margin: 0.875rem 0 3.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-muted);
   }
 
   .close {
