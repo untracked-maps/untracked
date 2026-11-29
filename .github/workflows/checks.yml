@@ -12,84 +12,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint
+  static-checks:
+    name: Static checks
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - name: Secrets
+        run: >-
+          docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
       - uses: ./.github/actions/setup
-      - run: pnpm lint
-
-  types:
-    name: Types
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm check
-
-  architecture:
-    name: Architecture
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm lint:architecture
-      - run: pnpm lint:unused
-
-  hygiene:
-    name: Hygiene
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+        if: ${{ !cancelled() }}
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() }}
         with:
           path: ~/.cache/prek
           key: prek-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
-      - run: >-
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: pnpm check
+      - name: Architecture
+        if: ${{ !cancelled() }}
+        run: pnpm lint:architecture
+      - name: Unused code
+        if: ${{ !cancelled() }}
+        run: pnpm lint:unused
+      - name: Hygiene
+        if: ${{ !cancelled() }}
+        run: >-
           pnpm exec prek run --all-files --show-diff-on-failure
           --skip biome --skip svelte-check --skip architecture --skip knip --skip no-generated-code-in-src --skip gitleaks
-
-  commits:
-    name: Commits
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
+      - name: Scenarios
+        if: ${{ !cancelled() }}
+        run: pnpm test:cucumber
+      - name: Commits
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-
-  abilities:
-    name: Abilities
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - name: Warn when a change touches several abilities
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
           abilities=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -oE '^src/features/[^/]+/abilities/[^/]+' | sort -u | paste -sd ' ' -)
           count=$(printf '%s' "$abilities" | wc -w)
@@ -132,17 +102,6 @@ jobs:
           retention-days: 7
           include-hidden-files: true
           if-no-files-found: ignore
-  scenarios:
-    name: Scenarios
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm test:cucumber
-
   build:
     name: Build
     runs-on: ubuntu-26.04
@@ -159,35 +118,68 @@ jobs:
       - run: pnpm lint:html
       - run: pnpm lint:generated
 
-  end-to-end:
-    name: End-to-end
+  end-to-end-shard:
+    name: End-to-end (${{ matrix.shard }}/3)
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
       options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --shard="$SHARD/3"
+        env:
+          SHARD: ${{ matrix.shard }}
+
+  end-to-end:
+    name: End-to-end
+    if: always()
+    needs: end-to-end-shard
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.end-to-end-shard.result }}
+
+  end-to-end-base-path-shard:
+    name: End-to-end, base path (${{ matrix.shard }}/3)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm test:e2e --shard="$SHARD/3"
+        env:
+          SHARD: ${{ matrix.shard }}
+          BASE_PATH: /untracked
 
   end-to-end-base-path:
     name: End-to-end (base path)
+    if: always()
+    needs: end-to-end-base-path-shard
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-      options: --user 1001
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-      - run: pnpm test:e2e
+      - run: test "$RESULT" = success
         env:
-          BASE_PATH: /untracked
+          RESULT: ${{ needs.end-to-end-base-path-shard.result }}
 
   lighthouse-page:
     name: Lighthouse (${{ matrix.page }})
@@ -268,16 +260,3 @@ jobs:
           env: GITHUB_TOKEN
         env:
           GITHUB_TOKEN: ${{ github.token }}
-
-  secrets:
-    name: Secrets
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - run: >-
-          docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
-          ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
