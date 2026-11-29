@@ -24,7 +24,7 @@
     "!src/features/places/abilities/show-station/ui/components/station-exits-on-map.ts",
     "!src/features/places/abilities/touch-the-map/ui/components/touched-map-overlay.ts",
     "!src/features/search/abilities/search-by-type/ui/components/kind-places-pins.ts",
-    "!src/libraries/design/{long-press,map-covers}.ts"
+    "!src/libraries/design/{image-loaded,long-press,map-covers}.ts"
   ],
   "reporters": ["clear-text", "progress", "html"],
   "thresholds": {
