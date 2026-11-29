@@ -1,3 +1,9 @@
+# [1.32.0](https://github.com/untracked-maps/untracked/compare/v1.31.0...v1.32.0) (2026-11-29)
+
+### Features
+
+* let the list of a category follow the map the visitor moves ([#225](https://github.com/untracked-maps/untracked/issues/225)) ([139081e](https://github.com/untracked-maps/untracked/commit/139081e8d05fcdec3dc9d2161e5c0624e2c92d84))
+
 # [1.31.0](https://github.com/untracked-maps/untracked/compare/v1.30.1...v1.31.0) (2026-11-29)
 
 ### Features
