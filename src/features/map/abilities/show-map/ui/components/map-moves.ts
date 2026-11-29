@@ -1,4 +1,3 @@
-import type { Map as MapLibreMap } from 'maplibre-gl';
 import { fromEvent, map, type Observable, switchMap, take } from 'rxjs';
 import type { MapMove } from '../../domain/visitor-stops';
 import { viewOf } from './camera.presenter';
@@ -8,11 +7,26 @@ type MoveStart = {
   readonly byVisitor?: unknown;
 };
 
+type MoveListener = (event: MoveStart) => void;
+
+type MovingMap = {
+  readonly on: (type: string, listener: MoveListener) => unknown;
+  readonly off: (type: string, listener: MoveListener) => unknown;
+  readonly getCenter: () => { readonly wrap: () => { readonly lng: number; readonly lat: number } };
+  readonly getZoom: () => number;
+  readonly getBounds: () => {
+    readonly getWest: () => number;
+    readonly getSouth: () => number;
+    readonly getEast: () => number;
+    readonly getNorth: () => number;
+  };
+};
+
 const BY_VISITOR = { byVisitor: true } as const;
 
 const isByVisitor = ({ originalEvent, byVisitor }: MoveStart): boolean => originalEvent !== undefined || byVisitor === true;
 
-const moveOf = (on: MapLibreMap, byVisitor: boolean): MapMove => {
+const moveOf = (on: MovingMap, byVisitor: boolean): MapMove => {
   const bounds = on.getBounds();
   return {
     ...viewOf(on.getCenter().wrap(), on.getZoom()),
@@ -21,7 +35,7 @@ const moveOf = (on: MapLibreMap, byVisitor: boolean): MapMove => {
   };
 };
 
-const movesOf = (on: MapLibreMap): Observable<MapMove> =>
+const movesOf = (on: MovingMap): Observable<MapMove> =>
   fromEvent<MoveStart>(on, 'movestart').pipe(
     switchMap((start) =>
       fromEvent(on, 'moveend').pipe(
