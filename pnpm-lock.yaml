@@ -361,6 +361,9 @@ importers:
       woff2-encoder:
         specifier: 2.0.0
         version: 2.0.0
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
 packages:
 
