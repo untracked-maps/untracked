@@ -70,6 +70,8 @@ import {
 } from '#features/search/abilities/open-district/domain/open-district';
 import { prerenderedOutlines } from '#features/search/abilities/open-district/implementation/prerendered/prerendered-outlines';
 import type { RecentPlace } from '#features/search/abilities/recent-searches/domain/recent-searches';
+import type { LoadPlacesIn } from '#features/search/abilities/search-by-type/domain/places-in-area';
+import { prerenderedPlacesIn } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-places-in-area';
 import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
 import type { IndexPlaces } from '#features/search/abilities/search-places/domain/search-places';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
@@ -99,6 +101,7 @@ type CoveredPlaces = {
 
 type SearchSources = {
   readonly loadPlaces: LoadPlaces;
+  readonly loadPlacesIn: LoadPlacesIn;
   readonly indexPlaces: IndexPlaces;
 };
 
@@ -269,8 +272,11 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
     loadAddresses: prerenderedAddressBook(fetchFile, resolve('/data/addresses.json')),
     indexAddresses: lazyAddressBook
   });
+  const loadPlaces: LoadPlaces = () =>
+    prerenderedPlaces(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas)));
   return {
-    loadPlaces: () => prerenderedPlaces(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas))),
+    loadPlaces,
+    loadPlacesIn: prerenderedPlacesIn(loadPlaces),
     indexPlaces: (places) => withAddresses(miniSearchIndex(places))
   };
 };

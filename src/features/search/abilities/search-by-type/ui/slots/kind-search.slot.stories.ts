@@ -20,7 +20,7 @@ const GARCIA: Place = {
 
 const NOEL: Place = { ...GARCIA, id: 'cafe-noel', name: 'Café Noel' };
 
-const FOUND: KindSearch = { status: 'found', category: 'cafes', places: [GARCIA, NOEL] };
+const FOUND: KindSearch = { status: 'found', category: 'cafes', places: [GARCIA, NOEL], framed: true };
 
 const CLOSED: KindSearch = { status: 'closed' };
 
@@ -185,7 +185,7 @@ const HUBERT: Place = {
   fame: 0
 };
 
-const CLOSING_FOUND: KindSearch = { status: 'found', category: 'pharmacies', places: [HUBERT] };
+const CLOSING_FOUND: KindSearch = { status: 'found', category: 'pharmacies', places: [HUBERT], framed: true };
 
 const HUBERT_BUTTON = /^Pharmacie Hubert/u;
 
@@ -316,7 +316,8 @@ const bakery = (index: number): Place => ({
 const BAKERIES: KindSearch & { readonly status: 'found' } = {
   status: 'found',
   category: 'bakeries',
-  places: [bakery(0), ...Array.from({ length: 24 }, (_, index) => bakery(index + 1))]
+  places: [bakery(0), ...Array.from({ length: 24 }, (_, index) => bakery(index + 1))],
+  framed: true
 };
 
 const sheetIn = async (canvasElement: HTMLElement): Promise<Element> => {
@@ -435,7 +436,8 @@ const MIXED: KindSearch = {
     { ...GARCIA, id: 'boulangerie-garcia', name: 'Boulangerie Garcia', kind: 'bakery' },
     { ...GARCIA, id: 'pharmacie-garcia', name: 'Pharmacie Garcia', kind: 'pharmacy' },
     { ...GARCIA, id: 'ecole-garcia', name: 'École Garcia', kind: 'school' }
-  ]
+  ],
+  framed: true
 };
 
 const BAKERY_BUTTON = /^Boulangerie Garcia/u;
@@ -471,6 +473,29 @@ export const DotOfKindOfNoFamilyIsGrey: Story = {
   args: { search: of(MIXED) },
   play: () => {
     expect(getComputedStyle(dotOf(SCHOOL_BUTTON)).backgroundColor).toBe('rgb(107, 113, 120)');
+  }
+};
+
+const FROM_THE_VISITOR: KindSearch = { ...FOUND, position: { longitude: 2.35, latitude: 48.85 } };
+
+export const PlacesTellTheirDistanceFromTheVisitor: Story = {
+  args: { search: of(FROM_THE_VISITOR), locale: 'en' },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveTextContent('1.1 km');
+  }
+};
+
+export const PlacesTellTheirDistanceInTheLanguageOfThePage: Story = {
+  args: { search: of(FROM_THE_VISITOR), locale: 'fr' },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveTextContent('1,1 km');
+  }
+};
+
+export const PlacesTellNoDistanceWithoutThePositionOfTheVisitor: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).not.toHaveTextContent('km');
   }
 };
 

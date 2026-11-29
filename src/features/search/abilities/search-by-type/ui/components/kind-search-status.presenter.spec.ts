@@ -21,18 +21,20 @@ describe('status of a search by type', () => {
   });
 
   it('counts the places found', () => {
-    expect(statusOf({ status: 'found', category: 'bakeries', places: [BAKERY, { ...BAKERY, id: 'other' }] })).toBe(
-      '2 places near the centre of the map, the nearest first.'
-    );
+    expect(
+      statusOf({ status: 'found', category: 'bakeries', places: [BAKERY, { ...BAKERY, id: 'other' }], framed: true })
+    ).toBe('2 places near the centre of the map, the nearest first.');
   });
 
   it('tells the visitor a single place is found', () => {
-    expect(statusOf({ status: 'found', category: 'bakeries', places: [BAKERY] })).toBe('1 place near the centre of the map.');
+    expect(statusOf({ status: 'found', category: 'bakeries', places: [BAKERY], framed: true })).toBe(
+      '1 place near the centre of the map.'
+    );
   });
 
   it('tells the visitor no such place is near', () => {
     expect(statusOf({ status: 'none-near', category: 'bakeries' })).toBe(
-      'No such place near the centre of the map. Move the map and try again.'
+      'None in this area. Move the map to search elsewhere.'
     );
   });
 
