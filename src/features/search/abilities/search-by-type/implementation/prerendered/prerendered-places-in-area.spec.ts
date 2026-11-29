@@ -47,6 +47,14 @@ describe('places of a category in an area, read from the places file', () => {
     expect(await idsIn([placeAt('north', 2.35, 48.901)])).toEqual([]);
   });
 
+  it('keep the nearest to the centre of the area, east and west', async () => {
+    expect(await idsIn([placeAt('west', 2.31, 48.85), placeAt('east', 2.36, 48.85)], 1)).toEqual(['east']);
+  });
+
+  it('keep the nearest to the centre of the area, north and south', async () => {
+    expect(await idsIn([placeAt('south', 2.35, 48.81), placeAt('north', 2.35, 48.86)], 1)).toEqual(['north']);
+  });
+
   it('keep the nearest to the centre of the area within the limit', async () => {
     expect(await idsIn([placeAt('far', 2.39, 48.89), placeAt('near', 2.351, 48.851)], 1)).toEqual(['near']);
   });

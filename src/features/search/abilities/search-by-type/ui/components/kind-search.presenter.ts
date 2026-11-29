@@ -21,7 +21,8 @@ const unitText = (locale: string, unit: 'meter' | 'kilometer', value: number, di
     value
   );
 
-const distanceText = (metres: number, locale: string): string => {
+const distanceText = (exactly: number, locale: string): string => {
+  const metres = Math.round(exactly);
   if (metres < METRES_UP_TO) {
     return unitText(locale, 'meter', Math.max(SHORTEST, Math.round(metres / SHORTEST) * SHORTEST), 0);
   }

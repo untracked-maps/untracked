@@ -66,8 +66,18 @@ describe('distance of a place listed', () => {
   it('is in kilometres with a tenth from 950 m', () => {
     expect(away(950)).toBe('1.0 km');
   });
+});
 
+describe('distance of a place listed, in kilometres', () => {
   it('is with a tenth just under 9.5 km', () => {
+    expect(away(9499)).toBe('9.5 km');
+  });
+
+  it('is in whole kilometres from exactly 9.5 km', () => {
+    expect(away(9500)).toBe('10 km');
+  });
+
+  it('is with a tenth well under 9.5 km', () => {
     expect(away(9400)).toBe('9.4 km');
   });
 
