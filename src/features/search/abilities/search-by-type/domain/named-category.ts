@@ -10,7 +10,7 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import type { CategoryKey } from './categories';
+import type { CategoryKey } from '../../../domain/categories';
 import type { FindCategory } from './category-words';
 
 type LoadCategoryFinder = () => Observable<FindCategory>;

@@ -9,14 +9,14 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
+  import { type CategoryKey, CHIPS } from '../../../../domain/categories';
   import type { Place } from '../../../../domain/place';
+  import CategoryDot from '../../../../ui/components/category-dot.svelte';
+  import { nameOf } from '../../../../ui/components/category-names.presenter';
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
-  import { type CategoryKey, CHIPS } from '../../domain/categories';
   import type { TableFilter } from '../../domain/list-filters';
   import type { MomentChoice, WallClock } from '../../domain/moments';
   import { type KindSearch, placesShownOf } from '../../domain/search-by-type';
-  import CategoryDot from '../components/category-dot.svelte';
-  import { nameOf } from '../components/category-names.presenter';
   import KindDot from '../components/kind-dot.svelte';
   import { categoryShownOf, categoryToggled, distanceOf } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';

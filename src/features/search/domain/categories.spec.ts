@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PlaceKind } from '../../../domain/place';
 import { CATEGORY_KEYS, type CategoryKey, CHIPS, kindsOf } from './categories';
+import type { PlaceKind } from './place';
 
 const KINDS: readonly (readonly [CategoryKey, readonly PlaceKind[]])[] = [
   ['restaurants', ['restaurant']],

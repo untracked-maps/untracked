@@ -1,5 +1,5 @@
+import { CATEGORY_KEYS, type CategoryKey } from '../../../domain/categories';
 import { normalised, wordsIn } from '../../../domain/text';
-import { CATEGORY_KEYS, type CategoryKey } from './categories';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
 
 type FindCategory = (query: string) => CategoryKey | undefined;

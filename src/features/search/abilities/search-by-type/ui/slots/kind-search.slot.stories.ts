@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
+import type { CategoryKey } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
-import type { CategoryKey } from '../../domain/categories';
 import type { KindSearch } from '../../domain/search-by-type';
 import KindSearchPanel from './kind-search.slot.svelte';
 

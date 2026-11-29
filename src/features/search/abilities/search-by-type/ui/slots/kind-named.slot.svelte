@@ -2,9 +2,9 @@
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import Suggestion from '#libraries/design/suggestion.svelte';
-  import type { CategoryKey } from '../../domain/categories';
-  import CategoryDot from '../components/category-dot.svelte';
-  import { nameOf } from '../components/category-names.presenter';
+  import type { CategoryKey } from '../../../../domain/categories';
+  import CategoryDot from '../../../../ui/components/category-dot.svelte';
+  import { nameOf } from '../../../../ui/components/category-names.presenter';
 
   type Props = {
     readonly named: Observable<CategoryKey | undefined>;

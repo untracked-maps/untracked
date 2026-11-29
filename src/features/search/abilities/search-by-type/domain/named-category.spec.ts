@@ -1,7 +1,7 @@
 import type { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import type { CategoryKey } from './categories';
+import type { CategoryKey } from '../../../domain/categories';
 import type { FindCategory } from './category-words';
 import { type LoadCategoryFinder, namedCategory } from './named-category';
 

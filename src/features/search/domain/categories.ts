@@ -1,4 +1,4 @@
-import type { PlaceKind } from '../../../domain/place';
+import type { PlaceKind } from './place';
 
 const CATEGORY_KEYS = [
   'restaurants',

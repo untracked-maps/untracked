@@ -1,5 +1,5 @@
 import { map, merge, type Observable, of, scan, shareReplay, startWith, withLatestFrom } from 'rxjs';
-import type { CategoryKey } from './categories';
+import type { CategoryKey } from '../../../domain/categories';
 import type { TableFilter } from './list-filters';
 import { type MomentChoice, type WallClock, type When, whenOf } from './moments';
 

@@ -1,8 +1,8 @@
 import { type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
+import type { CategoryKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
-import type { CategoryKey } from './categories';
 import type { Filters } from './filtered-places';
 import type { Opening, TableFilter } from './list-filters';
 import type { MomentChoice, WallClock } from './moments';

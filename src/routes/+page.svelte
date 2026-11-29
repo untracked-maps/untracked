@@ -66,7 +66,6 @@
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
-  import type { CategoryKey } from '#features/search/abilities/search-by-type/domain/categories';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
@@ -78,6 +77,7 @@
   import { addressesChosenAt } from '#features/search/abilities/search-places/domain/chosen-place';
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
+  import type { CategoryKey } from '#features/search/domain/categories';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import '#libraries/design/tokens.css';

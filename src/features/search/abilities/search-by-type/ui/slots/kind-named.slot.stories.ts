@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
-import type { CategoryKey } from '../../domain/categories';
+import type { CategoryKey } from '../../../../domain/categories';
 import KindNamed from './kind-named.slot.svelte';
 
 const meta: Meta<typeof KindNamed> = {

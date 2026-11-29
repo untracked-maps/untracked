@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CategoryKey } from './categories';
+import type { CategoryKey } from '../../../domain/categories';
 import { categoryNamedIn } from './category-words';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
 

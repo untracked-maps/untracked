@@ -1,6 +1,6 @@
+import type { CategoryKey } from '../../../../domain/categories';
 import { kilometresBetween } from '../../../../domain/distance';
 import type { Place } from '../../../../domain/place';
-import type { CategoryKey } from '../../domain/categories';
 import type { KindSearch } from '../../domain/search-by-type';
 
 const SHORTEST = 10;

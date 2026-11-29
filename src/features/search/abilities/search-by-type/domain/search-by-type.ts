@@ -13,8 +13,8 @@ import {
   take,
   withLatestFrom
 } from 'rxjs';
+import type { CategoryKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
-import type { CategoryKey } from './categories';
 import { type Filters, filtersOf } from './filtered-places';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
