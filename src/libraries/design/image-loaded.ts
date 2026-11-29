@@ -4,7 +4,7 @@ const marked = (image: HTMLImageElement): void => {
   image.toggleAttribute('data-loaded', true);
 };
 
-const photoLoaded = (image: HTMLImageElement): (() => void) => {
+const imageLoaded = (image: HTMLImageElement): (() => void) => {
   const mark = (): void => marked(image);
   if (image.complete && image.naturalWidth > 0) {
     mark();
@@ -12,4 +12,4 @@ const photoLoaded = (image: HTMLImageElement): (() => void) => {
   return on(image, 'load', mark);
 };
 
-export { photoLoaded };
+export { imageLoaded };

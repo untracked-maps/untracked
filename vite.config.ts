@@ -96,7 +96,7 @@ const config: ViteUserConfig = defineConfig({
         'src/libraries/*/cli.ts',
         '**/ui/**/!(*.presenter).ts',
         'src/features/map/abilities/show-map/implementation/openfreemap/style/{boundaries,buildings,colours,fonts,house-numbers,land,pedestrian,places,rail,road-names,roads,sprite,sprite-icons,stations,tiles,water}.ts',
-        'src/libraries/design/{long-press,map-covers}.ts'
+        'src/libraries/design/{image-loaded,long-press,map-covers}.ts'
       ]
     },
     projects: [
