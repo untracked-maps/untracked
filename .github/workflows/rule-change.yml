@@ -1,0 +1,77 @@
+name: Rule change
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  issue:
+    name: Rule change issue
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          rules=(
+            biome.json
+            .grit
+            commitlint.config.ts
+            commitlint.title.config.ts
+            _typos.toml
+            cspell.json
+            .jscpd.json
+            knip.json
+            .markdownlint-cli2.jsonc
+            .dependency-cruiser.ts
+            .dependency-cruiser
+            .folderslintrc
+            tsconfig.json
+            tsconfig.mutation.json
+            .pre-commit-config.yaml
+            pnpm-workspace.yaml
+            stryker.config.json
+            vitest.mutation.config.ts
+            .size-limit.ts
+            lighthouserc.json
+            .github/actionlint.yaml
+            .github/workflows/rule-change.yml
+            AGENTS.md
+            CONTRIBUTING.md
+            .claude/settings.json
+            docs/decisions
+          )
+          changed=$(git diff --name-only HEAD^ HEAD -- "${rules[@]}")
+          if [ -z "$changed" ]; then
+            exit 0
+          fi
+          {
+            printf '## Justification\n\n'
+            git log -1 --format=%B "$SHA"
+            printf '\n## Files\n\n'
+            while IFS= read -r file; do
+              printf -- "- \`%s\`\n" "$file"
+            done <<< "$changed"
+            printf '\n## Difference\n\n```diff\n'
+            git diff HEAD^ HEAD -- "${rules[@]}" | head -c 55000
+            printf '\n```\n'
+          } > body.md
+          gh issue create \
+            --title "Rule change: $(git log -1 --format=%s "$SHA")" \
+            --label "rule change" \
+            --body-file body.md
