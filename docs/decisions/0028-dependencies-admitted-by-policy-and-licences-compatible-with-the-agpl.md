@@ -66,7 +66,7 @@ A library whose licence asks for a notice has it served by the site: the notice 
 
 ### Confirmation
 
-pnpm's settings refuse what the policy refuses at each install; the security workflow runs OSV-Scanner, CodeQL and dependency review; the licence texts the site serves are tested.
+pnpm's settings refuse what the policy refuses at each install; the CI workflow runs OSV-Scanner, CodeQL and dependency review; the licence texts the site serves are tested.
 
 ## Pros and Cons of the Options
 
@@ -88,7 +88,7 @@ npm's historic behaviour, which needs no list. It is the way worms spread; the l
 
 - [The settings of pnpm](../../pnpm-workspace.yaml)
 - [The settings of Renovate](../../renovate.json)
-- [The security checks](../../.github/workflows/security.yml)
+- [The security checks](../../.github/workflows/ci.yml)
 - [Scorecard](../../.github/workflows/scorecard.yml)
 - [The release, with its SBOM](../../.github/workflows/release.yml)
 - [The licence](../../LICENSE)

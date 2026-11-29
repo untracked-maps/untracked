@@ -90,7 +90,7 @@ The measure closest to a phone. Paid, and without it a measure of frames only ti
 - [The weight caps](../../.size-limit.ts)
 - [The Lighthouse budgets](../../lighthouserc.json)
 - [The audits and the build in CI](../../.github/workflows/checks.yml)
-- [The size difference on each pull request](../../.github/workflows/size.yml)
+- [The size difference on each pull request](../../.github/workflows/ci.yml)
 
 ### References
 
