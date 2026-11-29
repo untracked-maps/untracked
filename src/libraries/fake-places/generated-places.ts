@@ -4,6 +4,7 @@ import { fakeHours } from './fake-hours';
 import { fakePhotos } from './fake-photos';
 import { ADDED_KINDS, type DrawnKind, type FakePlace, type FakePostalAddress, type GeneratedKind } from './fake-place';
 import { fakeReach } from './fake-reach';
+import { fakeRefusals } from './fake-refusals';
 import { fakeTags } from './fake-tags';
 import type { FakeZone } from './fake-zone';
 import { placeNameOf } from './place-names';
@@ -22,7 +23,9 @@ const FRESHNESS_SEED = 1946;
 
 const PHOTOS_SEED = 1959;
 
-const ADDED_SEEDS = { places: 1944, reach: 1958, tags: 1968, hours: 1981, freshness: 1989, photos: 1998 };
+const REFUSALS_SEED = 2026;
+
+const ADDED_SEEDS = { places: 1944, reach: 1958, tags: 1968, hours: 1981, freshness: 1989, photos: 1998, refusals: 2007 };
 
 const PLACES_PER_ADDED_KIND = 6;
 
@@ -81,6 +84,7 @@ type Fakers = {
   readonly hours: Faker;
   readonly freshness: Faker;
   readonly photos: Faker;
+  readonly refusals: Faker;
 };
 
 const idOf = (zone: FakeZone, index: number): string => `${zone.id}-${String(index + 1).padStart(ID_DIGITS, '0')}`;
@@ -102,8 +106,10 @@ const fameOf = (faker: Faker): number =>
   faker.datatype.boolean({ probability: FAMOUS_SHARE }) ? faker.number.int({ min: 1, max: MOST_FAME }) : 0;
 
 const tagsOf = (fakers: Fakers, kind: GeneratedKind): Pick<FakePlace, 'tags'> => {
+  const goodToKnow = fakeTags(fakers.tags, { kind });
   const tags = {
-    ...fakeTags(fakers.tags, { kind }),
+    ...goodToKnow,
+    ...fakeRefusals(fakers.refusals, { kind }, goodToKnow),
     ...fakeHours(fakers.hours, { kind }),
     ...fakeFreshness(fakers.freshness, { kind }),
     ...fakePhotos(fakers.photos, { kind })
@@ -141,6 +147,7 @@ const fakersOf = (
     readonly hours: number;
     readonly freshness: number;
     readonly photos: number;
+    readonly refusals: number;
   }
 ): Fakers => ({
   faker: new Faker({ locale: [...zone.locale], seed: seeds.places }),
@@ -149,7 +156,8 @@ const fakersOf = (
   tags: new Faker({ locale: [...zone.locale], seed: seeds.tags }),
   hours: new Faker({ locale: [...zone.locale], seed: seeds.hours }),
   freshness: new Faker({ locale: [...zone.locale], seed: seeds.freshness }),
-  photos: new Faker({ locale: [...zone.locale], seed: seeds.photos })
+  photos: new Faker({ locale: [...zone.locale], seed: seeds.photos }),
+  refusals: new Faker({ locale: [...zone.locale], seed: seeds.refusals })
 });
 
 const generatedPlaces = (zone: FakeZone, count: number): readonly FakePlace[] => {
@@ -159,7 +167,8 @@ const generatedPlaces = (zone: FakeZone, count: number): readonly FakePlace[] =>
     tags: TAGS_SEED,
     hours: HOURS_SEED,
     freshness: FRESHNESS_SEED,
-    photos: PHOTOS_SEED
+    photos: PHOTOS_SEED,
+    refusals: REFUSALS_SEED
   });
   const place = placeOf(fakers, zone);
   return Array.from({ length: count }, (_, index) => place(fakers.faker.helpers.weightedArrayElement(KIND_WEIGHTS), index));

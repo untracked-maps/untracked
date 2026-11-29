@@ -8,6 +8,7 @@ import {
   type OpeningStatus,
   readOpeningHours,
   statusAt,
+  statusLater,
   type Where,
   weekAt
 } from './domain/opening-hours';
@@ -99,7 +100,7 @@ Given(
 
 When('the visitor opens it at {string}', async function theVisitorOpensItAt(this: HoursWorld, moment: string) {
   this.view = await lastValueFrom(
-    showOpeningHours({ loadHoursReader: () => of({ readOpeningHours, statusAt, weekAt }) })({
+    showOpeningHours({ loadHoursReader: () => of({ readOpeningHours, statusAt, statusLater, weekAt }) })({
       opened: of(this.place),
       time: of(Date.parse(moment))
     })

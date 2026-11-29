@@ -21,6 +21,7 @@ const SHOP: HoursPlace = { id: 'shop', kind: 'bakery', openingHours: 'Mo-Sa 07:0
 const reader = (readable: boolean): HoursReader => ({
   readOpeningHours: (value, where) => (readable ? readOpeningHours(value, where) : undefined),
   statusAt: (_, time) => ({ state: time === START ? 'open' : 'closed' }),
+  statusLater: () => ({ state: 'uncertain' }),
   weekAt: () => []
 });
 

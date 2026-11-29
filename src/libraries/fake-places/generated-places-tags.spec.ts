@@ -26,11 +26,11 @@ const VALUES: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
   ['payment:cards', ['yes', 'no']],
   ['payment:cash', ['no']],
   ['payment:meal_voucher', ['yes']],
-  ['outdoor_seating', ['yes']],
+  ['outdoor_seating', ['yes', 'no']],
   ['diet:vegan', ['yes', 'only']],
-  ['diet:vegetarian', ['yes', 'only']],
+  ['diet:vegetarian', ['yes', 'only', 'no']],
   ['diet:gluten_free', ['yes']],
-  ['takeaway', ['yes', 'only']],
+  ['takeaway', ['yes', 'only', 'no']],
   ['delivery', ['yes']],
   ['reservation', ['required', 'recommended', 'yes', 'no']],
   ['internet_access', ['wlan']],
@@ -108,6 +108,20 @@ describe('the tags of generated places', () => {
 
   it('say accessible toilets are toilets', () => {
     expect(PLACES.filter(({ tags }) => tags?.['toilets:wheelchair'] === 'yes' && tags['toilets'] !== 'yes')).toEqual([]);
+  });
+});
+
+describe('the places told to refuse', () => {
+  it('say some cafés have no terrace', () => {
+    expect(ofKinds('cafe').filter(({ tags }) => tags?.['outdoor_seating'] === 'no').length).toBeGreaterThan(0);
+  });
+
+  it('say some restaurants serve nothing vegetarian', () => {
+    expect(ofKinds('restaurant').filter(({ tags }) => tags?.['diet:vegetarian'] === 'no').length).toBeGreaterThan(0);
+  });
+
+  it('say some bakeries sell nothing to take away', () => {
+    expect(ofKinds('bakery').filter(({ tags }) => tags?.['takeaway'] === 'no').length).toBeGreaterThan(0);
   });
 });
 

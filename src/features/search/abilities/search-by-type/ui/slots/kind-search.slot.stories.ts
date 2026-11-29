@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
-import type { ComponentProps } from 'svelte';
+import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Place } from '../../../../domain/place';
 import type { CategoryKey } from '../../domain/categories';
 import type { KindSearch } from '../../domain/search-by-type';
@@ -108,22 +108,14 @@ export const PlacesAreNotShownWhileNoCategoryIsChosen: Story = {
 export const PlacesAreListedUnderTheNameOfTheCategory: Story = {
   args: { search: of(FOUND) },
   play: async () => {
-    await waitFor(() =>
-      expect(within(cafes()).getByRole('list')).toHaveTextContent(
-        'Café Garcia Café · 97 Rue de Paris, 75019 Paris Café Noel Café · 97 Rue de Paris, 75019 Paris'
-      )
-    );
+    await waitFor(() => expect(within(cafes()).getByRole('list')).toHaveTextContent('Café Garcia Café Café Noel Café'));
   }
 };
 
-export const PlacesGiveTheKindAndAddressOfEachPlace: Story = {
+export const PlacesGiveTheKindOfEachPlaceWithoutItsAddress: Story = {
   args: { search: of(FOUND) },
   play: async () => {
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveAccessibleName(
-        'Café Garcia Café · 97 Rue de Paris, 75019 Paris'
-      )
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveAccessibleName('Café Garcia Café'));
   }
 };
 
@@ -496,6 +488,286 @@ export const PlacesTellNoDistanceWithoutThePositionOfTheVisitor: Story = {
   args: { search: of(FOUND) },
   play: async () => {
     await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).not.toHaveTextContent('km');
+  }
+};
+
+const TERRACE_OFFERED: KindSearch = {
+  ...FOUND,
+  filters: { active: [], apartShown: false, offered: ['terrace'], matching: 2, apart: [], apartCount: 0 }
+};
+
+const WITH_TERRACE: KindSearch = {
+  ...FOUND,
+  places: [GARCIA],
+  filters: { active: ['terrace'], apartShown: false, offered: [], matching: 1, apart: [], apartCount: 1 }
+};
+
+const OPEN_NOW: KindSearch = {
+  ...FOUND,
+  places: [GARCIA],
+  filters: { when: { kind: 'now' }, active: [], apartShown: false, offered: [], matching: 1, apart: [], apartCount: 1 }
+};
+
+const OPEN_TONIGHT: KindSearch = {
+  ...FOUND,
+  places: [GARCIA],
+  filters: {
+    when: { kind: 'at', daysAhead: 0, minutes: 1200 },
+    active: [],
+    apartShown: true,
+    offered: [],
+    matching: 1,
+    apart: [NOEL],
+    apartCount: 1
+  }
+};
+
+const MONDAY_MORNING = of({ weekday: 1, minutes: 600 });
+
+const filtersRecordedIn = (events: unknown[]): Partial<ComponentProps<typeof KindSearchPanel>> => ({
+  clock: MONDAY_MORNING,
+  onToggle: (filter): void => {
+    events.push(filter);
+  },
+  onMoment: (choice): void => {
+    events.push(choice ?? 'none');
+  },
+  onApart: (shown): void => {
+    events.push(shown);
+  }
+});
+
+const filtersRow = async (): Promise<HTMLElement> => await screen.findByRole('group', { name: 'Filters' });
+
+export const FiltersOfferOpenNowOpenAtAndTheTableFiltersFound: Story = {
+  args: { search: of(TERRACE_OFFERED) },
+  play: async () => {
+    await expect(await filtersRow()).toHaveTextContent('Open now Open at… Terrace');
+  }
+};
+
+export const FiltersAreNotOfferedForListWithoutThem: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    await screen.findByRole('region', { name: 'Cafés' });
+    await expect(screen.queryByRole('group', { name: 'Filters' })).not.toBeInTheDocument();
+  }
+};
+
+const toggled: unknown[] = [];
+
+export const FiltersToggleTheTableFilterPressed: Story = {
+  args: { search: of(TERRACE_OFFERED), ...filtersRecordedIn(toggled) },
+  play: async () => {
+    await userEvent.click(within(await filtersRow()).getByRole('button', { name: 'Terrace' }));
+    expect(toggled).toEqual(['terrace']);
+  }
+};
+
+export const FiltersOfferToRemoveTheActiveOne: Story = {
+  args: { search: of(WITH_TERRACE) },
+  play: async () => {
+    await expect(within(await filtersRow()).getByRole('button', { name: 'Remove the filter Terrace' })).toBeVisible();
+  }
+};
+
+const removed: unknown[] = [];
+
+export const FiltersRemoveTheActiveOneWhenPressed: Story = {
+  args: { search: of(WITH_TERRACE), ...filtersRecordedIn(removed) },
+  play: async () => {
+    await userEvent.click(within(await filtersRow()).getByRole('button', { name: 'Remove the filter Terrace' }));
+    expect(removed).toEqual(['terrace']);
+  }
+};
+
+export const FiltersCountThePlacesThatMatch: Story = {
+  args: { search: of(WITH_TERRACE), clock: MONDAY_MORNING },
+  play: async () => {
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 place with a terrace'));
+  }
+};
+
+const opened: unknown[] = [];
+
+export const FiltersChooseOpenNow: Story = {
+  args: { search: of(TERRACE_OFFERED), ...filtersRecordedIn(opened) },
+  play: async () => {
+    await userEvent.click(within(await filtersRow()).getByRole('button', { name: 'Open now' }));
+    expect(opened).toEqual(['now']);
+  }
+};
+
+const removedNow: unknown[] = [];
+
+export const FiltersRemoveOpenNowWhenPressedAgain: Story = {
+  args: { search: of(OPEN_NOW), ...filtersRecordedIn(removedNow) },
+  play: async () => {
+    await userEvent.click(within(await filtersRow()).getByRole('button', { name: 'Open now' }));
+    expect(removedNow).toEqual(['none']);
+  }
+};
+
+export const FiltersShowTheMomentChosen: Story = {
+  args: { search: of(OPEN_TONIGHT), clock: MONDAY_MORNING },
+  play: async () => {
+    await expect(within(await filtersRow()).getByRole('button', { name: 'Tonight 20:00' })).toBeVisible();
+  }
+};
+
+const removedMoment: unknown[] = [];
+
+export const FiltersRemoveTheMomentByItsCross: Story = {
+  args: { search: of(OPEN_TONIGHT), ...filtersRecordedIn(removedMoment) },
+  play: async () => {
+    await userEvent.click(within(await filtersRow()).getByRole('button', { name: 'Remove the hours filter' }));
+    expect(removedMoment).toEqual(['none']);
+  }
+};
+
+const optionsOf = (select: HTMLElement): readonly string[] =>
+  [...select.querySelectorAll('option')].map(({ textContent }) => textContent.trim());
+
+const SHOW_UNKNOWN_HOURS = /^Show the 1 places with unknown hours/u;
+
+const openMenu = async (label = 'Open at…'): Promise<HTMLElement> => {
+  await userEvent.click(within(await filtersRow()).getByRole('button', { name: label }));
+  return await screen.findByRole('dialog', { name: 'Choose a moment' });
+};
+
+export const MomentsOpenOnTheFirstQuickChoice: Story = {
+  args: { search: of(TERRACE_OFFERED), clock: MONDAY_MORNING },
+  play: async () => {
+    await openMenu();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Lunch' })).toHaveFocus());
+  }
+};
+
+const quick: unknown[] = [];
+
+export const MomentsChooseTonightAndClose: Story = {
+  args: { search: of(TERRACE_OFFERED), ...filtersRecordedIn(quick) },
+  play: async () => {
+    await openMenu();
+    await userEvent.click(screen.getByRole('button', { name: 'Tonight' }));
+    expect(quick).toEqual(['tonight']);
+  }
+};
+
+export const MomentsCloseOnceQuickChoiceIsMade: Story = {
+  args: { search: of(TERRACE_OFFERED), clock: MONDAY_MORNING },
+  play: async () => {
+    await openMenu();
+    await userEvent.click(screen.getByRole('button', { name: 'Tomorrow night' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose a moment' })).not.toBeInTheDocument());
+  }
+};
+
+export const MomentsOfferTodayTomorrowThenTheWeekdays: Story = {
+  args: { search: of(TERRACE_OFFERED), clock: MONDAY_MORNING },
+  play: async () => {
+    await openMenu();
+    expect(optionsOf(screen.getByRole('combobox', { name: 'Day' }))).toEqual([
+      'Today',
+      'Tomorrow',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ]);
+  }
+};
+
+const day: unknown[] = [];
+
+export const MomentsChooseTheDayAtTheHourShown: Story = {
+  args: { search: of(OPEN_TONIGHT), ...filtersRecordedIn(day) },
+  play: async () => {
+    await openMenu('Tonight 20:00');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Day' }), 'Thursday');
+    expect(day).toEqual([{ day: 3, minutes: 1200 }]);
+  }
+};
+
+const hour: unknown[] = [];
+
+export const MomentsChooseTheHourOnTheDayShown: Story = {
+  args: { search: of(OPEN_TONIGHT), ...filtersRecordedIn(hour) },
+  play: async () => {
+    await openMenu('Tonight 20:00');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time' }), '21:30');
+    expect(hour).toEqual([{ day: 0, minutes: 1290 }]);
+  }
+};
+
+const menuClosings = new Subject<void>();
+
+export const MomentsCloseWhenAskedTo: Story = {
+  args: {
+    search: of(TERRACE_OFFERED),
+    clock: MONDAY_MORNING,
+    momentMenu: { onToggle: (): void => undefined, closings: menuClosings }
+  },
+  play: async () => {
+    await openMenu();
+    menuClosings.next();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Choose a moment' })).not.toBeInTheDocument());
+  }
+};
+
+const told: boolean[] = [];
+
+export const MomentsTellWhetherTheirMenuIsOpen: Story = {
+  args: {
+    search: of(TERRACE_OFFERED),
+    clock: MONDAY_MORNING,
+    momentMenu: {
+      onToggle: (open): void => {
+        told.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await openMenu();
+    await waitFor(() => expect(told).toEqual([true]));
+  }
+};
+
+export const ApartOffersThePlacesWhoseHoursAreUnknown: Story = {
+  args: { search: of(OPEN_NOW), clock: MONDAY_MORNING },
+  play: async () => {
+    await expect(await screen.findByRole('button', { name: SHOW_UNKNOWN_HOURS })).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+const apart: unknown[] = [];
+
+export const ApartShowsThePlacesWhenPressed: Story = {
+  args: { search: of(OPEN_NOW), ...filtersRecordedIn(apart) },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: SHOW_UNKNOWN_HOURS }));
+    expect(apart).toEqual([true]);
+  }
+};
+
+export const ApartListsThePlacesShownAfterTheOthers: Story = {
+  args: { search: of(OPEN_TONIGHT), clock: MONDAY_MORNING },
+  play: async () => {
+    await expect(within(cafes()).getByRole('list')).toHaveTextContent('Café Garcia Café Café Noel Café');
+  }
+};
+
+export const PlacesTellTheirStateAfterTheirKind: Story = {
+  args: {
+    search: of(FOUND),
+    state: createRawSnippet((place: () => Place) => ({ render: (): string => `<span>· state of ${place().name}</span>` }))
+  },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveAccessibleName(
+      'Café Garcia Café · state of Café Garcia'
+    );
   }
 };
 

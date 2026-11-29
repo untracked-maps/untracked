@@ -2,8 +2,8 @@
 
 > The Escape key and the back button close what is open, one element at each
 > press, the one on top first: the "About" window, the map menu, the window
-> opened from a place, the sheet of a spot, the sheet of a place, the list of a
-> kind of places, then the search. The
+> opened from a place, the sheet of a spot, the sheet of a place, the menu of
+> the moments, the list of a kind of places, then the search. The
 > back button leaves the app only when nothing is open.
 
 ## Rule: Escape closes the element on top, and nothing else
@@ -106,6 +106,13 @@
 - And the visitor has opened the "spot"
 - When the visitor presses Escape
 - Then the "spot" is still open
+
+### Scenario: The menu of the moments closes before the list of a kind
+
+- Given the visitor has opened the "kind list"
+- And the visitor has opened the "moment menu"
+- When the visitor presses Escape
+- Then the "kind list" is still open
 
 ### Scenario: The photos in full screen close before the map menu
 

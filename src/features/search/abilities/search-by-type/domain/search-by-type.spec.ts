@@ -3,8 +3,9 @@ import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Coordinates, Place } from '../../../domain/place';
 import type { CategoryKey } from './categories';
+import type { Filters } from './filtered-places';
 import type { LoadPlacesIn, MapArea } from './places-in-area';
-import { type KindSearch, placesFoundAt, searchByType } from './search-by-type';
+import { type KindSearch, searchByType } from './search-by-type';
 
 const CENTRE: Coordinates = { longitude: 2.35, latitude: 48.85 };
 
@@ -48,9 +49,18 @@ const CLOSED: KindSearch = { status: 'closed' };
 
 const SEARCHING: KindSearch = { status: 'searching', category: 'bakeries' };
 
-const FOUND: KindSearch = { status: 'found', category: 'bakeries', places: [NEAR, FAR], framed: true };
+const unfiltered = (matching: number): Filters => ({
+  active: [],
+  apartShown: false,
+  offered: [],
+  matching,
+  apart: [],
+  apartCount: 0
+});
 
-const AGAIN: KindSearch = { status: 'found', category: 'bakeries', places: [NORTHERN], framed: false };
+const FOUND: KindSearch = { status: 'found', category: 'bakeries', places: [NEAR, FAR], framed: true, filters: unfiltered(2) };
+
+const AGAIN: KindSearch = { status: 'found', category: 'bakeries', places: [NORTHERN], framed: false, filters: unfiltered(1) };
 
 const placesListed = (search: KindSearch): readonly Place[] => (search.status === 'found' ? search.places : []);
 
@@ -146,7 +156,7 @@ describe('search by type as the visitor moves the map', () => {
 });
 
 describe('the places asked by the search by type', () => {
-  it('are 25 of the category chosen in the visible area', () => {
+  it('are 80 of the category chosen in the visible area', () => {
     const asked: Parameters<LoadPlacesIn>[0][] = [];
     scheduler().run((helpers) => {
       helpers.expectObservable(
@@ -159,7 +169,7 @@ describe('the places asked by the search by type', () => {
         })
       );
     });
-    expect(asked).toEqual([{ bbox: areaAt(CENTRE).bounds, category: 'pharmacies', limit: 25 }]);
+    expect(asked).toEqual([{ bbox: areaAt(CENTRE).bounds, category: 'pharmacies', limit: 80 }]);
   });
 
   it('are 25 at most', () => {
@@ -171,21 +181,5 @@ describe('the places asked by the search by type', () => {
       });
     });
     expect(listed.flatMap(placesListed).length).toBe(25);
-  });
-});
-
-describe('where the places found stand', () => {
-  it('is told for the places found at the choice of a category', () => {
-    scheduler().run(({ cold, expectObservable }) => {
-      expectObservable(placesFoundAt(cold('csf', { c: CLOSED, s: SEARCHING, f: FOUND }))).toBe('--p', {
-        p: [NEAR.coordinates, FAR.coordinates]
-      });
-    });
-  });
-
-  it('is not told for the places listed again after a move', () => {
-    scheduler().run(({ cold, expectObservable }) => {
-      expectObservable(placesFoundAt(cold('a', { a: AGAIN }))).toBe('-');
-    });
   });
 });

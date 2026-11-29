@@ -27,7 +27,7 @@ const pinned =
 
 const showPlaces =
   (map: MapLibreMap) =>
-  (places: readonly [Place, ...Place[]]): Observable<never> =>
+  (places: readonly Place[]): Observable<never> =>
     merge(...places.map(pinned(map)));
 
 export { showPlaces };

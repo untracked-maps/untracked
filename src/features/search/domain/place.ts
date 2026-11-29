@@ -89,6 +89,7 @@ type Place = {
   readonly address: PostalAddress;
   readonly coordinates: Coordinates;
   readonly fame: number;
+  readonly tags?: Readonly<Partial<Record<string, string>>>;
 };
 
 type LoadPlaces = () => Observable<readonly Place[]>;

@@ -6,10 +6,11 @@
     readonly icon: Snippet;
     readonly name: string;
     readonly details: string;
+    readonly more?: Snippet;
     readonly active?: boolean;
   };
 
-  const { icon, name, details, active = false }: Props = $props();
+  const { icon, name, details, more, active = false }: Props = $props();
 
   const classes = $derived(active ? 'suggestion active' : 'suggestion');
 </script>
@@ -18,7 +19,7 @@
   <span class="badge">{@render icon()}</span>
   <span class="text">
     <span class="name">{name}</span>
-    <span class="details">{details}</span>
+    <span class="details">{details} {@render more?.()}</span>
   </span>
 </span>
 

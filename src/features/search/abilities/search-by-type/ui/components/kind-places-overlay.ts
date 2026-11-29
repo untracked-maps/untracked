@@ -8,7 +8,9 @@ const kindPlacesOverlay =
     search$.pipe(
       switchMap((search) =>
         search.status === 'found'
-          ? from(import('./kind-places-pins')).pipe(switchMap(({ showPlaces }) => showPlaces(map)(search.places)))
+          ? from(import('./kind-places-pins')).pipe(
+              switchMap(({ showPlaces }) => showPlaces(map)([...search.places, ...(search.filters?.apart ?? [])]))
+            )
           : EMPTY
       )
     );

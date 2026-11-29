@@ -4,13 +4,16 @@
   import CloseIcon from '#libraries/design/close-icon.svelte';
   import Suggestion from '#libraries/design/suggestion.svelte';
   import '#libraries/design/tokens.css';
-  import { NEVER, type Observable } from 'rxjs';
+  import { NEVER, type Observable, of } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
-  import { addressLine } from '#libraries/postal-address/address-line.presenter';
+  import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import type { Place } from '../../../../domain/place';
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import { type CategoryKey, CHIPS } from '../../domain/categories';
+  import type { TableFilter } from '../../domain/list-filters';
+  import type { MomentChoice, WallClock } from '../../domain/moments';
   import type { KindSearch } from '../../domain/search-by-type';
   import CategoryDot from '../components/category-dot.svelte';
   import { nameOf } from '../components/category-names.presenter';
@@ -27,7 +30,17 @@
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
     readonly locale?: string;
+    readonly clock?: Observable<WallClock>;
+    readonly onToggle?: (filter: TableFilter) => void;
+    readonly onMoment?: (choice: MomentChoice | undefined) => void;
+    readonly onApart?: (shown: boolean) => void;
+    readonly momentMenu?: Closable;
+    readonly state?: Snippet<[Place]>;
   };
+
+  const NOT_TOLD = (): void => undefined;
+
+  const MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
 
   const {
     search,
@@ -37,12 +50,20 @@
     covered = false,
     onSheetHeight,
     closings = NEVER,
-    locale = getLocale()
+    locale = getLocale(),
+    clock = of(MIDNIGHT),
+    onToggle = NOT_TOLD,
+    onMoment = NOT_TOLD,
+    onApart = NOT_TOLD,
+    momentMenu = NEVER_ASKED,
+    state
   }: Props = $props();
 
   const uid = $props.id();
 
   const shownCategory: CategoryKey | undefined = $derived(categoryShownOf($search));
+
+  const filters = $derived($search.status === 'found' ? $search.filters : undefined);
 
   const chipId = (category: CategoryKey): string => `${uid}-${category}`;
 
@@ -71,6 +92,18 @@
     };
 </script>
 
+{#snippet lineOf(fallback: string)}
+  {#if filters === undefined}
+    {fallback}
+  {:else}
+    {#await import('../components/filtered-line.svelte')}
+      {fallback}
+    {:then { default: FilteredLine }}
+      <FilteredLine {filters} clock={$clock} {fallback} />
+    {/await}
+  {/if}
+{/snippet}
+
 <div class="kind-search">
   <ul class="kinds" aria-label={m.search_by_type_kinds()}>
     {#each CHIPS as category (category)}
@@ -90,7 +123,7 @@
       </li>
     {/each}
   </ul>
-  <p role="status" class="announced">{statusOf($search)}</p>
+  <p role="status" class="announced">{@render lineOf(statusOf($search))}</p>
   {#if shownCategory !== undefined}
     <BottomSheet
       opening="peek"
@@ -108,15 +141,23 @@
             <CloseIcon />
           </button>
         </div>
-        <p>{statusOf($search)}</p>
+        <p>{@render lineOf(statusOf($search))}</p>
+        {#if filters !== undefined}
+          {#await import('../components/list-filters.svelte') then { default: ListFilters }}
+            <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
+          {/await}
+        {/if}
         {#if $search.status === 'found'}
           <ul>
-            {#each $search.places as place (place.id)}
+            {#each [...$search.places, ...(filters?.apart ?? [])] as place (place.id)}
               <li>
                 <button type="button" class="place" onclick={choose($search.category, place)}>
-                  <Suggestion name={place.name} details={detailsOf($addressLine)(place)}>
+                  <Suggestion name={place.name} details={detailsOf(undefined)(place)}>
                     {#snippet icon()}
                       <KindDot kind={place.kind} />
+                    {/snippet}
+                    {#snippet more()}
+                      {@render state?.(place)}
                     {/snippet}
                   </Suggestion>
                   <span class="distance">{distanceOf($search, place, locale)}</span>
@@ -124,6 +165,11 @@
               </li>
             {/each}
           </ul>
+          {#if filters !== undefined}
+            {#await import('../components/apart-button.svelte') then { default: ApartButton }}
+              <ApartButton {filters} {onApart} />
+            {/await}
+          {/if}
         {/if}
       </section>
     </BottomSheet>
