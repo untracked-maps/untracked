@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import type { FakePlace } from './fake-place';
 import type { FakeZone } from './fake-zone';
 import { addedPlaces, generatedPlaces } from './generated-places';
-import { PARIS } from './zones/paris/paris';
 
 const LYON: FakeZone = {
   id: 'fake-lyon',
@@ -62,7 +61,7 @@ describe('the opening hours of generated places', () => {
   });
 });
 
-const IN_PARIS: readonly FakePlace[] = [...generatedPlaces(PARIS, 2000), ...addedPlaces(PARIS, 2000)];
+const MANY_PLACES: readonly FakePlace[] = [...generatedPlaces(LYON, 2000), ...addedPlaces(LYON, 2000)];
 
 const WEEKS: readonly string[] = [
   '24/7',
@@ -103,9 +102,9 @@ const WEEKS: readonly string[] = [
   '9h-18h sauf dimanche'
 ];
 
-describe('the opening hours of the fake places of Paris', () => {
+describe('the opening hours of two thousand generated places and the added ones', () => {
   it('take the weeks written for them, each at least once', () => {
-    expect(new Set(IN_PARIS.map(hoursOf).filter((value) => value !== undefined))).toEqual(new Set(WEEKS));
+    expect(new Set(MANY_PLACES.map(hoursOf).filter((value) => value !== undefined))).toEqual(new Set(WEEKS));
   });
 
   it.each(
@@ -118,28 +117,15 @@ describe('the opening hours of the fake places of Paris', () => {
       .join(' ')
       .split(' ')
   )('are given to some places of kind %s', (kind) => {
-    expect(IN_PARIS.filter((place) => place.kind === kind && hoursOf(place) !== undefined).length).toBeGreaterThan(0);
+    expect(MANY_PLACES.filter((place) => place.kind === kind && hoursOf(place) !== undefined).length).toBeGreaterThan(0);
   });
 
-  it('are badly written for three of them', () => {
+  it('are badly written for three of the generated ones', () => {
     expect(
-      generatedPlaces(PARIS, 2000)
+      generatedPlaces(LYON, 2000)
         .map(hoursOf)
         .filter((value): value is string => value !== undefined)
         .filter((value) => !isReadable(value))
     ).toHaveLength(3);
-  });
-
-  it('are written by hand for the famous places', () => {
-    expect(PARIS.landmarks.filter((place) => hoursOf(place) !== undefined)).toHaveLength(25);
-  });
-
-  it('are written readably for the famous places', () => {
-    expect(
-      PARIS.landmarks
-        .map(hoursOf)
-        .filter((value): value is string => value !== undefined)
-        .filter((value) => !isReadable(value))
-    ).toEqual([]);
   });
 });

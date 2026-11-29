@@ -1,57 +1,96 @@
+import { base, fr } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import { fakeAddresses } from './fake-addresses';
 import { fakePlaces } from './fake-places';
 import type { FakeZone } from './fake-zone';
-import { PARIS } from './zones/paris/paris';
 
-const ADDRESSES = fakeAddresses(PARIS);
-
-const SAINT_MALO: FakeZone = {
-  ...PARIS,
-  city: 'Saint-Malo',
-  districts: [{ name: 'Intra-Muros', postcode: '35400', coordinates: { longitude: -2.025, latitude: 48.649 } }]
+const DINARD: FakeZone = {
+  id: 'fake-dinard',
+  city: 'Dinard',
+  country: 'FR',
+  region: 'Bretagne',
+  timeZone: 'Europe/Paris',
+  locale: [fr, base],
+  bounds: { west: -2.09, south: 48.61, east: -2.03, north: 48.64 },
+  postcodes: ['35800'],
+  landmarks: [
+    {
+      id: 'villa-les-roches-brunes',
+      name: 'Villa Les Roches Brunes',
+      kind: 'monument',
+      address: {
+        houseNumber: '1',
+        street: 'Allée des Douaniers',
+        postalCode: '35800',
+        addressLocality: 'Dinard',
+        addressCountry: 'FR'
+      },
+      coordinates: { longitude: -2.051_47, latitude: 48.633_51 },
+      fame: 60
+    },
+    {
+      id: 'promenade-du-clair-de-lune',
+      name: 'Promenade du Clair de Lune',
+      kind: 'garden',
+      address: {
+        street: 'Promenade du Clair de Lune',
+        postalCode: '35800',
+        addressLocality: 'Dinard',
+        addressCountry: 'FR'
+      },
+      coordinates: { longitude: -2.0539, latitude: 48.6312 },
+      fame: 50
+    }
+  ],
+  beyond: [],
+  districts: [
+    { name: 'Saint-Énogat', postcode: '35800', coordinates: { longitude: -2.067, latitude: 48.638 } },
+    { name: 'La Vicomté', postcode: '35800', coordinates: { longitude: -2.034, latitude: 48.621 } }
+  ]
 };
+
+const ADDRESSES = fakeAddresses(DINARD);
 
 describe('fake addresses', () => {
   it('start with the address of the first place, in components', () => {
     expect(ADDRESSES[0]).toEqual({
       kind: 'address',
-      houseNumber: '5',
-      street: 'avenue Anatole France',
-      postalCode: '75007',
-      addressLocality: 'Paris',
+      houseNumber: '1',
+      street: 'Allée des Douaniers',
+      postalCode: '35800',
+      addressLocality: 'Dinard',
       addressCountry: 'FR',
-      coordinates: { longitude: 2.294_48, latitude: 48.858_26 }
+      coordinates: { longitude: -2.051_47, latitude: 48.633_51 }
     });
   });
 
   it('name a street when the address of a place has no number', () => {
     expect(ADDRESSES[1]).toEqual({
       kind: 'street',
-      street: 'Rue de Rivoli',
-      postalCode: '75001',
-      addressLocality: 'Paris',
+      street: 'Promenade du Clair de Lune',
+      postalCode: '35800',
+      addressLocality: 'Dinard',
       addressCountry: 'FR',
-      coordinates: { longitude: 2.337_64, latitude: 48.860_61 }
+      coordinates: { longitude: -2.0539, latitude: 48.6312 }
     });
   });
 
   it('hold the address of every place', () => {
-    expect(ADDRESSES.filter(({ kind }) => kind !== 'district')).toHaveLength(fakePlaces(PARIS).length);
+    expect(ADDRESSES.filter(({ kind }) => kind !== 'district')).toHaveLength(fakePlaces(DINARD).length);
   });
 
   it('end with the districts of their zone', () => {
-    expect(ADDRESSES.filter(({ kind }) => kind === 'district')).toHaveLength(PARIS.districts.length);
+    expect(ADDRESSES.filter(({ kind }) => kind === 'district')).toHaveLength(2);
   });
 
   it('place a district in the city of its zone', () => {
-    expect(fakeAddresses(SAINT_MALO).at(-1)).toEqual({
+    expect(ADDRESSES.at(-1)).toEqual({
       kind: 'district',
-      name: 'Intra-Muros',
-      postalCode: '35400',
-      addressLocality: 'Saint-Malo',
+      name: 'La Vicomté',
+      postalCode: '35800',
+      addressLocality: 'Dinard',
       addressCountry: 'FR',
-      coordinates: { longitude: -2.025, latitude: 48.649 }
+      coordinates: { longitude: -2.034, latitude: 48.621 }
     });
   });
 });
