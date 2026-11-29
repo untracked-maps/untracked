@@ -1,3 +1,9 @@
+# [1.33.0](https://github.com/untracked-maps/untracked/compare/v1.32.0...v1.33.0) (2026-11-29)
+
+### Features
+
+* filter the list of a category by moment and by table ([#228](https://github.com/untracked-maps/untracked/issues/228)) ([d2b5d94](https://github.com/untracked-maps/untracked/commit/d2b5d9482c9c4b950b6d0053e5de987ee64d0ac6))
+
 # [1.32.0](https://github.com/untracked-maps/untracked/compare/v1.31.0...v1.32.0) (2026-11-29)
 
 ### Features
