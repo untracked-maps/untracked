@@ -1,9 +1,21 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { journey, openedByTheLouvre, searchField, sheetOf, theMap } from './journey';
 
 const BAKERIES_NEAR_YOU = /^Bakeries near you/u;
 
 const NOEL = /^Boulangerie Noel/u;
+
+const ZOOMED_OUT = /#map=12[./]/u;
+
+const ZOOM_OUTS = 4;
+
+const zoomedOut = (page: Page, times: number): Promise<void> =>
+  Array.from({ length: times }).reduce<Promise<void>>(
+    (zoomed) => zoomed.then(() => page.getByRole('button', { name: 'Zoom out' }).click()),
+    Promise.resolve()
+  );
+
+const WITH_ITS_DISTANCE = /\d k?m$/u;
 
 journey('a visitor wants to explore what is around them', async ({ page }) => {
   const bakeries = sheetOf(page, 'Bakeries');
@@ -18,10 +30,13 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
     await expect(page.getByRole('img', { name: 'Your position' })).toBeVisible();
   });
 
-  await journey.step('lists the bakeries nearby', async () => {
+  await journey.step('zooms out and lists the bakeries of the visible map, with their distance', async () => {
+    await zoomedOut(page, ZOOM_OUTS);
+    await expect(page).toHaveURL(ZOOMED_OUT);
     await searchField(page).fill('boulangerie');
     await page.getByRole('button', { name: BAKERIES_NEAR_YOU }).click();
     await expect(bakeries.getByRole('listitem')).toHaveCount(25);
+    await expect(bakeries.getByRole('button', { name: NOEL })).toHaveText(WITH_ITS_DISTANCE);
   });
 
   await journey.step('opens a bakery of the list', async () => {
@@ -45,7 +60,11 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
     await expect(bakeries).toBeVisible();
   });
 
-  await journey.step('closes the list then', async () => {
+  await journey.step('moves the map, finds the list following it, then closes the list', async () => {
+    const before = await bakeries.getByRole('list').textContent();
+    await theMap(page).press('ArrowRight');
+    await theMap(page).press('ArrowRight');
+    await expect.poll(() => bakeries.getByRole('list').textContent()).not.toBe(before);
     await page.goBack();
     await expect(bakeries).toBeHidden();
   });

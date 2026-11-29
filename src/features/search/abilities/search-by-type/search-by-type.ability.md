@@ -2,10 +2,10 @@
 
 > The visitor names a category of places, such as "boulangerie", "pharmacies",
 > "dab" or "the nearest pharmacy", in English or in French, or presses one of
-> the chips under the search field. The nearest places of that category around
-> the centre of the map are listed, the nearest first, and marked on the map.
-> A category gathers one kind of place or more: the parks and the gardens are
-> one category.
+> the chips under the search field. The places of that category in the visible
+> map are listed, 25 at most, the nearest to its centre first, and marked on the
+> map. The list follows the map once the visitor stops moving it. A category
+> gathers one kind of place or more: the parks and the gardens are one category.
 
 ## Rule: A category is named by its words, in English or in French
 
@@ -51,7 +51,7 @@
 - When the visitor types "station service"
 - Then the search field offers the category "fuel"
 
-## Rule: The nearest places of the category come first, around the centre of the map
+## Rule: The places nearest to the centre of the visible map come first
 
 ### Background:
 
@@ -90,7 +90,7 @@
 - When the visitor looks for "parks"
 - Then 2 places are listed
 
-## Rule: The places listed are within 3.5 km, 25 at most
+## Rule: The places listed stand in the visible map, 25 at most
 
 ### Scenario: Many bakeries are near
 
@@ -118,6 +118,30 @@
 - And the map is centred at longitude 2.45 and latitude 48.91
 - When the visitor looks for "parks"
 - Then the visitor is told that no such place is near
+
+## Rule: The list follows the map once the visitor stops moving it, without moving it again
+
+### Background:
+
+- Given these places around the map
+  | name             | kind   | longitude | latitude |
+  | ---------------- | ------ | --------- | -------- |
+  | Boulangerie Noel | bakery | 2.3540    | 48.8570  |
+  | Boulangerie Pons | bakery | 2.4480    | 48.9090  |
+
+### Scenario: The visitor moves the map to the north-east
+
+- Given the visitor looks for "bakeries"
+- When the visitor stops moving the map at longitude 2.45 and latitude 48.91
+- Then the first place listed is "Boulangerie Pons"
+- And the map is not told to move
+
+### Scenario: The visitor closes the list, then moves the map
+
+- Given the visitor looks for "bakeries"
+- And the visitor closes the list
+- When the visitor stops moving the map at longitude 2.45 and latitude 48.91
+- Then no place is listed
 
 ## Rule: The visitor knows how the search goes
 

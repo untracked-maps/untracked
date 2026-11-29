@@ -5,13 +5,47 @@ import { TestScheduler } from 'rxjs/testing';
 import { type Coordinates, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
 import { CATEGORY_KEYS, type CategoryKey } from './domain/categories';
 import { categoryNamedIn } from './domain/category-words';
+import type { MapArea } from './domain/places-in-area';
 import { type KindSearch, placesFoundAt, searchByType } from './domain/search-by-type';
+import { prerenderedPlacesIn } from './implementation/prerendered/prerendered-places-in-area';
+
+const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
 type SearchByTypeWorld = World & {
   loadPlaces: LoadPlaces;
-  mapView: Observable<{ readonly center: Coordinates }>;
+  mapView: Observable<MapArea> | undefined;
+  choices: string;
+  category: CategoryKey;
+  stopArea: MapArea | undefined;
   named: CategoryKey | undefined;
   search: KindSearch;
+};
+
+const HALF_WIDTH = 0.05;
+
+const HALF_HEIGHT = 0.03;
+
+const mapAt = (center: Coordinates): MapArea => ({
+  center,
+  bounds: {
+    west: center.longitude - HALF_WIDTH,
+    south: center.latitude - HALF_HEIGHT,
+    east: center.longitude + HALF_WIDTH,
+    north: center.latitude + HALF_HEIGHT
+  }
+});
+
+const searchIn = (world: SearchByTypeWorld): void => {
+  new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
+    searchByType({ loadPlacesIn: prerenderedPlacesIn(world.loadPlaces) })({
+      chosen: cold(world.choices, { k: world.category, x: undefined }),
+      mapView: world.mapView ?? of(mapAt(CENTRE_OF_PARIS)),
+      stops: world.stopArea === undefined ? of() : cold('-----s', { s: world.stopArea })
+    }).subscribe((search) => {
+      world.search = search;
+    });
+    flush();
+  });
 };
 
 const placesListed = (search: KindSearch): readonly string[] =>
@@ -24,8 +58,6 @@ const isPlaceKind = (kind: string): kind is PlaceKind => KNOWN_KINDS.has(kind);
 const KNOWN_CATEGORIES: ReadonlySet<string> = new Set(CATEGORY_KEYS);
 
 const isCategory = (category: string): category is CategoryKey => KNOWN_CATEGORIES.has(category);
-
-const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
 const DEGREES_BETWEEN_NEIGHBOURS = 0.0001;
 
@@ -41,7 +73,7 @@ const categoryOf = (category: string): CategoryKey => {
 
 const aroundTheMap = (world: SearchByTypeWorld, places: readonly Place[]): void => {
   world.loadPlaces = (): Observable<readonly Place[]> => of(places);
-  world.mapView = of();
+  world.mapView = undefined;
 };
 
 Given('these places around the map', function thesePlacesAroundTheMap(this: SearchByTypeWorld, table: DataTable) {
@@ -86,13 +118,13 @@ Given(
 Given(
   'the map is centred at longitude {float} and latitude {float}',
   function theMapIsCentredAt(this: SearchByTypeWorld, longitude: number, latitude: number) {
-    this.mapView = of({ center: { longitude, latitude } });
+    this.mapView = of(mapAt({ longitude, latitude }));
   }
 );
 
 Given('the places around the map cannot be loaded', function thePlacesCannotBeLoaded(this: SearchByTypeWorld) {
   this.loadPlaces = (): Observable<readonly Place[]> => throwError(() => new Error('The places file answered 500.'));
-  this.mapView = of();
+  this.mapView = undefined;
 });
 
 When('the visitor types {string}', function theVisitorTypes(this: SearchByTypeWorld, query: string) {
@@ -100,16 +132,23 @@ When('the visitor types {string}', function theVisitorTypes(this: SearchByTypeWo
 });
 
 When('the visitor looks for {string}', function theVisitorLooksFor(this: SearchByTypeWorld, category: string) {
-  new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
-    searchByType({ loadPlaces: this.loadPlaces })({
-      chosen: cold('-k', { k: categoryOf(category) }),
-      mapView: this.mapView
-    }).subscribe((search) => {
-      this.search = search;
-    });
-    flush();
-  });
+  this.category = categoryOf(category);
+  this.choices = '-k';
+  searchIn(this);
 });
+
+Given('the visitor closes the list', function theVisitorClosesTheList(this: SearchByTypeWorld) {
+  this.choices = '-k-x';
+  searchIn(this);
+});
+
+When(
+  'the visitor stops moving the map at longitude {float} and latitude {float}',
+  function theVisitorStopsMovingTheMap(this: SearchByTypeWorld, longitude: number, latitude: number) {
+    this.stopArea = mapAt({ longitude, latitude });
+    searchIn(this);
+  }
+);
 
 Then('the search field offers the category {string}', function theSearchFieldOffers(this: SearchByTypeWorld, category: string) {
   assert.equal(this.named, categoryOf(category));
@@ -125,6 +164,18 @@ Then('the first place listed is {string}', function theFirstPlaceListedIs(this: 
 
 Then('{int} places are listed', function placesAreListed(this: SearchByTypeWorld, count: number) {
   assert.equal(placesListed(this.search).length, count);
+});
+
+Then('the map is not told to move', function theMapIsNotToldToMove(this: SearchByTypeWorld) {
+  const told: unknown[] = [];
+  placesFoundAt(of(this.search)).subscribe((places) => {
+    told.push(places);
+  });
+  assert.deepEqual(told, []);
+});
+
+Then('no place is listed', function noPlaceIsListed(this: SearchByTypeWorld) {
+  assert.equal(this.search.status, 'closed');
 });
 
 Then('the visitor is told that no such place is near', function noSuchPlaceIsNear(this: SearchByTypeWorld) {

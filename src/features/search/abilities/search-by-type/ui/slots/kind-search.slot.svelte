@@ -6,6 +6,7 @@
   import '#libraries/design/tokens.css';
   import { NEVER, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
+  import { getLocale } from '#i18n/runtime';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import type { Place } from '../../../../domain/place';
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
@@ -14,7 +15,7 @@
   import CategoryDot from '../components/category-dot.svelte';
   import { nameOf } from '../components/category-names.presenter';
   import KindDot from '../components/kind-dot.svelte';
-  import { categoryShownOf, categoryToggled } from '../components/kind-search.presenter';
+  import { categoryShownOf, categoryToggled, distanceOf } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';
 
   type Props = {
@@ -25,9 +26,19 @@
     readonly covered?: boolean;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
+    readonly locale?: string;
   };
 
-  const { search, onChoose, onChoosePlace, ready = true, covered = false, onSheetHeight, closings = NEVER }: Props = $props();
+  const {
+    search,
+    onChoose,
+    onChoosePlace,
+    ready = true,
+    covered = false,
+    onSheetHeight,
+    closings = NEVER,
+    locale = getLocale()
+  }: Props = $props();
 
   const uid = $props.id();
 
@@ -108,6 +119,7 @@
                       <KindDot kind={place.kind} />
                     {/snippet}
                   </Suggestion>
+                  <span class="distance">{distanceOf($search, place, locale)}</span>
                 </button>
               </li>
             {/each}
@@ -213,8 +225,17 @@
   }
 
   .place {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     inline-size: 100%;
+  }
+
+  .distance {
+    padding-inline-end: var(--space-4);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
   }
 
   .place:focus-visible {

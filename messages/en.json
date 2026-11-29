@@ -326,7 +326,7 @@
   "search_by_type_kinds": "Kinds of places",
   "search_by_type_near_centre": "Around the centre of the map",
   "search_by_type_near_you": "{types} near you",
-  "search_by_type_none_near": "No such place near the centre of the map. Move the map and try again.",
+  "search_by_type_none_near": "None in this area. Move the map to search elsewhere.",
   "search_by_type_searching": "Searching…",
   "search_by_type_unavailable": "This list is not available right now. Try again later.",
   "search_places_clear": "Clear the search",

@@ -23,7 +23,7 @@ const NOEL: Place = {
   coordinates: { longitude: 2.36, latitude: 48.87 }
 };
 
-const FOUND: KindSearch = { status: 'found', category: 'bakeries', places: [GARCIA, NOEL] };
+const FOUND: KindSearch = { status: 'found', category: 'bakeries', places: [GARCIA, NOEL], framed: true };
 
 const EMPTY_STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
 

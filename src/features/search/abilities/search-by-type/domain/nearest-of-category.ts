@@ -1,31 +1,14 @@
 import { kilometresBetween } from '../../../domain/distance';
 import type { Coordinates, Place } from '../../../domain/place';
-import { type CategoryKey, kindsOf } from './categories';
-
-type Distant = {
-  readonly place: Place;
-  readonly kilometres: number;
-};
-
-const RADIUS_KILOMETRES = 3.5;
 
 const MOST_PLACES = 25;
 
-const distantFrom =
-  (reference: Coordinates) =>
-  (place: Place): Distant => ({ place, kilometres: kilometresBetween(reference, place.coordinates) });
+const nearestTo =
+  (center: Coordinates) =>
+  (left: Place, right: Place): number =>
+    kilometresBetween(center, left.coordinates) - kilometresBetween(center, right.coordinates);
 
-const isWithinRadius = ({ kilometres }: Distant): boolean => kilometres <= RADIUS_KILOMETRES;
+const nearestOfCategory = (places: readonly Place[], center: Coordinates): readonly Place[] =>
+  places.toSorted(nearestTo(center)).slice(0, MOST_PLACES);
 
-const nearestFirst = (left: Distant, right: Distant): number => left.kilometres - right.kilometres;
-
-const nearestOfCategory = (places: readonly Place[], category: CategoryKey, reference: Coordinates): readonly Place[] =>
-  places
-    .filter(({ kind }) => kindsOf(category).includes(kind))
-    .map(distantFrom(reference))
-    .filter(isWithinRadius)
-    .toSorted(nearestFirst)
-    .slice(0, MOST_PLACES)
-    .map(({ place }) => place);
-
-export { nearestOfCategory };
+export { MOST_PLACES, nearestOfCategory, nearestTo };

@@ -21,7 +21,8 @@
   import BasemapOutage from '#features/map/abilities/report-basemap-outage/ui/slots/basemap-outage.slot.svelte';
   import { loadBikeLanesLayers } from '#features/map/abilities/show-bike-lanes/ui/components/bike-lanes-overlay';
   import BikeLanesCredit from '#features/map/abilities/show-bike-lanes/ui/slots/bike-lanes-credit.slot.svelte';
-  import { type MapScene, type MapView, showMap } from '#features/map/abilities/show-map/domain/show-map';
+  import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
+  import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
   import { basemapPalettes } from '#features/map/abilities/show-map/implementation/openfreemap/style/colours';
   import { openMapTilesId } from '#features/map/abilities/show-map/implementation/openfreemap/style/tiles';
@@ -122,7 +123,7 @@
 
   const zoomBy = (step: ZoomStep): void => zooms.next(step);
 
-  const views = new ReplaySubject<MapView>(1);
+  const views = new ReplaySubject<MapMove>(1);
 
   const searchWakes = new ReplaySubject<void>(1);
 
@@ -140,7 +141,9 @@
 
   const kindChoices = new Subject<CategoryKey | undefined>();
 
-  const kindSearch = $derived(searchByType(data.search)({ chosen: kindChoices, mapView: views }));
+  const kindSearch = $derived(
+    searchByType(data.search)({ chosen: kindChoices, mapView: views, stops: stopsByVisitor(views), position })
+  );
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })(searchInputs);
 

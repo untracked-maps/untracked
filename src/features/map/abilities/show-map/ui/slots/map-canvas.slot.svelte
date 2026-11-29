@@ -4,8 +4,10 @@
   import 'maplibre-gl/dist/maplibre-gl.css';
   import '#libraries/design/tokens.css';
   import { merge, type Observable, tap } from 'rxjs';
-  import type { MapScene, MapView } from '../../domain/show-map';
-  import { camerasOf, viewOf } from '../components/camera.presenter';
+  import type { MapScene } from '../../domain/show-map';
+  import type { MapMove } from '../../domain/visitor-stops';
+  import { camerasOf } from '../components/camera.presenter';
+  import { movesOf } from '../components/map-moves';
 
   type MapOverlay = (map: MapLibreMap) => Observable<unknown>;
 
@@ -18,7 +20,7 @@
     readonly scene: Observable<MapScene<StyleSpecification>>;
     readonly label: string;
     readonly onMap?: (map: MapLibreMap) => void;
-    readonly onViewChange?: (view: MapView) => void;
+    readonly onViewChange?: (move: MapMove) => void;
     readonly overlays?: readonly MapOverlay[];
     readonly protocol?: MapProtocol;
   };
@@ -32,7 +34,7 @@
     }
     const map = new MapLibreMap({ container, attributionControl: false, locale: { 'Map.Title': label } });
     onMap?.(map);
-    map.on('moveend', () => onViewChange?.(viewOf(map.getCenter().wrap(), map.getZoom())));
+    const moved = movesOf(map).subscribe((move) => onViewChange?.(move));
     const subscription = scene
       .pipe(
         tap(({ basemap }) => map.setStyle(basemap)),
@@ -42,6 +44,7 @@
     const overlaid = merge(...overlays.map((overlay) => overlay(map))).subscribe();
     return (): void => {
       subscription.unsubscribe();
+      moved.unsubscribe();
       overlaid.unsubscribe();
       map.remove();
     };
