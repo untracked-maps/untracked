@@ -1,3 +1,9 @@
+# [1.31.0](https://github.com/untracked-maps/untracked/compare/v1.30.1...v1.31.0) (2026-11-29)
+
+### Features
+
+* say when a place stands outside the cities covered ([#167](https://github.com/untracked-maps/untracked/issues/167)) ([a2cd2cb](https://github.com/untracked-maps/untracked/commit/a2cd2cba8f76d3aa4ffd8af2250ea52fb944024a))
+
 ## [1.30.1](https://github.com/untracked-maps/untracked/compare/v1.30.0...v1.30.1) (2026-11-28)
 
 
