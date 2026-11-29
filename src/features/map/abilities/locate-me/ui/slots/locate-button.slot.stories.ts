@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { NEVER, of, Subject } from 'rxjs';
 import { expect } from 'storybook/test';
 import { locateMe } from '../../domain/locate-me';
-import { inMemoryLocate } from '../../implementation/in-memory/in-memory-locate';
 import LocateButton from './locate-button.slot.svelte';
 
 const meta: Meta<typeof LocateButton> = {
@@ -44,7 +43,7 @@ export const SaysNothingBeforeTheVisitorAsks: Story = {
 };
 
 export const TellsTheVisitorTheMapIsCentredOnThemOncePressed: Story = {
-  args: { status: locateMe({ locate: inMemoryLocate(NOTRE_DAME) })(requests), onLocate: (): void => requests.next() },
+  args: { status: locateMe({ locate: () => of(NOTRE_DAME) })(requests), onLocate: (): void => requests.next() },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show my position' }));
     await expect(await canvas.findByText('The map is centred on your position.')).toBeVisible();
