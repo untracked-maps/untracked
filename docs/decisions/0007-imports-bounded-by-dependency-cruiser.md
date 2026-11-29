@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-11-29
 decision-makers:
   - marc-gavanier
 ---
@@ -47,11 +47,11 @@ Besides its stream library, a domain may import a library that implements a stan
 
 ### Sensitive packages confined to named folders
 
-A package that must stay in a few places is written once, as a target, with the exact folders allowed to import it. Today this holds for the generators of fake data and of build assets, kept in the folders that run at build time, for the server kit of the framework, kept in prerendered endpoints, and for the formatter of addresses, kept in presenters. The other packages that adapters and the interface import are allowed to their whole layer, and confining each sensitive one to its named folders is the target. Target, tracked by #146.
+A package that must stay in a few places is written once, as a target, with the exact folders allowed to import it, and no other file imports it, tests and type imports included. The generators of fake data and of build assets stay in the folders that run at build time, and the server kit of the framework in prerendered endpoints. The packages that only some adapters or some of the interface need are confined to their folders: the map renderer and its style specification to the code that draws the map, the search index to its adapter, the formatter of addresses to presenters, the framework to the interface, the libraries of a standard to the domains, and the build tool to the code that reads its manifest. Each test tool is confined to the tests of its kind: Vitest to unit tests, Storybook to stories, Cucumber to steps, Playwright to journeys.
 
 ### Tests have the rights of what they test
 
-Today tests are exempt from the rules of the layers, beyond the rules that keep each test on its own inputs. A unit test is to import only what the code it tests may import; integration and end-to-end tests are not concerned. Target, tracked by #146.
+A unit test or a story follows the rules of the folder it lies in: it imports only what the code it tests may import, plus the test tools, and no development dependency but these. Integration and end-to-end tests are not concerned: they compose what they play, as entry points do. One exemption remains: the tests of the generator of fake places read a real zone, which the generator itself may not; whether they should write their own is an open question, #207.
 
 ### Rules and exceptions apart, and every exception justified
 
@@ -101,3 +101,4 @@ The domain stays free of packages, but rules such as « open now » would move o
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-29, marc-gavanier: tests have the rights of what they test, and sensitive packages are confined to named folders.
