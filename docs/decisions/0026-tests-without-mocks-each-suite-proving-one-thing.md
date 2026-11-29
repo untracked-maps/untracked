@@ -113,7 +113,7 @@ The components would be mutated too. A browser error under load counts as a kill
 - [The test configuration](../../vite.config.ts)
 - [The mutation runner's configuration](../../vitest.mutation.config.ts)
 - [Stryker's configuration](../../stryker.config.json)
-- [The weekly mutation run](../../.github/workflows/mutation.yml)
+- [The weekly mutation run](../../.github/workflows/ci.yml)
 - [The GritQL plugins](../../.grit/)
 - [The rules on what tests import](../../.dependency-cruiser/)
 - [The scenarios of the abilities](../../src/features/)
