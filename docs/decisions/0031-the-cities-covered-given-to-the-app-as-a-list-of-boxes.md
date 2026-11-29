@@ -1,7 +1,8 @@
 ---
-status: proposed
-date: 2026-11-28
+status: accepted
+date: 2026-11-29
 decision-makers:
+  - marc-gavanier
   - oertio
 ---
 
@@ -37,11 +38,11 @@ The list of covered areas comes with the other data of the page, from the same s
 
 ### A box in the order of a GeoJSON bounding box
 
-Each area is a box, west, south, east and north, the order of the `bbox` member of GeoJSON. A place is covered when it lies inside one box, its edges included. The comparison lives in the domain of places, with no library.
+Each area is a box, west, south, east and north, the order of the `bbox` member of GeoJSON. Which places a box covers is a rule of the places, which the scenarios of the sheet of a place state; the comparison lives in the domain of places, with no library.
 
 ### Coverage is applied where the places are read
 
-The entry point applies the same rule to the places the map shows and to the places the search finds, since features do not import each other ([0010](0010-only-entry-points-compose.md)). The sheet takes the covered areas as a port of its use case. Coverage cuts no section of a sheet: a place out of area has no details, so nothing else shows, and a service that covers more than the detailed data shows beyond it without a change to this rule.
+The entry point applies the same rule to the places the map shows and to the places the search finds, since features do not import each other ([0010](0010-only-entry-points-compose.md)). The sheet takes the covered areas as a port of its use case.
 
 ### Consequences
 
@@ -52,7 +53,7 @@ The entry point applies the same rule to the places the map shows and to the pla
 
 ### Confirmation
 
-The unit tests of the domain of places and the scenarios of the sheet of a place play the rule, edges included.
+The unit tests of the domain of places and the scenarios of the sheet of a place play the rule.
 
 ## Pros and Cons of the Options
 
@@ -84,3 +85,4 @@ Closer to the truth than a box, but it needs a geometry library for a sealed app
 ### History
 
 - 2026-11-28, oertio: first writing.
+- 2026-11-29, marc-gavanier: revision, the rule of the places and what the sheet shows left to the scenarios.
