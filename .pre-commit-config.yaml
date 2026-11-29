@@ -1,5 +1,5 @@
-default_install_hook_types: [pre-commit, commit-msg, pre-push]
-default_stages: [pre-commit, pre-push]
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
@@ -106,41 +106,6 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: unit-tests
-        name: unit tests
-        entry: pnpm test:unit
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      - id: component-tests
-        name: component tests
-        entry: pnpm test:component
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      - id: stories
-        name: stories
-        entry: pnpm test:stories
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      - id: cucumber
-        name: cucumber
-        entry: pnpm test:cucumber
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
-      - id: pnpm-audit
-        name: pnpm audit
-        entry: pnpm audit
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-push]
       - id: commitlint
         name: conventional commit message
         entry: pnpm exec commitlint --edit

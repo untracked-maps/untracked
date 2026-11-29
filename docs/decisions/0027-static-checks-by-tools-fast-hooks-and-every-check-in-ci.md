@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-11-29
 decision-makers:
   - marc-gavanier
 ---
@@ -49,7 +49,7 @@ Each kind of mistake that types and lint leave is caught by a tool of its own: u
 
 ### Hooks of a few seconds, every check in CI
 
-prek runs the checks declared in one file, on commit, on push and on the commit message; CI runs them in parallel jobs, with the checks that need a build or a browser. Today the push hook also runs the tests with their coverage, the scenarios and the audit of dependencies, the last of which CI does not run itself. The target is hooks that run checks of a few seconds only, the long tests, the audit, mutation and performance running in CI; a check leaves the hooks only once CI runs it, so that nothing loses its control. Target, tracked by #156.
+prek runs the checks declared in one file, on each commit and on its message; nothing runs on push, since each commit has already run them. The hooks run checks of a few seconds only. CI runs them all in parallel jobs, with the checks that need a build or a browser, and the long ones only CI runs: the tests with their coverage, the scenarios, the audit of dependencies, mutation and performance. A check leaves the hooks only once CI runs it, so that nothing loses its control.
 
 ### Hooks are never bypassed
 
@@ -108,3 +108,4 @@ A failing test is seen before the push. Every push waits for minutes of checks t
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-29, marc-gavanier: revision, the hooks reduced to checks of a few seconds.
