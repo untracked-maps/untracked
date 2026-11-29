@@ -108,9 +108,7 @@ describe('fake places beyond the zone', () => {
 
 describe('fake pictures', () => {
   it('are those the places name in their key panoramax', () => {
-    expect(fakePictures(ZONE).map(({ id }) => id)).toEqual(
-      fakePlaces(ZONE).flatMap(({ tags }) => (tags?.['panoramax'] === undefined ? [] : [tags['panoramax']]))
-    );
+    expect(fakePictures(ZONE).map(({ id }) => id)).toEqual(fakePlaces(ZONE).flatMap(({ tags }) => tags?.['panoramax'] ?? []));
   });
 
   it('start with the landmarks chosen by hand', () => {
