@@ -48,12 +48,12 @@ Given('these places around the map', function thesePlacesAroundTheMap(this: Sear
   aroundTheMap(
     this,
     table.hashes().map(
-      (row, index): Place => ({
+      ({ name = '', kind = '', longitude, latitude }, index): Place => ({
         id: `place-${index}`,
-        name: row['name'] ?? '',
-        kind: kindOf(row['kind'] ?? ''),
+        name,
+        kind: kindOf(kind),
         address: { postalCode: '75001', addressLocality: 'Paris', addressCountry: 'FR' },
-        coordinates: { longitude: Number(row['longitude']), latitude: Number(row['latitude']) },
+        coordinates: { longitude: Number(longitude), latitude: Number(latitude) },
         fame: 0
       })
     )

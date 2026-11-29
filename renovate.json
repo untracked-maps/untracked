@@ -26,5 +26,6 @@
       "groupName": "Playwright"
     }
   ],
-  "commitBody": "Update proposed by Renovate. The pull request lists the release notes of\neach updated package."
+  "commitBody": "Update proposed by Renovate. The pull request lists the release notes of\neach updated package.",
+  "internalChecksFilter": "strict"
 }
