@@ -592,22 +592,6 @@
       }
     },
     {
-      "includes": ["tests/e2e/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useConsistentTestIt": {
-              "level": "error",
-              "options": {
-                "function": "test",
-                "withinDescribe": "test"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
       "includes": ["playwright.config.ts"],
       "linter": {
         "rules": {
