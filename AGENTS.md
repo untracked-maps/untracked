@@ -48,6 +48,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - Never pass `--no-verify` to git: the hooks are the first check, and the Claude Code settings of the repository refuse the command.
 - A large refactoring has its own pull request; a small one has its own commit, apart from the change of behaviour.
 - Every new automated rule is proven by a deliberate violation, shown in its pull request.
+- A request of the product owner follows the `deliver-a-request` skill of `.claude/skills`, from the examples to the merge; its review is the `reviewer` agent of `.claude/agents`, whose rules are those no tool checks yet.
 
 ## Decisions
 
