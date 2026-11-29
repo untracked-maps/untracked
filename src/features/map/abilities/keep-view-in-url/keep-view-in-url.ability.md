@@ -47,6 +47,14 @@
 - When the visitor follows the link
 - Then the link asks for no view
 
+## Rule: The link keeps neither the bearing nor the pitch of the map
+
+### Scenario: A link turned and tilted, as the previous app wrote it
+
+- Given a link whose hash is "map=17/48.85837/2.29448/30/60"
+- When the visitor follows the link
+- Then the link asks for no view
+
 ## Rule: The URL keeps the view once the map settles
 
 ### Scenario: The visitor moves to the Eiffel Tower
