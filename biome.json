@@ -622,6 +622,18 @@
       }
     },
     {
+      "includes": ["src/features/**/domain/**/*.ts", "!**/*.spec.ts"],
+      "plugins": ["./.grit/no-clock-in-domain.grit", "./.grit/no-default-value-in-domain.grit"]
+    },
+    {
+      "includes": [
+        "src/features/**/domain/**/*.ts",
+        "!**/*.spec.ts",
+        "!src/features/places/abilities/show-opening-hours/domain/opening-hours.ts"
+      ],
+      "plugins": ["./.grit/no-exception-in-domain.grit"]
+    },
+    {
       "includes": ["messages/*.json"],
       "assist": {
         "actions": {

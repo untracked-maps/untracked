@@ -1,0 +1,8 @@
+or {
+  JsFormalParameter(initializer=JsInitializerClause()),
+  JsObjectBindingPatternShorthandProperty(init=JsInitializerClause()),
+  JsObjectBindingPatternProperty(init=JsInitializerClause()),
+  JsArrayBindingPatternElement(init=JsInitializerClause())
+} as $binding where {
+  register_diagnostic(span=$binding, message="No default value in a domain: what the entry point sets is an input, anything else a constant.")
+}

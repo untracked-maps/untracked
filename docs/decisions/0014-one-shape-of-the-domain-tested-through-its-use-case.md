@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-11-29
 decision-makers:
   - marc-gavanier
 ---
@@ -34,7 +34,7 @@ Chosen option: « One shape of the domain, tested through its use case, with dou
 
 ### A pure domain
 
-The domain reads no clock: the present comes as an input, as a stream when it changes. It holds no default value, neither for a port nor for an input: what the entry point can set is an input, anything else a constant of the domain. It throws no exception: an outcome the domain expects, such as a refused permission or a source that cannot be reached, is a value it returns. No lint rule checks it yet. Target, tracked by #147.
+The domain reads no clock: the present comes as an input, as a stream when it changes. It holds no default value, neither for a port nor for an input: what the entry point can set is an input, anything else a constant of the domain. It throws no exception: an outcome the domain expects, such as a refused permission or a source that cannot be reached, is a value it returns. Lint rules check it in every domain: no clock and no timer of the browser, no default value of a parameter or of a destructured binding, no throw and no try. The one domain that reads a standard through a library that throws, and catches it, is left out of the rule on exceptions until #221 decides where the error turns into a value. Whether a domain may wait through the time operators of RxJS, which its tests drive in virtual time, is asked in #222.
 
 ### Tested through the use case
 
@@ -89,3 +89,4 @@ Small tests close to the code. But a branch reached only by a scenario is not ch
 
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-11-28, marc-gavanier: coverage measured file by file, by the unit tests alone.
+- 2026-11-29, marc-gavanier: the purity of the domain checked by lint rules.

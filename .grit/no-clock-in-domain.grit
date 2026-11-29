@@ -1,0 +1,12 @@
+or {
+  `Date.now()`,
+  `new Date()`,
+  `Date()`,
+  `performance.now()`,
+  `setTimeout($arguments)`,
+  `setInterval($arguments)`,
+  `requestAnimationFrame($arguments)`,
+  `requestIdleCallback($arguments)`
+} as $clock where {
+  register_diagnostic(span=$clock, message="No clock in a domain: the present comes as an input, as a stream when it changes.")
+}
