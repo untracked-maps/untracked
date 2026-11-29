@@ -19,7 +19,7 @@ cd untracked
 .devcontainer/setup.sh
 ```
 
-The setup installs the locked dependencies, the git hooks that check each commit, each commit message and each push, with the tools they run, and Playwright's Chromium with its system libraries, which may ask for `sudo`. pnpm refuses package versions published less than ten days ago. prek installs each hook at the version `.pre-commit-config.yaml` pins, with its own toolchain, Go included: never install a hook's tool by hand.
+The setup installs the locked dependencies, the git hooks that check each commit and each commit message, with the tools they run, and Playwright's Chromium with its system libraries, which may ask for `sudo`. pnpm refuses package versions published less than ten days ago. prek installs each hook at the version `.pre-commit-config.yaml` pins, with its own toolchain, Go included: never install a hook's tool by hand.
 
 ### In a Dev Container
 
@@ -77,36 +77,36 @@ pnpm preview
 
 ## Commands
 
-| Command                                                | What it does                                                                       |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm dev`                                             | Serves the app with hot reload                                                     |
-| `pnpm build`                                           | Prerenders the site into `build/`                                                  |
-| `pnpm docs:build`                                      | Generates the architecture documentation into `build/docs/`, after `pnpm build`    |
-| `pnpm preview`                                         | Serves `build/`                                                                    |
-| `pnpm check`                                           | Type-checks TypeScript and Svelte                                                  |
-| `pnpm lint`                                            | Lints and checks formatting with Biome                                             |
-| `pnpm lint:fix`                                        | Fixes what Biome can                                                               |
-| `pnpm lint:architecture`                               | Checks dependencies and folders against the architecture                           |
-| `pnpm lint:unused`                                     | Finds unused files, exports and dependencies                                       |
-| `pnpm lint:generated`                                  | Fails when git ignores a file under `src`, where generated code never goes         |
-| `pnpm lint:duplication`                                | Fails on duplicated code                                                           |
-| `pnpm lint:spelling`                                   | Checks the spelling of the French messages                                         |
-| `pnpm lint:structure`                                  | Checks where each kind of file lies and how it is named, with alint                |
-| `pnpm lint:html`                                       | Validates the built pages, after `pnpm build`                                      |
-| `pnpm test`                                            | Runs unit and component tests                                                      |
-| `pnpm test:unit`                                       | Runs the unit tests, without a browser, with coverage file by file                 |
-| `pnpm test:component`                                  | Runs the component tests, in Chromium                                              |
-| `pnpm test:stories`                                    | Runs the Storybook stories, in Chromium, with coverage file by file                |
-| `pnpm test:cucumber`                                   | Runs the abilities' Gherkin scenarios                                              |
-| `pnpm test:e2e`                                        | Builds the site and runs the end-to-end tests                                      |
-| `pnpm test:mutation`                                   | Runs mutation testing                                                              |
-| `pnpm test:mutation:incremental`                       | Same, retesting only the mutants whose code or tests changed since the last run    |
-| `pnpm test:size`                                       | Checks the weight of the code and of the data, after `pnpm build`                  |
-| `pnpm test:lighthouse`                                 | Audits the built site; on Ubuntu, prefix with `CHROME_PATH=/usr/bin/google-chrome` |
-| `pnpm test:lighthouse:en`                              | The English pages only, audited by an English browser                              |
-| `pnpm test:lighthouse:fr`                              | The French pages only, audited by a French browser                                 |
-| `pnpm test:lighthouse:quick`                           | Every page, with one run instead of three                                          |
-| `pnpm exec prek run --all-files --hook-stage pre-push` | Runs every hook on every file, tests included                                      |
+| Command                          | What it does                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`                       | Serves the app with hot reload                                                     |
+| `pnpm build`                     | Prerenders the site into `build/`                                                  |
+| `pnpm docs:build`                | Generates the architecture documentation into `build/docs/`, after `pnpm build`    |
+| `pnpm preview`                   | Serves `build/`                                                                    |
+| `pnpm check`                     | Type-checks TypeScript and Svelte                                                  |
+| `pnpm lint`                      | Lints and checks formatting with Biome                                             |
+| `pnpm lint:fix`                  | Fixes what Biome can                                                               |
+| `pnpm lint:architecture`         | Checks dependencies and folders against the architecture                           |
+| `pnpm lint:unused`               | Finds unused files, exports and dependencies                                       |
+| `pnpm lint:generated`            | Fails when git ignores a file under `src`, where generated code never goes         |
+| `pnpm lint:duplication`          | Fails on duplicated code                                                           |
+| `pnpm lint:spelling`             | Checks the spelling of the French messages                                         |
+| `pnpm lint:structure`            | Checks where each kind of file lies and how it is named, with alint                |
+| `pnpm lint:html`                 | Validates the built pages, after `pnpm build`                                      |
+| `pnpm test`                      | Runs unit and component tests                                                      |
+| `pnpm test:unit`                 | Runs the unit tests, without a browser, with coverage file by file                 |
+| `pnpm test:component`            | Runs the component tests, in Chromium                                              |
+| `pnpm test:stories`              | Runs the Storybook stories, in Chromium, with coverage file by file                |
+| `pnpm test:cucumber`             | Runs the abilities' Gherkin scenarios                                              |
+| `pnpm test:e2e`                  | Builds the site and runs the end-to-end tests                                      |
+| `pnpm test:mutation`             | Runs mutation testing                                                              |
+| `pnpm test:mutation:incremental` | Same, retesting only the mutants whose code or tests changed since the last run    |
+| `pnpm test:size`                 | Checks the weight of the code and of the data, after `pnpm build`                  |
+| `pnpm test:lighthouse`           | Audits the built site; on Ubuntu, prefix with `CHROME_PATH=/usr/bin/google-chrome` |
+| `pnpm test:lighthouse:en`        | The English pages only, audited by an English browser                              |
+| `pnpm test:lighthouse:fr`        | The French pages only, audited by a French browser                                 |
+| `pnpm test:lighthouse:quick`     | Every page, with one run instead of three                                          |
+| `pnpm exec prek run --all-files` | Runs every hook on every file; the tests and the audit run in CI only              |
 
 ## Branches
 
@@ -115,7 +115,7 @@ Work on a branch named after the change's [Conventional Commits](https://www.con
 ## Commits
 
 - Write each commit message as a Conventional Commit: a lower-case subject without a final period, a header of at most 72 characters, and a body that says why, wrapped at 72 characters. Scopes are reserved for `deps` (Renovate) and `release` (semantic-release). The messages decide the next version: a `fix` releases a patch, a `feat` a minor version.
-- The hooks check each commit, each commit message and each push. Never bypass them with `--no-verify`.
+- The hooks check each commit and each commit message, in a few seconds; nothing runs on push. Never bypass them with `--no-verify`.
 
 ## Propose a change
 
@@ -123,7 +123,7 @@ Work on a branch named after the change's [Conventional Commits](https://www.con
 2. Write the tests first, then the code, following [`AGENTS.md`](AGENTS.md).
 3. Put every text shown in `messages/`, in every language. French text follows French typography, for example a narrow no-break space before `!`.
 4. When the change takes an architecture decision, as [the rules of the decisions](docs/decisions/README.md) define it, record it as a new decision in [`docs/decisions`](docs/decisions).
-5. While working, run the fast checks on what you touch: the types, Biome and Vitest. The hooks check each commit and each push, and CI runs every check on the pull request, the end-to-end tests, mutation and Lighthouse included: they need not run locally. When CI fails, fix the cause in a new commit.
+5. While working, run the fast checks on what you touch: the types, Biome and Vitest. The hooks check each commit, and CI runs every check on the pull request, the types, the unused code, the tests, the audit, the end-to-end tests, mutation and Lighthouse included: they need not run locally. When CI fails, fix the cause in a new commit.
 6. Open a pull request against `main`, titled as a Conventional Commit. Every job of the `Checks`, `Security` and `Pull request title` workflows must be green: `main` requires them.
 
 Use whatever tools you like, AI included. You are responsible for what you submit and must understand it; the same checks apply, whatever helped write it.
