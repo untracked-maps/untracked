@@ -9,7 +9,7 @@ Untracked Maps is a static map web app. The [README](README.md) says what it doe
 
 ## Checks
 
-The hooks run only checks of a few seconds, on each commit and its message; nothing runs on push. `pnpm exec prek run --all-files` runs every hook on every file. The tests, Vitest and Cucumber, and `pnpm audit` run in CI, with every hook, the end-to-end tests, mutation and Lighthouse.
+The hooks run only checks of a few seconds, on each commit and its message; nothing runs on push. `pnpm exec prek run --all-files` runs every hook on every file. The checks that read the whole project, svelte-check and knip, the tests, Vitest and Cucumber, and `pnpm audit` run in CI, with every hook, the end-to-end tests, mutation and Lighthouse.
 
 While working, run the fast checks on what you touch: `pnpm check`, Biome, and `pnpm exec vitest run <paths>`. The hooks check each commit. The long checks, the tests, the audit, the end-to-end tests, mutation and Lighthouse, run in CI on each pull request: they need not run locally. When CI fails, fix the cause in a new commit.
 

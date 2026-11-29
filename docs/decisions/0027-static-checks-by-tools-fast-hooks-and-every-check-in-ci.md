@@ -49,7 +49,7 @@ Each kind of mistake that types and lint leave is caught by a tool of its own: u
 
 ### Hooks of a few seconds, every check in CI
 
-prek runs the checks declared in one file, on each commit and on its message; nothing runs on push, since each commit has already run them. The hooks run checks of a few seconds only. CI runs them all in parallel jobs, with the checks that need a build or a browser, and the long ones only CI runs: the tests with their coverage, the scenarios, the audit of dependencies, mutation and performance. A check leaves the hooks only once CI runs it, so that nothing loses its control.
+prek runs the checks declared in one file, on each commit and on its message; nothing runs on push, since each commit has already run them. The hooks run checks of a few seconds only. CI runs them all in parallel jobs, with the checks that need a build or a browser, and the long ones only CI runs: the types and the unused code, which read the whole project whatever the commit, the tests with their coverage, the scenarios, the audit of dependencies, mutation and performance. A check leaves the hooks only once CI runs it, so that nothing loses its control.
 
 ### Hooks are never bypassed
 

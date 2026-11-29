@@ -123,7 +123,7 @@ Work on a branch named after the change's [Conventional Commits](https://www.con
 2. Write the tests first, then the code, following [`AGENTS.md`](AGENTS.md).
 3. Put every text shown in `messages/`, in every language. French text follows French typography, for example a narrow no-break space before `!`.
 4. When the change takes an architecture decision, as [the rules of the decisions](docs/decisions/README.md) define it, record it as a new decision in [`docs/decisions`](docs/decisions).
-5. While working, run the fast checks on what you touch: the types, Biome and Vitest. The hooks check each commit, and CI runs every check on the pull request, the tests, the audit, the end-to-end tests, mutation and Lighthouse included: they need not run locally. When CI fails, fix the cause in a new commit.
+5. While working, run the fast checks on what you touch: the types, Biome and Vitest. The hooks check each commit, and CI runs every check on the pull request, the types, the unused code, the tests, the audit, the end-to-end tests, mutation and Lighthouse included: they need not run locally. When CI fails, fix the cause in a new commit.
 6. Open a pull request against `main`, titled as a Conventional Commit. Every job of the `Checks`, `Security` and `Pull request title` workflows must be green: `main` requires them.
 
 Use whatever tools you like, AI included. You are responsible for what you submit and must understand it; the same checks apply, whatever helped write it.

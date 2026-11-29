@@ -45,12 +45,6 @@ repos:
         entry: pnpm exec biome check --write --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true
         language: system
         types: [text]
-      - id: svelte-check
-        name: svelte-check
-        entry: pnpm check
-        language: system
-        pass_filenames: false
-        types_or: [ts, svelte]
       - id: architecture
         name: architecture
         entry: pnpm lint:architecture
@@ -100,12 +94,6 @@ repos:
         language: system
         pass_filenames: false
         types: [markdown]
-      - id: knip
-        name: knip
-        entry: pnpm lint:unused
-        language: system
-        pass_filenames: false
-        always_run: true
       - id: commitlint
         name: conventional commit message
         entry: pnpm exec commitlint --edit
