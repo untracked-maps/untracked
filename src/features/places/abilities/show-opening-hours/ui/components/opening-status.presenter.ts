@@ -67,4 +67,4 @@ const statusOf = (view: HoursView, locale: string): StatusWords | undefined => {
   }
 };
 
-export { statusOf };
+export { nowOf, statusOf };

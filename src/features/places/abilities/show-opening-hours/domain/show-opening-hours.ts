@@ -1,6 +1,6 @@
 import { catchError, distinctUntilChanged, map, type Observable, of, shareReplay, startWith, switchMap } from 'rxjs';
 import { expectsHours } from '../../../domain/expects-hours';
-import type { OpeningStatus, OsmOpeningHours, WeekDay, Where } from './opening-hours';
+import type { Later, OpeningStatus, OsmOpeningHours, WeekDay, Where } from './opening-hours';
 
 type HoursPlace = {
   readonly id: string;
@@ -12,6 +12,7 @@ type HoursPlace = {
 type HoursReader = {
   readonly readOpeningHours: (value: string, where: Where) => OsmOpeningHours | undefined;
   readonly statusAt: (hours: OsmOpeningHours, time: number) => OpeningStatus;
+  readonly statusLater: (hours: OsmOpeningHours, time: number, later: Later) => OpeningStatus;
   readonly weekAt: (hours: OsmOpeningHours, time: number) => readonly WeekDay[];
 };
 

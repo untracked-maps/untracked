@@ -150,3 +150,57 @@
 - Given the places around the map cannot be loaded
 - When the visitor looks for "bakeries"
 - Then the visitor is told that the list is unavailable
+
+## Rule: A filter keeps the places that say yes, and sets apart those that say nothing
+
+### Background:
+
+- Given these places, their terrace and their opening, around the map
+  | name        | kind | terrace | opening |
+  | ----------- | ---- | ------- | ------- |
+  | Café Soleil | cafe | yes     | closed  |
+  | Café Cave   | cafe | no      | open    |
+  | Café Muet   | cafe |         |         |
+  | Bar Lune    | bar  | yes     | open    |
+
+### Scenario: The visitor keeps the cafés with a terrace
+
+- When the visitor looks for "cafes" with the filter "terrace"
+- Then the places listed are "Café Soleil"
+- And 1 place is set apart
+
+### Scenario: The visitor keeps the cafés open now
+
+- When the visitor looks for "cafes" open now
+- Then the places listed are "Café Cave"
+- And 1 place is set apart
+
+### Scenario: The visitor keeps the cafés open now with a terrace
+
+- When the visitor looks for "cafes" open now with the filter "terrace"
+- Then no place is kept
+- And 1 place is set apart
+
+## Rule: Another category keeps the moment chosen, and drops the other filters
+
+### Background:
+
+- Given these places, their terrace and their opening, around the map
+  | name        | kind | terrace | opening |
+  | ----------- | ---- | ------- | ------- |
+  | Café Soleil | cafe | yes     | open    |
+  | Bar Lune    | bar  | yes     | open    |
+  | Bar Noir    | bar  | no      | closed  |
+
+### Scenario: The visitor goes from the cafés to the bars
+
+- Given the visitor looks for "cafes" open now with the filter "terrace"
+- When the visitor goes to the category "bars"
+- Then the places listed are "Bar Lune"
+- And no filter but the moment is chosen
+
+### Scenario: The visitor closes the list, then opens it again
+
+- Given the visitor looks for "cafes" open now
+- When the visitor closes the list and opens the category "bars"
+- Then the places listed are "Bar Lune, Bar Noir"

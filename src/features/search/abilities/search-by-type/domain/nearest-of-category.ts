@@ -8,7 +8,4 @@ const nearestTo =
   (left: Place, right: Place): number =>
     kilometresBetween(center, left.coordinates) - kilometresBetween(center, right.coordinates);
 
-const nearestOfCategory = (places: readonly Place[], center: Coordinates): readonly Place[] =>
-  places.toSorted(nearestTo(center)).slice(0, MOST_PLACES);
-
-export { MOST_PLACES, nearestOfCategory, nearestTo };
+export { MOST_PLACES, nearestTo };

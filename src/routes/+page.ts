@@ -1,4 +1,4 @@
-import { EMPTY, map, merge, type Observable, of, Subject, tap } from 'rxjs';
+import { EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { BASEMAPS, type Basemap, chooseBasemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
 import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implementation/ign/ign-orthophotos';
@@ -37,7 +37,18 @@ import { addressCopying } from '#features/places/abilities/open-place/ui/compone
 import { shareSheet } from '#features/places/abilities/share-link/implementation/browser/share-sheet';
 import { linkSharing } from '#features/places/abilities/share-link/ui/components/link-sharing.presenter';
 import { hoursPlaceOf, type Zone } from '#features/places/abilities/show-opening-hours/domain/hours-place';
-import { type HoursView, showOpeningHours } from '#features/places/abilities/show-opening-hours/domain/show-opening-hours';
+import {
+  type ListedHours,
+  type ListedStatuses,
+  openingsOf,
+  showListedHours
+} from '#features/places/abilities/show-opening-hours/domain/listed-hours';
+import {
+  type HoursPlace,
+  type HoursView,
+  showOpeningHours
+} from '#features/places/abilities/show-opening-hours/domain/show-opening-hours';
+import { clockFaceOf } from '#features/places/abilities/show-opening-hours/domain/wall-clock';
 import {
   lazyOpeningHours,
   preloadedOpeningHours
@@ -70,12 +81,15 @@ import {
 } from '#features/search/abilities/open-district/domain/open-district';
 import { prerenderedOutlines } from '#features/search/abilities/open-district/implementation/prerendered/prerendered-outlines';
 import type { RecentPlace } from '#features/search/abilities/recent-searches/domain/recent-searches';
+import { laterOf, type WallClock, type When } from '#features/search/abilities/search-by-type/domain/moments';
 import type { LoadPlacesIn } from '#features/search/abilities/search-by-type/domain/places-in-area';
+import type { KindSearch, OpeningsAt } from '#features/search/abilities/search-by-type/domain/search-by-type';
+import { prerenderedPlaceTags } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-place-tags';
 import { prerenderedPlacesIn } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-places-in-area';
 import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
 import type { IndexPlaces } from '#features/search/abilities/search-places/domain/search-places';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
-import type { LoadPlaces } from '#features/search/domain/place';
+import type { LoadPlaces, Place } from '#features/search/domain/place';
 import { prerenderedPlaces } from '#features/search/implementation/prerendered/prerendered-places';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
@@ -214,9 +228,43 @@ const homeStation = (sheet: Observable<PlaceSheet>): HomeStation => {
   return { view, lines: view.pipe(map(linesServed)), touched, touch: (at): void => touched.next(at) };
 };
 
+type ListHours = {
+  readonly openingsAt: OpeningsAt;
+  readonly clock: Observable<WallClock>;
+  readonly statuses: (search: Observable<KindSearch>) => Observable<ListedStatuses>;
+};
+
 type PlaceHours = {
   readonly view: Observable<HoursView>;
   readonly preloaded: (shown: Observable<unknown>) => Observable<never>;
+  readonly list: ListHours;
+};
+
+const hoursPlacesOf = (zone: Zone, places: readonly Place[]): readonly HoursPlace[] =>
+  places.flatMap((place) => hoursPlaceOf(zone)(place) ?? []);
+
+const listedAt = (zone: Zone, places: readonly Place[], when: When | undefined): ListedHours => {
+  const later = laterOf(when);
+  return { places: hoursPlacesOf(zone, places), ...(later === undefined ? {} : { later }) };
+};
+
+const listedOf =
+  (zone: Zone) =>
+  (search: KindSearch): ListedHours =>
+    search.status === 'found'
+      ? listedAt(zone, [...search.places, ...(search.filters?.apart ?? [])], search.filters?.when)
+      : { places: [] };
+
+const NO_STATUSES: ListedStatuses = new Map();
+
+const listHours = (zone: Zone): ListHours => {
+  const listed = showListedHours({ loadHoursReader: lazyOpeningHours });
+  const time = clock(now);
+  return {
+    openingsAt: (places, when) => listed({ listed: of(listedAt(zone, places, when)), time }).pipe(map(openingsOf)),
+    clock: time.pipe(map((at) => clockFaceOf(at, zone.timeZone))),
+    statuses: (search) => listed({ listed: search.pipe(map(listedOf(zone))), time }).pipe(startWith(NO_STATUSES))
+  };
 };
 
 const placeHours = (sheet: Observable<PlaceSheet>, zone: Zone): PlaceHours => ({
@@ -226,7 +274,8 @@ const placeHours = (sheet: Observable<PlaceSheet>, zone: Zone): PlaceHours => ({
         time: clock(now)
       })
     : of({ status: 'none' }),
-  preloaded: preloadedOpeningHours
+  preloaded: preloadedOpeningHours,
+  list: listHours(zone)
 });
 
 const panoramaxUrlOf = (id: string): string => resolve('/data/panoramax/[id].json', { id });
@@ -276,7 +325,9 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
     prerenderedPlaces(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas)));
   return {
     loadPlaces,
-    loadPlacesIn: prerenderedPlacesIn(loadPlaces),
+    loadPlacesIn: prerenderedPlacesIn(
+      prerenderedPlaceTags(loadPlaces, async () => fetchFile(resolve('/data/place-details.json')))
+    ),
     indexPlaces: (places) => withAddresses(miniSearchIndex(places))
   };
 };

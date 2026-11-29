@@ -48,3 +48,13 @@ export const BlendsInThePanelOtherwise: Story = {
     await expect(canvasElement.querySelector('.suggestion')).not.toHaveStyle({ backgroundColor: SUNKEN });
   }
 };
+
+export const ShowsMoreDetailsAfterTheOthers: Story = {
+  args: {
+    details: 'Museum',
+    more: createRawSnippet(() => ({ render: (): string => '<span>· Open</span>' }))
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.details')).toHaveTextContent('Museum · Open');
+  }
+};

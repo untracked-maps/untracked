@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wallClockOf } from './wall-clock';
+import { clockFaceOf, wallClockOf } from './wall-clock';
 
 type WallClock = {
   readonly year: number;
@@ -62,5 +62,15 @@ describe('the wall clock of a time zone', () => {
     expect(readOf(wallClockOf(Date.parse('2026-11-24T22:30:00Z'), undefined))).toEqual(
       readOf(new Date('2026-11-24T22:30:00Z'))
     );
+  });
+});
+
+describe('the clock face of a time zone', () => {
+  it('tells the day of the week and the minutes since midnight', () => {
+    expect(clockFaceOf(Date.parse('2026-11-30T19:45:00Z'), 'Europe/Paris')).toEqual({ weekday: 1, minutes: 1245 });
+  });
+
+  it('reads the day of the week on the clocks of the place', () => {
+    expect(clockFaceOf(Date.parse('2026-11-30T03:00:00Z'), 'America/Los_Angeles')).toEqual({ weekday: 0, minutes: 1140 });
   });
 });

@@ -24,4 +24,16 @@ const wallClockOf = (time: number, timeZone: string | undefined): Date => {
   );
 };
 
-export { wallClockOf };
+type ClockFace = {
+  readonly weekday: number;
+  readonly minutes: number;
+};
+
+const MINUTES_AN_HOUR = 60;
+
+const clockFaceOf = (time: number, timeZone: string | undefined): ClockFace => {
+  const wall = wallClockOf(time, timeZone);
+  return { weekday: wall.getDay(), minutes: wall.getHours() * MINUTES_AN_HOUR + wall.getMinutes() };
+};
+
+export { clockFaceOf, wallClockOf };

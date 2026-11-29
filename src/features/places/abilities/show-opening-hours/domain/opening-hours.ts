@@ -33,6 +33,11 @@ type OpeningStatus =
   | { readonly state: 'closed'; readonly opens?: Moment }
   | { readonly state: 'uncertain' };
 
+type Later = {
+  readonly daysAhead: number;
+  readonly minutes: number;
+};
+
 type OpenRange = {
   readonly from: ClockTime;
   readonly to: ClockTime;
@@ -61,6 +66,8 @@ const DAY = 86_400_000;
 const NIGHT_ENDS = 6;
 
 const WEEK = 7;
+
+const FARTHEST_CHANGE = 72_000_000;
 
 const locationOf = ({ coordinates, country }: Where): Location | undefined =>
   country === undefined
@@ -106,18 +113,25 @@ const momentOf = (now: Date, at: Date): Moment => {
     : { day: 'date', date: { day: at.getDate(), month: at.getMonth() + 1 } };
 };
 
-const statusAt = (hours: OsmOpeningHours, time: number): OpeningStatus => {
-  const now = wallClockOf(time, hours.timeZone);
-  const read = hours[READ];
+const statusOn = (read: OpeningHours, now: Date, until?: Date): OpeningStatus => {
   if (read.getUnknown(now)) {
     return { state: 'uncertain' };
   }
-  const change = read.getNextChange(now);
+  const change = read.getNextChange(now, until);
   const open = read.getState(now);
   if (change === undefined) {
     return { state: open ? 'open' : 'closed' };
   }
   return open ? { state: 'open', closes: momentOf(now, change) } : { state: 'closed', opens: momentOf(now, change) };
+};
+
+const statusAt = (hours: OsmOpeningHours, time: number): OpeningStatus =>
+  statusOn(hours[READ], wallClockOf(time, hours.timeZone));
+
+const statusLater = (hours: OsmOpeningHours, time: number, { daysAhead, minutes }: Later): OpeningStatus => {
+  const now = wallClockOf(time, hours.timeZone);
+  const then = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead, 0, minutes);
+  return statusOn(hours[READ], then, new Date(then.getTime() + FARTHEST_CHANGE));
 };
 
 const dayAfter = (day: Date, days: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
@@ -152,12 +166,14 @@ const weekAt = (hours: OsmOpeningHours, time: number): readonly WeekDay[] => {
 export {
   type ClockTime,
   type DayHours,
+  type Later,
   type Moment,
   type OpeningStatus,
   type OpenRange,
   type OsmOpeningHours,
   readOpeningHours,
   statusAt,
+  statusLater,
   type WeekDay,
   type Weekday,
   type Where,

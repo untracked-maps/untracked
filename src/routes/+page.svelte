@@ -48,6 +48,7 @@
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
+  import OpeningLine from '#features/places/abilities/show-opening-hours/ui/slots/opening-line.slot.svelte';
   import OpeningStatus from '#features/places/abilities/show-opening-hours/ui/slots/opening-status.slot.svelte';
   import PhotoStrip from '#features/places/abilities/show-photos/ui/slots/photo-strip.slot.svelte';
   import { placeDotAt } from '#features/places/abilities/show-places/ui/components/place-dot-at';
@@ -66,6 +67,8 @@
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
   import type { CategoryKey } from '#features/search/abilities/search-by-type/domain/categories';
+  import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
+  import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
   import { placesFoundAt, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
@@ -141,9 +144,26 @@
 
   const kindChoices = new Subject<CategoryKey | undefined>();
 
+  const kindMoments = new Subject<MomentChoice | undefined>();
+
+  const kindFilters = new Subject<TableFilter>();
+
+  const kindApart = new Subject<boolean>();
+
   const kindSearch = $derived(
-    searchByType(data.search)({ chosen: kindChoices, mapView: views, stops: stopsByVisitor(views), position })
+    searchByType({ ...data.search, openingsAt: data.hours.list.openingsAt })({
+      chosen: kindChoices,
+      mapView: views,
+      stops: stopsByVisitor(views),
+      position,
+      moments: kindMoments,
+      toggled: kindFilters,
+      apartShown: kindApart,
+      clock: data.hours.list.clock
+    })
   );
+
+  const listedStatuses = $derived(data.hours.list.statuses(kindSearch));
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })(searchInputs);
 
@@ -264,7 +284,16 @@
         $districtSheetState.status === 'open'}
       onSheetHeight={data.sheetHeights.of('list')}
       closings={data.closing.of('kind list').closings}
-    />
+      clock={data.hours.list.clock}
+      onToggle={(filter): void => kindFilters.next(filter)}
+      onMoment={(choice): void => kindMoments.next(choice)}
+      onApart={(shown): void => kindApart.next(shown)}
+      momentMenu={data.closing.of('moment menu')}
+    >
+      {#snippet state(place)}
+        <OpeningLine status={$listedStatuses.get(place.id)} />
+      {/snippet}
+    </KindSearch>
   {/snippet}
   {#snippet notice()}
     <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />

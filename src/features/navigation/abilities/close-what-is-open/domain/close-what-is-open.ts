@@ -8,6 +8,7 @@ const CLOSING_ORDER = [
   'spot',
   'place',
   'district',
+  'moment menu',
   'kind list',
   'search'
 ] as const;
