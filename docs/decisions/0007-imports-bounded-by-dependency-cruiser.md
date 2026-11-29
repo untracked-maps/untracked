@@ -51,7 +51,7 @@ A package that must stay in a few places is written once, as a target, with the 
 
 ### Tests have the rights of what they test
 
-A unit test or a story follows the rules of the folder it lies in: it imports only what the code it tests may import, plus the test tools, and no development dependency but these. Integration and end-to-end tests are not concerned: they compose what they play, as entry points do. One exemption remains: the tests of the generator of fake places read a real zone, which the generator itself may not; whether they should write their own is an open question, #207.
+A unit test or a story follows the rules of the folder it lies in: it imports only what the code it tests may import, plus the test tools, and no development dependency but these. Integration and end-to-end tests are not concerned: they compose what they play, as entry points do. No exemption remains: the tests of the generator of fake places write the small zone each needs, as the generator itself reaches no zone (#207).
 
 ### Rules and exceptions apart, and every exception justified
 
