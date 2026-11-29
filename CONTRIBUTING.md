@@ -136,7 +136,7 @@ Nothing waits for the maintainer's review: a pull request that respects the rule
 
 ## Weight and audits
 
-- A size cap is raised only with a justification in the pull request that raises it.
+- A size cap is raised only with a justification in the pull request that raises it. An update of a dependency is never held back by a cap: the cap follows the measure of the update, since a held-back version is the surest way to keep a vulnerability.
 - A Lighthouse audit is never rerun to make it pass: the job fails on a second attempt. A failure is fixed in a new commit, and a budget is revised from the measures of the CI runner, whose reports are kept for seven days.
 
 ## Merging

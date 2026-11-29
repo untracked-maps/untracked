@@ -37,7 +37,7 @@ Chosen option: « Weight caps close to the measure in size-limit, start-up and o
 
 ### The weight blocks, close to the measure
 
-size-limit caps every part of the build with gzip, each cap at the measured size rounded up. At start-up, one cap for the map library, one for the opening-hours library, preloaded after the first view, and one for the rest of the start-up code; one cap for the code loaded on demand; one cap per data file, and for a folder of many small files, one on its heaviest file. Start-up and on-demand code are told apart by the manifest the bundler writes at each build: a chunk reached through static imports from an entry loads at start-up, a chunk reached only through a dynamic import loads on demand. A cap is raised only with a reason given in the pull request that raises it.
+size-limit caps every part of the build with gzip, each cap at the measured size rounded up. At start-up, one cap for the map library, one for the opening-hours library, preloaded after the first view, and one for the rest of the start-up code; one cap for the code loaded on demand; one cap per data file, and for a folder of many small files, one on its heaviest file. Start-up and on-demand code are told apart by the manifest the bundler writes at each build: a chunk reached through static imports from an entry loads at start-up, a chunk reached only through a dynamic import loads on demand. A cap is raised only with a reason given in the pull request that raises it. An update of a dependency is never held back by a cap: the update raises the caps it reaches to its new measure, since a version held back is the surest way to keep a vulnerability.
 
 ### One global cap, in Lighthouse, for what the map pages load at opening
 

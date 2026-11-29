@@ -60,7 +60,7 @@
   "dependencies": {
     "@fragaria/address-formatter": "7.1.2",
     "colorjs.io": "0.7.1",
-    "maplibre-gl": "6.18.0",
+    "maplibre-gl": "6.19.0",
     "minisearch": "7.2.0",
     "opening_hours": "3.16.0",
     "rxjs": "7.8.2",
@@ -76,7 +76,7 @@
     "@cspell/dict-fr-fr": "2.3.2",
     "@cucumber/cucumber": "13.3.0",
     "@faker-js/faker": "10.6.0",
-    "@inlang/paraglide-js": "2.29.3",
+    "@inlang/paraglide-js": "3.2.2",
     "@inlang/plugin-message-format": "4.6.0",
     "@j178/prek": "0.5.11",
     "@lhci/cli": "0.16.1",
