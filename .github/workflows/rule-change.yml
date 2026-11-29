@@ -33,9 +33,15 @@ jobs:
             "chore(deps)"*) exit 0 ;;
           esac
           changed=$(git diff --name-only HEAD^ HEAD -- "${rules[@]}")
+          versions='del(.dependencies, .devDependencies, .packageManager)'
+          if grep -qx package.json <<< "$changed" &&
+            [ "$(git show HEAD^:package.json | jq -S "$versions")" = "$(jq -S "$versions" package.json)" ]; then
+            changed=$(grep -vx package.json <<< "$changed" || true)
+          fi
           if [ -z "$changed" ]; then
             exit 0
           fi
+          mapfile -t files <<< "$changed"
           {
             printf '## Justification\n\n'
             git log -1 --format=%B "$SHA"
@@ -44,7 +50,7 @@ jobs:
               printf -- "- \`%s\`\n" "$file"
             done <<< "$changed"
             printf '\n## Difference\n\n```diff\n'
-            git diff HEAD^ HEAD -- "${rules[@]}" | head -c 55000
+            git diff HEAD^ HEAD -- "${files[@]}" | head -c 55000
             printf '\n```\n'
           } > body.md
           gh issue create \
