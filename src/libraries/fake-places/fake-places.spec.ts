@@ -1,13 +1,64 @@
+import { base, fr } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
+import type { FakePlace } from './fake-place';
 import { fakePictures, fakePlaces, fakePlacesBeyond } from './fake-places';
+import { streetViewByHand } from './fake-street-views';
 import type { FakeZone } from './fake-zone';
-import { PARIS } from './zones/paris/paris';
 
-const ZONE: FakeZone = { ...PARIS, id: 'fake-zone' };
+const landmarkOf = (id: string, tags?: Record<string, string>): FakePlace => ({
+  id,
+  name: id,
+  kind: 'attraction',
+  address: { street: 'Rue Rambuteau', postalCode: '75004', addressLocality: 'Paris', addressCountry: 'FR' },
+  coordinates: { longitude: 2.352_22, latitude: 48.860_64 },
+  fame: 90,
+  ...(tags === undefined ? {} : { tags })
+});
+
+const ZONE: FakeZone = {
+  id: 'fake-zone',
+  city: 'Paris',
+  country: 'FR',
+  region: 'Île-de-France',
+  timeZone: 'Europe/Paris',
+  locale: [fr, base],
+  bounds: { west: 2.35, south: 48.855, east: 2.37, north: 48.865 },
+  streetViewBox: { west: 2.35, south: 48.855, east: 2.37, north: 48.865 },
+  postcodes: ['75004'],
+  landmarks: [landmarkOf('tour-saint-jacques'), landmarkOf('centre-pompidou', streetViewByHand('centre-pompidou'))],
+  beyond: [
+    {
+      id: 'chateau-de-versailles',
+      name: 'Château de Versailles',
+      kind: 'attraction',
+      coordinates: { longitude: 2.120_36, latitude: 48.804_85 },
+      fame: 95
+    },
+    {
+      id: 'basilique-de-saint-denis',
+      name: 'Basilique de Saint-Denis',
+      kind: 'place-of-worship',
+      coordinates: { longitude: 2.359_72, latitude: 48.935_56 },
+      fame: 80
+    }
+  ],
+  districts: []
+};
+
+const IN_LYON: FakeZone = {
+  ...ZONE,
+  bounds: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 },
+  streetViewBox: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 }
+};
+
+const WITH_STREET_VIEWS_ELSEWHERE: FakeZone = {
+  ...ZONE,
+  streetViewBox: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 }
+};
 
 describe('fake places', () => {
   it('start with the landmarks of their zone', () => {
-    expect(fakePlaces(ZONE)[0]?.id).toBe(PARIS.landmarks[0]?.id);
+    expect(fakePlaces(ZONE)[0]?.id).toBe('tour-saint-jacques');
   });
 
   it('hold two thousand drawn places and six of each added kind after the landmarks', () => {
@@ -39,7 +90,7 @@ describe('fake places', () => {
 
 describe('fake places beyond the zone', () => {
   it('are the places beyond the zone, in their order', () => {
-    expect(fakePlacesBeyond(ZONE).map(({ id }) => id)).toEqual(PARIS.beyond.map(({ id }) => id));
+    expect(fakePlacesBeyond(ZONE).map(({ id }) => id)).toEqual(['chateau-de-versailles', 'basilique-de-saint-denis']);
   });
 
   it('get their family', () => {
@@ -64,5 +115,17 @@ describe('fake pictures', () => {
 
   it('start with the landmarks chosen by hand', () => {
     expect(fakePictures(ZONE)[0]?.id).toBe('centre-pompidou');
+  });
+
+  it('are drawn for generated places of the zone too', () => {
+    expect(fakePictures(ZONE).length).toBeGreaterThan(1);
+  });
+
+  it('are drawn inside the street-view box of a zone elsewhere than Paris', () => {
+    expect(fakePictures(IN_LYON).length).toBeGreaterThan(1);
+  });
+
+  it('are drawn only inside the street-view box of the zone', () => {
+    expect(fakePictures(WITH_STREET_VIEWS_ELSEWHERE).map(({ id }) => id)).toEqual(['centre-pompidou']);
   });
 });

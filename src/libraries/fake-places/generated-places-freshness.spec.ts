@@ -13,6 +13,7 @@ const NANTES: FakeZone = {
   locale: [fr, base],
   postcodes: ['44000', '44100', '44200', '44300'],
   bounds: { west: -1.62, south: 47.18, east: -1.48, north: 47.26 },
+  streetViewBox: { west: -1.62, south: 47.18, east: -1.48, north: 47.26 },
   districts: [],
   landmarks: [],
   beyond: []

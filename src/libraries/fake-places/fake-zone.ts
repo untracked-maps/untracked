@@ -11,6 +11,13 @@ type FakeDistrictOfZone = {
   readonly coordinates: FakeCoordinates;
 };
 
+type FakeBox = {
+  readonly west: number;
+  readonly south: number;
+  readonly east: number;
+  readonly north: number;
+};
+
 type FakeZone = {
   readonly id: string;
   readonly city: string;
@@ -18,16 +25,12 @@ type FakeZone = {
   readonly region: string;
   readonly timeZone: string;
   readonly locale: readonly LocaleDefinition[];
-  readonly bounds: {
-    readonly west: number;
-    readonly south: number;
-    readonly east: number;
-    readonly north: number;
-  };
+  readonly bounds: FakeBox;
+  readonly streetViewBox: FakeBox;
   readonly postcodes: readonly string[];
   readonly landmarks: readonly FakePlace[];
   readonly beyond: readonly FakePlaceBeyond[];
   readonly districts: readonly FakeDistrictOfZone[];
 };
 
-export type { FakeDistrictOfZone, FakePlaceBeyond, FakeZone };
+export type { FakeBox, FakeDistrictOfZone, FakePlaceBeyond, FakeZone };

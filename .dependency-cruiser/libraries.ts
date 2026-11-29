@@ -1,5 +1,5 @@
 import type { IForbiddenRuleType } from 'dependency-cruiser';
-import { LIBRARY_DEPENDENCIES, TESTS } from '#dependency-cruiser/shared';
+import { LIBRARY_DEPENDENCIES } from '#dependency-cruiser/shared';
 
 export const FORBIDDEN_LIBRARIES: IForbiddenRuleType[] = [
   {
@@ -36,7 +36,7 @@ export const FORBIDDEN_LIBRARIES: IForbiddenRuleType[] = [
     severity: 'error',
     comment:
       'The fake places generator receives its zone from the configuration: it never reaches a zone itself, so that no zone is a default.',
-    from: { path: '^src/libraries/fake-places/', pathNot: ['^src/libraries/fake-places/zones/', TESTS] },
+    from: { path: '^src/libraries/fake-places/', pathNot: '^src/libraries/fake-places/zones/' },
     to: { path: '^src/libraries/fake-places/zones/' }
   }
 ];

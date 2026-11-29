@@ -6,7 +6,10 @@ import { type FakePlaceOnMap, onMap, type ShownOnMap } from './place-on-map';
 const GENERATED_PLACES = 2000;
 
 const streetViewsOf = (zone: FakeZone): ReturnType<typeof fakeStreetViews> =>
-  fakeStreetViews(zone.landmarks, [...generatedPlaces(zone, GENERATED_PLACES), ...addedPlaces(zone, GENERATED_PLACES)]);
+  fakeStreetViews(zone.streetViewBox, zone.landmarks, [
+    ...generatedPlaces(zone, GENERATED_PLACES),
+    ...addedPlaces(zone, GENERATED_PLACES)
+  ]);
 
 const fakePlaces = (zone: FakeZone): readonly FakePlaceOnMap[] => streetViewsOf(zone).places.map(onMap);
 

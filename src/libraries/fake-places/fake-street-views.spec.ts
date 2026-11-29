@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { PHOTO_FILES } from './fake-photos';
 import type { FakePlace } from './fake-place';
 import { type FakePicture, fakeStreetViews, streetViewByHand } from './fake-street-views';
+import type { FakeBox } from './fake-zone';
 
 const CENTRE = { longitude: 2.35, latitude: 48.86 };
+
+const BOX: FakeBox = { west: 2.224, south: 48.815, east: 2.47, north: 48.902 };
+
+const LYON_BOX: FakeBox = { west: 4.79, south: 45.71, east: 4.9, north: 45.8 };
 
 const METRES_PER_DEGREE = 111_320;
 
@@ -24,7 +29,7 @@ const placeOf = (id: string, kind: FakePlace['kind'], coordinates = CENTRE, tags
 const many = (kind: FakePlace['kind'], coordinates = CENTRE): readonly FakePlace[] =>
   Array.from({ length: 300 }, (_, index) => placeOf(`${kind}-${index}`, kind, coordinates));
 
-const viewedShare = (places: readonly FakePlace[]): number => fakeStreetViews([], places).pictures.length / places.length;
+const viewedShare = (places: readonly FakePlace[]): number => fakeStreetViews(BOX, [], places).pictures.length / places.length;
 
 const metresBetween = (from: FakePlace['coordinates'], to: FakePlace['coordinates']): number =>
   Math.hypot(
@@ -39,7 +44,7 @@ const headingFrom = (from: FakePlace['coordinates'], to: FakePlace['coordinates'
     360) %
   360;
 
-const PICTURES: readonly FakePicture[] = fakeStreetViews([], many('cafe')).pictures;
+const PICTURES: readonly FakePicture[] = fakeStreetViews(BOX, [], many('cafe')).pictures;
 
 const KNOWN_IMAGES: ReadonlySet<string> = new Set(PHOTO_FILES.map((file) => `street-views/${file}`));
 
@@ -64,8 +69,18 @@ describe('the street views of generated places', () => {
     { edge: 'the east', at: { longitude: 2.47, latitude: 48.86 } },
     { edge: 'the south', at: { longitude: 2.35, latitude: 48.815 } },
     { edge: 'the north', at: { longitude: 2.35, latitude: 48.902 } }
-  ])('are given on $edge edge of Paris', ({ at }) => {
+  ])('are given on $edge edge of their box', ({ at }) => {
     expect(viewedShare(many('cafe', at))).toBeGreaterThan(0);
+  });
+
+  it('are given inside a box elsewhere than Paris', () => {
+    expect(fakeStreetViews(LYON_BOX, [], many('cafe', { longitude: 4.84, latitude: 45.76 })).pictures.length).toBeGreaterThan(
+      0
+    );
+  });
+
+  it('are never given in Paris when the box lies elsewhere', () => {
+    expect(fakeStreetViews(LYON_BOX, [], many('cafe')).pictures).toEqual([]);
   });
 
   it.each([
@@ -73,28 +88,28 @@ describe('the street views of generated places', () => {
     { side: 'east', at: { longitude: 2.4701, latitude: 48.86 } },
     { side: 'south', at: { longitude: 2.35, latitude: 48.8149 } },
     { side: 'north', at: { longitude: 2.35, latitude: 48.9021 } }
-  ])('are never given $side of Paris', ({ at }) => {
+  ])('are never given $side of their box', ({ at }) => {
     expect(viewedShare(many('cafe', at))).toBe(0);
   });
 });
 
 describe('the tags of a place with a street view', () => {
   it('name the picture after the place', () => {
-    const { places, pictures } = fakeStreetViews([], many('cafe'));
+    const { places, pictures } = fakeStreetViews(BOX, [], many('cafe'));
     const picture = pictures[0]?.id;
     expect(places.find((place) => place.id === picture)?.tags).toEqual({ panoramax: picture });
   });
 
   it('keep the other tags', () => {
     const tagged = Array.from({ length: 30 }, (_, index) => placeOf(`bar-${index}`, 'bar', CENTRE, SEATING));
-    expect(fakeStreetViews([], tagged).places.find((place) => place.tags?.['panoramax'] !== undefined)?.tags).toMatchObject(
-      SEATING
-    );
+    expect(
+      fakeStreetViews(BOX, [], tagged).places.find((place) => place.tags?.['panoramax'] !== undefined)?.tags
+    ).toMatchObject(SEATING);
   });
 
   it('are those of before for places without one', () => {
     const places = many('parking');
-    expect(fakeStreetViews([], places).places).toEqual(places);
+    expect(fakeStreetViews(BOX, [], places).places).toEqual(places);
   });
 });
 
@@ -146,28 +161,28 @@ describe('the image of a street view', () => {
   });
 
   it('is that of places without a family when the kind has none', () => {
-    expect(fakeStreetViews([placeOf('lieu', 'police', CENTRE, streetViewByHand('lieu'))], []).pictures[0]?.image).toMatch(
+    expect(fakeStreetViews(BOX, [placeOf('lieu', 'police', CENTRE, streetViewByHand('lieu'))], []).pictures[0]?.image).toMatch(
       IMAGE_WITHOUT_FAMILY
     );
   });
 
   it('is the same at each build', () => {
-    expect(fakeStreetViews([], many('cafe')).pictures).toEqual(PICTURES);
+    expect(fakeStreetViews(BOX, [], many('cafe')).pictures).toEqual(PICTURES);
   });
 });
 
 describe('the street views of landmarks', () => {
   it('are those chosen by hand', () => {
     const chosen = placeOf('cafe-de-flore', 'cafe', CENTRE, streetViewByHand('cafe-de-flore'));
-    expect(fakeStreetViews([chosen], []).pictures.map(({ id }) => id)).toEqual(['cafe-de-flore']);
+    expect(fakeStreetViews(BOX, [chosen], []).pictures.map(({ id }) => id)).toEqual(['cafe-de-flore']);
   });
 
   it('are never drawn at random', () => {
-    expect(fakeStreetViews(many('cafe'), []).pictures).toEqual([]);
+    expect(fakeStreetViews(BOX, many('cafe'), []).pictures).toEqual([]);
   });
 
   it('come first', () => {
     const chosen = placeOf('cafe-de-flore', 'cafe', CENTRE, streetViewByHand('cafe-de-flore'));
-    expect(fakeStreetViews([chosen], many('cafe')).pictures[0]?.id).toBe('cafe-de-flore');
+    expect(fakeStreetViews(BOX, [chosen], many('cafe')).pictures[0]?.id).toBe('cafe-de-flore');
   });
 });

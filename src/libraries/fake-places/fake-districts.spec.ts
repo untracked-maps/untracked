@@ -1,11 +1,20 @@
+import { base, fr } from '@faker-js/faker';
 import { describe, expect, it } from 'vitest';
 import { fakeDistricts } from './fake-districts';
 import type { FakeZone } from './fake-zone';
-import { PARIS } from './zones/paris/paris';
 
 const TWO_DISTRICTS: FakeZone = {
-  ...PARIS,
+  id: 'fake-saint-malo',
   city: 'Saint-Malo',
+  country: 'FR',
+  region: 'Bretagne',
+  timeZone: 'Europe/Paris',
+  locale: [fr, base],
+  bounds: { west: -2.03, south: 48.63, east: -1.92, north: 48.66 },
+  streetViewBox: { west: -2.03, south: 48.63, east: -1.92, north: 48.66 },
+  postcodes: ['35400'],
+  landmarks: [],
+  beyond: [],
   districts: [
     { name: 'Intra-Muros', postcode: '35400', coordinates: { longitude: -2.025, latitude: 48.649 } },
     { name: 'Saint-Servan', postcode: '35400', coordinates: { longitude: -2.025, latitude: 48.639 } }
@@ -37,7 +46,7 @@ describe('fake districts', () => {
   });
 
   it('hold a feature for each district of their zone', () => {
-    expect(fakeDistricts(PARIS).features).toHaveLength(PARIS.districts.length);
+    expect(fakeDistricts(ALONG_A_PARALLEL).features).toHaveLength(3);
   });
 
   it('name a district, its postcode and its city', () => {
