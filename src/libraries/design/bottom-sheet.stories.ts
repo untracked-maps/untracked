@@ -49,6 +49,9 @@ const swipeDown = (context: SheetContext, by: number): void => {
 
 const pauseLife = (): Promise<void> => waited(200);
 
+const shownIn = (target: HTMLElement): Promise<void> =>
+  waitFor(() => expect(target.querySelector('.sheet')).toHaveStyle({ blockSize: '388px' }));
+
 const flicked = async (context: SheetContext): Promise<void> => {
   await dragged(context, [100, 500], [100, 440]);
   finger('touchend', scroller(context), []);
@@ -491,7 +494,7 @@ export const TellsNoHeightOnceTheSheetIsGone: Story = {
   play: async ({ args }) => {
     const target = document.body.appendChild(document.createElement('div'));
     const mounted = mountComponent(BottomSheet, { target, props: { ...args, onHeight: recorded(goneHeights) } });
-    await waitFor(() => expect(target.querySelector('.sheet')).toHaveStyle({ blockSize: '388px' }));
+    await shownIn(target);
     await unmountComponent(mounted);
     target.remove();
     expect(goneHeights.at(-1)).toBe(0);
