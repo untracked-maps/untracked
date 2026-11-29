@@ -133,7 +133,7 @@ Use whatever tools you like, AI included. You are responsible for what you submi
 Nothing waits for the maintainer's review: a pull request that respects the rules is merged once its checks are green, and the maintainer reads it afterwards.
 
 - A question that the rules do not answer goes to an issue labelled `question`; the work goes on meanwhile.
-- A change to a rule or a setting of the repository, such as a check, a linter, the architecture's constraints or an instruction of `AGENTS.md` or of this guide, is justified in its commit message. Once it reaches `main`, CI opens an issue labelled `rule change` with that justification and the difference, which the maintainer reviews afterwards. The files it watches are those that `.github/repository-files.json` classifies under `rules`.
+- A change to a rule or a setting of the repository, such as a check, a linter, the architecture's constraints or an instruction of `AGENTS.md` or of this guide, is justified in its commit message. Once it reaches `main`, CI opens an issue labelled `rule change` with that justification and the difference, which the maintainer reviews afterwards. The files it watches are those that `.github/repository-files.json` classifies under `rules`, except `package.json` when only the versions of its dependencies change.
 
 ## Weight and audits
 
