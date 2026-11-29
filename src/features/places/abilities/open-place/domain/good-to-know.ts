@@ -137,7 +137,9 @@ const GROUPS: readonly (readonly Choice[])[] = [
 
 const signed = ({ fact }: Choice): GoodToKnow => ({ fact, sign: WARNINGS.has(fact) ? 'no' : 'yes' });
 
-const goodToKnowOf = (tags: Tags = {}): readonly GoodToKnow[] =>
-  GROUPS.flatMap((group) => group.find(({ when }) => when(tags)) ?? []).map(signed);
+const NO_TAGS: Tags = {};
+
+const goodToKnowOf = (tags: Tags | undefined): readonly GoodToKnow[] =>
+  GROUPS.flatMap((group) => group.find(({ when }) => when(tags ?? NO_TAGS)) ?? []).map(signed);
 
 export { type Fact, goodToKnowOf, type Tags };

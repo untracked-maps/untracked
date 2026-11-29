@@ -1,4 +1,4 @@
-import { catchError, EMPTY, map, merge, type Observable, of, shareReplay, startWith, switchMap, take } from 'rxjs';
+import { catchError, map, merge, type Observable, of, shareReplay, startWith, switchMap, take } from 'rxjs';
 
 type Coordinates = {
   readonly longitude: number;
@@ -20,7 +20,7 @@ type LocatedSpot = {
 
 type InspectPointInputs = {
   readonly inspected: Observable<Coordinates>;
-  readonly located?: Observable<LocatedSpot>;
+  readonly located: Observable<LocatedSpot>;
   readonly dismissed: Observable<void>;
 };
 
@@ -58,7 +58,7 @@ const inspect =
 
 const inspectPoint =
   (ports: InspectPointPorts) =>
-  ({ inspected, located = EMPTY, dismissed }: InspectPointInputs): Observable<InspectedSpot> =>
+  ({ inspected, located, dismissed }: InspectPointInputs): Observable<InspectedSpot> =>
     merge(
       inspected.pipe(map(inspect(ports))),
       located.pipe(map(({ spot, address }) => of<InspectedSpot>({ kind: 'address', spot, address }))),
