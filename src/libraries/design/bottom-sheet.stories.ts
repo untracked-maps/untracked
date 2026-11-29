@@ -19,7 +19,6 @@ import {
   sheetIn,
   sheetTall,
   sheetShown as shown,
-  sheetTall as tall,
   pause as waited,
   wheeled
 } from './bottom-sheet.story';
@@ -49,6 +48,13 @@ const swipeDown = (context: SheetContext, by: number): void => {
 };
 
 const pauseLife = (): Promise<void> => waited(200);
+
+const flicked = async (context: SheetContext): Promise<void> => {
+  await dragged(context, [100, 500], [100, 440]);
+  finger('touchend', scroller(context), []);
+};
+
+const blockSizeOf = (context: SheetContext): string => getComputedStyle(sheetIn(context)).blockSize;
 
 const recorded =
   <Value>(values: Value[]) =>
@@ -326,7 +332,7 @@ export const FingerDragsTheSheetUp: Story = {
   ...GESTURES_STORY,
   play: async (context) => {
     await dragged(context, [100, 500], [100, 400]);
-    await tall(context, '488px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('488px'));
   }
 };
 
@@ -342,7 +348,7 @@ export const FingerNeverMovesTheSheetWhenItGoesSideways: Story = {
   ...GESTURES_STORY,
   play: async (context) => {
     await dragged(context, [100, 500], [160, 480]);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -350,7 +356,7 @@ export const FingerMovesTheSheetWhenItGoesLittleSideways: Story = {
   ...GESTURES_STORY,
   play: async (context) => {
     await dragged(context, [100, 500], [110, 475]);
-    await tall(context, '413px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('413px'));
   }
 };
 
@@ -358,7 +364,7 @@ export const FingerDoesNotMoveTheSheetFromRowThatScrollsSideways: Story = {
   ...GESTURES_STORY,
   play: async (context) => {
     await dragged(context, [100, 500], [110, 475], 'Photos');
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -371,7 +377,7 @@ export const FingerDoesNotDragTheSheetWithSecondFingerDown: Story = {
       [200, 500]
     ]);
     finger('touchmove', scroller(context), [[100, 400]]);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -381,7 +387,7 @@ export const IgnoresTouchThatNoFingerMakes: Story = {
     await shown(context);
     finger('touchstart', scroller(context), []);
     finger('touchmove', scroller(context), [[100, 400]]);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -391,7 +397,7 @@ export const IgnoresMoveThatNoFingerMakes: Story = {
     await shown(context);
     finger('touchstart', scroller(context), [[100, 500]]);
     finger('touchmove', scroller(context), []);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -399,7 +405,7 @@ export const PullsFullSheetDownFromTheTopOfItsContent: Story = {
   ...GESTURES_FULL,
   play: async (context) => {
     await dragged(context, [100, 300], [100, 500]);
-    await tall(context, '564px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('564px'));
   }
 };
 
@@ -410,7 +416,7 @@ export const ScrollsTheContentOfFullSheetBackBeforeItPullsTheSheetDown: Story = 
     scroller(context).scrollTo({ top: 300 });
     finger('touchstart', scroller(context), [[100, 300]]);
     finger('touchmove', scroller(context), [[100, 500]]);
-    await tall(context, '764px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('764px'));
   }
 };
 
@@ -534,7 +540,7 @@ export const GoesBackToItsOpeningHeightWhenItsSubjectChanges: Story = {
     await mount(BottomSheet, { props: context.args });
     await context.userEvent.click(await context.canvas.findByRole('button', { name: 'Enlarge the sheet' }));
     await mount(BottomSheet, { props: { ...context.args, subject: 'Orsay' } });
-    await tallLife({ mount, ...context }, '388px');
+    await waitFor(() => expect(blockSizeOf({ mount, ...context })).toBe('388px'));
   }
 };
 
@@ -543,7 +549,7 @@ export const FollowsItsContentWhenItGrowsOrShrinks: Story = {
   play: async (context) => {
     await tallLife(context, '388px');
     context.canvas.getByText('Details').parentElement?.setAttribute('style', 'block-size: 100px');
-    await tallLife(context, '130px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('130px'));
   }
 };
 
@@ -552,16 +558,15 @@ export const FollowsTheScreenWhenItIsResized: Story = {
   play: async (context) => {
     await tallLife(context, '388px');
     await page.viewport(390, 600);
-    await tallLife(context, '276px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('276px'));
   }
 };
 
 export const LiftedSendsTheSheetOneStopUpAfterFlick: Story = {
   ...LIFTED_STORY,
   play: async (context) => {
-    await dragged(context, [100, 500], [100, 440]);
-    finger('touchend', scroller(context), []);
-    await tall(context, '764px');
+    await flicked(context);
+    await waitFor(() => expect(blockSizeOf(context)).toBe('764px'));
   }
 };
 
@@ -571,15 +576,14 @@ export const LiftedLeavesTheSheetOnTheNearestStopAfterSlowGesture: Story = {
     await dragged(context, [100, 500], [100, 440]);
     await pause(400);
     finger('touchend', scroller(context), []);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
 export const LiftedAnimatesTheSheetToItsStopAgain: Story = {
   ...LIFTED_STORY,
   play: async (context) => {
-    await dragged(context, [100, 500], [100, 440]);
-    finger('touchend', scroller(context), []);
+    await flicked(context);
     await waitFor(() => expect(sheet(context)).toHaveStyle({ transitionProperty: 'block-size' }));
   }
 };
@@ -589,7 +593,7 @@ export const SettlesTheSheetWhenTheGestureIsCancelled: Story = {
   play: async (context) => {
     await dragged(context, [100, 500], [100, 440]);
     finger('touchcancel', scroller(context), []);
-    await tall(context, '764px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('764px'));
   }
 };
 
@@ -598,7 +602,7 @@ export const WheelGrowsTheSheetToFullWhenItTurnsDown: Story = {
   play: async (context) => {
     await shown(context);
     wheeled(context, 40);
-    await tall(context, '764px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('764px'));
   }
 };
 
@@ -607,7 +611,7 @@ export const WheelLeavesTheSheetAsItIsWhenItTurnsUp: Story = {
   play: async (context) => {
     await shown(context);
     wheeled(context, -40);
-    await tall(context, '388px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('388px'));
   }
 };
 
@@ -617,7 +621,7 @@ export const WheelLeavesTheSheetAtHalfWhenItDoesNotTurn: Story = {
     await shown(context);
     wheeled(context, 0);
     clicked(context, 'Enlarge the sheet');
-    await tall(context, '764px');
+    await waitFor(() => expect(blockSizeOf(context)).toBe('764px'));
   }
 };
 
