@@ -1,5 +1,6 @@
 import type { IConfiguration } from 'dependency-cruiser';
 import { FORBIDDEN_CONFIGURATION } from '#dependency-cruiser/configuration';
+import { FORBIDDEN_CONFINEMENT } from '#dependency-cruiser/confinement';
 import { FORBIDDEN_FEATURES } from '#dependency-cruiser/features';
 import { FORBIDDEN_GLOBAL } from '#dependency-cruiser/global';
 import { FORBIDDEN_LAYERS } from '#dependency-cruiser/layers';
@@ -17,6 +18,7 @@ const config: IConfiguration = {
     ...FORBIDDEN_LAYERS,
     ...FORBIDDEN_CONFIGURATION,
     ...FORBIDDEN_LIBRARIES,
+    ...FORBIDDEN_CONFINEMENT,
     ...FORBIDDEN_TESTS
   ],
   options: {

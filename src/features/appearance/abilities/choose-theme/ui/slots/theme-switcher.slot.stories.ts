@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import type { ThemeChoice } from '../../domain/choose-theme';
-import { localThemeChoice } from '../../implementation/browser/local-theme-choice';
 import ThemeSwitcher from './theme-switcher.slot.svelte';
 
 const meta: Meta<typeof ThemeSwitcher> = {
@@ -14,7 +13,7 @@ export default meta;
 
 type Story = StoryObj<typeof ThemeSwitcher>;
 
-const themeChoice = localThemeChoice(sessionStorage, 'theme');
+const chosenTheme = new BehaviorSubject<ThemeChoice>('system');
 
 export const GroupsTheThemesUnderTheirLabel: Story = {
   play: async ({ canvas }) => {
@@ -44,7 +43,7 @@ export const MarksTheDocumentWithTheChosenTheme: Story = {
 };
 
 export const ShowsTheDocumentInTheDarkColourSchemeOnceTheVisitorChoosesTheDarkTheme: Story = {
-  args: { choice: themeChoice.chosenTheme(), onChoose: themeChoice.choose },
+  args: { choice: chosenTheme, onChoose: (choice: ThemeChoice): void => chosenTheme.next(choice) },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('radio', { name: 'Dark' }));
     await waitFor(() => expect(getComputedStyle(document.documentElement).colorScheme).toBe('dark'));

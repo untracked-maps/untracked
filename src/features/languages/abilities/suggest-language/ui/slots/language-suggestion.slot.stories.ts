@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { suggestLanguage } from '../../domain/suggest-language';
-import { localDismissal } from '../../implementation/browser/local-dismissal';
-import { browserPreferredLanguages } from '../../implementation/browser/preferred-languages';
 import LanguageSuggestion from './language-suggestion.slot.svelte';
 
 const meta: Meta<typeof LanguageSuggestion> = {
@@ -15,17 +13,7 @@ export default meta;
 
 type Story = StoryObj<typeof LanguageSuggestion>;
 
-const memoryStorage = (): Pick<Storage, 'getItem' | 'setItem'> => {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value): void => {
-      values.set(key, value);
-    }
-  };
-};
-
-const dismissal = localDismissal(memoryStorage());
+const dismissed = new BehaviorSubject(false);
 
 export const SuggestsThePageInTheSuggestedLanguageWrittenInThatLanguage: Story = {
   play: async ({ canvas }) => {
@@ -61,10 +49,10 @@ export const ShowsNothingWhenThereIsNothingToSuggest: Story = {
 export const DisappearsOnceDismissed: Story = {
   args: {
     suggestion: suggestLanguage({
-      preferredLanguages: browserPreferredLanguages({ languages: ['fr-FR'] }),
-      dismissed: dismissal.dismissed
+      preferredLanguages: () => of(['fr-FR']),
+      dismissed: () => dismissed
     })(['en', 'fr'], 'en'),
-    onDismiss: dismissal.dismiss
+    onDismiss: (): void => dismissed.next(true)
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Fermer' }));
