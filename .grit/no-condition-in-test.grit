@@ -1,0 +1,17 @@
+or {
+  JsIfStatement(),
+  JsSwitchStatement(),
+  JsConditionalExpression()
+} as $condition where {
+  $condition <: within or {
+    `it($title, $callback)`,
+    `test($title, $callback)`,
+    `it.each($cases)($title, $callback)`,
+    `test.each($cases)($title, $callback)`,
+    `journey($title, $callback)`,
+    `journey.step($title, $callback)`,
+    JsPropertyObjectMember(name=`play`),
+    JsMethodObjectMember(name=`play`)
+  },
+  register_diagnostic(span=$condition, message="No condition in a test: write one test per case, each with its own inputs.")
+}

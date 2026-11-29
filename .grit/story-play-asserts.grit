@@ -1,0 +1,8 @@
+or {
+  JsPropertyObjectMember(name=`play`),
+  JsMethodObjectMember(name=`play`)
+} as $play where {
+  $filename <: r".*\.stories\.ts",
+  $play <: not r"(?s).*\bexpect\b.*",
+  register_diagnostic(span=$play, message="A story that plays holds an assertion: expect what the visitor sees after the action.")
+}

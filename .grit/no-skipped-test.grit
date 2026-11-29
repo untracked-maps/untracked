@@ -1,0 +1,18 @@
+or {
+  `$runner.todo($arguments)`,
+  `$runner.skipIf($arguments)`,
+  `$runner.runIf($arguments)`,
+  `$context.skip($arguments)` where {
+    $context <: not or {
+      `it`,
+      `test`,
+      `describe`
+    }
+  },
+  `skip()`,
+  `skip($note)` where { $note <: JsStringLiteralExpression() },
+  `skip($condition, $note)`,
+  `return 'skipped'`,
+  `return 'pending'`,
+  `'!test'`
+} as $skipped where { register_diagnostic(span=$skipped, message="No skipped test: a test runs, or it is deleted.") }

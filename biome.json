@@ -634,6 +634,19 @@
       "plugins": ["./.grit/no-exception-in-domain.grit"]
     },
     {
+      "includes": [
+        "**/*.spec.ts",
+        "**/*.stories.ts",
+        "**/*.steps.ts",
+        "tests/e2e/**",
+        "!src/features/places/abilities/inspect-point/ui/slots/spot-card.slot.stories.ts",
+        "!src/features/places/abilities/show-photos/ui/slots/photo-strip.slot.stories.ts",
+        "!src/features/places/abilities/touch-the-map/ui/components/touched-map-overlay.svelte.spec.ts",
+        "!src/features/places/abilities/touch-the-map/ui/components/touched-map-overlay-position.svelte.spec.ts"
+      ],
+      "plugins": ["./.grit/no-condition-in-test.grit", "./.grit/story-play-asserts.grit", "./.grit/no-skipped-test.grit"]
+    },
+    {
       "includes": ["messages/*.json"],
       "assist": {
         "actions": {

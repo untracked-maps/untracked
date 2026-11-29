@@ -1,6 +1,10 @@
 or {
   `it($title, $callback)`,
-  `test($title, $callback)`
+  `test($title, $callback)`,
+  `it.each($cases)($title, $callback)`,
+  `test.each($cases)($title, $callback)`,
+  JsPropertyObjectMember(name=`play`, value=$callback),
+  JsMethodObjectMember(name=`play`, body=$callback)
 } as $test where {
   $filename <: not r".*tests/e2e/.*",
   $callback <: r"(?s).*\bexpect\b.*\bexpect\b.*",
