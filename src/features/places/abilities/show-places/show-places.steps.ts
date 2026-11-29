@@ -20,14 +20,14 @@ const orderOf = (world: ShowPlacesWorld, name: string): number | undefined =>
 
 Given('these places', function thesePlaces(this: ShowPlacesWorld, table: DataTable) {
   const places = table.hashes().map(
-    (row): Place => ({
-      id: row['name'] ?? '',
-      name: row['name'] ?? '',
-      kind: row['kind'] ?? '',
-      family: familyOf(row['family'] ?? ''),
+    ({ name = '', kind = '', family = '', minzoom, rank }): Place => ({
+      id: name,
+      name,
+      kind,
+      family: familyOf(family),
       coordinates: SOMEWHERE_IN_PARIS,
-      minzoom: Number(row['minzoom']),
-      rank: Number(row['rank'])
+      minzoom: Number(minzoom),
+      rank: Number(rank)
     })
   );
   this.loadPlaces = (): Observable<readonly Place[]> => of(places);

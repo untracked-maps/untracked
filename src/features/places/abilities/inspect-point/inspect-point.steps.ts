@@ -32,15 +32,15 @@ const inspectionStarted = (world: InspectPointWorld): void => {
 Given('these addresses on the map', function theseAddressesOnTheMap(this: InspectPointWorld, table: DataTable) {
   this.addresses = of(
     table.hashes().map(
-      (row): KnownAddress => ({
+      ({ number = '', street = '', postcode = '', city = '', longitude, latitude }): KnownAddress => ({
         address: {
-          ...(row['number'] ? { houseNumber: row['number'] } : {}),
-          street: row['street'] ?? '',
-          postalCode: row['postcode'] ?? '',
-          addressLocality: row['city'] ?? '',
+          ...(number === '' ? {} : { houseNumber: number }),
+          street,
+          postalCode: postcode,
+          addressLocality: city,
           addressCountry: 'FR'
         },
-        coordinates: { longitude: Number(row['longitude']), latitude: Number(row['latitude']) }
+        coordinates: { longitude: Number(longitude), latitude: Number(latitude) }
       })
     )
   );

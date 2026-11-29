@@ -36,9 +36,10 @@ const boxOf = (row: Readonly<Record<string, string>>): KnownOutline['outline'] =
 
 Given('these district outlines', function theseDistrictOutlines(this: OpenDistrictWorld, table: DataTable) {
   this.outlines = of(
-    table
-      .hashes()
-      .map((row): KnownOutline => ({ name: row['name'] ?? '', postalCode: row['postcode'] ?? '', outline: boxOf(row) }))
+    table.hashes().map((row): KnownOutline => {
+      const { name = '', postcode = '' } = row;
+      return { name, postalCode: postcode, outline: boxOf(row) };
+    })
   );
 });
 
