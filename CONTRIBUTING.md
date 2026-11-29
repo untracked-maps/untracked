@@ -91,6 +91,7 @@ pnpm preview
 | `pnpm lint:generated`                                  | Fails when git ignores a file under `src`, where generated code never goes         |
 | `pnpm lint:duplication`                                | Fails on duplicated code                                                           |
 | `pnpm lint:spelling`                                   | Checks the spelling of the French messages                                         |
+| `pnpm lint:structure`                                  | Checks where each kind of file lies and how it is named, with alint                |
 | `pnpm lint:html`                                       | Validates the built pages, after `pnpm build`                                      |
 | `pnpm test`                                            | Runs unit and component tests                                                      |
 | `pnpm test:unit`                                       | Runs the unit tests, without a browser, with coverage file by file                 |
@@ -132,7 +133,7 @@ Use whatever tools you like, AI included. You are responsible for what you submi
 Nothing waits for the maintainer's review: a pull request that respects the rules is merged once its checks are green, and the maintainer reads it afterwards.
 
 - A question that the rules do not answer goes to an issue labelled `question`; the work goes on meanwhile.
-- A change to a rule or a setting of the repository, such as a check, a linter, the architecture's constraints or an instruction of `AGENTS.md` or of this guide, is justified in its commit message. Once it reaches `main`, CI opens an issue labelled `rule change` with that justification and the difference, which the maintainer reviews afterwards.
+- A change to a rule or a setting of the repository, such as a check, a linter, the architecture's constraints or an instruction of `AGENTS.md` or of this guide, is justified in its commit message. Once it reaches `main`, CI opens an issue labelled `rule change` with that justification and the difference, which the maintainer reviews afterwards. The files it watches are those that `.github/repository-files.json` classifies under `rules`.
 
 ## Weight and audits
 

@@ -57,6 +57,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: structure
+        name: structure of the files
+        entry: pnpm lint:structure
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: decisions-format
         name: MADR format of the decisions
         entry: mdbook-lint lint --config docs/decisions/.mdbook-lint.toml

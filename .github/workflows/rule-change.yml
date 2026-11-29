@@ -28,51 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
-          rules=(
-            biome.json
-            .grit
-            .editorconfig
-            commitlint.config.ts
-            commitlint.title.config.ts
-            _typos.toml
-            cspell.json
-            .jscpd.json
-            knip.json
-            .markdownlint-cli2.jsonc
-            .htmlvalidate.json
-            .dependency-cruiser.ts
-            .dependency-cruiser
-            .folderslintrc
-            .gitignore
-            tsconfig.json
-            tsconfig.mutation.json
-            package.json
-            pnpm-workspace.yaml
-            .pre-commit-config.yaml
-            vite.config.ts
-            vitest.browser-setup.ts
-            vitest.mutation.config.ts
-            stryker.config.json
-            .storybook
-            cucumber.json
-            playwright.config.ts
-            .size-limit.ts
-            lighthouserc.json
-            renovate.json
-            release.config.ts
-            .devcontainer
-            .github/workflows
-            .github/actions
-            .github/actionlint.yaml
-            .github/zizmor.yml
-            .github/pull_request_template.md
-            .claude/settings.json
-            .claude/cloud-session.sh
-            AGENTS.md
-            CONTRIBUTING.md
-            SECURITY.md
-            docs/decisions
-          )
+          mapfile -t rules < <(jq -r '.rules[]' .github/repository-files.json)
           case "$(git log -1 --format=%s "$SHA")" in
             "chore(deps)"*) exit 0 ;;
           esac

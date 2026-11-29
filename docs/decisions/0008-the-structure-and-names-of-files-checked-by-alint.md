@@ -47,7 +47,11 @@ A folder that groups other folders, such as the adapters by technique or the abi
 
 ### Switched on rule by rule
 
-Today folderslint checks the folders of every tracked file, and Biome the case of file names. alint replaces folderslint, and each of its rules is switched on once the code complies with it, so that no rule is turned on with exceptions waiting to be fixed. Target, tracked by #148.
+alint has replaced folderslint, and each of its rules is switched on once the code complies with it, so that no rule is turned on with exceptions waiting to be fixed. Two rules still wait: that a unit test bears the name of the one module it exercises, which tests split by subject and contract tests of a technique do not, and that a library has at most two levels of folders, which the fake places pass.
+
+### Every entry of the root is classified
+
+Every file and folder at the root of the repository is listed in a registry, either as holding a rule or as holding none. A new entry fails until it is classified, and the workflow that opens an issue on each change of a rule watches the entries that hold one, so that no new rule escapes it.
 
 ### Consequences
 
@@ -79,7 +83,8 @@ It would check exactly what the project wants, but it is a tool to write, test a
 
 ### Where to find the detail
 
-- [The layout checked today](../../.folderslintrc)
+- [The rules of the structure](../../.alint.yml)
+- [The registry of the entries of the root](../../.github/repository-files.json)
 
 ### References
 
@@ -89,3 +94,4 @@ It would check exactly what the project wants, but it is a tool to write, test a
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-29, marc-gavanier: alint replaces folderslint; the registry of the root.

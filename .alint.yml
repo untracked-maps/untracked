@@ -1,0 +1,289 @@
+version: 1
+rules:
+  - id: root-entries-classified
+    kind: cross_file
+    level: error
+    message: "Every entry of the root is classified in .github/repository-files.json: under rules if it holds a rule, which the Rule change workflow then watches, else under others"
+    source:
+      files: "{*,.*}"
+    targets:
+      - file: .github/repository-files.json
+        extract: { json: "$.*[*]" }
+    relation: registered
+
+  - id: folders-of-the-root
+    kind: dir_absent
+    level: error
+    message: "A folder of the root holds only what its role allows (CONTRIBUTING.md)"
+    paths:
+      - ".github/*"
+      - ".github/actions/*/*"
+      - ".github/workflows/*"
+      - "docs/*"
+      - "docs/decisions/*"
+      - "messages/*"
+      - "project.inlang/*"
+      - "static/*"
+      - "tests/*"
+      - "tests/e2e/*"
+      - ".grit/*"
+      - ".dependency-cruiser/*"
+      - ".storybook/*"
+      - ".devcontainer/*"
+      - ".vscode/*"
+      - ".claude/*"
+      - "!.github/{actions,workflows}"
+      - "!docs/decisions"
+      - "!tests/e2e"
+
+  - id: zones-of-src
+    kind: dir_absent
+    level: error
+    message: "src holds only configuration, features, libraries and routes (decision 0006)"
+    paths:
+      - "src/*"
+      - "!src/{configuration,features,libraries,routes}"
+
+  - id: files-at-the-root-of-src
+    kind: file_absent
+    level: error
+    message: "At the root of src, only the conventions of SvelteKit: app.html, hooks.ts and hooks.server.ts"
+    paths:
+      - "src/*"
+      - "!src/{app.html,hooks.ts,hooks.server.ts}"
+
+  - id: folders-of-a-feature
+    kind: dir_absent
+    level: error
+    message: "A folder outside the structure of a feature: domain, implementation/<technique>, ui/{pages,layouts,slots,components}, and the same in each ability (decision 0006)"
+    paths:
+      - "src/features/**"
+      - "!src/features/*"
+      - "!src/features/*/{abilities,domain,implementation,ui}"
+      - "!src/features/*/abilities/*"
+      - "!src/features/*/abilities/*/{domain,implementation,ui}"
+      - "!src/features/**/implementation/*"
+      - "!src/features/**/implementation/*/*"
+      - "!src/features/**/ui/{components,layouts,pages,slots}"
+
+  - id: folders-that-hold-only-folders
+    kind: file_absent
+    level: error
+    message: "This folder holds only folders"
+    paths:
+      - "src/features/*/*"
+      - "src/features/**/implementation/*"
+      - "src/features/**/ui/*"
+      - "src/libraries/*"
+
+  - id: root-of-an-ability
+    kind: for_each_dir
+    level: error
+    message: "At the root of an ability, only its scenarios and their steps, named after it (AGENTS.md)"
+    select: "src/features/*/abilities/*"
+    require:
+      - kind: dir_only_contains
+        select: "{path}"
+        allow: ["{basename}.ability.md", "{basename}.steps.ts", "{basename}-*.steps.ts"]
+
+  - id: scenarios-of-an-ability
+    kind: for_each_dir
+    level: error
+    message: "Every ability has its scenarios and their steps, named after its folder (AGENTS.md)"
+    select: "src/features/*/abilities/*"
+    require:
+      - kind: file_exists
+        paths: "{path}/{basename}.ability.md"
+      - kind: file_exists
+        paths: "{path}/{basename}.steps.ts"
+
+  - id: domain
+    kind: dir_only_contains
+    level: error
+    message: "domain/ holds only TypeScript and the JSON of its vocabularies, with no category (decision 0009)"
+    select: "src/features/**/domain"
+    allow: ["*.ts", "*.json"]
+
+  - id: names-in-a-domain
+    kind: filename_regex
+    level: error
+    message: "A file of a domain has no category: <name>.ts, its test <name>.spec.ts, its vocabulary <name>.json"
+    paths: ["src/features/**/domain/*"]
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*((\.spec)?\.ts|\.json)$'
+
+  - id: pages
+    kind: dir_only_contains
+    level: error
+    message: "ui/pages/ holds only pages, <name>.svelte, and their stories (decision 0010)"
+    select: "src/features/**/ui/pages"
+    allow: ["*.svelte", "*.stories.ts"]
+
+  - id: layouts
+    kind: dir_only_contains
+    level: error
+    message: "ui/layouts/ holds only layouts, <name>.layout.svelte, and their stories (decision 0010)"
+    select: "src/features/**/ui/layouts"
+    allow: ["*.layout.svelte", "*.layout.stories.ts"]
+
+  - id: slots
+    kind: dir_only_contains
+    level: error
+    message: "ui/slots/ holds only slots, <name>.slot.svelte, their stories and the frames of their stories (decision 0010)"
+    select: "src/features/**/ui/slots"
+    allow: ["*.slot.svelte", "*.slot.stories.ts", "*.slot.story.svelte"]
+
+  - id: components-without-stories
+    kind: file_absent
+    level: error
+    message: "A component of a feature has no story of its own: it is reached through the page or the slot that holds it (decision 0026)"
+    paths:
+      - "src/features/**/ui/components/**/*.{stories,story}.*"
+
+  - id: category-in-its-folder
+    kind: file_absent
+    level: error
+    message: "A category lives only in the folder of its role: slots in ui/slots, layouts in ui/layouts, scenarios and steps at the root of an ability, journeys in tests/e2e"
+    paths:
+      - "src/**/*.slot.*"
+      - "src/**/*.layout.*"
+      - "src/**/*.ability.md"
+      - "src/**/*.steps.ts"
+      - "**/*.e2e.ts"
+      - "!src/features/**/ui/slots/*"
+      - "!src/features/**/ui/layouts/*"
+      - "!src/features/*/abilities/*/*.{ability.md,steps.ts}"
+      - "!tests/e2e/*.e2e.ts"
+
+  - id: no-barrel
+    kind: file_absent
+    level: error
+    message: "No barrel file: a module is imported from the file that defines it (AGENTS.md)"
+    paths: ["src/**/index.{ts,js,svelte}"]
+
+  - id: tests-that-run
+    kind: file_absent
+    level: error
+    message: "A test is named .spec.ts or .stories.ts, a journey .e2e.ts: Vitest and Playwright run nothing else"
+    paths:
+      - "src/**/*.test.{ts,js}"
+      - "src/**/*.{spec,stories}.{js,svelte}"
+      - "tests/**/*.{spec,test}.ts"
+
+  - id: a-story-beside-its-component
+    kind: file_graph
+    level: error
+    message: "In a feature, a story bears the name of the page, layout or slot it exercises and lives beside it (decision 0026)"
+    nodes: "src/features/**/*.stories.ts"
+    edges:
+      derive_target:
+        from: '^(.+)\.stories\.ts$'
+        to: "$1.svelte"
+    require: no_dangling
+
+  - id: a-frame-beside-its-component
+    kind: file_graph
+    level: error
+    message: "The frame of a story bears the name of the slot it frames and lives beside it (decision 0026)"
+    nodes: "src/features/**/*.story.svelte"
+    edges:
+      derive_target:
+        from: '^(.+)\.story\.svelte$'
+        to: "$1.svelte"
+    require: no_dangling
+
+  - id: a-story-helper-beside-its-component
+    kind: file_graph
+    level: error
+    message: "The helpers of the stories of a component bear its name and live beside it (decision 0026)"
+    nodes: "src/**/*.story.ts"
+    edges:
+      derive_target:
+        from: '^(.+)\.story\.ts$'
+        to: "$1.svelte"
+    require: no_dangling
+
+  - id: libraries
+    kind: dir_only_contains
+    level: error
+    message: "A library holds only TypeScript, Svelte, CSS and JSON"
+    select: "src/libraries/**"
+    allow: ["*.ts", "*.svelte", "*.css", "*.json"]
+
+  - id: configuration
+    kind: dir_only_contains
+    level: error
+    message: "configuration/ holds only TypeScript, with no folder"
+    select: "src/configuration"
+    allow: ["*.ts"]
+
+  - id: no-folder-in-configuration
+    kind: dir_absent
+    level: error
+    message: "configuration/ holds only TypeScript, with no folder"
+    paths: ["src/configuration/*"]
+
+  - id: journeys
+    kind: dir_only_contains
+    level: error
+    message: "tests/e2e/ holds only the journeys and their fixtures"
+    select: "tests/e2e"
+    allow: ["*.ts"]
+
+  - id: files-of-a-route
+    kind: dir_only_contains
+    level: error
+    message: "A route holds only the files of SvelteKit: it wires, and a module beside it is forbidden (decision 0010)"
+    select: "{src/routes,src/routes/**}"
+    allow:
+      [
+        "+page.svelte",
+        "+page.ts",
+        "+page.server.ts",
+        "+layout.svelte",
+        "+layout.ts",
+        "+layout.server.ts",
+        "+server.ts",
+        "+error.svelte",
+      ]
+
+  - id: names-in-kebab-case
+    kind: filename_regex
+    level: error
+    message: "A file is named in kebab-case, its categories after dots"
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "!src/routes/**"
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*\.[a-z]+$'
+
+  - id: folders-in-kebab-case
+    kind: dir_absent
+    level: error
+    message: "A folder is named in kebab-case: lowercase letters without accents, digits, single dashes between words"
+    paths:
+      - "src/**/*[^a-z0-9/-]*"
+      - "tests/**/*[^a-z0-9/-]*"
+      - "src/**/-*"
+      - "src/**/*-"
+      - "src/**/*--*"
+      - "!src/routes/**"
+
+  - id: segments-of-a-route
+    kind: dir_absent
+    level: error
+    message: "A segment of a route is in kebab-case, or a convention of SvelteKit: (group), [parameter], or a file name served as is"
+    paths:
+      - "src/routes/**/*[A-Z]*"
+      - "src/routes/**/*[^a-z0-9/()\\[\\]._-]*"
+
+  - id: no-empty-file
+    kind: no_empty_files
+    level: error
+    message: "An empty file has nothing to do in the repository"
+    paths: ["src/**", "tests/**", "messages/**", "docs/**"]
+
+  - id: no-case-conflict
+    kind: no_case_conflicts
+    level: error
+    message: "Two paths never differ only by their case: macOS and Windows do not tell them apart"
+    paths: ["**"]
