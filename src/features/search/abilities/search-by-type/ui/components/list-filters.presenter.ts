@@ -10,8 +10,6 @@ type ApartButton = {
 
 const MINUTES_AN_HOUR = 60;
 
-const MINUTE_DIGITS = 2;
-
 const EVENING_STARTS = 1080;
 
 const DAYS_A_WEEK = 7;
@@ -56,11 +54,15 @@ const hourOf = (minutes: number): string => {
   const minute = minutes % MINUTES_AN_HOUR;
   return minute === 0
     ? m.search_by_type_hour_at({ heure })
-    : m.search_by_type_hour_at_minute({ heure, minute: String(minute).padStart(MINUTE_DIGITS, '0') });
+    : m.search_by_type_hour_at_minute({ heure, minute: String(minute) });
 };
 
-const weekdayOf = (clock: WallClock, daysAhead: number): string =>
-  DAYS.reduce((found, day, rank) => (rank === (clock.weekday + daysAhead) % DAYS_A_WEEK ? day() : found), '');
+const weekdayOf = (clock: WallClock, daysAhead: number): string => {
+  const rank = (clock.weekday + daysAhead) % DAYS_A_WEEK;
+  return DAYS.slice(rank, rank + 1)
+    .map((day) => day())
+    .join();
+};
 
 const dayChoiceOf = (clock: WallClock, day: number): string => {
   if (day === 0) {

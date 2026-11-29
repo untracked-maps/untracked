@@ -173,10 +173,12 @@ type FoundPlaces = Extract<KindSearch, { readonly status: 'found' }>;
 const isFramed = (search: KindSearch): search is FoundPlaces & { readonly places: readonly [Place, ...Place[]] } =>
   search.status === 'found' && search.framed && search.places.length > 0;
 
+const placesShownOf = (search: FoundPlaces): readonly Place[] => [...search.places, ...(search.filters?.apart ?? [])];
+
 const placesFoundAt = (search$: Observable<KindSearch>): Observable<readonly [Coordinates, ...Coordinates[]]> =>
   search$.pipe(
     filter(isFramed),
     map(({ places: [first, ...others] }) => [first.coordinates, ...others.map(({ coordinates }) => coordinates)] as const)
   );
 
-export { type KindSearch, type OpeningsAt, placesFoundAt, searchByType };
+export { type KindSearch, type OpeningsAt, placesFoundAt, placesShownOf, searchByType };

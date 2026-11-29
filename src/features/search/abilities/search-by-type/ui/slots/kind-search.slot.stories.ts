@@ -493,13 +493,13 @@ export const PlacesTellNoDistanceWithoutThePositionOfTheVisitor: Story = {
 
 const TERRACE_OFFERED: KindSearch = {
   ...FOUND,
-  filters: { active: [], apartShown: false, offered: ['terrace'], matching: 2, apart: [], apartCount: 0 }
+  filters: { when: undefined, active: [], apartShown: false, offered: ['terrace'], matching: 2, apart: [], apartCount: 0 }
 };
 
 const WITH_TERRACE: KindSearch = {
   ...FOUND,
   places: [GARCIA],
-  filters: { active: ['terrace'], apartShown: false, offered: [], matching: 1, apart: [], apartCount: 1 }
+  filters: { when: undefined, active: ['terrace'], apartShown: false, offered: [], matching: 1, apart: [], apartCount: 1 }
 };
 
 const OPEN_NOW: KindSearch = {

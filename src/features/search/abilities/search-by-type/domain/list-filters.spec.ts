@@ -92,3 +92,26 @@ describe('the places sorted by their opening', () => {
     expect(namesOf(sortedBy(['terrace'], openings)([TERRACE, UNTOLD]).kept)).toEqual(['terrace']);
   });
 });
+
+describe('the answers read by the table filters', () => {
+  it.each([
+    ['terrace', 'outdoor_seating', 'yes'],
+    ['vegetarian', 'diet:vegetarian', 'yes'],
+    ['vegetarian', 'diet:vegetarian', 'only'],
+    ['takeaway', 'takeaway', 'yes'],
+    ['takeaway', 'takeaway', 'only'],
+    ['wheelchair', 'wheelchair', 'yes']
+  ] as const)('keep a place for %s when %s is %s', (filter, key, value) => {
+    expect(namesOf(sortedBy([filter], undefined)([cafe('told', [key, value])]).kept)).toEqual(['told']);
+  });
+
+  it.each([
+    ['terrace', 'outdoor_seating', 'no'],
+    ['vegetarian', 'diet:vegetarian', 'no'],
+    ['takeaway', 'takeaway', 'no'],
+    ['wheelchair', 'wheelchair', 'no'],
+    ['wheelchair', 'wheelchair', 'limited']
+  ] as const)('leave out a place for %s when %s is %s', (filter, key, value) => {
+    expect(namesOf(Object.values(sortedBy([filter], undefined)([cafe('told', [key, value])])).flat())).toEqual([]);
+  });
+});

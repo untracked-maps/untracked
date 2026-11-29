@@ -4,13 +4,13 @@ import type { TableFilter } from './list-filters';
 import { type MomentChoice, type WallClock, type When, whenOf } from './moments';
 
 type Filtering = {
-  readonly when?: When;
+  readonly when: When | undefined;
   readonly active: readonly TableFilter[];
   readonly apartShown: boolean;
 };
 
 type Chosen = Filtering & {
-  readonly category?: CategoryKey;
+  readonly category: CategoryKey | undefined;
 };
 
 type FilteringInputs = {
@@ -22,25 +22,16 @@ type FilteringInputs = {
 
 type Change = (chosen: Chosen) => Chosen;
 
-const NO_FILTERING: Chosen = { active: [], apartShown: false };
+const NO_FILTERING: Chosen = { when: undefined, active: [], apartShown: false, category: undefined };
 
 const categoryChosen =
   (category: CategoryKey | undefined): Change =>
-  ({ when }): Chosen => {
-    if (category === undefined) {
-      return NO_FILTERING;
-    }
-    return when === undefined ? { ...NO_FILTERING, category } : { ...NO_FILTERING, category, when };
-  };
+  ({ when }): Chosen =>
+    category === undefined ? NO_FILTERING : { ...NO_FILTERING, category, when };
 
 const momentChosen =
   (when: When | undefined): Change =>
-  ({ category, active, apartShown }): Chosen => ({
-    active,
-    apartShown,
-    ...(category === undefined ? {} : { category }),
-    ...(when === undefined ? {} : { when })
-  });
+  (chosen): Chosen => ({ ...chosen, when });
 
 const toggledIn = (active: readonly TableFilter[], toggled: TableFilter): readonly TableFilter[] =>
   active.includes(toggled) ? active.filter((kept) => kept !== toggled) : [...active, toggled];

@@ -1,7 +1,7 @@
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { type KindSearch, placesFoundAt } from './search-by-type';
+import { type KindSearch, placesFoundAt, placesShownOf } from './search-by-type';
 
 const bakeryAt = (id: string, longitude: number): Place => ({
   id,
@@ -39,5 +39,23 @@ describe('where the places found stand', () => {
     scheduler().run(({ cold, expectObservable }) => {
       expectObservable(placesFoundAt(cold('a', { a: { ...FOUND, places: [] } }))).toBe('-');
     });
+  });
+});
+
+describe('the places shown by a list', () => {
+  it('are its places when it has no filter', () => {
+    expect(placesShownOf({ status: 'found', category: 'metro', places: [NEAR], framed: true })).toEqual([NEAR]);
+  });
+
+  it('are its places, then those set apart', () => {
+    expect(
+      placesShownOf({
+        status: 'found',
+        category: 'bakeries',
+        places: [NEAR],
+        framed: true,
+        filters: { when: undefined, active: [], apartShown: true, offered: [], matching: 1, apart: [FAR], apartCount: 1 }
+      })
+    ).toEqual([NEAR, FAR]);
   });
 });

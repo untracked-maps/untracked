@@ -50,6 +50,7 @@ const CLOSED: KindSearch = { status: 'closed' };
 const SEARCHING: KindSearch = { status: 'searching', category: 'bakeries' };
 
 const unfiltered = (matching: number): Filters => ({
+  when: undefined,
   active: [],
   apartShown: false,
   offered: [],

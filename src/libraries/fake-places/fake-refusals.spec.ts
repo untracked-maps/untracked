@@ -18,6 +18,18 @@ describe('the fake refusals', () => {
     expect(drawn('cafe', {})).toContain('outdoor_seating');
   });
 
+  it('say no terrace at about a third of the cafés', () => {
+    expect(
+      drawn(
+        'cafe',
+        Object.fromEntries([
+          ['diet:vegetarian', 'yes'],
+          ['takeaway', 'yes']
+        ])
+      ).length
+    ).toBeLessThan(DRAWS * 0.4);
+  });
+
   it('refuse nothing at a pharmacy', () => {
     expect(drawn('pharmacy', {})).toEqual([]);
   });

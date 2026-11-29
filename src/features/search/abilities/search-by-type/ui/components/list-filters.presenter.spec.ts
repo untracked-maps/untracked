@@ -7,7 +7,7 @@ const MONDAY: WallClock = { weekday: 1, minutes: 600 };
 
 const SATURDAY: WallClock = { weekday: 6, minutes: 600 };
 
-const NONE: Filters = { active: [], apartShown: false, offered: [], matching: 12, apart: [], apartCount: 0 };
+const NONE: Filters = { when: undefined, active: [], apartShown: false, offered: [], matching: 12, apart: [], apartCount: 0 };
 
 describe('the names of the filters', () => {
   it('name a table filter', () => {
@@ -111,6 +111,12 @@ describe('the line under the title, with a moment', () => {
   it('say no place is open at the moment', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 1, minutes: 750 }, matching: 0 }, MONDAY)).toBe(
       'None open tomorrow at 12:30 in this area'
+    );
+  });
+
+  it('call six in the evening tonight', () => {
+    expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 0, minutes: 1080 } }, MONDAY)).toBe(
+      '12 open tonight at 18:00'
     );
   });
 

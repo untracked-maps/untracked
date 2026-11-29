@@ -14,7 +14,7 @@
   import { type CategoryKey, CHIPS } from '../../domain/categories';
   import type { TableFilter } from '../../domain/list-filters';
   import type { MomentChoice, WallClock } from '../../domain/moments';
-  import type { KindSearch } from '../../domain/search-by-type';
+  import { type KindSearch, placesShownOf } from '../../domain/search-by-type';
   import CategoryDot from '../components/category-dot.svelte';
   import { nameOf } from '../components/category-names.presenter';
   import KindDot from '../components/kind-dot.svelte';
@@ -149,7 +149,7 @@
         {/if}
         {#if $search.status === 'found'}
           <ul>
-            {#each [...$search.places, ...(filters?.apart ?? [])] as place (place.id)}
+            {#each placesShownOf($search) as place (place.id)}
               <li>
                 <button type="button" class="place" onclick={choose($search.category, place)}>
                   <Suggestion name={place.name} details={detailsOf(undefined)(place)}>

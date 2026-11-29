@@ -19,12 +19,7 @@ const tagsOf = (value: unknown): readonly (readonly [string, Tags])[] =>
 
 const tagsIn = (file: unknown): TagsById => new Map(Array.isArray(file) ? file.flatMap(tagsOf) : []);
 
-const contentOf = async (response: Response): Promise<unknown> => {
-  if (!response.ok) {
-    throw new Error(`The details file answered ${response.status}.`);
-  }
-  return await response.json();
-};
+const contentOf = async (response: Response): Promise<unknown> => (response.ok ? await response.json() : undefined);
 
 const withTags =
   (tags: TagsById) =>

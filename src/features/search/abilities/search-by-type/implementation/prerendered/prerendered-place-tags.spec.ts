@@ -30,7 +30,9 @@ describe('the tags of the places listed, read from the details file', () => {
   it('keep only texts', async () => {
     expect(await tagsRead(answering([{ id: 'cafe', tags: { ...SEATING, takeaway: 1 } }]))).toEqual(SEATING);
   });
+});
 
+describe('the tags of the places listed, when the details file says nothing of them', () => {
   it('are none for a place without details', async () => {
     expect(await tagsRead(answering([{ id: 'bar', tags: SEATING }]))).toBeUndefined();
   });
@@ -47,8 +49,27 @@ describe('the tags of the places listed, read from the details file', () => {
     expect(await tagsRead(answering({ cafe: SEATING }))).toBeUndefined();
   });
 
+  it('are none when they are a text', async () => {
+    expect(await tagsRead(answering([{ id: 'cafe', tags: 'yes' }]))).toBeUndefined();
+  });
+
+  it('are read for a place after an entry whose tags are null', async () => {
+    expect(
+      await tagsRead(
+        answering([
+          { id: 'bar', tags: null },
+          { id: 'cafe', tags: SEATING }
+        ])
+      )
+    ).toEqual(SEATING);
+  });
+
   it('are none for an entry that is not an object', async () => {
     expect(await tagsRead(answering(['cafe']))).toBeUndefined();
+  });
+
+  it('are none when the details file cannot be reached', async () => {
+    expect(await tagsRead(async () => await Promise.reject(new Error('offline')))).toBeUndefined();
   });
 
   it('are none when the details file answers an error', async () => {

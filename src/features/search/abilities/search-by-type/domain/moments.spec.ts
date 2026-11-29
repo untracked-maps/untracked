@@ -42,6 +42,10 @@ describe('the moment chosen', () => {
     expect(whenOf({ day: 2, minutes: 1170 }, MORNING)).toEqual({ kind: 'at', daysAhead: 2, minutes: 1170 });
   });
 
+  it('counts six on the day chosen', () => {
+    expect(whenOf({ day: 2, minutes: 360 }, MORNING)).toEqual({ kind: 'at', daysAhead: 2, minutes: 360 });
+  });
+
   it('counts an hour before six for the night after the day chosen', () => {
     expect(whenOf({ day: 2, minutes: 90 }, MORNING)).toEqual({ kind: 'at', daysAhead: 3, minutes: 90 });
   });
@@ -88,6 +92,10 @@ describe('the day and the hour shown for a moment', () => {
 
   it('are those of the moment', () => {
     expect(dayAndHourOf({ kind: 'at', daysAhead: 2, minutes: 1170 })).toEqual({ day: 2, minutes: 1170 });
+  });
+
+  it('put six on its own day', () => {
+    expect(dayAndHourOf({ kind: 'at', daysAhead: 2, minutes: 360 })).toEqual({ day: 2, minutes: 360 });
   });
 
   it('put a night hour on the day before', () => {

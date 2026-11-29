@@ -1,4 +1,4 @@
-import { lastValueFrom, type Observable, of, throwError, toArray } from 'rxjs';
+import { lastValueFrom, NEVER, type Observable, of, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type ListedHours, type ListedStatuses, openingsOf, showListedHours } from './listed-hours';
 import { readOpeningHours, type Where } from './opening-hours';
@@ -53,6 +53,16 @@ describe('the opening status of the places listed', () => {
         throwError(() => new Error('not asked'))
       )
     ).toEqual([new Map()]);
+  });
+});
+
+describe('the opening status of an empty list', () => {
+  it('is told at once, without waiting for the library', () => {
+    const told: ListedStatuses[] = [];
+    showListedHours({ loadHoursReader: () => NEVER })({ listed: of({ places: [] }), time: of(START) }).subscribe((statuses) => {
+      told.push(statuses);
+    });
+    expect(told).toEqual([new Map()]);
   });
 });
 
