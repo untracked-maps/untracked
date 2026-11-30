@@ -23,7 +23,7 @@ const tagged = (...tags: readonly (readonly [string, string])[]): FakeTags => Ob
 
 const only = (key: string, value: string): readonly Weighted[] => [{ weight: 1, value: tagged([key, value]) }];
 
-const RULES: readonly TagRule[] = [
+const PAYMENT_RULES: readonly TagRule[] = [
   {
     kinds: [...EATING, ...SHOPS, 'hotel', 'museum', 'cinema', 'theatre'],
     share: 0.3,
@@ -38,9 +38,15 @@ const RULES: readonly TagRule[] = [
     ]
   },
   { kinds: ['restaurant', 'cafe', 'bar', 'bakery'], share: 0.05, values: only('payment:cash', 'no') },
-  { kinds: ['restaurant', 'cafe', 'bakery', 'supermarket'], share: 0.2, values: only('payment:meal_voucher', 'yes') },
+  { kinds: ['restaurant', 'cafe', 'bakery', 'supermarket'], share: 0.2, values: only('payment:meal_voucher', 'yes') }
+];
+
+const terraceRules = (): readonly TagRule[] => [
   { kinds: ['cafe'], share: 0.6, values: only('outdoor_seating', 'yes') },
-  { kinds: ['restaurant', 'bar'], share: 0.35, values: only('outdoor_seating', 'yes') },
+  { kinds: ['restaurant', 'bar'], share: 0.35, values: only('outdoor_seating', 'yes') }
+];
+
+const OTHER_RULES: readonly TagRule[] = [
   {
     kinds: ['restaurant', 'cafe'],
     share: 0.25,
@@ -141,6 +147,8 @@ const tagsBy =
     kinds.includes(kind) && faker.datatype.boolean({ probability: share }) ? [faker.helpers.weightedArrayElement(values)] : [];
 
 const fakeTags = (faker: Faker, { kind }: Pick<FakePlace, 'kind'>): FakeTags =>
-  Object.fromEntries(RULES.flatMap(tagsBy(faker, kind)).flatMap(Object.entries));
+  Object.fromEntries(
+    [...PAYMENT_RULES, ...terraceRules(), ...OTHER_RULES].flatMap(tagsBy(faker, kind)).flatMap(Object.entries)
+  );
 
 export { fakeTags };
