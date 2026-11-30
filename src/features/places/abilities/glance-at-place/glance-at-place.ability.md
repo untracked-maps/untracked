@@ -28,6 +28,16 @@
 - When the visitor glances at it on "2026-11-26T12:00Z"
 - Then the strip shows nothing
 
+### Scenario: A value the app cannot read makes no column
+
+- Given a glanced place tagged
+  | wheelchair | designated |
+  | fee | donation |
+- When the visitor glances at it on "2026-11-26T12:00Z"
+- Then the strip shows nothing
+
+## Rule: The distance is shown only once the visitor is located
+
 ### Scenario: A distance needs the position of the visitor
 
 - Given a glanced place tagged
@@ -36,13 +46,15 @@
 - Then the strip shows
   | entrance free |
 
-### Scenario: A value the app cannot read makes no column
+### Scenario: The distance comes once the visitor is located
 
 - Given a glanced place tagged
-  | wheelchair | designated |
-  | fee | donation |
+  | fee | no |
 - When the visitor glances at it on "2026-11-26T12:00Z"
-- Then the strip shows nothing
+- And the visitor is then located 450 metres from it
+- Then the strip shows
+  | distance |
+  | entrance free |
 
 ## Rule: Information checked in the last 24 months is verified
 
