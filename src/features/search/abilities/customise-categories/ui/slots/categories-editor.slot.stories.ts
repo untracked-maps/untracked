@@ -185,8 +185,8 @@ export const OffersToHideAnyGroupWithNothingHidden: Story = {
 export const FindsAnyHiddenCategoryByPartOfItsName: Story = {
   play: async (context) => {
     const editor = await opened(context);
-    await context.userEvent.type(within(editor).getByRole('searchbox', { name: 'Search for a category' }), 'guard');
-    await expect(within(editor).getByRole('switch', { name: 'Show Parks and gardens' })).toBeVisible();
+    await context.userEvent.type(within(editor).getByRole('searchbox', { name: 'Search for a category' }), 'arks and');
+    await waitFor(() => expect(within(editor).getByRole('switch', { name: 'Show Parks and gardens' })).toBeVisible());
   }
 };
 
@@ -194,7 +194,7 @@ export const SaysWhenNoHiddenCategoryHasTheName: Story = {
   play: async (context) => {
     const editor = await opened(context);
     await context.userEvent.type(within(editor).getByRole('searchbox', { name: 'Search for a category' }), 'Mes cafés');
-    await expect(within(editor).getByText('No category of that name.')).toBeVisible();
+    await waitFor(() => expect(within(editor).getByText('No category of that name.')).toBeVisible());
   }
 };
 
