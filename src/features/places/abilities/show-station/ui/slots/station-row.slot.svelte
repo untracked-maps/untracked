@@ -45,7 +45,11 @@
           small
         />
         <span class="destination">{line.destination}</span>
-        <span class="times">{line.times.map((time) => toldText(time, locale, timeZone)).join(' · ')}</span>
+        <span class="times">
+          {#each line.times as time, index (index)}
+            <span class="time">{toldText(time, locale, timeZone)}</span>
+          {/each}
+        </span>
       </span>
     {/each}
   {/if}
@@ -76,6 +80,10 @@
     font-size: 0.875rem;
     color: var(--text-muted);
     white-space: nowrap;
+  }
+
+  .time + .time::before {
+    content: " · ";
   }
 
   .times {

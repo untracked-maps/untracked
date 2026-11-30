@@ -48,7 +48,14 @@ const rowOf = (view: Observable<StationView>, timetabled = true): NonNullable<St
 export const TellsTheNextTwoDeparturesOfEachLine: Story = {
   args: rowOf(of(openWith({ status: 'known', lines: [METRO_4] }))),
   play: async () => {
-    await expect(await screen.findByText('at platform · 4 min')).toBeVisible();
+    await expect(await screen.findByText('4 min')).toBeVisible();
+  }
+};
+
+export const TellsNoThirdDepartureOfEachLine: Story = {
+  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4] }))),
+  play: async () => {
+    await waitFor(() => expect(screen.queryByText('9 min')).toBeNull());
   }
 };
 

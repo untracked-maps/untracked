@@ -1,6 +1,6 @@
 import { map, type Observable, of } from 'rxjs';
 import { m } from '#i18n/messages';
-import type { LineDepartures } from '../../domain/next-departures';
+import { type LineDepartures, modeOf } from '../../domain/next-departures';
 import type { Station, StationView } from '../../domain/show-station';
 
 const LINES_IN_A_ROW = 4;
@@ -12,7 +12,7 @@ const cut = (line: LineDepartures): LineDepartures => ({ ...line, times: line.ti
 const rowLinesOf = (view: StationView): readonly LineDepartures[] =>
   view.status === 'open' && view.departures.status === 'known' ? view.departures.lines.slice(0, LINES_IN_A_ROW).map(cut) : [];
 
-const isMetro = ({ tags }: Station['lines'][number]): boolean => tags['route_master'] === 'subway';
+const isMetro = (line: Station['lines'][number]): boolean => modeOf(line) === 'subway';
 
 const stationTypeText = ({ lines }: Station): string =>
   lines.length > 0 && lines.every(isMetro) ? m.station_type_metro() : m.place_sheet_type_station();
