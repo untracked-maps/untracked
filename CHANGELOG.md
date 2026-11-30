@@ -1,3 +1,9 @@
+# [1.35.0](https://github.com/untracked-maps/untracked/compare/v1.34.0...v1.35.0) (2026-11-30)
+
+### Features
+
+* list the stations of the Métro with their next departures ([#235](https://github.com/untracked-maps/untracked/issues/235)) ([e259d9d](https://github.com/untracked-maps/untracked/commit/e259d9de2a8260589d7b67d682ec0560b864ef7e)), closes [#232](https://github.com/untracked-maps/untracked/issues/232) [#92](https://github.com/untracked-maps/untracked/issues/92) [#92](https://github.com/untracked-maps/untracked/issues/92) [#92](https://github.com/untracked-maps/untracked/issues/92)
+
 # [1.34.0](https://github.com/untracked-maps/untracked/compare/v1.33.0...v1.34.0) (2026-11-30)
 
 ### Features
