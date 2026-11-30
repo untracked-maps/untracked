@@ -101,6 +101,17 @@
 - When the map is at zoom 18
 - Then the places shown are "Chez Camille, Café Martin, Le Comptoir Roux, Boulangerie Garcia, Musée Rodin, Arc de Triomphe, Pharmacie Petit, Hôtel Dupont, Square Jean Moulin, Galeries Lafayette, Banque de France, Station Total, Parking Vinci"
 
+## Rule: A station without a family shows no dot, since the basemap marks every station
+
+### Scenario: A metro station stays without a dot up close
+
+- Given these places
+  | name     | kind    | family | minzoom | rank |
+  | -------- | ------- | ------ | ------- | ---- |
+  | Abbesses | station |        | 16.5    | 99   |
+- When the map is at zoom 19
+- Then no place is shown
+
 ## Rule: From zoom 17, a place that showed from afar stays on the map
 
 ### Background:
