@@ -19,7 +19,7 @@ import { type Filters, filtersOf } from './filtered-places';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
 import type { When } from './moments';
-import { MOST_PLACES, nearestTo } from './nearest-of-category';
+import { nearestTo } from './nearest-of-category';
 import type { LoadPlacesIn, MapArea } from './places-in-area';
 
 type OpeningsAt = (places: readonly Place[], when: When) => Observable<ReadonlyMap<string, Opening>>;
@@ -46,6 +46,7 @@ type KindSearch =
       readonly framed: boolean;
       readonly position?: Coordinates;
       readonly filters?: Filters;
+      readonly timetabled?: readonly string[];
     }
   | { readonly status: 'none-near'; readonly category: CategoryKey }
   | { readonly status: 'unavailable'; readonly category: CategoryKey };
@@ -66,6 +67,10 @@ const MOST_LOADED = 80;
 
 const FILTERLESS: readonly CategoryKey[] = ['metro'];
 
+const MOST_STATIONS = 8;
+
+const MOST_TIMETABLED = 5;
+
 const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
 const UNSEEN: MapArea = {
@@ -84,6 +89,9 @@ const NO_OPENINGS: ReadonlyMap<string, Opening> = new Map();
 
 const unknownOpenings = (): Observable<ReadonlyMap<string, Opening>> => of(NO_OPENINGS);
 
+const isFirstOfItsName = (place: Place, index: number, places: readonly Place[]): boolean =>
+  places.findIndex(({ name }) => name === place.name) === index;
+
 const isNotEmpty = (places: readonly Place[]): places is readonly [Place, ...Place[]] => places.length > 0;
 
 const resultOf = (
@@ -93,7 +101,8 @@ const resultOf = (
 ): KindSearch => {
   const found = { status: 'found', category, framed, ...(position === undefined ? {} : { position }) } as const;
   if (FILTERLESS.includes(category)) {
-    return { ...found, places: places.slice(0, MOST_PLACES) };
+    const stations = places.filter(isFirstOfItsName).slice(0, MOST_STATIONS);
+    return { ...found, places: stations, timetabled: stations.slice(0, MOST_TIMETABLED).map(({ id }) => id) };
   }
   const { kept, ...filters } = filtersOf(places, filtering, openings);
   return { ...found, places: kept, filters };

@@ -35,7 +35,7 @@ const down = (category: CategoryKey): CategoryEdit => ({ kind: 'moved', category
 
 const name = (category: CategoryKey, given: string): CategoryEdit => ({ kind: 'named', category, name: given });
 
-const DEFAULT_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'pharmacies'];
+const DEFAULT_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
 
 describe('the categories at first', () => {
   it('show the row of the former app', async () => {
@@ -46,8 +46,8 @@ describe('the categories at first', () => {
     expect(await hiddenAfter([])).toHaveLength(55);
   });
 
-  it('leave the Métro out', async () => {
-    expect((await choiceAfter([])).some(({ category }) => category === 'metro')).toBe(false);
+  it('show the Métro', async () => {
+    expect((await choiceAfter([])).some(({ category }) => category === 'metro')).toBe(true);
   });
 
   it('give no category a name of its own', async () => {
@@ -73,7 +73,7 @@ describe('a category shown or hidden', () => {
   });
 
   it('leaves the row once hidden', async () => {
-    expect(await rowAfter([hide('cafes')])).toEqual(['restaurants', 'pharmacies']);
+    expect(await rowAfter([hide('cafes')])).toEqual(['restaurants', 'metro', 'pharmacies']);
   });
 
   it('goes to the top of the hidden ones once hidden', async () => {
@@ -91,11 +91,11 @@ describe('a category shown or hidden', () => {
 
 describe('the order of the row', () => {
   it('moves a category up', async () => {
-    expect(await rowAfter([up('pharmacies')])).toEqual(['restaurants', 'pharmacies', 'cafes']);
+    expect(await rowAfter([up('pharmacies')])).toEqual(['restaurants', 'cafes', 'pharmacies', 'metro']);
   });
 
   it('moves a category down', async () => {
-    expect(await rowAfter([down('restaurants')])).toEqual(['cafes', 'restaurants', 'pharmacies']);
+    expect(await rowAfter([down('restaurants')])).toEqual(['cafes', 'restaurants', 'metro', 'pharmacies']);
   });
 
   it('keeps the first category first', async () => {

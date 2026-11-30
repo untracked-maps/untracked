@@ -39,9 +39,9 @@ const GARCIA_BUTTON = /^Café Garcia/u;
 
 const cafes = (): HTMLElement => screen.getByRole('region', { name: 'Cafés' });
 
-export const ChipsOfferRestaurantsCafesAndPharmaciesInThatOrder: Story = {
+export const ChipsOfferRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
   play: async () => {
-    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Restaurants Cafés Pharmacies');
+    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Restaurants Cafés Metro Pharmacies');
   }
 };
 

@@ -84,7 +84,7 @@ describe('categories', () => {
 
 describe('chips of the categories', () => {
   it('are restaurants, cafés and pharmacies, in that order', () => {
-    expect(CHIPS).toEqual(['restaurants', 'cafes', 'pharmacies']);
+    expect(CHIPS).toEqual(['restaurants', 'cafes', 'metro', 'pharmacies']);
   });
 });
 

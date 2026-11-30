@@ -23,6 +23,8 @@ const placeNumbered = (rank: number, tags?: readonly (readonly [string, string])
 
 const UNTOLD: readonly Place[] = Array.from({ length: 30 }, (_, rank) => placeNumbered(rank));
 
+const TWICE_DRAWN: readonly Place[] = [placeNumbered(1), { ...placeNumbered(2), name: 'Place 1' }, placeNumbered(3)];
+
 const VEGETARIAN_TERRACE = placeNumbered(40, [
   ['outdoor_seating', 'yes'],
   ['diet:vegetarian', 'yes']
@@ -52,6 +54,11 @@ const lastSearchOf = (places: readonly Place[], { category, toggles = [], apartS
 
 const countOf = (search: KindSearch): number => (search.status === 'found' ? placesShownOf(search).length : 0);
 
+const idsOf = (search: KindSearch): readonly string[] => (search.status === 'found' ? search.places.map(({ id }) => id) : []);
+
+const timetabledOf = (search: KindSearch): readonly string[] | undefined =>
+  search.status === 'found' ? search.timetabled : [];
+
 const activeOf = (search: KindSearch): readonly TableFilter[] =>
   search.status === 'found' ? (search.filters?.active ?? []) : [];
 
@@ -62,8 +69,26 @@ describe('the limits of the list of a category', () => {
     ).toBe(21);
   });
 
-  it('list 25 stations of the Métro at most', () => {
-    expect(countOf(lastSearchOf(UNTOLD, { category: 'metro' }))).toBe(25);
+  it('list 8 stations of the Métro at most', () => {
+    expect(countOf(lastSearchOf(UNTOLD, { category: 'metro' }))).toBe(8);
+  });
+
+  it('list a station drawn twice once, at its nearest point', () => {
+    expect(idsOf(lastSearchOf(TWICE_DRAWN, { category: 'metro' }))).toEqual(['place-1', 'place-3']);
+  });
+
+  it('tell the departures of the first 5 stations of the Métro', () => {
+    expect(timetabledOf(lastSearchOf(UNTOLD, { category: 'metro' }))).toEqual([
+      'place-0',
+      'place-1',
+      'place-2',
+      'place-3',
+      'place-4'
+    ]);
+  });
+
+  it('tell no departures for another category', () => {
+    expect(timetabledOf(lastSearchOf(UNTOLD, { category: 'cafes' }))).toBeUndefined();
   });
 
   it('remove one filter and keep the other', () => {

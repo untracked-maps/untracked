@@ -14,7 +14,7 @@ const rowRead = async (stored: CategoryChoice): Promise<readonly CategoryKey[]> 
   rowOf(await read(stored)).map(({ category }) => category);
 
 const hiddenBut = (shown: readonly CategoryKey[]): CategoryChoice =>
-  (['restaurants', 'cafes', 'pharmacies', 'bakeries'] as const)
+  (['restaurants', 'cafes', 'metro', 'pharmacies', 'bakeries'] as const)
     .filter((category) => !shown.includes(category))
     .map((category) => ({ category, hidden: true }));
 
@@ -52,12 +52,12 @@ describe('the choice kept on the device', () => {
     ]);
   });
 
-  it('leaves the Métro out', async () => {
-    expect(await rowRead([{ category: 'metro' }, ...hiddenBut([])])).toEqual([]);
+  it('reads the Métro back', async () => {
+    expect(await rowRead([{ category: 'metro' }, ...hiddenBut(['metro'])])).toEqual(['metro']);
   });
 
   it('adds at the end of the row a category of the row it did not know', async () => {
-    expect(await rowRead([{ category: 'bakeries' }])).toEqual(['bakeries', 'restaurants', 'cafes', 'pharmacies']);
+    expect(await rowRead([{ category: 'bakeries' }])).toEqual(['bakeries', 'restaurants', 'cafes', 'metro', 'pharmacies']);
   });
 
   it('adds among the hidden ones a hidden category it did not know', async () => {
@@ -75,7 +75,7 @@ describe('the choice kept on the device', () => {
 
 describe('the device that keeps the choice', () => {
   it('gives the original choice when it cannot be read', async () => {
-    expect(await readBack(() => throwError(() => new Error('Denied.')))).toHaveLength(58);
+    expect(await readBack(() => throwError(() => new Error('Denied.')))).toHaveLength(59);
   });
 
   it('is read once', async () => {
@@ -109,7 +109,7 @@ describe('the device that keeps the choice', () => {
           })({ edits: of(BAKERIES_SHOWN) })
         )
       )
-    ).toHaveLength(4);
+    ).toHaveLength(5);
   });
 
   it('is read again once nobody watches the choice any more', () => {
