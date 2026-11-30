@@ -1,8 +1,8 @@
 import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
+import type { CategoryKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
-import type { CategoryKey } from './categories';
 import type { Filters } from './filtered-places';
 import type { LoadPlacesIn, MapArea } from './places-in-area';
 import { type KindSearch, searchByType } from './search-by-type';

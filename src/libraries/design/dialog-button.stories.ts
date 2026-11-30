@@ -770,3 +770,48 @@ export const IsRoundButtonWhenAsked: Story = {
     expect(sizeOf(canvas.getByRole('button', { name: NAME }))).toEqual([48, 48]);
   }
 };
+
+const OPENED_ELSEWHERE: Story = {
+  ...MAIN_STORY,
+  args: { ...MAIN_STORY.args, trigger: 'none', id: 'about-dialog' }
+};
+
+const openerOf = (canvasElement: HTMLElement): HTMLButtonElement => {
+  const opener = document.createElement('button');
+  opener.textContent = 'Open the credits';
+  opener.setAttribute('commandfor', 'about-dialog');
+  opener.setAttribute('command', 'show-modal');
+  canvasElement.append(opener);
+  return opener;
+};
+
+export const ShowsNoButtonWhenOpenedElsewhere: Story = {
+  ...OPENED_ELSEWHERE,
+  play: ({ canvas }) => {
+    expect(canvas.queryByRole('button', { name: 'About this map' })).not.toBeInTheDocument();
+  }
+};
+
+export const OpensFromAnyButtonThatNamesItsDialog: Story = {
+  ...OPENED_ELSEWHERE,
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(openerOf(canvasElement));
+    await waitFor(() => expect(canvas.getByRole('dialog', { name: 'Untracked Maps' })).toBeVisible());
+  }
+};
+
+export const ShowsRoundButtonWithoutIconWhenGivenNone: Story = {
+  ...TRIGGER_STORY,
+  args: { ...TRIGGER_STORY.args, icon: undefined },
+  play: ({ canvas }) => {
+    expect(canvas.getByRole('button', { name: NAME }).querySelector('svg')).toBeNull();
+  }
+};
+
+export const ShowsAnInlineButtonWithoutIconWhenGivenNone: Story = {
+  ...TRIGGER_STORY,
+  args: { ...TRIGGER_STORY.args, icon: undefined, trigger: 'inline' },
+  play: ({ canvas }) => {
+    expect(canvas.getByRole('button', { name: NAME }).querySelector('svg')).toBeNull();
+  }
+};

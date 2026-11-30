@@ -1,6 +1,6 @@
 import type { Observable } from 'rxjs';
+import type { CategoryKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
-import type { CategoryKey } from './categories';
 
 type AreaBounds = {
   readonly west: number;

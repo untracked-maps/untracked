@@ -24,6 +24,8 @@
   --shadow-near: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 50%));
   --shadow-far: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 40%));
   --shadow-float: 0 0 0 0.5px var(--shadow-edge), 0 2px 6px var(--shadow-near), 0 8px 24px var(--shadow-far);
+  --shadow-chip:
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%)), 0 1px 4px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
   --font-ui: Inter, system-ui, sans-serif;
   --font-weight-regular: 400;
   --font-weight-strong: 600;

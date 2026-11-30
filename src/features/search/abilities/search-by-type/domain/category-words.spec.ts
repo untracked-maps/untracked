@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CategoryKey } from './categories';
+import type { CategoryKey } from '../../../domain/categories';
 import { categoryNamedIn } from './category-words';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
 
@@ -81,24 +81,56 @@ const NOT_CATEGORIES: readonly string[] = [
 
 describe('category named in a query', () => {
   it.each(CATEGORIES_NAMED)('is found in "%s"', (query, category) => {
-    expect(categoryNamedIn(query)).toBe(category);
+    expect(categoryNamedIn(query, [])).toBe(category);
   });
 
   it.each(FIRST_IN_ORDER)('is the first whose words hold every word of "%s"', (query, category) => {
-    expect(categoryNamedIn(query)).toBe(category);
+    expect(categoryNamedIn(query, [])).toBe(category);
   });
 
   it.each(FILLED_QUERIES)('is found among filler words in "%s"', (query, category) => {
-    expect(categoryNamedIn(query)).toBe(category);
+    expect(categoryNamedIn(query, [])).toBe(category);
   });
 
   it.each(NOT_CATEGORIES)('is none in "%s"', (query) => {
-    expect(categoryNamedIn(query)).toBeUndefined();
+    expect(categoryNamedIn(query, [])).toBeUndefined();
   });
 });
 
 describe('vocabulary of categories', () => {
   it.each(PHRASES)('names its own category with "%s"', (phrase, category) => {
-    expect(categoryNamedIn(phrase)).toBe(category);
+    expect(categoryNamedIn(phrase, [])).toBe(category);
+  });
+});
+
+describe('category named in a query, with the choice of the visitor', () => {
+  it('is first a category of the row, in its order', () => {
+    expect(categoryNamedIn('station', [{ category: 'cafes' }, { category: 'charging' }, { category: 'fuel' }])).toBe(
+      'charging'
+    );
+  });
+
+  it('is not a hidden category before the others', () => {
+    expect(categoryNamedIn('station', [{ category: 'charging', hidden: true }])).toBe('metro');
+  });
+
+  it('is found under the name the visitor gave it', () => {
+    expect(categoryNamedIn('repairs', [{ category: 'cafes', name: 'Mes repairs' }])).toBe('cafes');
+  });
+
+  it('is still found under its own words once named', () => {
+    expect(categoryNamedIn('café', [{ category: 'cafes', name: 'Mes repairs' }])).toBe('cafes');
+  });
+
+  it('is found under the name given to a hidden category', () => {
+    expect(categoryNamedIn('repairs', [{ category: 'cafes', name: 'Mes repairs', hidden: true }])).toBe('cafes');
+  });
+
+  it('is not found by the filler words of its name', () => {
+    expect(categoryNamedIn('près', [{ category: 'cafes', name: 'Près de moi' }])).toBeUndefined();
+  });
+
+  it('gives no other category the name given to one', () => {
+    expect(categoryNamedIn('repairs bar', [{ category: 'cafes', name: 'Mes repairs' }])).toBeUndefined();
   });
 });

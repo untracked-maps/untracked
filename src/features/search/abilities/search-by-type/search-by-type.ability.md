@@ -51,6 +51,32 @@
 - When the visitor types "station service"
 - Then the search field offers the category "fuel"
 
+### Scenario: A category of the row comes before the others
+
+- Given the row of categories shows "cafes, charging"
+- When the visitor types "station"
+- Then the search field offers the category "charging"
+
+### Scenario: The other categories keep their order
+
+- Given the row of categories shows "cafes"
+- When the visitor types "station"
+- Then the search field offers the category "metro"
+
+## Rule: A category is also named by the name the visitor gave it
+
+### Scenario: The visitor types the name given to a category
+
+- Given the visitor named the category "cafes" "Mes repairs"
+- When the visitor types "repairs"
+- Then the search field offers the category "cafes"
+
+### Scenario: The original words still name it
+
+- Given the visitor named the category "cafes" "Mes repairs"
+- When the visitor types "café"
+- Then the search field offers the category "cafes"
+
 ## Rule: The places nearest to the centre of the visible map come first
 
 ### Background:

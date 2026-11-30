@@ -42,6 +42,8 @@
 
 [data-category="post-offices"] {
   --category-colour: rgb(199 151 43);
+  --category-pressed: var(--category-colour);
+  --category-on-pressed: rgb(28 29 31);
 }
 
 [data-category="hairdressers"],

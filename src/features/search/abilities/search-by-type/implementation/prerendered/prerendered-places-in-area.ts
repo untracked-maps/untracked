@@ -1,6 +1,6 @@
 import { map, type Observable } from 'rxjs';
+import { kindsOf } from '../../../../domain/categories';
 import type { Coordinates, LoadPlaces, Place } from '../../../../domain/place';
-import { kindsOf } from '../../domain/categories';
 import { nearestTo } from '../../domain/nearest-of-category';
 import type { AreaBounds, LoadPlacesIn } from '../../domain/places-in-area';
 

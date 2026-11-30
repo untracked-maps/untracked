@@ -1,7 +1,7 @@
-import type { Observable } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import type { CategoryKey } from './categories';
+import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
 import type { FindCategory } from './category-words';
 import { type LoadCategoryFinder, namedCategory } from './named-category';
 
@@ -11,12 +11,13 @@ const CATEGORIES: Readonly<Record<string, CategoryKey>> = {
   pharmacie: 'pharmacies'
 };
 
-const findCategory: FindCategory = (query) => CATEGORIES[query];
+const findCategory: FindCategory = (query, choice) => choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query];
 
 type Inputs = {
   readonly wake?: string;
   readonly query: string;
   readonly loadCategoryFinder?: LoadCategoryFinder;
+  readonly choice?: CategoryChoice;
 };
 
 const QUERIES: Readonly<Record<string, string>> = {
@@ -32,12 +33,13 @@ const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => e
 
 const kindsOf =
   ({ hot, cold }: Helpers) =>
-  ({ wake = 'w', query, loadCategoryFinder }: Inputs): Observable<CategoryKey | undefined> =>
+  ({ wake = 'w', query, loadCategoryFinder, choice = [] }: Inputs): Observable<CategoryKey | undefined> =>
     namedCategory({
       loadCategoryFinder: loadCategoryFinder ?? ((): Observable<FindCategory> => cold('f', { f: findCategory }))
     })({
       wake: hot(wake, { w: undefined }),
-      query: hot(query, QUERIES)
+      query: hot(query, QUERIES),
+      choice: of(choice)
     });
 
 describe('kind named in the search field', () => {
@@ -109,7 +111,8 @@ describe('words of the kinds', () => {
       helpers.expectObservable(
         namedCategory({ loadCategoryFinder: () => helpers.cold('f', { f: findCategory }) })({
           wake: helpers.hot('w'),
-          query: query$
+          query: query$,
+          choice: of([])
         }),
         '^--!'
       );
@@ -124,6 +127,14 @@ describe('words of the kinds', () => {
       helpers.expectObservable(kinds$);
       helpers.expectObservable(kinds$);
       helpers.expectSubscriptions(finder$.subscriptions).toBe('-(^!)');
+    });
+  });
+
+  it('is found with the choice of the visitor', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(kindsOf(helpers)({ query: '-g', choice: [{ category: 'restaurants', name: 'boulangerie garcia' }] }))
+        .toBe('nr', { n: undefined, r: 'restaurants' });
     });
   });
 });

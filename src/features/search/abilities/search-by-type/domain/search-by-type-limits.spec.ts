@@ -1,7 +1,7 @@
 import { of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { CategoryKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
-import type { CategoryKey } from './categories';
 import type { TableFilter } from './list-filters';
 import type { MapArea } from './places-in-area';
 import { type KindSearch, placesShownOf, searchByType } from './search-by-type';

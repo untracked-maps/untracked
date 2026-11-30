@@ -4,6 +4,7 @@ const CLOSING_ORDER = [
   'about',
   'photo viewer',
   'map menu',
+  'categories editor',
   'place window',
   'spot',
   'place',

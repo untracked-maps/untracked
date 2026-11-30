@@ -8,19 +8,30 @@
   import './tokens.css';
 
   type Props = {
-    readonly label: string;
+    readonly label?: string;
     readonly title: string;
     readonly description?: string;
     readonly closeLabel: string;
-    readonly icon: Snippet;
+    readonly icon?: Snippet | undefined;
     readonly children: Snippet;
     readonly closable?: Closable;
-    readonly trigger?: 'round' | 'inline';
+    readonly trigger?: 'round' | 'inline' | 'none';
+    readonly id?: string;
   };
 
-  const { label, title, description, closeLabel, icon, children, closable = NEVER_ASKED, trigger = 'round' }: Props = $props();
-
   const uid = $props.id();
+
+  const {
+    title,
+    label = title,
+    description,
+    closeLabel,
+    icon,
+    children,
+    closable = NEVER_ASKED,
+    trigger = 'round',
+    id = `${uid}-dialog`
+  }: Props = $props();
 
   const closed = (dialog: HTMLDialogElement): void => dialog.close();
 
@@ -76,15 +87,15 @@
 </script>
 
 {#if trigger === 'round'}
-  <IconButton {label} opens="{uid}-dialog" tone="neutral">{@render icon()}</IconButton>
-{:else}
-  <button type="button" class="inline" aria-label={label} aria-haspopup="dialog" commandfor="{uid}-dialog" command="show-modal">
-    {@render icon()}
+  <IconButton {label} opens={id} tone="neutral">{@render icon?.()}</IconButton>
+{:else if trigger === 'inline'}
+  <button type="button" class="inline" aria-label={label} aria-haspopup="dialog" commandfor={id} command="show-modal">
+    {@render icon?.()}
   </button>
 {/if}
 
 <dialog
-  id="{uid}-dialog"
+  {id}
   aria-labelledby="{uid}-title"
   aria-describedby={description === undefined ? undefined : `${uid}-description`}
   class={[$swipe.follows === true && 'swiping', $swipe.closing && 'closing']}
@@ -108,7 +119,7 @@
     </hgroup>
   </div>
   <div class="close">
-    <CloseButton label={closeLabel} closes="{uid}-dialog" />
+    <CloseButton label={closeLabel} closes={id} />
   </div>
   <div class="content">
     {@render children()}

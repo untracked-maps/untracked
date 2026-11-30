@@ -1,18 +1,21 @@
 <script lang="ts">
-  import type { Observable } from 'rxjs';
+  import { type Observable, of } from 'rxjs';
   import { m } from '#i18n/messages';
   import Suggestion from '#libraries/design/suggestion.svelte';
-  import type { CategoryKey } from '../../domain/categories';
-  import CategoryDot from '../components/category-dot.svelte';
-  import { nameOf } from '../components/category-names.presenter';
+  import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
+  import CategoryDot from '../../../../ui/components/category-dot.svelte';
+  import { nameIn } from '../../../../ui/components/category-names.presenter';
 
   type Props = {
     readonly named: Observable<CategoryKey | undefined>;
     readonly onChoose: (category: CategoryKey) => void;
     readonly onClear: () => void;
+    readonly choice?: Observable<CategoryChoice>;
   };
 
-  const { named, onChoose, onClear }: Props = $props();
+  const NO_NAME_GIVEN: CategoryChoice = [];
+
+  const { named, onChoose, onClear, choice = of(NO_NAME_GIVEN) }: Props = $props();
 
   const choose = (category: CategoryKey) => (): void => {
     onClear();
@@ -22,7 +25,7 @@
 
 {#if $named !== undefined}
   <button type="button" onclick={choose($named)}>
-    <Suggestion name={m.search_by_type_near_you({ types: nameOf($named) })} details={m.search_by_type_near_centre()}>
+    <Suggestion name={m.search_by_type_near_you({ types: nameIn($choice)($named) })} details={m.search_by_type_near_centre()}>
       {#snippet icon()}
         <CategoryDot category={$named} />
       {/snippet}
