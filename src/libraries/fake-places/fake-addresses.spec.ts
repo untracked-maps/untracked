@@ -43,6 +43,7 @@ const DINARD: FakeZone = {
       fame: 50
     }
   ],
+  transitStations: [],
   beyond: [],
   districts: [
     { name: 'Saint-Énogat', postcode: '35800', coordinates: { longitude: -2.067, latitude: 48.638 } },
@@ -52,7 +53,25 @@ const DINARD: FakeZone = {
 
 const ADDRESSES = fakeAddresses(DINARD);
 
+const WITH_A_TRANSIT_STATION: FakeZone = {
+  ...DINARD,
+  transitStations: [
+    {
+      id: 'station-dinard',
+      name: 'Dinard',
+      kind: 'station',
+      address: { postalCode: '35800', addressLocality: 'Dinard', addressCountry: 'FR' },
+      coordinates: { longitude: -2.06, latitude: 48.63 },
+      fame: 0
+    }
+  ]
+};
+
 describe('fake addresses', () => {
+  it('leave out a place whose address has no street', () => {
+    expect(fakeAddresses(WITH_A_TRANSIT_STATION)).toEqual(ADDRESSES);
+  });
+
   it('start with the address of the first place, in components', () => {
     expect(ADDRESSES[0]).toEqual({
       kind: 'address',

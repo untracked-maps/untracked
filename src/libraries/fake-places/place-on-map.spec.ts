@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FakePlace } from './fake-place';
-import { onMap } from './place-on-map';
+import { onMap, onMapWithoutDot } from './place-on-map';
 
 const place = (kind: FakePlace['kind'], fame: number): FakePlace => ({
   id: 'a-place',
@@ -145,5 +145,15 @@ describe('the rank of a fake place', () => {
 describe('a fake place on the map', () => {
   it('stays the place it was', () => {
     expect(onMap(place('cafe', 12))).toMatchObject(place('cafe', 12));
+  });
+});
+
+describe('a fake place on the map without a dot', () => {
+  it('has no family', () => {
+    expect(onMapWithoutDot(place('station', 0))).not.toHaveProperty('family');
+  });
+
+  it('shows from the zoom of an unknown monument', () => {
+    expect(onMapWithoutDot(place('station', 0)).minzoom).toBe(16.5);
   });
 });

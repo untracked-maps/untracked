@@ -16,6 +16,7 @@ const BORDEAUX: FakeZone = {
   streetViewBox: { west: -0.64, south: 44.81, east: -0.53, north: 44.9 },
   districts: [],
   landmarks: [],
+  transitStations: [],
   beyond: []
 };
 

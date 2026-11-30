@@ -12,6 +12,18 @@
     }
   },
   {
+    "id": "metro-2",
+    "tags": {
+      "type": "route_master",
+      "route_master": "subway",
+      "ref": "2",
+      "network": "Métro de Paris",
+      "colour": "#0055C8",
+      "text_colour": "#FFFFFF",
+      "ref:FR:STIF": "C01372"
+    }
+  },
+  {
     "id": "metro-3",
     "tags": {
       "type": "route_master",
@@ -21,6 +33,18 @@
       "colour": "#6E6E00",
       "text_colour": "#FFFFFF",
       "ref:FR:STIF": "C01373"
+    }
+  },
+  {
+    "id": "metro-3bis",
+    "tags": {
+      "type": "route_master",
+      "route_master": "subway",
+      "ref": "3bis",
+      "network": "Métro de Paris",
+      "colour": "#82C8E6",
+      "text_colour": "#000000",
+      "ref:FR:STIF": "C01386"
     }
   },
   {
@@ -69,6 +93,42 @@
       "colour": "#FF82B4",
       "text_colour": "#000000",
       "ref:FR:STIF": "C01377"
+    }
+  },
+  {
+    "id": "metro-7bis",
+    "tags": {
+      "type": "route_master",
+      "route_master": "subway",
+      "ref": "7bis",
+      "network": "Métro de Paris",
+      "colour": "#82DC73",
+      "text_colour": "#000000",
+      "ref:FR:STIF": "C01387"
+    }
+  },
+  {
+    "id": "metro-8",
+    "tags": {
+      "type": "route_master",
+      "route_master": "subway",
+      "ref": "8",
+      "network": "Métro de Paris",
+      "colour": "#D282BE",
+      "text_colour": "#000000",
+      "ref:FR:STIF": "C01378"
+    }
+  },
+  {
+    "id": "metro-9",
+    "tags": {
+      "type": "route_master",
+      "route_master": "subway",
+      "ref": "9",
+      "network": "Métro de Paris",
+      "colour": "#D2D200",
+      "text_colour": "#000000",
+      "ref:FR:STIF": "C01379"
     }
   },
   {
@@ -177,6 +237,18 @@
       "colour": "#00643C",
       "text_colour": "#FFFFFF",
       "ref:FR:STIF": "C01728"
+    }
+  },
+  {
+    "id": "rer-e",
+    "tags": {
+      "type": "route_master",
+      "route_master": "train",
+      "ref": "E",
+      "network": "RER",
+      "colour": "#A0006E",
+      "text_colour": "#FFFFFF",
+      "ref:FR:STIF": "C01729"
     }
   },
   {

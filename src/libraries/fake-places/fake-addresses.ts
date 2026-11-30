@@ -23,6 +23,9 @@ type FakeAddress = FakeStreetAddress | FakeDistrict;
 
 const streetAddressOf = ({ address, coordinates }: FakePlace): readonly FakeStreetAddress[] => {
   const { houseNumber, street, postalCode, addressLocality, addressCountry } = address;
+  if (street === undefined) {
+    return [];
+  }
   const located = { street, postalCode, addressLocality, addressCountry, coordinates };
   return [houseNumber === undefined ? { kind: 'street', ...located } : { kind: 'address', houseNumber, ...located }];
 };

@@ -17,6 +17,7 @@ const LILLE: FakeZone = {
   streetViewBox: { west: 2.97, south: 50.6, east: 3.13, north: 50.67 },
   districts: [],
   landmarks: [],
+  transitStations: [],
   beyond: []
 };
 

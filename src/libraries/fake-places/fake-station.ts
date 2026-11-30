@@ -15,6 +15,7 @@ type FakeExit = {
 
 type FakeStation = {
   readonly id: string;
+  readonly tags: FakeTags;
   readonly lines: readonly FakeLine[];
   readonly exits: readonly FakeExit[];
 };

@@ -2,8 +2,10 @@ import type { FakeLine, FakeStation } from '../../fake-station';
 import DIRECTIONS_FILE from './line-directions/fr.json' with { type: 'json' };
 import LINES_FILE from './lines.json' with { type: 'json' };
 import STATIONS_FILE from './stations.json' with { type: 'json' };
+import { transitLines } from './transit-stations';
 
 type StationEntry = {
+  readonly tags: FakeStation['tags'];
   readonly lines: readonly string[];
   readonly exits: FakeStation['exits'];
   readonly skippedDirections: readonly string[];
@@ -26,12 +28,19 @@ const servedBy =
       }))
     );
 
-const stationOf = ([id, { lines, exits, skippedDirections }]: readonly [string, StationEntry]): FakeStation => ({
+const stationOf = ([id, { tags, lines, exits, skippedDirections }]: readonly [string, StationEntry]): FakeStation => ({
   id,
+  tags,
   lines: lines.flatMap(servedBy(skippedDirections)),
   exits
 });
 
-const stations = (): readonly FakeStation[] => Object.entries(ENTRIES).map(stationOf);
+const transitStationOf = ([id, lines, reference]: readonly [string, readonly string[], string]): FakeStation =>
+  stationOf([id, { tags: { 'ref:FR:STIF': reference }, lines, exits: [], skippedDirections: [] }]);
+
+const stations = (): readonly FakeStation[] => [
+  ...Object.entries(ENTRIES).map(stationOf),
+  ...transitLines().map(transitStationOf)
+];
 
 export { stations };

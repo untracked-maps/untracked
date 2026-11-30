@@ -14,6 +14,7 @@ const TWO_DISTRICTS: FakeZone = {
   streetViewBox: { west: -2.03, south: 48.63, east: -1.92, north: 48.66 },
   postcodes: ['35400'],
   landmarks: [],
+  transitStations: [],
   beyond: [],
   districts: [
     { name: 'Intra-Muros', postcode: '35400', coordinates: { longitude: -2.025, latitude: 48.649 } },

@@ -122,4 +122,6 @@ const onMap = <Place extends Pick<FakePlace, 'kind' | 'fame'>>(place: Place): Pl
   };
 };
 
-export { type FakeFamily, type FakePlaceOnMap, familyOf, onMap, type ShownOnMap };
+const onMapWithoutDot = (place: FakePlace): FakePlaceOnMap => ({ ...place, ...shownOnMap(true, place.fame) });
+
+export { type FakeFamily, type FakePlaceOnMap, familyOf, onMap, onMapWithoutDot, type ShownOnMap };

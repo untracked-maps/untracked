@@ -1,5 +1,8 @@
 {
   "gare-du-nord": {
+    "tags": {
+      "ref:FR:STIF": "71410"
+    },
     "lines": ["metro-4", "metro-5", "rer-b", "rer-d", "transilien-h", "transilien-k"],
     "skippedDirections": [],
     "exits": [
@@ -75,6 +78,9 @@
     ]
   },
   "gare-de-lyon": {
+    "tags": {
+      "ref:FR:STIF": "73626"
+    },
     "lines": ["metro-1", "metro-14", "rer-a", "rer-d", "transilien-r"],
     "skippedDirections": [],
     "exits": [
@@ -138,6 +144,9 @@
     ]
   },
   "gare-montparnasse": {
+    "tags": {
+      "ref:FR:STIF": "71139"
+    },
     "lines": ["metro-4", "metro-6", "metro-12", "metro-13", "transilien-n"],
     "skippedDirections": [],
     "exits": [
@@ -201,6 +210,9 @@
     ]
   },
   "gare-saint-lazare": {
+    "tags": {
+      "ref:FR:STIF": "71370"
+    },
     "lines": ["metro-3", "metro-12", "metro-13", "metro-14", "transilien-j", "transilien-l"],
     "skippedDirections": [],
     "exits": [
@@ -264,6 +276,9 @@
     ]
   },
   "gare-de-l-est": {
+    "tags": {
+      "ref:FR:STIF": "71359"
+    },
     "lines": ["metro-4", "metro-5", "metro-7", "transilien-p"],
     "skippedDirections": [],
     "exits": [
@@ -316,6 +331,9 @@
     ]
   },
   "chatelet-les-halles": {
+    "tags": {
+      "ref:FR:STIF": "71264;73794;474151"
+    },
     "lines": ["metro-1", "metro-4", "metro-7", "metro-11", "metro-14", "rer-a", "rer-b", "rer-d"],
     "skippedDirections": ["Châtelet"],
     "exits": [
@@ -402,6 +420,9 @@
     ]
   },
   "gare-d-austerlitz": {
+    "tags": {
+      "ref:FR:STIF": "71135"
+    },
     "lines": ["metro-5", "metro-10", "rer-c"],
     "skippedDirections": ["Gare d'Austerlitz"],
     "exits": [
