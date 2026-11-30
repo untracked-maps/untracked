@@ -40,12 +40,10 @@ const addressOf = (row: Row): Pick<SheetPlace, 'address'> => {
 
 const placeOf = (row: Row): SheetPlace => {
   const kind = filled(row['kind']);
-  const cuisine = filled(row['cuisine']);
   return {
     id: row['id'] ?? '',
     name: row['name'] ?? '',
     ...(kind === undefined ? {} : { kind }),
-    ...(cuisine === undefined ? {} : { cuisine }),
     ...addressOf(row),
     coordinates: { longitude: Number(row['longitude'] ?? '2.33'), latitude: Number(row['latitude'] ?? '48.85') }
   };
@@ -133,14 +131,6 @@ Then('its kind is {string}', function itsKindIs(this: OpenPlaceWorld, kind: stri
   assert.equal(openedPlace(this)?.kind, kind);
 });
 
-Then('it has no kind', function itHasNoKind(this: OpenPlaceWorld) {
-  assert.equal(openedPlace(this)?.kind, undefined);
-});
-
-Then('its cuisine is {string}', function itsCuisineIs(this: OpenPlaceWorld, cuisine: string) {
-  assert.equal(openedPlace(this)?.cuisine, cuisine);
-});
-
 Then(
   'its address is {string}, {string}, {string}',
   function itsAddressIs(this: OpenPlaceWorld, houseNumber: string, street: string, postalCode: string) {
@@ -153,10 +143,6 @@ Then(
     });
   }
 );
-
-Then('it has no address', function itHasNoAddress(this: OpenPlaceWorld) {
-  assert.equal(openedPlace(this)?.address, undefined);
-});
 
 Then('the sheet was opened from the search', function theSheetWasOpenedFromTheSearch(this: OpenPlaceWorld) {
   assert.equal(this.sheet.status === 'open' && this.sheet.from, 'search');

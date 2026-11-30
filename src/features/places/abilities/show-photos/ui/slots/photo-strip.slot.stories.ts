@@ -274,11 +274,24 @@ export const IgnoreAnotherKey: Story = inViewer({
   }
 });
 
+const trackScrolling = async (context: Context): Promise<string> => {
+  await openedAt(1, context);
+  return getComputedStyle(screen.getByRole('dialog').querySelector('.track') ?? document.body).scrollBehavior;
+};
+
+export const SlidesToTheNextPhoto: Story = inViewer({
+  play: async (context) => {
+    expect(await trackScrolling(context)).toBe('smooth');
+  }
+});
+
 export const JumpToTheNextPhotoWhenMotionIsReduced: Story = inViewer({
   beforeEach: async () => {
     await commands.reduceMotion(true);
   },
-  play: nextFromTheFirst
+  play: async (context) => {
+    expect(await trackScrolling(context)).toBe('auto');
+  }
 });
 
 type At = readonly [x: number, y: number];

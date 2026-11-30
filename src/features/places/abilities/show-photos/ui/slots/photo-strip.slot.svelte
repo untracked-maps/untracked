@@ -3,8 +3,8 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import '#libraries/design/tokens.css';
+  import { imageLoaded } from '#libraries/design/image-loaded';
   import type { Photos } from '../../domain/show-photos';
-  import { photoLoaded } from '../components/photo-loaded';
   import PhotoViewer from '../components/photo-viewer.svelte';
 
   type Props = {
@@ -30,7 +30,7 @@
           aria-haspopup="dialog"
           onclick={(): void => opening.next(index)}
         >
-          <img src={source(photo)} alt="" loading="lazy" decoding="async" {@attach photoLoaded} />
+          <img src={source(photo)} alt="" loading="lazy" decoding="async" {@attach imageLoaded} />
         </button>
       </li>
     {/each}
