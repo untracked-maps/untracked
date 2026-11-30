@@ -55,6 +55,7 @@
   import { placeDotsOverlay } from '#features/places/abilities/show-places/ui/components/place-dots-overlay';
   import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
   import { stationExitsOverlay } from '#features/places/abilities/show-station/ui/components/station-exits-overlay';
+  import StationRow from '#features/places/abilities/show-station/ui/slots/station-row.slot.svelte';
   import StationSections from '#features/places/abilities/show-station/ui/slots/station-sections.slot.svelte';
   import StreetView from '#features/places/abilities/show-street-view/ui/slots/street-view.slot.svelte';
   import { touchedMapOverlay } from '#features/places/abilities/touch-the-map/ui/components/touched-map-overlay';
@@ -334,6 +335,15 @@
     >
       {#snippet state(place)}
         <OpeningLine status={$listedStatuses.get(place.id)} />
+      {/snippet}
+      {#snippet passages(place, timetabled)}
+        <StationRow
+          id={place.id}
+          {timetabled}
+          viewOf={data.station.rowViewOf}
+          stationOf={data.station.rowStationOf}
+          timeZone={data.zone.timeZone}
+        />
       {/snippet}
       {#snippet customise()}
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />

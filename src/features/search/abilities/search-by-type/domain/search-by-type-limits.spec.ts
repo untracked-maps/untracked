@@ -4,7 +4,7 @@ import type { CategoryKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
 import type { TableFilter } from './list-filters';
 import type { MapArea } from './places-in-area';
-import { type KindSearch, placesShownOf, searchByType } from './search-by-type';
+import { type KindSearch, placesPinnedOf, placesShownOf, searchByType } from './search-by-type';
 
 const SEEN: MapArea = {
   center: { longitude: 2.35, latitude: 48.85 },
@@ -54,6 +54,8 @@ const lastSearchOf = (places: readonly Place[], { category, toggles = [], apartS
 
 const countOf = (search: KindSearch): number => (search.status === 'found' ? placesShownOf(search).length : 0);
 
+const pinnedOf = (search: KindSearch): number => (search.status === 'found' ? placesPinnedOf(search).length : -1);
+
 const idsOf = (search: KindSearch): readonly string[] => (search.status === 'found' ? search.places.map(({ id }) => id) : []);
 
 const timetabledOf = (search: KindSearch): readonly string[] | undefined =>
@@ -85,6 +87,14 @@ describe('the limits of the list of a category', () => {
       'place-3',
       'place-4'
     ]);
+  });
+
+  it('pin no station of the Métro on the map, since the basemap marks them', () => {
+    expect(pinnedOf(lastSearchOf(UNTOLD, { category: 'metro' }))).toBe(0);
+  });
+
+  it('pin the places of another category on the map', () => {
+    expect(pinnedOf(lastSearchOf(UNTOLD, { category: 'cafes' }))).toBe(25);
   });
 
   it('tell no departures for another category', () => {

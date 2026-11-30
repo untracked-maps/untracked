@@ -75,3 +75,7 @@
 [data-kind="charging-station"] {
   --kind-colour: rgb(79 111 160);
 }
+
+[data-kind="station"] {
+  --kind-colour: rgb(43 71 147);
+}

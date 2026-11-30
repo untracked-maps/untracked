@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
-import { addableIn, categoryShownOf, categoryToggled, distanceOf } from './kind-search.presenter';
+import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf } from './kind-search.presenter';
 
 const NARROW_SPACE = String.fromCodePoint(0x20_2f);
 
@@ -115,5 +115,31 @@ describe('category that can be added to the row', () => {
 
   it('is found among the other categories of the choice', () => {
     expect(addableIn([{ category: 'restaurants' }, { category: 'florists', hidden: true }], 'florists')).toBe(true);
+  });
+});
+
+describe('timetable of a place listed', () => {
+  const Metro: KindSearch = {
+    status: 'found',
+    category: 'metro',
+    places: [placeNorth(0)],
+    framed: true,
+    timetabled: ['bakery']
+  };
+
+  it('is told for a station whose departures are told', () => {
+    expect(timetableOf(Metro, placeNorth(0))).toBe(true);
+  });
+
+  it('is not told for a station whose departures are not told', () => {
+    expect(timetableOf({ ...Metro, timetabled: [] }, placeNorth(0))).toBe(false);
+  });
+
+  it('is unknown for a category without departures', () => {
+    expect(timetableOf(FROM_THE_VISITOR, placeNorth(0))).toBeUndefined();
+  });
+
+  it('is unknown while the search goes on', () => {
+    expect(timetableOf({ status: 'searching', category: 'metro' }, placeNorth(0))).toBeUndefined();
   });
 });

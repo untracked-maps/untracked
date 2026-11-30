@@ -35,3 +35,17 @@ export const CircleWhenRound: Story = {
     await expect(canvas.getByRole('img')).toHaveStyle({ borderRadius: '50%' });
   }
 };
+
+export const TwentyPixelsHighWhenSmall: Story = {
+  args: { small: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img')).toHaveStyle({ height: '20px', fontSize: '12px' });
+  }
+};
+
+export const StillRoundWhenSmall: Story = {
+  args: { reference: '4', name: 'Métro 4', colour: '#BB4D98', textColour: '#FFFFFF', small: true, round: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img')).toHaveStyle({ height: '26px', borderRadius: '50%' });
+  }
+};

@@ -18,7 +18,7 @@
   import type { MomentChoice, WallClock } from '../../domain/moments';
   import { type KindSearch, placesShownOf } from '../../domain/search-by-type';
   import KindDot from '../components/kind-dot.svelte';
-  import { addableIn, categoryShownOf, categoryToggled, distanceOf } from '../components/kind-search.presenter';
+  import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';
 
   type Props = {
@@ -36,6 +36,7 @@
     readonly onApart?: (shown: boolean) => void;
     readonly momentMenu?: Closable;
     readonly state?: Snippet<[Place]>;
+    readonly passages?: Snippet<[Place, boolean]>;
     readonly choice?: Observable<CategoryChoice>;
     readonly customise?: Snippet;
     readonly onAdd: (category: CategoryKey, name: string) => void;
@@ -62,6 +63,7 @@
     onApart = NOT_TOLD,
     momentMenu = NEVER_ASKED,
     state,
+    passages,
     choice = of(ORIGINAL_CHOICE),
     customise,
     onAdd
@@ -172,12 +174,19 @@
             {#each placesShownOf($search) as place (place.id)}
               <li>
                 <button type="button" class="place" onclick={choose($search.category, place)}>
-                  <Suggestion name={place.name} details={detailsOf(undefined)(place)}>
+                  <Suggestion
+                    name={place.name}
+                    details={timetableOf($search, place) === undefined ? detailsOf(undefined)(place) : ''}
+                  >
                     {#snippet icon()}
                       <KindDot kind={place.kind} />
                     {/snippet}
                     {#snippet more()}
-                      {@render state?.(place)}
+                      {#if timetableOf($search, place) === undefined}
+                        {@render state?.(place)}
+                      {:else}
+                        {@render passages?.(place, timetableOf($search, place) === true)}
+                      {/if}
                     {/snippet}
                   </Suggestion>
                   <span class="distance">{distanceOf($search, place, locale)}</span>

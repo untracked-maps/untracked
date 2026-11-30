@@ -771,6 +771,47 @@ export const PlacesTellTheirStateAfterTheirKind: Story = {
   }
 };
 
+const VAVIN: Place = { ...GARCIA, id: 'station-vavin', name: 'Vavin', kind: 'station' };
+
+const RASPAIL: Place = { ...GARCIA, id: 'station-raspail', name: 'Raspail', kind: 'station' };
+
+const METRO: KindSearch = {
+  status: 'found',
+  category: 'metro',
+  places: [VAVIN, RASPAIL],
+  framed: true,
+  timetabled: ['station-vavin']
+};
+
+const VAVIN_BUTTON = /^Vavin/u;
+
+const RASPAIL_BUTTON = /^Raspail/u;
+
+const passages = createRawSnippet((place: () => Place, timetabled: () => boolean) => ({
+  render: (): string => `<span>${timetabled() ? 'departures' : 'no departures'} of ${place().name}</span>`
+}));
+
+export const StationsTellTheirDeparturesInsteadOfTheirKind: Story = {
+  args: { search: of(METRO), passages },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: VAVIN_BUTTON })).toHaveAccessibleName('Vavin departures of Vavin');
+  }
+};
+
+export const StationsBeyondTheFirstFiveTellNoDepartures: Story = {
+  args: { search: of(METRO), passages },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: RASPAIL_BUTTON })).toHaveAccessibleName('Raspail no departures of Raspail');
+  }
+};
+
+export const StationsTellOnlyTheirNameWithoutDepartures: Story = {
+  args: { search: of(METRO) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: VAVIN_BUTTON })).toHaveAccessibleName('Vavin');
+  }
+};
+
 const ANY_ADD = /^\+ Add/u;
 
 const CAFES_HIDDEN: CategoryChoice = [{ category: 'restaurants' }, { category: 'cafes', hidden: true, name: 'Mes cafés' }];

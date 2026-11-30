@@ -39,4 +39,7 @@ const distanceOf = (search: KindSearch, place: Place, locale: string): string | 
 const addableIn = (choice: CategoryChoice, category: CategoryKey): boolean =>
   choice.some((customised) => customised.category === category && customised.hidden === true);
 
-export { addableIn, categoryShownOf, categoryToggled, distanceOf };
+const timetableOf = (search: KindSearch, place: Place): boolean | undefined =>
+  search.status === 'found' && search.timetabled !== undefined ? search.timetabled.includes(place.id) : undefined;
+
+export { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf };
