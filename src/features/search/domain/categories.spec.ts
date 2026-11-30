@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_KEYS, type CategoryKey, CHIPS, kindsOf } from './categories';
+import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, CHIPS, kindsOf, nameGivenIn, rowOf } from './categories';
 import type { PlaceKind } from './place';
 
 const KINDS: readonly (readonly [CategoryKey, readonly PlaceKind[]])[] = [
@@ -85,5 +85,33 @@ describe('categories', () => {
 describe('chips of the categories', () => {
   it('are restaurants, cafés and pharmacies, in that order', () => {
     expect(CHIPS).toEqual(['restaurants', 'cafes', 'pharmacies']);
+  });
+});
+
+describe('a choice of categories', () => {
+  const Choice: CategoryChoice = [
+    { category: 'cafes', name: 'Mes cafés' },
+    { category: 'bakeries', hidden: true, name: 'Pain' },
+    { category: 'restaurants' }
+  ];
+
+  it('shows in its row the categories not hidden, in their order', () => {
+    expect(rowOf(Choice).map(({ category }) => category)).toEqual(['cafes', 'restaurants']);
+  });
+
+  it('tells the name given to a category', () => {
+    expect(nameGivenIn(Choice, 'cafes')).toBe('Mes cafés');
+  });
+
+  it('tells the name given to a hidden category', () => {
+    expect(nameGivenIn(Choice, 'bakeries')).toBe('Pain');
+  });
+
+  it('tells no name for a category without one', () => {
+    expect(nameGivenIn(Choice, 'restaurants')).toBeUndefined();
+  });
+
+  it('tells no name for a category it does not hold', () => {
+    expect(nameGivenIn(Choice, 'hotels')).toBeUndefined();
   });
 });

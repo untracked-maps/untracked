@@ -10,7 +10,7 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
 import type { FindCategory } from './category-words';
 
 type LoadCategoryFinder = () => Observable<FindCategory>;
@@ -22,6 +22,7 @@ type NamedCategoryPorts = {
 type NamedCategoryInputs = {
   readonly wake: Observable<void>;
   readonly query: Observable<string>;
+  readonly choice: Observable<CategoryChoice>;
 };
 
 const FINDS_NOTHING: FindCategory = () => undefined;
@@ -36,9 +37,9 @@ const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<v
 
 const namedCategory =
   ({ loadCategoryFinder }: NamedCategoryPorts) =>
-  ({ wake, query }: NamedCategoryInputs): Observable<CategoryKey | undefined> =>
-    combineLatest([finderOnWake(loadCategoryFinder, wake), query]).pipe(
-      map(([findCategory, typed]) => findCategory(typed)),
+  ({ wake, query, choice }: NamedCategoryInputs): Observable<CategoryKey | undefined> =>
+    combineLatest([finderOnWake(loadCategoryFinder, wake), query, choice]).pipe(
+      map(([findCategory, typed, chosen]) => findCategory(typed, chosen)),
       startWith(undefined),
       distinctUntilChanged(),
       shareReplay({ bufferSize: 1, refCount: true })

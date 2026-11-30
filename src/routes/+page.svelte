@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
-  import { combineLatest, map, merge, NEVER, type Observable, of, ReplaySubject, Subject, tap } from 'rxjs';
+  import { BehaviorSubject, combineLatest, map, merge, NEVER, type Observable, of, ReplaySubject, Subject, tap } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
@@ -61,6 +61,14 @@
   import { welcomeVisitor } from '#features/privacy/abilities/welcome-visitor/domain/welcome-visitor';
   import { localAcknowledgement } from '#features/privacy/abilities/welcome-visitor/implementation/browser/local-acknowledgement';
   import WelcomeCard from '#features/privacy/abilities/welcome-visitor/ui/slots/welcome-card.slot.svelte';
+  import {
+    type CategoryEdit,
+    customiseCategories,
+    ORIGINAL_CHOICE
+  } from '#features/search/abilities/customise-categories/domain/customise-categories';
+  import { localCategoryChoice } from '#features/search/abilities/customise-categories/implementation/browser/local-category-choice';
+  import CategoriesDoor from '#features/search/abilities/customise-categories/ui/slots/categories-door.slot.svelte';
+  import CategoriesEditor from '#features/search/abilities/customise-categories/ui/slots/categories-editor.slot.svelte';
   import { districtOutlineLayers } from '#features/search/abilities/open-district/ui/components/district-outline';
   import DistrictSheetCard from '#features/search/abilities/open-district/ui/slots/district-sheet.slot.svelte';
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
@@ -165,7 +173,37 @@
 
   const listedStatuses = $derived(data.hours.list.statuses(kindSearch));
 
-  const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })(searchInputs);
+  const CATEGORIES_EDITOR = 'categories-editor';
+
+  const categoryEdits = new Subject<CategoryEdit>();
+
+  const categoryChoice = browser
+    ? customiseCategories(localCategoryChoice(localStorage))({ edits: categoryEdits })
+    : of(ORIGINAL_CHOICE);
+
+  const categoriesEditorOpen = new BehaviorSubject(false);
+
+  const categoriesEditorClosing = $derived(data.closing.of('categories editor'));
+
+  const categoriesEditor = $derived({
+    onToggle: (open: boolean): void => {
+      categoriesEditorClosing.onToggle(open);
+      categoriesEditorOpen.next(open);
+    },
+    closings: categoriesEditorClosing.closings
+  });
+
+  const editCategories = (edit: CategoryEdit): void => categoryEdits.next(edit);
+
+  const tellCategoriesChanged = (text: string): void =>
+    data.notices.tell({ text, action: { label: m.notice_undo(), run: () => categoryEdits.next({ kind: 'undone' }) } });
+
+  const addCategory = (category: CategoryKey, name: string): void => {
+    categoryEdits.next({ kind: 'shown', category, shown: true });
+    data.notices.tell({ text: m.customise_categories_added({ nom: name }) });
+  };
+
+  const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({ ...searchInputs, choice: categoryChoice });
 
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
@@ -208,6 +246,7 @@
   $effect(() => {
     const subscription = merge(
       recents,
+      categoryChoice,
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
@@ -266,10 +305,11 @@
       closings={data.closing.of('search').closings}
     >
       {#snippet lead(panel)}
-        <KindNamed named={kindNamed} onChoose={chooseKind} onClear={(): void => panel.settle('')} />
+        <KindNamed named={kindNamed} choice={categoryChoice} onChoose={chooseKind} onClear={(): void => panel.settle('')} />
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
+        <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
       {/snippet}
     </SearchPlaces>
   {/snippet}
@@ -289,11 +329,24 @@
       onMoment={(choice): void => kindMoments.next(choice)}
       onApart={(shown): void => kindApart.next(shown)}
       momentMenu={data.closing.of('moment menu')}
+      choice={categoryChoice}
+      onAdd={addCategory}
     >
       {#snippet state(place)}
         <OpeningLine status={$listedStatuses.get(place.id)} />
       {/snippet}
+      {#snippet customise()}
+        <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />
+      {/snippet}
     </KindSearch>
+    <CategoriesEditor
+      id={CATEGORIES_EDITOR}
+      choice={categoryChoice}
+      onEdit={editCategories}
+      onTell={tellCategoriesChanged}
+      open={categoriesEditorOpen}
+      closable={categoriesEditor}
+    />
   {/snippet}
   {#snippet notice()}
     <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />

@@ -8,9 +8,13 @@ const ONLY_DECLARED_SERVICES =
 
 const DARK_SURFACE = 'rgb(28, 31, 36)';
 
+const ROW_WITH_BAKERIES = /Restaurants\s*Cafés\s*Pharmacies\s*Bakeries/u;
+
 const policy = (page: Page): Locator => page.locator('meta[http-equiv="content-security-policy"]');
 
 const mapType = (page: Page): Locator => page.getByRole('dialog', { name: 'Map type' });
+
+const categories = (page: Page): Locator => page.getByRole('dialog', { name: 'Categories' });
 
 const aboutButton = (page: Page): Locator => page.getByRole('button', { name: 'About this map' });
 
@@ -40,9 +44,19 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(aboutButton(page)).toHaveCSS('background-color', DARK_SURFACE);
   });
 
+  await journey.step('adds the bakeries to the categories under the search field', async () => {
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Customise the categories' }).click();
+    await categories(page).getByText('Food and drink').click();
+    await categories(page).getByRole('switch', { name: 'Show Bakeries' }).check();
+    await categories(page).getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('list', { name: 'Kinds of places' })).toHaveText(ROW_WITH_BAKERIES);
+  });
+
   await journey.step('keeps its choices after a reload', async () => {
     await page.reload();
     await expect(page.getByRole('link', { name: '© IGN BD ORTHO®' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Bakeries' })).toBeVisible();
   });
 
   await journey.step('reads the texts of the licences from About', async () => {

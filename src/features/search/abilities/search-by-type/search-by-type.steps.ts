@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
+import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../domain/categories';
 import { type Coordinates, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
 import { categoryNamedIn } from './domain/category-words';
 import type { MapArea } from './domain/places-in-area';
@@ -19,6 +19,7 @@ type SearchByTypeWorld = World & {
   stopArea: MapArea | undefined;
   named: CategoryKey | undefined;
   search: KindSearch;
+  choice: CategoryChoice | undefined;
 };
 
 const HALF_WIDTH = 0.05;
@@ -128,7 +129,7 @@ Given('the places around the map cannot be loaded', function thePlacesCannotBeLo
 });
 
 When('the visitor types {string}', function theVisitorTypes(this: SearchByTypeWorld, query: string) {
-  this.named = categoryNamedIn(query);
+  this.named = categoryNamedIn(query, this.choice ?? []);
 });
 
 When('the visitor looks for {string}', function theVisitorLooksFor(this: SearchByTypeWorld, category: string) {

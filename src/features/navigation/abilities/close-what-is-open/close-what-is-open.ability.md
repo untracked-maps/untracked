@@ -1,8 +1,8 @@
 # Feature: Close what is open
 
 > The Escape key and the back button close what is open, one element at each
-> press, the one on top first: the "About" window, the map menu, the window
-> opened from a place, the sheet of a spot, the sheet of a place, the menu of
+> press, the one on top first: the "About" window, the map menu, the editor
+> of the categories, the window opened from a place, the sheet of a spot, the sheet of a place, the menu of
 > the moments, the list of a kind of places, then the search. The
 > back button leaves the app only when nothing is open.
 
@@ -127,6 +127,20 @@
 - And the visitor has opened the "about"
 - When the visitor presses Escape
 - Then the "photo viewer" is still open
+
+### Scenario: The editor of the categories closes before the list of a kind
+
+- Given the visitor has opened the "kind list"
+- And the visitor has opened the "categories editor"
+- When the visitor presses Escape
+- Then the "kind list" is still open
+
+### Scenario: The map menu closes before the editor of the categories
+
+- Given the visitor has opened the "categories editor"
+- And the visitor has opened the "map menu"
+- When the visitor presses Escape
+- Then the "categories editor" is still open
 
 ### Scenario: The window opened from a place closes before its sheet
 

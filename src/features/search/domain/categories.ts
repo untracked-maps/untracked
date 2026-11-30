@@ -130,4 +130,29 @@ const kindsOf = (category: CategoryKey): readonly PlaceKind[] => CATEGORIES[cate
 
 const CHIPS: readonly CategoryKey[] = ['restaurants', 'cafes', 'pharmacies'];
 
-export { CATEGORY_KEYS, type CategoryKey, CHIPS, kindsOf };
+type CustomisedCategory = {
+  readonly category: CategoryKey;
+  readonly name?: string;
+  readonly hidden?: true;
+};
+
+type CategoryChoice = readonly CustomisedCategory[];
+
+const isShown = ({ hidden }: CustomisedCategory): boolean => hidden !== true;
+
+const rowOf = (choice: CategoryChoice): readonly CustomisedCategory[] => choice.filter(isShown);
+
+const nameGivenIn = (choice: CategoryChoice, category: CategoryKey): string | undefined =>
+  choice.find((customised) => customised.category === category)?.name;
+
+export {
+  CATEGORY_KEYS,
+  type CategoryChoice,
+  type CategoryKey,
+  CHIPS,
+  type CustomisedCategory,
+  isShown,
+  kindsOf,
+  nameGivenIn,
+  rowOf
+};

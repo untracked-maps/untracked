@@ -8,11 +8,11 @@
   import './tokens.css';
 
   type Props = {
-    readonly label: string;
+    readonly label?: string;
     readonly title: string;
     readonly description?: string;
     readonly closeLabel: string;
-    readonly icon: Snippet;
+    readonly icon?: Snippet | undefined;
     readonly children: Snippet;
     readonly closable?: Closable;
     readonly trigger?: 'round' | 'inline' | 'none';
@@ -22,8 +22,8 @@
   const uid = $props.id();
 
   const {
-    label,
     title,
+    label = title,
     description,
     closeLabel,
     icon,
@@ -87,10 +87,10 @@
 </script>
 
 {#if trigger === 'round'}
-  <IconButton {label} opens={id} tone="neutral">{@render icon()}</IconButton>
+  <IconButton {label} opens={id} tone="neutral">{@render icon?.()}</IconButton>
 {:else if trigger === 'inline'}
   <button type="button" class="inline" aria-label={label} aria-haspopup="dialog" commandfor={id} command="show-modal">
-    {@render icon()}
+    {@render icon?.()}
   </button>
 {/if}
 

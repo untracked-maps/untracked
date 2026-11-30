@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
-import { categoryShownOf, categoryToggled, distanceOf } from './kind-search.presenter';
+import { addableIn, categoryShownOf, categoryToggled, distanceOf } from './kind-search.presenter';
 
 const NARROW_SPACE = String.fromCodePoint(0x20_2f);
 
@@ -97,5 +97,19 @@ describe('distance of a place listed, in kilometres', () => {
 
   it('is not told while the list is searched', () => {
     expect(distanceOf({ status: 'searching', category: 'bakeries' }, placeNorth(100), 'en')).toBeUndefined();
+  });
+});
+
+describe('category that can be added to the row', () => {
+  it('is a hidden category', () => {
+    expect(addableIn([{ category: 'florists', hidden: true }], 'florists')).toBe(true);
+  });
+
+  it('is not a category of the row', () => {
+    expect(addableIn([{ category: 'florists' }], 'florists')).toBe(false);
+  });
+
+  it('is not a category the visitor cannot choose', () => {
+    expect(addableIn([{ category: 'florists', hidden: true }], 'metro')).toBe(false);
   });
 });

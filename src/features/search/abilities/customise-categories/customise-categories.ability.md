@@ -1,0 +1,225 @@
+# Feature: Customise the categories
+
+> The visitor chooses which categories the row under the search field shows,
+> in which order and under which name. The choice is kept on this device and
+> never leaves it.
+
+## Rule: At first, the row shows the categories of the former app
+
+### Scenario: The visitor comes for the first time
+
+- Given no choice of categories on this device
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+### Scenario: Every other category waits among the hidden ones
+
+- Given no choice of categories on this device
+- Then the hidden categories start with "bars, fast-food, bakeries"
+
+### Scenario: The Métro waits for its own step
+
+- Given no choice of categories on this device
+- Then the category "metro" is not offered
+
+## Rule: A category shown joins the end of the row
+
+### Scenario: The visitor shows a hidden category
+
+- Given no choice of categories on this device
+- When the visitor shows the category "bakeries"
+- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"
+
+### Scenario: The visitor hides a category of the row
+
+- Given no choice of categories on this device
+- When the visitor hides the category "cafes"
+- Then the row of categories is "restaurants, pharmacies"
+
+### Scenario: A category hidden goes to the top of the hidden ones
+
+- Given no choice of categories on this device
+- When the visitor hides the category "cafes"
+- Then the hidden categories start with "cafes, bars"
+
+### Scenario: The visitor hides every category
+
+- Given no choice of categories on this device
+- When the visitor hides the category "restaurants"
+- And the visitor hides the category "cafes"
+- And the visitor hides the category "pharmacies"
+- Then the row of categories is empty
+
+## Rule: The visitor sets the order of the row
+
+### Scenario: The visitor moves a category up
+
+- Given no choice of categories on this device
+- When the visitor moves the category "pharmacies" up
+- Then the row of categories is "restaurants, pharmacies, cafes"
+
+### Scenario: The visitor moves a category down
+
+- Given no choice of categories on this device
+- When the visitor moves the category "restaurants" down
+- Then the row of categories is "cafes, restaurants, pharmacies"
+
+### Scenario: The first category goes no higher
+
+- Given no choice of categories on this device
+- When the visitor moves the category "restaurants" up
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+### Scenario: A hidden category does not move
+
+- Given no choice of categories on this device
+- When the visitor moves the category "bakeries" up
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+### Scenario: The last category goes no lower
+
+- Given no choice of categories on this device
+- When the visitor moves the category "pharmacies" down
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+## Rule: The visitor gives a category a name of their own
+
+### Scenario: The visitor renames a category
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Mes cafés"
+- Then the category "cafes" is named "Mes cafés"
+
+### Scenario: The spaces around a name are left out
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" " Mes cafés "
+- Then the category "cafes" is named "Mes cafés"
+
+### Scenario: An emptied name gives back the original one
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Mes cafés"
+- And the visitor names the category "cafes" " "
+- Then the category "cafes" has no name of its own
+
+### Scenario: A name keeps its first 20 characters
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Les cafés de mon quartier"
+- Then the category "cafes" is named "Les cafés de mon qua"
+
+### Scenario: A hidden category keeps the name it was given
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Mes cafés"
+- And the visitor hides the category "cafes"
+- Then the category "cafes" is named "Mes cafés"
+
+## Rule: A whole group is shown or hidden at once, and it can be taken back
+
+### Scenario: The visitor shows a whole group
+
+- Given no choice of categories on this device
+- When the visitor shows every category of "health-and-animals"
+- Then the row of categories is "restaurants, cafes, pharmacies, doctors, hospitals, vets, pet-shops"
+
+### Scenario: The visitor hides a whole group
+
+- Given no choice of categories on this device
+- When the visitor hides every category of "food-and-drink"
+- Then the row of categories is "pharmacies"
+
+### Scenario: The visitor takes a whole group back
+
+- Given no choice of categories on this device
+- When the visitor moves the category "pharmacies" up
+- And the visitor hides every category of "food-and-drink"
+- And the visitor takes the last change back
+- Then the row of categories is "restaurants, pharmacies, cafes"
+
+### Scenario: Only the last whole change is taken back
+
+- Given no choice of categories on this device
+- When the visitor shows every category of "health-and-animals"
+- And the visitor takes the last change back
+- And the visitor takes the last change back
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+### Scenario: A change made since cannot be lost by taking a whole group back
+
+- Given no choice of categories on this device
+- When the visitor shows every category of "health-and-animals"
+- And the visitor hides the category "cafes"
+- And the visitor takes the last change back
+- Then the row of categories is "restaurants, pharmacies, doctors, hospitals, vets, pet-shops"
+
+## Rule: The visitor goes back to the original categories, and can take it back
+
+### Scenario: The visitor goes back to the original categories
+
+- Given no choice of categories on this device
+- When the visitor shows the category "bakeries"
+- And the visitor hides the category "cafes"
+- And the visitor goes back to the original categories
+- Then the row of categories is "restaurants, cafes, pharmacies"
+
+### Scenario: Going back to the original categories erases the names given
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Mes cafés"
+- And the visitor goes back to the original categories
+- Then the category "cafes" has no name of its own
+
+### Scenario: The visitor takes the original categories back
+
+- Given no choice of categories on this device
+- When the visitor names the category "cafes" "Mes cafés"
+- And the visitor goes back to the original categories
+- And the visitor takes the last change back
+- Then the category "cafes" is named "Mes cafés"
+
+## Rule: The choice is kept on this device
+
+### Scenario: The visitor comes back later
+
+- Given no choice of categories on this device
+- When the visitor shows the category "bakeries"
+- And the visitor names the category "cafes" "Mes cafés"
+- And the visitor comes back to the categories later
+- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"
+
+### Scenario: A choice kept by an earlier visit is read back
+
+- Given the categories "pharmacies, bakeries" shown on this device
+- Then the row of categories is "pharmacies, bakeries"
+
+### Scenario: A category unknown to this version is left out
+
+- Given the categories "pharmacies, cinemas-drive-in, bakeries" shown on this device
+- Then the row of categories is "pharmacies, bakeries"
+
+### Scenario: A category kept twice is read once
+
+- Given the categories "pharmacies, bakeries, pharmacies" shown on this device
+- Then the row of categories is "pharmacies, bakeries"
+
+### Scenario: A category of the row added by a later version joins its end
+
+- Given the categories "bakeries" shown on this device, and no other
+- Then the row of categories is "bakeries, restaurants, cafes, pharmacies"
+
+### Scenario: The Métro kept by another version is left out
+
+- Given the categories "metro, bakeries" shown on this device
+- Then the row of categories is "bakeries"
+
+### Scenario: A name kept too long keeps its first 20 characters
+
+- Given the category "cafes" named "Les cafés de mon quartier" on this device
+- Then the category "cafes" is named "Les cafés de mon qua"
+
+### Scenario: A device that cannot keep the choice keeps it for the visit
+
+- Given a device that cannot keep a choice of categories
+- When the visitor shows the category "bakeries"
+- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"

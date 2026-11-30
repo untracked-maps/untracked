@@ -1,4 +1,4 @@
-import type { CategoryKey } from '../../../../domain/categories';
+import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
 import { kilometresBetween } from '../../../../domain/distance';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
@@ -36,4 +36,7 @@ const distanceOf = (search: KindSearch, place: Place, locale: string): string | 
     ? distanceText(kilometresBetween(search.position, place.coordinates) * METRES_PER_KILOMETRE, locale)
     : undefined;
 
-export { categoryShownOf, categoryToggled, distanceOf };
+const addableIn = (choice: CategoryChoice, category: CategoryKey): boolean =>
+  choice.some((customised) => customised.category === category && customised.hidden === true);
+
+export { addableIn, categoryShownOf, categoryToggled, distanceOf };

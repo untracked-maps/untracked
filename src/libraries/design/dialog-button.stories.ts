@@ -799,3 +799,19 @@ export const OpensFromAnyButtonThatNamesItsDialog: Story = {
     await waitFor(() => expect(canvas.getByRole('dialog', { name: 'Untracked Maps' })).toBeVisible());
   }
 };
+
+export const ShowsRoundButtonWithoutIconWhenGivenNone: Story = {
+  ...TRIGGER_STORY,
+  args: { ...TRIGGER_STORY.args, icon: undefined },
+  play: ({ canvas }) => {
+    expect(canvas.getByRole('button', { name: NAME }).querySelector('svg')).toBeNull();
+  }
+};
+
+export const ShowsAnInlineButtonWithoutIconWhenGivenNone: Story = {
+  ...TRIGGER_STORY,
+  args: { ...TRIGGER_STORY.args, icon: undefined, trigger: 'inline' },
+  play: ({ canvas }) => {
+    expect(canvas.getByRole('button', { name: NAME }).querySelector('svg')).toBeNull();
+  }
+};

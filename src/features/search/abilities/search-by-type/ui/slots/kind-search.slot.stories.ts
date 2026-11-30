@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
-import type { CategoryKey } from '../../../../domain/categories';
+import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
 import KindSearchPanel from './kind-search.slot.svelte';
@@ -771,6 +771,80 @@ export const PlacesTellTheirStateAfterTheirKind: Story = {
   }
 };
 
+const ANY_ADD = /^\+ Add/u;
+
+const CAFES_HIDDEN: CategoryChoice = [{ category: 'restaurants' }, { category: 'cafes', hidden: true, name: 'Mes cafés' }];
+
+const added: string[] = [];
+
+export const ChipsFollowTheRowChosenByTheVisitor: Story = {
+  args: {
+    choice: of<CategoryChoice>([{ category: 'pharmacies' }, { category: 'bakeries' }, { category: 'cafes', hidden: true }])
+  },
+  play: async () => {
+    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Pharmacies Bakeries');
+  }
+};
+
+export const ChipsBearTheNameTheVisitorGave: Story = {
+  args: { choice: of<CategoryChoice>([{ category: 'cafes', name: 'Mes cafés' }]) },
+  play: async () => {
+    await expect(chip('Mes cafés')).toBeVisible();
+  }
+};
+
+export const ChipsLeaveRoomForWhatFollowsThem: Story = {
+  args: { customise: createRawSnippet(() => ({ render: (): string => '<button type="button">More</button>' })) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'More' })).toBeVisible();
+  }
+};
+
+export const ChipOfThePostOfficeWritesInDarkOnItsYellow: Story = {
+  args: {
+    search: of<KindSearch>({ status: 'found', category: 'post-offices', places: [GARCIA], framed: true }),
+    choice: of<CategoryChoice>([{ category: 'post-offices' }])
+  },
+  play: async () => {
+    await expect(chip('Post offices')).toHaveStyle({ color: 'rgb(28, 29, 31)', backgroundColor: 'rgb(199, 151, 43)' });
+  }
+};
+
+export const ListBearsTheNameTheVisitorGave: Story = {
+  args: { search: of(FOUND), choice: of(CAFES_HIDDEN) },
+  play: async () => {
+    await expect(screen.getByRole('region', { name: 'Mes cafés' })).toBeVisible();
+  }
+};
+
+export const ListOffersToAddAnyHiddenCategoryToTheRow: Story = {
+  args: { search: of(FOUND), choice: of(CAFES_HIDDEN) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: '+ Add “Mes cafés” to your categories' })).toBeVisible();
+  }
+};
+
+export const ListOffersNothingToAddForAnyCategoryOfTheRow: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: ANY_ADD })).not.toBeInTheDocument();
+  }
+};
+
+export const ListAddsTheCategoryOnceAsked: Story = {
+  args: {
+    search: of(FOUND),
+    choice: of(CAFES_HIDDEN),
+    onAdd: (category: CategoryKey, name: string): void => {
+      added.push(`${category}: ${name}`);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: '+ Add “Mes cafés” to your categories' }));
+    await waitFor(() => expect(added).toEqual(['cafes: Mes cafés']));
+  }
+};
+
 const meta: Meta<typeof KindSearchPanel> = {
   component: KindSearchPanel,
   parameters: {
@@ -781,7 +855,12 @@ const meta: Meta<typeof KindSearchPanel> = {
       }
     }
   },
-  args: { search: of(CLOSED), onChoose: (): void => undefined, onChoosePlace: (): void => undefined }
+  args: {
+    search: of(CLOSED),
+    onChoose: (): void => undefined,
+    onChoosePlace: (): void => undefined,
+    onAdd: (): void => undefined
+  }
 };
 
 export default meta;

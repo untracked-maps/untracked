@@ -9,16 +9,16 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
-  import { type CategoryKey, CHIPS } from '../../../../domain/categories';
+  import { type CategoryChoice, type CategoryKey, CHIPS, rowOf } from '../../../../domain/categories';
   import type { Place } from '../../../../domain/place';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
-  import { nameOf } from '../../../../ui/components/category-names.presenter';
+  import { nameIn } from '../../../../ui/components/category-names.presenter';
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { TableFilter } from '../../domain/list-filters';
   import type { MomentChoice, WallClock } from '../../domain/moments';
   import { type KindSearch, placesShownOf } from '../../domain/search-by-type';
   import KindDot from '../components/kind-dot.svelte';
-  import { categoryShownOf, categoryToggled, distanceOf } from '../components/kind-search.presenter';
+  import { addableIn, categoryShownOf, categoryToggled, distanceOf } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';
 
   type Props = {
@@ -36,11 +36,16 @@
     readonly onApart?: (shown: boolean) => void;
     readonly momentMenu?: Closable;
     readonly state?: Snippet<[Place]>;
+    readonly choice?: Observable<CategoryChoice>;
+    readonly customise?: Snippet;
+    readonly onAdd: (category: CategoryKey, name: string) => void;
   };
 
   const NOT_TOLD = (): void => undefined;
 
   const MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
+
+  const ORIGINAL_CHOICE: CategoryChoice = CHIPS.map((category) => ({ category }));
 
   const {
     search,
@@ -56,7 +61,10 @@
     onMoment = NOT_TOLD,
     onApart = NOT_TOLD,
     momentMenu = NEVER_ASKED,
-    state
+    state,
+    choice = of(ORIGINAL_CHOICE),
+    customise,
+    onAdd
   }: Props = $props();
 
   const uid = $props.id();
@@ -82,6 +90,8 @@
     onChoosePlace(place);
   };
 
+  const add = (category: CategoryKey) => (): void => onAdd(category, nameIn($choice)(category));
+
   const closeFrom =
     (category: CategoryKey) =>
     (list: HTMLElement): void => {
@@ -105,24 +115,29 @@
 {/snippet}
 
 <div class="kind-search">
-  <ul class="kinds" aria-label={m.search_by_type_kinds()}>
-    {#each CHIPS as category (category)}
-      <li>
-        <button
-          id={chipId(category)}
-          type="button"
-          class="chip"
-          data-category={category}
-          aria-pressed={category === shownCategory}
-          disabled={!ready}
-          onclick={toggle(category)}
-        >
-          <CategoryDot {category} />
-          {nameOf(category)}
-        </button>
-      </li>
-    {/each}
-  </ul>
+  <div class="row">
+    <ul class="kinds" aria-label={m.search_by_type_kinds()}>
+      {#each rowOf($choice) as { category } (category)}
+        <li>
+          <button
+            id={chipId(category)}
+            type="button"
+            class="chip"
+            data-category={category}
+            aria-pressed={category === shownCategory}
+            disabled={!ready}
+            onclick={toggle(category)}
+          >
+            <CategoryDot {category} />
+            {nameIn($choice)(category)}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    {#if customise !== undefined}
+      <div class="more">{@render customise()}</div>
+    {/if}
+  </div>
   <p role="status" class="announced">{@render lineOf(statusOf($search))}</p>
   {#if shownCategory !== undefined}
     <BottomSheet
@@ -136,12 +151,17 @@
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>
         <div class="heading">
-          <h2 id="{uid}-title">{nameOf(shownCategory)}</h2>
+          <h2 id="{uid}-title">{nameIn($choice)(shownCategory)}</h2>
           <button type="button" class="close" aria-label={m.search_by_type_close()} onclick={close(shownCategory)}>
             <CloseIcon />
           </button>
         </div>
         <p>{@render lineOf(statusOf($search))}</p>
+        {#if addableIn($choice, shownCategory)}
+          <button type="button" class="add" onclick={add(shownCategory)}>
+            {m.customise_categories_add({ nom: nameIn($choice)(shownCategory) })}
+          </button>
+        {/if}
         {#if filters !== undefined}
           {#await import('../components/list-filters.svelte') then { default: ListFilters }}
             <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
@@ -184,11 +204,38 @@
     pointer-events: none;
   }
 
+  .row {
+    display: flex;
+    gap: 0.375rem;
+    align-items: flex-start;
+  }
+
+  .more {
+    display: flex;
+    flex: none;
+    margin-block-start: var(--space-1);
+  }
+
+  .add {
+    justify-self: start;
+    padding: 0;
+    margin: 0.125rem var(--space-4) var(--space-1);
+    font: inherit;
+    font-weight: 500;
+    color: var(--accent);
+    pointer-events: auto;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
   .kinds {
     display: flex;
+    flex: 0 1 auto;
     gap: var(--space-2);
-    padding: var(--space-1) var(--edge) var(--space-3);
-    margin: calc(-1 * var(--space-1)) calc(-1 * var(--edge)) calc(-1 * var(--space-3));
+    min-inline-size: 0;
+    padding: var(--space-1) var(--space-1) var(--space-3) var(--edge);
+    margin: calc(-1 * var(--space-1)) 0 calc(-1 * var(--space-3)) calc(-1 * var(--edge));
     overflow-x: auto;
     pointer-events: auto;
     list-style: none;
@@ -210,18 +257,16 @@
     background: var(--surface);
     border: 0;
     border-radius: var(--radius-full);
-    box-shadow:
-      0 0 0 0.5px light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 8%)),
-      0 1px 4px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 50%));
+    box-shadow: var(--shadow-chip);
   }
 
   .chip[aria-pressed="true"] {
-    color: var(--text-on-accent);
-    background: color-mix(in srgb, var(--category-colour) 76%, black);
+    color: var(--category-on-pressed, var(--text-on-accent));
+    background: var(--category-pressed, color-mix(in srgb, var(--category-colour) 76%, black));
   }
 
   .chip[aria-pressed="true"] :global(.dot) {
-    background: var(--text-on-accent);
+    background: var(--category-on-pressed, var(--text-on-accent));
   }
 
   .places {
