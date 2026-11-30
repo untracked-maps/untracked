@@ -7,9 +7,11 @@ import { fromTiles } from './tiles';
 
 const nameMinZoom = 14.5;
 
+const STATION_LAYER = 'station';
+
 const stationLayers = (palette: Palette): SymbolLayerSpecification[] => [
   {
-    id: 'station',
+    id: STATION_LAYER,
     type: 'symbol',
     ...fromTiles('poi'),
     minzoom: 13,
@@ -33,4 +35,4 @@ const stationLayers = (palette: Palette): SymbolLayerSpecification[] => [
   }
 ];
 
-export { stationLayers };
+export { STATION_LAYER, stationLayers };

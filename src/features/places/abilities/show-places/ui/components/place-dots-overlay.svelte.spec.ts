@@ -34,7 +34,7 @@ const STYLE: StyleSpecification = {
 const OTHER_STYLE: StyleSpecification = { ...STYLE, layers: [{ id: 'water', type: 'background' }, ...STYLE.layers] };
 
 const shownPlaces = (zoom$: Observable<number>): Observable<readonly PlaceDot[]> =>
-  showPlaces({ loadPlaces: (): Observable<readonly Place[]> => of([EIFFEL, CAMILLE]) })(zoom$, of(undefined));
+  showPlaces({ loadPlaces: (): Observable<readonly Place[]> => of([EIFFEL, CAMILLE]) })(zoom$, of(undefined), of(false));
 
 const mapOn = (style?: StyleSpecification): MapLibreMap => {
   setWorkerUrl(workerUrl);

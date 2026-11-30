@@ -355,7 +355,7 @@ type Loaded = SheetSections & {
   readonly districts: Districts;
   readonly openChosen: Chosen;
   readonly links: Links;
-  readonly placesShown: (zoom$: Observable<number>) => Observable<readonly PlaceDot[]>;
+  readonly placesShown: (zoom$: Observable<number>, hidden$: Observable<boolean>) => Observable<readonly PlaceDot[]>;
 };
 
 const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
@@ -382,7 +382,7 @@ const placesShownBeside = ({ fetchPlaces, areas }: CoveredPlaces, places: PlaceS
   const shownOnMap = showPlaces({
     loadPlaces: () => prerenderedPlacesOnMap(fetchPlaces, resolve('/data/places.json'))().pipe(map(coveredOnly(areas)))
   });
-  return (zoom$) => shownOnMap(zoom$, openId);
+  return (zoom$, hidden$) => shownOnMap(zoom$, openId, hidden$);
 };
 
 export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {

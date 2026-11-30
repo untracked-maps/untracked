@@ -23,7 +23,7 @@ const PANTHEON: Place = {
 };
 
 const namesWith = async (open: string | undefined): Promise<readonly string[]> => {
-  const dots$ = showPlaces({ loadPlaces: () => of([ORSAY, PANTHEON]) })(of(16), of(open));
+  const dots$ = showPlaces({ loadPlaces: () => of([ORSAY, PANTHEON]) })(of(16), of(open), of(false));
   return (await firstValueFrom(dots$)).map(({ name }) => name);
 };
 
@@ -38,9 +38,17 @@ describe('show places, while the sheet of a place is open', () => {
 
   it('shows the dot of the place again once its sheet closes', async () => {
     const open$ = new BehaviorSubject<string | undefined>('pantheon');
-    const dots = lastValueFrom(showPlaces({ loadPlaces: () => of([ORSAY, PANTHEON]) })(of(16), open$).pipe(take(2)));
+    const dots = lastValueFrom(showPlaces({ loadPlaces: () => of([ORSAY, PANTHEON]) })(of(16), open$, of(false)).pipe(take(2)));
     open$.next(undefined);
 
     expect((await dots).map(({ name }) => name)).toStrictEqual(['Musée d’Orsay', 'Panthéon']);
+  });
+});
+
+describe('show places, while the places of a category take the map', () => {
+  it('shows no dot', async () => {
+    expect(await firstValueFrom(showPlaces({ loadPlaces: () => of([ORSAY]) })(of(16), of(undefined), of(true)))).toStrictEqual(
+      []
+    );
   });
 });

@@ -164,6 +164,37 @@
 - When the visitor looks for "metro"
 - Then the stations listed are "Opéra at 2.353, Madeleine at 2.354"
 
+## Rule: While a category is chosen, the map shows only its places
+
+### Background:
+
+- Given these places around the map
+  | name               | kind     | longitude | latitude |
+  | ------------------ | -------- | --------- | -------- |
+  | Pharmacie Centrale | pharmacy | 2.3523    | 48.8566  |
+  | Boulangerie Pons   | bakery   | 2.3600    | 48.8570  |
+  | Boulangerie Noel   | bakery   | 2.3540    | 48.8570  |
+  | Opéra              | station  | 2.3530    | 48.8566  |
+
+### Scenario: The visitor looks for bakeries
+
+- When the visitor looks for "bakeries"
+- Then the map pins "Boulangerie Noel, Boulangerie Pons"
+- And the other places of the map are hidden
+
+### Scenario: The visitor looks for the Métro
+
+- When the visitor looks for "metro"
+- Then the map pins no place
+- And the other places of the map stay
+
+### Scenario: The visitor closes the list
+
+- Given the visitor looks for "bakeries"
+- When the visitor closes the list
+- Then the map pins no place
+- And the other places of the map stay
+
 ## Rule: The first 5 stations of the Métro tell their departures
 
 ### Scenario: Eight stations are near

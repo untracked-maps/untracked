@@ -23,7 +23,7 @@ const NORD: Place = {
 };
 
 const shownAt = async (zoom: number, place: Place): Promise<readonly (readonly [string, number])[]> => {
-  const dots$ = showPlaces({ loadPlaces: () => of([place]) })(of(zoom), of(undefined));
+  const dots$ = showPlaces({ loadPlaces: () => of([place]) })(of(zoom), of(undefined), of(false));
   return (await firstValueFrom(dots$)).map(({ name, order }) => [name, order]);
 };
 

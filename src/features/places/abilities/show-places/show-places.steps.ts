@@ -6,6 +6,7 @@ import { FAMILIES, type Family, type LoadPlaces, type Place, type PlaceDot, show
 type ShowPlacesWorld = World & {
   loadPlaces: LoadPlaces;
   openPlace: string | undefined;
+  categoryShown: boolean;
   dots: readonly PlaceDot[];
 };
 
@@ -45,10 +46,20 @@ Given('its sheet is closed', function itsSheetIsClosed(this: ShowPlacesWorld) {
   this.openPlace = undefined;
 });
 
+Given('the places of a category take the map', function categoryPlacesTakeTheMap(this: ShowPlacesWorld) {
+  this.categoryShown = true;
+});
+
+Given('the category is left', function theCategoryIsLeft(this: ShowPlacesWorld) {
+  this.categoryShown = false;
+});
+
 When('the map is at zoom {float}', function theMapIsAtZoom(this: ShowPlacesWorld, zoom: number) {
-  showPlaces({ loadPlaces: this.loadPlaces })(of(zoom), of(this.openPlace)).subscribe((dots) => {
-    this.dots = dots;
-  });
+  showPlaces({ loadPlaces: this.loadPlaces })(of(zoom), of(this.openPlace), of(this.categoryShown === true)).subscribe(
+    (dots) => {
+      this.dots = dots;
+    }
+  );
 });
 
 Then('no place is shown', function noPlaceIsShown(this: ShowPlacesWorld) {

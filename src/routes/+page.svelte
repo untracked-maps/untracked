@@ -25,9 +25,11 @@
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
   import { basemapPalettes } from '#features/map/abilities/show-map/implementation/openfreemap/style/colours';
+  import { STATION_LAYER } from '#features/map/abilities/show-map/implementation/openfreemap/style/stations';
   import { openMapTilesId } from '#features/map/abilities/show-map/implementation/openfreemap/style/tiles';
   import { openFreeMapProtocol } from '#features/map/abilities/show-map/implementation/openfreemap/tile-description';
   import { framingOverlay } from '#features/map/abilities/show-map/ui/components/framing-overlay';
+  import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
   import MapCanvas from '#features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte';
   import MapCredit from '#features/map/abilities/show-map/ui/slots/map-credit.slot.svelte';
@@ -75,11 +77,13 @@
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
+  import { otherPlacesHidden } from '#features/search/abilities/search-by-type/domain/category-on-map';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
   import { placesFoundAt, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
+  import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
   import { kindPlacesOverlay } from '#features/search/abilities/search-by-type/ui/components/kind-places-overlay';
   import KindNamed from '#features/search/abilities/search-by-type/ui/slots/kind-named.slot.svelte';
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
@@ -208,7 +212,10 @@
 
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
-  const wakeSearch = (): void => searchWakes.next();
+  const wakeSearch = (): void => {
+    searchWakes.next();
+    chooseKind();
+  };
 
   const searchFor = (query: string): void => searchQueries.next(query);
 
@@ -427,9 +434,10 @@
       protocol={openFreeMapProtocol((url, init) => fetch(url, init))}
       onViewChange={(view): void => views.next(view)}
       overlays={[
-        placeDotsOverlay(data.placesShown, data.theme.colourScheme),
+        placeDotsOverlay((zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)), data.theme.colourScheme),
         positionOverlay(located),
-        kindPlacesOverlay(kindSearch),
+        kindPlacesOverlay(kindSearch, data.theme.colourScheme),
+        hiddenLayersOverlay(otherPlacesHidden(kindSearch), [STATION_LAYER]),
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view, data.station.touched),
         framingOverlay({
@@ -443,7 +451,7 @@
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
-          placeAt: placeDotAt,
+          placeAt: (target, point) => categoryPinAt(target, point) ?? placeDotAt(target, point),
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
           onOpenPlace: (id) => data.places.open({ id, from: 'map' }),

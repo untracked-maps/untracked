@@ -79,6 +79,11 @@ const config: ViteUserConfig = defineConfig({
       ...(urlPatterns === undefined ? {} : { urlPatterns })
     })
   ],
+  build: {
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'maplibre', test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/u }] } }
+    }
+  },
   test: {
     expect: { requireAssertions: true },
     allowOnly: false,
