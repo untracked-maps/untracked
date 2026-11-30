@@ -1,3 +1,4 @@
+import { pictogramPath } from '#libraries/place-dots/place-dot';
 import DRAWINGS from './place-dot-drawings.json' with { type: 'json' };
 
 type PlaceDrawing = {
@@ -7,6 +8,9 @@ type PlaceDrawing = {
 
 type DrawnFamily = keyof typeof DRAWINGS;
 
-const drawingOf = (family: DrawnFamily): PlaceDrawing => DRAWINGS[family];
+const drawingOf = (family: DrawnFamily): PlaceDrawing => ({
+  colour: DRAWINGS[family].colour,
+  pictogram: pictogramPath(DRAWINGS[family].pictogram)
+});
 
 export { drawingOf };

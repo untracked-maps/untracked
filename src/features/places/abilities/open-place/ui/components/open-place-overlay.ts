@@ -1,6 +1,7 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { combineLatest, distinctUntilChanged, map, NEVER, Observable, switchMap } from 'rxjs';
 import { m } from '#i18n/messages';
+import { pictogramPath } from '#libraries/place-dots/place-dot';
 import DRAWINGS from '../../../../ui/components/place-dot-drawings.json' with { type: 'json' };
 import COLOURS from '../../../../ui/components/place-name-colours.json' with { type: 'json' };
 import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
@@ -20,7 +21,9 @@ const WITHOUT_FAMILY = 'none';
 
 const HALOS: Readonly<Record<Palette, string>> = { light: '#FFFFFF', dark: 'rgba(22,24,28,0.95)' };
 
-const DRAWN: ReadonlyMap<string, Drawing> = new Map(Object.entries(DRAWINGS));
+const DRAWN: ReadonlyMap<string, Drawing> = new Map(
+  Object.entries(DRAWINGS).map(([family, { colour, pictogram }]) => [family, { colour, pictogram: pictogramPath(pictogram) }])
+);
 
 const NAME_COLOURS: Readonly<Record<Palette, ReadonlyMap<string, string>>> = {
   light: new Map(Object.entries(COLOURS.light.names)),
