@@ -26,6 +26,7 @@ const ZONE: FakeZone = {
   streetViewBox: { west: 2.35, south: 48.855, east: 2.37, north: 48.865 },
   postcodes: ['75004'],
   landmarks: [landmarkOf('tour-saint-jacques'), landmarkOf('centre-pompidou', streetViewByHand('centre-pompidou'))],
+  transitStations: [],
   beyond: [
     {
       id: 'chateau-de-versailles',
@@ -56,7 +57,33 @@ const WITH_STREET_VIEWS_ELSEWHERE: FakeZone = {
   streetViewBox: { west: 4.82, south: 45.75, east: 4.84, north: 45.77 }
 };
 
+const WITH_A_TRANSIT_STATION: FakeZone = {
+  ...ZONE,
+  transitStations: [
+    {
+      id: 'station-rambuteau',
+      name: 'Rambuteau',
+      kind: 'station',
+      address: { postalCode: '75003', addressLocality: 'Paris', addressCountry: 'FR' },
+      coordinates: { longitude: 2.353_06, latitude: 48.861_46 },
+      fame: 0
+    }
+  ]
+};
+
 describe('fake places', () => {
+  it('end with the transit stations of their zone', () => {
+    expect(fakePlaces(WITH_A_TRANSIT_STATION).at(-1)?.id).toBe('station-rambuteau');
+  });
+
+  it('give no family to a transit station, so that it shows no dot', () => {
+    expect(fakePlaces(WITH_A_TRANSIT_STATION).at(-1)).not.toHaveProperty('family');
+  });
+
+  it('keep the other places when a zone has transit stations', () => {
+    expect(fakePlaces(WITH_A_TRANSIT_STATION).slice(0, -1)).toEqual(fakePlaces(ZONE));
+  });
+
   it('start with the landmarks of their zone', () => {
     expect(fakePlaces(ZONE)[0]?.id).toBe('tour-saint-jacques');
   });

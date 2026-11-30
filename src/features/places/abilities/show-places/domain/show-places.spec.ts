@@ -72,7 +72,8 @@ const EVERY_FAMILY: readonly Place[] = [
   placeOf('fuel'),
   placeOf('train'),
   placeOf(undefined, 'parking'),
-  placeOf(undefined, 'school')
+  placeOf(undefined, 'school'),
+  placeOf(undefined, 'station')
 ];
 
 const dotsAt = (zoom: number, places: readonly Place[]): Promise<readonly PlaceDot[]> =>

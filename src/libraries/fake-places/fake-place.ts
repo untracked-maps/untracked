@@ -71,7 +71,7 @@ type FakePlaceKind = GeneratedKind | (typeof LANDMARK_KINDS)[number];
 
 type FakePostalAddress = {
   readonly houseNumber?: string;
-  readonly street: string;
+  readonly street?: string;
   readonly postalCode: string;
   readonly addressLocality: string;
   readonly addressCountry: string;

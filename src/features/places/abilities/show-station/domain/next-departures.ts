@@ -72,11 +72,13 @@ const toldAt = (now: number, departure: Departure): Told => {
     : { told: 'time', at: departure.expectedDepartureTime ?? departure.aimedDepartureTime };
 };
 
+const modeOf = (line: Line | undefined): Mode | undefined => MODES.get(line?.tags['route_master']);
+
 const railOf =
   (lines: readonly Line[]) =>
   (departure: Departure): readonly Kept[] => {
     const line = lines.find(({ id }) => id === departure.lineRef);
-    const mode = MODES.get(line?.tags['route_master']);
+    const mode = modeOf(line);
     return line === undefined || mode === undefined ? [] : [{ line: { ...line, mode }, departure, at: timeOf(departure) }];
   };
 
@@ -132,4 +134,4 @@ const nextDepartures = (lines: readonly Line[], departures: readonly Departure[]
     .slice(0, LINES_AT_MOST)
     .map(shownLine(now));
 
-export { type Departure, type Line, type LineDepartures, nextDepartures, type Tags, type Told };
+export { type Departure, type Line, type LineDepartures, modeOf, nextDepartures, type Tags, type Told };

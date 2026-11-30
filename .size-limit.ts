@@ -66,10 +66,10 @@ const appChunks = (files: readonly string[]): string[] => files.map(inBuild).fil
 const config: SizeLimitConfig = [
   { name: 'MapLibre, at start-up', path: [...mapLibreChunks], limit: '292 kB', gzip: true },
   { name: 'The opening-hours library, preloaded at start-up', path: [...openingHoursChunks], limit: '115 kB', gzip: true },
-  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '146 kB', gzip: true },
+  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '147 kB', gzip: true },
   { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '68 kB', gzip: true },
-  { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '72 kB', gzip: true },
-  { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '56 kB', gzip: true },
+  { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
+  { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '59 kB', gzip: true },
   { name: 'The addresses', path: [`${BUILD}/data/addresses.json`], limit: '37 kB', gzip: true },
   { name: 'The districts', path: [`${BUILD}/data/districts.json`], limit: '2 kB', gzip: true },
   { name: 'The heaviest station', path: [heaviestFileUnder(`${BUILD}/data/stations`)], limit: '1 kB', gzip: true },

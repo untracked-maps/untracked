@@ -32,7 +32,7 @@ const CATEGORY_GROUPS: Readonly<Record<GroupKey, readonly [CategoryKey, ...Categ
   'health-and-animals': ['pharmacies', 'doctors', 'hospitals', 'vets', 'pet-shops'],
   'culture-and-outings': ['museums', 'monuments', 'cinemas', 'theatres', 'libraries', 'places-of-worship', 'escape-games'],
   'sport-and-outdoors': ['parks', 'playgrounds', 'gyms', 'swimming-pools', 'cemeteries'],
-  'getting-around': ['bikes', 'fuel', 'charging', 'car-parks', 'toilets', 'drinking-water', 'hotels']
+  'getting-around': ['metro', 'bikes', 'fuel', 'charging', 'car-parks', 'toilets', 'drinking-water', 'hotels']
 };
 
 const categoriesOf = (group: GroupKey): readonly CategoryKey[] => CATEGORY_GROUPS[group];

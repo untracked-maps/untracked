@@ -17,6 +17,7 @@ const LYON: FakeZone = {
   streetViewBox: { west: 4.79, south: 45.71, east: 4.9, north: 45.8 },
   districts: [],
   landmarks: [],
+  transitStations: [],
   beyond: []
 };
 

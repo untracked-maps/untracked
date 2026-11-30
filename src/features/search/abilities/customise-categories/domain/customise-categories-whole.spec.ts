@@ -31,7 +31,7 @@ const UNDONE: CategoryEdit = { kind: 'undone' };
 
 const RESET: CategoryEdit = { kind: 'reset' };
 
-const ORIGINAL_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'pharmacies'];
+const ORIGINAL_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
 
 describe('a whole group', () => {
   it('joins the end of the row once shown', async () => {
@@ -45,7 +45,7 @@ describe('a whole group', () => {
   });
 
   it('leaves the row once hidden', async () => {
-    expect(await rowWith([{ kind: 'group', group: 'food-and-drink', shown: false }])).toEqual(['pharmacies']);
+    expect(await rowWith([{ kind: 'group', group: 'food-and-drink', shown: false }])).toEqual(['metro', 'pharmacies']);
   });
 
   it('goes to the top of the hidden ones once hidden', async () => {
@@ -63,7 +63,7 @@ describe('a whole group', () => {
         { kind: 'group', group: 'food-and-drink', shown: false },
         UNDONE
       ])
-    ).toEqual(['restaurants', 'pharmacies', 'cafes']);
+    ).toEqual(['restaurants', 'cafes', 'pharmacies', 'metro']);
   });
 
   it('is taken back once only', async () => {
@@ -83,7 +83,7 @@ describe('a whole group', () => {
 
 describe('a whole group, among the other categories', () => {
   it('keeps every category once shown', async () => {
-    expect(await choiceWith([{ kind: 'group', group: 'health-and-animals', shown: true }])).toHaveLength(58);
+    expect(await choiceWith([{ kind: 'group', group: 'health-and-animals', shown: true }])).toHaveLength(59);
   });
 
   it('leaves its hidden categories where they were once hidden', async () => {

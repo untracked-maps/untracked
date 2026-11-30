@@ -1,0 +1,2763 @@
+[
+  {
+    "id": "station-abbesses",
+    "name": "Abbesses",
+    "ref:FR:STIF": "71432",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.33795,
+      "latitude": 48.88459
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-alesia",
+    "name": "Alésia",
+    "ref:FR:STIF": "71030",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32716,
+      "latitude": 48.82819
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-alexandre-dumas",
+    "name": "Alexandre Dumas",
+    "ref:FR:STIF": "71728",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.39468,
+      "latitude": 48.85623
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-alma-marceau",
+    "name": "Alma-Marceau",
+    "ref:FR:STIF": "71290",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.30099,
+      "latitude": 48.86477
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-anvers",
+    "name": "Anvers",
+    "ref:FR:STIF": "71419",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.34467,
+      "latitude": 48.88297
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-argentine",
+    "name": "Argentine",
+    "ref:FR:STIF": "71348",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.29013,
+      "latitude": 48.87534
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-arts-et-metiers",
+    "name": "Arts et Métiers",
+    "ref:FR:STIF": "71293",
+    "postalCode": "75003",
+    "coordinates": {
+      "longitude": 2.35673,
+      "latitude": 48.86545
+    },
+    "lines": ["metro-3", "metro-11"]
+  },
+  {
+    "id": "station-assemblee-nationale",
+    "name": "Assemblée Nationale",
+    "ref:FR:STIF": "73642",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.321,
+      "latitude": 48.86079
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-auber",
+    "name": "Auber",
+    "ref:FR:STIF": "478926",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.32993,
+      "latitude": 48.87216
+    },
+    "lines": ["rer-a"]
+  },
+  {
+    "id": "station-avenue-du-president-kennedy",
+    "name": "Avenue du Président Kennedy",
+    "ref:FR:STIF": "71212",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27949,
+      "latitude": 48.85365
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-avenue-emile-zola",
+    "name": "Avenue Émile Zola",
+    "ref:FR:STIF": "71158",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29502,
+      "latitude": 48.847
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-avenue-foch",
+    "name": "Avenue Foch",
+    "ref:FR:STIF": "71321",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27481,
+      "latitude": 48.86983
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-avenue-henri-martin",
+    "name": "Avenue Henri Martin",
+    "ref:FR:STIF": "71286",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27216,
+      "latitude": 48.86546
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-avron",
+    "name": "Avron",
+    "ref:FR:STIF": "71697",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.398,
+      "latitude": 48.85191
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-balard",
+    "name": "Balard",
+    "ref:FR:STIF": "71073",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.27833,
+      "latitude": 48.8363
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-barbes-rochechouart",
+    "name": "Barbès-Rochechouart",
+    "ref:FR:STIF": "71426",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.35014,
+      "latitude": 48.88361
+    },
+    "lines": ["metro-2", "metro-4"]
+  },
+  {
+    "id": "station-bastille",
+    "name": "Bastille",
+    "ref:FR:STIF": "463564",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.36897,
+      "latitude": 48.85296
+    },
+    "lines": ["metro-1", "metro-5", "metro-8"]
+  },
+  {
+    "id": "station-bel-air",
+    "name": "Bel-Air",
+    "ref:FR:STIF": "73650",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.40092,
+      "latitude": 48.84134
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-belleville",
+    "name": "Belleville",
+    "ref:FR:STIF": "71853",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.37666,
+      "latitude": 48.87207
+    },
+    "lines": ["metro-2", "metro-11"]
+  },
+  {
+    "id": "station-bercy",
+    "name": "Bercy",
+    "ref:FR:STIF": "71607",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.37973,
+      "latitude": 48.8402
+    },
+    "lines": ["metro-6", "metro-14"]
+  },
+  {
+    "id": "station-bibliotheque-francois-mitterrand",
+    "name": "Bibliothèque François Mitterrand",
+    "ref:FR:STIF": "71572",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.37718,
+      "latitude": 48.82939
+    },
+    "lines": ["metro-14", "rer-c"]
+  },
+  {
+    "id": "station-bir-hakeim",
+    "name": "Bir-Hakeim",
+    "ref:FR:STIF": "473829",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.28933,
+      "latitude": 48.85394
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-blanche",
+    "name": "Blanche",
+    "ref:FR:STIF": "71420",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.33338,
+      "latitude": 48.88356
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-boissiere",
+    "name": "Boissière",
+    "ref:FR:STIF": "71301",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.29006,
+      "latitude": 48.86698
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-bolivar",
+    "name": "Bolivar",
+    "ref:FR:STIF": "71920",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.3745,
+      "latitude": 48.88067
+    },
+    "lines": ["metro-7bis"]
+  },
+  {
+    "id": "station-bonne-nouvelle",
+    "name": "Bonne Nouvelle",
+    "ref:FR:STIF": "71320",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.34849,
+      "latitude": 48.87059
+    },
+    "lines": ["metro-8", "metro-9"]
+  },
+  {
+    "id": "station-botzaris",
+    "name": "Botzaris",
+    "ref:FR:STIF": "71906",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38857,
+      "latitude": 48.87949
+    },
+    "lines": ["metro-7bis"]
+  },
+  {
+    "id": "station-boucicaut",
+    "name": "Boucicaut",
+    "ref:FR:STIF": "412992",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.28795,
+      "latitude": 48.84109
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-boulainvilliers",
+    "name": "Boulainvilliers",
+    "ref:FR:STIF": "71229",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27479,
+      "latitude": 48.85697
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-bourse",
+    "name": "Bourse",
+    "ref:FR:STIF": "73635",
+    "postalCode": "75002",
+    "coordinates": {
+      "longitude": 2.34138,
+      "latitude": 48.86865
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-breguet-sabin",
+    "name": "Bréguet-Sabin",
+    "ref:FR:STIF": "73621",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37021,
+      "latitude": 48.85614
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-brochant",
+    "name": "Brochant",
+    "ref:FR:STIF": "73661",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.32017,
+      "latitude": 48.89059
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-buttes-chaumont",
+    "name": "Buttes-Chaumont",
+    "ref:FR:STIF": "71900",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38161,
+      "latitude": 48.87851
+    },
+    "lines": ["metro-7bis"]
+  },
+  {
+    "id": "station-buzenval",
+    "name": "Buzenval",
+    "ref:FR:STIF": "479928",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40193,
+      "latitude": 48.85198
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-cadet",
+    "name": "Cadet",
+    "ref:FR:STIF": "71351",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.34457,
+      "latitude": 48.87601
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-cambronne",
+    "name": "Cambronne",
+    "ref:FR:STIF": "71167",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.30297,
+      "latitude": 48.84751
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-campo-formio",
+    "name": "Campo Formio",
+    "ref:FR:STIF": "71063",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35857,
+      "latitude": 48.83515
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-cardinal-lemoine",
+    "name": "Cardinal Lemoine",
+    "ref:FR:STIF": "71153",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.35162,
+      "latitude": 48.84666
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-censier-daubenton",
+    "name": "Censier-Daubenton",
+    "ref:FR:STIF": "71100",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.35161,
+      "latitude": 48.84023
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-champ-de-mars",
+    "name": "Champ de Mars",
+    "ref:FR:STIF": "73844",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.2898,
+      "latitude": 48.85646
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-champs-elysees-clemenceau",
+    "name": "Champs-Élysées – Clemenceau",
+    "ref:FR:STIF": "71305",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.31372,
+      "latitude": 48.86775
+    },
+    "lines": ["metro-1", "metro-13"]
+  },
+  {
+    "id": "station-chardon-lagache",
+    "name": "Chardon Lagache",
+    "ref:FR:STIF": "71141",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.26644,
+      "latitude": 48.8452
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-charles-de-gaulle-etoile",
+    "name": "Charles de Gaulle-Étoile",
+    "ref:FR:STIF": "71347",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.29551,
+      "latitude": 48.87473
+    },
+    "lines": ["metro-1", "metro-2", "metro-6", "rer-a"]
+  },
+  {
+    "id": "station-charles-michels",
+    "name": "Charles Michels",
+    "ref:FR:STIF": "71156",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.286,
+      "latitude": 48.84653
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-charonne",
+    "name": "Charonne",
+    "ref:FR:STIF": "73647",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.3847,
+      "latitude": 48.85509
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-chateau-d-eau",
+    "name": "Château d'Eau",
+    "ref:FR:STIF": "71333",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.35615,
+      "latitude": 48.87262
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-chateau-landon",
+    "name": "Château-Landon",
+    "ref:FR:STIF": "474149",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.36197,
+      "latitude": 48.87844
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-chateau-rouge",
+    "name": "Château Rouge",
+    "ref:FR:STIF": "71469",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.34956,
+      "latitude": 48.88671
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-chaussee-d-antin-la-fayette",
+    "name": "Chaussée d'Antin - La Fayette",
+    "ref:FR:STIF": "73689",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.3342,
+      "latitude": 48.87303
+    },
+    "lines": ["metro-7", "metro-9"]
+  },
+  {
+    "id": "station-chemin-vert",
+    "name": "Chemin Vert",
+    "ref:FR:STIF": "73622",
+    "postalCode": "75003",
+    "coordinates": {
+      "longitude": 2.36818,
+      "latitude": 48.8571
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-chevaleret",
+    "name": "Chevaleret",
+    "ref:FR:STIF": "73651",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36813,
+      "latitude": 48.83495
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-cite",
+    "name": "Cité",
+    "ref:FR:STIF": "71223",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.34732,
+      "latitude": 48.85494
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-cite-universitaire",
+    "name": "Cité Universitaire",
+    "ref:FR:STIF": "70623",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.33898,
+      "latitude": 48.82109
+    },
+    "lines": ["rer-b"]
+  },
+  {
+    "id": "station-cluny-la-sorbonne",
+    "name": "Cluny-La Sorbonne",
+    "ref:FR:STIF": "73619",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.34427,
+      "latitude": 48.85105
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-colonel-fabien",
+    "name": "Colonel Fabien",
+    "ref:FR:STIF": "71893",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.37081,
+      "latitude": 48.87761
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-commerce",
+    "name": "Commerce",
+    "ref:FR:STIF": "71132",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29395,
+      "latitude": 48.84479
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-concorde",
+    "name": "Concorde",
+    "ref:FR:STIF": "71298",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.32273,
+      "latitude": 48.86642
+    },
+    "lines": ["metro-1", "metro-8", "metro-12"]
+  },
+  {
+    "id": "station-convention",
+    "name": "Convention",
+    "ref:FR:STIF": "71075",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29623,
+      "latitude": 48.8371
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-corentin-cariou",
+    "name": "Corentin Cariou",
+    "ref:FR:STIF": "72031",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38216,
+      "latitude": 48.89466
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-corvisart",
+    "name": "Corvisart",
+    "ref:FR:STIF": "71013",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35041,
+      "latitude": 48.82979
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-cour-saint-emilion",
+    "name": "Cour Saint-Émilion",
+    "ref:FR:STIF": "71576",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.38663,
+      "latitude": 48.83334
+    },
+    "lines": ["metro-14"]
+  },
+  {
+    "id": "station-courcelles",
+    "name": "Courcelles",
+    "ref:FR:STIF": "71376",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.30407,
+      "latitude": 48.87933
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-couronnes",
+    "name": "Couronnes",
+    "ref:FR:STIF": "71834",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.38054,
+      "latitude": 48.86909
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-crimee",
+    "name": "Crimée",
+    "ref:FR:STIF": "72013",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.37709,
+      "latitude": 48.89091
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-danube",
+    "name": "Danube",
+    "ref:FR:STIF": "71930",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.39401,
+      "latitude": 48.88182
+    },
+    "lines": ["metro-7bis"]
+  },
+  {
+    "id": "station-daumesnil",
+    "name": "Daumesnil",
+    "ref:FR:STIF": "71614",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.39594,
+      "latitude": 48.8395
+    },
+    "lines": ["metro-6", "metro-8"]
+  },
+  {
+    "id": "station-denfert-rochereau",
+    "name": "Denfert-Rochereau",
+    "ref:FR:STIF": "71056",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.3326,
+      "latitude": 48.83361
+    },
+    "lines": ["metro-4", "metro-6", "rer-b"]
+  },
+  {
+    "id": "station-dugommier",
+    "name": "Dugommier",
+    "ref:FR:STIF": "71606",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.38962,
+      "latitude": 48.83904
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-dupleix",
+    "name": "Dupleix",
+    "ref:FR:STIF": "71197",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29361,
+      "latitude": 48.85043
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-duroc",
+    "name": "Duroc",
+    "ref:FR:STIF": "71159",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.31671,
+      "latitude": 48.84702
+    },
+    "lines": ["metro-10", "metro-13"]
+  },
+  {
+    "id": "station-ecole-militaire",
+    "name": "École Militaire",
+    "ref:FR:STIF": "71224",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.3064,
+      "latitude": 48.85489
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-edgar-quinet",
+    "name": "Edgar Quinet",
+    "ref:FR:STIF": "71108",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32638,
+      "latitude": 48.84066
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-eglise-d-auteuil",
+    "name": "Église d'Auteuil",
+    "ref:FR:STIF": "71166",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.26914,
+      "latitude": 48.84715
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-etienne-marcel",
+    "name": "Étienne Marcel",
+    "ref:FR:STIF": "479068",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.34962,
+      "latitude": 48.86397
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-europe",
+    "name": "Europe",
+    "ref:FR:STIF": "73617",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.32227,
+      "latitude": 48.87877
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-exelmans",
+    "name": "Exelmans",
+    "ref:FR:STIF": "71124",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.25961,
+      "latitude": 48.84241
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-faidherbe-chaligny",
+    "name": "Faidherbe Chaligny",
+    "ref:FR:STIF": "74001",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.38409,
+      "latitude": 48.85018
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-falguiere",
+    "name": "Falguière",
+    "ref:FR:STIF": "73641",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.31785,
+      "latitude": 48.84447
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-felix-faure",
+    "name": "Félix Faure",
+    "ref:FR:STIF": "71137",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29191,
+      "latitude": 48.84275
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-filles-du-calvaire",
+    "name": "Filles du Calvaire",
+    "ref:FR:STIF": "71277",
+    "postalCode": "75003",
+    "coordinates": {
+      "longitude": 2.36666,
+      "latitude": 48.86326
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-franklin-d-roosevelt",
+    "name": "Franklin D. Roosevelt",
+    "ref:FR:STIF": "71318",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.30906,
+      "latitude": 48.86907
+    },
+    "lines": ["metro-1", "metro-9"]
+  },
+  {
+    "id": "station-gaite",
+    "name": "Gaîté",
+    "ref:FR:STIF": "73675",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32249,
+      "latitude": 48.83863
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-gambetta",
+    "name": "Gambetta",
+    "ref:FR:STIF": "71808",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.39783,
+      "latitude": 48.86507
+    },
+    "lines": ["metro-3", "metro-3bis"]
+  },
+  {
+    "id": "station-george-v",
+    "name": "George V",
+    "ref:FR:STIF": "71328",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.30056,
+      "latitude": 48.87202
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-glaciere",
+    "name": "Glacière",
+    "ref:FR:STIF": "71026",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.34351,
+      "latitude": 48.83113
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-goncourt",
+    "name": "Goncourt",
+    "ref:FR:STIF": "71840",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37109,
+      "latitude": 48.86996
+    },
+    "lines": ["metro-11"]
+  },
+  {
+    "id": "station-grands-boulevards",
+    "name": "Grands Boulevards",
+    "ref:FR:STIF": "71326",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.34456,
+      "latitude": 48.87126
+    },
+    "lines": ["metro-8", "metro-9"]
+  },
+  {
+    "id": "station-guy-moquet",
+    "name": "Guy Môquet",
+    "ref:FR:STIF": "71528",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.32722,
+      "latitude": 48.89221
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-haussmann-saint-lazare",
+    "name": "Haussmann-Saint-Lazare",
+    "ref:FR:STIF": "73688",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.32672,
+      "latitude": 48.87503
+    },
+    "lines": ["rer-e"]
+  },
+  {
+    "id": "station-havre-caumartin",
+    "name": "Havre-Caumartin",
+    "ref:FR:STIF": "482368",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.32762,
+      "latitude": 48.87361
+    },
+    "lines": ["metro-3", "metro-9"]
+  },
+  {
+    "id": "station-hotel-de-ville",
+    "name": "Hôtel de Ville",
+    "ref:FR:STIF": "415852",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.35129,
+      "latitude": 48.85746
+    },
+    "lines": ["metro-1", "metro-11"]
+  },
+  {
+    "id": "station-iena",
+    "name": "Iéna",
+    "ref:FR:STIF": "71294",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.29416,
+      "latitude": 48.86479
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-invalides",
+    "name": "Invalides",
+    "ref:FR:STIF": "71274",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.31377,
+      "latitude": 48.8611
+    },
+    "lines": ["metro-8", "metro-13", "rer-c"]
+  },
+  {
+    "id": "station-jacques-bonsergent",
+    "name": "Jacques Bonsergent",
+    "ref:FR:STIF": "71322",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.3614,
+      "latitude": 48.8704
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-jasmin",
+    "name": "Jasmin",
+    "ref:FR:STIF": "73657",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.26818,
+      "latitude": 48.8525
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-jaures",
+    "name": "Jaurès",
+    "ref:FR:STIF": "71940",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.37078,
+      "latitude": 48.88243
+    },
+    "lines": ["metro-2", "metro-5", "metro-7bis"]
+  },
+  {
+    "id": "station-javel-andre-citroen",
+    "name": "Javel - André Citroën",
+    "ref:FR:STIF": "71150",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.27822,
+      "latitude": 48.84666
+    },
+    "lines": ["metro-10", "rer-c"]
+  },
+  {
+    "id": "station-jourdain",
+    "name": "Jourdain",
+    "ref:FR:STIF": "71868",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.38942,
+      "latitude": 48.87511
+    },
+    "lines": ["metro-11"]
+  },
+  {
+    "id": "station-jules-joffrin",
+    "name": "Jules Joffrin",
+    "ref:FR:STIF": "71521",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.34476,
+      "latitude": 48.89242
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-jussieu",
+    "name": "Jussieu",
+    "ref:FR:STIF": "71148",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.35498,
+      "latitude": 48.84605
+    },
+    "lines": ["metro-7", "metro-10"]
+  },
+  {
+    "id": "station-kleber",
+    "name": "Kléber",
+    "ref:FR:STIF": "73656",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.29324,
+      "latitude": 48.87126
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-la-chapelle",
+    "name": "La Chapelle",
+    "ref:FR:STIF": "71434",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.3604,
+      "latitude": 48.8844
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-la-fourche",
+    "name": "La Fourche",
+    "ref:FR:STIF": "71474",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.32578,
+      "latitude": 48.88718
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-la-motte-picquet-grenelle",
+    "name": "La Motte Picquet-Grenelle",
+    "ref:FR:STIF": "71199",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.29873,
+      "latitude": 48.8493
+    },
+    "lines": ["metro-6", "metro-8", "metro-10"]
+  },
+  {
+    "id": "station-la-muette",
+    "name": "La Muette",
+    "ref:FR:STIF": "474150",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27415,
+      "latitude": 48.85805
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-la-tour-maubourg",
+    "name": "La Tour Maubourg",
+    "ref:FR:STIF": "71242",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.31057,
+      "latitude": 48.85773
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-lamarck-caulaincourt",
+    "name": "Lamarck-Caulaincourt",
+    "ref:FR:STIF": "71492",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.33876,
+      "latitude": 48.88967
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-laumiere",
+    "name": "Laumière",
+    "ref:FR:STIF": "71957",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.37872,
+      "latitude": 48.88497
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-le-peletier",
+    "name": "Le Peletier",
+    "ref:FR:STIF": "478885",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.34058,
+      "latitude": 48.87497
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-ledru-rollin",
+    "name": "Ledru Rollin",
+    "ref:FR:STIF": "71693",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.3751,
+      "latitude": 48.85152
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-les-gobelins",
+    "name": "Les Gobelins",
+    "ref:FR:STIF": "71076",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35254,
+      "latitude": 48.83593
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-liege",
+    "name": "Liège",
+    "ref:FR:STIF": "71382",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.32702,
+      "latitude": 48.87963
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-louis-blanc",
+    "name": "Louis Blanc",
+    "ref:FR:STIF": "71407",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.36469,
+      "latitude": 48.88107
+    },
+    "lines": ["metro-7", "metro-7bis"]
+  },
+  {
+    "id": "station-lourmel",
+    "name": "Lourmel",
+    "ref:FR:STIF": "71086",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.28214,
+      "latitude": 48.83873
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-louvre-rivoli",
+    "name": "Louvre-Rivoli",
+    "ref:FR:STIF": "73630",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.34111,
+      "latitude": 48.86081
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-luxembourg",
+    "name": "Luxembourg",
+    "ref:FR:STIF": "71161",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.33976,
+      "latitude": 48.84543
+    },
+    "lines": ["rer-b"]
+  },
+  {
+    "id": "station-mabillon",
+    "name": "Mabillon",
+    "ref:FR:STIF": "73639",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.3355,
+      "latitude": 48.85302
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-madeleine",
+    "name": "Madeleine",
+    "ref:FR:STIF": "71324",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.32573,
+      "latitude": 48.87018
+    },
+    "lines": ["metro-8", "metro-12", "metro-14"]
+  },
+  {
+    "id": "station-magenta",
+    "name": "Magenta",
+    "ref:FR:STIF": "478733",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.35873,
+      "latitude": 48.88078
+    },
+    "lines": ["rer-e"]
+  },
+  {
+    "id": "station-maison-blanche",
+    "name": "Maison Blanche",
+    "ref:FR:STIF": "70645",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.3588,
+      "latitude": 48.8218
+    },
+    "lines": ["metro-7", "metro-14"]
+  },
+  {
+    "id": "station-malesherbes",
+    "name": "Malesherbes",
+    "ref:FR:STIF": "71416",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.30905,
+      "latitude": 48.88289
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-maraichers",
+    "name": "Maraîchers",
+    "ref:FR:STIF": "71703",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40609,
+      "latitude": 48.85273
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-marcadet-poissonniers",
+    "name": "Marcadet-Poissonniers",
+    "ref:FR:STIF": "71511",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.34972,
+      "latitude": 48.89145
+    },
+    "lines": ["metro-4", "metro-12"]
+  },
+  {
+    "id": "station-marx-dormoy",
+    "name": "Marx Dormoy",
+    "ref:FR:STIF": "71510",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.36,
+      "latitude": 48.89049
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-maubert-mutualite",
+    "name": "Maubert-Mutualité",
+    "ref:FR:STIF": "71190",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.34821,
+      "latitude": 48.85009
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-menilmontant",
+    "name": "Ménilmontant",
+    "ref:FR:STIF": "71815",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.3836,
+      "latitude": 48.86645
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-michel-ange-auteuil",
+    "name": "Michel Ange-Auteuil",
+    "ref:FR:STIF": "71206",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.26415,
+      "latitude": 48.84792
+    },
+    "lines": ["metro-9", "metro-10"]
+  },
+  {
+    "id": "station-michel-ange-molitor",
+    "name": "Michel Ange-Molitor",
+    "ref:FR:STIF": "73658",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.26168,
+      "latitude": 48.84515
+    },
+    "lines": ["metro-9", "metro-10"]
+  },
+  {
+    "id": "station-michel-bizot",
+    "name": "Michel Bizot",
+    "ref:FR:STIF": "71595",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.40233,
+      "latitude": 48.83712
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-mirabeau",
+    "name": "Mirabeau",
+    "ref:FR:STIF": "71162",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27276,
+      "latitude": 48.84713
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-miromesnil",
+    "name": "Miromesnil",
+    "ref:FR:STIF": "71346",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.3146,
+      "latitude": 48.87375
+    },
+    "lines": ["metro-9", "metro-13"]
+  },
+  {
+    "id": "station-monceau",
+    "name": "Monceau",
+    "ref:FR:STIF": "73671",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.30877,
+      "latitude": 48.88033
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-montgallet",
+    "name": "Montgallet",
+    "ref:FR:STIF": "71631",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.39048,
+      "latitude": 48.84407
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-mouton-duvernet",
+    "name": "Mouton-Duvernet",
+    "ref:FR:STIF": "73653",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32971,
+      "latitude": 48.83111
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-musee-d-orsay",
+    "name": "Musée d'Orsay",
+    "ref:FR:STIF": "71269",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.32676,
+      "latitude": 48.86035
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-nation",
+    "name": "Nation",
+    "ref:FR:STIF": "71673",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.39556,
+      "latitude": 48.84812
+    },
+    "lines": ["metro-1", "metro-2", "metro-6", "metro-9", "rer-a"]
+  },
+  {
+    "id": "station-nationale",
+    "name": "Nationale",
+    "ref:FR:STIF": "71043",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36286,
+      "latitude": 48.83322
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-notre-dame-de-lorette",
+    "name": "Notre-Dame-de-Lorette",
+    "ref:FR:STIF": "71350",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.3375,
+      "latitude": 48.87605
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-notre-dame-des-champs",
+    "name": "Notre-Dame-des-Champs",
+    "ref:FR:STIF": "71138",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.32878,
+      "latitude": 48.84494
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-oberkampf",
+    "name": "Oberkampf",
+    "ref:FR:STIF": "71803",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.36796,
+      "latitude": 48.86499
+    },
+    "lines": ["metro-5", "metro-9"]
+  },
+  {
+    "id": "station-odeon",
+    "name": "Odéon",
+    "ref:FR:STIF": "73618",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.34017,
+      "latitude": 48.85212
+    },
+    "lines": ["metro-4", "metro-10"]
+  },
+  {
+    "id": "station-olympiades",
+    "name": "Olympiades",
+    "ref:FR:STIF": "71557",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36717,
+      "latitude": 48.82716
+    },
+    "lines": ["metro-14"]
+  },
+  {
+    "id": "station-opera",
+    "name": "Opéra",
+    "ref:FR:STIF": "71337",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.33176,
+      "latitude": 48.87058
+    },
+    "lines": ["metro-3", "metro-7", "metro-8"]
+  },
+  {
+    "id": "station-ourcq",
+    "name": "Ourcq",
+    "ref:FR:STIF": "71972",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38591,
+      "latitude": 48.88686
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-palais-royal-musee-du-louvre",
+    "name": "Palais Royal - Musée du Louvre",
+    "ref:FR:STIF": "71297",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.33669,
+      "latitude": 48.86259
+    },
+    "lines": ["metro-1", "metro-7"]
+  },
+  {
+    "id": "station-parmentier",
+    "name": "Parmentier",
+    "ref:FR:STIF": "71801",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37458,
+      "latitude": 48.86525
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-passy",
+    "name": "Passy",
+    "ref:FR:STIF": "71237",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.28581,
+      "latitude": 48.85745
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-pasteur",
+    "name": "Pasteur",
+    "ref:FR:STIF": "71125",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.31263,
+      "latitude": 48.84277
+    },
+    "lines": ["metro-6", "metro-12"]
+  },
+  {
+    "id": "station-pelleport",
+    "name": "Pelleport",
+    "ref:FR:STIF": "71828",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40156,
+      "latitude": 48.86844
+    },
+    "lines": ["metro-3bis"]
+  },
+  {
+    "id": "station-pere-lachaise",
+    "name": "Père Lachaise",
+    "ref:FR:STIF": "71787",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.38686,
+      "latitude": 48.86265
+    },
+    "lines": ["metro-2", "metro-3"]
+  },
+  {
+    "id": "station-pereire-levallois",
+    "name": "Pereire-Levallois",
+    "ref:FR:STIF": "71453",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.2985,
+      "latitude": 48.88547
+    },
+    "lines": ["metro-3", "rer-c"]
+  },
+  {
+    "id": "station-pernety",
+    "name": "Pernety",
+    "ref:FR:STIF": "412687",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.31862,
+      "latitude": 48.83423
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-philippe-auguste",
+    "name": "Philippe Auguste",
+    "ref:FR:STIF": "71751",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.39086,
+      "latitude": 48.85806
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-picpus",
+    "name": "Picpus",
+    "ref:FR:STIF": "71639",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.40129,
+      "latitude": 48.84506
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-pigalle",
+    "name": "Pigalle",
+    "ref:FR:STIF": "71409",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.3377,
+      "latitude": 48.88224
+    },
+    "lines": ["metro-2", "metro-12"]
+  },
+  {
+    "id": "station-place-d-italie",
+    "name": "Place d'Italie",
+    "ref:FR:STIF": "71033",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35578,
+      "latitude": 48.83111
+    },
+    "lines": ["metro-5", "metro-6", "metro-7"]
+  },
+  {
+    "id": "station-place-de-clichy",
+    "name": "Place de Clichy",
+    "ref:FR:STIF": "71435",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.32789,
+      "latitude": 48.8839
+    },
+    "lines": ["metro-2", "metro-13"]
+  },
+  {
+    "id": "station-place-des-fetes",
+    "name": "Place des Fêtes",
+    "ref:FR:STIF": "71885",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.39302,
+      "latitude": 48.87688
+    },
+    "lines": ["metro-7bis", "metro-11"]
+  },
+  {
+    "id": "station-place-monge",
+    "name": "Place Monge",
+    "ref:FR:STIF": "71133",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.35222,
+      "latitude": 48.84287
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-plaisance",
+    "name": "Plaisance",
+    "ref:FR:STIF": "71039",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.31412,
+      "latitude": 48.83183
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-poissonniere",
+    "name": "Poissonnière",
+    "ref:FR:STIF": "71363",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.34878,
+      "latitude": 48.8771
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-pont-cardinet",
+    "name": "Pont Cardinet",
+    "ref:FR:STIF": "71475",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.31445,
+      "latitude": 48.88889
+    },
+    "lines": ["metro-14", "transilien-l"]
+  },
+  {
+    "id": "station-pont-de-l-alma",
+    "name": "Pont de l'Alma",
+    "ref:FR:STIF": "71271",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.30099,
+      "latitude": 48.86266
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-pont-du-garigliano",
+    "name": "Pont du Garigliano",
+    "ref:FR:STIF": "74002",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.27046,
+      "latitude": 48.83909
+    },
+    "lines": ["rer-c"]
+  },
+  {
+    "id": "station-pont-marie",
+    "name": "Pont Marie",
+    "ref:FR:STIF": "71217",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.35716,
+      "latitude": 48.85358
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-pont-neuf",
+    "name": "Pont Neuf",
+    "ref:FR:STIF": "71253",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.34223,
+      "latitude": 48.85855
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-port-royal",
+    "name": "Port Royal",
+    "ref:FR:STIF": "71106",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.3371,
+      "latitude": 48.84003
+    },
+    "lines": ["rer-b"]
+  },
+  {
+    "id": "station-porte-d-auteuil",
+    "name": "Porte d'Auteuil",
+    "ref:FR:STIF": "71169",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.25774,
+      "latitude": 48.84797
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-porte-d-italie",
+    "name": "Porte d'Italie",
+    "ref:FR:STIF": "70596",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35971,
+      "latitude": 48.81922
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-porte-d-ivry",
+    "name": "Porte d'Ivry",
+    "ref:FR:STIF": "70636",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36929,
+      "latitude": 48.82136
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-porte-d-orleans",
+    "name": "Porte d'Orléans",
+    "ref:FR:STIF": "70657",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32558,
+      "latitude": 48.82341
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-porte-dauphine",
+    "name": "Porte Dauphine",
+    "ref:FR:STIF": "474152",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27708,
+      "latitude": 48.87147
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-porte-de-bagnolet",
+    "name": "Porte de Bagnolet",
+    "ref:FR:STIF": "71799",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40803,
+      "latitude": 48.8646
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-porte-de-champerret",
+    "name": "Porte de Champerret",
+    "ref:FR:STIF": "71450",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.29353,
+      "latitude": 48.88601
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-porte-de-charenton",
+    "name": "Porte de Charenton",
+    "ref:FR:STIF": "71579",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.40031,
+      "latitude": 48.83274
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-porte-de-choisy",
+    "name": "Porte de Choisy",
+    "ref:FR:STIF": "70604",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36453,
+      "latitude": 48.81988
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-porte-de-clichy",
+    "name": "Porte de Clichy",
+    "ref:FR:STIF": "71545",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.31405,
+      "latitude": 48.89447
+    },
+    "lines": ["metro-13", "metro-14", "rer-c"]
+  },
+  {
+    "id": "station-porte-de-clignancourt",
+    "name": "Porte de Clignancourt",
+    "ref:FR:STIF": "478883",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.34485,
+      "latitude": 48.8974
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-porte-de-la-chapelle",
+    "name": "Porte de la Chapelle",
+    "ref:FR:STIF": "72064",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.35951,
+      "latitude": 48.89725
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-porte-de-la-villette",
+    "name": "Porte de la Villette",
+    "ref:FR:STIF": "72430",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38551,
+      "latitude": 48.89739
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-porte-de-montreuil",
+    "name": "Porte de Montreuil",
+    "ref:FR:STIF": "71710",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.41189,
+      "latitude": 48.85377
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-porte-de-pantin",
+    "name": "Porte de Pantin",
+    "ref:FR:STIF": "71989",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.39178,
+      "latitude": 48.88842
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-porte-de-saint-cloud",
+    "name": "Porte de Saint-Cloud",
+    "ref:FR:STIF": "71084",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.25712,
+      "latitude": 48.83796
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-porte-de-saint-ouen",
+    "name": "Porte de Saint-Ouen",
+    "ref:FR:STIF": "72078",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.32894,
+      "latitude": 48.89737
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-porte-de-vanves",
+    "name": "Porte de Vanves",
+    "ref:FR:STIF": "71006",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.30553,
+      "latitude": 48.8278
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-porte-de-versailles",
+    "name": "Porte de Versailles",
+    "ref:FR:STIF": "71045",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.28802,
+      "latitude": 48.83245
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-porte-de-vincennes",
+    "name": "Porte de Vincennes",
+    "ref:FR:STIF": "71663",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40809,
+      "latitude": 48.84734
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-porte-des-lilas",
+    "name": "Porte des Lilas",
+    "ref:FR:STIF": "71889",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.4066,
+      "latitude": 48.87714
+    },
+    "lines": ["metro-3bis", "metro-11"]
+  },
+  {
+    "id": "station-porte-doree",
+    "name": "Porte Dorée",
+    "ref:FR:STIF": "71591",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.40538,
+      "latitude": 48.83479
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-porte-maillot",
+    "name": "Porte Maillot",
+    "ref:FR:STIF": "71379",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.28352,
+      "latitude": 48.8778
+    },
+    "lines": ["metro-1", "rer-c", "rer-e"]
+  },
+  {
+    "id": "station-pre-saint-gervais",
+    "name": "Pré Saint-Gervais",
+    "ref:FR:STIF": "71911",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.39847,
+      "latitude": 48.88027
+    },
+    "lines": ["metro-7bis"]
+  },
+  {
+    "id": "station-pyramides",
+    "name": "Pyramides",
+    "ref:FR:STIF": "73788",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.33431,
+      "latitude": 48.86582
+    },
+    "lines": ["metro-7", "metro-14"]
+  },
+  {
+    "id": "station-pyrenees",
+    "name": "Pyrénées",
+    "ref:FR:STIF": "71864",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.38532,
+      "latitude": 48.87388
+    },
+    "lines": ["metro-11"]
+  },
+  {
+    "id": "station-quai-de-la-gare",
+    "name": "Quai de la Gare",
+    "ref:FR:STIF": "71597",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.37283,
+      "latitude": 48.83705
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-quai-de-la-rapee",
+    "name": "Quai de la Rapée",
+    "ref:FR:STIF": "71637",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.36591,
+      "latitude": 48.84648
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-quatre-septembre",
+    "name": "Quatre Septembre",
+    "ref:FR:STIF": "71313",
+    "postalCode": "75002",
+    "coordinates": {
+      "longitude": 2.33623,
+      "latitude": 48.86964
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-rambuteau",
+    "name": "Rambuteau",
+    "ref:FR:STIF": "71273",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.3535,
+      "latitude": 48.8612
+    },
+    "lines": ["metro-11"]
+  },
+  {
+    "id": "station-ranelagh",
+    "name": "Ranelagh",
+    "ref:FR:STIF": "71243",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27011,
+      "latitude": 48.85549
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-raspail",
+    "name": "Raspail",
+    "ref:FR:STIF": "71088",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.33075,
+      "latitude": 48.83896
+    },
+    "lines": ["metro-4", "metro-6"]
+  },
+  {
+    "id": "station-reaumur-sebastopol",
+    "name": "Réaumur Sébastopol",
+    "ref:FR:STIF": "73636",
+    "postalCode": "75002",
+    "coordinates": {
+      "longitude": 2.35209,
+      "latitude": 48.86661
+    },
+    "lines": ["metro-3", "metro-4"]
+  },
+  {
+    "id": "station-rennes",
+    "name": "Rennes",
+    "ref:FR:STIF": "73640",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.32778,
+      "latitude": 48.84846
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-republique",
+    "name": "République",
+    "ref:FR:STIF": "71311",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.36375,
+      "latitude": 48.86765
+    },
+    "lines": ["metro-3", "metro-5", "metro-8", "metro-9", "metro-11"]
+  },
+  {
+    "id": "station-reuilly-diderot",
+    "name": "Reuilly-Diderot",
+    "ref:FR:STIF": "71654",
+    "postalCode": "75012",
+    "coordinates": {
+      "longitude": 2.38613,
+      "latitude": 48.84715
+    },
+    "lines": ["metro-1", "metro-8"]
+  },
+  {
+    "id": "station-richard-lenoir",
+    "name": "Richard Lenoir",
+    "ref:FR:STIF": "73648",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37191,
+      "latitude": 48.85987
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-richelieu-drouot",
+    "name": "Richelieu-Drouot",
+    "ref:FR:STIF": "71330",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.33866,
+      "latitude": 48.87194
+    },
+    "lines": ["metro-8", "metro-9"]
+  },
+  {
+    "id": "station-riquet",
+    "name": "Riquet",
+    "ref:FR:STIF": "71977",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.37346,
+      "latitude": 48.88797
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-rome",
+    "name": "Rome",
+    "ref:FR:STIF": "71408",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.3218,
+      "latitude": 48.88233
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-rosa-parks",
+    "name": "Rosa Parks",
+    "ref:FR:STIF": "73798",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.37382,
+      "latitude": 48.89658
+    },
+    "lines": ["rer-e"]
+  },
+  {
+    "id": "station-rue-de-la-pompe",
+    "name": "Rue de la Pompe",
+    "ref:FR:STIF": "71292",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.27844,
+      "latitude": 48.86394
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-rue-des-boulets",
+    "name": "Rue des Boulets",
+    "ref:FR:STIF": "71694",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.38963,
+      "latitude": 48.85217
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-rue-du-bac",
+    "name": "Rue du Bac",
+    "ref:FR:STIF": "71227",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.32582,
+      "latitude": 48.8552
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-rue-saint-maur",
+    "name": "Rue Saint-Maur",
+    "ref:FR:STIF": "71795",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37974,
+      "latitude": 48.86429
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-saint-ambroise",
+    "name": "Saint-Ambroise",
+    "ref:FR:STIF": "71781",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.37394,
+      "latitude": 48.86148
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-saint-augustin",
+    "name": "Saint-Augustin",
+    "ref:FR:STIF": "73690",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.322,
+      "latitude": 48.87448
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-saint-fargeau",
+    "name": "Saint-Fargeau",
+    "ref:FR:STIF": "71860",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.40451,
+      "latitude": 48.8721
+    },
+    "lines": ["metro-3bis"]
+  },
+  {
+    "id": "station-saint-francois-xavier",
+    "name": "Saint-François-Xavier",
+    "ref:FR:STIF": "71204",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.31441,
+      "latitude": 48.85144
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-saint-georges",
+    "name": "Saint-Georges",
+    "ref:FR:STIF": "71366",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.33786,
+      "latitude": 48.87817
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-saint-germain-des-pres",
+    "name": "Saint-Germain-des-Prés",
+    "ref:FR:STIF": "71216",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.33378,
+      "latitude": 48.85372
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-saint-jacques",
+    "name": "Saint-Jacques",
+    "ref:FR:STIF": "71041",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.33714,
+      "latitude": 48.8329
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-saint-marcel",
+    "name": "Saint-Marcel",
+    "ref:FR:STIF": "71092",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.36097,
+      "latitude": 48.83843
+    },
+    "lines": ["metro-5"]
+  },
+  {
+    "id": "station-saint-michel",
+    "name": "Saint-Michel",
+    "ref:FR:STIF": "73620",
+    "postalCode": "75005",
+    "coordinates": {
+      "longitude": 2.3442,
+      "latitude": 48.85294
+    },
+    "lines": ["metro-4", "rer-b", "rer-c"]
+  },
+  {
+    "id": "station-saint-paul",
+    "name": "Saint-Paul",
+    "ref:FR:STIF": "71222",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.36096,
+      "latitude": 48.85524
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-saint-philippe-du-roule",
+    "name": "Saint-Philippe du Roule",
+    "ref:FR:STIF": "71334",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.31002,
+      "latitude": 48.87205
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-saint-placide",
+    "name": "Saint-Placide",
+    "ref:FR:STIF": "71184",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.32679,
+      "latitude": 48.84688
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-saint-sebastien-froissart",
+    "name": "Saint-Sébastien-Froissart",
+    "ref:FR:STIF": "71777",
+    "postalCode": "75003",
+    "coordinates": {
+      "longitude": 2.36721,
+      "latitude": 48.86117
+    },
+    "lines": ["metro-8"]
+  },
+  {
+    "id": "station-saint-sulpice",
+    "name": "Saint-Sulpice",
+    "ref:FR:STIF": "71202",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.3307,
+      "latitude": 48.85107
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-segur",
+    "name": "Ségur",
+    "ref:FR:STIF": "71157",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.3074,
+      "latitude": 48.84707
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-sentier",
+    "name": "Sentier",
+    "ref:FR:STIF": "73634",
+    "postalCode": "75002",
+    "coordinates": {
+      "longitude": 2.34655,
+      "latitude": 48.86751
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-sevres-babylone",
+    "name": "Sèvres-Babylone",
+    "ref:FR:STIF": "71203",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.32646,
+      "latitude": 48.8514
+    },
+    "lines": ["metro-10", "metro-12"]
+  },
+  {
+    "id": "station-sevres-lecourbe",
+    "name": "Sèvres-Lecourbe",
+    "ref:FR:STIF": "71144",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.30953,
+      "latitude": 48.84563
+    },
+    "lines": ["metro-6"]
+  },
+  {
+    "id": "station-simplon",
+    "name": "Simplon",
+    "ref:FR:STIF": "71556",
+    "postalCode": "75018",
+    "coordinates": {
+      "longitude": 2.34743,
+      "latitude": 48.89434
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-solferino",
+    "name": "Solférino",
+    "ref:FR:STIF": "71270",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.32317,
+      "latitude": 48.8585
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-stalingrad",
+    "name": "Stalingrad",
+    "ref:FR:STIF": "71961",
+    "postalCode": "75019",
+    "coordinates": {
+      "longitude": 2.36759,
+      "latitude": 48.88447
+    },
+    "lines": ["metro-2", "metro-5", "metro-7"]
+  },
+  {
+    "id": "station-strasbourg-saint-denis",
+    "name": "Strasbourg-Saint-Denis",
+    "ref:FR:STIF": "73633",
+    "postalCode": "75010",
+    "coordinates": {
+      "longitude": 2.35404,
+      "latitude": 48.86948
+    },
+    "lines": ["metro-4", "metro-8", "metro-9"]
+  },
+  {
+    "id": "station-sully-morland",
+    "name": "Sully-Morland",
+    "ref:FR:STIF": "71201",
+    "postalCode": "75004",
+    "coordinates": {
+      "longitude": 2.36152,
+      "latitude": 48.85162
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-telegraphe",
+    "name": "Télégraphe",
+    "ref:FR:STIF": "71870",
+    "postalCode": "75020",
+    "coordinates": {
+      "longitude": 2.39887,
+      "latitude": 48.87547
+    },
+    "lines": ["metro-11"]
+  },
+  {
+    "id": "station-temple",
+    "name": "Temple",
+    "ref:FR:STIF": "71296",
+    "postalCode": "75003",
+    "coordinates": {
+      "longitude": 2.3608,
+      "latitude": 48.86651
+    },
+    "lines": ["metro-3"]
+  },
+  {
+    "id": "station-ternes",
+    "name": "Ternes",
+    "ref:FR:STIF": "71367",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.29831,
+      "latitude": 48.87797
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-tolbiac",
+    "name": "Tolbiac",
+    "ref:FR:STIF": "71001",
+    "postalCode": "75013",
+    "coordinates": {
+      "longitude": 2.35725,
+      "latitude": 48.82643
+    },
+    "lines": ["metro-7"]
+  },
+  {
+    "id": "station-trinite-d-estienne-d-orves",
+    "name": "Trinité d'Estienne d'Orves",
+    "ref:FR:STIF": "71355",
+    "postalCode": "75009",
+    "coordinates": {
+      "longitude": 2.33311,
+      "latitude": 48.87633
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-trocadero",
+    "name": "Trocadéro",
+    "ref:FR:STIF": "71285",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.28691,
+      "latitude": 48.86334
+    },
+    "lines": ["metro-6", "metro-9"]
+  },
+  {
+    "id": "station-tuileries",
+    "name": "Tuileries",
+    "ref:FR:STIF": "71284",
+    "postalCode": "75001",
+    "coordinates": {
+      "longitude": 2.33013,
+      "latitude": 48.86434
+    },
+    "lines": ["metro-1"]
+  },
+  {
+    "id": "station-vaneau",
+    "name": "Vaneau",
+    "ref:FR:STIF": "71170",
+    "postalCode": "75006",
+    "coordinates": {
+      "longitude": 2.32126,
+      "latitude": 48.84882
+    },
+    "lines": ["metro-10"]
+  },
+  {
+    "id": "station-varenne",
+    "name": "Varenne",
+    "ref:FR:STIF": "71232",
+    "postalCode": "75007",
+    "coordinates": {
+      "longitude": 2.31506,
+      "latitude": 48.85687
+    },
+    "lines": ["metro-13"]
+  },
+  {
+    "id": "station-vaugirard",
+    "name": "Vaugirard",
+    "ref:FR:STIF": "71091",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.30111,
+      "latitude": 48.83952
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-vavin",
+    "name": "Vavin",
+    "ref:FR:STIF": "71117",
+    "postalCode": "75014",
+    "coordinates": {
+      "longitude": 2.32901,
+      "latitude": 48.84222
+    },
+    "lines": ["metro-4"]
+  },
+  {
+    "id": "station-victor-hugo",
+    "name": "Victor Hugo",
+    "ref:FR:STIF": "71315",
+    "postalCode": "75016",
+    "coordinates": {
+      "longitude": 2.28534,
+      "latitude": 48.8698
+    },
+    "lines": ["metro-2"]
+  },
+  {
+    "id": "station-villiers",
+    "name": "Villiers",
+    "ref:FR:STIF": "71403",
+    "postalCode": "75008",
+    "coordinates": {
+      "longitude": 2.31472,
+      "latitude": 48.88109
+    },
+    "lines": ["metro-2", "metro-3"]
+  },
+  {
+    "id": "station-volontaires",
+    "name": "Volontaires",
+    "ref:FR:STIF": "71113",
+    "postalCode": "75015",
+    "coordinates": {
+      "longitude": 2.30795,
+      "latitude": 48.84151
+    },
+    "lines": ["metro-12"]
+  },
+  {
+    "id": "station-voltaire",
+    "name": "Voltaire",
+    "ref:FR:STIF": "71750",
+    "postalCode": "75011",
+    "coordinates": {
+      "longitude": 2.38002,
+      "latitude": 48.85788
+    },
+    "lines": ["metro-9"]
+  },
+  {
+    "id": "station-wagram",
+    "name": "Wagram",
+    "ref:FR:STIF": "71423",
+    "postalCode": "75017",
+    "coordinates": {
+      "longitude": 2.30467,
+      "latitude": 48.88381
+    },
+    "lines": ["metro-3"]
+  }
+]

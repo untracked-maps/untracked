@@ -62,7 +62,7 @@ const LAST_PRIORITY_AT_CLOSE_ZOOM = 2.5;
 
 const WITHOUT_FAMILY: Shown = { from: 18, order: 5 };
 
-const NEVER_SHOWN_WITHOUT_FAMILY = 'school';
+const NEVER_SHOWN_WITHOUT_FAMILY: readonly string[] = ['school', 'station'];
 
 const PRIORITIES: Readonly<Record<Family, number | undefined>> = {
   food: 0,
@@ -90,7 +90,7 @@ const shownWithFamily = (minzoom: number, priority: number | undefined): Shown =
     : { from: Math.min(minzoom, zoomOfFamily(priority)), order: priority };
 
 const shownWithoutFamily = (kind: string): Shown | undefined =>
-  kind === NEVER_SHOWN_WITHOUT_FAMILY ? undefined : WITHOUT_FAMILY;
+  NEVER_SHOWN_WITHOUT_FAMILY.includes(kind) ? undefined : WITHOUT_FAMILY;
 
 const shownFromAfar = ({ family, minzoom, rank }: Place): Shown | undefined =>
   family === undefined ? undefined : { from: minzoom, order: rank };

@@ -39,9 +39,9 @@ const GARCIA_BUTTON = /^Café Garcia/u;
 
 const cafes = (): HTMLElement => screen.getByRole('region', { name: 'Cafés' });
 
-export const ChipsOfferRestaurantsCafesAndPharmaciesInThatOrder: Story = {
+export const ChipsOfferRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
   play: async () => {
-    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Restaurants Cafés Pharmacies');
+    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Restaurants Cafés Metro Pharmacies');
   }
 };
 
@@ -768,6 +768,47 @@ export const PlacesTellTheirStateAfterTheirKind: Story = {
     await expect(screen.getByRole('button', { name: GARCIA_BUTTON })).toHaveAccessibleName(
       'Café Garcia Café · state of Café Garcia'
     );
+  }
+};
+
+const VAVIN: Place = { ...GARCIA, id: 'station-vavin', name: 'Vavin', kind: 'station' };
+
+const RASPAIL: Place = { ...GARCIA, id: 'station-raspail', name: 'Raspail', kind: 'station' };
+
+const METRO: KindSearch = {
+  status: 'found',
+  category: 'metro',
+  places: [VAVIN, RASPAIL],
+  framed: true,
+  timetabled: ['station-vavin']
+};
+
+const VAVIN_BUTTON = /^Vavin/u;
+
+const RASPAIL_BUTTON = /^Raspail/u;
+
+const passages = createRawSnippet((place: () => Place, timetabled: () => boolean) => ({
+  render: (): string => `<span>${timetabled() ? 'departures' : 'no departures'} of ${place().name}</span>`
+}));
+
+export const StationsTellTheirDeparturesInsteadOfTheirKind: Story = {
+  args: { search: of(METRO), passages },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: VAVIN_BUTTON })).toHaveAccessibleName('Vavin departures of Vavin');
+  }
+};
+
+export const StationsBeyondTheFirstFiveTellNoDepartures: Story = {
+  args: { search: of(METRO), passages },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: RASPAIL_BUTTON })).toHaveAccessibleName('Raspail no departures of Raspail');
+  }
+};
+
+export const StationsTellOnlyTheirNameWithoutDepartures: Story = {
+  args: { search: of(METRO) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: VAVIN_BUTTON })).toHaveAccessibleName('Vavin');
   }
 };
 

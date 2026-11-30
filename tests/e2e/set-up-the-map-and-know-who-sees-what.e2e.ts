@@ -8,7 +8,7 @@ const ONLY_DECLARED_SERVICES =
 
 const DARK_SURFACE = 'rgb(28, 31, 36)';
 
-const ROW_WITH_BAKERIES = /Restaurants\s*Cafés\s*Pharmacies\s*Bakeries/u;
+const ROW_WITH_BAKERIES = /Restaurants\s*Cafés\s*Metro\s*Pharmacies\s*Bakeries/u;
 
 const policy = (page: Page): Locator => page.locator('meta[http-equiv="content-security-policy"]');
 

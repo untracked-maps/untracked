@@ -29,6 +29,7 @@ type FakeZone = {
   readonly streetViewBox: FakeBox;
   readonly postcodes: readonly string[];
   readonly landmarks: readonly FakePlace[];
+  readonly transitStations: readonly FakePlace[];
   readonly beyond: readonly FakePlaceBeyond[];
   readonly districts: readonly FakeDistrictOfZone[];
 };

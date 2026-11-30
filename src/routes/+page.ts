@@ -57,7 +57,7 @@ import { type Photos, showPhotos } from '#features/places/abilities/show-photos/
 import { type PlaceDot, showPlaces } from '#features/places/abilities/show-places/domain/show-places';
 import { prerenderedPlaces as prerenderedPlacesOnMap } from '#features/places/abilities/show-places/implementation/prerendered/prerendered-places';
 import { openedStationOf } from '#features/places/abilities/show-station/domain/opened-station';
-import { type StationView, showStation } from '#features/places/abilities/show-station/domain/show-station';
+import { type Station, type StationView, showStation } from '#features/places/abilities/show-station/domain/show-station';
 import type { Coordinates } from '#features/places/abilities/show-station/domain/station-exits';
 import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
 import { pageShown } from '#features/places/abilities/show-station/implementation/browser/page-shown';
@@ -210,6 +210,8 @@ const now = (): number => Date.now();
 
 type HomeStation = {
   readonly view: Observable<StationView>;
+  readonly rowViewOf: (id: string) => Observable<StationView>;
+  readonly rowStationOf: (id: string) => Observable<Station>;
   readonly lines: Observable<string | undefined>;
   readonly touched: Observable<Coordinates>;
   readonly touch: (at: Coordinates) => void;
@@ -219,13 +221,22 @@ const stationUrlOf = (id: string): string => resolve('/data/stations/[id].json',
 
 const homeStation = (sheet: Observable<PlaceSheet>): HomeStation => {
   const touched = new Subject<Coordinates>();
-  const view: Observable<StationView> = browser
-    ? showStation({
-        loadStation: prerenderedStation(fetchFile, stationUrlOf),
-        loadDepartures: fakeDepartures({ fetchFile, urlOf: stationUrlOf, now, failingAt: [] })
-      })({ opened: sheet.pipe(map(openedPlaceOf), map(openedStationOf)), time: clock(now), shown: pageShown(document) })
-    : of({ status: 'none' });
-  return { view, lines: view.pipe(map(linesServed)), touched, touch: (at): void => touched.next(at) };
+  const loadStation = prerenderedStation(fetchFile, stationUrlOf);
+  const stationShown = showStation({
+    loadStation,
+    loadDepartures: fakeDepartures({ fetchFile, urlOf: stationUrlOf, now, failingAt: [] })
+  });
+  const shownFrom = (opened: Observable<string | undefined>): Observable<StationView> =>
+    browser ? stationShown({ opened, time: clock(now), shown: pageShown(document) }) : of({ status: 'none' });
+  const view = shownFrom(sheet.pipe(map(openedPlaceOf), map(openedStationOf)));
+  return {
+    view,
+    rowViewOf: (id): Observable<StationView> => shownFrom(of(id)),
+    rowStationOf: loadStation,
+    lines: view.pipe(map(linesServed)),
+    touched,
+    touch: (at): void => touched.next(at)
+  };
 };
 
 type ListHours = {

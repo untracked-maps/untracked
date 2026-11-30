@@ -9,17 +9,18 @@
 ### Scenario: The visitor comes for the first time
 
 - Given no choice of categories on this device
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ### Scenario: Every other category waits among the hidden ones
 
 - Given no choice of categories on this device
 - Then the hidden categories start with "bars, fast-food, bakeries"
 
-### Scenario: The Métro waits for its own step
+### Scenario: The Métro waits among the means of getting around
 
 - Given no choice of categories on this device
-- Then the category "metro" is not offered
+- When the visitor hides the category "metro"
+- Then the hidden categories start with "metro, bars, fast-food"
 
 ## Rule: A category shown joins the end of the row
 
@@ -27,13 +28,13 @@
 
 - Given no choice of categories on this device
 - When the visitor shows the category "bakeries"
-- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies, bakeries"
 
 ### Scenario: The visitor hides a category of the row
 
 - Given no choice of categories on this device
 - When the visitor hides the category "cafes"
-- Then the row of categories is "restaurants, pharmacies"
+- Then the row of categories is "restaurants, metro, pharmacies"
 
 ### Scenario: A category hidden goes to the top of the hidden ones
 
@@ -46,6 +47,7 @@
 - Given no choice of categories on this device
 - When the visitor hides the category "restaurants"
 - And the visitor hides the category "cafes"
+- And the visitor hides the category "metro"
 - And the visitor hides the category "pharmacies"
 - Then the row of categories is empty
 
@@ -55,31 +57,31 @@
 
 - Given no choice of categories on this device
 - When the visitor moves the category "pharmacies" up
-- Then the row of categories is "restaurants, pharmacies, cafes"
+- Then the row of categories is "restaurants, cafes, pharmacies, metro"
 
 ### Scenario: The visitor moves a category down
 
 - Given no choice of categories on this device
 - When the visitor moves the category "restaurants" down
-- Then the row of categories is "cafes, restaurants, pharmacies"
+- Then the row of categories is "cafes, restaurants, metro, pharmacies"
 
 ### Scenario: The first category goes no higher
 
 - Given no choice of categories on this device
 - When the visitor moves the category "restaurants" up
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ### Scenario: A hidden category does not move
 
 - Given no choice of categories on this device
 - When the visitor moves the category "bakeries" up
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ### Scenario: The last category goes no lower
 
 - Given no choice of categories on this device
 - When the visitor moves the category "pharmacies" down
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ## Rule: The visitor gives a category a name of their own
 
@@ -121,13 +123,13 @@
 
 - Given no choice of categories on this device
 - When the visitor shows every category of "health-and-animals"
-- Then the row of categories is "restaurants, cafes, pharmacies, doctors, hospitals, vets, pet-shops"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies, doctors, hospitals, vets, pet-shops"
 
 ### Scenario: The visitor hides a whole group
 
 - Given no choice of categories on this device
 - When the visitor hides every category of "food-and-drink"
-- Then the row of categories is "pharmacies"
+- Then the row of categories is "metro, pharmacies"
 
 ### Scenario: The visitor takes a whole group back
 
@@ -135,7 +137,7 @@
 - When the visitor moves the category "pharmacies" up
 - And the visitor hides every category of "food-and-drink"
 - And the visitor takes the last change back
-- Then the row of categories is "restaurants, pharmacies, cafes"
+- Then the row of categories is "restaurants, cafes, pharmacies, metro"
 
 ### Scenario: Only the last whole change is taken back
 
@@ -143,7 +145,7 @@
 - When the visitor shows every category of "health-and-animals"
 - And the visitor takes the last change back
 - And the visitor takes the last change back
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ### Scenario: A change made since cannot be lost by taking a whole group back
 
@@ -151,7 +153,7 @@
 - When the visitor shows every category of "health-and-animals"
 - And the visitor hides the category "cafes"
 - And the visitor takes the last change back
-- Then the row of categories is "restaurants, pharmacies, doctors, hospitals, vets, pet-shops"
+- Then the row of categories is "restaurants, metro, pharmacies, doctors, hospitals, vets, pet-shops"
 
 ## Rule: The visitor goes back to the original categories, and can take it back
 
@@ -161,7 +163,7 @@
 - When the visitor shows the category "bakeries"
 - And the visitor hides the category "cafes"
 - And the visitor goes back to the original categories
-- Then the row of categories is "restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
 ### Scenario: Going back to the original categories erases the names given
 
@@ -186,7 +188,7 @@
 - When the visitor shows the category "bakeries"
 - And the visitor names the category "cafes" "Mes cafés"
 - And the visitor comes back to the categories later
-- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies, bakeries"
 
 ### Scenario: A choice kept by an earlier visit is read back
 
@@ -206,12 +208,17 @@
 ### Scenario: A category of the row added by a later version joins its end
 
 - Given the categories "bakeries" shown on this device, and no other
-- Then the row of categories is "bakeries, restaurants, cafes, pharmacies"
+- Then the row of categories is "bakeries, restaurants, cafes, metro, pharmacies"
 
-### Scenario: The Métro kept by another version is left out
+### Scenario: A choice kept before the Métro could be chosen gets it at the end of its row
+
+- Given the categories "bakeries, pharmacies" shown on this device, and no other
+- Then the row of categories is "bakeries, pharmacies, restaurants, cafes, metro"
+
+### Scenario: The Métro kept by a choice is read back
 
 - Given the categories "metro, bakeries" shown on this device
-- Then the row of categories is "bakeries"
+- Then the row of categories is "metro, bakeries"
 
 ### Scenario: A name kept too long keeps its first 20 characters
 
@@ -222,4 +229,4 @@
 
 - Given a device that cannot keep a choice of categories
 - When the visitor shows the category "bakeries"
-- Then the row of categories is "restaurants, cafes, pharmacies, bakeries"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies, bakeries"

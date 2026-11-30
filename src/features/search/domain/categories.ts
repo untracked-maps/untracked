@@ -128,7 +128,7 @@ const CATEGORIES: Readonly<Record<CategoryKey, readonly [PlaceKind, ...PlaceKind
 
 const kindsOf = (category: CategoryKey): readonly PlaceKind[] => CATEGORIES[category];
 
-const CHIPS: readonly CategoryKey[] = ['restaurants', 'cafes', 'pharmacies'];
+const CHIPS: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
 
 type CustomisedCategory = {
   readonly category: CategoryKey;

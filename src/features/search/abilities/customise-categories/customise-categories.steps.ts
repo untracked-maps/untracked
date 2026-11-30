@@ -175,16 +175,6 @@ Then('the hidden categories start with {string}', function theHiddenStartWith(th
 });
 
 Then(
-  'the category {string} is not offered',
-  function theCategoryIsNotOffered(this: CustomiseCategoriesWorld, category: string) {
-    assert.equal(
-      shown(this).some((customised) => customised.category === category),
-      false
-    );
-  }
-);
-
-Then(
   'the category {string} is named {string}',
   function theCategoryIsNamed(this: CustomiseCategoriesWorld, category: string, name: string) {
     assert.equal(nameIn(this, category), name);

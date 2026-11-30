@@ -67,9 +67,10 @@ const isFirstOf = (customised: CustomisedCategory, index: number, all: CategoryC
 
 const ordered = (choice: CategoryChoice): CategoryChoice => [...choice.filter(isShown), ...choice.filter(isHidden)];
 
-const ORIGINAL_CHOICE: CategoryChoice = ordered(
-  EDITABLE.map((category) => customisedOf(category, undefined, CHIPS.includes(category)))
-);
+const ORIGINAL_CHOICE: CategoryChoice = [
+  ...CHIPS.map((category) => customisedOf(category, undefined, true)),
+  ...EDITABLE.filter((category) => !CHIPS.includes(category)).map((category) => customisedOf(category, undefined, false))
+];
 
 const isMissingFrom =
   (choice: CategoryChoice) =>

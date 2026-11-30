@@ -3,6 +3,7 @@ import type { FakeZone } from '../../fake-zone';
 import ARRONDISSEMENTS_FILE from './arrondissements.json' with { type: 'json' };
 import { beyond } from './beyond';
 import { landmarks } from './landmarks';
+import { transitStations } from './transit-stations';
 
 const PARIS: FakeZone = {
   id: 'fake-paris',
@@ -15,6 +16,7 @@ const PARIS: FakeZone = {
   streetViewBox: { west: 2.224, south: 48.815, east: 2.47, north: 48.902 },
   postcodes: ARRONDISSEMENTS_FILE.map(({ postcode }) => postcode),
   landmarks: landmarks(),
+  transitStations: transitStations(),
   beyond: beyond(),
   districts: ARRONDISSEMENTS_FILE
 };

@@ -14,6 +14,7 @@ const SAINT_MALO: FakeZone = {
   streetViewBox: { west: -2.04, south: 48.62, east: -1.95, north: 48.66 },
   postcodes: ['35400'],
   landmarks: [],
+  transitStations: [],
   beyond: [],
   districts: []
 };

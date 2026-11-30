@@ -2,6 +2,7 @@
   import { type Observable, Subject, startWith } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
+  import LineBadge from '#libraries/design/line-badge.svelte';
   import '#libraries/design/tokens.css';
   import type { StationView } from '../../domain/show-station';
   import type { Coordinates } from '../../domain/station-exits';
@@ -21,13 +22,6 @@
   const opened = new Subject<string>();
 
   const allExitsOf = opened.pipe(startWith(undefined));
-
-  const coloured =
-    (colour: string, textColour: string) =>
-    (badge: HTMLElement): void => {
-      badge.style.setProperty('background-color', colour);
-      badge.style.setProperty('color', textColour);
-    };
 </script>
 
 {#if $station.status === 'open'}
@@ -42,13 +36,13 @@
         <ul class="departures">
           {#each $station.departures.lines as line (`${line.ref}|${line.destination}`)}
             <li>
-              <span
-                class={['badge', line.mode === 'subway' && 'round']}
-                role="img"
-                aria-label={lineName(line)}
-                {@attach coloured(line.colour, line.textColour)}
-                >{line.ref}</span
-              >
+              <LineBadge
+                reference={line.ref}
+                name={lineName(line)}
+                colour={line.colour}
+                textColour={line.textColour}
+                round={line.mode === 'subway'}
+              />
               <span class="destination">{line.destination}</span>
               <span class="times">
                 {#if line.live}
@@ -123,27 +117,6 @@
     align-items: center;
     min-block-size: 3rem;
     border-block-end: 1px solid var(--line);
-  }
-
-  .badge {
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: 1.625rem;
-    block-size: 1.5rem;
-    padding: 0 0.4375rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-    border-radius: 0.4375rem;
-  }
-
-  .badge.round {
-    inline-size: 1.625rem;
-    min-inline-size: 1.625rem;
-    block-size: 1.625rem;
-    padding: 0;
-    border-radius: 50%;
   }
 
   .destination {

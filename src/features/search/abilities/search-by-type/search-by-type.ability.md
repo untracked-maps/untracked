@@ -145,6 +145,33 @@
 - When the visitor looks for "parks"
 - Then the visitor is told that no such place is near
 
+## Rule: The Métro lists 8 stations of the visible map, one per name
+
+### Scenario: Many stations are near
+
+- Given 12 places of kind "station" around the centre of the map
+- When the visitor looks for "metro"
+- Then 8 places are listed
+
+### Scenario: A station drawn twice is listed once, at its nearest point
+
+- Given these places around the map
+  | name      | kind    | longitude | latitude |
+  | --------- | ------- | --------- | -------- |
+  | Opéra     | station | 2.3600    | 48.8566  |
+  | Madeleine | station | 2.3540    | 48.8566  |
+  | Opéra     | station | 2.3530    | 48.8566  |
+- When the visitor looks for "metro"
+- Then the stations listed are "Opéra at 2.353, Madeleine at 2.354"
+
+## Rule: The first 5 stations of the Métro tell their departures
+
+### Scenario: Eight stations are near
+
+- Given 8 places of kind "station" around the centre of the map
+- When the visitor looks for "metro"
+- Then the departures are told for "station 0, station 1, station 2, station 3, station 4"
+
 ## Rule: The list follows the map once the visitor stops moving it, without moving it again
 
 ### Background:
