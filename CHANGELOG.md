@@ -1,3 +1,9 @@
+# [1.34.0](https://github.com/untracked-maps/untracked/compare/v1.33.0...v1.34.0) (2026-11-30)
+
+### Features
+
+* let the visitor customise the categories of the row ([#230](https://github.com/untracked-maps/untracked/issues/230)) ([ec23c19](https://github.com/untracked-maps/untracked/commit/ec23c19f037beecd283fae3392f8c0e9d4af5691))
+
 # [1.33.0](https://github.com/untracked-maps/untracked/compare/v1.32.0...v1.33.0) (2026-11-29)
 
 ### Features
