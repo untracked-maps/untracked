@@ -1,7 +1,7 @@
 import { firstValueFrom, of, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { otherPlacesHidden, placesPinned } from './category-on-map';
+import { isPinned, otherPlacesHidden, placesPinned } from './category-on-map';
 import type { KindSearch } from './search-by-type';
 
 const SEARCHING: KindSearch = { status: 'searching', category: 'bakeries' };
@@ -46,5 +46,15 @@ describe('the places pinned on the map', () => {
 
   it('are none while the category is looked for', async () => {
     expect(await firstValueFrom(placesPinned(of(SEARCHING)))).toBeUndefined();
+  });
+});
+
+describe('a category on the map', () => {
+  it('pins places once it is found', () => {
+    expect(isPinned({ category: 'bakeries', places: [NOEL] })).toBe(true);
+  });
+
+  it('pins nothing before', () => {
+    expect(isPinned(undefined)).toBe(false);
   });
 });
