@@ -34,8 +34,7 @@ const withNamesIn =
 const inOrderOf = (choice: CategoryChoice): readonly Vocabulary[] => {
   const row = rowOf(choice).map(({ category }) => category);
   const first = row.flatMap((category) => VOCABULARIES.filter((vocabulary) => vocabulary.category === category));
-  const others = VOCABULARIES.filter(({ category }) => !row.includes(category));
-  return [...first, ...others].map(withNamesIn(choice));
+  return [...first, ...VOCABULARIES].map(withNamesIn(choice));
 };
 
 const isNamedIn =

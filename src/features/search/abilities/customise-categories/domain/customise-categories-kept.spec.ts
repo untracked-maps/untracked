@@ -1,4 +1,4 @@
-import { from, lastValueFrom, type Observable, of, Subject, throwError, toArray } from 'rxjs';
+import { from, lastValueFrom, NEVER, type Observable, of, Subject, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type CategoryChoice, type CategoryKey, rowOf } from '../../../domain/categories';
 import { type CategoryEdit, customiseCategories, type StoreChoice, type StoredChoice } from './customise-categories';
@@ -110,5 +110,19 @@ describe('the device that keeps the choice', () => {
         )
       )
     ).toHaveLength(4);
+  });
+
+  it('is read again once nobody watches the choice any more', () => {
+    const reads: number[] = [];
+    const choice$ = customiseCategories({
+      storedChoice: () => {
+        reads.push(reads.length);
+        return of([]);
+      },
+      storeChoice: SILENT
+    })({ edits: NEVER });
+    choice$.subscribe().unsubscribe();
+    choice$.subscribe().unsubscribe();
+    expect(reads).toHaveLength(2);
   });
 });

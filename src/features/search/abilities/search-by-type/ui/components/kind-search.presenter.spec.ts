@@ -112,4 +112,8 @@ describe('category that can be added to the row', () => {
   it('is not a category the visitor cannot choose', () => {
     expect(addableIn([{ category: 'florists', hidden: true }], 'metro')).toBe(false);
   });
+
+  it('is found among the other categories of the choice', () => {
+    expect(addableIn([{ category: 'restaurants' }, { category: 'florists', hidden: true }], 'florists')).toBe(true);
+  });
 });

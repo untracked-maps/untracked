@@ -49,7 +49,7 @@ const isHidden = (customised: CustomisedCategory): boolean => !isShown(customise
 
 const nameOf = (name: string | undefined): string | undefined => {
   const trimmed = name?.trim().slice(0, LONGEST_NAME).trim();
-  return trimmed === undefined || trimmed === '' ? undefined : trimmed;
+  return trimmed === '' ? undefined : trimmed;
 };
 
 const customisedOf = (category: CategoryKey, name: string | undefined, shown: boolean): CustomisedCategory => {
@@ -82,7 +82,7 @@ const choiceFrom = (stored: CategoryChoice): CategoryChoice => {
     .filter(isFirstOf)
     .map((customised) => shownAs(customised, isShown(customised)));
   const missing = ORIGINAL_CHOICE.filter(isMissingFrom(read));
-  return ordered([...read.filter(isShown), ...missing.filter(isShown), ...read.filter(isHidden), ...missing.filter(isHidden)]);
+  return ordered([...read, ...missing]);
 };
 
 const without = (choice: CategoryChoice, categories: readonly CategoryKey[]): CategoryChoice =>

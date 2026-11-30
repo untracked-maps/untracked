@@ -81,6 +81,23 @@ describe('a whole group', () => {
   });
 });
 
+describe('a whole group, among the other categories', () => {
+  it('keeps every category once shown', async () => {
+    expect(await choiceWith([{ kind: 'group', group: 'health-and-animals', shown: true }])).toHaveLength(58);
+  });
+
+  it('leaves its hidden categories where they were once hidden', async () => {
+    expect(
+      (
+        await hiddenWith([
+          { kind: 'shown', category: 'pharmacies', shown: false },
+          { kind: 'group', group: 'food-and-drink', shown: false }
+        ])
+      ).slice(0, 3)
+    ).toEqual(['restaurants', 'cafes', 'pharmacies']);
+  });
+});
+
 describe('the original categories', () => {
   it('come back when asked', async () => {
     expect(

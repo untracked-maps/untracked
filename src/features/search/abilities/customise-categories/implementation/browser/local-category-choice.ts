@@ -13,17 +13,13 @@ type LocalCategoryChoice = {
 
 type Fields = Readonly<Record<string, unknown>>;
 
-const isObject = (value: unknown): value is Fields => typeof value === 'object' && value !== null;
-
 const KNOWN_CATEGORIES: ReadonlySet<unknown> = new Set(CATEGORY_KEYS);
 
 const isCategory = (value: unknown): value is CategoryKey => KNOWN_CATEGORIES.has(value);
 
 const customisedOf = (value: unknown): CategoryChoice => {
-  if (!isObject(value)) {
-    return [];
-  }
-  const { category, name, hidden } = value;
+  const fields: Fields = Object.fromEntries(Object.entries(new Object(value)));
+  const { category, name, hidden } = fields;
   return isCategory(category)
     ? [{ category, ...(typeof name === 'string' ? { name } : {}), ...(hidden === true ? { hidden } : {}) }]
     : [];
