@@ -17,26 +17,31 @@ const DIRECTIONS: readonly (readonly [string, readonly string[]])[] = Object.ent
 
 const LINES: readonly Omit<FakeLine, 'directions'>[] = LINES_FILE;
 
-const servedBy =
+const servedBy = (id: string): readonly FakeLine[] =>
+  LINES.filter((line) => line.id === id).flatMap(({ tags }) =>
+    DIRECTIONS.filter(([lineId]) => lineId === id).map(([, directions]) => ({ id, tags, directions }))
+  );
+
+const skipping =
   (skipped: readonly string[]) =>
-  (id: string): readonly FakeLine[] =>
-    LINES.filter((line) => line.id === id).flatMap(({ tags }) =>
-      DIRECTIONS.filter(([lineId]) => lineId === id).map(([, directions]) => ({
-        id,
-        tags,
-        directions: directions.filter((direction) => !skipped.includes(direction))
-      }))
-    );
+  (line: FakeLine): FakeLine => ({
+    ...line,
+    directions: line.directions.filter((direction) => !skipped.includes(direction))
+  });
 
 const stationOf = ([id, { tags, lines, exits, skippedDirections }]: readonly [string, StationEntry]): FakeStation => ({
   id,
   tags,
-  lines: lines.flatMap(servedBy(skippedDirections)),
+  lines: lines.flatMap(servedBy).map(skipping(skippedDirections)),
   exits
 });
 
-const transitStationOf = ([id, lines, reference]: readonly [string, readonly string[], string]): FakeStation =>
-  stationOf([id, { tags: { 'ref:FR:STIF': reference }, lines, exits: [], skippedDirections: [] }]);
+const transitStationOf = ([id, lines, reference]: readonly [string, readonly string[], string]): FakeStation => ({
+  id,
+  tags: { 'ref:FR:STIF': reference },
+  lines: lines.flatMap(servedBy),
+  exits: []
+});
 
 const stations = (): readonly FakeStation[] => [
   ...Object.entries(ENTRIES).map(stationOf),

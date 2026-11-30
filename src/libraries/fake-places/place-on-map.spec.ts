@@ -153,6 +153,10 @@ describe('a fake place on the map without a dot', () => {
     expect(onMapWithoutDot(place('station', 0))).not.toHaveProperty('family');
   });
 
+  it('ranks as an unknown monument', () => {
+    expect(onMapWithoutDot(place('station', 0)).rank).toBe(99);
+  });
+
   it('shows from the zoom of an unknown monument', () => {
     expect(onMapWithoutDot(place('station', 0)).minzoom).toBe(16.5);
   });

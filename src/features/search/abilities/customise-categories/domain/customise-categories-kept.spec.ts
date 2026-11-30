@@ -18,6 +18,10 @@ const hiddenBut = (shown: readonly CategoryKey[]): CategoryChoice =>
     .filter((category) => !shown.includes(category))
     .map((category) => ({ category, hidden: true }));
 
+const KEPT_BY_A_LATER_VERSION: CategoryChoice = JSON.parse(
+  JSON.stringify([{ category: 'pharmacies' }, { category: 'cinemas-drive-in' }, ...hiddenBut(['pharmacies'])])
+);
+
 const BAKERIES_SHOWN: CategoryEdit = { kind: 'shown', category: 'bakeries', shown: true };
 
 const storing = (edits: readonly CategoryEdit[]): Promise<readonly CategoryChoice[]> => {
@@ -50,6 +54,10 @@ describe('the choice kept on the device', () => {
     expect(await rowRead([{ category: 'pharmacies' }, { category: 'pharmacies' }, ...hiddenBut(['pharmacies'])])).toEqual([
       'pharmacies'
     ]);
+  });
+
+  it('leaves out a category unknown to this version', async () => {
+    expect(await rowRead(KEPT_BY_A_LATER_VERSION)).toEqual(['pharmacies']);
   });
 
   it('reads the Métro back', async () => {
