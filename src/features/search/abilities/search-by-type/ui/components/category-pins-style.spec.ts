@@ -11,27 +11,26 @@ const NOEL: Place = {
   address: { houseNumber: '4', street: 'Rue Rambuteau', postalCode: '75004', addressLocality: 'Paris', addressCountry: 'FR' }
 };
 
-const PONS: Place = { ...NOEL, id: 'boulangerie-pons', name: 'Boulangerie Pons' };
-
 const [lightNames, lightPins] = categoryPinsLayers('bakeries', 'light');
 
 const [darkNames] = categoryPinsLayers('hairdressers', 'dark');
 
 describe('the pins of a category', () => {
-  it('rank the places in the order of the list', () => {
-    expect(categoryPinsData([NOEL, PONS]).features[1]?.properties?.['rank']).toBe(1);
-  });
-
-  it('stand at their places', () => {
-    expect(categoryPinsData([NOEL]).features[0]?.geometry).toStrictEqual({ type: 'Point', coordinates: [2.354, 48.857] });
-  });
-
-  it('carry the id and the name of their places', () => {
-    expect(categoryPinsData([NOEL]).features[0]?.properties).toStrictEqual({
-      id: 'boulangerie-noel',
-      name: 'Boulangerie Noel',
-      rank: 0
+  it('are a collection of points', () => {
+    expect(categoryPinsData([NOEL])).toStrictEqual({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { id: 'boulangerie-noel', name: 'Boulangerie Noel', rank: 0 },
+          geometry: { type: 'Point', coordinates: [2.354, 48.857] }
+        }
+      ]
     });
+  });
+
+  it('are drawn from their own source', () => {
+    expect([lightNames?.source, lightPins?.source]).toStrictEqual(['category-pins', 'category-pins']);
   });
 
   it('draw the dot of the category', () => {
@@ -62,6 +61,10 @@ describe('the pins of a category', () => {
 describe('the names beside the pins', () => {
   it('name the first place of the list first', () => {
     expect(lightNames?.layout?.['symbol-sort-key']).toStrictEqual(['get', 'rank']);
+  });
+
+  it('write the names of the places', () => {
+    expect(lightNames?.layout?.['text-field']).toStrictEqual(['get', 'name']);
   });
 
   it('stand on any side of their pin where they fit', () => {

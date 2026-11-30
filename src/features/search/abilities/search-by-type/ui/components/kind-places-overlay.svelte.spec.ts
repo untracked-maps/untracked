@@ -124,6 +124,16 @@ describe('the places of a category on the map', () => {
     await vi.waitFor(() => expect(map.getLayoutProperty('category-pins', 'icon-image')).toBe('category-pin-hairdressers'));
   });
 
+  it('are pinned once a category is chosen after the map opened', async () => {
+    const map = await loadedMap();
+    const search$ = new BehaviorSubject<KindSearch>({ status: 'closed' });
+    drawnOn(map, search$);
+    search$.next(FOUND);
+    await pinned(map);
+
+    expect(await namesOn(map)).toHaveLength(2);
+  });
+
   it('are unpinned once the list is closed', async () => {
     const map = await loadedMap();
     const search$ = new BehaviorSubject<KindSearch>(FOUND);

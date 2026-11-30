@@ -1,7 +1,6 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { combineLatest, distinctUntilChanged, map, NEVER, Observable, switchMap } from 'rxjs';
+import { combineLatest, distinctUntilChanged, from, map, NEVER, Observable, switchMap } from 'rxjs';
 import { m } from '#i18n/messages';
-import { pictogramPath } from '#libraries/place-dots/place-dot';
 import DRAWINGS from '../../../../ui/components/place-dot-drawings.json' with { type: 'json' };
 import COLOURS from '../../../../ui/components/place-name-colours.json' with { type: 'json' };
 import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
@@ -21,9 +20,7 @@ const WITHOUT_FAMILY = 'none';
 
 const HALOS: Readonly<Record<Palette, string>> = { light: '#FFFFFF', dark: 'rgba(22,24,28,0.95)' };
 
-const DRAWN: ReadonlyMap<string, Drawing> = new Map(
-  Object.entries(DRAWINGS).map(([family, { colour, pictogram }]) => [family, { colour, pictogram: pictogramPath(pictogram) }])
-);
+const DRAWN: ReadonlyMap<string, Drawing> = new Map(Object.entries(DRAWINGS));
 
 const NAME_COLOURS: Readonly<Record<Palette, ReadonlyMap<string, string>>> = {
   light: new Map(Object.entries(COLOURS.light.names)),
@@ -47,12 +44,14 @@ const imageOf = (name: string, width: number, height: number, drawing: string): 
 
 const { dot: DOT, pin: PIN } = MARKS;
 
-const dotOf = (name: string, { colour, pictogram }: Drawing): SVGSVGElement =>
+type PictogramPath = (name: string) => string;
+
+const dotOf = (name: string, { colour, pictogram }: Drawing, pathOf: PictogramPath): SVGSVGElement =>
   imageOf(
     name,
     DOT.width,
     DOT.height,
-    `${DOT.rim}${DOT.disc.replace('{colour}', colour)}${DOT.pictogram.replace('{pictogram}', pictogram)}`
+    `${DOT.rim}${DOT.disc.replace('{colour}', colour)}${DOT.pictogram.replace('{pictogram}', pathOf(pictogram))}`
   );
 
 const nameOf = (place: MarkedPlace, palette: Palette): HTMLElement => {
@@ -69,25 +68,25 @@ type Marked = {
   readonly drawing?: Drawing;
 };
 
-const markOf = ({ place, drawing }: Marked, palette: Palette): HTMLElement => {
+const markOf = ({ place, drawing }: Marked, palette: Palette, pathOf: PictogramPath): HTMLElement => {
   const mark = document.createElement('div');
   mark.className = drawing === undefined ? 'open-place-mark open-place-pin' : 'open-place-mark';
   mark.append(
     ...(drawing === undefined
       ? [imageOf(place.name, PIN.width, PIN.height, PIN.drawing)]
-      : [dotOf(place.name, drawing), nameOf(place, palette)])
+      : [dotOf(place.name, drawing, pathOf), nameOf(place, palette)])
   );
   return mark;
 };
 
 const marked =
-  (mapLibre: MapLibreMap) =>
+  (mapLibre: MapLibreMap, pathOf: PictogramPath) =>
   ([shown, palette]: readonly [Marked | undefined, Palette]): Observable<never> =>
     shown === undefined
       ? NEVER
       : new Observable<never>(() => {
           const marker = new Marker({
-            element: markOf(shown, palette),
+            element: markOf(shown, palette, pathOf),
             anchor: shown.drawing === undefined ? 'bottom' : 'center'
           })
             .setLngLat([shown.place.coordinates.longitude, shown.place.coordinates.latitude])
@@ -114,6 +113,12 @@ const isSameMark = (before: Marked | undefined, after: Marked | undefined): bool
 const openPlaceOverlay =
   (sheet$: Observable<PlaceSheet>, palette$: Observable<Palette>) =>
   (mapLibre: MapLibreMap): Observable<never> =>
-    combineLatest([sheet$.pipe(map(markedOf), distinctUntilChanged(isSameMark)), palette$]).pipe(switchMap(marked(mapLibre)));
+    combineLatest([sheet$.pipe(map(markedOf), distinctUntilChanged(isSameMark)), palette$]).pipe(
+      switchMap((shown) =>
+        from(import('#libraries/place-dots/place-dot')).pipe(
+          switchMap(({ pictogramPath }) => marked(mapLibre, pictogramPath)(shown))
+        )
+      )
+    );
 
 export { openPlaceOverlay };
