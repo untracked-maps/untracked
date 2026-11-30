@@ -115,9 +115,11 @@ const openPlaceOverlay =
   (mapLibre: MapLibreMap): Observable<never> =>
     combineLatest([sheet$.pipe(map(markedOf), distinctUntilChanged(isSameMark)), palette$]).pipe(
       switchMap((shown) =>
-        from(import('#libraries/place-dots/place-dot')).pipe(
-          switchMap(({ pictogramPath }) => marked(mapLibre, pictogramPath)(shown))
-        )
+        shown[0]?.drawing === undefined
+          ? marked(mapLibre, String)(shown)
+          : from(import('#libraries/place-dots/place-dot')).pipe(
+              switchMap(({ pictogramPath }) => marked(mapLibre, pictogramPath)(shown))
+            )
       )
     );
 
