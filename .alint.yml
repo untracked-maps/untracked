@@ -33,6 +33,8 @@ rules:
       - ".vscode/*"
       - ".claude/*"
       - "!.github/{actions,workflows}"
+      - "!.claude/{agents,skills}"
+      - "!.claude/skills/*"
       - "!docs/decisions"
       - "!tests/e2e"
 
