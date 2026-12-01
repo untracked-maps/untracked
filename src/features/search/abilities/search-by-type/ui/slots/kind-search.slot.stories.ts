@@ -45,6 +45,17 @@ export const ChipsOfferRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
   }
 };
 
+export const ChipsStayWithinNarrowPhoneScreen: Story = {
+  globals: { viewport: { value: 'narrowPhone' } },
+  play: async () => {
+    await waitFor(() =>
+      expect(screen.getByRole('list', { name: 'Kinds of places' }).getBoundingClientRect().right).toBeLessThanOrEqual(
+        document.documentElement.clientWidth
+      )
+    );
+  }
+};
+
 export const ChipsWaitForThePageToBeReady: Story = {
   args: { ready: false },
   play: async () => {

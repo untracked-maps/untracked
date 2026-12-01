@@ -220,6 +220,7 @@
 <style>
   .kind-search {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     inline-size: min(27.5rem, 100%);
     pointer-events: none;

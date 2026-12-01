@@ -90,6 +90,7 @@
     position: relative;
     z-index: 2;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     justify-items: start;
     margin-block-end: auto;
@@ -103,6 +104,7 @@
 
   .kinds {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     inline-size: 100%;
     margin-block-start: calc(var(--control-size) + var(--space-3));
   }
