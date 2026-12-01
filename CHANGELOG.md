@@ -1,3 +1,9 @@
+# [1.40.0](https://github.com/untracked-maps/untracked/compare/v1.39.0...v1.40.0) (2026-12-01)
+
+### Features
+
+* say the map is centred on the visitor to screen readers only ([#259](https://github.com/untracked-maps/untracked/issues/259)) ([3163790](https://github.com/untracked-maps/untracked/commit/3163790c7be16d2e33f1d818eefec14d6edfcf83))
+
 # [1.39.0](https://github.com/untracked-maps/untracked/compare/v1.38.0...v1.39.0) (2026-12-01)
 
 ### Features
