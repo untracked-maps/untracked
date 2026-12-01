@@ -1,20 +1,19 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
+  import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
 
   type Props = {
-    readonly children?: Snippet;
+    readonly folded: Observable<boolean>;
   };
 
-  const { children }: Props = $props();
+  const { folded }: Props = $props();
 </script>
 
-<p>
+<p class={{ folded: $folded }}>
   <a href="https://www.openstreetmap.org/copyright" rel="external">{m.map_credit_openstreetmap()}</a>
   · <a href="https://openfreemap.org" rel="external">OpenFreeMap</a>
   · <a href="https://openmaptiles.org" rel="external">{m.map_credit_openmaptiles()}</a>
-  {@render children?.()}
 </p>
 
 <style>
@@ -35,5 +34,11 @@
     min-block-size: 1.5rem;
     color: inherit;
     text-decoration: none;
+  }
+
+  @media (width <= 640px) {
+    .folded {
+      display: none;
+    }
   }
 </style>

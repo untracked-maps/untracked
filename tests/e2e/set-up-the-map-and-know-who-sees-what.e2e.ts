@@ -27,16 +27,16 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(policy(page)).toHaveAttribute('content', ONLY_DECLARED_SERVICES);
   });
 
-  await journey.step('chooses the satellite view, credited to IGN', async () => {
+  await journey.step('chooses the satellite view', async () => {
     await page.getByRole('button', { name: 'Show my position', disabled: false }).waitFor();
     await page.getByRole('button', { name: 'Map type' }).click();
     await mapType(page).getByRole('radio', { name: 'Satellite' }).check();
-    await expect(page.getByRole('link', { name: '© IGN BD ORTHO®' })).toBeVisible();
+    await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).toBeChecked();
   });
 
-  await journey.step('shows the transit lines, credited to Île-de-France Mobilités', async () => {
+  await journey.step('shows the transit lines', async () => {
     await mapType(page).getByRole('checkbox', { name: 'Transit lines' }).check();
-    await expect(page.getByRole('link', { name: '© Île-de-France Mobilités' })).toBeVisible();
+    await expect(mapType(page).getByRole('checkbox', { name: 'Transit lines' })).toBeChecked();
   });
 
   await journey.step('chooses the dark theme', async () => {
@@ -55,8 +55,10 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
 
   await journey.step('keeps its choices after a reload', async () => {
     await page.reload();
-    await expect(page.getByRole('link', { name: '© IGN BD ORTHO®' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bakeries' })).toBeVisible();
+    await page.getByRole('button', { name: 'Map type' }).click();
+    await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).toBeChecked();
+    await page.keyboard.press('Escape');
   });
 
   await journey.step('reads the texts of the licences from About', async () => {

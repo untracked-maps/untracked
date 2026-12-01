@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { of } from 'rxjs';
 import { expect } from 'storybook/test';
-import { createRawSnippet } from 'svelte';
 import MapCredit from './map-credit.slot.svelte';
 
 const meta: Meta<typeof MapCredit> = {
-  component: MapCredit
+  component: MapCredit,
+  args: { folded: of(false) }
 };
 
 export default meta;
@@ -32,11 +33,25 @@ export const CreditsOpenMapTilesWhoseSchemaTheBasemapFollows: Story = {
   }
 };
 
-export const AddsTheCreditsOfWhatElseTheMapShows: Story = {
-  args: {
-    children: createRawSnippet(() => ({ render: (): string => '<a href="https://example.org">© Example</a>' }))
-  },
+export const ShowsTheCreditWhenTheMapOpens: Story = {
+  globals: { viewport: { value: 'narrowPhone' } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: '© Example' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: '© OpenStreetMap' })).toBeVisible();
+  }
+};
+
+export const FoldsTheCreditAwayOnPhonesOnceTheVisitorMovesTheMap: Story = {
+  args: { folded: of(true) },
+  globals: { viewport: { value: 'narrowPhone' } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('© OpenStreetMap')).not.toBeVisible();
+  }
+};
+
+export const KeepsTheCreditOnLargeScreensOnceTheVisitorMovesTheMap: Story = {
+  args: { folded: of(true) },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: '© OpenStreetMap' })).toBeVisible();
   }
 };

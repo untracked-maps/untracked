@@ -13,6 +13,4 @@ const LABELS: Readonly<Record<Basemap, () => string>> = {
 
 const basemapOptions = (): readonly BasemapOption[] => BASEMAPS.map((value) => ({ value, label: LABELS[value]() }));
 
-const creditsSatellite = (basemap: Basemap): boolean => basemap === 'satellite';
-
-export { basemapOptions, creditsSatellite };
+export { basemapOptions };
