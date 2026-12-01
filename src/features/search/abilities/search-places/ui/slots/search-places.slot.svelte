@@ -44,6 +44,8 @@
     options: m.search_places_places()
   };
 
+  const hints = { long: m.search_places_label(), short: m.search_places_hint_short() };
+
   const places: Observable<readonly Found[]> = $derived(search.pipe(map(placesOf)));
 
   const idOf = (place: Found): string => place.id;
@@ -54,6 +56,7 @@
 <search>
   <Combobox
     {labels}
+    {hints}
     options={places}
     keyOf={idOf}
     textOf={nameOf}

@@ -39,7 +39,9 @@ describe('status of a search', () => {
   });
 
   it('tells the visitor nothing matches the text typed', () => {
-    expect(statusOf(true, { kind: 'not-found', query: 'louvre' })).toBe('No result for “louvre”.');
+    expect(statusOf(true, { kind: 'not-found', query: 'louvre' })).toBe(
+      'No result for “louvre”. Try a place name or an address.'
+    );
   });
 
   it('tells the visitor the search is unavailable', () => {

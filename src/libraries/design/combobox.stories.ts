@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { firstValueFrom, of, ReplaySubject, Subject } from 'rxjs';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test';
 import { type Component, createRawSnippet, mount, type Snippet, unmount } from 'svelte';
 import type { ComboboxPanel, ComboboxProps } from './combobox.presenter';
 import Combobox from './combobox.svelte';
@@ -59,6 +59,44 @@ const typed = async (text = 'a'): Promise<void> => {
 export const TheFieldHintsAtWhatToType: Story = {
   play: async () => {
     await expect(field()).toHaveAttribute('placeholder', 'Search a fruit');
+  }
+};
+
+const HINTS = { long: 'Search a fruit, a vegetable or a nut', short: 'Fruit' };
+
+const narrowed = (canvasElement: HTMLElement, width: string): void => {
+  canvasElement.style.setProperty('inline-size', width);
+};
+
+export const TheFieldHintsAtLengthWhenThereIsRoom: Story = {
+  args: { hints: HINTS },
+  play: async ({ canvasElement }) => {
+    narrowed(canvasElement, '40rem');
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Search a fruit, a vegetable or a nut'));
+  }
+};
+
+export const TheFieldHintsShortlyWhenTheLongHintDoesNotFit: Story = {
+  args: { hints: HINTS },
+  play: async ({ canvasElement }) => {
+    narrowed(canvasElement, '12rem');
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Fruit'));
+  }
+};
+
+export const TheHintIsMeasuredAgainWhenTheFieldWidens: Story = {
+  args: { hints: HINTS },
+  play: async ({ canvasElement }) => {
+    narrowed(canvasElement, '12rem');
+    await screen.findByPlaceholderText('Fruit');
+    narrowed(canvasElement, '40rem');
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Search a fruit, a vegetable or a nut'));
+  }
+};
+
+export const TheFieldIsMadeForSearching: Story = {
+  play: async () => {
+    await expect(field()).toHaveAttribute('type', 'search');
   }
 };
 
@@ -310,6 +348,39 @@ export const ThePanelSettlesTheFieldOnText: Story = {
     field().focus();
     (await firstValueFrom(settled)).settle('Apricot');
     await waitFor(() => expect(field()).toHaveValue('Apricot'));
+  }
+};
+
+const typedIn = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelTypesInTheField: Story = {
+  args: { suggestions: panelSnippet('Suggestions', typedIn) },
+  play: async () => {
+    field().focus();
+    (await firstValueFrom(typedIn)).type('Apricot');
+    await waitFor(() => expect(field()).toHaveValue('Apricot'));
+  }
+};
+
+const typedOpen = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelKeepsTheOptionsOpenWhenItTypes: Story = {
+  args: { suggestions: panelSnippet('Suggestions', typedOpen) },
+  play: async () => {
+    field().focus();
+    (await firstValueFrom(typedOpen)).type('Apricot');
+    await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'true'));
+  }
+};
+
+const typedQuery = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelSendsWhatItTypesAsQuery: Story = {
+  args: { suggestions: panelSnippet('Suggestions', typedQuery), onQuery: fn() },
+  play: async ({ args }) => {
+    field().focus();
+    (await firstValueFrom(typedQuery)).type('Apricot');
+    await waitFor(() => expect(args.onQuery).toHaveBeenLastCalledWith('Apricot'));
   }
 };
 

@@ -30,7 +30,7 @@ const FOUND: SearchState = { kind: 'found', query: 'louvre', places: [LOUVRE, HO
 
 const IDLE: SearchState = { kind: 'idle' };
 
-const field = (): HTMLElement => screen.getByRole('combobox', { name: 'Search a place or an address' });
+const field = (): HTMLElement => screen.getByRole('combobox', { name: 'Search a place, an address' });
 
 const typed = async (text = 'louvre'): Promise<void> => {
   await userEvent.type(field(), text);
@@ -44,7 +44,7 @@ export const TheFieldOffersToSearchPlace: Story = {
 
 export const TheFieldHintsAtWhatToType: Story = {
   play: async () => {
-    await expect(field()).toHaveAttribute('placeholder', 'Search a place or an address');
+    await expect(field()).toHaveAttribute('placeholder', 'Search a place, an address');
   }
 };
 
@@ -133,11 +133,15 @@ export const TheStatusTellsTheVisitorTheSearchIsOnItsWay: Story = {
   }
 };
 
+const NOT_FOUND = { state: of<SearchState>({ kind: 'not-found', query: 'zzz' }) };
+
+const NOTHING_FOUND = 'No result for “zzz”. Try a place name or an address.';
+
 export const TheStatusTellsTheVisitorNoPlaceHasTheName: Story = {
-  args: { state: of<SearchState>({ kind: 'not-found', query: 'zzz' }) },
+  args: NOT_FOUND,
   play: async () => {
     await typed('zzz');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No result for “zzz”.'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(NOTHING_FOUND));
   }
 };
 
@@ -152,7 +156,7 @@ export const TheStatusTellsTheVisitorTheSearchIsUnavailable: Story = {
 };
 
 export const TheStatusShowsWhatItTellsUnderTheField: Story = {
-  args: { state: of<SearchState>({ kind: 'not-found', query: 'zzz' }) },
+  args: NOT_FOUND,
   play: async () => {
     await typed('zzz');
     await waitFor(() => expect(screen.getByRole('status')).toBeVisible());
