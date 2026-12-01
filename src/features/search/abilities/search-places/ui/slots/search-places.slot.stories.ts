@@ -26,7 +26,9 @@ const MUSEUM = /^Musée du Louvre/u;
 
 const HOTEL_OPTION = /^Hôtel du Louvre/u;
 
-const FOUND: SearchState = { kind: 'found', query: 'louvre', places: [LOUVRE, HOTEL] };
+const PARIS = { longitude: 2.3522, latitude: 48.8566 };
+
+const FOUND: SearchState = { kind: 'found', query: 'louvre', places: [LOUVRE, HOTEL], from: PARIS };
 
 const IDLE: SearchState = { kind: 'idle' };
 
@@ -141,7 +143,7 @@ export const ResultsAnnounceHowManyPlacesAreFoundWithoutShowingItOverTheList: St
 };
 
 export const ResultsAnnounceSinglePlaceFound: Story = {
-  args: { state: of<SearchState>({ kind: 'found', query: 'louvre', places: [LOUVRE] }) },
+  args: { state: of<SearchState>({ kind: 'found', query: 'louvre', places: [LOUVRE], from: PARIS }) },
   play: async () => {
     await typed();
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 result found.'));
@@ -443,6 +445,55 @@ export const TheLeadSettlesTheFieldThroughThePanel: Story = {
   }
 };
 
+const BRANDED: SearchState = { ...FOUND, places: [HOTEL, { ...HOTEL, id: 'hotel-du-louvre-2' }], brand: 'Hôtel du Louvre' };
+
+const brandButton = (): Promise<HTMLElement> => screen.findByRole('button', { name: 'Hôtel du Louvre Show the places' });
+
+const brandEntered: string[] = [];
+
+export const BrandOffersToShowItsPlaces: Story = {
+  args: { state: of(BRANDED) },
+  play: async () => {
+    await typed();
+    await expect(await brandButton()).toBeVisible();
+  }
+};
+
+export const BrandChosenEntersItsName: Story = {
+  args: {
+    state: of(BRANDED),
+    onEnter: (text: string): void => {
+      brandEntered.push(text);
+    }
+  },
+  play: async () => {
+    await typed();
+    await userEvent.click(await brandButton());
+    expect(brandEntered).toEqual(['Hôtel du Louvre']);
+  }
+};
+
+export const BrandChosenShowsItsNameInTheField: Story = {
+  args: { state: of(BRANDED) },
+  play: async () => {
+    await typed();
+    await userEvent.click(await brandButton());
+    await waitFor(() => expect(field()).toHaveValue('Hôtel du Louvre'));
+  }
+};
+
+export const FarPlaceTellsItsDistanceFromTheCentreOfTheMap: Story = {
+  args: { state: of<SearchState>({ ...FOUND, from: { longitude: 2, latitude: 48.860_61 } }) },
+  play: async () => {
+    await typed();
+    await waitFor(() =>
+      expect(screen.getByRole('option', { name: HOTEL_OPTION })).toHaveTextContent(
+        'Hôtel du Louvre Hotel · Rue de Rivoli, 75001 Paris · 25 km away'
+      )
+    );
+  }
+};
+
 const clearField = (): HTMLElement => screen.getByRole('combobox');
 
 const typedIn = async (): Promise<void> => {
@@ -503,7 +554,7 @@ const listed = async (): Promise<void> => {
 };
 
 const ADDRESSES_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
-  state: of<SearchState>({ kind: 'found', query: 'rue de rivoli', places: [RIVOLI, SQUARE] })
+  state: of<SearchState>({ kind: 'found', query: 'rue de rivoli', places: [RIVOLI, SQUARE], from: PARIS })
 };
 
 export const TellTheirKindPostcodeAndCity: Story = {
@@ -568,7 +619,7 @@ const keysTyped = async (keys: readonly string[]): Promise<void> => {
 };
 
 const KEYS_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
-  state: of<SearchState>({ kind: 'found', query: 'orsay', places: [ORSAY, FLEURS] })
+  state: of<SearchState>({ kind: 'found', query: 'orsay', places: [ORSAY, FLEURS], from: PARIS })
 };
 
 export const WriteTheNameOfTheChosenPlaceInTheField: Story = {
@@ -647,7 +698,8 @@ const CLOSING_ARGS: Partial<ComponentProps<typeof SearchPlaces>> = {
         coordinates: { longitude: 2.33, latitude: 48.858 },
         fame: 0
       }
-    ]
+    ],
+    from: PARIS
   })
 };
 

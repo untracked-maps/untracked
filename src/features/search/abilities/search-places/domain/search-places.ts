@@ -21,6 +21,7 @@ import type { CategoryKey } from '../../../domain/categories';
 import type { FindFound, Found } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import type { BearsEveryWord } from './bearing';
+import { brandOf } from './brand';
 import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
 
 type FindPlaces = FindFound;
@@ -51,7 +52,13 @@ type SearchPlaces = {
 type SearchState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'searching'; readonly query: string }
-  | { readonly kind: 'found'; readonly query: string; readonly places: readonly Found[] }
+  | {
+      readonly kind: 'found';
+      readonly query: string;
+      readonly places: readonly Found[];
+      readonly from: Coordinates;
+      readonly brand?: string;
+    }
   | { readonly kind: 'not-found'; readonly query: string }
   | { readonly kind: 'unavailable' };
 
@@ -77,12 +84,23 @@ const readyIndex = ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEve
   bearsEveryWord
 });
 
-const stateOf = (query: string, index: Index, reference: Coordinates): SearchState => {
+const brandIn = (places: readonly Found[], category: CategoryKey | undefined): { readonly brand?: string } => {
+  const brand = category === undefined ? brandOf(places) : undefined;
+  return brand === undefined ? {} : { brand };
+};
+
+const stateOf = (
+  query: string,
+  index: Index,
+  [reference, category]: readonly [Coordinates, CategoryKey | undefined]
+): SearchState => {
   if (index.kind === 'unavailable') {
     return UNAVAILABLE;
   }
   const places = index.findPlaces(query, reference);
-  return places.length > 0 ? { kind: 'found', query, places } : { kind: 'not-found', query };
+  return places.length > 0
+    ? { kind: 'found', query, places, from: reference, ...brandIn(places, category) }
+    : { kind: 'not-found', query };
 };
 
 const indexOnWake = ({ loadPlaces, indexPlaces, loadBearing }: SearchPlacesPorts, wake: Observable<void>): Observable<Index> =>
@@ -105,15 +123,15 @@ const referenceOf = (mapView: Observable<{ readonly center: Coordinates }>): Obs
   );
 
 const answerWith =
-  (index$: Observable<Index>, reference$: Observable<Coordinates>) =>
+  (index$: Observable<Index>, reference$: Observable<Coordinates>, category$: Observable<CategoryKey | undefined>) =>
   (typed: string): Observable<SearchState> =>
     concat(
       of<SearchState>({ kind: 'searching', query: typed }),
       timer(TYPING_PAUSE).pipe(
         switchMap(() => index$),
         take(1),
-        withLatestFrom(reference$),
-        map(([index, reference]) => stateOf(typed, index, reference))
+        withLatestFrom(reference$, category$),
+        map(([index, ...seen]) => stateOf(typed, index, seen))
       )
     );
 
@@ -144,7 +162,8 @@ const searchPlaces =
   ({ wake, query, mapView, entered = of(), category = of(undefined) }: SearchPlacesInputs): SearchPlaces => {
     const index$ = indexOnWake(ports, wake);
     const reference$ = referenceOf(mapView);
-    const answerTo = answerWith(index$, reference$);
+    const category$ = category.pipe(startWith(undefined));
+    const answerTo = answerWith(index$, reference$, category$);
     const states$ = query.pipe(
       map((typed) => typed.trim()),
       distinctUntilChanged(),
@@ -154,7 +173,7 @@ const searchPlaces =
     const entered$ = entered.pipe(
       map((typed) => typed.trim()),
       filter(isSearched),
-      withLatestFrom(category.pipe(startWith(undefined)), reference$),
+      withLatestFrom(category$, reference$),
       switchMap(enteredWith(index$)),
       filter(isEntered)
     );

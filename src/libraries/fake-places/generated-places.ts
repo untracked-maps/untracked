@@ -121,7 +121,7 @@ const placeOf =
   (fakers: Fakers, zone: FakeZone) =>
   (kind: GeneratedKind, index: number): FakePlace => {
     const { faker, cuisines, reach } = fakers;
-    const name = placeNameOf(kind, { firstName: faker.person.firstName(), lastName: faker.person.lastName() });
+    const name = placeNameOf(kind, { firstName: faker.person.firstName(), lastName: faker.person.lastName() }, index);
     return {
       id: idOf(zone, index),
       name,

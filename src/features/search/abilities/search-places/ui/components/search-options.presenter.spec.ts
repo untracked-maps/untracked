@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
-import { offersSuggestions, placesOf } from './search-options.presenter';
+import { brandOf, offersSuggestions, placesOf } from './search-options.presenter';
 
 const LOUVRE: Place = {
   id: 'louvre',
@@ -13,7 +13,7 @@ const LOUVRE: Place = {
 
 describe('options of a search', () => {
   it('are the places found', () => {
-    expect(placesOf({ kind: 'found', query: 'louvre', places: [LOUVRE] })).toEqual([LOUVRE]);
+    expect(placesOf({ kind: 'found', query: 'louvre', places: [LOUVRE], from: LOUVRE.coordinates })).toEqual([LOUVRE]);
   });
 
   it('are none while searching', () => {
@@ -36,5 +36,17 @@ describe('suggestions of a search', () => {
 
   it('give way to the search once the visitor types', () => {
     expect(offersSuggestions(true, { kind: 'searching', query: 'louvre' })).toBe(false);
+  });
+});
+
+describe('brand of a search', () => {
+  it('is the brand of the places found', () => {
+    expect(brandOf({ kind: 'found', query: 'louvre', places: [LOUVRE], from: LOUVRE.coordinates, brand: 'Louvre' })).toBe(
+      'Louvre'
+    );
+  });
+
+  it('is none while searching', () => {
+    expect(brandOf({ kind: 'searching', query: 'louvre' })).toBeUndefined();
   });
 });

@@ -65,6 +65,15 @@ const PLACE_NAMES: Readonly<Record<GeneratedKind, (person: Person) => string>> =
   'drinking-water': ({ lastName }) => `Fontaine ${lastName}`
 };
 
-const placeNameOf = (kind: GeneratedKind, person: Person): string => PLACE_NAMES[kind](person);
+const CHAINS: Readonly<Partial<Record<GeneratedKind, string>>> = {
+  bakery: 'Fournil du Coin',
+  cafe: 'Café Colibri',
+  supermarket: 'Épicerie Comète'
+};
+
+const ONE_IN_A_CHAIN = 9;
+
+const placeNameOf = (kind: GeneratedKind, person: Person, index: number): string =>
+  (index % ONE_IN_A_CHAIN === 0 ? CHAINS[kind] : undefined) ?? PLACE_NAMES[kind](person);
 
 export { placeNameOf };

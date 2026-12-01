@@ -34,7 +34,14 @@ const indexExactly: IndexPlaces = (places) => of(nearestNamed(places));
 
 const IDLE: SearchState = { kind: 'idle' };
 const searching = (query: string): SearchState => ({ kind: 'searching', query });
-const found = (query: string, places: readonly Place[]): SearchState => ({ kind: 'found', query, places });
+const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
+const found = (query: string, places: readonly Place[], from: Coordinates = CENTRE_OF_PARIS): SearchState => ({
+  kind: 'found',
+  query,
+  places,
+  from,
+  brand: 'Pharmacie Orsay'
+});
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
@@ -44,11 +51,12 @@ type Inputs = {
   readonly queries?: Readonly<Record<string, string>>;
   readonly mapView?: string;
   readonly loadPlaces?: LoadPlaces;
+  readonly category?: string;
 };
 
 const statesOf =
   ({ hot, cold }: Pick<Parameters<Parameters<TestScheduler['run']>[0]>[0], 'hot' | 'cold'>) =>
-  ({ wake = 'w', query, queries = {}, mapView = '', loadPlaces }: Inputs): Observable<SearchState> =>
+  ({ wake = 'w', query, queries = {}, mapView = '', loadPlaces, category = '' }: Inputs): Observable<SearchState> =>
     searchPlaces({
       loadPlaces: loadPlaces ?? ((): Observable<readonly Place[]> => cold('p', { p: PLACES })),
       indexPlaces: indexExactly,
@@ -56,7 +64,8 @@ const statesOf =
     })({
       wake: hot(wake, { w: undefined }),
       query: hot(query, queries),
-      mapView: cold(mapView, { s: SOUTH })
+      mapView: cold(mapView, { s: SOUTH }),
+      category: cold(category, { c: 'pharmacies' as const })
     }).states;
 
 describe('search places', () => {
@@ -124,7 +133,7 @@ describe('search places', () => {
     scheduler().run((helpers) => {
       helpers
         .expectObservable(statesOf(helpers)({ query: '-q', queries: { q: 'orsay' }, mapView: 's' }))
-        .toBe('is 249ms f', { i: IDLE, s: searching('orsay'), f: found('orsay', [ORSAY_SOUTH, ORSAY]) });
+        .toBe('is 249ms f', { i: IDLE, s: searching('orsay'), f: found('orsay', [ORSAY_SOUTH, ORSAY], SOUTH.center) });
     });
   });
 
@@ -143,6 +152,17 @@ describe('search places', () => {
           statesOf(helpers)({ query: '-q', queries: { q: 'orsay' }, loadPlaces: () => helpers.cold('500ms p', { p: PLACES }) })
         )
         .toBe('is 498ms f', { i: IDLE, s: searching('orsay'), f: found('orsay', [ORSAY, ORSAY_SOUTH]) });
+    });
+  });
+});
+
+describe('the brand of a search', () => {
+  it('offers no brand when the text names a category', () => {
+    scheduler().run((helpers) => {
+      const unbranded: SearchState = { kind: 'found', query: 'orsay', places: [ORSAY, ORSAY_SOUTH], from: CENTRE_OF_PARIS };
+      helpers
+        .expectObservable(statesOf(helpers)({ query: '-q', queries: { q: 'orsay' }, category: 'c' }))
+        .toBe('is 249ms f', { i: IDLE, s: searching('orsay'), f: unbranded });
     });
   });
 });

@@ -2,16 +2,18 @@
   import { map, NEVER, type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
+  import { getLocale } from '#i18n/runtime';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import Combobox from '#libraries/design/combobox.svelte';
   import PinIcon from '#libraries/design/pin-icon.svelte';
+  import SearchIcon from '#libraries/design/search-icon.svelte';
   import SignpostIcon from '#libraries/design/signpost-icon.svelte';
   import Suggestion from '#libraries/design/suggestion.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
-  import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { SearchState } from '../../domain/search-places';
-  import { offersSuggestions, placesOf } from '../components/search-options.presenter';
+  import { detailsAwayOf } from '../components/details-away.presenter';
+  import { brandOf, offersSuggestions, placesOf } from '../components/search-options.presenter';
   import { statusOf } from '../components/search-status.presenter';
 
   type Props = {
@@ -27,6 +29,7 @@
     readonly ready?: boolean;
     readonly onOpen?: (open: boolean) => void;
     readonly closings?: Observable<unknown>;
+    readonly locale?: string;
   };
 
   const {
@@ -41,7 +44,8 @@
     suggestions,
     ready = true,
     onOpen = (): void => undefined,
-    closings = NEVER
+    closings = NEVER,
+    locale = getLocale()
   }: Props = $props();
 
   const labels = {
@@ -57,7 +61,29 @@
   const idOf = (place: Found): string => place.id;
 
   const nameOf = (place: Found): string => place.name;
+
+  const brand = $derived(brandOf($search));
+
+  const showPlaces =
+    ({ settle }: ComboboxPanel, name: string) =>
+    (): void => {
+      settle(name);
+      onEnter(name);
+    };
 </script>
+
+{#snippet leadOf(panel: ComboboxPanel)}
+  {#if brand !== undefined}
+    <button type="button" onclick={showPlaces(panel, brand)}>
+      <Suggestion name={brand} details={m.search_places_show_places()}>
+        {#snippet icon()}
+          <SearchIcon />
+        {/snippet}
+      </Suggestion>
+    </button>
+  {/if}
+  {@render lead?.(panel)}
+{/snippet}
 
 <search>
   <Combobox
@@ -73,14 +99,14 @@
     {onChoose}
     {onEnter}
     {leavings}
-    {lead}
+    lead={leadOf}
     {suggestions}
     {ready}
     {onOpen}
     {closings}
   >
     {#snippet option(place: Found, active: boolean)}
-      <Suggestion name={place.name} details={detailsOf($addressLine)(place)} {active}>
+      <Suggestion name={place.name} details={detailsAwayOf($addressLine, $search, locale)(place)} {active}>
         {#snippet icon()}
           {#if isAddress(place)}
             <SignpostIcon />
@@ -94,6 +120,19 @@
 </search>
 
 <style>
+  button {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  button:focus-visible {
+    outline-offset: -3px;
+  }
+
   search {
     position: relative;
     z-index: 2;

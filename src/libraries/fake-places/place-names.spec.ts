@@ -64,6 +64,22 @@ const NAMES: readonly (readonly [GeneratedKind, string])[] = [
 
 describe('names of generated places', () => {
   it.each(NAMES)('name a place of kind %s after a person, as "%s"', (kind, name) => {
-    expect(placeNameOf(kind, { firstName: 'Camille', lastName: 'Durand' })).toBe(name);
+    expect(placeNameOf(kind, { firstName: 'Camille', lastName: 'Durand' }, 1)).toBe(name);
+  });
+
+  it('name one bakery in nine after an invented chain', () => {
+    expect(placeNameOf('bakery', { firstName: 'Camille', lastName: 'Durand' }, 18)).toBe('Fournil du Coin');
+  });
+
+  it('name one café in nine after an invented chain', () => {
+    expect(placeNameOf('cafe', { firstName: 'Camille', lastName: 'Durand' }, 0)).toBe('Café Colibri');
+  });
+
+  it('name one supermarket in nine after an invented chain', () => {
+    expect(placeNameOf('supermarket', { firstName: 'Camille', lastName: 'Durand' }, 9)).toBe('Épicerie Comète');
+  });
+
+  it('name a place of a kind without chain after a person, whatever its rank', () => {
+    expect(placeNameOf('pharmacy', { firstName: 'Camille', lastName: 'Durand' }, 9)).toBe('Pharmacie Durand');
   });
 });
