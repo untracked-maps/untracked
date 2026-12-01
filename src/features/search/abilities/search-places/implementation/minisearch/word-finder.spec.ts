@@ -23,9 +23,9 @@ describe('word finder over MiniSearch', () => {
   });
 
   it('finds a word of another name', () => {
-    const named: Place = { ...PANTHEON, alternateName: ['Pantheon of Paris'] };
+    const named: Place = { ...PANTHEON, alternateName: ['Temple des Grands Hommes'] };
 
-    expect(wordFinderOf([named])('pantheon', EXACTLY).map(({ term }) => term)).toEqual(['pantheon']);
+    expect(wordFinderOf([named])('temple', EXACTLY).map(({ term }) => term)).toEqual(['temple']);
   });
 
   it('finds a place once for a word of its name and of another name', () => {

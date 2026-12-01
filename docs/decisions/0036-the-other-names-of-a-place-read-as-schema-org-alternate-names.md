@@ -33,7 +33,7 @@ Chosen option: « The places file lists the other names of each place as schema.
 
 ### The shape
 
-A place may carry `alternateName`, a list of texts, beside its `name`. The adapter keeps the texts of that list and leaves out anything else. The search finds a place by a word of any of its names, and still shows its name.
+A place may carry `alternateName`, a list of texts, beside its `name`. The adapter keeps the texts of that list and leaves out anything else; the domain receives the names apart from the name it shows.
 
 ### What fills it
 
