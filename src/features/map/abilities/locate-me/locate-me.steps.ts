@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
-import { NEVER, type Observable, of } from 'rxjs';
+import { NEVER, type Observable, of, Subject } from 'rxjs';
 import { type LocateMeStatus, type LocateResult, locateMe } from './domain/locate-me';
 
 type LocateMeWorld = World & {
   position: Observable<LocateResult>;
   status: LocateMeStatus;
+  moves: Subject<void>;
 };
 
 Given(
@@ -28,11 +29,14 @@ Given('the device cannot find the position of the visitor', function theDeviceCa
 });
 
 When('the visitor asks to be located', function theVisitorAsksToBeLocated(this: LocateMeWorld) {
-  locateMe({ locate: () => this.position })(of(undefined))
-    .subscribe((status) => {
-      this.status = status;
-    })
-    .unsubscribe();
+  this.moves = new Subject<void>();
+  locateMe({ locate: () => this.position })({ requests: of(undefined), moves: this.moves }).subscribe((status) => {
+    this.status = status;
+  });
+});
+
+When('the visitor moves the map', function theVisitorMovesTheMap(this: LocateMeWorld) {
+  this.moves.next();
 });
 
 Then(
@@ -60,3 +64,10 @@ Then('the visitor is told that they did not allow it', function theVisitorIsTold
 Then('the visitor is told that their position cannot be found', function theVisitorIsToldItCannotBeFound(this: LocateMeWorld) {
   assert.equal(this.status.kind, 'position-unavailable');
 });
+
+Then(
+  'the visitor is told nothing about their position',
+  function theVisitorIsToldNothingAboutTheirPosition(this: LocateMeWorld) {
+    assert.equal(this.status.kind, 'quiet');
+  }
+);

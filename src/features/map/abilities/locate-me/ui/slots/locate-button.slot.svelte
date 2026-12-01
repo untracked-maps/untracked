@@ -14,7 +14,9 @@
 
   const { status, onLocate, ready = true }: Props = $props();
 
-  const MESSAGES: Readonly<Record<LocateMeStatus['kind'], () => string>> = {
+  type Told = Exclude<LocateMeStatus, { readonly kind: 'quiet' }>;
+
+  const MESSAGES: Readonly<Record<Told['kind'], () => string>> = {
     locating: m.locate_me_locating,
     located: m.locate_me_located,
     'permission-denied': m.locate_me_permission_denied,
@@ -23,8 +25,8 @@
 </script>
 
 <div>
-  <p role="status">
-    {#if $status}
+  <p role="status" class={{ unseen: $status?.kind === 'located' }}>
+    {#if $status && $status.kind !== 'quiet'}
       {MESSAGES[$status.kind]()}
     {/if}
   </p>
@@ -55,5 +57,15 @@
   p:empty {
     padding: 0;
     box-shadow: none;
+  }
+
+  .unseen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 </style>

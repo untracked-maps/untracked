@@ -33,3 +33,26 @@
 - Given the device cannot find the position of the visitor
 - When the visitor asks to be located
 - Then the visitor is told that their position cannot be found
+
+## Rule: The map stops telling the visitor about their last request once they move it
+
+### Scenario: The visitor moves the map after being located
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor moves the map
+- Then the visitor is told nothing about their position
+
+### Scenario: The visitor moves the map after a refusal
+
+- Given the visitor refuses to share their position
+- When the visitor asks to be located
+- And the visitor moves the map
+- Then the visitor is told nothing about their position
+
+### Scenario: The visitor moves the map while their position is on its way
+
+- Given the position of the visitor has not arrived yet
+- When the visitor asks to be located
+- And the visitor moves the map
+- Then the visitor is told that their position is being looked for
