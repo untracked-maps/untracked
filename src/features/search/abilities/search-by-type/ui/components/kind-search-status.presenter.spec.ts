@@ -20,6 +20,18 @@ describe('status of a search by type', () => {
     expect(statusOf({ status: 'searching', category: 'bakeries' })).toBe('Searching…');
   });
 
+  it('tells the visitor the places of a name come from them', () => {
+    expect(
+      statusOf({ status: 'found', category: 'named', name: 'garcia', fromYou: true, places: [BAKERY], framed: true })
+    ).toBe('The nearest to you first');
+  });
+
+  it('tells the visitor the places of a name come by distance', () => {
+    expect(
+      statusOf({ status: 'found', category: 'named', name: 'garcia', fromYou: false, places: [BAKERY], framed: true })
+    ).toBe('By distance');
+  });
+
   it('counts the places found', () => {
     expect(
       statusOf({ status: 'found', category: 'bakeries', places: [BAKERY, { ...BAKERY, id: 'other' }], framed: true })

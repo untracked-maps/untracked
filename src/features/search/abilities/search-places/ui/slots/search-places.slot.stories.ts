@@ -56,6 +56,29 @@ export const TheFieldTakesTextBeforeAnySearchState: Story = {
   }
 };
 
+const entered: string[] = [];
+
+export const EnterWithNoLineChosenTellsTheTextTyped: Story = {
+  args: {
+    onEnter: (text: string): void => {
+      entered.push(text);
+    }
+  },
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{Enter}');
+    expect(entered).toEqual(['louvre']);
+  }
+};
+
+export const EnterWithNoLineChosenAndNobodyToTellLeavesTheTextTyped: Story = {
+  play: async () => {
+    await typed();
+    await userEvent.keyboard('{Enter}');
+    await expect(field()).toHaveValue('louvre');
+  }
+};
+
 const queries = new ReplaySubject<string>(1);
 
 export const TheFieldSaysNothingBeforeTheVisitorTypes: Story = {

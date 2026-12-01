@@ -1,7 +1,8 @@
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { type KindSearch, placesFoundAt, placesShownOf } from './search-by-type';
+import { placesFoundAt, placesShownOf } from './places-found';
+import type { KindSearch } from './search-by-type';
 
 const bakeryAt = (id: string, longitude: number): Place => ({
   id,
@@ -26,6 +27,15 @@ describe('where the places found stand', () => {
       expectObservable(
         placesFoundAt(cold('csf', { c: { status: 'closed' }, s: { status: 'searching', category: 'bakeries' }, f: FOUND }))
       ).toBe('--p', { p: [NEAR.coordinates, FAR.coordinates] });
+    });
+  });
+
+  it('is told for every place of a category, beyond six', () => {
+    const seven = Array.from({ length: 7 }, (_, rank) => bakeryAt(`bakery-${rank}`, 2.35 + rank / 1000));
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(placesFoundAt(cold('f', { f: { ...FOUND, places: seven } }))).toBe('p', {
+        p: seven.map(({ coordinates }) => coordinates)
+      });
     });
   });
 

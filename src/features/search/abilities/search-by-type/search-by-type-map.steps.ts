@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { Then, type World } from '@cucumber/cucumber';
 import { of } from 'rxjs';
 import { otherPlacesHidden } from './domain/category-on-map';
-import { type KindSearch, placesPinnedOf } from './domain/search-by-type';
+import { placesPinnedOf } from './domain/places-found';
+import type { KindSearch } from './domain/search-by-type';
 
 type MapWorld = World & {
   search: KindSearch;

@@ -1,6 +1,7 @@
-import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
+import type { CategoryChoice, CategoryKey, ListKey } from '../../../../domain/categories';
 import { kilometresBetween } from '../../../../domain/distance';
 import type { Place } from '../../../../domain/place';
+import { nameIn } from '../../../../ui/components/category-names.presenter';
 import type { KindSearch } from '../../domain/search-by-type';
 
 const SHORTEST = 10;
@@ -11,9 +12,9 @@ const TENTHS_UP_TO = 9500;
 
 const METRES_PER_KILOMETRE = 1000;
 
-const categoryShownOf = (search: KindSearch): CategoryKey | undefined => ('category' in search ? search.category : undefined);
+const categoryShownOf = (search: KindSearch): ListKey | undefined => ('category' in search ? search.category : undefined);
 
-const categoryToggled = (shown: CategoryKey | undefined, pressed: CategoryKey): CategoryKey | undefined =>
+const categoryToggled = (shown: ListKey | undefined, pressed: CategoryKey): CategoryKey | undefined =>
   pressed === shown ? undefined : pressed;
 
 const unitText = (locale: string, unit: 'meter' | 'kilometer', value: number, digits: number): string =>
@@ -36,10 +37,17 @@ const distanceOf = (search: KindSearch, place: Place, locale: string): string | 
     ? distanceText(kilometresBetween(search.position, place.coordinates) * METRES_PER_KILOMETRE, locale)
     : undefined;
 
-const addableIn = (choice: CategoryChoice, category: CategoryKey): boolean =>
+const addableIn = (choice: CategoryChoice, category: ListKey): boolean =>
   choice.some((customised) => customised.category === category && customised.hidden === true);
+
+const titleOf = (search: KindSearch, choice: CategoryChoice): string => {
+  if (search.status === 'found' && search.name !== undefined) {
+    return search.name;
+  }
+  return 'category' in search && search.category !== 'named' ? nameIn(choice)(search.category) : '';
+};
 
 const timetableOf = (search: KindSearch, place: Place): boolean | undefined =>
   search.status === 'found' && search.timetabled !== undefined ? search.timetabled.includes(place.id) : undefined;
 
-export { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf };
+export { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf, titleOf };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
-import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf } from './kind-search.presenter';
+import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf, titleOf } from './kind-search.presenter';
 
 const NARROW_SPACE = String.fromCodePoint(0x20_2f);
 
@@ -141,5 +141,23 @@ describe('timetable of a place listed', () => {
 
   it('is unknown while the search goes on', () => {
     expect(timetableOf({ status: 'searching', category: 'metro' }, placeNorth(0))).toBeUndefined();
+  });
+});
+
+describe('title of a list', () => {
+  it('is the text entered for a name', () => {
+    expect(titleOf({ ...FROM_THE_VISITOR, category: 'named', name: 'boulangerie garcia' }, [])).toBe('boulangerie garcia');
+  });
+
+  it('is the name of the category', () => {
+    expect(titleOf(FROM_THE_VISITOR, [])).toBe('Bakeries');
+  });
+
+  it('is the name of the category being searched', () => {
+    expect(titleOf({ status: 'searching', category: 'bakeries' }, [])).toBe('Bakeries');
+  });
+
+  it('is empty while closed', () => {
+    expect(titleOf({ status: 'closed' }, [])).toBe('');
   });
 });

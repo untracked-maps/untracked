@@ -91,7 +91,7 @@ When('the visitor searches for {string}', function theVisitorSearchesFor(this: S
       wake: of(undefined),
       query: cold('-q', { q: query }),
       mapView: this.mapView
-    }).subscribe((state) => {
+    }).states.subscribe((state) => {
       this.state = state;
     });
     flush();

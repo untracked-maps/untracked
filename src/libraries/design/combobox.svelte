@@ -34,6 +34,8 @@
     onWake,
     onQuery,
     onChoose,
+    onEnter = (): void => undefined,
+    leavings = NEVER,
     offersSuggestions = (shown: boolean): boolean => shown,
     lead,
     suggestions,
@@ -98,7 +100,9 @@
 
   const chooseActive = (current: Combobox<Option>): void => {
     const active = activeOptionOf(current);
-    if (active !== undefined) {
+    if (active === undefined) {
+      onEnter(current.text);
+    } else {
       choose(active);
     }
   };
@@ -158,6 +162,8 @@
 
   const keepFocus = (event: MouseEvent): void => event.preventDefault();
 
+  const left = (field: HTMLInputElement): void => field.blur();
+
   const hostedIn = (element: HTMLElement): (() => void) => on(element, 'mousedown', keepFocus);
 
   const pick =
@@ -191,6 +197,7 @@
       onfocus={wake}
       onclick={open}
       {@attach fitted}
+      {@attach closedWhenAsked(leavings, left)}
     />
     {#if hasText($combobox)}
       <button type="button" class="clear" tabindex="-1" aria-label={labels.clear} onclick={clear}>

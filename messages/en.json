@@ -393,6 +393,8 @@
   "search_by_type_moment_tomorrow": "Tomorrow {heure}",
   "search_by_type_moment_tonight": "Tonight {heure}",
   "search_by_type_moments": "Choose a moment",
+  "search_by_type_named_by_distance": "By distance",
+  "search_by_type_named_near_you": "The nearest to you first",
   "search_by_type_near_centre": "Around the centre of the map",
   "search_by_type_near_you": "{types} near you",
   "search_by_type_none_near": "None in this area. Move the map to search elsewhere.",

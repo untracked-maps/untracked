@@ -81,7 +81,8 @@
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
-  import { placesFoundAt, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
+  import { placesFoundAt } from '#features/search/abilities/search-by-type/domain/places-found';
+  import { type ListChoice, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
@@ -90,6 +91,7 @@
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
   import SearchExamples from '#features/search/abilities/search-by-type/ui/slots/search-examples.slot.svelte';
   import { addressesChosenAt } from '#features/search/abilities/search-places/domain/chosen-place';
+  import type { Entered } from '#features/search/abilities/search-places/domain/entered-search';
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
   import type { CategoryKey } from '#features/search/domain/categories';
@@ -155,9 +157,9 @@
 
   const searchInputs = { wake: searchWakes, query: searchQueries };
 
-  const searchState = $derived(searchPlaces(data.search)({ ...searchInputs, mapView: views }));
+  const entries = new Subject<string>();
 
-  const kindChoices = new Subject<CategoryKey | undefined>();
+  const kindChoices = new Subject<ListChoice | undefined>();
 
   const kindMoments = new Subject<MomentChoice | undefined>();
 
@@ -214,6 +216,12 @@
 
   const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
 
+  const placeSearch = $derived(
+    searchPlaces(data.search)({ ...searchInputs, mapView: views, entered: entries, category: kindNamed })
+  );
+
+  const enter = (text: string): void => entries.next(text);
+
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
   const wakeSearch = (): void => {
@@ -232,6 +240,16 @@
         chooseKind();
       }
     };
+
+  const actOn = (entered: Entered): void => {
+    if (entered.kind === 'category') {
+      chooseKind(entered.category);
+    } else if (entered.kind === 'opened') {
+      choosePlace('search')(entered.found);
+    } else {
+      kindChoices.next({ name: entered.query, places: entered.places });
+    }
+  };
 
   const recents = browser
     ? recentSearches(localRecents(localStorage))({ chosen: chosenPlaces, cleared: clearedRecents, restored: restoredRecents })
@@ -264,6 +282,7 @@
   $effect(() => {
     const subscription = merge(
       recents,
+      placeSearch.entered.pipe(tap(actOn)),
       categoryChoice,
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
@@ -314,7 +333,9 @@
 <MapPage>
   {#snippet search()}
     <SearchPlaces
-      state={searchState}
+      state={placeSearch.states}
+      onEnter={enter}
+      leavings={placeSearch.entered}
       onWake={wakeSearch}
       onQuery={searchFor}
       onChoose={choosePlace('search')}

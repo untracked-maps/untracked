@@ -5,6 +5,9 @@ const statusOf = (search: KindSearch): string => {
   if (search.status === 'searching') {
     return m.search_by_type_searching();
   }
+  if (search.status === 'found' && search.name !== undefined) {
+    return search.fromYou === true ? m.search_by_type_named_near_you() : m.search_by_type_named_by_distance();
+  }
   if (search.status === 'found') {
     return search.places.length === 1
       ? m.search_by_type_found_one()

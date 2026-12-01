@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { Given, Then, When, type World } from '@cucumber/cucumber';
+import { NEVER, type Observable, of } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
+import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
+import type { Found } from '../../domain/found';
+import type { Place } from '../../domain/place';
+import type { Entered } from './domain/entered-search';
+import { type FindPlaces, searchPlaces } from './domain/search-places';
+
+type EnteredWorld = World & {
+  loadPlaces: () => Observable<readonly Place[]>;
+  findPlaces: FindPlaces;
+  mapView?: Observable<{ readonly center: Place['coordinates'] }>;
+  category?: CategoryKey;
+  entered: readonly Entered[];
+};
+
+const KEYS: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+
+const isCategoryKey = (key: string): key is CategoryKey => KEYS.has(key);
+
+const enter = (world: EnteredWorld, pressed: string, query: string): void => {
+  const entered: Entered[] = [];
+  new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
+    const search = searchPlaces({ loadPlaces: world.loadPlaces, indexPlaces: () => of(world.findPlaces) })({
+      wake: of(undefined),
+      query: cold('-q', { q: query }),
+      mapView: world.mapView ?? NEVER,
+      entered: cold(pressed, { e: query }),
+      category: of(world.category)
+    });
+    search.states.subscribe();
+    search.entered.subscribe((outcome) => {
+      entered.push(outcome);
+    });
+    flush();
+  });
+  world.entered = entered;
+};
+
+const listedIn = (world: EnteredWorld, query: string): readonly Place[] => {
+  const [outcome] = world.entered;
+  assert.ok(outcome?.kind === 'listed' && outcome.query === query);
+  return outcome.places;
+};
+
+Given(
+  'the text {string} names the category {string}',
+  function theTextNamesTheCategory(this: EnteredWorld, _text: string, category: string) {
+    assert.ok(isCategoryKey(category));
+    this.category = category;
+  }
+);
+
+Given(
+  'the first suggestion for {string} is the address {string}',
+  function theFirstSuggestionIsTheAddress(this: EnteredWorld, query: string, name: string) {
+    const { findPlaces } = this;
+    const address: Found = {
+      id: 'address',
+      name,
+      kind: 'address',
+      address: { postalCode: '75013', addressLocality: 'Paris', addressCountry: 'FR' },
+      coordinates: { longitude: 2.36, latitude: 48.83 }
+    };
+    this.findPlaces = (typed, reference, most): readonly Found[] =>
+      typed === query && most === undefined ? [address, ...findPlaces(typed, reference)] : findPlaces(typed, reference, most);
+  }
+);
+
+When('the visitor enters {string}', function theVisitorEnters(this: EnteredWorld, query: string) {
+  enter(this, '- 300ms e', query);
+});
+
+When(
+  'the visitor types {string} and enters it at once',
+  function theVisitorTypesAndEntersAtOnce(this: EnteredWorld, query: string) {
+    enter(this, '-e', query);
+  }
+);
+
+Then(
+  '{int} places named {string} are listed under {string}',
+  function placesNamedAreListed(this: EnteredWorld, count: number, name: string, query: string) {
+    assert.deepEqual(
+      listedIn(this, query).map((place) => place.name),
+      Array.from({ length: count }, () => name)
+    );
+  }
+);
+
+Then('{int} places are listed under {string}', function placesAreListed(this: EnteredWorld, count: number, query: string) {
+  assert.equal(listedIn(this, query).length, count);
+});
+
+Then('the category {string} opens', function theCategoryOpens(this: EnteredWorld, category: string) {
+  assert.deepEqual(this.entered, [{ kind: 'category', category }]);
+});
+
+Then('{string} opens', function opens(this: EnteredWorld, name: string) {
+  assert.deepEqual(
+    this.entered.map((outcome) => (outcome.kind === 'opened' ? outcome.found.name : outcome.kind)),
+    [name]
+  );
+});
+
+Then('nothing happens on Enter', function nothingHappensOnEnter(this: EnteredWorld) {
+  assert.deepEqual(this.entered, []);
+});
