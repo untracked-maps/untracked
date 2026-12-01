@@ -55,7 +55,7 @@ const statesOf =
       wake: hot(wake, { w: undefined }),
       query: hot(query, queries),
       mapView: cold(mapView, { s: SOUTH })
-    });
+    }).states;
 
 describe('search places', () => {
   it('shows nothing before the visitor types', () => {

@@ -226,6 +226,32 @@ export const EnterChoosesNothingWhileNoOptionIsActive: Story = {
   }
 };
 
+const entered: string[] = [];
+
+export const EnterTellsTheTextWhileNoOptionIsActive: Story = {
+  args: {
+    onEnter: (text: string): void => {
+      entered.push(text);
+    }
+  },
+  play: async () => {
+    await typed('apple');
+    await userEvent.keyboard('{Enter}');
+    expect(entered).toEqual(['apple']);
+  }
+};
+
+const leavings = new Subject<void>();
+
+export const AskedToLeaveTheFieldLosesTheFocus: Story = {
+  args: { leavings },
+  play: async () => {
+    await typed();
+    leavings.next();
+    await waitFor(() => expect(field()).not.toHaveFocus());
+  }
+};
+
 export const AnotherKeyIsLeftToTheField: Story = {
   play: async () => {
     await typed('av');

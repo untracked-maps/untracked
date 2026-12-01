@@ -248,6 +248,58 @@
 - When the visitor stops moving the map at longitude 2.45 and latitude 48.91
 - Then no place is listed
 
+## Rule: A name entered lists its places from the nearest, 40 at most
+
+### Scenario: Many pharmacies bear the name
+
+- Given 55 places of kind "pharmacy" around the centre of the map
+- When the visitor lists the places named "pharmacie"
+- Then 40 places are listed
+
+### Scenario: The map is framed on the first 6 places
+
+- Given 10 places of kind "bakery" around the centre of the map
+- When the visitor lists the places named "boulangerie"
+- Then the map is told to show 6 places, the first at 48.8566, 2.3522
+
+## Rule: The places of a name come from the visitor when they stand near the centre of the map
+
+### Background:
+
+- Given these places around the map
+  | name             | kind   | longitude | latitude |
+  | ---------------- | ------ | --------- | -------- |
+  | Boulangerie Noel | bakery | 2.3540    | 48.8570  |
+  | Boulangerie Pons | bakery | 2.3600    | 48.8600  |
+
+### Scenario: The visitor stands near the centre of the map
+
+- Given the visitor is located at longitude 2.3600 and latitude 48.8600
+- When the visitor lists the places named "boulangerie"
+- Then the first place listed is "Boulangerie Pons"
+- And the list says the nearest to the visitor come first
+- And the map is told to show 3 places, the first at 48.8600, 2.3600
+
+### Scenario: The visitor stands far from the centre of the map
+
+- Given the visitor is located at longitude 2.45 and latitude 48.91
+- When the visitor lists the places named "boulangerie"
+- Then the first place listed is "Boulangerie Noel"
+- And the list says the places come by distance
+- And the map is told to show 2 places, the first at 48.8570, 2.3540
+
+## Rule: The list of a name does not follow the map
+
+### Scenario: The visitor moves the map to the north-east
+
+- Given these places around the map
+  | name             | kind   | longitude | latitude |
+  | ---------------- | ------ | --------- | -------- |
+  | Boulangerie Noel | bakery | 2.3540    | 48.8570  |
+  | Boulangerie Pons | bakery | 2.4480    | 48.9090  |
+- When the visitor lists the places named "boulangerie", then stops moving the map at longitude 2.45 and latitude 48.91
+- Then the first place listed is "Boulangerie Noel"
+
 ## Rule: The visitor knows how the search goes
 
 ### Scenario: The places cannot be loaded

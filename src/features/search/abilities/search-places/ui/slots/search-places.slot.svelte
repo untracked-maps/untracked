@@ -19,6 +19,8 @@
     readonly onWake: () => void;
     readonly onQuery: (query: string) => void;
     readonly onChoose: (place: Found) => void;
+    readonly onEnter?: (text: string) => void;
+    readonly leavings?: Observable<unknown>;
     readonly lead?: Snippet<[ComboboxPanel]>;
     readonly answered?: Observable<boolean>;
     readonly suggestions?: Snippet<[ComboboxPanel]>;
@@ -32,6 +34,8 @@
     onWake,
     onQuery,
     onChoose,
+    onEnter = (): void => undefined,
+    leavings = NEVER,
     lead,
     answered = of(false),
     suggestions,
@@ -67,6 +71,8 @@
     {onWake}
     {onQuery}
     {onChoose}
+    {onEnter}
+    {leavings}
     {lead}
     {suggestions}
     {ready}

@@ -38,6 +38,10 @@ describe('search with addresses', () => {
     expect(namesFound('vaugirard')).toEqual(['Bar Vaugirard']);
   });
 
+  it('gives the places alone when many are asked for', () => {
+    expect(withAddressesOf([VAUGIRARD])(findingTheBar)('rue de vaugirard', CENTRE, 40)).toEqual([BAR]);
+  });
+
   it('gives the clean addresses alone for an address', () => {
     expect(namesFound('99 rue de vaugirard')).toEqual(['Rue de Vaugirard']);
   });

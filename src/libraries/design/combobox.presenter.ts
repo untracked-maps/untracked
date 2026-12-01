@@ -38,6 +38,8 @@ type ComboboxProps<Option> = {
   readonly onWake: () => void;
   readonly onQuery: (query: string) => void;
   readonly onChoose: (option: Option) => void;
+  readonly onEnter?: (text: string) => void;
+  readonly leavings?: Observable<unknown>;
   readonly offersSuggestions?: (open: boolean) => boolean;
   readonly lead?: Snippet<[ComboboxPanel]> | undefined;
   readonly suggestions?: Snippet<[ComboboxPanel]> | undefined;

@@ -107,6 +107,79 @@
 - When the visitor searches for "pharmacie"
 - Then 7 places are found
 
+## Rule: Enter with no line chosen lists every place of that name
+
+### Background:
+
+- Given these places to search
+  | name               | longitude | latitude |
+  | ------------------ | --------- | -------- |
+  | Boulangerie Garcia | 2.36      | 48.83    |
+  | Boulangerie Garcia | 2.44      | 48.90    |
+  | Boulangerie Garcia | 2.25      | 48.87    |
+  | Boulangerie Garcio | 2.30      | 48.85    |
+  | Musée d'Orsay      | 2.3266    | 48.86    |
+
+### Scenario: Three bakeries bear the name
+
+- When the visitor enters "boulangerie garcia"
+- Then 3 places named "Boulangerie Garcia" are listed under "boulangerie garcia"
+
+### Scenario: The visitor presses Enter before the suggestions show
+
+- When the visitor types "boulangerie garcia" and enters it at once
+- Then 3 places named "Boulangerie Garcia" are listed under "boulangerie garcia"
+
+### Scenario: Only the places bearing every word typed are listed
+
+- When the visitor enters "garcia"
+- Then 3 places named "Boulangerie Garcia" are listed under "garcia"
+
+## Rule: A place found by a typo alone stays listed when a single place bears every word
+
+### Scenario: One bakery bears the name, another is found by a typo
+
+- Given these places to search
+  | name               |
+  | ------------------ |
+  | Boulangerie Garcia |
+  | Boulangerie Garcio |
+- When the visitor enters "garcia"
+- Then 2 places are listed under "garcia"
+
+## Rule: Enter opens a category, an address or a single place instead of a list
+
+### Background:
+
+- Given these places to search
+  | name               | longitude | latitude |
+  | ------------------ | --------- | -------- |
+  | Boulangerie Garcia | 2.36      | 48.83    |
+  | Boulangerie Garcia | 2.44      | 48.90    |
+  | Musée d'Orsay      | 2.3266    | 48.86    |
+
+### Scenario: The text names a category
+
+- Given the text "pharmacie" names the category "pharmacies"
+- When the visitor enters "pharmacie"
+- Then the category "pharmacies" opens
+
+### Scenario: The first suggestion is an address that no two places bear
+
+- Given the first suggestion for "12 rue de tolbiac" is the address "12 Rue de Tolbiac"
+- When the visitor enters "12 rue de tolbiac"
+- Then "12 Rue de Tolbiac" opens
+
+### Scenario: A single place bears the name
+
+- When the visitor enters "musee dorsay"
+- Then "Musée d'Orsay" opens
+
+### Scenario: No place bears the name
+
+- When the visitor enters "xyzzy"
+- Then nothing happens on Enter
+
 ## Rule: The visitor knows how the search goes
 
 ### Background:

@@ -64,6 +64,8 @@ const CATEGORY_KEYS = [
 
 type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
+type ListKey = CategoryKey | 'named';
+
 const CATEGORIES: Readonly<Record<CategoryKey, readonly [PlaceKind, ...PlaceKind[]]>> = {
   restaurants: ['restaurant'],
   cafes: ['cafe'],
@@ -153,6 +155,7 @@ export {
   type CustomisedCategory,
   isShown,
   kindsOf,
+  type ListKey,
   nameGivenIn,
   rowOf
 };

@@ -112,6 +112,33 @@ export const PlacesAreListedUnderTheNameOfTheCategory: Story = {
   }
 };
 
+const ADD_BUTTON = /Add/u;
+
+const NAMED: KindSearch = {
+  status: 'found',
+  category: 'named',
+  name: 'café garcia',
+  fromYou: false,
+  places: [GARCIA, NOEL],
+  framed: true
+};
+
+export const PlacesOfNameAreListedUnderTheTextEntered: Story = {
+  args: { search: of(NAMED) },
+  play: async () => {
+    await expect(await screen.findByRole('region', { name: 'café garcia' })).toHaveTextContent('By distance');
+  }
+};
+
+export const PlacesOfNameOfferNoCategoryToAdd: Story = {
+  args: { search: of(NAMED) },
+  play: async () => {
+    await expect(
+      within(await screen.findByRole('region', { name: 'café garcia' })).queryByRole('button', { name: ADD_BUTTON })
+    ).not.toBeInTheDocument();
+  }
+};
+
 export const PlacesGiveTheKindOfEachPlaceWithoutItsAddress: Story = {
   args: { search: of(FOUND) },
   play: async () => {

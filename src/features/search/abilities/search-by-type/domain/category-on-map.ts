@@ -1,11 +1,11 @@
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { ListKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
 import { placesPinnedOf } from './places-found';
 import type { KindSearch } from './search-by-type';
 
 type Pinned = {
-  readonly category: CategoryKey;
+  readonly category: ListKey;
   readonly places: readonly Place[];
 };
 

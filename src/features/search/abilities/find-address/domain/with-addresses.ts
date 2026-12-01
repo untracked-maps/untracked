@@ -8,10 +8,10 @@ type WithAddresses = (findPlaces: FindFound) => FindFound;
 
 const withAddressesOf = (known: readonly KnownAddress[]): WithAddresses => {
   const findAddresses = addressBookOf(known);
-  return (findPlaces) => (query, reference) => {
+  return (findPlaces) => (query, reference, most) => {
     const addressQuery = addressQueryOf(query);
-    const places = findPlaces(query, reference);
-    return addressQuery.intent === 'none'
+    const places = findPlaces(query, reference, most);
+    return addressQuery.intent === 'none' || most !== undefined
       ? places
       : mixedResults(addressQuery.intent, findAddresses(addressQuery, reference), places);
   };

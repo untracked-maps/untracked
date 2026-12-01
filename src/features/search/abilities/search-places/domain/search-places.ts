@@ -2,6 +2,7 @@ import {
   catchError,
   concat,
   distinctUntilChanged,
+  filter,
   ignoreElements,
   map,
   merge,
@@ -15,8 +16,10 @@ import {
   timer,
   withLatestFrom
 } from 'rxjs';
+import type { CategoryKey } from '../../../domain/categories';
 import type { FindFound, Found } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
+import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
 
 type FindPlaces = FindFound;
 
@@ -31,6 +34,13 @@ type SearchPlacesInputs = {
   readonly wake: Observable<void>;
   readonly query: Observable<string>;
   readonly mapView: Observable<{ readonly center: Coordinates }>;
+  readonly entered?: Observable<string>;
+  readonly category?: Observable<CategoryKey | undefined>;
+};
+
+type SearchPlaces = {
+  readonly states: Observable<SearchState>;
+  readonly entered: Observable<Entered>;
 };
 
 type SearchState =
@@ -91,18 +101,47 @@ const answerWith =
       )
     );
 
+const isSearched = (typed: string): boolean => typed.length >= SHORTEST_QUERY;
+
+const isEntered = (entered: Entered | undefined): entered is Entered => entered !== undefined;
+
+const enteredWith =
+  (index$: Observable<Index>) =>
+  ([query, category, reference]: readonly [string, CategoryKey | undefined, Coordinates]): Observable<Entered | undefined> =>
+    index$.pipe(
+      take(1),
+      map((index) =>
+        index.kind === 'ready'
+          ? enteredOf({
+              query,
+              category,
+              suggestions: index.findPlaces(query, reference),
+              candidates: index.findPlaces(query, reference, MOST_CANDIDATES)
+            })
+          : undefined
+      )
+    );
+
 const searchPlaces =
   (ports: SearchPlacesPorts) =>
-  ({ wake, query, mapView }: SearchPlacesInputs): Observable<SearchState> => {
+  ({ wake, query, mapView, entered = of(), category = of(undefined) }: SearchPlacesInputs): SearchPlaces => {
     const index$ = indexOnWake(ports, wake);
-    const answerTo = answerWith(index$, referenceOf(mapView));
+    const reference$ = referenceOf(mapView);
+    const answerTo = answerWith(index$, reference$);
     const states$ = query.pipe(
       map((typed) => typed.trim()),
       distinctUntilChanged(),
-      switchMap((typed) => (typed.length < SHORTEST_QUERY ? of(IDLE) : answerTo(typed))),
+      switchMap((typed) => (isSearched(typed) ? answerTo(typed) : of(IDLE))),
       startWith(IDLE)
     );
-    return merge(index$.pipe(ignoreElements()), states$).pipe(share());
+    const entered$ = entered.pipe(
+      map((typed) => typed.trim()),
+      filter(isSearched),
+      withLatestFrom(category.pipe(startWith(undefined)), reference$),
+      switchMap(enteredWith(index$)),
+      filter(isEntered)
+    );
+    return { states: merge(index$.pipe(ignoreElements()), states$).pipe(share()), entered: entered$.pipe(share()) };
   };
 
 export { type FindPlaces, type IndexPlaces, type SearchState, searchPlaces };

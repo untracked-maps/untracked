@@ -13,13 +13,14 @@ import {
   take,
   withLatestFrom
 } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { CategoryKey, ListKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
 import { type Filters, filtersOf } from './filtered-places';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
 import type { When } from './moments';
-import { nearestTo } from './nearest-of-category';
+import { MOST_NAMED, type NamedList, namedOrderOf } from './named-list';
+import { MOST_PLACES, nearestTo } from './nearest-of-category';
 import { type LoadPlacesIn, type MapArea, UNSEEN } from './places-in-area';
 
 type OpeningsAt = (places: readonly Place[], when: When) => Observable<ReadonlyMap<string, Opening>>;
@@ -29,8 +30,10 @@ type SearchByTypePorts = {
   readonly openingsAt?: OpeningsAt;
 };
 
+type ListChoice = CategoryKey | NamedList;
+
 type SearchByTypeInputs = FilteringInputs & {
-  readonly chosen: Observable<CategoryKey | undefined>;
+  readonly chosen: Observable<ListChoice | undefined>;
   readonly mapView: Observable<MapArea>;
   readonly stops?: Observable<MapArea>;
   readonly position?: Observable<Coordinates | undefined>;
@@ -41,9 +44,11 @@ type KindSearch =
   | { readonly status: 'searching'; readonly category: CategoryKey }
   | {
       readonly status: 'found';
-      readonly category: CategoryKey;
+      readonly category: ListKey;
       readonly places: readonly Place[];
       readonly framed: boolean;
+      readonly name?: string;
+      readonly fromYou?: boolean;
       readonly position?: Coordinates;
       readonly filters?: Filters;
       readonly timetabled?: readonly string[];
@@ -52,20 +57,23 @@ type KindSearch =
   | { readonly status: 'unavailable'; readonly category: CategoryKey };
 
 type Asked = {
-  readonly category: CategoryKey | undefined;
+  readonly choice: ListChoice | undefined;
   readonly area: MapArea;
   readonly position: Coordinates | undefined;
   readonly framed: boolean;
 };
 
-type Loaded = Omit<Asked, 'category'> & {
-  readonly category: CategoryKey;
+type Loaded = Omit<Asked, 'choice'> & {
+  readonly category: ListKey;
   readonly places: readonly [Place, ...Place[]];
+  readonly most: number;
+  readonly name?: string;
+  readonly fromYou?: boolean;
 };
 
 const MOST_LOADED = 80;
 
-const FILTERLESS: readonly CategoryKey[] = ['metro'];
+const FILTERLESS: readonly ListKey[] = ['metro'];
 
 const MOST_STATIONS = 8;
 
@@ -83,16 +91,22 @@ const isFirstOfItsName = (place: Place, index: number, places: readonly Place[])
 const isNotEmpty = (places: readonly Place[]): places is readonly [Place, ...Place[]] => places.length > 0;
 
 const resultOf = (
-  { category, places, position, framed }: Loaded,
+  { category, places, position, framed, most, name, fromYou }: Loaded,
   filtering: Filtering,
   openings: ReadonlyMap<string, Opening> | undefined
 ): KindSearch => {
-  const found = { status: 'found', category, framed, ...(position === undefined ? {} : { position }) } as const;
+  const found = {
+    status: 'found',
+    category,
+    framed,
+    ...(position === undefined ? {} : { position }),
+    ...(name === undefined ? {} : { name, fromYou })
+  } as const;
   if (FILTERLESS.includes(category)) {
     const stations = places.filter(isFirstOfItsName).slice(0, MOST_STATIONS);
     return { ...found, places: stations, timetabled: stations.slice(0, MOST_TIMETABLED).map(({ id }) => id) };
   }
-  const { kept, ...filters } = filtersOf(places, filtering, openings);
+  const { kept, ...filters } = filtersOf(places, filtering, openings, most);
   return { ...found, places: kept, filters };
 };
 
@@ -110,36 +124,49 @@ const filteredOf =
         );
   };
 
-const loadedOf = (category: CategoryKey, asked: Asked, places: readonly Place[]): Loaded | KindSearch => {
+const loadedOf = ({ choice: _, ...asked }: Asked, category: CategoryKey, places: readonly Place[]): Loaded | KindSearch => {
   const nearest = places.toSorted(nearestTo(asked.area.center));
-  return isNotEmpty(nearest) ? { ...asked, category, places: nearest } : { status: 'none-near', category };
+  return isNotEmpty(nearest) ? { ...asked, category, places: nearest, most: MOST_PLACES } : { status: 'none-near', category };
+};
+
+const namedLoadedOf = ({ choice: _, ...asked }: Asked, named: NamedList): Loaded | KindSearch => {
+  const { places, fromYou } = namedOrderOf(named, asked.area, asked.position);
+  return isNotEmpty(places) ? { ...asked, category: 'named', places, most: MOST_NAMED, name: named.name, fromYou } : CLOSED;
 };
 
 const isLoaded = (value: Loaded | KindSearch): value is Loaded => !('status' in value);
 
+const listedOf =
+  (openingsAt: OpeningsAt, filtering$: Observable<Chosen>) =>
+  (loaded: Loaded | KindSearch): Observable<KindSearch> =>
+    isLoaded(loaded)
+      ? filtering$.pipe(
+          filter((filtering) => filtering.category === loaded.category),
+          switchMap(filteredOf(openingsAt, loaded))
+        )
+      : of(loaded);
+
 const searchOf =
   (loadPlacesIn: LoadPlacesIn, openingsAt: OpeningsAt, filtering$: Observable<Chosen>) =>
   (asked: Asked): Observable<KindSearch> => {
-    const { category, area, framed } = asked;
-    return category === undefined
-      ? of(CLOSED)
-      : loadPlacesIn({ bbox: area.bounds, category, limit: MOST_LOADED }).pipe(
+    const { choice: category, area, framed } = asked;
+    if (category === undefined) {
+      return of(CLOSED);
+    }
+    return typeof category === 'string'
+      ? loadPlacesIn({ bbox: area.bounds, category, limit: MOST_LOADED }).pipe(
           take(1),
-          map((places) => loadedOf(category, asked, places)),
-          switchMap((loaded) =>
-            isLoaded(loaded)
-              ? filtering$.pipe(
-                  filter((filtering) => filtering.category === loaded.category),
-                  switchMap(filteredOf(openingsAt, loaded))
-                )
-              : of(loaded)
-          ),
+          map((places) => loadedOf(asked, category, places)),
+          switchMap(listedOf(openingsAt, filtering$)),
           catchError(() => of<KindSearch>({ status: 'unavailable', category })),
           startWith<KindSearch>(...(framed ? [{ status: 'searching', category } as const] : []))
-        );
+        )
+      : listedOf(openingsAt, filtering$)(namedLoadedOf(asked, category));
   };
 
-const isListOpen = ({ category }: Asked): boolean => category !== undefined;
+const followsTheMap = ({ choice }: Asked): boolean => typeof choice === 'string';
+
+const keyOf = (choice: ListChoice | undefined): ListKey | undefined => (typeof choice === 'object' ? 'named' : choice);
 
 const searchByType =
   ({ loadPlacesIn, openingsAt = unknownOpenings }: SearchByTypePorts) =>
@@ -148,21 +175,21 @@ const searchByType =
     const area$ = mapView.pipe(startWith(UNSEEN));
     const position$ = position.pipe(startWith(undefined), shareReplay({ bufferSize: 1, refCount: true }));
     const chosen$ = chosen.pipe(share());
-    const filtering$ = filteringOf(chosen$, inputs);
+    const filtering$ = filteringOf(chosen$.pipe(map(keyOf)), inputs);
     return merge(
       filtering$.pipe(ignoreElements()),
       merge(
         chosen$.pipe(
           withLatestFrom(area$, position$),
-          map(([category, area, at]): Asked => ({ category, area, position: at, framed: true }))
+          map(([choice, area, at]): Asked => ({ choice, area, position: at, framed: true }))
         ),
         stops.pipe(
           withLatestFrom(chosen$.pipe(startWith(undefined)), position$),
-          map(([area, category, at]): Asked => ({ category, area, position: at, framed: false })),
-          filter(isListOpen)
+          map(([area, choice, at]): Asked => ({ choice, area, position: at, framed: false })),
+          filter(followsTheMap)
         )
       ).pipe(switchMap(searchOf(loadPlacesIn, openingsAt, filtering$)))
     ).pipe(startWith(CLOSED), shareReplay({ bufferSize: 1, refCount: true }));
   };
 
-export { type KindSearch, type OpeningsAt, searchByType };
+export { type KindSearch, type ListChoice, type OpeningsAt, searchByType };

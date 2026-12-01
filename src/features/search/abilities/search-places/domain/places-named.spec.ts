@@ -67,6 +67,17 @@ describe('places named after a query', () => {
     ).toHaveLength(7);
   });
 
+  it('are as many as asked for', () => {
+    expect(
+      placesNamed(
+        exactOrPrefixIn(Array.from({ length: 9 }, (_, index) => place(`pharmacy-${index}`, `Pharmacie ${index}`))),
+        'pharmacie',
+        CENTRE,
+        8
+      )
+    ).toHaveLength(8);
+  });
+
   it('keep the seven best', () => {
     expect(
       idsFound(

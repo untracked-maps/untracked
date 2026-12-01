@@ -16,12 +16,17 @@ const candidatesOf = (matchesPerWord: readonly ReadonlyMap<string, WordMatch>[])
     .map(({ place }): Candidate => ({ place, qualities: qualitiesOf(place, matchesPerWord) }))
     .filter(({ qualities }) => qualities.length === matchesPerWord.length);
 
-const placesNamed = (findWord: FindWord, query: string, reference: Coordinates): readonly Place[] => {
+const placesNamed = (
+  findWord: FindWord,
+  query: string,
+  reference: Coordinates,
+  most: number = MOST_PLACES
+): readonly Place[] => {
   const words = queryWordsOf(query);
   return candidatesOf(words.map((word, index) => wordMatches(findWord, word, index === words.length - 1)))
     .map(rankedOf(query, reference))
     .toSorted(strongFirst)
-    .slice(0, MOST_PLACES)
+    .slice(0, most)
     .map(({ place }) => place);
 };
 

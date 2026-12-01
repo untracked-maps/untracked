@@ -1,5 +1,5 @@
 import { map, merge, type Observable, of, scan, shareReplay, startWith, withLatestFrom } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { ListKey } from '../../../domain/categories';
 import type { TableFilter } from './list-filters';
 import { type MomentChoice, type WallClock, type When, whenOf } from './moments';
 
@@ -10,7 +10,7 @@ type Filtering = {
 };
 
 type Chosen = Filtering & {
-  readonly category: CategoryKey | undefined;
+  readonly category: ListKey | undefined;
 };
 
 type FilteringInputs = {
@@ -25,7 +25,7 @@ type Change = (chosen: Chosen) => Chosen;
 const NO_FILTERING: Chosen = { when: undefined, active: [], apartShown: false, category: undefined };
 
 const categoryChosen =
-  (category: CategoryKey | undefined): Change =>
+  (category: ListKey | undefined): Change =>
   ({ when }): Chosen =>
     category === undefined ? NO_FILTERING : { ...NO_FILTERING, category, when };
 
@@ -45,7 +45,7 @@ const apartToggled =
   (chosen): Chosen => ({ ...chosen, apartShown: shown });
 
 const filteringOf = (
-  chosen$: Observable<CategoryKey | undefined>,
+  chosen$: Observable<ListKey | undefined>,
   { moments = of(), toggled = of(), apartShown = of(), clock = of() }: FilteringInputs
 ): Observable<Chosen> =>
   merge(

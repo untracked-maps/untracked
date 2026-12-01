@@ -9,7 +9,7 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
-  import { type CategoryChoice, type CategoryKey, CHIPS, rowOf } from '../../../../domain/categories';
+  import { type CategoryChoice, type CategoryKey, CHIPS, type ListKey, rowOf } from '../../../../domain/categories';
   import type { Place } from '../../../../domain/place';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
@@ -19,7 +19,14 @@
   import { placesShownOf } from '../../domain/places-found';
   import type { KindSearch } from '../../domain/search-by-type';
   import KindDot from '../components/kind-dot.svelte';
-  import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf } from '../components/kind-search.presenter';
+  import {
+    addableIn,
+    categoryShownOf,
+    categoryToggled,
+    distanceOf,
+    timetableOf,
+    titleOf
+  } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';
 
   type Props = {
@@ -72,23 +79,23 @@
 
   const uid = $props.id();
 
-  const shownCategory: CategoryKey | undefined = $derived(categoryShownOf($search));
+  const shownCategory: ListKey | undefined = $derived(categoryShownOf($search));
 
   const filters = $derived($search.status === 'found' ? $search.filters : undefined);
 
-  const chipId = (category: CategoryKey): string => `${uid}-${category}`;
+  const chipId = (category: ListKey): string => `${uid}-${category}`;
 
-  const focusChip = (category: CategoryKey): void =>
+  const focusChip = (category: ListKey): void =>
     document.querySelector<HTMLElement>(`#${CSS.escape(chipId(category))}`)?.focus();
 
   const toggle = (category: CategoryKey) => (): void => onChoose(categoryToggled(shownCategory, category));
 
-  const close = (category: CategoryKey) => (): void => {
+  const close = (category: ListKey) => (): void => {
     focusChip(category);
     onChoose();
   };
 
-  const choose = (category: CategoryKey, place: Place) => (): void => {
+  const choose = (category: ListKey, place: Place) => (): void => {
     focusChip(category);
     onChoosePlace(place);
   };
@@ -96,7 +103,7 @@
   const add = (category: CategoryKey) => (): void => onAdd(category, nameIn($choice)(category));
 
   const closeFrom =
-    (category: CategoryKey) =>
+    (category: ListKey) =>
     (list: HTMLElement): void => {
       if (list.contains(document.activeElement)) {
         focusChip(category);
@@ -154,13 +161,13 @@
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>
         <div class="heading">
-          <h2 id="{uid}-title">{nameIn($choice)(shownCategory)}</h2>
+          <h2 id="{uid}-title">{titleOf($search, $choice)}</h2>
           <button type="button" class="close" aria-label={m.search_by_type_close()} onclick={close(shownCategory)}>
             <CloseIcon />
           </button>
         </div>
         <p>{@render lineOf(statusOf($search))}</p>
-        {#if addableIn($choice, shownCategory)}
+        {#if shownCategory !== 'named' && addableIn($choice, shownCategory)}
           <button type="button" class="add" onclick={add(shownCategory)}>
             {m.customise_categories_add({ nom: nameIn($choice)(shownCategory) })}
           </button>
@@ -180,7 +187,11 @@
                     details={timetableOf($search, place) === undefined ? detailsOf(undefined)(place) : ''}
                   >
                     {#snippet icon()}
-                      <KindDot kind={place.kind} />
+                      {#if $search.category === 'named'}
+                        <CategoryDot category="named" />
+                      {:else}
+                        <KindDot kind={place.kind} />
+                      {/if}
                     {/snippet}
                     {#snippet more()}
                       {#if timetableOf($search, place) === undefined}

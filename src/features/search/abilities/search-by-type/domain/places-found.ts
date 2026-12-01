@@ -1,5 +1,6 @@
 import { filter, map, type Observable } from 'rxjs';
 import type { Coordinates, Place } from '../../../domain/place';
+import { framedNamedOf } from './named-list';
 import type { KindSearch } from './search-by-type';
 
 type FoundPlaces = Extract<KindSearch, { readonly status: 'found' }>;
@@ -15,7 +16,11 @@ const placesPinnedOf = (search: FoundPlaces): readonly Place[] =>
 const placesFoundAt = (search$: Observable<KindSearch>): Observable<readonly [Coordinates, ...Coordinates[]]> =>
   search$.pipe(
     filter(isFramed),
-    map(({ places: [first, ...others] }) => [first.coordinates, ...others.map(({ coordinates }) => coordinates)] as const)
+    map(({ places, name, position, fromYou }) =>
+      name === undefined
+        ? ([places[0].coordinates, ...places.slice(1).map(({ coordinates }) => coordinates)] as const)
+        : framedNamedOf(places, fromYou === true ? position : undefined)
+    )
   );
 
 export { placesFoundAt, placesPinnedOf, placesShownOf };

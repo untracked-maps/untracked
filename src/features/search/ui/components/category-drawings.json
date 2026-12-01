@@ -470,5 +470,13 @@
       "light": "#78427d",
       "dark": "#c7a2cb"
     }
+  },
+  "named": {
+    "colour": "#2A5BD7",
+    "pictogram": "dot",
+    "names": {
+      "light": "#2147a8",
+      "dark": "#8aa5e9"
+    }
   }
 }

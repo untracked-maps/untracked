@@ -1,5 +1,5 @@
 import type { GeoJSONSourceSpecification, SymbolLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
-import type { CategoryKey } from '../../../../domain/categories';
+import type { ListKey } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
 import DRAWINGS from '../../../../ui/components/category-drawings.json' with { type: 'json' };
 import { CATEGORY_NAMES_LAYER, CATEGORY_PINS_LAYER } from './category-pin-layers';
@@ -22,9 +22,9 @@ const HALO_WIDTH = 1.8;
 
 const HALOS: Readonly<Record<PinPalette, string>> = { light: '#FFFFFF', dark: 'rgba(22,24,28,0.9)' };
 
-const nameColourOf = (category: CategoryKey, palette: PinPalette): string => DRAWINGS[category].names[palette];
+const nameColourOf = (category: ListKey, palette: PinPalette): string => DRAWINGS[category].names[palette];
 
-const pinIconOf = (category: CategoryKey): string => `category-pin-${category}`;
+const pinIconOf = (category: ListKey): string => `category-pin-${category}`;
 
 const categoryPinsData = (places: readonly Place[]): CategoryPinsData => ({
   type: 'FeatureCollection',
@@ -35,7 +35,7 @@ const categoryPinsData = (places: readonly Place[]): CategoryPinsData => ({
   }))
 });
 
-const namesLayer = (category: CategoryKey, palette: PinPalette): SymbolLayerSpecification => ({
+const namesLayer = (category: ListKey, palette: PinPalette): SymbolLayerSpecification => ({
   id: CATEGORY_NAMES_LAYER,
   type: 'symbol',
   source: CATEGORY_PINS_SOURCE,
@@ -52,7 +52,7 @@ const namesLayer = (category: CategoryKey, palette: PinPalette): SymbolLayerSpec
   paint: { 'text-color': nameColourOf(category, palette), 'text-halo-color': HALOS[palette], 'text-halo-width': HALO_WIDTH }
 });
 
-const pinsLayer = (category: CategoryKey): SymbolLayerSpecification => ({
+const pinsLayer = (category: ListKey): SymbolLayerSpecification => ({
   id: CATEGORY_PINS_LAYER,
   type: 'symbol',
   source: CATEGORY_PINS_SOURCE,
@@ -65,7 +65,7 @@ const pinsLayer = (category: CategoryKey): SymbolLayerSpecification => ({
   }
 });
 
-const categoryPinsLayers = (category: CategoryKey, palette: PinPalette): readonly SymbolLayerSpecification[] => [
+const categoryPinsLayers = (category: ListKey, palette: PinPalette): readonly SymbolLayerSpecification[] => [
   namesLayer(category, palette),
   pinsLayer(category)
 ];

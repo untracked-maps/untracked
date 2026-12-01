@@ -121,3 +121,7 @@
 [data-category="hotels"] {
   --category-colour: rgb(154 85 160);
 }
+
+[data-category="named"] {
+  --category-colour: rgb(42 91 215);
+}

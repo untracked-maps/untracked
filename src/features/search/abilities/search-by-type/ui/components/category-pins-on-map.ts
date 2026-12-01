@@ -14,7 +14,7 @@ import {
   tap
 } from 'rxjs';
 import { placeDotSvg } from '#libraries/place-dots/place-dot';
-import type { CategoryKey } from '../../../../domain/categories';
+import type { ListKey } from '../../../../domain/categories';
 import DRAWINGS from '../../../../ui/components/category-drawings.json' with { type: 'json' };
 import type { Pinned } from '../../domain/category-on-map';
 import { CATEGORY_PINS_SOURCE, categoryPinsData, categoryPinsLayers, type PinPalette, pinIconOf } from './category-pins-style';
@@ -28,13 +28,13 @@ const hasStyle = (map: MapLibreMap): boolean => {
   return style !== undefined;
 };
 
-const pictureOf = (category: CategoryKey): Observable<HTMLImageElement> => {
+const pictureOf = (category: ListKey): Observable<HTMLImageElement> => {
   const picture = new Image(IMAGE_SIZE, IMAGE_SIZE);
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(placeDotSvg(DRAWINGS[category]))}`;
   return from(picture.decode()).pipe(mapEach(() => picture));
 };
 
-const pinImageOn = (map: MapLibreMap, category: CategoryKey): Observable<MapLibreMap> =>
+const pinImageOn = (map: MapLibreMap, category: ListKey): Observable<MapLibreMap> =>
   map.hasImage(pinIconOf(category))
     ? of(map)
     : pictureOf(category).pipe(
@@ -46,7 +46,7 @@ const pinImageOn = (map: MapLibreMap, category: CategoryKey): Observable<MapLibr
         })
       );
 
-const layersOn = (map: MapLibreMap, category: CategoryKey, palette: PinPalette): Observable<MapLibreMap> =>
+const layersOn = (map: MapLibreMap, category: ListKey, palette: PinPalette): Observable<MapLibreMap> =>
   new Observable<MapLibreMap>((subscriber) => {
     const layers = categoryPinsLayers(category, palette);
     if (hasStyle(map)) {
@@ -62,7 +62,7 @@ const layersOn = (map: MapLibreMap, category: CategoryKey, palette: PinPalette):
     };
   });
 
-const drawnFor = (map: MapLibreMap, category: CategoryKey | undefined, palette: PinPalette): Observable<MapLibreMap> =>
+const drawnFor = (map: MapLibreMap, category: ListKey | undefined, palette: PinPalette): Observable<MapLibreMap> =>
   category === undefined ? EMPTY : pinImageOn(map, category).pipe(switchMap((ready) => layersOn(ready, category, palette)));
 
 const drawCategoryPins = (

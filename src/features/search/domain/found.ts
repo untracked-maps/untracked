@@ -14,7 +14,7 @@ type FoundAddress = {
 
 type Found = Place | FoundAddress;
 
-type FindFound = (query: string, reference: Coordinates) => readonly Found[];
+type FindFound = (query: string, reference: Coordinates, most?: number) => readonly Found[];
 
 const KNOWN_ADDRESS_KINDS: ReadonlySet<string> = new Set(ADDRESS_KINDS);
 

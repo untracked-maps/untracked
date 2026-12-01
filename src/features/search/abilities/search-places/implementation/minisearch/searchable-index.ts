@@ -5,7 +5,8 @@ import { wordFinderOf } from './word-finder';
 
 const searchableIndexOf = (places: readonly Place[]): FindPlaces => {
   const findWord = wordFinderOf(places);
-  return (query: string, reference: Coordinates): readonly Place[] => placesNamed(findWord, query, reference);
+  return (query: string, reference: Coordinates, most?: number): readonly Place[] =>
+    placesNamed(findWord, query, reference, most);
 };
 
 export { searchableIndexOf };

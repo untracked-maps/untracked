@@ -15,7 +15,8 @@ const MOST_APART = 20;
 const filtersOf = (
   places: readonly Place[],
   filtering: Filtering,
-  openings: ReadonlyMap<string, Opening> | undefined
+  openings: ReadonlyMap<string, Opening> | undefined,
+  most: number = MOST_PLACES
 ): Filters & { readonly kept: readonly Place[] } => {
   const { kept, apart } = sortedBy(filtering.active, openings)(places);
   const { when, active, apartShown } = filtering;
@@ -23,7 +24,7 @@ const filtersOf = (
     when,
     active,
     apartShown,
-    kept: kept.slice(0, MOST_PLACES),
+    kept: kept.slice(0, most),
     offered: offeredBy(places, filtering.active),
     matching: kept.length,
     apart: filtering.apartShown ? apart.slice(0, MOST_APART) : [],
