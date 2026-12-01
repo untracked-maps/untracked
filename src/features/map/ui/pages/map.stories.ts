@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { createRawSnippet, type Snippet } from 'svelte';
 import MapPage from './map.svelte';
 
@@ -91,5 +91,23 @@ export const PutsTheNoticesUnderTheKinds: Story = {
 export const StacksTheControlsOverTheSheets: Story = {
   play: ({ canvasElement }) => {
     expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['layersMenu', 'zoom', 'locate']);
+  }
+};
+
+const wide = (name: Slot): Snippet =>
+  createRawSnippet(() => ({
+    render: (): string =>
+      `<output data-slot="${name}" style="display: block; inline-size: min(100rem, 100%)"><span style="white-space: nowrap">${'Wide '.repeat(200)}</span></output>`
+  }));
+
+export const KeepsTheKindsWithinNarrowPhoneScreen: Story = {
+  args: { kinds: wide('kinds') },
+  globals: { viewport: { value: 'narrowPhone' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelector('[data-slot="kinds"]')?.getBoundingClientRect().right).toBeLessThanOrEqual(
+        document.documentElement.clientWidth
+      )
+    );
   }
 };

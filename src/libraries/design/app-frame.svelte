@@ -43,6 +43,7 @@
     box-sizing: border-box;
     display: grid;
     grid-template-rows: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     min-block-size: 100dvh;
     padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))

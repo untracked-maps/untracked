@@ -131,3 +131,13 @@ export const FollowsTheSheetWhenItGrows: Story = {
     await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -384px' }));
   }
 };
+
+export const StaysWithinNarrowPhoneScreenWhateverItsContent: Story = {
+  args: { children: main('<div style="inline-size: max-content; white-space: nowrap">' + 'Wide '.repeat(200) + '</div>') },
+  globals: { viewport: { value: 'narrowPhone' } },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(canvas.getByRole('main').getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
+    );
+  }
+};
