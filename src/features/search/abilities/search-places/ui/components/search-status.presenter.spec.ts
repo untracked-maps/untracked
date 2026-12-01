@@ -39,10 +39,20 @@ describe('status of a search', () => {
   });
 
   it('tells the visitor nothing matches the text typed', () => {
-    expect(statusOf(true, { kind: 'not-found', query: 'louvre' })).toBe('No result for “louvre”.');
+    expect(statusOf(true, { kind: 'not-found', query: 'louvre' })).toBe(
+      'No result for “louvre”. Try a place name or an address.'
+    );
   });
 
   it('tells the visitor the search is unavailable', () => {
     expect(statusOf(true, { kind: 'unavailable' })).toBe('Search is not available right now. Try again later.');
+  });
+
+  it('says nothing is found no more once something else answers the text typed', () => {
+    expect(statusOf(true, { kind: 'not-found', query: 'métro le plus proche' }, true)).toBe('');
+  });
+
+  it('still tells the visitor it is searching while something else answers', () => {
+    expect(statusOf(true, { kind: 'searching', query: 'métro le plus proche' }, true)).toBe('Searching…');
   });
 });

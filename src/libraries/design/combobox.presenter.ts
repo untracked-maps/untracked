@@ -17,6 +17,7 @@ type ComboboxEvent =
 
 type ComboboxPanel = {
   readonly settle: (text: string) => void;
+  readonly type: (text: string) => void;
   readonly focusField: () => void;
 };
 
@@ -28,6 +29,7 @@ type ComboboxLabels = {
 
 type ComboboxProps<Option> = {
   readonly labels: ComboboxLabels;
+  readonly hints?: ComboboxHints;
   readonly options: Observable<readonly Option[]>;
   readonly keyOf: (option: Option) => string;
   readonly textOf: (option: Option) => string;
@@ -97,6 +99,16 @@ const next = <Option>(combobox: Combobox<Option>, event: ComboboxEvent | Listed<
   return { ...combobox, text, open: false, active: NO_OPTION };
 };
 
+type WidthOf = (text: string) => number;
+
+type ComboboxHints = {
+  readonly long: string;
+  readonly short: string;
+};
+
+const hintThatFits = ({ long, short }: ComboboxHints, room: number, widthOf: WidthOf): string =>
+  widthOf(long) <= room ? long : short;
+
 const listed = <Option>(options: readonly Option[]): Listed<Option> => ({ kind: 'listed', options });
 
 const comboboxOf = <Option>(
@@ -114,10 +126,12 @@ export {
   CLOSE,
   type Combobox,
   type ComboboxEvent,
+  type ComboboxHints,
   type ComboboxPanel,
   type ComboboxProps,
   comboboxOf,
   hasText,
+  hintThatFits,
   isExpanded,
   isInUse,
   OPEN,

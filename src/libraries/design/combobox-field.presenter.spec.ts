@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeOptionIdOf, type Combobox, hasText, isInUse, optionIdOf } from './combobox.presenter';
+import { activeOptionIdOf, type Combobox, hasText, hintThatFits, isInUse, optionIdOf } from './combobox.presenter';
 
 const EMPTY: Combobox<string> = { text: '', open: false, active: -1, options: [] };
 
@@ -44,5 +44,19 @@ describe('combobox option ids', () => {
 
   it('name no option while the list is closed', () => {
     expect(activeOptionIdOf('search', { ...OFFERING, open: false, active: 1 })).toBeUndefined();
+  });
+});
+
+const HINTS = { long: 'Search a place, an address', short: 'Place or address' };
+
+const widthOf = (text: string): number => text.length * 10;
+
+describe('combobox hint', () => {
+  it('is the long one when it fits', () => {
+    expect(hintThatFits(HINTS, 260, widthOf)).toBe('Search a place, an address');
+  });
+
+  it('is the short one when the long one does not fit', () => {
+    expect(hintThatFits(HINTS, 259, widthOf)).toBe('Place or address');
   });
 });

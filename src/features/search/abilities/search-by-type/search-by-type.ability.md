@@ -77,6 +77,27 @@
 - When the visitor types "café"
 - Then the search field offers the category "cafes"
 
+## Rule: The search field offers as examples the requests that name a category, while no place is recent
+
+### Scenario: The visitor opens the search field with no recent place
+
+- Given no recent place
+- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- Then the examples offered are "métro le plus proche"
+
+### Scenario: The visitor opens the search field with a recent place
+
+- Given a recent place
+- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- Then no example is offered
+
+### Scenario: The visitor clears the recent places
+
+- Given a recent place
+- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- And the visitor clears the recent places
+- Then the examples offered are "métro le plus proche"
+
 ## Rule: The places nearest to the centre of the visible map come first
 
 ### Background:

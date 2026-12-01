@@ -82,11 +82,13 @@
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
   import { placesFoundAt, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
+  import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
   import { kindPlacesOverlay } from '#features/search/abilities/search-by-type/ui/components/kind-places-overlay';
   import KindNamed from '#features/search/abilities/search-by-type/ui/slots/kind-named.slot.svelte';
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
+  import SearchExamples from '#features/search/abilities/search-by-type/ui/slots/search-examples.slot.svelte';
   import { addressesChosenAt } from '#features/search/abilities/search-places/domain/chosen-place';
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
@@ -210,6 +212,8 @@
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({ ...searchInputs, choice: categoryChoice });
 
+  const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
+
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
   const wakeSearch = (): void => {
@@ -239,6 +243,12 @@
       settle(recent.name);
       choosePlace('search')(recent);
     };
+
+  const examples = searchExamples({ loadCategoryFinder: lazyCategoryWords })([m.search_examples_metro()])({
+    wake: searchWakes,
+    choice: categoryChoice,
+    recentsKept: recents.pipe(map((kept) => kept.length > 0))
+  });
 
   const clearRecents =
     ({ focusField }: ComboboxPanel) =>
@@ -308,6 +318,7 @@
       onWake={wakeSearch}
       onQuery={searchFor}
       onChoose={choosePlace('search')}
+      answered={categoryNamed}
       ready={browser}
       onOpen={data.closing.of('search').onToggle}
       closings={data.closing.of('search').closings}
@@ -317,6 +328,7 @@
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
+        <SearchExamples {examples} onChoose={panel.type} />
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
       {/snippet}
     </SearchPlaces>

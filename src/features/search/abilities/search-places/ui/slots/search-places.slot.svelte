@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { map, NEVER, type Observable } from 'rxjs';
+  import { map, NEVER, type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
@@ -20,6 +20,7 @@
     readonly onQuery: (query: string) => void;
     readonly onChoose: (place: Found) => void;
     readonly lead?: Snippet<[ComboboxPanel]>;
+    readonly answered?: Observable<boolean>;
     readonly suggestions?: Snippet<[ComboboxPanel]>;
     readonly ready?: boolean;
     readonly onOpen?: (open: boolean) => void;
@@ -32,6 +33,7 @@
     onQuery,
     onChoose,
     lead,
+    answered = of(false),
     suggestions,
     ready = true,
     onOpen = (): void => undefined,
@@ -44,6 +46,8 @@
     options: m.search_places_places()
   };
 
+  const hints = { long: m.search_places_label(), short: m.search_places_hint_short() };
+
   const places: Observable<readonly Found[]> = $derived(search.pipe(map(placesOf)));
 
   const idOf = (place: Found): string => place.id;
@@ -54,10 +58,11 @@
 <search>
   <Combobox
     {labels}
+    {hints}
     options={places}
     keyOf={idOf}
     textOf={nameOf}
-    statusOf={(open: boolean): string => statusOf(open, $search)}
+    statusOf={(open: boolean): string => statusOf(open, $search, $answered)}
     offersSuggestions={(open: boolean): boolean => offersSuggestions(open, $search)}
     {onWake}
     {onQuery}

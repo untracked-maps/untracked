@@ -17,6 +17,7 @@
     OPEN,
     optionIdOf
   } from './combobox.presenter';
+  import { fittedHint } from './fitted-hint';
   import SearchIcon from './search-icon.svelte';
   import './tokens.css';
 
@@ -24,6 +25,7 @@
 
   const {
     labels,
+    hints = { long: labels.field, short: labels.field },
     options,
     keyOf,
     textOf,
@@ -48,6 +50,17 @@
 
   const combobox: Observable<Combobox<Option>> = $derived(comboboxOf(options, events));
 
+  const hint = $state({ shown: '' });
+
+  const shownHint = $derived(hint.shown === '' ? hints.long : hint.shown);
+
+  const fitted = fittedHint(
+    () => hints,
+    (shown: string): void => {
+      hint.shown = shown;
+    }
+  );
+
   const status = $derived(statusOf($combobox.open));
 
   const statusClass = $derived(isExpanded($combobox) ? 'announced' : undefined);
@@ -71,10 +84,12 @@
     settleUnfocused(text);
   };
 
-  const clear = (): void => {
+  const type = (text: string): void => {
     focusField();
-    typeText('');
+    typeText(text);
   };
+
+  const clear = (): void => type('');
 
   const choose = (chosen: Option): void => {
     settle(textOf(chosen));
@@ -159,13 +174,13 @@
     <SearchIcon />
     <input
       id={fieldId}
-      type="text"
+      type="search"
       role="combobox"
       autocomplete="off"
       spellcheck="false"
       enterkeyhint="search"
       disabled={!ready}
-      placeholder={labels.field}
+      placeholder={shownHint}
       aria-autocomplete="list"
       aria-expanded={isExpanded($combobox)}
       aria-controls="{uid}-options"
@@ -175,6 +190,7 @@
       onkeydown={press}
       onfocus={wake}
       onclick={open}
+      {@attach fitted}
     />
     {#if hasText($combobox)}
       <button type="button" class="clear" tabindex="-1" aria-label={labels.clear} onclick={clear}>
@@ -184,12 +200,12 @@
   </span>
   {#if $combobox.open && lead !== undefined}
     <div class="lead" {@attach hostedIn}>
-      {@render lead({ settle, focusField })}
+      {@render lead({ settle, type, focusField })}
     </div>
   {/if}
   {#if offersSuggestions($combobox.open) && suggestions !== undefined}
     <div class="suggestions" {@attach hostedIn}>
-      {@render suggestions({ settle, focusField })}
+      {@render suggestions({ settle, type, focusField })}
     </div>
   {/if}
   <div id="{uid}-options" role="listbox" aria-label={labels.options} hidden={!isExpanded($combobox)}>
@@ -253,6 +269,10 @@
     outline: none;
     background: none;
     border: 0;
+  }
+
+  input::-webkit-search-cancel-button {
+    appearance: none;
   }
 
   .clear {
