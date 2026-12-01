@@ -417,6 +417,8 @@
   "search_by_type_when_today": "today at {heure}",
   "search_by_type_when_tomorrow": "tomorrow at {heure}",
   "search_by_type_when_tonight": "tonight at {heure}",
+  "search_examples_metro": "nearest metro",
+  "search_examples_title": "Examples",
   "search_places_clear": "Clear the search",
   "search_places_details": "{kind} · {address}",
   "search_places_found_many": "{count} results found.",

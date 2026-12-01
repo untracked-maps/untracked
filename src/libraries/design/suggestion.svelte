@@ -5,7 +5,7 @@
   type Props = {
     readonly icon: Snippet;
     readonly name: string;
-    readonly details: string;
+    readonly details?: string | undefined;
     readonly more?: Snippet;
     readonly active?: boolean;
   };
@@ -19,7 +19,9 @@
   <span class="badge">{@render icon()}</span>
   <span class="text">
     <span class="name">{name}</span>
-    <span class="details">{details} {@render more?.()}</span>
+    {#if details !== undefined}
+      <span class="details">{details} {@render more?.()}</span>
+    {/if}
   </span>
 </span>
 

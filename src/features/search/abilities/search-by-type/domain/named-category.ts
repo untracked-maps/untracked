@@ -45,4 +45,4 @@ const namedCategory =
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-export { type LoadCategoryFinder, namedCategory };
+export { finderOnWake, type LoadCategoryFinder, namedCategory };
