@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Found } from '../../../domain/found';
 import type { Place } from '../../../domain/place';
+import { bearsEveryWord } from './bearing';
 import { type Entered, enteredOf } from './entered-search';
 
 const place = (id: string, name: string): Place => ({
@@ -25,11 +26,13 @@ const TOLBIAC: Found = {
 };
 
 const search = (query: string, suggestions: readonly Found[], candidates: readonly Found[]): Entered | undefined =>
-  enteredOf({ query, category: undefined, suggestions, candidates });
+  enteredOf({ query, category: undefined, suggestions, candidates, bears: bearsEveryWord(query) });
 
 describe('what Enter does', () => {
   it('opens the category the text names', () => {
-    expect(enteredOf({ query: 'pharmacie', category: 'pharmacies', suggestions: [], candidates: [] })).toEqual({
+    expect(
+      enteredOf({ query: 'pharmacie', category: 'pharmacies', suggestions: [], candidates: [], bears: () => true })
+    ).toEqual({
       kind: 'category',
       category: 'pharmacies'
     });
