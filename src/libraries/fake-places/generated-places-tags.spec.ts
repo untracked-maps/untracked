@@ -58,8 +58,13 @@ const NOT_GOOD_TO_KNOW: ReadonlySet<string> = new Set([
 const tagsOf = ({ tags }: FakePlace): readonly (readonly [string, string])[] =>
   Object.entries(tags ?? {}).filter(([key]) => !NOT_GOOD_TO_KNOW.has(key));
 
-const ofKinds = (...kinds: readonly FakePlace['kind'][]): readonly FakePlace[] =>
-  PLACES.filter(({ kind }) => kinds.includes(kind));
+const placesOf = (places: readonly FakePlace[], ...kinds: readonly FakePlace['kind'][]): readonly FakePlace[] =>
+  places.filter(({ kind }) => kinds.includes(kind));
+
+const ofKinds = (...kinds: readonly FakePlace['kind'][]): readonly FakePlace[] => placesOf(PLACES, ...kinds);
+
+const shareSaying = (places: readonly FakePlace[], key: string, value: string): number =>
+  places.filter(({ tags }) => tags?.[key] === value).length / places.length;
 
 const shareTagged = (places: readonly FakePlace[], key: string): number =>
   places.filter(({ tags }) => tags?.[key] !== undefined).length / places.length;
@@ -127,12 +132,14 @@ describe('the places told to refuse', () => {
 });
 
 describe('the places given tags', () => {
-  it('give a terrace to many cafés', () => {
-    expect(shareTagged(ofKinds('cafe'), 'outdoor_seating')).toBeGreaterThan(0.25);
+  it('say many cafés have a terrace', () => {
+    expect(shareSaying(placesOf(generatedPlaces(BORDEAUX, 800), 'cafe'), 'outdoor_seating', 'yes')).toBeGreaterThan(0.25);
   });
 
-  it('give a terrace to some restaurants and bars', () => {
-    expect(shareTagged(ofKinds('restaurant', 'bar'), 'outdoor_seating')).toBeGreaterThan(0.2);
+  it('say some restaurants and bars have a terrace', () => {
+    expect(
+      shareSaying(placesOf(generatedPlaces(BORDEAUX, 800), 'restaurant', 'bar'), 'outdoor_seating', 'yes')
+    ).toBeGreaterThan(0.2);
   });
 
   it('let some restaurants take contactless payment', () => {
