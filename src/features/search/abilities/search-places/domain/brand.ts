@@ -21,14 +21,10 @@ const FARTHEST_NEIGHBOURS_IN_KILOMETRES = 0.5;
 
 const isBrandable = (found: Found): found is Place => !(isAddress(found) || KINDS_OF_NO_BRAND.includes(found.kind));
 
-const mostOf = (values: readonly string[]): readonly [string, number] =>
-  values.reduce<readonly [string, number]>(
-    (most, value) => {
-      const count = values.filter((other) => other === value).length;
-      return count > most[1] ? [value, count] : most;
-    },
-    ['', 0]
-  );
+const countIn = (values: readonly string[], value: string): number => values.filter((other) => other === value).length;
+
+const mostOf = (values: readonly string[]): string =>
+  values.reduce((most, value) => (countIn(values, value) > countIn(values, most) ? value : most));
 
 const standApart = (places: readonly Place[]): boolean =>
   places.some((place) =>
@@ -42,8 +38,10 @@ const brandOf: BrandOf = (found) => {
   }
   const name = normalised(first.name);
   const branded = found.filter(isBrandable).filter((place) => normalised(place.name) === name);
-  const [, sameKind] = mostOf(branded.map(({ kind }) => kind));
-  return sameKind > branded.length / 2 && standApart(branded) ? mostOf(branded.map((place) => place.name))[0] : undefined;
+  const kinds = branded.map(({ kind }) => kind);
+  return countIn(kinds, mostOf(kinds)) > branded.length / 2 && standApart(branded)
+    ? mostOf(branded.map((place) => place.name))
+    : undefined;
 };
 
 export { brandOf };

@@ -33,6 +33,10 @@ describe('the brand of the places found', () => {
     expect(brandOf([FOURNIL, away(FOURNIL, 1)])).toBe('Fournil du Coin');
   });
 
+  it('is the name of places two of which only stand apart', () => {
+    expect(brandOf([FOURNIL, away(FOURNIL, 0.3), away(FOURNIL, 0.6)])).toBe('Fournil du Coin');
+  });
+
   it('is the spelling the places bear most often', () => {
     expect(brandOf([{ ...FOURNIL, name: 'FOURNIL DU COIN' }, away(FOURNIL, 1), away(FOURNIL, 2)])).toBe('Fournil du Coin');
   });
