@@ -198,6 +198,29 @@
 - When the map is at zoom 16
 - Then the places shown are "Tour Eiffel, Galeries Lafayette"
 
+## Rule: While the places of a category take the map, it shows no dot
+
+### Background:
+
+- Given these places
+  | name               | kind       | family | minzoom | rank |
+  | ------------------ | ---------- | ------ | ------- | ---- |
+  | Tour Eiffel        | attraction | sight  | 11.5    | 0    |
+  | Galeries Lafayette | shop       | shop   | 13.75   | 110  |
+
+### Scenario: The visitor chooses a category
+
+- Given the places of a category take the map
+- When the map is at zoom 16
+- Then no place is shown
+
+### Scenario: The visitor leaves the category
+
+- Given the places of a category take the map
+- And the category is left
+- When the map is at zoom 16
+- Then the places shown are "Tour Eiffel, Galeries Lafayette"
+
 ## Rule: Without its places, the map shows no dot
 
 ### Scenario: The places cannot be loaded

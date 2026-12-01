@@ -5,8 +5,8 @@
 [data-category="bakeries"],
 [data-category="ice-cream"],
 [data-category="chocolate"],
-[data-category="delis"],
-[data-category="nightclubs"] {
+[data-category="nightclubs"],
+[data-category="wine"] {
   --category-colour: rgb(232 116 47);
 }
 
@@ -15,7 +15,7 @@
 [data-category="greengrocers"],
 [data-category="cheese"],
 [data-category="butchers"],
-[data-category="wine"],
+[data-category="delis"],
 [data-category="clothes"],
 [data-category="bookshops"],
 [data-category="newsagents"],

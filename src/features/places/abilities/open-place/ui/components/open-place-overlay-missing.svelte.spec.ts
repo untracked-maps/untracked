@@ -68,7 +68,7 @@ describe('a place open with a pictogram, unlike a place that cannot be found', (
     await new Promise((loaded) => {
       map.once('load', loaded);
     });
-    const dot = page.getByRole('img', { name: 'Café de Flore' }).element().getBoundingClientRect();
+    const dot = (await vi.waitFor(() => page.getByRole('img', { name: 'Café de Flore' }).element())).getBoundingClientRect();
     const frame = map.getContainer().getBoundingClientRect();
     const point = map.project([LINKED_POINT.longitude, LINKED_POINT.latitude]);
 

@@ -1,0 +1,474 @@
+{
+  "restaurants": {
+    "colour": "#E8742F",
+    "pictogram": "utensils",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "cafes": {
+    "colour": "#E8742F",
+    "pictogram": "cup",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "bars": {
+    "colour": "#E8742F",
+    "pictogram": "glass",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "fast-food": {
+    "colour": "#E8742F",
+    "pictogram": "utensils",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "bakeries": {
+    "colour": "#E8742F",
+    "pictogram": "bread",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "ice-cream": {
+    "colour": "#E8742F",
+    "pictogram": "cup",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "chocolate": {
+    "colour": "#E8742F",
+    "pictogram": "bread",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "delis": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "nightclubs": {
+    "colour": "#E8742F",
+    "pictogram": "glass",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "groceries": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "markets": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "greengrocers": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "cheese": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "butchers": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "wine": {
+    "colour": "#E8742F",
+    "pictogram": "glass",
+    "names": {
+      "light": "#b55a25",
+      "dark": "#f2b38d"
+    }
+  },
+  "clothes": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "bookshops": {
+    "colour": "#4169D8",
+    "pictogram": "book",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "newsagents": {
+    "colour": "#4169D8",
+    "pictogram": "book",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "florists": {
+    "colour": "#C9497E",
+    "pictogram": "flower",
+    "names": {
+      "light": "#9d3962",
+      "dark": "#e19bb8"
+    }
+  },
+  "diy": {
+    "colour": "#7A6A58",
+    "pictogram": "wrench",
+    "names": {
+      "light": "#5f5345",
+      "dark": "#b6ada3"
+    }
+  },
+  "phones": {
+    "colour": "#4169D8",
+    "pictogram": "phone",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "toys": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "stationery": {
+    "colour": "#4169D8",
+    "pictogram": "book",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "music": {
+    "colour": "#4169D8",
+    "pictogram": "music",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "cash-machines": {
+    "colour": "#4F7A6B",
+    "pictogram": "note",
+    "names": {
+      "light": "#3e5f53",
+      "dark": "#9eb6ae"
+    }
+  },
+  "banks": {
+    "colour": "#4F7A6B",
+    "pictogram": "note",
+    "names": {
+      "light": "#3e5f53",
+      "dark": "#9eb6ae"
+    }
+  },
+  "post-offices": {
+    "colour": "#C7972B",
+    "pictogram": "envelope",
+    "names": {
+      "light": "#9b7622",
+      "dark": "#e0c68a"
+    }
+  },
+  "hairdressers": {
+    "colour": "#A0569F",
+    "pictogram": "scissors",
+    "names": {
+      "light": "#7d437c",
+      "dark": "#cba2ca"
+    }
+  },
+  "beauty": {
+    "colour": "#A0569F",
+    "pictogram": "flower",
+    "names": {
+      "light": "#7d437c",
+      "dark": "#cba2ca"
+    }
+  },
+  "opticians": {
+    "colour": "#4169D8",
+    "pictogram": "bag",
+    "names": {
+      "light": "#3352a8",
+      "dark": "#97adea"
+    }
+  },
+  "laundries": {
+    "colour": "#5F7D95",
+    "pictogram": "drop",
+    "names": {
+      "light": "#4a6274",
+      "dark": "#a7b8c5"
+    }
+  },
+  "town-halls": {
+    "colour": "#2D3E73",
+    "pictogram": "columns",
+    "names": {
+      "light": "#23305a",
+      "dark": "#8c95b2"
+    }
+  },
+  "police": {
+    "colour": "#2D3E73",
+    "pictogram": "shield",
+    "names": {
+      "light": "#23305a",
+      "dark": "#8c95b2"
+    }
+  },
+  "coworking": {
+    "colour": "#5F7D95",
+    "pictogram": "laptop",
+    "names": {
+      "light": "#4a6274",
+      "dark": "#a7b8c5"
+    }
+  },
+  "pharmacies": {
+    "colour": "#D84A45",
+    "pictogram": "cross",
+    "names": {
+      "light": "#a83a36",
+      "dark": "#ea9b99"
+    }
+  },
+  "doctors": {
+    "colour": "#D84A45",
+    "pictogram": "cross",
+    "names": {
+      "light": "#a83a36",
+      "dark": "#ea9b99"
+    }
+  },
+  "hospitals": {
+    "colour": "#D84A45",
+    "pictogram": "cross",
+    "names": {
+      "light": "#a83a36",
+      "dark": "#ea9b99"
+    }
+  },
+  "vets": {
+    "colour": "#8A6B4E",
+    "pictogram": "paw",
+    "names": {
+      "light": "#6c533d",
+      "dark": "#bfae9e"
+    }
+  },
+  "pet-shops": {
+    "colour": "#8A6B4E",
+    "pictogram": "paw",
+    "names": {
+      "light": "#6c533d",
+      "dark": "#bfae9e"
+    }
+  },
+  "museums": {
+    "colour": "#12919E",
+    "pictogram": "columns",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "monuments": {
+    "colour": "#12919E",
+    "pictogram": "star",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "cinemas": {
+    "colour": "#12919E",
+    "pictogram": "ticket",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "theatres": {
+    "colour": "#12919E",
+    "pictogram": "ticket",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "libraries": {
+    "colour": "#12919E",
+    "pictogram": "book",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "places-of-worship": {
+    "colour": "#12919E",
+    "pictogram": "star",
+    "names": {
+      "light": "#0e717b",
+      "dark": "#7dc3ca"
+    }
+  },
+  "escape-games": {
+    "colour": "#E0662F",
+    "pictogram": "ticket",
+    "names": {
+      "light": "#af5025",
+      "dark": "#eeab8d"
+    }
+  },
+  "parks": {
+    "colour": "#3E8E52",
+    "pictogram": "tree",
+    "names": {
+      "light": "#306f40",
+      "dark": "#95c1a0"
+    }
+  },
+  "playgrounds": {
+    "colour": "#3E8E52",
+    "pictogram": "tree",
+    "names": {
+      "light": "#306f40",
+      "dark": "#95c1a0"
+    }
+  },
+  "gyms": {
+    "colour": "#E0662F",
+    "pictogram": "dumbbell",
+    "names": {
+      "light": "#af5025",
+      "dark": "#eeab8d"
+    }
+  },
+  "swimming-pools": {
+    "colour": "#2C86C9",
+    "pictogram": "drop",
+    "names": {
+      "light": "#22699d",
+      "dark": "#8bbce1"
+    }
+  },
+  "cemeteries": {
+    "colour": "#6E8B74",
+    "pictogram": "tree",
+    "names": {
+      "light": "#566c5a",
+      "dark": "#afbfb3"
+    }
+  },
+  "metro": {
+    "colour": "#2B4793",
+    "pictogram": "train",
+    "names": {
+      "light": "#223773",
+      "dark": "#8a9ac4"
+    }
+  },
+  "bikes": {
+    "colour": "#1E8E3E",
+    "pictogram": "bike",
+    "names": {
+      "light": "#176f30",
+      "dark": "#83c195"
+    }
+  },
+  "fuel": {
+    "colour": "#4F6FA0",
+    "pictogram": "pump",
+    "names": {
+      "light": "#3e577d",
+      "dark": "#9eb0cb"
+    }
+  },
+  "charging": {
+    "colour": "#1E8E3E",
+    "pictogram": "bolt",
+    "names": {
+      "light": "#176f30",
+      "dark": "#83c195"
+    }
+  },
+  "car-parks": {
+    "colour": "#3F63B5",
+    "pictogram": "parking",
+    "names": {
+      "light": "#314d8d",
+      "dark": "#95a9d6"
+    }
+  },
+  "toilets": {
+    "colour": "#5F7D95",
+    "pictogram": "drop",
+    "names": {
+      "light": "#4a6274",
+      "dark": "#a7b8c5"
+    }
+  },
+  "drinking-water": {
+    "colour": "#2C86C9",
+    "pictogram": "drop",
+    "names": {
+      "light": "#22699d",
+      "dark": "#8bbce1"
+    }
+  },
+  "hotels": {
+    "colour": "#9A55A0",
+    "pictogram": "bed",
+    "names": {
+      "light": "#78427d",
+      "dark": "#c7a2cb"
+    }
+  }
+}

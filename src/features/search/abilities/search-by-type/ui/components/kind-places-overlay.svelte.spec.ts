@@ -1,8 +1,7 @@
-import { Map as MapLibreMap, type StyleSpecification, setWorkerUrl } from 'maplibre-gl';
+import { type GeoJSONSource, Map as MapLibreMap, type StyleSpecification, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { BehaviorSubject, type Observable } from 'rxjs';
+import { BehaviorSubject, type Observable, of } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { page } from 'vitest/browser';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
 import { kindPlacesOverlay } from './kind-places-overlay';
@@ -25,63 +24,141 @@ const NOEL: Place = {
 
 const FOUND: KindSearch = { status: 'found', category: 'bakeries', places: [GARCIA, NOEL], framed: true };
 
-const EMPTY_STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
+const STYLE: StyleSpecification = {
+  version: 8,
+  glyphs: 'https://example.org/{fontstack}/{range}.pbf',
+  sources: {},
+  layers: [{ id: 'land', type: 'background' }]
+};
 
-const MAP_SIZE = 'inline-size: 400px; block-size: 600px';
+type Pin = {
+  readonly properties: { readonly name: string };
+};
 
-const mapAt = (zoom: number): MapLibreMap => {
-  const container = document.body.appendChild(document.createElement('div'));
-  container.setAttribute('style', MAP_SIZE);
+const loadedMap = async (): Promise<MapLibreMap> => {
   setWorkerUrl(workerUrl);
-  const map = new MapLibreMap({ container, style: EMPTY_STYLE, center: [2.2, 48.7], zoom });
+  const container = document.body.appendChild(document.createElement('div'));
+  container.setAttribute('style', 'inline-size: 400px; block-size: 600px');
+  const map = new MapLibreMap({ container, style: STYLE, center: [2.35, 48.86], zoom: 13 });
   onTestFinished(() => {
     map.remove();
     container.remove();
   });
+  await map.once('load');
   return map;
 };
 
-const drawn = (overlay$: Observable<unknown>): void => {
-  const subscription = overlay$.subscribe();
+const drawnOn = (
+  map: MapLibreMap,
+  search$: Observable<KindSearch>,
+  palette$: Observable<'light' | 'dark'> = of('light')
+): void => {
+  const subscription = kindPlacesOverlay(search$, palette$)(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
 };
 
-describe('places of a kind on the map', () => {
-  it('are marked by name', async () => {
-    drawn(kindPlacesOverlay(new BehaviorSubject<KindSearch>(FOUND))(mapAt(13)));
+const namesOn = async (map: MapLibreMap): Promise<readonly string[]> => {
+  const data = await map.getSource<GeoJSONSource>('category-pins')?.getData();
+  return data?.type === 'FeatureCollection' ? data.features.map((feature: Pin) => feature.properties.name) : [];
+};
 
-    await expect.element(page.getByRole('img', { name: 'Boulangerie Noel' })).toBeVisible();
+const pinned = (map: MapLibreMap): Promise<void> =>
+  vi.waitFor(async () => {
+    if ((await namesOn(map)).length === 0) {
+      throw new Error('No place is pinned yet.');
+    }
   });
 
-  it('are marked in the colour of their kind', async () => {
-    drawn(kindPlacesOverlay(new BehaviorSubject<KindSearch>(FOUND))(mapAt(13)));
+describe('the places of a category on the map', () => {
+  it('are pinned in the order of the list', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND));
+    await pinned(map);
 
-    await expect.element(page.getByRole('img', { name: 'Boulangerie Garcia' })).toHaveAttribute('data-kind', 'bakery');
+    expect(await namesOn(map)).toStrictEqual(['Boulangerie Garcia', 'Boulangerie Noel']);
+  });
+
+  it('are pinned with the dot of their category', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND));
+    await pinned(map);
+
+    expect(map.hasImage('category-pin-bakeries')).toBe(true);
+  });
+
+  it('are named in the colour of their category', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND), of('dark'));
+    await pinned(map);
+
+    expect(map.getPaintProperty('category-pin-names', 'text-color')).toBe('#f2b38d');
+  });
+
+  it('take the colours of the theme chosen next', async () => {
+    const map = await loadedMap();
+    const palette$ = new BehaviorSubject<'light' | 'dark'>('light');
+    drawnOn(map, of(FOUND), palette$);
+    await pinned(map);
+    palette$.next('dark');
+
+    await vi.waitFor(() => expect(map.getPaintProperty('category-pin-names', 'text-color')).toBe('#f2b38d'));
+  });
+
+  it('follow the list', async () => {
+    const map = await loadedMap();
+    const search$ = new BehaviorSubject<KindSearch>(FOUND);
+    drawnOn(map, search$);
+    await pinned(map);
+    search$.next({ ...FOUND, places: [NOEL] });
+
+    await vi.waitFor(async () => expect(await namesOn(map)).toStrictEqual(['Boulangerie Noel']));
+  });
+
+  it('draw the dot of another category once it is chosen', async () => {
+    const map = await loadedMap();
+    const search$ = new BehaviorSubject<KindSearch>(FOUND);
+    drawnOn(map, search$);
+    await pinned(map);
+    search$.next({ ...FOUND, category: 'hairdressers' });
+
+    await vi.waitFor(() => expect(map.getLayoutProperty('category-pins', 'icon-image')).toBe('category-pin-hairdressers'));
+  });
+
+  it('are pinned once a category is chosen after the map opened', async () => {
+    const map = await loadedMap();
+    const search$ = new BehaviorSubject<KindSearch>({ status: 'closed' });
+    drawnOn(map, search$);
+    search$.next(FOUND);
+    await pinned(map);
+
+    expect(await namesOn(map)).toHaveLength(2);
+  });
+
+  it('are unpinned once the list is closed', async () => {
+    const map = await loadedMap();
+    const search$ = new BehaviorSubject<KindSearch>(FOUND);
+    drawnOn(map, search$);
+    await pinned(map);
+    search$.next({ status: 'closed' });
+
+    await vi.waitFor(() => expect(map.getSource('category-pins')).toBeUndefined());
+  });
+
+  it('come back on a new style of the map', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND));
+    await pinned(map);
+    const restyled = map.once('style.load');
+    map.setStyle({ ...STYLE, layers: [{ id: 'water', type: 'background' }] });
+    await restyled;
+
+    await vi.waitFor(async () => expect(await namesOn(map)).toHaveLength(2));
   });
 
   it('leave the fit to the framing of the map', async () => {
-    const map = mapAt(13);
-    drawn(kindPlacesOverlay(new BehaviorSubject<KindSearch>(FOUND))(map));
-
-    await vi.waitFor(() => page.getByRole('img', { name: 'Boulangerie Garcia' }).element());
-
-    expect(map.isMoving()).toBe(false);
-  });
-
-  it('are unmarked once the search is closed', async () => {
-    const search = new BehaviorSubject<KindSearch>(FOUND);
-    drawn(kindPlacesOverlay(search)(mapAt(13)));
-    await vi.waitFor(() => page.getByRole('img', { name: 'Boulangerie Garcia' }).element());
-
-    search.next({ status: 'closed' });
-
-    await expect.element(page.getByRole('img', { name: 'Boulangerie Garcia' })).not.toBeInTheDocument();
-  });
-
-  it('move nothing while searching', () => {
-    const map = mapAt(13);
-
-    drawn(kindPlacesOverlay(new BehaviorSubject<KindSearch>({ status: 'searching', category: 'bakeries' }))(map));
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND));
+    await pinned(map);
 
     expect(map.isMoving()).toBe(false);
   });

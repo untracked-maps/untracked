@@ -77,7 +77,9 @@ const EVERY_FAMILY: readonly Place[] = [
 ];
 
 const dotsAt = (zoom: number, places: readonly Place[]): Promise<readonly PlaceDot[]> =>
-  firstValueFrom(showPlaces({ loadPlaces: (): Observable<readonly Place[]> => of(places) })(of(zoom), of(undefined)));
+  firstValueFrom(
+    showPlaces({ loadPlaces: (): Observable<readonly Place[]> => of(places) })(of(zoom), of(undefined), of(false))
+  );
 
 const namesAt = async (zoom: number, places: readonly Place[]): Promise<readonly string[]> =>
   (await dotsAt(zoom, places)).map(({ name }) => name);
@@ -92,7 +94,7 @@ const DOTS: Readonly<Record<string, readonly PlaceDot[]>> = { n: [], e: [EIFFEL_
 const expectDots = (zooms: string, places: string, expected: string): void =>
   new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, expectObservable }) => {
     const loadPlaces = (): Observable<readonly Place[]> => cold(places, { p: [EIFFEL, LAFAYETTE] });
-    expectObservable(showPlaces({ loadPlaces })(cold(zooms, ZOOMS), of(undefined))).toBe(expected, DOTS);
+    expectObservable(showPlaces({ loadPlaces })(cold(zooms, ZOOMS), of(undefined), of(false))).toBe(expected, DOTS);
   });
 
 describe('show places, before zoom 17', () => {
@@ -182,7 +184,7 @@ describe('show places, as the map zooms', () => {
   it('shows no place when the places cannot be loaded', async () => {
     const loadPlaces = (): Observable<readonly Place[]> => throwError(() => new Error('The places file answered 500.'));
 
-    expect(await firstValueFrom(showPlaces({ loadPlaces })(of(17), of(undefined)))).toStrictEqual([]);
+    expect(await firstValueFrom(showPlaces({ loadPlaces })(of(17), of(undefined), of(false)))).toStrictEqual([]);
   });
 
   it('asks for the places only once the map has a zoom', () => {
@@ -190,6 +192,6 @@ describe('show places, as the map zooms', () => {
       throw new Error('The places were asked before anyone subscribed.');
     };
 
-    expect(() => showPlaces({ loadPlaces: refusing })(of(17), of(undefined))).not.toThrow();
+    expect(() => showPlaces({ loadPlaces: refusing })(of(17), of(undefined), of(false))).not.toThrow();
   });
 });

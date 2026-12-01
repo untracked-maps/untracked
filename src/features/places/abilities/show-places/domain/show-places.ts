@@ -112,11 +112,16 @@ const stepOf = (zoom: number): number => Math.floor(zoom / ZOOM_STEP) * ZOOM_STE
 
 const showPlaces =
   ({ loadPlaces }: ShowPlacesPorts) =>
-  (zoom$: Observable<number>, open$: Observable<string | undefined>): Observable<readonly PlaceDot[]> =>
+  (
+    zoom$: Observable<number>,
+    open$: Observable<string | undefined>,
+    hidden$: Observable<boolean>
+  ): Observable<readonly PlaceDot[]> =>
     combineLatest([
       defer(loadPlaces).pipe(catchError(() => of<readonly Place[]>([]))),
       zoom$.pipe(map(stepOf), distinctUntilChanged()),
-      open$
-    ]).pipe(map(([places, zoom, open]) => dotsAt(zoom)(places.filter(({ id }) => id !== open))));
+      open$,
+      hidden$
+    ]).pipe(map(([places, zoom, open, hidden]) => (hidden ? [] : dotsAt(zoom)(places.filter(({ id }) => id !== open)))));
 
 export { FAMILIES, type Family, type LoadPlaces, type Place, type PlaceDot, showPlaces };

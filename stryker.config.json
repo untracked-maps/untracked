@@ -15,7 +15,7 @@
     "!src/features/map/abilities/show-transit-lines/ui/components/transit-lines-style.ts",
     "!src/libraries/*/cli.ts",
     "!src/features/map/abilities/locate-me/ui/components/position-overlay.ts",
-    "!src/features/map/abilities/show-map/ui/components/{framing,zoom}-overlay.ts",
+    "!src/features/map/abilities/show-map/ui/components/{framing,hidden-layers,zoom}-overlay.ts",
     "!src/features/map/ui/components/layers-on-map.ts",
     "!src/features/places/abilities/inspect-point/ui/components/inspected-spot-overlay.ts",
     "!src/features/places/abilities/open-place/ui/components/open-place-overlay.ts",
@@ -23,7 +23,7 @@
     "!src/features/places/abilities/show-places/ui/components/{place-dot-at,place-dots-on-map}.ts",
     "!src/features/places/abilities/show-station/ui/components/station-exits-on-map.ts",
     "!src/features/places/abilities/touch-the-map/ui/components/touched-map-overlay.ts",
-    "!src/features/search/abilities/search-by-type/ui/components/kind-places-pins.ts",
+    "!src/features/search/abilities/search-by-type/ui/components/{category-pin-at,category-pins-on-map}.ts",
     "!src/libraries/design/{image-loaded,long-press,map-covers}.ts"
   ],
   "reporters": ["clear-text", "progress", "html"],
