@@ -3,6 +3,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import { normalised } from '../../../domain/text';
+import { bearsEveryWord } from './bearing';
 import { type FindPlaces, type IndexPlaces, type SearchState, searchPlaces } from './search-places';
 
 const place = (id: string, name: string, coordinates: Coordinates): Place => ({
@@ -50,7 +51,8 @@ const statesOf =
   ({ wake = 'w', query, queries = {}, mapView = '', loadPlaces }: Inputs): Observable<SearchState> =>
     searchPlaces({
       loadPlaces: loadPlaces ?? ((): Observable<readonly Place[]> => cold('p', { p: PLACES })),
-      indexPlaces: indexExactly
+      indexPlaces: indexExactly,
+      loadBearing: () => of(bearsEveryWord)
     })({
       wake: hot(wake, { w: undefined }),
       query: hot(query, queries),

@@ -42,6 +42,166 @@
 - When the visitor searches for "musee dorsay"
 - Then the first place found is "Musée d'Orsay"
 
+## Rule: A place is found by the usual abbreviations, in the name typed or in its own
+
+### Background:
+
+- Given these places to search
+  | name                          | fame |
+  | ----------------------------- | ---- |
+  | Église Saint-Germain-des-Prés | 80   |
+  | St Germain Café               | 0    |
+  | Église Notre-Dame-de-Lorette  | 60   |
+  | Porte de Saint-Cloud          | 0    |
+  | Grand Palais                  | 90   |
+  | La Grande Épicerie            | 50   |
+  | Boulevard Voltaire Fleurs     | 0    |
+
+### Scenario: The visitor abbreviates "saint"
+
+- When the visitor searches for "st germain des pres"
+- Then the first place found is "Église Saint-Germain-des-Prés"
+
+### Scenario: The name itself is abbreviated
+
+- When the visitor searches for "saint germain cafe"
+- Then the first place found is "St Germain Café"
+
+### Scenario: The visitor abbreviates "notre dame"
+
+- When the visitor searches for "nd de lorette"
+- Then the first place found is "Église Notre-Dame-de-Lorette"
+
+### Scenario: The visitor abbreviates two words
+
+- When the visitor searches for "pte de st cloud"
+- Then the first place found is "Porte de Saint-Cloud"
+
+### Scenario: The visitor abbreviates "grand"
+
+- When the visitor searches for "gd palais"
+- Then the first place found is "Grand Palais"
+
+### Scenario: The visitor abbreviates "grande"
+
+- When the visitor searches for "gde epicerie"
+- Then the first place found is "La Grande Épicerie"
+
+### Scenario: An abbreviation out of the list is not spelt out
+
+- When the visitor searches for "bvd voltaire"
+- Then the visitor is told that no place is named "bvd voltaire"
+
+## Rule: A brand is found by its nickname
+
+### Background:
+
+- Given these places to search
+  | name        |
+  | ----------- |
+  | McDonald's  |
+  | Burger King |
+  | Tour Eiffel |
+
+### Scenario: The visitor types "mcdo"
+
+- When the visitor searches for "mcdo"
+- Then the first place found is "McDonald's"
+
+### Scenario: The visitor types "macdo"
+
+- When the visitor searches for "macdo"
+- Then the first place found is "McDonald's"
+
+### Scenario: The visitor types "mcdonalds"
+
+- When the visitor searches for "mcdonalds"
+- Then the first place found is "McDonald's"
+
+### Scenario: The visitor types "bk"
+
+- When the visitor searches for "bk"
+- Then the first place found is "Burger King"
+
+## Rule: A place is found by its other names, and shown by its own
+
+### Background:
+
+- Given these places to search
+  | name            | other names                | fame |
+  | --------------- | -------------------------- | ---- |
+  | Centre Pompidou | Beaubourg                  | 0    |
+  | Tour Eiffel     | Eiffel Tower, エッフェル塔 | 99   |
+  | Musée du Louvre |                            | 98   |
+
+### Scenario: The visitor types another name
+
+- When the visitor searches for "beaubourg"
+- Then the first place found is "Centre Pompidou"
+
+### Scenario: The visitor types the name in another language
+
+- When the visitor searches for "eiffel tower"
+- Then the first place found is "Tour Eiffel"
+
+### Scenario: A place bearing the name comes before a place bearing it as another name
+
+- Given these places to search
+  | name            | other names | fame |
+  | --------------- | ----------- | ---- |
+  | Centre Pompidou | Beaubourg   | 0    |
+  | Beaubourg       |             | 0    |
+- When the visitor searches for "beaubourg"
+- Then the first place found is "Beaubourg"
+
+### Scenario: Enter lists the places of another name too
+
+- Given these places to search
+  | name            | other names | longitude | latitude |
+  | --------------- | ----------- | --------- | -------- |
+  | Centre Pompidou | Beaubourg   | 2.3522    | 48.8606  |
+  | Beaubourg       |             | 2.36      | 48.83    |
+  | Beaubourk       |             | 2.30      | 48.85    |
+- When the visitor enters "beaubourg"
+- Then "Beaubourg, Centre Pompidou" are listed under "beaubourg"
+
+## Rule: Joined letters are written in full
+
+### Background:
+
+- Given these places to search
+  | name             |
+  | ---------------- |
+  | Weißbier Stube   |
+  | Smørrebrød Kafé  |
+  | Le Bœuf Couronné |
+  | Łódź Bistro      |
+
+### Scenario: The visitor writes ß in full
+
+- When the visitor searches for "weissbier"
+- Then the first place found is "Weißbier Stube"
+
+### Scenario: The visitor writes ø in full
+
+- When the visitor searches for "smorrebrod"
+- Then the first place found is "Smørrebrød Kafé"
+
+### Scenario: The visitor writes œ in full
+
+- When the visitor searches for "boeuf couronne"
+- Then the first place found is "Le Bœuf Couronné"
+
+### Scenario: The visitor writes ł in full
+
+- When the visitor searches for "lodz"
+- Then the first place found is "Łódź Bistro"
+
+### Scenario: The visitor types the joined letter
+
+- When the visitor searches for "weißbier"
+- Then the first place found is "Weißbier Stube"
+
 ## Rule: A famous place comes before a lesser-known namesake
 
 ### Background:

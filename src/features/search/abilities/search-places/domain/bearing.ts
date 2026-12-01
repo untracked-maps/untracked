@@ -1,0 +1,14 @@
+import { namesOf, type Place } from '../../../domain/place';
+import { indexedWordsOf, queryWordsOf } from '../../../domain/words';
+
+type BearsEveryWord = (query: string) => (place: Place) => boolean;
+
+const bearsEveryWord: BearsEveryWord = (query: string) => {
+  const words = queryWordsOf(query);
+  return (place: Place): boolean => {
+    const named = new Set(namesOf(place).flatMap(indexedWordsOf));
+    return words.every((word) => named.has(word));
+  };
+};
+
+export { type BearsEveryWord, bearsEveryWord };

@@ -5,6 +5,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
 import type { Found } from '../../domain/found';
 import type { Place } from '../../domain/place';
+import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
 import { type FindPlaces, searchPlaces } from './domain/search-places';
 
@@ -23,7 +24,11 @@ const isCategoryKey = (key: string): key is CategoryKey => KEYS.has(key);
 const enter = (world: EnteredWorld, pressed: string, query: string): void => {
   const entered: Entered[] = [];
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
-    const search = searchPlaces({ loadPlaces: world.loadPlaces, indexPlaces: () => of(world.findPlaces) })({
+    const search = searchPlaces({
+      loadPlaces: world.loadPlaces,
+      indexPlaces: () => of(world.findPlaces),
+      loadBearing: () => of(bearsEveryWord)
+    })({
       wake: of(undefined),
       query: cold('-q', { q: query }),
       mapView: world.mapView ?? NEVER,
@@ -92,6 +97,13 @@ Then(
 
 Then('{int} places are listed under {string}', function placesAreListed(this: EnteredWorld, count: number, query: string) {
   assert.equal(listedIn(this, query).length, count);
+});
+
+Then('{string} are listed under {string}', function theseAreListed(this: EnteredWorld, names: string, query: string) {
+  assert.deepEqual(
+    listedIn(this, query).map((place) => place.name),
+    names.split(', ')
+  );
 });
 
 Then('the category {string} opens', function theCategoryOpens(this: EnteredWorld, category: string) {

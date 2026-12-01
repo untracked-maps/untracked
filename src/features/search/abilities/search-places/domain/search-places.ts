@@ -1,5 +1,6 @@
 import {
   catchError,
+  combineLatest,
   concat,
   distinctUntilChanged,
   filter,
@@ -19,15 +20,19 @@ import {
 import type { CategoryKey } from '../../../domain/categories';
 import type { FindFound, Found } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
+import type { BearsEveryWord } from './bearing';
 import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
 
 type FindPlaces = FindFound;
 
 type IndexPlaces = (places: readonly Place[]) => Observable<FindPlaces>;
 
+type LoadBearing = () => Observable<BearsEveryWord>;
+
 type SearchPlacesPorts = {
   readonly loadPlaces: LoadPlaces;
   readonly indexPlaces: IndexPlaces;
+  readonly loadBearing: LoadBearing;
 };
 
 type SearchPlacesInputs = {
@@ -50,7 +55,9 @@ type SearchState =
   | { readonly kind: 'not-found'; readonly query: string }
   | { readonly kind: 'unavailable' };
 
-type Index = { readonly kind: 'ready'; readonly findPlaces: FindPlaces } | { readonly kind: 'unavailable' };
+type Index =
+  | { readonly kind: 'ready'; readonly findPlaces: FindPlaces; readonly bearsEveryWord: BearsEveryWord }
+  | { readonly kind: 'unavailable' };
 
 const SHORTEST_QUERY = 2;
 
@@ -64,7 +71,11 @@ const NO_INDEX: Index = { kind: 'unavailable' };
 
 const UNAVAILABLE: SearchState = { kind: 'unavailable' };
 
-const readyIndex = (findPlaces: FindPlaces): Index => ({ kind: 'ready', findPlaces });
+const readyIndex = ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEveryWord]): Index => ({
+  kind: 'ready',
+  findPlaces,
+  bearsEveryWord
+});
 
 const stateOf = (query: string, index: Index, reference: Coordinates): SearchState => {
   if (index.kind === 'unavailable') {
@@ -74,10 +85,15 @@ const stateOf = (query: string, index: Index, reference: Coordinates): SearchSta
   return places.length > 0 ? { kind: 'found', query, places } : { kind: 'not-found', query };
 };
 
-const indexOnWake = ({ loadPlaces, indexPlaces }: SearchPlacesPorts, wake: Observable<void>): Observable<Index> =>
+const indexOnWake = ({ loadPlaces, indexPlaces, loadBearing }: SearchPlacesPorts, wake: Observable<void>): Observable<Index> =>
   wake.pipe(
     take(1),
-    switchMap(() => loadPlaces().pipe(switchMap(indexPlaces), map(readyIndex))),
+    switchMap(() =>
+      loadPlaces().pipe(
+        switchMap((places) => combineLatest([indexPlaces(places), loadBearing()])),
+        map(readyIndex)
+      )
+    ),
     catchError(() => of(NO_INDEX)),
     shareReplay(1)
   );
@@ -116,7 +132,8 @@ const enteredWith =
               query,
               category,
               suggestions: index.findPlaces(query, reference),
-              candidates: index.findPlaces(query, reference, MOST_CANDIDATES)
+              candidates: index.findPlaces(query, reference, MOST_CANDIDATES),
+              bears: index.bearsEveryWord(query)
             })
           : undefined
       )
@@ -144,4 +161,4 @@ const searchPlaces =
     return { states: merge(index$.pipe(ignoreElements()), states$).pipe(share()), entered: entered$.pipe(share()) };
   };
 
-export { type FindPlaces, type IndexPlaces, type SearchState, searchPlaces };
+export { type FindPlaces, type IndexPlaces, type LoadBearing, type SearchState, searchPlaces };

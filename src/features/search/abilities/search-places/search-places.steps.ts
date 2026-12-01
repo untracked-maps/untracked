@@ -4,6 +4,7 @@ import { firstValueFrom, NEVER, type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { ADDRESS_KINDS, type Found } from '../../domain/found';
 import { PLACE_KINDS, type Place } from '../../domain/place';
+import { bearsEveryWord } from './domain/bearing';
 import { addressesChosenAt } from './domain/chosen-place';
 import { type FindPlaces, type SearchState, searchPlaces } from './domain/search-places';
 import { miniSearchIndex } from './implementation/minisearch/minisearch-index';
@@ -31,6 +32,9 @@ const kindOf = (kind: string): Found['kind'] => {
 
 const PARIS_CENTRE = { longitude: 2.3522, latitude: 48.8566 };
 
+const otherNamesFrom = (otherNames: string | undefined): Pick<Place, 'alternateName'> =>
+  otherNames === undefined || otherNames === '' ? {} : { alternateName: otherNames.split(', ') };
+
 const placeFrom = (row: Readonly<Partial<Record<string, string>>>, index: number): Place => ({
   id: `place-${index}`,
   name: row['name'] ?? '',
@@ -46,7 +50,8 @@ const placeFrom = (row: Readonly<Partial<Record<string, string>>>, index: number
     longitude: Number(row['longitude'] ?? PARIS_CENTRE.longitude),
     latitude: Number(row['latitude'] ?? PARIS_CENTRE.latitude)
   },
-  fame: Number(row['fame'] ?? 0)
+  fame: Number(row['fame'] ?? 0),
+  ...otherNamesFrom(row['other names'])
 });
 
 const indexed = async (world: SearchPlacesWorld, places: readonly Place[]): Promise<void> => {
@@ -87,7 +92,11 @@ Given(
 
 When('the visitor searches for {string}', function theVisitorSearchesFor(this: SearchPlacesWorld, query: string) {
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
-    searchPlaces({ loadPlaces: this.loadPlaces, indexPlaces: () => of(this.findPlaces) })({
+    searchPlaces({
+      loadPlaces: this.loadPlaces,
+      indexPlaces: () => of(this.findPlaces),
+      loadBearing: () => of(bearsEveryWord)
+    })({
       wake: of(undefined),
       query: cold('-q', { q: query }),
       mapView: this.mapView

@@ -23,6 +23,11 @@ const isCoordinates = (value: unknown): value is Coordinates =>
 
 const cuisineOf = ({ cuisine }: Fields): Pick<Place, 'cuisine'> => (typeof cuisine === 'string' ? { cuisine } : {});
 
+const isText = (value: unknown): value is string => typeof value === 'string';
+
+const alternateNameOf = ({ alternateName }: Fields): Pick<Place, 'alternateName'> =>
+  Array.isArray(alternateName) ? { alternateName: alternateName.filter(isText) } : {};
+
 const placeOf = (value: unknown): readonly Place[] => {
   if (!isFields(value)) {
     return [];
@@ -34,7 +39,7 @@ const placeOf = (value: unknown): readonly Place[] => {
     isPostalAddress(address) &&
     isCoordinates(coordinates) &&
     typeof fame === 'number'
-    ? [{ id, name, kind, ...cuisineOf(value), address, coordinates, fame }]
+    ? [{ id, name, ...alternateNameOf(value), kind, ...cuisineOf(value), address, coordinates, fame }]
     : [];
 };
 

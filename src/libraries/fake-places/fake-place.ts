@@ -80,6 +80,7 @@ type FakePostalAddress = {
 type FakePlace = {
   readonly id: string;
   readonly name: string;
+  readonly alternateName?: readonly string[];
   readonly kind: FakePlaceKind;
   readonly cuisine?: string;
   readonly address: FakePostalAddress;

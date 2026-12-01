@@ -3,6 +3,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Found } from '../../../domain/found';
 import type { Coordinates, Place } from '../../../domain/place';
+import { bearsEveryWord } from './bearing';
 import type { Entered } from './entered-search';
 import { type FindPlaces, searchPlaces } from './search-places';
 
@@ -39,7 +40,7 @@ const enteredOf =
     mapView = '',
     loadPlaces = (): Observable<readonly Place[]> => of([])
   }: Inputs): Observable<Entered> =>
-    searchPlaces({ loadPlaces, indexPlaces: () => of(findingFrom) })({
+    searchPlaces({ loadPlaces, indexPlaces: () => of(findingFrom), loadBearing: () => of(bearsEveryWord) })({
       wake: of(undefined),
       query: of(typed),
       mapView: cold(mapView, { s: SOUTH }),

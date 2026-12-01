@@ -87,7 +87,8 @@ import type { KindSearch, OpeningsAt } from '#features/search/abilities/search-b
 import { prerenderedPlaceTags } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-place-tags';
 import { prerenderedPlacesIn } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-places-in-area';
 import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
-import type { IndexPlaces } from '#features/search/abilities/search-places/domain/search-places';
+import type { IndexPlaces, LoadBearing } from '#features/search/abilities/search-places/domain/search-places';
+import { lazyBearing } from '#features/search/abilities/search-places/implementation/lazy/lazy-bearing';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
 import type { LoadPlaces, Place } from '#features/search/domain/place';
 import { prerenderedPlaces } from '#features/search/implementation/prerendered/prerendered-places';
@@ -117,6 +118,7 @@ type SearchSources = {
   readonly loadPlaces: LoadPlaces;
   readonly loadPlacesIn: LoadPlacesIn;
   readonly indexPlaces: IndexPlaces;
+  readonly loadBearing: LoadBearing;
 };
 
 type PlaceSheets = {
@@ -339,7 +341,8 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
     loadPlacesIn: prerenderedPlacesIn(
       prerenderedPlaceTags(loadPlaces, async () => fetchFile(resolve('/data/place-details.json')))
     ),
-    indexPlaces: (places) => withAddresses(miniSearchIndex(places))
+    indexPlaces: (places) => withAddresses(miniSearchIndex(places)),
+    loadBearing: lazyBearing
   };
 };
 
