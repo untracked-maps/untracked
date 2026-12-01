@@ -9,6 +9,7 @@
   import SearchIcon from '#libraries/design/search-icon.svelte';
   import SignpostIcon from '#libraries/design/signpost-icon.svelte';
   import Suggestion from '#libraries/design/suggestion.svelte';
+  import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
   import type { SearchState } from '../../domain/search-places';
@@ -74,13 +75,11 @@
 
 {#snippet leadOf(panel: ComboboxPanel)}
   {#if brand !== undefined}
-    <button type="button" onclick={showPlaces(panel, brand)}>
-      <Suggestion name={brand} details={m.search_places_show_places()}>
-        {#snippet icon()}
-          <SearchIcon />
-        {/snippet}
-      </Suggestion>
-    </button>
+    <SuggestionButton name={brand} details={m.search_places_show_places()} onclick={showPlaces(panel, brand)}>
+      {#snippet icon()}
+        <SearchIcon />
+      {/snippet}
+    </SuggestionButton>
   {/if}
   {@render lead?.(panel)}
 {/snippet}
@@ -120,19 +119,6 @@
 </search>
 
 <style>
-  button {
-    display: block;
-    inline-size: 100%;
-    padding: 0;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  button:focus-visible {
-    outline-offset: -3px;
-  }
-
   search {
     position: relative;
     z-index: 2;

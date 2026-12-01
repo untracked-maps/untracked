@@ -1,7 +1,7 @@
 <script lang="ts">
   import { type Observable, of } from 'rxjs';
   import { m } from '#i18n/messages';
-  import Suggestion from '#libraries/design/suggestion.svelte';
+  import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
@@ -24,26 +24,13 @@
 </script>
 
 {#if $named !== undefined}
-  <button type="button" onclick={choose($named)}>
-    <Suggestion name={m.search_by_type_near_you({ types: nameIn($choice)($named) })} details={m.search_by_type_near_centre()}>
-      {#snippet icon()}
-        <CategoryDot category={$named} />
-      {/snippet}
-    </Suggestion>
-  </button>
+  <SuggestionButton
+    name={m.search_by_type_near_you({ types: nameIn($choice)($named) })}
+    details={m.search_by_type_near_centre()}
+    onclick={choose($named)}
+  >
+    {#snippet icon()}
+      <CategoryDot category={$named} />
+    {/snippet}
+  </SuggestionButton>
 {/if}
-
-<style>
-  button {
-    display: block;
-    inline-size: 100%;
-    padding: 0;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  button:focus-visible {
-    outline-offset: -3px;
-  }
-</style>

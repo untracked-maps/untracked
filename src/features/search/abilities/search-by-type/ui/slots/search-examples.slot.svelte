@@ -1,6 +1,6 @@
 <script lang="ts">
   import SearchIcon from '#libraries/design/search-icon.svelte';
-  import Suggestion from '#libraries/design/suggestion.svelte';
+  import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import '#libraries/design/tokens.css';
   import type { Observable } from 'rxjs';
 
@@ -18,13 +18,11 @@
   <ul>
     {#each $examples as example (example)}
       <li>
-        <button type="button" onclick={choose(example)}>
-          <Suggestion name={example} details="">
-            {#snippet icon()}
-              <SearchIcon />
-            {/snippet}
-          </Suggestion>
-        </button>
+        <SuggestionButton name={example} details="" onclick={choose(example)}>
+          {#snippet icon()}
+            <SearchIcon />
+          {/snippet}
+        </SuggestionButton>
       </li>
     {/each}
   </ul>
@@ -35,17 +33,5 @@
     padding: 0;
     margin: 0;
     list-style: none;
-  }
-
-  button {
-    display: block;
-    inline-size: 100%;
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-
-  button:focus-visible {
-    outline-offset: -3px;
   }
 </style>
