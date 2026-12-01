@@ -133,7 +133,12 @@
 
   const locateRequests = new Subject<void>();
 
-  const located = locateMe({ locate: () => inMemoryLocate(data.position)() })(locateRequests);
+  const views = new ReplaySubject<MapMove>(1);
+
+  const located = locateMe({ locate: () => inMemoryLocate(data.position)() })({
+    requests: locateRequests,
+    moves: stopsByVisitor(views)
+  });
 
   const locateMeNow = (): void => locateRequests.next();
 
@@ -142,8 +147,6 @@
   const zooms = new Subject<ZoomStep>();
 
   const zoomBy = (step: ZoomStep): void => zooms.next(step);
-
-  const views = new ReplaySubject<MapMove>(1);
 
   const searchWakes = new ReplaySubject<void>(1);
 
