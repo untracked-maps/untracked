@@ -54,10 +54,10 @@ When(
   }
 );
 
-Then('the list says the nearest to the visitor come first', function theListSaysFromTheVisitor(this: NamedWorld) {
+Then('the places are ordered from the visitor', function thePlacesAreOrderedFromTheVisitor(this: NamedWorld) {
   assert.equal(this.search.status === 'found' && this.search.fromYou, true);
 });
 
-Then('the list says the places come by distance', function theListSaysByDistance(this: NamedWorld) {
+Then('the places are ordered from the centre of the map', function thePlacesAreOrderedFromTheCentre(this: NamedWorld) {
   assert.equal(this.search.status === 'found' && this.search.fromYou, false);
 });

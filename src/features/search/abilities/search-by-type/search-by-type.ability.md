@@ -277,7 +277,7 @@
 - Given the visitor is located at longitude 2.3600 and latitude 48.8600
 - When the visitor lists the places named "boulangerie"
 - Then the first place listed is "Boulangerie Pons"
-- And the list says the nearest to the visitor come first
+- And the places are ordered from the visitor
 - And the map is told to show 3 places, the first at 48.8600, 2.3600
 
 ### Scenario: The visitor stands far from the centre of the map
@@ -285,7 +285,7 @@
 - Given the visitor is located at longitude 2.45 and latitude 48.91
 - When the visitor lists the places named "boulangerie"
 - Then the first place listed is "Boulangerie Noel"
-- And the list says the places come by distance
+- And the places are ordered from the centre of the map
 - And the map is told to show 2 places, the first at 48.8570, 2.3540
 
 ## Rule: The list of a name does not follow the map
