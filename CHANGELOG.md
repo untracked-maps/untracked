@@ -1,3 +1,9 @@
+# [1.37.0](https://github.com/untracked-maps/untracked/compare/v1.36.1...v1.37.0) (2026-12-01)
+
+### Features
+
+* the search bar's texts and its first example ([#250](https://github.com/untracked-maps/untracked/issues/250)) ([d007a62](https://github.com/untracked-maps/untracked/commit/d007a625cc0c93775a1fc4a97146d711f6b8f7ba)), closes [#93](https://github.com/untracked-maps/untracked/issues/93) [#248](https://github.com/untracked-maps/untracked/issues/248) [#93](https://github.com/untracked-maps/untracked/issues/93)
+
 ## [1.36.1](https://github.com/untracked-maps/untracked/compare/v1.36.0...v1.36.1) (2026-12-01)
 
 ### Bug Fixes
