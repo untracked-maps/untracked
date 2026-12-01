@@ -491,7 +491,7 @@
   "search_places_kind_veterinary": "Vétérinaire",
   "search_places_kind_wine": "Caviste",
   "search_places_label": "Rechercher un lieu, une adresse",
-  "search_places_not_found": "Aucun résultat pour « {query} ». Essayez un nom de lieu ou une adresse.",
+  "search_places_not_found": "Aucun résultat pour « {query} ». Essayez un nom de lieu ou une adresse.",
   "search_places_places": "Lieux et adresses trouvés",
   "search_places_searching": "Recherche…",
   "search_places_unavailable": "La recherche n’est pas disponible pour le moment. Réessayez plus tard.",
