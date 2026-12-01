@@ -212,6 +212,8 @@
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({ ...searchInputs, choice: categoryChoice });
 
+  const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
+
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
   const wakeSearch = (): void => {
@@ -321,6 +323,7 @@
       onWake={wakeSearch}
       onQuery={searchFor}
       onChoose={choosePlace('search')}
+      answered={categoryNamed}
       ready={browser}
       onOpen={data.closing.of('search').onToggle}
       closings={data.closing.of('search').closings}

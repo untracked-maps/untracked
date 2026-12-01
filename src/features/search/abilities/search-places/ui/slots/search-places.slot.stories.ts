@@ -145,6 +145,14 @@ export const TheStatusTellsTheVisitorNoPlaceHasTheName: Story = {
   }
 };
 
+export const TheStatusSaysNothingFoundNoMoreWhenSomethingElseAnswers: Story = {
+  args: { ...NOT_FOUND, answered: of(true) },
+  play: async () => {
+    await typed('zzz');
+    await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement());
+  }
+};
+
 export const TheStatusTellsTheVisitorTheSearchIsUnavailable: Story = {
   args: { state: of<SearchState>({ kind: 'unavailable' }) },
   play: async () => {
