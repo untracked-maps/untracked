@@ -9,6 +9,13 @@ const PLACE_OF_THE_LINK = /place=[^&]+$/u;
 
 const A_VIEW_ALONE = /#map=[^&]+$/u;
 
+const A_PHONE = { width: 390, height: 844 };
+
+const underTheSheetAtItsCentre = (element: Element): boolean => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('[data-sheet-open]') instanceof Element;
+};
+
 journey.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
 journey('a visitor wants to see a place that was shared with them', async ({ page }) => {
@@ -46,5 +53,13 @@ journey('a visitor wants to see a place that was shared with them', async ({ pag
     await page.goto('about:blank');
     await page.goto(link.replace(PLACE_OF_THE_LINK, 'place=nowhere'));
     await expect(page.getByRole('heading', { name: 'Place not found' })).toBeVisible();
+  });
+
+  await journey.step('opens the link on a phone and enlarges the sheet over the mark of the place', async () => {
+    await page.setViewportSize(A_PHONE);
+    await page.goto('about:blank');
+    await page.goto(link);
+    await page.getByRole('button', { name: 'Enlarge the sheet' }).click();
+    await expect.poll(() => page.getByRole('img', { name: 'Musée du Louvre' }).evaluate(underTheSheetAtItsCentre)).toBe(true);
   });
 });
