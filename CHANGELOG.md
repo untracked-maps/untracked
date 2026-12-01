@@ -1,3 +1,9 @@
+# [1.38.0](https://github.com/untracked-maps/untracked/compare/v1.37.0...v1.38.0) (2026-12-01)
+
+### Features
+
+* enter lists every place of that name ([#253](https://github.com/untracked-maps/untracked/issues/253)) ([4994e62](https://github.com/untracked-maps/untracked/commit/4994e6295be4dd44107f81bca949493651151341)), closes [#252](https://github.com/untracked-maps/untracked/issues/252) [#252](https://github.com/untracked-maps/untracked/issues/252) [#252](https://github.com/untracked-maps/untracked/issues/252)
+
 # [1.37.0](https://github.com/untracked-maps/untracked/compare/v1.36.1...v1.37.0) (2026-12-01)
 
 ### Features
