@@ -1,3 +1,9 @@
+## [1.36.1](https://github.com/untracked-maps/untracked/compare/v1.36.0...v1.36.1) (2026-12-01)
+
+### Bug Fixes
+
+* keep the marks of the map under the place sheet ([#245](https://github.com/untracked-maps/untracked/issues/245)) ([d424298](https://github.com/untracked-maps/untracked/commit/d424298ef937c6e74e353ae4d208c4ed087b7389)), closes [#244](https://github.com/untracked-maps/untracked/issues/244)
+
 # [1.36.0](https://github.com/untracked-maps/untracked/compare/v1.35.0...v1.36.0) (2026-12-01)
 
 ### Features
