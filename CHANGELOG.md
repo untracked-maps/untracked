@@ -1,3 +1,9 @@
+# [1.36.0](https://github.com/untracked-maps/untracked/compare/v1.35.0...v1.36.0) (2026-12-01)
+
+### Features
+
+* show the chosen category alone on the map ([#240](https://github.com/untracked-maps/untracked/issues/240)) ([472cf39](https://github.com/untracked-maps/untracked/commit/472cf3920214c61666ebf6cb55083c1a3af62cf5))
+
 # [1.35.0](https://github.com/untracked-maps/untracked/compare/v1.34.0...v1.35.0) (2026-11-30)
 
 ### Features
