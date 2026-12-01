@@ -1,3 +1,9 @@
+# [1.39.0](https://github.com/untracked-maps/untracked/compare/v1.38.0...v1.39.0) (2026-12-01)
+
+### Features
+
+* find a place by an abbreviation, a nickname or another name ([#256](https://github.com/untracked-maps/untracked/issues/256)) ([a64974c](https://github.com/untracked-maps/untracked/commit/a64974c936d8d911e1ffd1141b9e5b31ecda509e))
+
 # [1.38.0](https://github.com/untracked-maps/untracked/compare/v1.37.0...v1.38.0) (2026-12-01)
 
 ### Features
