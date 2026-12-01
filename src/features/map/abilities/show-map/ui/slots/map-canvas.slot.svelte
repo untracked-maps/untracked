@@ -59,5 +59,6 @@
     inset: 0;
     font: var(--font-size-small) / var(--line-height-body) var(--font-ui);
     pointer-events: auto;
+    isolation: isolate;
   }
 </style>
