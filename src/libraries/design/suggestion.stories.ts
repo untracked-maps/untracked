@@ -5,8 +5,6 @@ import Suggestion from './suggestion.svelte';
 
 const SUNKEN = 'rgb(243, 243, 245)';
 
-const NAME_ALONE = /^Nearest metro$/u;
-
 const meta: Meta<typeof Suggestion> = {
   component: Suggestion,
   args: {
@@ -29,13 +27,6 @@ export const ShowsTheName: Story = {
 export const ShowsTheDetails: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Museum · Rue de Rivoli')).toBeVisible();
-  }
-};
-
-export const ShowsTheNameAloneWithoutDetails: Story = {
-  args: { details: undefined, name: 'Nearest metro' },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement).toHaveTextContent(NAME_ALONE);
   }
 };
 

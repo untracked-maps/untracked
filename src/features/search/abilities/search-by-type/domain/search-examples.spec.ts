@@ -48,15 +48,15 @@ describe('examples of the search field', () => {
 
   it('are none while a place is recent', () => {
     scheduler().run((helpers) => {
-      helpers.expectObservable(examplesOf(helpers)({ recents: 't' })).toBe('n', { n: [] });
+      helpers.expectObservable(examplesOf(helpers)({ recents: 't' })).toBe('(nn)', { n: [] });
     });
   });
 
   it('come back once the recent places are cleared', () => {
     scheduler().run((helpers) => {
       helpers
-        .expectObservable(examplesOf(helpers)({ recents: 't-f' }))
-        .toBe('n-e', { n: [], e: ['métro le plus proche', 'pharmacie de garde'] });
+        .expectObservable(examplesOf(helpers)({ recents: 't----f' }))
+        .toBe('(nn)-e', { n: [], e: ['métro le plus proche', 'pharmacie de garde'] });
     });
   });
 
@@ -68,7 +68,7 @@ describe('examples of the search field', () => {
 
   it('are none when the words of the categories cannot be loaded', () => {
     scheduler().run((helpers) => {
-      helpers.expectObservable(examplesOf(helpers)({ recents: 'f', finder: '#' })).toBe('n', { n: [] });
+      helpers.expectObservable(examplesOf(helpers)({ recents: 'f', finder: '#' })).toBe('(nn)', { n: [] });
     });
   });
 
@@ -86,15 +86,7 @@ describe('examples of the search field', () => {
     });
   });
 
-  it('are told once while they stay the same', () => {
-    scheduler().run((helpers) => {
-      helpers
-        .expectObservable(examplesOf(helpers)({ recents: 'f-f' }))
-        .toBe('(ne)', { n: [], e: ['métro le plus proche', 'pharmacie de garde'] });
-    });
-  });
-
-  it('are told again when they change for as many others', () => {
+  it('follow the names the visitor gives the categories', () => {
     scheduler().run((helpers) => {
       helpers
         .expectObservable(

@@ -89,10 +89,7 @@
     typeText(text);
   };
 
-  const clear = (): void => {
-    focusField();
-    typeText('');
-  };
+  const clear = (): void => type('');
 
   const choose = (chosen: Option): void => {
     settle(textOf(chosen));

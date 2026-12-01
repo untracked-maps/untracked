@@ -135,6 +135,5 @@ export {
   isExpanded,
   isInUse,
   OPEN,
-  optionIdOf,
-  type WidthOf
+  optionIdOf
 };

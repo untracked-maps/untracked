@@ -250,11 +250,6 @@
     recentsKept: recents.pipe(map((kept) => kept.length > 0))
   });
 
-  const chooseExample =
-    ({ type }: ComboboxPanel) =>
-    (example: string): void =>
-      type(example);
-
   const clearRecents =
     ({ focusField }: ComboboxPanel) =>
     (): void => {
@@ -333,7 +328,7 @@
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
-        <SearchExamples {examples} onChoose={chooseExample(panel)} />
+        <SearchExamples {examples} onChoose={panel.type} />
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
       {/snippet}
     </SearchPlaces>

@@ -18,7 +18,7 @@ const fittedHint =
     const refit = refitted(input, hints, show);
     const observer = new ResizeObserver(refit);
     observer.observe(input);
-    document.fonts.ready.then(refit, refit);
+    document.fonts.ready.then(refit);
     return (): void => observer.disconnect();
   };
 

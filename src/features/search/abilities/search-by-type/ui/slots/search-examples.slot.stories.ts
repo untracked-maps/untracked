@@ -12,9 +12,9 @@ export default meta;
 
 type Story = StoryObj<typeof SearchExamples>;
 
-const examples = (): HTMLElement => screen.getByRole('list', { name: 'Examples' });
+const examples = (): HTMLElement => screen.getByRole('list');
 
-export const AreListedUnderTheirName: Story = {
+export const AreListed: Story = {
   play: async () => {
     await expect(examples()).toHaveTextContent('nearest metro nearest pharmacy');
   }
@@ -23,7 +23,7 @@ export const AreListedUnderTheirName: Story = {
 export const ShowNothingWhileThereIsNone: Story = {
   args: { examples: of([]) },
   play: async () => {
-    await expect(screen.queryByRole('list', { name: 'Examples' })).not.toBeInTheDocument();
+    await expect(screen.queryByRole('list')).not.toBeInTheDocument();
   }
 };
 

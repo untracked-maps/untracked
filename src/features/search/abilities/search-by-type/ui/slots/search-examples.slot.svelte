@@ -3,7 +3,6 @@
   import Suggestion from '#libraries/design/suggestion.svelte';
   import '#libraries/design/tokens.css';
   import type { Observable } from 'rxjs';
-  import { m } from '#i18n/messages';
 
   type Props = {
     readonly examples: Observable<readonly string[]>;
@@ -16,11 +15,11 @@
 </script>
 
 {#if $examples.length > 0}
-  <ul aria-label={m.search_examples_title()}>
+  <ul>
     {#each $examples as example (example)}
       <li>
         <button type="button" onclick={choose(example)}>
-          <Suggestion name={example}>
+          <Suggestion name={example} details="">
             {#snippet icon()}
               <SearchIcon />
             {/snippet}
@@ -42,7 +41,6 @@
     display: block;
     inline-size: 100%;
     padding: 0;
-    cursor: pointer;
     background: none;
     border: 0;
   }
