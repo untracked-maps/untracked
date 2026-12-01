@@ -1,3 +1,9 @@
+## [1.40.1](https://github.com/untracked-maps/untracked/compare/v1.40.0...v1.40.1) (2026-12-01)
+
+### Bug Fixes
+
+* keep the map page as wide as the screen ([#264](https://github.com/untracked-maps/untracked/issues/264)) ([c03eb27](https://github.com/untracked-maps/untracked/commit/c03eb274e422185944b22cfa6eda04d60baeaefe)), closes [#249](https://github.com/untracked-maps/untracked/issues/249) [#249](https://github.com/untracked-maps/untracked/issues/249)
+
 # [1.40.0](https://github.com/untracked-maps/untracked/compare/v1.39.0...v1.40.0) (2026-12-01)
 
 ### Features
