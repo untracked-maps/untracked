@@ -8,7 +8,7 @@ import type { SearchState } from '../../domain/search-places';
 const FARTHEST_UNTOLD_KILOMETRES = 20;
 
 const kilometresText = (kilometres: number, locale: string): string =>
-  new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilometer', maximumFractionDigits: 0 }).format(kilometres);
+  kilometres.toLocaleString(locale, { style: 'unit', unit: 'kilometer', maximumFractionDigits: 0 });
 
 const detailsAwayOf =
   (line: AddressLine | undefined, state: SearchState | undefined, locale: string) =>

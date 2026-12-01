@@ -5,7 +5,7 @@ import { normalised } from '../../../domain/text';
 
 type BrandOf = (places: readonly Found[]) => string | undefined;
 
-const KINDS_OF_NO_BRAND: ReadonlySet<string> = new Set<PlaceKind>([
+const KINDS_OF_NO_BRAND: readonly string[] = [
   'attraction',
   'garden',
   'hospital',
@@ -15,11 +15,11 @@ const KINDS_OF_NO_BRAND: ReadonlySet<string> = new Set<PlaceKind>([
   'place-of-worship',
   'station',
   'townhall'
-]);
+] satisfies readonly PlaceKind[];
 
 const FARTHEST_NEIGHBOURS_IN_KILOMETRES = 0.5;
 
-const isBrandable = (found: Found): found is Place => !(isAddress(found) || KINDS_OF_NO_BRAND.has(found.kind));
+const isBrandable = (found: Found): found is Place => !(isAddress(found) || KINDS_OF_NO_BRAND.includes(found.kind));
 
 const mostOf = (values: readonly string[]): readonly [string, number] =>
   values.reduce<readonly [string, number]>(

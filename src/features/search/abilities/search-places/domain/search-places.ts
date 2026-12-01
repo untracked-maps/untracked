@@ -57,7 +57,7 @@ type SearchState =
       readonly query: string;
       readonly places: readonly Found[];
       readonly from: Coordinates;
-      readonly brand?: string;
+      readonly brand?: string | undefined;
     }
   | { readonly kind: 'not-found'; readonly query: string }
   | { readonly kind: 'unavailable' };
@@ -84,11 +84,6 @@ const readyIndex = ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEve
   bearsEveryWord
 });
 
-const brandIn = (places: readonly Found[], category: CategoryKey | undefined): { readonly brand?: string } => {
-  const brand = category === undefined ? brandOf(places) : undefined;
-  return brand === undefined ? {} : { brand };
-};
-
 const stateOf = (
   query: string,
   index: Index,
@@ -99,7 +94,7 @@ const stateOf = (
   }
   const places = index.findPlaces(query, reference);
   return places.length > 0
-    ? { kind: 'found', query, places, from: reference, ...brandIn(places, category) }
+    ? { kind: 'found', query, places, from: reference, brand: category === undefined ? brandOf(places) : undefined }
     : { kind: 'not-found', query };
 };
 
