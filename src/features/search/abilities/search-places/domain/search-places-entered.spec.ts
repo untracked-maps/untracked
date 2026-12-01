@@ -61,6 +61,12 @@ describe('enter in the search', () => {
     });
   });
 
+  it('ignores the spaces around a text too short', () => {
+    scheduler().run((helpers) => {
+      helpers.expectObservable(enteredOf(helpers)({ entered: '-e', typed: ' o ' })).toBe('');
+    });
+  });
+
   it('does nothing while the places cannot be loaded', () => {
     scheduler().run((helpers) => {
       helpers.expectObservable(enteredOf(helpers)({ entered: '-e', loadPlaces: () => helpers.cold('#') })).toBe('');

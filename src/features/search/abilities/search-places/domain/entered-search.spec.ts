@@ -43,6 +43,14 @@ describe('what Enter does', () => {
     });
   });
 
+  it('keeps only the places bearing every word, not one of them', () => {
+    expect(search('boulangerie garcia', [GARCIA], [GARCIA, GARCIO, GARCIA_EAST])).toEqual({
+      kind: 'listed',
+      query: 'boulangerie garcia',
+      places: [GARCIA, GARCIA_EAST]
+    });
+  });
+
   it('lists the places found by a typo when a single one bears every word', () => {
     expect(search('garcia', [GARCIA], [GARCIA, GARCIO])).toEqual({ kind: 'listed', query: 'garcia', places: [GARCIA, GARCIO] });
   });

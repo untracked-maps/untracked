@@ -30,6 +30,15 @@ describe('where the places found stand', () => {
     });
   });
 
+  it('is told for every place of a category, beyond six', () => {
+    const seven = Array.from({ length: 7 }, (_, rank) => bakeryAt(`bakery-${rank}`, 2.35 + rank / 1000));
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(placesFoundAt(cold('f', { f: { ...FOUND, places: seven } }))).toBe('p', {
+        p: seven.map(({ coordinates }) => coordinates)
+      });
+    });
+  });
+
   it('is not told for the places listed again after a move', () => {
     scheduler().run(({ cold, expectObservable }) => {
       expectObservable(placesFoundAt(cold('a', { a: { ...FOUND, framed: false } }))).toBe('-');

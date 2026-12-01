@@ -23,11 +23,16 @@ const MANY: readonly Place[] = Array.from({ length: 55 }, (_, rank) => pharmacyA
 
 const NEAR: Coordinates = { longitude: 2.351, latitude: 48.851 };
 
-const lastSearchOf = (places: readonly Place[], position?: Coordinates): KindSearch => {
+const POINT: MapArea = {
+  bounds: { north: 48.85, east: 2.35, south: 48.85, west: 2.35 },
+  center: { latitude: 48.85, longitude: 2.35 }
+};
+
+const lastSearchOf = (places: readonly Place[], position?: Coordinates, area: MapArea = PARIS): KindSearch => {
   const searches: KindSearch[] = [];
   searchByType({ loadPlacesIn: () => of([]) })({
     chosen: of({ name: 'pharmacie', places }),
-    mapView: of(PARIS),
+    mapView: of(area),
     position: of(position)
   }).subscribe((search) => {
     searches.push(search);
@@ -66,6 +71,14 @@ describe('list of a name', () => {
 
   it('frames the visitor too when the places come from them', () => {
     expect(framedOf(lastSearchOf(MANY, NEAR)).at(-1)).toEqual(NEAR);
+  });
+
+  it('frames without the visitor when the places come from the centre', () => {
+    expect(framedOf(lastSearchOf(MANY, { longitude: 2.45, latitude: 48.95 }))).toHaveLength(6);
+  });
+
+  it('comes from the visitor standing right at the centre of the map', () => {
+    expect(lastSearchOf(MANY, POINT.center, POINT)).toMatchObject({ fromYou: true });
   });
 
   it('comes from the visitor near the centre of the map', () => {
