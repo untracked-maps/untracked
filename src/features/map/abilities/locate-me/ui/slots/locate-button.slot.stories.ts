@@ -64,7 +64,7 @@ export const ShowsNoMessageOnceTheMapIsCentredOnTheVisitor: Story = {
   }
 };
 
-export const ShowsWhyThePositionCannotBeFound: Story = {
+export const LeavesInSightWhyThePositionCannotBeFound: Story = {
   args: { status: of({ kind: 'position-unavailable' } as const) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status')).toHaveStyle({ clipPath: 'none' });
