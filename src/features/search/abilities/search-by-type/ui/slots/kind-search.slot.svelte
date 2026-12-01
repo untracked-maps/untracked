@@ -16,7 +16,8 @@
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { TableFilter } from '../../domain/list-filters';
   import type { MomentChoice, WallClock } from '../../domain/moments';
-  import { type KindSearch, placesShownOf } from '../../domain/search-by-type';
+  import { placesShownOf } from '../../domain/places-found';
+  import type { KindSearch } from '../../domain/search-by-type';
   import KindDot from '../components/kind-dot.svelte';
   import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf } from '../components/kind-search.presenter';
   import { statusOf } from '../components/kind-search-status.presenter';

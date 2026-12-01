@@ -1,7 +1,8 @@
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { type KindSearch, placesFoundAt, placesShownOf } from './search-by-type';
+import { placesFoundAt, placesShownOf } from './places-found';
+import type { KindSearch } from './search-by-type';
 
 const bakeryAt = (id: string, longitude: number): Place => ({
   id,

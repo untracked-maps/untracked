@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { CategoryKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
 import type { TableFilter } from './list-filters';
+import { placesPinnedOf, placesShownOf } from './places-found';
 import type { MapArea } from './places-in-area';
-import { type KindSearch, placesPinnedOf, placesShownOf, searchByType } from './search-by-type';
+import { type KindSearch, searchByType } from './search-by-type';
 
 const SEEN: MapArea = {
   center: { longitude: 2.35, latitude: 48.85 },

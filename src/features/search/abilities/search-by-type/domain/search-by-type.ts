@@ -20,7 +20,7 @@ import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from '
 import type { Opening } from './list-filters';
 import type { When } from './moments';
 import { nearestTo } from './nearest-of-category';
-import type { LoadPlacesIn, MapArea } from './places-in-area';
+import { type LoadPlacesIn, type MapArea, UNSEEN } from './places-in-area';
 
 type OpeningsAt = (places: readonly Place[], when: When) => Observable<ReadonlyMap<string, Opening>>;
 
@@ -70,18 +70,6 @@ const FILTERLESS: readonly CategoryKey[] = ['metro'];
 const MOST_STATIONS = 8;
 
 const MOST_TIMETABLED = 5;
-
-const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
-
-const UNSEEN: MapArea = {
-  center: CENTRE_OF_PARIS,
-  bounds: {
-    west: CENTRE_OF_PARIS.longitude,
-    south: CENTRE_OF_PARIS.latitude,
-    east: CENTRE_OF_PARIS.longitude,
-    north: CENTRE_OF_PARIS.latitude
-  }
-};
 
 const CLOSED: KindSearch = { status: 'closed' };
 
@@ -177,20 +165,4 @@ const searchByType =
     ).pipe(startWith(CLOSED), shareReplay({ bufferSize: 1, refCount: true }));
   };
 
-type FoundPlaces = Extract<KindSearch, { readonly status: 'found' }>;
-
-const isFramed = (search: KindSearch): search is FoundPlaces & { readonly places: readonly [Place, ...Place[]] } =>
-  search.status === 'found' && search.framed && search.places.length > 0;
-
-const placesShownOf = (search: FoundPlaces): readonly Place[] => [...search.places, ...(search.filters?.apart ?? [])];
-
-const placesPinnedOf = (search: FoundPlaces): readonly Place[] =>
-  search.timetabled === undefined ? placesShownOf(search) : [];
-
-const placesFoundAt = (search$: Observable<KindSearch>): Observable<readonly [Coordinates, ...Coordinates[]]> =>
-  search$.pipe(
-    filter(isFramed),
-    map(({ places: [first, ...others] }) => [first.coordinates, ...others.map(({ coordinates }) => coordinates)] as const)
-  );
-
-export { type KindSearch, type OpeningsAt, placesFoundAt, placesPinnedOf, placesShownOf, searchByType };
+export { type KindSearch, type OpeningsAt, searchByType };

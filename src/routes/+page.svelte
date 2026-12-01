@@ -81,7 +81,8 @@
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
-  import { placesFoundAt, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
+  import { placesFoundAt } from '#features/search/abilities/search-by-type/domain/places-found';
+  import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';

@@ -5,8 +5,9 @@ import { TestScheduler } from 'rxjs/testing';
 import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../domain/categories';
 import { type Coordinates, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
 import { categoryNamedIn } from './domain/category-words';
+import { placesFoundAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
-import { type KindSearch, placesFoundAt, searchByType } from './domain/search-by-type';
+import { type KindSearch, searchByType } from './domain/search-by-type';
 import { prerenderedPlacesIn } from './implementation/prerendered/prerendered-places-in-area';
 
 const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };

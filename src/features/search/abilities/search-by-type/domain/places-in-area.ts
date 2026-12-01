@@ -22,4 +22,16 @@ type PlacesQuery = {
 
 type LoadPlacesIn = (query: PlacesQuery) => Observable<readonly Place[]>;
 
-export type { AreaBounds, LoadPlacesIn, MapArea };
+const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
+
+const UNSEEN: MapArea = {
+  center: CENTRE_OF_PARIS,
+  bounds: {
+    west: CENTRE_OF_PARIS.longitude,
+    south: CENTRE_OF_PARIS.latitude,
+    east: CENTRE_OF_PARIS.longitude,
+    north: CENTRE_OF_PARIS.latitude
+  }
+};
+
+export { type AreaBounds, type LoadPlacesIn, type MapArea, UNSEEN };
