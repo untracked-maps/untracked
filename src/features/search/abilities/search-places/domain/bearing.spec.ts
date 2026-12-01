@@ -16,6 +16,14 @@ describe('a place bearing every word typed', () => {
     expect(bearsEveryWord('boulangerie de garcia')(GARCIA)).toBe(true);
   });
 
+  it('bears a word of another name', () => {
+    expect(bearsEveryWord('garcia')({ ...GARCIA, name: 'Boulangerie', alternateName: ['Chez Garcia'] })).toBe(true);
+  });
+
+  it('bears an abbreviation spelt out', () => {
+    expect(bearsEveryWord('bd garcia')({ ...GARCIA, name: 'Boulevard Garcia' })).toBe(true);
+  });
+
   it('does not bear a word misspelt', () => {
     expect(bearsEveryWord('garcio')(GARCIA)).toBe(false);
   });

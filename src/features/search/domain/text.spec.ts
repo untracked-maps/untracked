@@ -18,6 +18,16 @@ describe('normalised text', () => {
     expect(normalised('ŒUVRE')).toBe('oeuvre');
   });
 
+  it.each([
+    ['Weißbier', 'weissbier'],
+    ['Smørrebrød', 'smorrebrod'],
+    ['Łódź', 'lodz'],
+    ['Đakovo', 'dakovo'],
+    ['Kadıköy', 'kadikoy']
+  ])('spells out the joined letters of %s', (text, inFull) => {
+    expect(normalised(text)).toBe(inFull);
+  });
+
   it('turns every run of punctuation into a single space', () => {
     expect(normalised("Musée d'Orsay -- Paris")).toBe('musee d orsay paris');
   });

@@ -32,6 +32,9 @@ const kindOf = (kind: string): Found['kind'] => {
 
 const PARIS_CENTRE = { longitude: 2.3522, latitude: 48.8566 };
 
+const otherNamesFrom = (otherNames: string | undefined): Pick<Place, 'alternateName'> =>
+  otherNames === undefined || otherNames === '' ? {} : { alternateName: otherNames.split(', ') };
+
 const placeFrom = (row: Readonly<Partial<Record<string, string>>>, index: number): Place => ({
   id: `place-${index}`,
   name: row['name'] ?? '',
@@ -47,7 +50,8 @@ const placeFrom = (row: Readonly<Partial<Record<string, string>>>, index: number
     longitude: Number(row['longitude'] ?? PARIS_CENTRE.longitude),
     latitude: Number(row['latitude'] ?? PARIS_CENTRE.latitude)
   },
-  fame: Number(row['fame'] ?? 0)
+  fame: Number(row['fame'] ?? 0),
+  ...otherNamesFrom(row['other names'])
 });
 
 const indexed = async (world: SearchPlacesWorld, places: readonly Place[]): Promise<void> => {

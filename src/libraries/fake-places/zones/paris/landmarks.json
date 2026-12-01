@@ -217,6 +217,7 @@
   {
     "id": "centre-pompidou",
     "name": "Centre Pompidou",
+    "alternateName": ["Beaubourg"],
     "kind": "museum",
     "address": {
       "street": "Place Georges-Pompidou",

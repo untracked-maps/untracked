@@ -112,3 +112,21 @@ describe('prerendered places', () => {
     expect(await lastValueFrom(load())).toEqual([LOUVRE]);
   });
 });
+
+describe('other names of prerendered places', () => {
+  it('reads the other names of a place', async () => {
+    const named: Place = { ...LOUVRE, alternateName: ['Le Louvre', 'Louvre Museum'] };
+
+    expect(await placesServed([named])).toEqual([named]);
+  });
+
+  it('leaves out another name that is not text', async () => {
+    expect(await placesServed([{ ...LOUVRE, alternateName: ['Le Louvre', 1] }])).toEqual([
+      { ...LOUVRE, alternateName: ['Le Louvre'] }
+    ]);
+  });
+
+  it('leaves out other names that are not a list', async () => {
+    expect(await placesServed([{ ...LOUVRE, alternateName: 'Le Louvre' }])).toEqual([LOUVRE]);
+  });
+});

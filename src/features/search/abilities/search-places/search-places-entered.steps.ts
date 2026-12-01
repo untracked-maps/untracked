@@ -99,6 +99,13 @@ Then('{int} places are listed under {string}', function placesAreListed(this: En
   assert.equal(listedIn(this, query).length, count);
 });
 
+Then('{string} are listed under {string}', function theseAreListed(this: EnteredWorld, names: string, query: string) {
+  assert.deepEqual(
+    listedIn(this, query).map((place) => place.name),
+    names.split(', ')
+  );
+});
+
 Then('the category {string} opens', function theCategoryOpens(this: EnteredWorld, category: string) {
   assert.deepEqual(this.entered, [{ kind: 'category', category }]);
 });

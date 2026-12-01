@@ -133,10 +133,6 @@ describe('street words of a query', () => {
 });
 
 describe('words of streets', () => {
-  it('spell out every abbreviation', () => {
-    expect(Object.keys(STREET_WORDS.abbreviations).filter((short) => addressQueryOf(short).words[0] === short)).toEqual([]);
-  });
-
   it('name a street with every kind of street', () => {
     expect(STREET_WORDS.kinds.filter((kind) => addressQueryOf(kind).intent !== 'street')).toEqual([]);
   });

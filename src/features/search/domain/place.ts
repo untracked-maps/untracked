@@ -84,6 +84,7 @@ type PostalAddress = {
 type Place = {
   readonly id: string;
   readonly name: string;
+  readonly alternateName?: readonly string[];
   readonly kind: PlaceKind;
   readonly cuisine?: string;
   readonly address: PostalAddress;
@@ -93,6 +94,8 @@ type Place = {
 };
 
 type LoadPlaces = () => Observable<readonly Place[]>;
+
+const namesOf = ({ name, alternateName = [] }: Place): readonly string[] => [name, ...alternateName];
 
 const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
 
@@ -105,4 +108,13 @@ const isPostalAddress = (value: unknown): value is PostalAddress =>
   typeof Reflect.get(value, 'addressLocality') === 'string' &&
   typeof Reflect.get(value, 'addressCountry') === 'string';
 
-export { type Coordinates, isPostalAddress, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind, type PostalAddress };
+export {
+  type Coordinates,
+  isPostalAddress,
+  type LoadPlaces,
+  namesOf,
+  PLACE_KINDS,
+  type Place,
+  type PlaceKind,
+  type PostalAddress
+};

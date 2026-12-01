@@ -1,5 +1,5 @@
 import SearchableMap from 'minisearch/SearchableMap';
-import type { Place } from '../../../../domain/place';
+import { namesOf, type Place } from '../../../../domain/place';
 import { indexedWordsOf } from '../../../../domain/words';
 import type { FindWord, Lookup, WordHit } from '../../domain/word-matches';
 
@@ -16,7 +16,11 @@ const grouped = <Value>(pairs: readonly (readonly [string, Value])[]): [string, 
   [...Map.groupBy(pairs, ([key]) => key)].map(([key, group]) => [key, group.map(([, value]) => value)]);
 
 const termsOf = (places: readonly Place[]): [string, readonly Place[]][] =>
-  grouped(places.flatMap((place) => indexedWordsOf(place.name).map((term): readonly [string, Place] => [term, place])));
+  grouped(
+    places.flatMap((place) =>
+      [...new Set(namesOf(place).flatMap(indexedWordsOf))].map((term): readonly [string, Place] => [term, place])
+    )
+  );
 
 const beginningsOf = (entry: Entry): readonly (readonly [string, Entry])[] =>
   Array.from({ length: entry[0].length - SHORTEST_BEGINNING }, (_, index) => [

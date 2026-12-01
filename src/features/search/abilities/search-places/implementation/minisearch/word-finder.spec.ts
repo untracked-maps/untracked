@@ -22,6 +22,18 @@ describe('word finder over MiniSearch', () => {
     expect(termsFound('pantheon', EXACTLY)).toEqual(['pantheon']);
   });
 
+  it('finds a word of another name', () => {
+    const named: Place = { ...PANTHEON, alternateName: ['Pantheon of Paris'] };
+
+    expect(wordFinderOf([named])('pantheon', EXACTLY).map(({ term }) => term)).toEqual(['pantheon']);
+  });
+
+  it('finds a place once for a word of its name and of another name', () => {
+    const named: Place = { ...PANTHEON, alternateName: ['Panthéon de Paris'] };
+
+    expect(wordFinderOf([named])('pantheon', EXACTLY)).toHaveLength(1);
+  });
+
   it('finds the words as many edits away as asked', () => {
     expect(termsFound('pamtheom', { ...EXACTLY, distance: 2 })).toEqual(['pantheon']);
   });
