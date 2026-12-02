@@ -38,3 +38,15 @@ describe('zone named in a search', () => {
     });
   });
 });
+
+describe('zone named while watched', () => {
+  it('stops reading the search once nobody watches', () => {
+    scheduler().run(({ cold, expectObservable, expectSubscriptions }) => {
+      const query$ = cold('-q', { q: 'pizza à rennes' });
+      const named$ = namedWith(() => of(findWhere), query$);
+      expectObservable(named$, '^--!');
+      expectObservable(named$, '^--!');
+      expectSubscriptions(query$.subscriptions).toBe('^--!');
+    });
+  });
+});

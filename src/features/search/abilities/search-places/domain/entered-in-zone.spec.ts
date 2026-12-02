@@ -61,3 +61,16 @@ describe('enter in a zone', () => {
     expect(zonedWhereOf(undefined, undefined)).toBeUndefined();
   });
 });
+
+describe('places on the edge of a zone', () => {
+  it('stand in the zone', () => {
+    const southWest = bakeryAt('south-west', ZONE.bounds.west, ZONE.bounds.south);
+    const northEast = bakeryAt('north-east', ZONE.bounds.east, ZONE.bounds.north);
+    expect(enteredInZone('garcia bastille', 'garcia', ZONE)(findAll([southWest, northEast]), () => true)).toEqual({
+      kind: 'listed',
+      query: 'garcia bastille',
+      places: [southWest, northEast],
+      from: ZONE.center
+    });
+  });
+});

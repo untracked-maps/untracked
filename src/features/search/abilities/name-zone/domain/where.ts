@@ -35,16 +35,14 @@ const BARE_NUMBER = /^(?<number>\d{1,2})$/u;
 
 const HOUSE_NUMBER = /^\d+$/u;
 
-const SPACES = /\s+/u;
+const TOKENS = /\S+/gu;
+
+const PARIS_POSTCODES = 75_000;
 
 const LAST_ARRONDISSEMENT = 20;
 
 const tokensOf = (query: string): readonly Token[] =>
-  query
-    .trim()
-    .split(SPACES)
-    .map((text) => ({ text, words: wordsIn(normalised(text)) }))
-    .filter(({ words }) => words.length > 0);
+  Array.from(query.matchAll(TOKENS), ([text]) => ({ text, words: wordsIn(normalised(text)) }));
 
 const wordsOf = (tokens: readonly Token[]): readonly string[] => tokens.flatMap(({ words }) => words).flatMap(inFull);
 
@@ -70,22 +68,21 @@ const withoutLeading = (tokens: readonly Token[]): readonly Token[] => {
 const patternsFor = (words: readonly string[]): readonly RegExp[] =>
   words.includes('paris') ? [ORDINAL, POSTCODE, BARE_NUMBER] : [ORDINAL, POSTCODE];
 
-const numberIn = (words: readonly string[], [word, ...others]: readonly string[]): number | undefined => {
+const postcodeIn = (words: readonly string[], [word, ...others]: readonly string[]): string | undefined => {
   const number = Number(
     patternsFor(words)
       .map((pattern) => pattern.exec(String(word))?.groups?.['number'])
       .find((found) => found !== undefined)
   );
-  return others.length === 0 && number >= 1 && number <= LAST_ARRONDISSEMENT ? number : undefined;
+  return others.length === 0 && number >= 1 && number <= LAST_ARRONDISSEMENT ? String(PARIS_POSTCODES + number) : undefined;
 };
 
 const arrondissementOf = (words: readonly string[], zones: readonly Zone[]): Zone | undefined => {
-  const number = numberIn(
+  const postcode = postcodeIn(
     words,
     words.filter((word) => !ARRONDISSEMENT_WORDS.has(word))
   );
-  const postcode = `750${String(number).padStart(2, '0')}`;
-  return number === undefined ? undefined : zones.find((zone) => zone.postcode === postcode);
+  return zones.find((zone) => zone.postcode !== undefined && zone.postcode === postcode);
 };
 
 const stationWordsOf = (words: readonly string[]): string => words.filter((word) => !STATION_WORDS.has(word)).join(' ');
@@ -108,31 +105,27 @@ const whereFrom = (what: readonly Token[], zone: Zone | undefined): readonly Whe
   what.length > 0 && zone !== undefined ? [{ what: textOf(what), zone }] : [];
 
 const zoneSplitOf = (tokens: readonly Token[], zones: readonly Zone[]): Where | undefined => {
-  const longest = Math.min(MOST_WHERE_TOKENS, tokens.length - 1);
-  const sizes = Array.from({ length: longest }, (_, index) => longest - index);
+  const sizes = Array.from({ length: MOST_WHERE_TOKENS }, (_, index) => MOST_WHERE_TOKENS - index);
   const atEnd = sizes.flatMap((size) => whereFrom(withoutTrailing(tokens.slice(0, -size)), zoneOf(tokens.slice(-size), zones)));
   const atStart = sizes.flatMap((size) => whereFrom(withoutLeading(tokens.slice(size)), zoneOf(tokens.slice(0, size), zones)));
   return [...atEnd, ...atStart][0];
 };
 
 const unknownSplitOf = (tokens: readonly Token[]): Where | undefined => {
-  const near = tokens.findIndex((token, index) => index > 0 && isOneOf(NEAR)(token));
+  const near = tokens.findIndex(isOneOf(NEAR));
   const what = withoutTrailing(tokens.slice(0, Math.max(near, 0)));
   const unknown = withoutLeading(tokens.slice(near + 1));
-  return near > 0 && what.length > 0 && unknown.length > 0 ? { what: textOf(what), unknown: textOf(unknown) } : undefined;
+  return what.length > 0 && unknown.length > 0 ? { what: textOf(what), unknown: textOf(unknown) } : undefined;
 };
 
 const startsWithStreet = (tokens: readonly Token[]): boolean => {
-  const [first] = tokens.filter(({ words }) => !words.every((word) => HOUSE_NUMBER.test(word) || NUMBER_SUFFIXES.has(word)));
+  const [first] = tokens.filter(({ text }) => !(HOUSE_NUMBER.test(text) || NUMBER_SUFFIXES.has(normalised(text))));
   return first !== undefined && STREETS.has(String(first.words[0]));
 };
 
 const whereIn = (query: string, zones: readonly Zone[]): Where | undefined => {
   const tokens = tokensOf(query);
-  if (tokens.length < 2 || startsWithStreet(tokens)) {
-    return undefined;
-  }
-  return zoneSplitOf(tokens, zones) ?? unknownSplitOf(tokens);
+  return startsWithStreet(tokens) ? undefined : (zoneSplitOf(tokens, zones) ?? unknownSplitOf(tokens));
 };
 
 const whereFinderOf = (places: readonly Place[], outlines: readonly KnownOutline[]): FindWhere => {

@@ -59,10 +59,14 @@ const namedOf = (
   return 'zone' in where ? { category: zoned, zone: where.zone } : { category: zoned, unknown: where.unknown };
 };
 
-const keyOf = (named: NamedCategory | undefined): string =>
+const keyOf = (named: NamedCategory | undefined): string | undefined =>
   named === undefined
-    ? ''
-    : `${named.category}\n${'zone' in named ? named.zone.name : ''}\n${'unknown' in named ? named.unknown : ''}`;
+    ? undefined
+    : JSON.stringify([
+        named.category,
+        'zone' in named ? named.zone.name : undefined,
+        'unknown' in named ? named.unknown : undefined
+      ]);
 
 const isSame = (first: NamedCategory | undefined, second: NamedCategory | undefined): boolean => keyOf(first) === keyOf(second);
 

@@ -34,12 +34,13 @@ const MAP: MapArea = {
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
-const lastOf = (choice: ListChoice): KindSearch => {
+const lastOf = (choice: ListChoice, position?: Coordinates): KindSearch => {
   const seen: KindSearch[] = [];
   scheduler().run(({ cold, flush }) => {
-    searchByType({ loadPlacesIn: ({ bbox }) => of(bbox === ZONE.bounds ? [EAST, MIDDLE] : []) })({
+    searchByType({ loadPlacesIn: ({ bbox }) => of(bbox === ZONE.bounds || bbox === MAP.bounds ? [EAST, MIDDLE] : []) })({
       chosen: cold('-c', { c: choice }),
-      mapView: of(MAP)
+      mapView: of(MAP),
+      position: of(position)
     }).subscribe((search) => {
       seen.push(search);
     });
@@ -62,5 +63,16 @@ describe('search by type in a zone', () => {
 
   it('lists the places of a name from the point given', () => {
     expect(namesOf(lastOf({ name: 'bakery', places: [EAST, MIDDLE], from: ZONE.center }))).toEqual(['middle', 'east']);
+  });
+
+  it('tells no zone for a category chosen with none', () => {
+    expect('zone' in lastOf('bakeries')).toBe(false);
+  });
+
+  it('lists the places of a name from the point given, wherever the visitor stands', () => {
+    expect(namesOf(lastOf({ name: 'bakery', places: [MIDDLE, EAST], from: EAST.coordinates }, MAP.center))).toEqual([
+      'east',
+      'middle'
+    ]);
   });
 });

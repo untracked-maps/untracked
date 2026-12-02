@@ -23,7 +23,15 @@ const SMALL = [
 
 describe('zones of a search', () => {
   it('frame an arrondissement on its outline, widened by 5 %', () => {
-    expect(zonesOf([], [{ name: 'Wide', postalCode: '75011', outline: WIDE }])[0]?.bounds.east).toBeCloseTo(2.4025);
+    expect(zonesOf([], [{ name: 'Wide', postalCode: '75011', outline: WIDE }])[0]?.bounds.east).toBeCloseTo(2.4025, 4);
+  });
+
+  it('frame an arrondissement up to its north, widened by 5 %', () => {
+    expect(zonesOf([], [{ name: 'Wide', postalCode: '75011', outline: WIDE }])[0]?.bounds.north).toBeCloseTo(48.9025, 4);
+  });
+
+  it('frame an arrondissement down to its south, widened by 5 %', () => {
+    expect(zonesOf([], [{ name: 'Wide', postalCode: '75011', outline: WIDE }])[0]?.bounds.south).toBeCloseTo(48.7975, 4);
   });
 
   it('centre an arrondissement on its outline', () => {
