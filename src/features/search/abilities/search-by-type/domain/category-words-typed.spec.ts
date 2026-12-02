@@ -11,7 +11,7 @@ describe('a moment typed with a category', () => {
     ['café à 9h', 540],
     ['café vers 0h05', 5]
   ])('reads the hour of "%s"', (query, minutes) => {
-    expect(categoryNamedIn(query, [])?.moment).toEqual({ minutes });
+    expect(categoryNamedIn(query, [])?.when).toEqual({ kind: 'at', daysAhead: 0, minutes });
   });
 
   it.each(['café 24h', 'café 21h60', 'café 21 h 60', 'café 21 60', 'café 21', 'café 123h'])(
@@ -22,17 +22,21 @@ describe('a moment typed with a category', () => {
   );
 
   it.each([
-    ['café aujourd’hui', { ahead: 0 }],
-    ['café demain', { ahead: 1 }],
-    ['café après-demain', { ahead: 2 }],
-    ['café lundi', { weekday: 1 }],
-    ['café midi', { minutes: 750 }],
-    ['café après-midi', { minutes: 900 }],
-    ['café ce soir', { minutes: 1200, evening: true }],
-    ['café ouvert', { now: true }],
-    ['café ouvert demain 9h', { now: true, ahead: 1, minutes: 540 }]
-  ])('reads "%s"', (query, moment) => {
-    expect(categoryNamedIn(query, [])?.moment).toEqual(moment);
+    ['café aujourd’hui', { kind: 'day', daysAhead: 0 }],
+    ['café demain', { kind: 'day', daysAhead: 1 }],
+    ['café après-demain', { kind: 'day', daysAhead: 2 }],
+    ['café mardi', { kind: 'day', daysAhead: 2 }],
+    ['café midi', { kind: 'at', daysAhead: 0, minutes: 750 }],
+    ['café après-midi', { kind: 'at', daysAhead: 0, minutes: 900 }],
+    ['café ce soir', { kind: 'at', daysAhead: 0, minutes: 1200 }],
+    ['café ouvert', { kind: 'now' }],
+    ['café ouvert demain 9h', { kind: 'at', daysAhead: 1, minutes: 540 }]
+  ])('reads "%s" on a Sunday at midnight', (query, when) => {
+    expect(categoryNamedIn(query, [])?.when).toEqual(when);
+  });
+
+  it('reads a moment from the clock told', () => {
+    expect(categoryNamedIn('café 13h', [], { weekday: 3, minutes: 900 })?.when).toEqual({ kind: 'now' });
   });
 
   it('leaves a word of the category it names', () => {
@@ -40,7 +44,10 @@ describe('a moment typed with a category', () => {
   });
 
   it('takes a word of another category as a moment', () => {
-    expect(categoryNamedIn('pharmacie de nuit', [])).toEqual({ category: 'pharmacies', moment: { minutes: 1380 } });
+    expect(categoryNamedIn('pharmacie de nuit', [])).toEqual({
+      category: 'pharmacies',
+      when: { kind: 'at', daysAhead: 0, minutes: 1380 }
+    });
   });
 
   it('keeps a leading word that leads to nothing', () => {

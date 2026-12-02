@@ -1,15 +1,14 @@
 import { lastValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../../domain/zone';
-import type { FindCategory, Request } from './category-words';
+import { categoryNamedIn, type FindCategory, type Request } from './category-words';
 import { type NamedCategory, namedCategory } from './named-category';
 
 const REQUESTS: Readonly<Record<string, Request>> = {
-  'pharmacie ouverte': { category: 'pharmacies', moment: { now: true } },
+  'pharmacie ouverte': { category: 'pharmacies', when: { kind: 'now' } },
   'café avec terrasse': { category: 'cafes', criteria: ['terrace'] },
   italien: { category: 'restaurants', dish: 'italian' },
-  'métro ouvert avec terrasse': { category: 'metro', moment: { now: true }, criteria: ['terrace'] },
-  'boulangerie dimanche': { category: 'bakeries', moment: { weekday: 0 } }
+  'métro ouvert avec terrasse': { category: 'metro', when: { kind: 'now' }, criteria: ['terrace'] }
 };
 
 const findRequest: FindCategory = (query) => REQUESTS[query];
@@ -20,9 +19,9 @@ const ZONE: Zone = {
   bounds: { west: 2.36, south: 48.84, east: 2.38, north: 48.86 }
 };
 
-const askedIn = (query: string, withClock: boolean): Promise<NamedCategory | undefined> =>
+const askedIn = (query: string, withClock: boolean, findCategory = findRequest): Promise<NamedCategory | undefined> =>
   lastValueFrom(
-    namedCategory({ loadCategoryFinder: () => of(findRequest) })({
+    namedCategory({ loadCategoryFinder: () => of(findCategory) })({
       wake: of(undefined),
       query: of(query),
       choice: of([]),
@@ -48,11 +47,17 @@ describe('category named with what was asked', () => {
   });
 
   it('reads a day from the clock of Paris', async () => {
-    expect(await askedIn('boulangerie dimanche', true)).toEqual({ category: 'bakeries', when: { kind: 'day', daysAhead: 4 } });
+    expect(await askedIn('boulangerie dimanche', true, categoryNamedIn)).toEqual({
+      category: 'bakeries',
+      when: { kind: 'day', daysAhead: 4 }
+    });
   });
 
   it('reads a day from Sunday when no clock is told', async () => {
-    expect(await askedIn('boulangerie dimanche', false)).toEqual({ category: 'bakeries', when: { kind: 'day', daysAhead: 0 } });
+    expect(await askedIn('boulangerie dimanche', false, categoryNamedIn)).toEqual({
+      category: 'bakeries',
+      when: { kind: 'day', daysAhead: 0 }
+    });
   });
 
   it('keeps what was asked in a zone', async () => {

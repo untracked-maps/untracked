@@ -18,9 +18,6 @@ const DISHES: Readonly<Record<string, () => string>> = {
   vegan: m.search_by_type_dish_vegan
 };
 
-const isAsked = ({ when, active, dish }: NamedCategory): boolean =>
-  when !== undefined || active !== undefined || dish !== undefined;
-
 const servedOf = (name: string, dish: string | undefined): string => {
   const plat = dish === undefined ? undefined : DISHES[dish]?.();
   return plat === undefined ? name : m.search_by_type_dish_named({ type: name, plat });
@@ -46,4 +43,4 @@ const askedTitleOf = (named: NamedCategory, name: string, clock: WallClock): str
 const askedDetailsOf = (named: NamedCategory, details: string): string =>
   named.when === undefined ? details : m.search_by_type_known_hours({ lieu: details });
 
-export { askedDetailsOf, askedTitleOf, isAsked };
+export { askedDetailsOf, askedTitleOf };

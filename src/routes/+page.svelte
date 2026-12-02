@@ -99,9 +99,9 @@
   import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
+  import { isAsked } from '#features/search/abilities/search-by-type/ui/components/asked.presenter';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
   import { kindPlacesOverlay } from '#features/search/abilities/search-by-type/ui/components/kind-places-overlay';
-  import { isAsked } from '#features/search/abilities/search-by-type/ui/components/named-title.presenter';
   import KindNamed from '#features/search/abilities/search-by-type/ui/slots/kind-named.slot.svelte';
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
   import SearchExamples from '#features/search/abilities/search-by-type/ui/slots/search-examples.slot.svelte';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NamedCategory } from '../../domain/named-category';
-import { askedDetailsOf, askedTitleOf, isAsked } from './named-title.presenter';
+import { askedDetailsOf, askedTitleOf } from './named-title.presenter';
 
 const WEDNESDAY = { weekday: 3, minutes: 900 };
 
@@ -27,24 +27,6 @@ describe('the title of a category asked with more', () => {
 
   it('says the criteria alone', () => {
     expect(titled({ category: 'restaurants', active: ['takeaway'] })).toBe('Restaurants with takeaway');
-  });
-});
-
-describe('a category asked with more', () => {
-  it('is asked with a moment', () => {
-    expect(isAsked({ category: 'cafes', when: { kind: 'now' } })).toBe(true);
-  });
-
-  it('is asked with criteria', () => {
-    expect(isAsked({ category: 'cafes', active: [] })).toBe(true);
-  });
-
-  it('is asked with a dish', () => {
-    expect(isAsked({ category: 'restaurants', dish: 'thai' })).toBe(true);
-  });
-
-  it('is not asked with the category alone', () => {
-    expect(isAsked({ category: 'cafes' })).toBe(false);
   });
 });
 

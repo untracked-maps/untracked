@@ -45,35 +45,6 @@ const NOW: When = { kind: 'now' };
 
 const at = (daysAhead: number, minutes: number): When => ({ kind: 'at', daysAhead, minutes });
 
-const PASSED_LONG_AGO = 180;
-
-const DAYS_A_WEEK = 7;
-
-const dayOf = ({ ahead, weekday }: TypedMoment, clock: WallClock): number | undefined =>
-  weekday === undefined ? ahead : (weekday - clock.weekday + DAYS_A_WEEK) % DAYS_A_WEEK;
-
-const hourTodayOf = (minutes: number, evening: boolean, clock: WallClock): When => {
-  if (minutes >= clock.minutes) {
-    return at(0, minutes);
-  }
-  return evening || clock.minutes - minutes < PASSED_LONG_AGO ? NOW : at(1, minutes);
-};
-
-const whenTyped = (moment: TypedMoment, clock: WallClock): When => {
-  const { minutes } = moment;
-  const day = dayOf(moment, clock);
-  if (day === undefined) {
-    return minutes === undefined ? NOW : hourTodayOf(minutes, moment.evening === true, clock);
-  }
-  if (minutes === undefined) {
-    return { kind: 'day', daysAhead: day };
-  }
-  if (day === 0 && minutes < clock.minutes) {
-    return NOW;
-  }
-  return at(minutes < NIGHT_ENDS ? day + 1 : day, minutes);
-};
-
 const DAY_CHOICES: readonly number[] = Array.from({ length: DAYS_OFFERED }, (_, day) => day);
 
 const hourChoiceAt = (rank: number): number => (NIGHT_ENDS + rank * HALF_HOUR) % MINUTES_A_DAY;
@@ -119,15 +90,17 @@ const laterOf = (when: When | undefined): Later | undefined => {
 };
 
 export {
+  at,
   DAY_CHOICES,
   dayAndHourOf,
   HOUR_CHOICES,
   hourChoiceAt,
   laterOf,
   type MomentChoice,
+  NIGHT_ENDS,
+  NOW,
   type TypedMoment,
   type WallClock,
   type When,
-  whenOf,
-  whenTyped
+  whenOf
 };

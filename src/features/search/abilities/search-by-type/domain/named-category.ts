@@ -14,7 +14,7 @@ import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
 import type { Where, Zone } from '../../../domain/zone';
 import type { FindCategory, Request } from './category-words';
 import type { TableFilter } from './list-filters';
-import { type WallClock, type When, whenTyped } from './moments';
+import type { WallClock, When } from './moments';
 
 type LoadCategoryFinder = () => Observable<FindCategory>;
 
@@ -60,12 +60,12 @@ const loadedOnWake = <Finder>(load: () => Observable<Finder>, wake: Observable<v
 const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
   loadedOnWake(loadCategoryFinder, wake, FINDS_NOTHING);
 
-const askedOf = ({ category, moment, criteria, dish }: Request, clock: WallClock): NamedCategory =>
+const askedOf = ({ category, when, criteria, dish }: Request): NamedCategory =>
   UNTIMED.includes(category)
     ? { category }
     : {
         category,
-        ...(moment === undefined ? {} : { when: whenTyped(moment, clock) }),
+        ...(when === undefined ? {} : { when }),
         ...(criteria === undefined ? {} : { active: criteria }),
         ...(dish === undefined ? {} : { dish })
       };
@@ -74,15 +74,15 @@ const namedOf = (
   findCategory: FindCategory,
   [typed, chosen, where, clock]: readonly [string, CategoryChoice, Where | undefined, WallClock]
 ): NamedCategory | undefined => {
-  const request = findCategory(typed, chosen);
+  const request = findCategory(typed, chosen, clock);
   if (request !== undefined || where === undefined) {
-    return request === undefined ? undefined : askedOf(request, clock);
+    return request === undefined ? undefined : askedOf(request);
   }
-  const zoned = findCategory(where.what, chosen);
+  const zoned = findCategory(where.what, chosen, clock);
   if (zoned === undefined) {
     return undefined;
   }
-  const asked = askedOf(zoned, clock);
+  const asked = askedOf(zoned);
   return 'zone' in where ? { ...asked, zone: where.zone } : { ...asked, unknown: where.unknown };
 };
 

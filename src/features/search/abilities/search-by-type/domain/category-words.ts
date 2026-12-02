@@ -2,19 +2,22 @@ import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, rowOf } from '../
 import { normalised, wordsIn } from '../../../domain/text';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
 import type { TableFilter } from './list-filters';
-import type { TypedMoment } from './moments';
+import type { WallClock, When } from './moments';
+import { whenTyped } from './typed-moment';
 import { typedOf } from './typed-request';
 
 type Request = {
   readonly category: CategoryKey;
-  readonly moment?: TypedMoment;
+  readonly when?: When;
   readonly criteria?: readonly TableFilter[];
   readonly dish?: string;
 };
 
-type FindCategory = (query: string, choice: CategoryChoice) => Request | undefined;
+type FindCategory = (query: string, choice: CategoryChoice, clock?: WallClock) => Request | undefined;
 
 const DISH_CATEGORY: CategoryKey = 'restaurants';
+
+const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
 
 type Vocabulary = {
   readonly category: CategoryKey;
@@ -70,7 +73,7 @@ const isCategoryWord = (word: string): boolean => CATEGORY_WORDS_ALL.has(word);
 
 const isNothing = (): boolean => false;
 
-const categoryNamedIn: FindCategory = (query, choice) => {
+const categoryNamedIn: FindCategory = (query, choice, clock = SUNDAY_MIDNIGHT) => {
   const words = wordsOf(query);
   const kept = typedOf(words, isCategoryWord);
   const keptCategory = categoryOf(kept.rest, choice, kept.dish);
@@ -81,7 +84,7 @@ const categoryNamedIn: FindCategory = (query, choice) => {
     ? undefined
     : {
         category,
-        ...(moment === undefined ? {} : { moment }),
+        ...(moment === undefined ? {} : { when: whenTyped(moment, clock) }),
         ...(criteria.length === 0 ? {} : { criteria }),
         ...(dish === undefined ? {} : { dish })
       };

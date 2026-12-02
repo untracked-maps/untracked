@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dayAndHourOf, laterOf, type WallClock, whenOf, whenTyped } from './moments';
+import { dayAndHourOf, laterOf, type WallClock, whenOf } from './moments';
+import { whenTyped } from './typed-moment';
 
 const WEDNESDAY_AFTERNOON: WallClock = { weekday: 3, minutes: 900 };
 
