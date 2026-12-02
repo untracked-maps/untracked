@@ -1,3 +1,9 @@
+# [1.43.0](https://github.com/untracked-maps/untracked/compare/v1.42.0...v1.43.0) (2026-12-02)
+
+### Features
+
+* search a category or a name in an arrondissement or near a station ([#269](https://github.com/untracked-maps/untracked/issues/269)) ([6af4bff](https://github.com/untracked-maps/untracked/commit/6af4bffdbeceecf63737381bc3b7428572585a73)), closes [#268](https://github.com/untracked-maps/untracked/issues/268) [#268](https://github.com/untracked-maps/untracked/issues/268) [#268](https://github.com/untracked-maps/untracked/issues/268) [#268](https://github.com/untracked-maps/untracked/issues/268) [#268](https://github.com/untracked-maps/untracked/issues/268) [#268](https://github.com/untracked-maps/untracked/issues/268)
+
 # [1.42.0](https://github.com/untracked-maps/untracked/compare/v1.41.0...v1.42.0) (2026-12-02)
 
 ### Features
