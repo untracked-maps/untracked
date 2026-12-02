@@ -65,7 +65,7 @@
 - When the visitor looks up "rue de rivoli 75014"
 - Then the first result is "Rue de Rivoli, 75014 Paris"
 
-## Rule: A postcode gives its arrondissement
+## Rule: A postcode or a number gives its arrondissement
 
 ### Scenario: The visitor types a postcode
 
@@ -76,6 +76,24 @@
   | Paris 11e Arrondissement | 75011    | 2.3801    | 48.8590  |
 - When the visitor looks up "75011"
 - Then the first result is "Paris 11e Arrondissement, 75011 Paris"
+
+### Scenario: The visitor types « paris » and the number of the arrondissement
+
+- Given these districts in the address book
+  | name                     | postcode | longitude | latitude |
+  | ------------------------ | -------- | --------- | -------- |
+  | Paris 11e Arrondissement | 75011    | 2.3801    | 48.8590  |
+- When the visitor looks up "paris 11e"
+- Then the first result is "Paris 11e Arrondissement, 75011 Paris"
+
+### Scenario: The visitor types the number and the word arrondissement
+
+- Given these districts in the address book
+  | name                     | postcode | longitude | latitude |
+  | ------------------------ | -------- | --------- | -------- |
+  | Paris 1er Arrondissement | 75001    | 2.3364    | 48.8625  |
+- When the visitor looks up "1er arrondissement"
+- Then the first result is "Paris 1er Arrondissement, 75001 Paris"
 
 ## Rule: Addresses and places share the results
 

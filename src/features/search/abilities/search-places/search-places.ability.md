@@ -295,6 +295,19 @@
 - When the visitor enters "garcia"
 - Then 3 places named "Boulangerie Garcia" are listed under "garcia"
 
+### Scenario: The visitor enters a name and a zone
+
+- Given the zone search reads "boulangerie garcia" in a zone centred at longitude 2.40 and latitude 48.87
+- When the visitor enters "boulangerie garcia 11e"
+- Then 2 places named "Boulangerie Garcia" are listed under "boulangerie garcia 11e"
+- And the list starts from the centre of the zone
+
+### Scenario: A single place of that name stands in the zone
+
+- Given the zone search reads "boulangerie garcia" in a zone centred at longitude 2.22 and latitude 48.87
+- When the visitor enters "boulangerie garcia 15e"
+- Then "Boulangerie Garcia" opens
+
 ## Rule: A name borne by shops of one kind far apart offers to show them all
 
 ### Background:

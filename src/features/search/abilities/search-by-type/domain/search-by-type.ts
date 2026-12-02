@@ -15,8 +15,9 @@ import {
 } from 'rxjs';
 import type { CategoryKey, ListKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
+import type { Zone } from '../../../domain/zone';
 import { type Filters, filtersOf } from './filtered-places';
-import { keyOf, type ListChoice } from './list-choice';
+import { type ChosenCategory, keyOf, type ListChoice, zonedOf } from './list-choice';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
 import type { When } from './moments';
@@ -48,6 +49,7 @@ type KindSearch =
       readonly framed: boolean;
       readonly name?: string;
       readonly fromYou?: boolean;
+      readonly zone?: Zone;
       readonly position?: Coordinates;
       readonly filters?: Filters;
       readonly timetabled?: readonly string[];
@@ -68,6 +70,7 @@ type Loaded = Omit<Asked, 'choice'> & {
   readonly most: number;
   readonly name?: string;
   readonly fromYou?: boolean;
+  readonly zone?: Zone;
 };
 
 const MOST_LOADED = 80;
@@ -90,7 +93,7 @@ const isFirstOfItsName = (place: Place, index: number, places: readonly Place[])
 const isNotEmpty = (places: readonly Place[]): places is readonly [Place, ...Place[]] => places.length > 0;
 
 const resultOf = (
-  { category, places, position, framed, most, name, fromYou }: Loaded,
+  { category, places, position, framed, most, name, fromYou, zone }: Loaded,
   filtering: Filtering,
   openings: ReadonlyMap<string, Opening> | undefined
 ): KindSearch => {
@@ -99,6 +102,7 @@ const resultOf = (
     category,
     framed,
     ...(position === undefined ? {} : { position }),
+    ...(zone === undefined ? {} : { zone }),
     ...(name === undefined ? {} : { name, fromYou })
   } as const;
   if (FILTERLESS.includes(category)) {
@@ -123,9 +127,13 @@ const filteredOf =
         );
   };
 
-const loadedOf = ({ choice: _, ...asked }: Asked, category: CategoryKey, places: readonly Place[]): Loaded | KindSearch => {
-  const nearest = places.toSorted(nearestTo(asked.area.center));
-  return isNotEmpty(nearest) ? { ...asked, category, places: nearest, most: MOST_PLACES } : { status: 'none-near', category };
+type LoadedOf = (asked: Asked, chosen: ChosenCategory, places: readonly Place[]) => Loaded | KindSearch;
+
+const loadedOf: LoadedOf = ({ choice: _, ...asked }, { category, zone }, places) => {
+  const nearest = places.toSorted(nearestTo(zone?.center ?? asked.area.center));
+  return isNotEmpty(nearest)
+    ? { ...asked, category, places: nearest, most: MOST_PLACES, ...(zone === undefined ? {} : { zone }) }
+    : { status: 'none-near', category };
 };
 
 const namedLoadedOf = ({ choice: _, ...asked }: Asked, named: NamedList): Loaded | KindSearch => {
@@ -148,19 +156,21 @@ const listedOf =
 const searchOf =
   (loadPlacesIn: LoadPlacesIn, openingsAt: OpeningsAt, filtering$: Observable<Chosen>) =>
   (asked: Asked): Observable<KindSearch> => {
-    const { choice: category, area, framed } = asked;
-    if (category === undefined) {
+    const { choice, area, framed } = asked;
+    if (choice === undefined) {
       return of(CLOSED);
     }
-    return typeof category === 'string'
-      ? loadPlacesIn({ bbox: area.bounds, category, limit: MOST_LOADED }).pipe(
-          take(1),
-          map((places) => loadedOf(asked, category, places)),
-          switchMap(listedOf(openingsAt, filtering$)),
-          catchError(() => of<KindSearch>({ status: 'unavailable', category })),
-          startWith<KindSearch>(...(framed ? [{ status: 'searching', category } as const] : []))
-        )
-      : listedOf(openingsAt, filtering$)(namedLoadedOf(asked, category));
+    if (typeof choice === 'object' && 'name' in choice) {
+      return listedOf(openingsAt, filtering$)(namedLoadedOf(asked, choice));
+    }
+    const { category, zone } = zonedOf(choice);
+    return loadPlacesIn({ bbox: zone?.bounds ?? area.bounds, category, limit: MOST_LOADED }).pipe(
+      take(1),
+      map((places) => loadedOf(asked, zonedOf(choice), places)),
+      switchMap(listedOf(openingsAt, filtering$)),
+      catchError(() => of<KindSearch>({ status: 'unavailable', category })),
+      startWith<KindSearch>(...(framed ? [{ status: 'searching', category } as const] : []))
+    );
   };
 
 const searchByType =

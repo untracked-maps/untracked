@@ -70,6 +70,8 @@ import { type Area, coveredOnly } from '#features/places/domain/coverage';
 import { findAddress } from '#features/search/abilities/find-address/domain/find-address';
 import { lazyAddressBook } from '#features/search/abilities/find-address/implementation/lazy/lazy-address-book';
 import { prerenderedAddressBook } from '#features/search/abilities/find-address/implementation/prerendered/prerendered-address-book';
+import type { LoadWhereFinder } from '#features/search/abilities/name-zone/domain/name-zone';
+import { lazyWhereFinder } from '#features/search/abilities/name-zone/implementation/lazy/lazy-where-finder';
 import {
   type District,
   type DistrictSheet,
@@ -119,6 +121,7 @@ type SearchSources = {
   readonly loadPlacesIn: LoadPlacesIn;
   readonly indexPlaces: IndexPlaces;
   readonly loadBearing: LoadBearing;
+  readonly loadWhereFinder: LoadWhereFinder;
 };
 
 type PlaceSheets = {
@@ -342,7 +345,8 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
       prerenderedPlaceTags(loadPlaces, async () => fetchFile(resolve('/data/place-details.json')))
     ),
     indexPlaces: (places) => withAddresses(miniSearchIndex(places)),
-    loadBearing: lazyBearing
+    loadBearing: lazyBearing,
+    loadWhereFinder: lazyWhereFinder(loadPlaces, prerenderedOutlines(fetchFile, resolve('/data/districts.json')))
   };
 };
 

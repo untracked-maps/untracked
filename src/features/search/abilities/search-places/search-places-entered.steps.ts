@@ -5,6 +5,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
 import type { Found } from '../../domain/found';
 import type { Place } from '../../domain/place';
+import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
 import { type FindPlaces, searchPlaces } from './domain/search-places';
@@ -14,8 +15,11 @@ type EnteredWorld = World & {
   findPlaces: FindPlaces;
   mapView?: Observable<{ readonly center: Place['coordinates'] }>;
   category?: CategoryKey;
+  where?: Where;
   entered: readonly Entered[];
 };
+
+const ZONE_HALF_SIDE = 0.05;
 
 const KEYS: ReadonlySet<string> = new Set(CATEGORY_KEYS);
 
@@ -33,7 +37,8 @@ const enter = (world: EnteredWorld, pressed: string, query: string): void => {
       query: cold('-q', { q: query }),
       mapView: world.mapView ?? NEVER,
       entered: cold(pressed, { e: query }),
-      category: of(world.category)
+      category: of(world.category),
+      where: of(world.where)
     });
     search.states.subscribe();
     search.entered.subscribe((outcome) => {
@@ -49,6 +54,25 @@ const listedIn = (world: EnteredWorld, query: string): readonly Place[] => {
   assert.ok(outcome?.kind === 'listed' && outcome.query === query);
   return outcome.places;
 };
+
+Given(
+  'the zone search reads {string} in a zone centred at longitude {float} and latitude {float}',
+  function theZoneSearchReads(this: EnteredWorld, what: string, longitude: number, latitude: number) {
+    this.where = {
+      what,
+      zone: {
+        name: 'zone',
+        center: { longitude, latitude },
+        bounds: {
+          west: longitude - ZONE_HALF_SIDE,
+          south: latitude - ZONE_HALF_SIDE,
+          east: longitude + ZONE_HALF_SIDE,
+          north: latitude + ZONE_HALF_SIDE
+        }
+      }
+    };
+  }
+);
 
 Given(
   'the text {string} names the category {string}',
@@ -103,6 +127,14 @@ Then('{string} are listed under {string}', function theseAreListed(this: Entered
   assert.deepEqual(
     listedIn(this, query).map((place) => place.name),
     names.split(', ')
+  );
+});
+
+Then('the list starts from the centre of the zone', function theListStartsFromTheZone(this: EnteredWorld) {
+  const [outcome] = this.entered;
+  assert.deepEqual(
+    outcome?.kind === 'listed' ? outcome.from : undefined,
+    this.where !== undefined && 'zone' in this.where ? this.where.zone.center : undefined
   );
 });
 

@@ -1,9 +1,13 @@
 import { m } from '#i18n/messages';
+import { zoneNameOf } from '../../../../ui/components/zone-names.presenter';
 import type { KindSearch } from '../../domain/search-by-type';
 
 type Found = Extract<KindSearch, { readonly status: 'found' }>;
 
 const foundStatusOf = (search: Found): string => {
+  if (search.zone !== undefined) {
+    return zoneNameOf(search.zone);
+  }
   if (search.name !== undefined) {
     return search.fromYou === true ? m.search_by_type_named_near_you() : m.search_by_type_named_by_distance();
   }

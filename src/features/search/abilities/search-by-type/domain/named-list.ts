@@ -6,6 +6,7 @@ import type { MapArea } from './places-in-area';
 type NamedList = {
   readonly name: string;
   readonly places: readonly Place[];
+  readonly from?: Coordinates;
 };
 
 type NamedOrder = {
@@ -24,9 +25,9 @@ const isNearCentre = ({ center, bounds }: MapArea, position: Coordinates): boole
   NEAR_CENTRE_SHARE *
     kilometresBetween({ longitude: bounds.west, latitude: bounds.south }, { longitude: bounds.east, latitude: bounds.north });
 
-const namedOrderOf = ({ places }: NamedList, area: MapArea, position: Coordinates | undefined): NamedOrder => {
-  const fromYou = position !== undefined && isNearCentre(area, position);
-  return { places: places.toSorted(nearestTo(fromYou ? position : area.center)), fromYou };
+const namedOrderOf = ({ places, from }: NamedList, area: MapArea, position: Coordinates | undefined): NamedOrder => {
+  const fromYou = from === undefined && position !== undefined && isNearCentre(area, position);
+  return { places: places.toSorted(nearestTo(fromYou ? position : (from ?? area.center))), fromYou };
 };
 
 const framedNamedOf = (

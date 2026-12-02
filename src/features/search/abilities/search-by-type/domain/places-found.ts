@@ -1,12 +1,21 @@
 import { filter, map, type Observable } from 'rxjs';
 import type { Coordinates, Place } from '../../../domain/place';
+import type { Zone } from '../../../domain/zone';
 import { framedNamedOf } from './named-list';
 import type { KindSearch } from './search-by-type';
 
 type FoundPlaces = Extract<KindSearch, { readonly status: 'found' }>;
 
+type FramedZone = {
+  readonly at: Coordinates;
+  readonly outline: readonly [Coordinates, Coordinates];
+};
+
 const isFramed = (search: KindSearch): search is FoundPlaces & { readonly places: readonly [Place, ...Place[]] } =>
-  search.status === 'found' && search.framed && search.places.length > 0;
+  search.status === 'found' && search.framed && search.places.length > 0 && search.zone === undefined;
+
+const isZoneFramed = (search: KindSearch): search is FoundPlaces & { readonly zone: Zone } =>
+  search.status === 'found' && search.framed && search.zone !== undefined;
 
 const placesShownOf = (search: FoundPlaces): readonly Place[] => [...search.places, ...(search.filters?.apart ?? [])];
 
@@ -23,4 +32,16 @@ const placesFoundAt = (search$: Observable<KindSearch>): Observable<readonly [Co
     )
   );
 
-export { placesFoundAt, placesPinnedOf, placesShownOf };
+const zoneFramedAt = (search$: Observable<KindSearch>): Observable<FramedZone> =>
+  search$.pipe(
+    filter(isZoneFramed),
+    map(({ zone: { center, bounds } }) => ({
+      at: center,
+      outline: [
+        { longitude: bounds.west, latitude: bounds.south },
+        { longitude: bounds.east, latitude: bounds.north }
+      ]
+    }))
+  );
+
+export { placesFoundAt, placesPinnedOf, placesShownOf, zoneFramedAt };

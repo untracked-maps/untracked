@@ -1,11 +1,16 @@
 import type { CategoryKey } from '../../../domain/categories';
 import { type Found, isAddress } from '../../../domain/found';
-import type { Place } from '../../../domain/place';
+import type { Coordinates, Place } from '../../../domain/place';
 
 type Entered =
   | { readonly kind: 'category'; readonly category: CategoryKey }
   | { readonly kind: 'opened'; readonly found: Found }
-  | { readonly kind: 'listed'; readonly query: string; readonly places: readonly Place[] };
+  | {
+      readonly kind: 'listed';
+      readonly query: string;
+      readonly places: readonly Place[];
+      readonly from?: Coordinates;
+    };
 
 type EnteredSearch = {
   readonly query: string;

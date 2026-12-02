@@ -361,3 +361,57 @@
 - Given the visitor looks for "cafes" open now
 - When the visitor closes the list and opens the category "bars"
 - Then the places listed are "Bar Lune, Bar Noir"
+
+## Rule: A category named with a zone is offered in that zone
+
+### Scenario: The visitor names a category and an arrondissement
+
+- Given the zone search reads "pharmacie" in the zone "Paris 11e Arrondissement"
+- When the visitor types "pharmacie 11e"
+- Then the search field offers the category "pharmacies" in "Paris 11e Arrondissement"
+
+### Scenario: The visitor names a category and a place the search does not know
+
+- Given the zone search reads "boulangerie" in the unknown place "saint-malo"
+- When the visitor types "boulangerie à saint-malo"
+- Then the search field offers the category "bakeries" around the map, the place "saint-malo" being unknown
+
+### Scenario: The visitor names a category with filler words only
+
+- Given the zone search reads "pharmacie" in the unknown place "chez moi"
+- When the visitor types "pharmacie près de chez moi"
+- Then the search field offers the category "pharmacies"
+
+### Scenario: The visitor names a place in a zone
+
+- Given the zone search reads "café colibri" in the zone "Paris 11e Arrondissement"
+- When the visitor types "café colibri 11e"
+- Then the search field offers no category
+
+## Rule: A category chosen in a zone lists its places in the frame of the zone, from its centre
+
+### Background:
+
+- Given these places around the map
+  | name                | kind     | longitude | latitude |
+  | ------------------- | -------- | --------- | -------- |
+  | Pharmacie Voltaire  | pharmacy | 2.3790    | 48.8580  |
+  | Pharmacie Oberkampf | pharmacy | 2.3805    | 48.8592  |
+  | Pharmacie du Louvre | pharmacy | 2.3364    | 48.8625  |
+
+### Scenario: The places of the zone are listed from its centre
+
+- When the visitor looks for "pharmacies" in a zone centred at longitude 2.3801 and latitude 48.8590
+- Then the first place listed is "Pharmacie Oberkampf"
+- And 2 places are listed
+
+### Scenario: The map is framed on the zone
+
+- When the visitor looks for "pharmacies" in a zone centred at longitude 2.3801 and latitude 48.8590
+- Then the map is told to frame the zone
+- And the map is not told to move
+
+### Scenario: The list of a zone does not follow the map
+
+- When the visitor looks for "pharmacies" in a zone centred at longitude 2.3801 and latitude 48.8590, then stops moving the map far from it
+- Then the first place listed is "Pharmacie Oberkampf"

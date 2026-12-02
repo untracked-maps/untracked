@@ -4,7 +4,6 @@ import { type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../domain/categories';
 import { type Coordinates, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
-import { categoryNamedIn } from './domain/category-words';
 import { placesFoundAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
 import { type KindSearch, searchByType } from './domain/search-by-type';
@@ -127,10 +126,6 @@ Given(
 Given('the places around the map cannot be loaded', function thePlacesCannotBeLoaded(this: SearchByTypeWorld) {
   this.loadPlaces = (): Observable<readonly Place[]> => throwError(() => new Error('The places file answered 500.'));
   this.mapView = undefined;
-});
-
-When('the visitor types {string}', function theVisitorTypes(this: SearchByTypeWorld, query: string) {
-  this.named = categoryNamedIn(query, this.choice ?? []);
 });
 
 When('the visitor looks for {string}', function theVisitorLooksFor(this: SearchByTypeWorld, category: string) {
