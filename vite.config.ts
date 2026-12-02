@@ -81,7 +81,14 @@ const config: ViteUserConfig = defineConfig({
   ],
   build: {
     rolldownOptions: {
-      output: { codeSplitting: { groups: [{ name: 'maplibre', test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/u }] } }
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'maplibre', test: /[\\/]node_modules[\\/]maplibre-gl[\\/]/u },
+            { name: 'rxjs', test: /[\\/]node_modules[\\/]rxjs[\\/]/u }
+          ]
+        }
+      }
     }
   },
   test: {
