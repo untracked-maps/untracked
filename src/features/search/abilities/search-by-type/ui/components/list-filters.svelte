@@ -63,11 +63,16 @@
     hidden();
   };
 
-  const dayChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void =>
-    onMoment({ day: event.currentTarget.selectedIndex, minutes: chosen.minutes });
+  const atHour = (day: number, minutes: number | undefined): MomentChoice =>
+    minutes === undefined ? { day } : { day, minutes };
 
-  const hourChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void =>
-    onMoment({ day: chosen.day, minutes: hourChoiceAt(event.currentTarget.selectedIndex) });
+  const dayChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void =>
+    onMoment(atHour(event.currentTarget.selectedIndex, chosen.minutes));
+
+  const hourChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void => {
+    const rank = event.currentTarget.selectedIndex;
+    onMoment(atHour(chosen.day, rank === 0 ? undefined : hourChoiceAt(rank - 1)));
+  };
 
   const toggleNow = (): void => onMoment(isNow ? undefined : 'now');
 </script>
@@ -134,6 +139,7 @@
     <label>
       <span>{m.search_by_type_hour()}</span>
       <select onchange={hourChosen}>
+        <option selected={chosen.minutes === undefined}>{m.search_by_type_all_day()}</option>
         {#each HOUR_CHOICES as minutes (minutes)}
           <option selected={minutes === chosen.minutes}>{hourOf(minutes)}</option>
         {/each}

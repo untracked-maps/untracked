@@ -18,12 +18,13 @@ const centreOf = ({ west, south, east, north }: AreaBounds): Coordinates => ({
 
 const prerenderedPlacesIn =
   (loadPlaces: LoadPlaces): LoadPlacesIn =>
-  ({ bbox, category, limit }): Observable<readonly Place[]> =>
+  ({ bbox, category, limit, keeps = (): boolean => true }): Observable<readonly Place[]> =>
     loadPlaces().pipe(
       map((places) =>
         places
           .filter(({ kind }) => kindsOf(category).includes(kind))
           .filter(isIn(bbox))
+          .filter(keeps)
           .toSorted(nearestTo(centreOf(bbox)))
           .slice(0, limit)
       )

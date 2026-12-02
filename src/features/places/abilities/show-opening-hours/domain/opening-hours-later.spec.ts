@@ -77,3 +77,49 @@ describe('the opening status at a later moment', () => {
     });
   });
 });
+
+const WEDNESDAY_AFTERNOON_IN_PARIS = Date.parse('2026-11-25T14:00:00Z');
+
+const during = (value: string, daysAhead: number): OpeningStatus | undefined => {
+  const hours = readOpeningHours(value, PARIS);
+  return hours === undefined ? undefined : statusLater(hours, WEDNESDAY_AFTERNOON_IN_PARIS, { daysAhead });
+};
+
+describe('the opening status during a day', () => {
+  it('is open from the first opening of that day', () => {
+    expect(during('Su 08:00-13:00', 4)).toEqual({ state: 'open', closes: { day: 'today', at: { hour: 13, minute: 0 } } });
+  });
+
+  it('is open from now when today is open now', () => {
+    expect(during('Mo-Su 08:00-20:00', 0)).toEqual({
+      state: 'open',
+      closes: { day: 'today', at: { hour: 20, minute: 0 } }
+    });
+  });
+
+  it('is open later today', () => {
+    expect(during('Mo-Su 18:00-23:00', 0)).toEqual({
+      state: 'open',
+      closes: { day: 'today', at: { hour: 23, minute: 0 } }
+    });
+  });
+
+  it('is closed for the rest of today', () => {
+    expect(during('Mo-Su 08:00-13:00', 0)).toEqual({ state: 'closed' });
+  });
+
+  it('is closed on a day without opening', () => {
+    expect(during('Mo-Sa 08:00-20:00', 4)).toEqual({ state: 'closed' });
+  });
+
+  it('is uncertain on a day marked unknown', () => {
+    expect(during('Su 08:00-13:00 unknown', 4)).toEqual({ state: 'uncertain' });
+  });
+
+  it('is open on a day partly unknown, from its known opening', () => {
+    expect(during('Su 08:00-10:00 unknown, Su 14:00-18:00', 4)).toEqual({
+      state: 'open',
+      closes: { day: 'today', at: { hour: 18, minute: 0 } }
+    });
+  });
+});

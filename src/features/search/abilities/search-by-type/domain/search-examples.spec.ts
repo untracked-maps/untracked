@@ -10,7 +10,10 @@ const CATEGORIES: Readonly<Record<string, CategoryKey>> = {
   'pharmacie de garde': 'pharmacies'
 };
 
-const findCategory: FindCategory = (query, choice) => choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query];
+const findCategory: FindCategory = (query, choice) => {
+  const category = choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query];
+  return category === undefined ? undefined : { category };
+};
 
 const EXAMPLES: readonly string[] = ['métro le plus proche', 'boulangerie ouverte dimanche', 'pharmacie de garde'];
 

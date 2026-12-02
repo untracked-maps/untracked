@@ -1,8 +1,20 @@
 import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, rowOf } from '../../../domain/categories';
 import { normalised, wordsIn } from '../../../domain/text';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
+import type { TableFilter } from './list-filters';
+import type { TypedMoment } from './moments';
+import { typedOf } from './typed-request';
 
-type FindCategory = (query: string, choice: CategoryChoice) => CategoryKey | undefined;
+type Request = {
+  readonly category: CategoryKey;
+  readonly moment?: TypedMoment;
+  readonly criteria?: readonly TableFilter[];
+  readonly dish?: string;
+};
+
+type FindCategory = (query: string, choice: CategoryChoice) => Request | undefined;
+
+const DISH_CATEGORY: CategoryKey = 'restaurants';
 
 type Vocabulary = {
   readonly category: CategoryKey;
@@ -13,7 +25,9 @@ const PHRASES: Readonly<Record<CategoryKey, readonly string[]>> = CATEGORY_WORDS
 
 const FILLERS: ReadonlySet<string> = new Set(CATEGORY_WORDS.fillers.map(normalised));
 
-const isMeaningful = (word: string): boolean => !FILLERS.has(word);
+const isFiller = (word: string): boolean => FILLERS.has(word);
+
+const isMeaningful = (word: string): boolean => !isFiller(word);
 
 const wordsOf = (text: string): readonly string[] => wordsIn(normalised(text));
 
@@ -42,6 +56,35 @@ const isNamedIn =
   ({ words }: Vocabulary): boolean =>
     typed.some((word) => words.has(word)) && typed.every((word) => words.has(word) || FILLERS.has(word));
 
-const categoryNamedIn: FindCategory = (query, choice) => inOrderOf(choice).find(isNamedIn(wordsOf(query)))?.category;
+const categoryOf = (words: readonly string[], choice: CategoryChoice, dish: string | undefined): CategoryKey | undefined => {
+  const named = inOrderOf(choice).find(isNamedIn(words))?.category;
+  if (dish === undefined) {
+    return named;
+  }
+  return (named ?? (words.every(isFiller) ? DISH_CATEGORY : undefined)) === DISH_CATEGORY ? DISH_CATEGORY : undefined;
+};
 
-export { categoryNamedIn, type FindCategory };
+const CATEGORY_WORDS_ALL: ReadonlySet<string> = new Set(VOCABULARIES.flatMap(({ words }) => Array.from(words)));
+
+const isCategoryWord = (word: string): boolean => CATEGORY_WORDS_ALL.has(word);
+
+const isNothing = (): boolean => false;
+
+const categoryNamedIn: FindCategory = (query, choice) => {
+  const words = wordsOf(query);
+  const kept = typedOf(words, isCategoryWord);
+  const keptCategory = categoryOf(kept.rest, choice, kept.dish);
+  const typed = keptCategory === undefined ? typedOf(words, isNothing) : kept;
+  const { rest, moment, criteria, dish } = typed;
+  const category = keptCategory ?? categoryOf(rest, choice, dish);
+  return category === undefined
+    ? undefined
+    : {
+        category,
+        ...(moment === undefined ? {} : { moment }),
+        ...(criteria.length === 0 ? {} : { criteria }),
+        ...(dish === undefined ? {} : { dish })
+      };
+};
+
+export { categoryNamedIn, type FindCategory, type Request };

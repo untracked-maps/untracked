@@ -3,6 +3,7 @@
   import {
     BehaviorSubject,
     combineLatest,
+    defer,
     map,
     merge,
     NEVER,
@@ -99,6 +100,7 @@
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
   import { kindPlacesOverlay } from '#features/search/abilities/search-by-type/ui/components/kind-places-overlay';
+  import { isAsked } from '#features/search/abilities/search-by-type/ui/components/named-title.presenter';
   import KindNamed from '#features/search/abilities/search-by-type/ui/slots/kind-named.slot.svelte';
   import KindSearch from '#features/search/abilities/search-by-type/ui/slots/kind-search.slot.svelte';
   import SearchExamples from '#features/search/abilities/search-by-type/ui/slots/search-examples.slot.svelte';
@@ -232,7 +234,8 @@
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({
     ...searchInputs,
     choice: categoryChoice,
-    where: zoneNamed
+    where: zoneNamed,
+    clock: defer(() => data.hours.list.clock)
   });
 
   const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
@@ -252,7 +255,7 @@
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
   const chooseNamed = (named: NamedCategory | undefined): void => {
-    if (named !== undefined && 'zone' in named) {
+    if (named !== undefined && ('zone' in named || isAsked(named))) {
       kindChoices.next(named);
       return;
     }
@@ -384,7 +387,13 @@
       closings={data.closing.of('search').closings}
     >
       {#snippet lead(panel)}
-        <KindNamed named={kindNamed} choice={categoryChoice} onChoose={chooseNamed} onClear={(): void => panel.settle('')} />
+        <KindNamed
+          named={kindNamed}
+          choice={categoryChoice}
+          clock={data.hours.list.clock}
+          onChoose={chooseNamed}
+          onClear={(): void => panel.settle('')}
+        />
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />

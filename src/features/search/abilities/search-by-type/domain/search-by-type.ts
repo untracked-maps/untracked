@@ -17,13 +17,13 @@ import type { CategoryKey, ListKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
 import type { Zone } from '../../../domain/zone';
 import { type Filters, filtersOf } from './filtered-places';
-import { type ChosenCategory, keyOf, type ListChoice, zonedOf } from './list-choice';
+import { type AskedCategory, askedOf, followsTheMap, type ListChoice } from './list-choice';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
 import type { When } from './moments';
 import { MOST_NAMED, type NamedList, namedOrderOf } from './named-list';
 import { MOST_PLACES, nearestTo } from './nearest-of-category';
-import { type LoadPlacesIn, type MapArea, UNSEEN } from './places-in-area';
+import { type LoadPlacesIn, type MapArea, queryOf, UNSEEN } from './places-in-area';
 import { FILTERLESS, stationsOf } from './stations-listed';
 
 type OpeningsAt = (places: readonly Place[], when: When) => Observable<ReadonlyMap<string, Opening>>;
@@ -51,6 +51,7 @@ type KindSearch =
       readonly name?: string;
       readonly fromYou?: boolean;
       readonly zone?: Zone;
+      readonly dish?: string;
       readonly position?: Coordinates;
       readonly filters?: Filters;
       readonly timetabled?: readonly string[];
@@ -72,6 +73,7 @@ type Loaded = Omit<Asked, 'choice'> & {
   readonly name?: string;
   readonly fromYou?: boolean;
   readonly zone?: Zone | undefined;
+  readonly dish?: string | undefined;
 };
 
 const MOST_LOADED = 80;
@@ -85,7 +87,7 @@ const unknownOpenings = (): Observable<ReadonlyMap<string, Opening>> => of(NO_OP
 const isNotEmpty = (places: readonly Place[]): places is readonly [Place, ...Place[]] => places.length > 0;
 
 const resultOf = (
-  { category, places, position, framed, most, name, fromYou, zone }: Loaded,
+  { category, places, position, framed, most, name, fromYou, zone, dish }: Loaded,
   filtering: Filtering,
   openings: ReadonlyMap<string, Opening> | undefined
 ): KindSearch => {
@@ -95,6 +97,7 @@ const resultOf = (
     framed,
     ...(position === undefined ? {} : { position }),
     ...(zone === undefined ? {} : { zone }),
+    ...(dish === undefined ? {} : { dish }),
     ...(name === undefined ? {} : { name, fromYou })
   } as const;
   if (FILTERLESS.includes(category)) {
@@ -118,12 +121,12 @@ const filteredOf =
         );
   };
 
-type LoadedOf = (asked: Asked, chosen: ChosenCategory, places: readonly Place[]) => Loaded | KindSearch;
+type LoadedOf = (asked: Asked, chosen: AskedCategory, places: readonly Place[]) => Loaded | KindSearch;
 
-const loadedOf: LoadedOf = ({ choice: _, ...asked }, { category, zone }, places) => {
+const loadedOf: LoadedOf = ({ choice: _, ...asked }, { category, zone, dish }, places) => {
   const nearest = places.toSorted(nearestTo(zone?.center ?? asked.area.center));
   return isNotEmpty(nearest)
-    ? { ...asked, category, places: nearest, most: MOST_PLACES, zone }
+    ? { ...asked, category, places: nearest, most: MOST_PLACES, zone, dish }
     : { status: 'none-near', category };
 };
 
@@ -154,10 +157,11 @@ const searchOf =
     if (typeof choice === 'object' && 'name' in choice) {
       return listedOf(openingsAt, filtering$)(namedLoadedOf(asked, choice));
     }
-    const { category, zone } = zonedOf(choice);
-    return loadPlacesIn({ bbox: zone?.bounds ?? area.bounds, category, limit: MOST_LOADED }).pipe(
+    const chosen = askedOf(choice);
+    const { category, zone } = chosen;
+    return loadPlacesIn(queryOf(zone?.bounds ?? area.bounds, chosen, MOST_LOADED)).pipe(
       take(1),
-      map((places) => loadedOf(asked, zonedOf(choice), places)),
+      map((places) => loadedOf(asked, chosen, places)),
       switchMap(listedOf(openingsAt, filtering$)),
       catchError(() => of<KindSearch>({ status: 'unavailable', category })),
       startWith<KindSearch>(...(framed ? [{ status: 'searching', category } as const] : []))
@@ -171,7 +175,7 @@ const searchByType =
     const area$ = mapView.pipe(startWith(UNSEEN));
     const position$ = position.pipe(startWith(undefined), shareReplay({ bufferSize: 1, refCount: true }));
     const chosen$ = chosen.pipe(share());
-    const filtering$ = filteringOf(chosen$.pipe(map(keyOf)), inputs);
+    const filtering$ = filteringOf(chosen$, inputs);
     return merge(
       filtering$.pipe(ignoreElements()),
       merge(
@@ -182,7 +186,7 @@ const searchByType =
         stops.pipe(
           withLatestFrom(chosen$.pipe(startWith(undefined)), position$),
           map(([area, choice, at]): Asked => ({ choice, area, position: at, framed: false })),
-          filter(({ choice }) => typeof choice === 'string')
+          filter(({ choice }) => followsTheMap(choice))
         )
       ).pipe(switchMap(searchOf(loadPlacesIn, openingsAt, filtering$)))
     ).pipe(startWith(CLOSED), shareReplay({ bufferSize: 1, refCount: true }));

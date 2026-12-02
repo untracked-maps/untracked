@@ -352,6 +352,42 @@
   "recent_searches_clear": "Effacer",
   "recent_searches_cleared": "Lieux récents effacés",
   "recent_searches_title": "Récents",
+  "search_by_type_agreement": [
+    {
+      "match": {
+        "type=*": "mp",
+        "type=bakeries": "fp",
+        "type=banks": "fp",
+        "type=beauty": "fs",
+        "type=bookshops": "fp",
+        "type=butchers": "fp",
+        "type=charging": "fp",
+        "type=cheese": "fp",
+        "type=coworking": "ms",
+        "type=diy": "ms",
+        "type=fast-food": "fs",
+        "type=fuel": "fp",
+        "type=groceries": "fp",
+        "type=gyms": "fp",
+        "type=libraries": "fp",
+        "type=metro": "ms",
+        "type=music": "fs",
+        "type=newsagents": "ms",
+        "type=nightclubs": "fp",
+        "type=pet-shops": "fp",
+        "type=pharmacies": "fp",
+        "type=phones": "fs",
+        "type=playgrounds": "fp",
+        "type=police": "fs",
+        "type=post-offices": "fs",
+        "type=stationery": "fs",
+        "type=swimming-pools": "fp",
+        "type=toilets": "fp",
+        "type=town-halls": "fp"
+      }
+    }
+  ],
+  "search_by_type_all_day": "Toute la journée",
   "search_by_type_apart_hours": "Horaires inconnus : certains sont peut-être ouverts.",
   "search_by_type_apart_mixed": "Informations manquantes pour ces lieux.",
   "search_by_type_apart_takeaway": "Vente à emporter non renseignée pour ces lieux.",
@@ -372,6 +408,18 @@
   "search_by_type_day_4": "jeudi",
   "search_by_type_day_5": "vendredi",
   "search_by_type_day_6": "samedi",
+  "search_by_type_dish_chinese": "chinois",
+  "search_by_type_dish_french": "français",
+  "search_by_type_dish_greek": "grecs",
+  "search_by_type_dish_indian": "indiens",
+  "search_by_type_dish_italian": "italiens",
+  "search_by_type_dish_japanese": "japonais",
+  "search_by_type_dish_lebanese": "libanais",
+  "search_by_type_dish_mexican": "mexicains",
+  "search_by_type_dish_named": "{type} {plat}",
+  "search_by_type_dish_thai": "thaïs",
+  "search_by_type_dish_vegan": "végans",
+  "search_by_type_dish_vietnamese": "vietnamiens",
   "search_by_type_filter_takeaway": "À emporter",
   "search_by_type_filter_terrace": "Terrasse",
   "search_by_type_filter_vegetarian": "Végétarien",
@@ -385,6 +433,7 @@
   "search_by_type_hour_at": "{heure} h",
   "search_by_type_hour_at_minute": "{heure} h {minute}",
   "search_by_type_kinds": "Types de lieux",
+  "search_by_type_known_hours": "{lieu} · selon les horaires connus",
   "search_by_type_matching_many": "{count} lieux {filtres}",
   "search_by_type_matching_one": "{count} lieu {filtres}",
   "search_by_type_moment_day": "{jour} {heure}",
@@ -394,16 +443,46 @@
   "search_by_type_moments": "Choisir un moment",
   "search_by_type_named_by_distance": "Par distance",
   "search_by_type_named_near_you": "Les plus proches de vous d’abord",
+  "search_by_type_named_open": [
+    {
+      "match": {
+        "accord=*": "ouverts {quand}",
+        "accord=fp": "ouvertes {quand}",
+        "accord=fs": "ouverte {quand}",
+        "accord=ms": "ouvert {quand}"
+      }
+    }
+  ],
+  "search_by_type_named_vegetarian": [
+    {
+      "match": {
+        "accord=*": "végétariens",
+        "accord=fp": "végétariennes",
+        "accord=fs": "végétarienne",
+        "accord=ms": "végétarien"
+      }
+    }
+  ],
+  "search_by_type_named_wheelchair": [
+    {
+      "match": {
+        "accord=*": "accessibles en fauteuil",
+        "accord=fp": "accessibles en fauteuil",
+        "accord=fs": "accessible en fauteuil",
+        "accord=ms": "accessible en fauteuil"
+      }
+    }
+  ],
   "search_by_type_near_centre": "Autour du centre de la carte",
   "search_by_type_near_you": "{types} près de vous",
   "search_by_type_none_near": "Aucun dans cette zone. Déplacez la carte pour chercher ailleurs.",
-  "search_by_type_none_open": "Aucun ouvert {quand} dans cette zone",
+  "search_by_type_none_open": "Aucun lieu ouvert {quand} dans cette zone",
   "search_by_type_noon": "Midi",
   "search_by_type_not_found": "« {lieu} » introuvable : recherche autour de la carte",
   "search_by_type_open_at": "Ouvert à…",
-  "search_by_type_open_many": "{count} ouverts {quand}",
+  "search_by_type_open_many": "{count} lieux ouverts {quand}",
   "search_by_type_open_now": "Ouvert maintenant",
-  "search_by_type_open_one": "1 ouvert {quand}",
+  "search_by_type_open_one": "1 lieu ouvert {quand}",
   "search_by_type_remove_filter": "Retirer le filtre {nom}",
   "search_by_type_remove_moment": "Retirer le filtre d’horaires",
   "search_by_type_searching": "Recherche…",
@@ -416,8 +495,11 @@
   "search_by_type_unavailable": "Cette liste n’est pas disponible pour le moment. Réessayez plus tard.",
   "search_by_type_when_day": "{jour} à {heure}",
   "search_by_type_when_now": "maintenant",
+  "search_by_type_when_on_day": "{jour}",
   "search_by_type_when_today": "aujourd’hui à {heure}",
+  "search_by_type_when_today_all": "aujourd’hui",
   "search_by_type_when_tomorrow": "demain à {heure}",
+  "search_by_type_when_tomorrow_all": "demain",
   "search_by_type_when_tonight": "ce soir à {heure}",
   "search_examples_metro": "métro le plus proche",
   "search_places_clear": "Effacer la recherche",

@@ -352,6 +352,14 @@
   "recent_searches_clear": "Clear",
   "recent_searches_cleared": "Recent places cleared",
   "recent_searches_title": "Recent",
+  "search_by_type_agreement": [
+    {
+      "match": {
+        "type=*": "mp"
+      }
+    }
+  ],
+  "search_by_type_all_day": "All day",
   "search_by_type_apart_hours": "Hours unknown: some may be open.",
   "search_by_type_apart_mixed": "Information missing for these places.",
   "search_by_type_apart_takeaway": "Takeaway not told for these places.",
@@ -372,6 +380,18 @@
   "search_by_type_day_4": "Thursday",
   "search_by_type_day_5": "Friday",
   "search_by_type_day_6": "Saturday",
+  "search_by_type_dish_chinese": "Chinese",
+  "search_by_type_dish_french": "French",
+  "search_by_type_dish_greek": "Greek",
+  "search_by_type_dish_indian": "Indian",
+  "search_by_type_dish_italian": "Italian",
+  "search_by_type_dish_japanese": "Japanese",
+  "search_by_type_dish_lebanese": "Lebanese",
+  "search_by_type_dish_mexican": "Mexican",
+  "search_by_type_dish_named": "{plat} {type}",
+  "search_by_type_dish_thai": "Thai",
+  "search_by_type_dish_vegan": "Vegan",
+  "search_by_type_dish_vietnamese": "Vietnamese",
   "search_by_type_filter_takeaway": "Takeaway",
   "search_by_type_filter_terrace": "Terrace",
   "search_by_type_filter_vegetarian": "Vegetarian",
@@ -385,6 +405,7 @@
   "search_by_type_hour_at": "{heure}:00",
   "search_by_type_hour_at_minute": "{heure}:{minute}",
   "search_by_type_kinds": "Kinds of places",
+  "search_by_type_known_hours": "{lieu} · from the known hours",
   "search_by_type_matching_many": "{count} places {filtres}",
   "search_by_type_matching_one": "{count} place {filtres}",
   "search_by_type_moment_day": "{jour} {heure}",
@@ -394,16 +415,37 @@
   "search_by_type_moments": "Choose a moment",
   "search_by_type_named_by_distance": "By distance",
   "search_by_type_named_near_you": "The nearest to you first",
+  "search_by_type_named_open": [
+    {
+      "match": {
+        "accord=*": "open {quand}"
+      }
+    }
+  ],
+  "search_by_type_named_vegetarian": [
+    {
+      "match": {
+        "accord=*": "vegetarian"
+      }
+    }
+  ],
+  "search_by_type_named_wheelchair": [
+    {
+      "match": {
+        "accord=*": "wheelchair accessible"
+      }
+    }
+  ],
   "search_by_type_near_centre": "Around the centre of the map",
   "search_by_type_near_you": "{types} near you",
   "search_by_type_none_near": "None in this area. Move the map to search elsewhere.",
-  "search_by_type_none_open": "None open {quand} in this area",
+  "search_by_type_none_open": "No place open {quand} in this area",
   "search_by_type_noon": "Lunch",
   "search_by_type_not_found": "“{lieu}” not found: searching around the map",
   "search_by_type_open_at": "Open at…",
-  "search_by_type_open_many": "{count} open {quand}",
+  "search_by_type_open_many": "{count} places open {quand}",
   "search_by_type_open_now": "Open now",
-  "search_by_type_open_one": "1 open {quand}",
+  "search_by_type_open_one": "1 place open {quand}",
   "search_by_type_remove_filter": "Remove the filter {nom}",
   "search_by_type_remove_moment": "Remove the hours filter",
   "search_by_type_searching": "Searching…",
@@ -416,8 +458,11 @@
   "search_by_type_unavailable": "This list is not available right now. Try again later.",
   "search_by_type_when_day": "on {jour} at {heure}",
   "search_by_type_when_now": "now",
+  "search_by_type_when_on_day": "on {jour}",
   "search_by_type_when_today": "today at {heure}",
+  "search_by_type_when_today_all": "today",
   "search_by_type_when_tomorrow": "tomorrow at {heure}",
+  "search_by_type_when_tomorrow_all": "tomorrow",
   "search_by_type_when_tonight": "tonight at {heure}",
   "search_examples_metro": "nearest metro",
   "search_places_clear": "Clear the search",

@@ -8,7 +8,10 @@ import { type NamedCategory, namedCategory } from './named-category';
 
 const CATEGORIES: Readonly<Record<string, CategoryKey>> = { boulangerie: 'bakeries' };
 
-const findCategory: FindCategory = (query) => CATEGORIES[query];
+const findCategory: FindCategory = (query) => {
+  const category = CATEGORIES[query];
+  return category === undefined ? undefined : { category };
+};
 
 const ZONE: Zone = {
   name: 'Bastille',

@@ -82,21 +82,27 @@
 ### Scenario: The visitor opens the search field with no recent place
 
 - Given no recent place
-- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- When the search field offers the examples "métro le plus proche, boulangerie garcia"
 - Then the examples offered are "métro le plus proche"
 
 ### Scenario: The visitor opens the search field with a recent place
 
 - Given a recent place
-- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- When the search field offers the examples "métro le plus proche, boulangerie garcia"
 - Then no example is offered
 
 ### Scenario: The visitor clears the recent places
 
 - Given a recent place
-- When the search field offers the examples "métro le plus proche, boulangerie ouverte dimanche"
+- When the search field offers the examples "métro le plus proche, boulangerie garcia"
 - And the visitor clears the recent places
 - Then the examples offered are "métro le plus proche"
+
+### Scenario: An example names a category and a moment
+
+- Given no recent place
+- When the search field offers the examples "boulangerie ouverte dimanche"
+- Then the examples offered are "boulangerie ouverte dimanche"
 
 ## Rule: The places nearest to the centre of the visible map come first
 
@@ -415,3 +421,154 @@
 
 - When the visitor looks for "pharmacies" in a zone centred at longitude 2.3801 and latitude 48.8590, then stops moving the map far from it
 - Then the first place listed is "Pharmacie Oberkampf"
+
+## Rule: A moment typed with a category is understood at the time of Paris
+
+### Background:
+
+- Given it is Wednesday at "15:00" in Paris
+
+### Scenario: The visitor asks for the places open now
+
+- When the visitor types "pharmacie ouverte"
+- Then the search field offers the category "pharmacies" open now
+
+### Scenario: A day without an hour means at some time of that day
+
+- When the visitor types "boulangerie ouverte dimanche"
+- Then the search field offers the category "bakeries" open on Sunday
+
+### Scenario: Today without an hour means until the end of the day
+
+- When the visitor types "boulangerie mercredi"
+- Then the search field offers the category "bakeries" open on Wednesday
+
+### Scenario: A part of the day gives its hour
+
+- When the visitor types "pizzeria ouverte ce soir"
+- Then the search field offers the category "restaurants" open today at "20:00"
+
+### Scenario: A day and an hour
+
+- When the visitor types "bar ouvert demain à 21h30"
+- Then the search field offers the category "bars" open tomorrow at "21:30"
+
+### Scenario: An hour passed by less than 3 hours means now
+
+- When the visitor types "café 13h"
+- Then the search field offers the category "cafes" open now
+
+### Scenario: An hour passed by 3 hours or more means tomorrow
+
+- When the visitor types "café 9h"
+- Then the search field offers the category "cafes" open tomorrow at "09:00"
+
+### Scenario: An hour of the night belongs to the day before
+
+- When the visitor types "bar samedi 2h"
+- Then the search field offers the category "bars" open on Sunday at "02:00"
+
+### Scenario: The evening asked once it has begun means now
+
+- Given it is Wednesday at "23:30" in Paris
+- When the visitor types "bar ce soir"
+- Then the search field offers the category "bars" open now
+
+### Scenario: The « à » of an hour names no place
+
+- Given the zone search reads "pharmacie ouverte" in the unknown place "21h"
+- When the visitor types "pharmacie ouverte à 21h"
+- Then the search field offers the category "pharmacies" open today at "21:00"
+
+### Scenario: A moment and a zone
+
+- Given the zone search reads "restaurant ouvert demain" in the zone "Paris 8e Arrondissement"
+- When the visitor types "restaurant ouvert demain dans le 8e"
+- Then the search field offers the category "restaurants" open tomorrow, in "Paris 8e Arrondissement"
+
+### Scenario: A word of a category stays a word of that category
+
+- When the visitor types "boîte de nuit"
+- Then the search field offers the category "nightclubs"
+
+### Scenario: A word of another category is a moment
+
+- When the visitor types "pharmacie de nuit"
+- Then the search field offers the category "pharmacies" open today at "23:00"
+
+### Scenario: A word left over names no category
+
+- When the visitor types "boulangerie dimanche montmartre"
+- Then the search field offers no category
+
+## Rule: The criteria typed with a category choose its filters
+
+### Scenario: The visitor asks for a terrace
+
+- When the visitor types "café avec terrasse"
+- Then the search field offers the category "cafes" with the filters "terrace"
+
+### Scenario: The « à » of « à emporter » names no place
+
+- Given the zone search reads "café" in the unknown place "emporter"
+- When the visitor types "café à emporter"
+- Then the search field offers the category "cafes" with the filters "takeaway"
+
+### Scenario: The visitor asks for several criteria
+
+- When the visitor types "restaurant végétarien accessible en fauteuil"
+- Then the search field offers the category "restaurants" with the filters "vegetarian, wheelchair"
+
+## Rule: A cuisine, or vegan, names the restaurants that serve it
+
+### Scenario: The visitor names a cuisine alone
+
+- When the visitor types "italien"
+- Then the search field offers the category "restaurants" serving "italian"
+
+### Scenario: The visitor names restaurants and a cuisine
+
+- When the visitor types "restaurants japonais"
+- Then the search field offers the category "restaurants" serving "japanese"
+
+### Scenario: The visitor asks for vegan restaurants
+
+- When the visitor types "restaurant vegan"
+- Then the search field offers the category "restaurants" serving "vegan"
+
+### Scenario: A cuisine our places do not tell names nothing
+
+- When the visitor types "sushi"
+- Then the search field offers no category
+
+### Scenario: A cuisine with another category names nothing
+
+- When the visitor types "bar italien"
+- Then the search field offers no category
+
+## Rule: A category chosen from the search field lists its places with what was typed
+
+### Background:
+
+- Given these places, their cuisine, their terrace and their opening, around the map
+  | name           | kind       | cuisine | terrace | opening |
+  | -------------- | ---------- | ------- | ------- | ------- |
+  | Trattoria Roma | restaurant | italian | yes     | open    |
+  | Osteria Nera   | restaurant | italian | no      | closed  |
+  | Bistrot Paul   | restaurant | french  | yes     | open    |
+  | Café Soleil    | cafe       |         | yes     | open    |
+
+### Scenario: The visitor chooses restaurants of a cuisine
+
+- When the visitor chooses from the search field the category "restaurants" serving "italian"
+- Then the places listed are "Trattoria Roma, Osteria Nera"
+
+### Scenario: The visitor chooses restaurants open now
+
+- When the visitor chooses from the search field the category "restaurants" open now
+- Then the places listed are "Trattoria Roma, Bistrot Paul"
+
+### Scenario: The visitor chooses restaurants with a terrace
+
+- When the visitor chooses from the search field the category "restaurants" with the filters "terrace"
+- Then the places listed are "Trattoria Roma, Bistrot Paul"

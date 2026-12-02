@@ -24,7 +24,7 @@ describe('the filters of a list in French', () => {
 
   it('write a single place open in the singular', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 0, minutes: 1200 }, matching: 1 }, MONDAY)).toBe(
-      '1 ouvert ce soir à 20 h'
+      '1 lieu ouvert ce soir à 20 h'
     );
   });
 });

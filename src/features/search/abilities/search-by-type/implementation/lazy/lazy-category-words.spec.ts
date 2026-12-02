@@ -6,6 +6,6 @@ describe('category words loaded on demand', () => {
   it('find the category a query names', async () => {
     const findCategory = await firstValueFrom(lazyCategoryWords());
 
-    expect(findCategory('boulangeries', [])).toBe('bakeries');
+    expect(findCategory('boulangeries', [])).toEqual({ category: 'bakeries' });
   });
 });

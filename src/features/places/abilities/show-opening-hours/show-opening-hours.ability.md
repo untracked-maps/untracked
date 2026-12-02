@@ -136,6 +136,38 @@
 - When the visitor opens it at "2026-11-24T18:00-08:00"
 - Then it is "open" until "today" at "19:00"
 
+## Rule: A place is open on a day when it opens at some time of it, from now on today
+
+### Scenario: Open on a morning of that day
+
+- Given a place in Paris with the opening hours "Su 08:00-13:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 4 days ahead
+- Then it is "open" that day
+
+### Scenario: Closed all that day
+
+- Given a place in Paris with the opening hours "Mo-Sa 08:00-20:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 4 days ahead
+- Then it is "closed" that day
+
+### Scenario: Today, closed for the rest of the day
+
+- Given a place in Paris with the opening hours "Mo-Su 08:00-13:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 0 days ahead
+- Then it is "closed" that day
+
+### Scenario: Today, opening later in the day
+
+- Given a place in Paris with the opening hours "Mo-Su 18:00-23:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 0 days ahead
+- Then it is "open" that day
+
+### Scenario: The hours of that day are marked unknown
+
+- Given a place in Paris with the opening hours "Su 08:00-13:00 unknown"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 4 days ahead
+- Then it is "uncertain" that day
+
 ## Rule: A place without readable opening hours says so
 
 ### Scenario: The hours are badly written
