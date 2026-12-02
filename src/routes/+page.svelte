@@ -5,7 +5,8 @@
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
-  import SatelliteCredit from '#features/map/abilities/choose-basemap/ui/slots/satellite-credit.slot.svelte';
+  import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';
+  import MapCredit from '#features/map/abilities/credit-map/ui/slots/map-credit.slot.svelte';
   import { keepViewInUrl, viewInUrl } from '#features/map/abilities/keep-view-in-url/domain/keep-view-in-url';
   import {
     locationFragment,
@@ -20,7 +21,6 @@
   import { mapLibreBasemapEvents } from '#features/map/abilities/report-basemap-outage/implementation/maplibre/basemap-events';
   import BasemapOutage from '#features/map/abilities/report-basemap-outage/ui/slots/basemap-outage.slot.svelte';
   import { loadBikeLanesLayers } from '#features/map/abilities/show-bike-lanes/ui/components/bike-lanes-overlay';
-  import BikeLanesCredit from '#features/map/abilities/show-bike-lanes/ui/slots/bike-lanes-credit.slot.svelte';
   import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
@@ -32,10 +32,8 @@
   import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
   import MapCanvas from '#features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte';
-  import MapCredit from '#features/map/abilities/show-map/ui/slots/map-credit.slot.svelte';
   import ZoomButtons from '#features/map/abilities/show-map/ui/slots/zoom-buttons.slot.svelte';
   import { loadTransitLinesLayers } from '#features/map/abilities/show-transit-lines/ui/components/transit-lines-overlay';
-  import TransitLinesCredit from '#features/map/abilities/show-transit-lines/ui/slots/transit-lines-credit.slot.svelte';
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
@@ -517,11 +515,7 @@
     />
   {/snippet}
   {#snippet credits()}
-    <MapCredit>
-      <SatelliteCredit basemap={layers.basemap.kept()} />
-      <TransitLinesCredit shown={layers.transitLinesShown} />
-      <BikeLanesCredit shown={layers.bikeLanesShown} />
-    </MapCredit>
+    <MapCredit folded={creditMap({ moves: stopsByVisitor(views) })} />
   {/snippet}
   {#snippet layersMenu()}
     <LayersMenu

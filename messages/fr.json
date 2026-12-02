@@ -140,7 +140,6 @@
   "locate_me_permission_denied": "Vous n’avez pas autorisé ce site à voir votre position. Autorisez-le dans les réglages de votre navigateur, puis réessayez.",
   "locate_me_position": "Votre position",
   "locate_me_position_unavailable": "Votre position est introuvable pour le moment. Réessayez dans un instant.",
-  "map_credit_bike_lanes": "Pistes cyclables : IGN",
   "map_credit_openmaptiles": "© OpenMapTiles",
   "map_credit_openstreetmap": "© OpenStreetMap",
   "map_label": "Carte",

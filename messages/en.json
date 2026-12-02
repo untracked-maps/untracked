@@ -140,7 +140,6 @@
   "locate_me_permission_denied": "You have not allowed this site to see your position. Allow it in your browser’s settings, then try again.",
   "locate_me_position": "Your position",
   "locate_me_position_unavailable": "Your position cannot be found right now. Try again in a moment.",
-  "map_credit_bike_lanes": "Bike lanes: IGN",
   "map_credit_openmaptiles": "© OpenMapTiles",
   "map_credit_openstreetmap": "© OpenStreetMap",
   "map_label": "Map",
