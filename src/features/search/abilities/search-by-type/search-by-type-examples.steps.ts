@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
+import type { Where } from '../../domain/zone';
 import { categoryNamedIn, type FindCategory } from './domain/category-words';
 import { searchExamples } from './domain/search-examples';
 
@@ -9,13 +10,17 @@ type ExamplesWorld = World & {
   recents: string;
   examples: readonly string[];
   offered: readonly string[];
+  where?: Where;
 };
 
 const KEPT: Readonly<Record<string, boolean>> = { t: true, f: false };
 
 const offeredIn = (world: ExamplesWorld): readonly string[] => {
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
-    searchExamples({ loadCategoryFinder: (): Observable<FindCategory> => of(categoryNamedIn) })(world.examples)({
+    searchExamples({
+      loadCategoryFinder: (): Observable<FindCategory> => of(categoryNamedIn),
+      loadWhereFinder: () => of(() => world.where)
+    })(world.examples)({
       wake: of(undefined),
       choice: of([]),
       recentsKept: cold(world.recents, KEPT)

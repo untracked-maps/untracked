@@ -11,6 +11,7 @@
     of,
     ReplaySubject,
     Subject,
+    shareReplay,
     take,
     tap
   } from 'rxjs';
@@ -229,7 +230,9 @@
     data.notices.tell({ text: m.customise_categories_added({ nom: name }) });
   };
 
-  const zoneNamed = nameZone({ loadWhereFinder: () => data.search.loadWhereFinder() })(searchInputs);
+  const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
+
+  const zoneNamed = nameZone({ loadWhereFinder: () => whereFinder })(searchInputs);
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({
     ...searchInputs,
@@ -304,7 +307,11 @@
       choosePlace('search')(recent);
     };
 
-  const examples = searchExamples({ loadCategoryFinder: lazyCategoryWords })([m.search_examples_metro()])({
+  const examples = searchExamples({ loadCategoryFinder: lazyCategoryWords, loadWhereFinder: () => whereFinder })([
+    m.search_examples_restaurant(),
+    m.search_examples_bakery(),
+    m.search_examples_metro()
+  ])({
     wake: searchWakes,
     choice: categoryChoice,
     recentsKept: recents.pipe(map((kept) => kept.length > 0))

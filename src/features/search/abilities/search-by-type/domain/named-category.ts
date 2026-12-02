@@ -49,13 +49,16 @@ const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
 
 const FINDS_NOTHING: FindCategory = () => undefined;
 
-const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
+const loadedOnWake = <Finder>(load: () => Observable<Finder>, wake: Observable<void>, nothing: Finder): Observable<Finder> =>
   wake.pipe(
     take(1),
-    switchMap(() => loadCategoryFinder().pipe(take(1))),
-    catchError(() => of(FINDS_NOTHING)),
-    startWith(FINDS_NOTHING)
+    switchMap(() => load().pipe(take(1))),
+    catchError(() => of(nothing)),
+    startWith(nothing)
   );
+
+const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
+  loadedOnWake(loadCategoryFinder, wake, FINDS_NOTHING);
 
 const askedOf = ({ category, moment, criteria, dish }: Request, clock: WallClock): NamedCategory =>
   UNTIMED.includes(category)
@@ -103,4 +106,4 @@ const namedCategory =
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-export { finderOnWake, type LoadCategoryFinder, type NamedCategory, namedCategory };
+export { finderOnWake, type LoadCategoryFinder, loadedOnWake, type NamedCategory, namedCategory };

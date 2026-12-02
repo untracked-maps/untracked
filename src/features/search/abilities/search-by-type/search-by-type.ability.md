@@ -104,6 +104,13 @@
 - When the search field offers the examples "boulangerie ouverte dimanche"
 - Then the examples offered are "boulangerie ouverte dimanche"
 
+### Scenario: An example names a category, a moment and a zone
+
+- Given no recent place
+- And the zone search reads "restaurant ouvert demain" in the zone "Paris 8e Arrondissement"
+- When the search field offers the examples "restaurant ouvert demain dans le 8e"
+- Then the examples offered are "restaurant ouvert demain dans le 8e"
+
 ## Rule: The places nearest to the centre of the visible map come first
 
 ### Background:

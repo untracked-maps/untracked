@@ -2,6 +2,7 @@ import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
+import type { Where } from '../../../domain/zone';
 import type { FindCategory } from './category-words';
 import { searchExamples } from './search-examples';
 
@@ -27,14 +28,18 @@ type Inputs = {
   readonly examples?: readonly string[];
   readonly choice?: CategoryChoice;
   readonly finder?: string;
+  readonly where?: Where;
 };
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
 const examplesOf =
   ({ hot, cold }: Helpers) =>
-  ({ wake = 'w', recents, examples = EXAMPLES, choice = [], finder = 'f' }: Inputs): Observable<readonly string[]> =>
-    searchExamples({ loadCategoryFinder: (): Observable<FindCategory> => cold(finder, { f: findCategory }) })(examples)({
+  ({ wake = 'w', recents, examples = EXAMPLES, choice = [], finder = 'f', where }: Inputs): Observable<readonly string[]> =>
+    searchExamples({
+      loadCategoryFinder: (): Observable<FindCategory> => cold(finder, { f: findCategory }),
+      ...(where === undefined ? {} : { loadWhereFinder: () => cold('f', { f: () => where }) })
+    })(examples)({
       wake: hot(wake, { w: undefined }),
       choice: of(choice),
       recentsKept: hot(recents, KEPT)
@@ -106,6 +111,34 @@ describe('examples of the search field', () => {
           })
         )
         .toBe('(na)-b', { n: [], a: ['mes cafés'], b: ['mes bars'] });
+    });
+  });
+
+  it('include a request naming a category in a zone', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(
+          examplesOf(helpers)({
+            recents: 'f',
+            examples: ['pharmacie de garde à montmartre'],
+            where: { what: 'pharmacie de garde', unknown: 'montmartre' }
+          })
+        )
+        .toBe('(nne)', { n: [], e: ['pharmacie de garde à montmartre'] });
+    });
+  });
+
+  it('leave out a request whose zone holds no category', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(
+          examplesOf(helpers)({
+            recents: 'f',
+            examples: ['garcia à montmartre'],
+            where: { what: 'garcia', unknown: 'montmartre' }
+          })
+        )
+        .toBe('(nnn)', { n: [] });
     });
   });
 });
