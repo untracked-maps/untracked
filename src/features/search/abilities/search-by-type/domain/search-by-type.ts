@@ -70,7 +70,7 @@ type Loaded = Omit<Asked, 'choice'> & {
   readonly most: number;
   readonly name?: string;
   readonly fromYou?: boolean;
-  readonly zone?: Zone;
+  readonly zone?: Zone | undefined;
 };
 
 const MOST_LOADED = 80;
@@ -132,7 +132,7 @@ type LoadedOf = (asked: Asked, chosen: ChosenCategory, places: readonly Place[])
 const loadedOf: LoadedOf = ({ choice: _, ...asked }, { category, zone }, places) => {
   const nearest = places.toSorted(nearestTo(zone?.center ?? asked.area.center));
   return isNotEmpty(nearest)
-    ? { ...asked, category, places: nearest, most: MOST_PLACES, ...(zone === undefined ? {} : { zone }) }
+    ? { ...asked, category, places: nearest, most: MOST_PLACES, zone }
     : { status: 'none-near', category };
 };
 
