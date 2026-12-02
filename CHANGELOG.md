@@ -1,3 +1,9 @@
+# [1.41.0](https://github.com/untracked-maps/untracked/compare/v1.40.1...v1.41.0) (2026-12-02)
+
+### Features
+
+* fold the map credit away on phones once the map moves ([#266](https://github.com/untracked-maps/untracked/issues/266)) ([3ac32da](https://github.com/untracked-maps/untracked/commit/3ac32daec79eed0b39c194262a09cb4a4a8c36a0))
+
 ## [1.40.1](https://github.com/untracked-maps/untracked/compare/v1.40.0...v1.40.1) (2026-12-01)
 
 ### Bug Fixes
