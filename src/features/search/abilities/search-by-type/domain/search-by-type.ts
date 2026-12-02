@@ -16,6 +16,7 @@ import {
 import type { CategoryKey, ListKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
 import { type Filters, filtersOf } from './filtered-places';
+import { keyOf, type ListChoice } from './list-choice';
 import { type Chosen, type Filtering, type FilteringInputs, filteringOf } from './list-filtering';
 import type { Opening } from './list-filters';
 import type { When } from './moments';
@@ -29,8 +30,6 @@ type SearchByTypePorts = {
   readonly loadPlacesIn: LoadPlacesIn;
   readonly openingsAt?: OpeningsAt;
 };
-
-type ListChoice = CategoryKey | NamedList;
 
 type SearchByTypeInputs = FilteringInputs & {
   readonly chosen: Observable<ListChoice | undefined>;
@@ -164,10 +163,6 @@ const searchOf =
       : listedOf(openingsAt, filtering$)(namedLoadedOf(asked, category));
   };
 
-const followsTheMap = ({ choice }: Asked): boolean => typeof choice === 'string';
-
-const keyOf = (choice: ListChoice | undefined): ListKey | undefined => (typeof choice === 'object' ? 'named' : choice);
-
 const searchByType =
   ({ loadPlacesIn, openingsAt = unknownOpenings }: SearchByTypePorts) =>
   (inputs: SearchByTypeInputs): Observable<KindSearch> => {
@@ -186,10 +181,10 @@ const searchByType =
         stops.pipe(
           withLatestFrom(chosen$.pipe(startWith(undefined)), position$),
           map(([area, choice, at]): Asked => ({ choice, area, position: at, framed: false })),
-          filter(followsTheMap)
+          filter(({ choice }) => typeof choice === 'string')
         )
       ).pipe(switchMap(searchOf(loadPlacesIn, openingsAt, filtering$)))
     ).pipe(startWith(CLOSED), shareReplay({ bufferSize: 1, refCount: true }));
   };
 
-export { type KindSearch, type ListChoice, type OpeningsAt, searchByType };
+export { type KindSearch, type OpeningsAt, searchByType };

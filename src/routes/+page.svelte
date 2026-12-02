@@ -76,11 +76,12 @@
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
   import { otherPlacesHidden } from '#features/search/abilities/search-by-type/domain/category-on-map';
+  import type { ListChoice } from '#features/search/abilities/search-by-type/domain/list-choice';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
   import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
   import { placesFoundAt } from '#features/search/abilities/search-by-type/domain/places-found';
-  import { type ListChoice, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
+  import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
