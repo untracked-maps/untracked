@@ -1,0 +1,7 @@
+or {
+  JsThrowStatement(),
+  JsTryStatement(),
+  JsTryFinallyStatement()
+} as $exception where {
+  register_diagnostic(span=$exception, message="No exception in a domain: return an expected outcome as a value.")
+}

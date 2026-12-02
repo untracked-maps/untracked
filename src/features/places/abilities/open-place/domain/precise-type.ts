@@ -37,7 +37,7 @@ const RULES: readonly Rule[] = [
   ['park', ['leisure', 'park']]
 ];
 
-const preciseTypeOf = (tags: Tags = {}): PreciseType | undefined =>
-  RULES.find(([, ...wanted]) => wanted.every(([key, value]) => tags[key] === value))?.[0];
+const preciseTypeOf = (tags: Tags | undefined): PreciseType | undefined =>
+  RULES.find(([, ...wanted]) => wanted.every(([key, value]) => tags?.[key] === value))?.[0];
 
 export { type PreciseType, preciseTypeOf };

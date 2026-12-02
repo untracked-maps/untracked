@@ -41,7 +41,7 @@ All code is TypeScript, components included, under strict mode and the stricter 
 
 ### Biome, with GritQL plugins
 
-Biome lints and formats the whole repository, Svelte files included, with its recommended rules and every other rule that fits as an error: functional style, safety, test hygiene, limits of size and complexity, imports of libraries the project refuses, such as stores, analytics or utility belts. The rules no built-in rule covers are GritQL plugins of the project: no class, no mutable binding, no loop, no test double, one assertion per test.
+Biome lints and formats the whole repository, Svelte files included, with its recommended rules and every other rule that fits as an error: functional style, safety, test hygiene, limits of size and complexity, imports of libraries the project refuses, such as stores, analytics or utility belts. The rules no built-in rule covers are GritQL plugins of the project: no class, no mutable binding, no loop, no test double, one assertion per test, no condition in a test, no play without assertion, no skipped test, and no clock, default value or exception in the domain.
 
 ### Deterministic checks beyond linting
 
@@ -109,3 +109,4 @@ A failing test is seen before the push. Every push waits for minutes of checks t
 
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-11-29, marc-gavanier: revision, the hooks reduced to checks of a few seconds.
+- 2026-11-29, marc-gavanier: plugins for tests and for the purity of the domain.

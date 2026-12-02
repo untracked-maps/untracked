@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
-import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { linkInUrl, linkKept } from './domain/followed-link';
 import { keepViewInUrl, viewInUrl } from './domain/keep-view-in-url';
@@ -78,7 +78,11 @@ When(
   'the visitor moves the map to zoom level {float} on {float}, {float}',
   async function theVisitorMovesTheMapTo(this: UrlWorld, zoom: number, latitude: number, longitude: number) {
     this.keptHash = await lastValueFrom(
-      keepViewInUrl({ writeFragment: (fragment) => of(fragment) })(of({ center: { longitude, latitude }, zoom }))
+      keepViewInUrl({ writeFragment: (fragment) => of(fragment) })(
+        of({ center: { longitude, latitude }, zoom }),
+        EMPTY,
+        of(false)
+      )
     );
   }
 );
@@ -90,7 +94,8 @@ When(
     new TestScheduler(() => undefined).run(({ hot }) => {
       keepViewInUrl({ writeFragment: (fragment) => of(fragment) })(
         hot('v', { v: { center: { longitude, latitude }, zoom } }),
-        hot('1s s')
+        hot('1s s'),
+        of(false)
       ).subscribe((fragment) => {
         written.push(fragment);
       });

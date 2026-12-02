@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-11-29
 decision-makers:
   - marc-gavanier
 ---
@@ -46,7 +46,7 @@ A rule of the business is in the domain, with its scenarios. The domain is pure:
 
 ### Current state and target
 
-Today some decisions of the interface are presenters, while others still live in components, in pages and in TypeScript files of the interface that are not presenters. They move into presenters ability by ability, and a lint rule then keeps presenters in plain TypeScript. Target, tracked by #145. The purity of the domain, the time received as an input, without default values nor exceptions, is checked by review only, and lint rules are to check it. Target, tracked by #147.
+Today some decisions of the interface are presenters, while others still live in components, in pages and in TypeScript files of the interface that are not presenters. They move into presenters ability by ability, and a lint rule then keeps presenters in plain TypeScript. Target, tracked by #145. Lint rules check the purity of the domain: the time received as an input, without default values nor exceptions.
 
 ### Consequences
 
@@ -85,3 +85,4 @@ Reactive state at hand, but the presenter depends on the compiler of the framewo
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-11-29, marc-gavanier: the purity of the domain checked by lint rules.

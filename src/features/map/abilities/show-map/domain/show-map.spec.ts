@@ -8,9 +8,9 @@ const EIFFEL_TOWER: MapView = { center: { longitude: 2.294_48, latitude: 48.858_
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
 describe('show map', () => {
-  it('opens on Paris with the basemap of the provider', () => {
+  it('opens on Paris with the basemap of the provider when asked for no view', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const scene$ = showMap({ loadBasemap: () => cold('b|', { b: 'basemap' }) })();
+      const scene$ = showMap({ loadBasemap: () => cold('b|', { b: 'basemap' }) })(cold('|'));
 
       expectObservable(scene$).toBe('s|', { s: { basemap: 'basemap', view: PARIS } });
     });
@@ -18,7 +18,7 @@ describe('show map', () => {
 
   it('waits for the basemap before showing anything', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const scene$ = showMap({ loadBasemap: () => cold('--b|', { b: 'basemap' }) })();
+      const scene$ = showMap({ loadBasemap: () => cold('--b|', { b: 'basemap' }) })(cold('|'));
 
       expectObservable(scene$).toBe('--s|', { s: { basemap: 'basemap', view: PARIS } });
     });
@@ -32,14 +32,6 @@ describe('show map', () => {
     });
   });
 
-  it('opens on Paris when asked for no view', () => {
-    scheduler().run(({ cold, expectObservable }) => {
-      const scene$ = showMap({ loadBasemap: () => cold('b|', { b: 'basemap' }) })(cold('|'));
-
-      expectObservable(scene$).toBe('s|', { s: { basemap: 'basemap', view: PARIS } });
-    });
-  });
-
   it('waits for the view it is asked for before showing anything', () => {
     scheduler().run(({ cold, expectObservable }) => {
       const scene$ = showMap({ loadBasemap: () => cold('b|', { b: 'basemap' }) })(cold('--v|', { v: EIFFEL_TOWER }));
@@ -50,7 +42,7 @@ describe('show map', () => {
 
   it('shows each new basemap of the provider in the same view', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const scene$ = showMap({ loadBasemap: () => cold('l-d', { l: 'light', d: 'dark' }) })();
+      const scene$ = showMap({ loadBasemap: () => cold('l-d', { l: 'light', d: 'dark' }) })(cold('|'));
 
       expectObservable(scene$).toBe('l-d', { l: { basemap: 'light', view: PARIS }, d: { basemap: 'dark', view: PARIS } });
     });

@@ -83,10 +83,9 @@ describe('inspect point, for one spot', () => {
   it('says the address is unavailable when it cannot be looked for', () => {
     new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, expectObservable }: Run) => {
       const failing: ReverseGeocode = () => throwError(() => new Error('The addresses file answered 500.'));
-      expectObservable(inspectPoint({ reverseGeocode: failing })({ inspected: cold('-l', SPOTS), dismissed: cold('') })).toBe(
-        'n(lu)',
-        STATES
-      );
+      expectObservable(
+        inspectPoint({ reverseGeocode: failing })({ inspected: cold('-l', SPOTS), located: cold(''), dismissed: cold('') })
+      ).toBe('n(lu)', STATES);
     });
   });
 });
@@ -127,7 +126,7 @@ describe('inspect point, over time', () => {
   });
 
   it('shares the spot between its viewers', () => {
-    const spot$ = inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected: of(LOUVRE), dismissed: of() });
+    const spot$ = inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected: of(LOUVRE), located: of(), dismissed: of() });
     const seen: InspectedSpot[] = [];
     const first = spot$.subscribe();
     spot$
@@ -142,7 +141,7 @@ describe('inspect point, over time', () => {
 
   it('stops inspecting once nobody views the spot', () => {
     const inspected = new Subject<Coordinates>();
-    inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected, dismissed: of() })
+    inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected, located: of(), dismissed: of() })
       .subscribe()
       .unsubscribe();
 

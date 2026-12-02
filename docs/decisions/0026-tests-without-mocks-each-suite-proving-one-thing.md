@@ -38,7 +38,7 @@ Chosen option: « Unit tests without a browser, stories for every page and compo
 
 ### Rules for every test
 
-A test passes fakes for ports and observes returned values: no mock, no spy. It holds one assertion, no loop and no condition, and writes its own inputs, never shared fake data. Tests run in a random order; a focused test, an empty suite or a test without an assertion fails, and no test is retried. A unit test has the import rights of the code it tests, as [0007](0007-imports-bounded-by-dependency-cruiser.md) sets. Biome already refuses focused and skipped tests in the code it reads. Lint rules are to enforce the rest: a pure domain, which receives the time as an input and has neither default value nor exception, tests without loop or condition, and no skipped test of any kind. Target, tracked by #147.
+A test passes fakes for ports and observes returned values: no mock, no spy. It holds one assertion, no loop and no condition, and writes its own inputs, never shared fake data. Tests run in a random order; a focused test, an empty suite or a test without an assertion fails, and no test is retried. A unit test has the import rights of the code it tests, as [0007](0007-imports-bounded-by-dependency-cruiser.md) sets. Biome refuses focused and skipped tests, and lint rules of the project enforce the rest: a pure domain, which receives the time as an input and has neither default value nor exception; tests, stories included, without loop or condition and with one assertion, the end-to-end journeys alone being exempt from it; and no skipped test of any kind, whether a test left to do, run on a condition, skipped from within, a step left pending, or a story left out of the test run. A few tests of the places feature, whose stories are being written, are left out of the rules on tests until that work ends, tracked by #151.
 
 ### Scenarios for business rules only
 
@@ -86,7 +86,7 @@ The mutation of pull requests, the stories and the integration profile that bloc
 
 ### Confirmation
 
-Vitest's coverage thresholds, Stryker's break threshold at 100 %, the GritQL plugins of Biome against test doubles and against several assertions, Biome's rules against focused and skipped tests, and dependency-cruiser's rules on what a test may import. Each new automated rule is proven by a deliberate violation.
+Vitest's coverage thresholds, Stryker's break threshold at 100 %, the GritQL plugins of Biome against test doubles, several assertions, conditions in a test, a play without assertion, skipped tests, and a clock, a default value or an exception in the domain, Biome's rules against focused and skipped tests, and dependency-cruiser's rules on what a test may import. Each new automated rule is proven by a deliberate violation.
 
 ## Pros and Cons of the Options
 
@@ -133,3 +133,4 @@ The components would be mutated too. A browser error under load counts as a kill
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-11-28, marc-gavanier: the unit and component suites split.
 - 2026-11-29, marc-gavanier: unit tests have the import rights of the code they test.
+- 2026-11-29, marc-gavanier: the rules on tests and on the purity of the domain checked by lint rules.

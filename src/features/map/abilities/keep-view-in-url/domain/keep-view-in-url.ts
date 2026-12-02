@@ -3,12 +3,10 @@ import {
   concatMap,
   debounceTime,
   distinctUntilChanged,
-  EMPTY,
   filter,
   map,
   merge,
   type Observable,
-  of,
   share,
   withLatestFrom
 } from 'rxjs';
@@ -42,11 +40,7 @@ const settledFragments = (views$: Observable<MapView>): Observable<string> =>
 
 const keepViewInUrl =
   ({ writeFragment }: KeepViewInUrlPorts) =>
-  (
-    views$: Observable<MapView>,
-    steps$: Observable<unknown> = EMPTY,
-    linkKept$: Observable<boolean> = of(false)
-  ): Observable<string> => {
+  (views$: Observable<MapView>, steps$: Observable<unknown>, linkKept$: Observable<boolean>): Observable<string> => {
     const fragments$ = settledFragments(views$);
     return merge(
       combineLatest([fragments$, linkKept$]).pipe(

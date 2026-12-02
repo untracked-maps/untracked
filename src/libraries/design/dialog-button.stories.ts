@@ -67,6 +67,8 @@ const liftedAfterSlowSwipe = async (context: Context): Promise<void> => {
   lifted(context);
 };
 
+const closed = (context: Context): Promise<void> => waitFor(() => expect(context.canvas.queryByRole('dialog')).toBeNull());
+
 const swipedAway = async (context: Context): Promise<void> => {
   await opened(context);
   swiped(context, 120);
@@ -668,7 +670,7 @@ export const OpensAgainWhereItBelongsOnceSwipedAway: Story = {
   ...SWIPE_STORY,
   play: async (context) => {
     await swipedAway(context);
-    await waitFor(() => expect(context.canvas.queryByRole('dialog')).toBeNull());
+    await closed(context);
     await opened(context);
     await waitFor(() => expect(dialogSwipe(context)).toHaveStyle({ translate: IN_PLACE }));
   }

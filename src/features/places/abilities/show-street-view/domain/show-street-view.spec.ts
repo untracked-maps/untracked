@@ -168,11 +168,11 @@ describe('the street view of an opened place', () => {
         opened: of(placeAt({ longitude: 0, latitude: 1 }, 'p-1', 'cafe'), placeAt({ longitude: 1, latitude: 0 }, 'p-1', 'bar'))
       }).pipe(toArray())
     );
-    expect(views.map((view) => (view.status === 'shown' ? view.facing.toFixed(2) : view.status))).toEqual([
-      'none',
-      '0.50',
-      'none',
-      '0.75'
+    expect(views).toEqual([
+      { status: 'none' },
+      { status: 'shown', name: 'Café de Flore', image: 'street-views/cafe-01.svg', facing: 0.5 },
+      { status: 'none' },
+      { status: 'shown', name: 'Café de Flore', image: 'street-views/cafe-01.svg', facing: 0.75 }
     ]);
   });
 

@@ -1,3 +1,4 @@
+import { EMPTY, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import { keepViewInUrl, viewInUrl } from './keep-view-in-url';
@@ -38,7 +39,9 @@ describe('keep view in URL', () => {
   it('keeps the view in the URL once the map has settled for 300 ms', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
-        hot('v', { v: EIFFEL_TOWER })
+        hot('v', { v: EIFFEL_TOWER }),
+        EMPTY,
+        of(false)
       );
 
       expectObservable(kept$).toBe('300ms f', { f: 'map=17/48.85837/2.29448' });
@@ -48,7 +51,9 @@ describe('keep view in URL', () => {
   it('keeps only the last of quick moves', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
-        hot('a 100ms b', { a: EIFFEL_TOWER, b: LOUVRE })
+        hot('a 100ms b', { a: EIFFEL_TOWER, b: LOUVRE }),
+        EMPTY,
+        of(false)
       );
 
       expectObservable(kept$).toBe('401ms f', { f: 'map=16/48.8606/2.3376' });
@@ -58,7 +63,9 @@ describe('keep view in URL', () => {
   it('does not write the URL again when the view has not changed', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
-        hot('a 400ms b', { a: EIFFEL_TOWER, b: EIFFEL_TOWER })
+        hot('a 400ms b', { a: EIFFEL_TOWER, b: EIFFEL_TOWER }),
+        EMPTY,
+        of(false)
       );
 
       expectObservable(kept$).toBe('300ms f', { f: 'map=17/48.85837/2.29448' });
@@ -68,7 +75,9 @@ describe('keep view in URL', () => {
   it('writes each new view in turn, once the previous one is written', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('500ms (w|)', { w: fragment }) })(
-        hot('a 300ms b', { a: EIFFEL_TOWER, b: LOUVRE })
+        hot('a 300ms b', { a: EIFFEL_TOWER, b: LOUVRE }),
+        EMPTY,
+        of(false)
       );
 
       expectObservable(kept$).toBe('800ms f 499ms l', { f: 'map=17/48.85837/2.29448', l: 'map=16/48.8606/2.3376' });
@@ -81,7 +90,8 @@ describe('keep view in URL, after a step in the history', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
         hot('v', { v: EIFFEL_TOWER }),
-        hot('400ms s')
+        hot('400ms s'),
+        of(false)
       );
 
       expectObservable(kept$).toBe('300ms f 99ms f', { f: 'map=17/48.85837/2.29448' });
@@ -92,7 +102,8 @@ describe('keep view in URL, after a step in the history', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
         hot('a 400ms b', { a: EIFFEL_TOWER, b: LOUVRE }),
-        hot('900ms s')
+        hot('900ms s'),
+        of(false)
       );
 
       expectObservable(kept$).toBe('300ms f 400ms l 198ms l', { f: 'map=17/48.85837/2.29448', l: 'map=16/48.8606/2.3376' });
@@ -101,7 +112,7 @@ describe('keep view in URL, after a step in the history', () => {
 
   it('writes nothing while the map has not moved', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(hot(''), hot('s'));
+      const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(hot(''), hot('s'), of(false));
 
       expectObservable(kept$).toBe('');
     });

@@ -130,10 +130,9 @@ const tall: Story = {
   args: { children: createRawSnippet(() => ({ render: (): string => `<p style="block-size: ${TALL}px">Theme</p>` })) }
 };
 
-const closedByTouchOutside = async (context: Context): Promise<void> => {
+const touchedOutside = async (context: Context): Promise<void> => {
   await openedPlace(context);
   await touchedAt(context, 300, 600);
-  await waitFor(() => expect(menu(context)).not.toBeInTheDocument());
 };
 
 const icon = createRawSnippet(() => ({ render: (): string => '<svg aria-hidden="true"></svg>' }));
@@ -335,12 +334,18 @@ export const InLayerThatLetsTouchesThroughClosesWhenTouchedOutside: Story = {
       canvasElement.style.pointerEvents = '';
     };
   },
-  play: closedByTouchOutside
+  play: async (context) => {
+    await touchedOutside(context);
+    await waitFor(() => expect(menu(context)).not.toBeInTheDocument());
+  }
 };
 
 export const TouchedOutsideCloses: Story = {
   ...PLACE_STORY,
-  play: closedByTouchOutside
+  play: async (context) => {
+    await touchedOutside(context);
+    await waitFor(() => expect(menu(context)).not.toBeInTheDocument());
+  }
 };
 
 export const TouchedOutsideDoesNotTriggerWhatIsUnderTheTouch: Story = {
