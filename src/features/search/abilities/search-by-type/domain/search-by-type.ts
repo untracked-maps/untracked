@@ -24,6 +24,7 @@ import type { When } from './moments';
 import { MOST_NAMED, type NamedList, namedOrderOf } from './named-list';
 import { MOST_PLACES, nearestTo } from './nearest-of-category';
 import { type LoadPlacesIn, type MapArea, UNSEEN } from './places-in-area';
+import { FILTERLESS, stationsOf } from './stations-listed';
 
 type OpeningsAt = (places: readonly Place[], when: When) => Observable<ReadonlyMap<string, Opening>>;
 
@@ -75,20 +76,11 @@ type Loaded = Omit<Asked, 'choice'> & {
 
 const MOST_LOADED = 80;
 
-const FILTERLESS: readonly ListKey[] = ['metro'];
-
-const MOST_STATIONS = 8;
-
-const MOST_TIMETABLED = 5;
-
 const CLOSED: KindSearch = { status: 'closed' };
 
 const NO_OPENINGS: ReadonlyMap<string, Opening> = new Map();
 
 const unknownOpenings = (): Observable<ReadonlyMap<string, Opening>> => of(NO_OPENINGS);
-
-const isFirstOfItsName = (place: Place, index: number, places: readonly Place[]): boolean =>
-  places.findIndex(({ name }) => name === place.name) === index;
 
 const isNotEmpty = (places: readonly Place[]): places is readonly [Place, ...Place[]] => places.length > 0;
 
@@ -106,8 +98,7 @@ const resultOf = (
     ...(name === undefined ? {} : { name, fromYou })
   } as const;
   if (FILTERLESS.includes(category)) {
-    const stations = places.filter(isFirstOfItsName).slice(0, MOST_STATIONS);
-    return { ...found, places: stations, timetabled: stations.slice(0, MOST_TIMETABLED).map(({ id }) => id) };
+    return { ...found, ...stationsOf(places) };
   }
   const { kept, ...filters } = filtersOf(places, filtering, openings, most);
   return { ...found, places: kept, filters };
