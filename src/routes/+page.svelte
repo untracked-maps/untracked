@@ -4,6 +4,7 @@
     BehaviorSubject,
     combineLatest,
     defer,
+    first,
     map,
     merge,
     NEVER,
@@ -12,6 +13,7 @@
     ReplaySubject,
     Subject,
     shareReplay,
+    switchMap,
     take,
     tap
   } from 'rxjs';
@@ -370,6 +372,13 @@
     acknowledge: (): void => acknowledgement?.acknowledge()
   };
 
+  const typedHints = (field: HTMLInputElement): Observable<string> =>
+    welcomeCard.shown.pipe(
+      first((shown) => !shown),
+      switchMap(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field')),
+      switchMap(({ typedExamplesIn }) => typedExamplesIn(field, of(undefined), searchWakes))
+    );
+
   const photoSource = (path: string): string => `${resolve('/')}${path}`;
 
   const welcomeShown: Observable<boolean> = $derived(
@@ -392,6 +401,7 @@
       ready={browser}
       onOpen={data.closing.of('search').onToggle}
       closings={data.closing.of('search').closings}
+      {typedHints}
     >
       {#snippet lead(panel)}
         <KindNamed

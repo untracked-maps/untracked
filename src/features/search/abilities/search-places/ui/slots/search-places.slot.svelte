@@ -31,6 +31,7 @@
     readonly onOpen?: (open: boolean) => void;
     readonly closings?: Observable<unknown>;
     readonly locale?: string;
+    readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
   };
 
   const {
@@ -46,7 +47,8 @@
     ready = true,
     onOpen = (): void => undefined,
     closings = NEVER,
-    locale = getLocale()
+    locale = getLocale(),
+    typedHints = (): Observable<string> => NEVER
   }: Props = $props();
 
   const labels = {
@@ -103,6 +105,7 @@
     {ready}
     {onOpen}
     {closings}
+    {typedHints}
   >
     {#snippet option(place: Found, active: boolean)}
       <Suggestion name={place.name} details={detailsAwayOf($addressLine, $search, locale)(place)} {active}>

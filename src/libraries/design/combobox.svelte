@@ -41,7 +41,8 @@
     suggestions,
     ready = true,
     onOpen = (): void => undefined,
-    closings = NEVER
+    closings = NEVER,
+    typedHints = (): Observable<string> => NEVER
   }: Props = $props();
 
   const uid = $props.id();
@@ -52,9 +53,16 @@
 
   const combobox: Observable<Combobox<Option>> = $derived(comboboxOf(options, events));
 
-  const hint = $state({ shown: '' });
+  const hint = $state({ shown: '', typed: '' });
 
-  const shownHint = $derived(hint.shown === '' ? hints.long : hint.shown);
+  const shownHint = $derived(hint.typed || hint.shown || hints.long);
+
+  const typing = (field: HTMLInputElement): (() => void) => {
+    const subscription = typedHints(field).subscribe((example) => {
+      hint.typed = example;
+    });
+    return (): void => subscription.unsubscribe();
+  };
 
   const fitted = fittedHint(
     () => hints,
@@ -197,6 +205,7 @@
       onfocus={wake}
       onclick={open}
       {@attach fitted}
+      {@attach typing}
       {@attach closedWhenAsked(leavings, left)}
     />
     {#if hasText($combobox)}
