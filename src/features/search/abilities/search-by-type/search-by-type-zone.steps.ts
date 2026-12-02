@@ -6,7 +6,7 @@ import type { CategoryChoice, CategoryKey } from '../../domain/categories';
 import type { Coordinates, LoadPlaces, Place } from '../../domain/place';
 import type { Where, Zone } from '../../domain/zone';
 import { categoryNamedIn } from './domain/category-words';
-import type { ZonedCategory } from './domain/list-choice';
+import type { ListChoice } from './domain/list-choice';
 import { type NamedCategory, namedCategory } from './domain/named-category';
 import { zoneFramedAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
@@ -45,7 +45,7 @@ const zoneAt = (name: string, center: Coordinates): Zone => ({
   }
 });
 
-const listedIn = async (world: ZoneWorld, chosen: ZonedCategory, stops: string, stopArea: MapArea): Promise<void> => {
+const listedIn = async (world: ZoneWorld, chosen: ListChoice, stops: string, stopArea: MapArea): Promise<void> => {
   const loadPlaces = (): Observable<readonly Place[]> => world.loadPlaces();
   await firstValueFrom(loadPlaces());
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {

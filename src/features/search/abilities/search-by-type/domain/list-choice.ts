@@ -20,4 +20,4 @@ const keyOf = (choice: ListChoice | undefined): ListKey | undefined => {
   return 'name' in choice ? 'named' : choice.category;
 };
 
-export { type Chosen as ChosenCategory, keyOf, type ListChoice, type ZonedCategory, zonedOf };
+export { type Chosen as ChosenCategory, keyOf, type ListChoice, zonedOf };
