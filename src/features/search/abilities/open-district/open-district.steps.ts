@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, throwError } from 'rxjs';
-import { type District, type DistrictSheet, type KnownOutline, openDistrict } from './domain/open-district';
+import type { KnownOutline } from '../../domain/outline';
+import { type District, type DistrictSheet, openDistrict } from './domain/open-district';
 
 type OpenDistrictWorld = World & {
   outlines: Observable<readonly KnownOutline[]>;

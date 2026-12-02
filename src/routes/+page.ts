@@ -76,10 +76,8 @@ import {
   districtsFramedAt,
   districtsOutlined,
   type FramedDistrict,
-  type KnownOutline,
   openDistrict
 } from '#features/search/abilities/open-district/domain/open-district';
-import { prerenderedOutlines } from '#features/search/abilities/open-district/implementation/prerendered/prerendered-outlines';
 import type { RecentPlace } from '#features/search/abilities/recent-searches/domain/recent-searches';
 import { laterOf, type WallClock, type When } from '#features/search/abilities/search-by-type/domain/moments';
 import type { LoadPlacesIn } from '#features/search/abilities/search-by-type/domain/places-in-area';
@@ -90,7 +88,9 @@ import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/sear
 import type { IndexPlaces, LoadBearing } from '#features/search/abilities/search-places/domain/search-places';
 import { lazyBearing } from '#features/search/abilities/search-places/implementation/lazy/lazy-bearing';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
+import type { KnownOutline } from '#features/search/domain/outline';
 import type { LoadPlaces, Place } from '#features/search/domain/place';
+import { prerenderedOutlines } from '#features/search/implementation/prerendered/prerendered-outlines';
 import { prerenderedPlaces } from '#features/search/implementation/prerendered/prerendered-places';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';

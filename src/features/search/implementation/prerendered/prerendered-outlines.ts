@@ -1,5 +1,5 @@
 import { defer, map, type Observable } from 'rxjs';
-import type { KnownOutline, LoadOutlines } from '../../domain/open-district';
+import type { KnownOutline, LoadOutlines } from '../../domain/outline';
 
 type FetchFile = (url: string) => Promise<Response>;
 

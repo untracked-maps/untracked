@@ -1,14 +1,8 @@
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import {
-  type District,
-  type DistrictSheet,
-  districtsFramedAt,
-  districtsOutlined,
-  type KnownOutline,
-  openDistrict
-} from './open-district';
+import type { KnownOutline } from '../../../domain/outline';
+import { type District, type DistrictSheet, districtsFramedAt, districtsOutlined, openDistrict } from './open-district';
 
 const MARAIS: District = {
   name: 'Le Marais',
