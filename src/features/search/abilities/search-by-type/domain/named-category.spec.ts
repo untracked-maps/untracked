@@ -1,4 +1,4 @@
-import { type Observable, of } from 'rxjs';
+import { map, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
@@ -40,7 +40,7 @@ const kindsOf =
       wake: hot(wake, { w: undefined }),
       query: hot(query, QUERIES),
       choice: of(choice)
-    });
+    }).pipe(map((named) => named?.category));
 
 describe('kind named in the search field', () => {
   it('is none before the visitor types', () => {

@@ -3,6 +3,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Found } from '../../../domain/found';
 import type { Coordinates, Place } from '../../../domain/place';
+import type { Where } from '../../../domain/zone';
 import { bearsEveryWord } from './bearing';
 import type { Entered } from './entered-search';
 import { type FindPlaces, searchPlaces } from './search-places';
@@ -30,6 +31,7 @@ type Inputs = {
   readonly typed?: string;
   readonly mapView?: string;
   readonly loadPlaces?: () => Observable<readonly Place[]>;
+  readonly where?: Where;
 };
 
 const enteredOf =
@@ -38,13 +40,15 @@ const enteredOf =
     entered,
     typed = 'orsay',
     mapView = '',
-    loadPlaces = (): Observable<readonly Place[]> => of([])
+    loadPlaces = (): Observable<readonly Place[]> => of([]),
+    where
   }: Inputs): Observable<Entered> =>
     searchPlaces({ loadPlaces, indexPlaces: () => of(findingFrom), loadBearing: () => of(bearsEveryWord) })({
       wake: of(undefined),
       query: of(typed),
       mapView: cold(mapView, { s: SOUTH }),
-      entered: hot(entered, { e: typed })
+      entered: hot(entered, { e: typed }),
+      where: of(where)
     }).entered;
 
 const LISTED: Entered = { kind: 'listed', query: 'orsay', places: [ORSAY, ORSAY_SOUTH] };
@@ -79,6 +83,27 @@ describe('enter in the search', () => {
       helpers
         .expectObservable(enteredOf(helpers)({ entered: '-e', mapView: 's' }))
         .toBe('-o', { o: { kind: 'opened', found: ORSAY_SOUTH } });
+    });
+  });
+
+  it('opens the single place of the zone named', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(
+          enteredOf(helpers)({
+            entered: '-e',
+            typed: 'orsay 7e',
+            where: {
+              what: 'orsay',
+              zone: {
+                name: 'Paris 7e Arrondissement',
+                center: { longitude: 2.32, latitude: 48.86 },
+                bounds: { west: 2.3, south: 48.85, east: 2.34, north: 48.87 }
+              }
+            }
+          })
+        )
+        .toBe('-o', { o: { kind: 'opened', found: ORSAY } });
     });
   });
 });

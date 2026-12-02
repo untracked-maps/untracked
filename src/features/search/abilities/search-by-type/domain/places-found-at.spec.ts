@@ -1,7 +1,7 @@
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { placesFoundAt, placesShownOf } from './places-found';
+import { placesFoundAt, placesShownOf, zoneFramedAt } from './places-found';
 import type { KindSearch } from './search-by-type';
 
 const bakeryAt = (id: string, longitude: number): Place => ({
@@ -67,5 +67,42 @@ describe('the places shown by a list', () => {
         filters: { when: undefined, active: [], apartShown: true, offered: [], matching: 1, apart: [FAR], apartCount: 1 }
       })
     ).toEqual([NEAR, FAR]);
+  });
+});
+
+const ZONED: KindSearch = {
+  ...FOUND,
+  zone: {
+    name: 'Bastille',
+    center: { longitude: 2.369, latitude: 48.853 },
+    bounds: { west: 2.36, south: 48.84, east: 2.38, north: 48.86 }
+  }
+};
+
+describe('where a zone listed stands', () => {
+  it('is told by its frame', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(zoneFramedAt(cold('z', { z: ZONED }))).toBe('f', {
+        f: {
+          at: { longitude: 2.369, latitude: 48.853 },
+          outline: [
+            { longitude: 2.36, latitude: 48.84 },
+            { longitude: 2.38, latitude: 48.86 }
+          ]
+        }
+      });
+    });
+  });
+
+  it('is not told for a category with no zone', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(zoneFramedAt(cold('f', { f: FOUND }))).toBe('-');
+    });
+  });
+
+  it('leaves the places of a zone unframed', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(placesFoundAt(cold('z', { z: ZONED }))).toBe('-');
+    });
   });
 });

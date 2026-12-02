@@ -5,5 +5,5 @@ extend-exclude = ["LICENSE", "CHANGELOG.md", "pnpm-lock.yaml"]
 nd = "nd"
 
 [type.localized]
-extend-glob = ["fr.json", "fr.md", "category-words.json", "street-words.json", "abbreviations.json", "transit-stations.json"]
+extend-glob = ["fr.json", "fr.md", "category-words.json", "street-words.json", "where.json", "abbreviations.json", "transit-stations.json"]
 check-file = false

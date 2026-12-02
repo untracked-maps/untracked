@@ -55,4 +55,16 @@ describe('status of a search by type', () => {
       'This list is not available right now. Try again later.'
     );
   });
+
+  it('names the zone of a list in a zone', () => {
+    expect(
+      statusOf({
+        status: 'found',
+        category: 'bakeries',
+        places: [BAKERY],
+        framed: true,
+        zone: { name: 'Bastille', center: BAKERY.coordinates, bounds: { west: 2.3, south: 48.8, east: 2.4, north: 48.9 } }
+      })
+    ).toBe('Bastille');
+  });
 });

@@ -20,8 +20,10 @@ import {
 import type { CategoryKey } from '../../../domain/categories';
 import type { FindFound, Found } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
+import type { Where } from '../../../domain/zone';
 import type { BearsEveryWord } from './bearing';
 import { brandOf } from './brand';
+import { enteredInZone, zonedWhereOf } from './entered-in-zone';
 import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
 
 type FindPlaces = FindFound;
@@ -42,6 +44,7 @@ type SearchPlacesInputs = {
   readonly mapView: Observable<{ readonly center: Coordinates }>;
   readonly entered?: Observable<string>;
   readonly category?: Observable<CategoryKey | undefined>;
+  readonly where?: Observable<Where | undefined>;
 };
 
 type SearchPlaces = {
@@ -136,11 +139,17 @@ const isEntered = (entered: Entered | undefined): entered is Entered => entered 
 
 const enteredWith =
   (index$: Observable<Index>) =>
-  ([query, category, reference]: readonly [string, CategoryKey | undefined, Coordinates]): Observable<Entered | undefined> =>
+  ([query, category, reference, where]: readonly [string, CategoryKey | undefined, Coordinates, Where | undefined]): Observable<
+    Entered | undefined
+  > =>
     index$.pipe(
       take(1),
-      map((index) =>
-        index.kind === 'ready'
+      map((index) => {
+        if (index.kind === 'unavailable') {
+          return;
+        }
+        const zoned = zonedWhereOf(category, where);
+        return zoned === undefined
           ? enteredOf({
               query,
               category,
@@ -148,13 +157,28 @@ const enteredWith =
               candidates: index.findPlaces(query, reference, MOST_CANDIDATES),
               bears: index.bearsEveryWord(query)
             })
-          : undefined
-      )
+          : enteredInZone(query, zoned.what, zoned.zone)(index.findPlaces, index.bearsEveryWord(zoned.what));
+      })
+    );
+
+type Seen = readonly [Observable<CategoryKey | undefined>, Observable<Coordinates>, Observable<Where | undefined>];
+
+const enteredOn =
+  (index$: Observable<Index>, [category$, reference$, where$]: Seen) =>
+  (entered: Observable<string>): Observable<Entered> =>
+    entered.pipe(
+      map((typed) => typed.trim()),
+      filter(isSearched),
+      withLatestFrom(category$, reference$, where$.pipe(startWith(undefined))),
+      switchMap(enteredWith(index$)),
+      filter(isEntered),
+      share()
     );
 
 const searchPlaces =
   (ports: SearchPlacesPorts) =>
-  ({ wake, query, mapView, entered = of(), category = of(undefined) }: SearchPlacesInputs): SearchPlaces => {
+  (inputs: SearchPlacesInputs): SearchPlaces => {
+    const { wake, query, mapView, entered = of(), category = of(undefined), where = of(undefined) } = inputs;
     const index$ = indexOnWake(ports, wake);
     const reference$ = referenceOf(mapView);
     const category$ = category.pipe(startWith(undefined));
@@ -165,14 +189,10 @@ const searchPlaces =
       switchMap((typed) => (isSearched(typed) ? answerTo(typed) : of(IDLE))),
       startWith(IDLE)
     );
-    const entered$ = entered.pipe(
-      map((typed) => typed.trim()),
-      filter(isSearched),
-      withLatestFrom(category$, reference$),
-      switchMap(enteredWith(index$)),
-      filter(isEntered)
-    );
-    return { states: merge(index$.pipe(ignoreElements()), states$).pipe(share()), entered: entered$.pipe(share()) };
+    return {
+      states: merge(index$.pipe(ignoreElements()), states$).pipe(share()),
+      entered: enteredOn(index$, [category$, reference$, where])(entered)
+    };
   };
 
 export { type FindPlaces, type IndexPlaces, type LoadBearing, type SearchState, searchPlaces };

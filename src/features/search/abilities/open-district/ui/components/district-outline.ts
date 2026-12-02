@@ -1,5 +1,5 @@
 import type { LayerSpecification, SourceSpecification } from 'maplibre-gl';
-import type { KnownOutline } from '../../domain/open-district';
+import type { KnownOutline } from '../../../../domain/outline';
 
 type DistrictOutlineLayers = {
   readonly sources: Readonly<Record<string, SourceSpecification>>;

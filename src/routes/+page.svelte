@@ -1,6 +1,18 @@
 <script lang="ts">
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
-  import { BehaviorSubject, combineLatest, map, merge, NEVER, type Observable, of, ReplaySubject, Subject, tap } from 'rxjs';
+  import {
+    BehaviorSubject,
+    combineLatest,
+    map,
+    merge,
+    NEVER,
+    type Observable,
+    of,
+    ReplaySubject,
+    Subject,
+    take,
+    tap
+  } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
@@ -70,17 +82,19 @@
   import { localCategoryChoice } from '#features/search/abilities/customise-categories/implementation/browser/local-category-choice';
   import CategoriesDoor from '#features/search/abilities/customise-categories/ui/slots/categories-door.slot.svelte';
   import CategoriesEditor from '#features/search/abilities/customise-categories/ui/slots/categories-editor.slot.svelte';
+  import { nameZone } from '#features/search/abilities/name-zone/domain/name-zone';
   import { districtOutlineLayers } from '#features/search/abilities/open-district/ui/components/district-outline';
   import DistrictSheetCard from '#features/search/abilities/open-district/ui/slots/district-sheet.slot.svelte';
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
   import { otherPlacesHidden } from '#features/search/abilities/search-by-type/domain/category-on-map';
+  import type { ListChoice } from '#features/search/abilities/search-by-type/domain/list-choice';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
-  import { namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
-  import { placesFoundAt } from '#features/search/abilities/search-by-type/domain/places-found';
-  import { type ListChoice, searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
+  import { type NamedCategory, namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
+  import { placesFoundAt, zoneFramedAt } from '#features/search/abilities/search-by-type/domain/places-found';
+  import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
@@ -213,17 +227,40 @@
     data.notices.tell({ text: m.customise_categories_added({ nom: name }) });
   };
 
-  const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({ ...searchInputs, choice: categoryChoice });
+  const zoneNamed = nameZone({ loadWhereFinder: () => data.search.loadWhereFinder() })(searchInputs);
+
+  const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({
+    ...searchInputs,
+    choice: categoryChoice,
+    where: zoneNamed
+  });
 
   const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
 
   const placeSearch = $derived(
-    searchPlaces(data.search)({ ...searchInputs, mapView: views, entered: entries, category: kindNamed })
+    searchPlaces(data.search)({
+      ...searchInputs,
+      mapView: views,
+      entered: entries,
+      category: kindNamed.pipe(map((named) => named?.category)),
+      where: zoneNamed
+    })
   );
 
   const enter = (text: string): void => entries.next(text);
 
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
+
+  const chooseNamed = (named: NamedCategory | undefined): void => {
+    if (named !== undefined && 'zone' in named) {
+      kindChoices.next(named);
+      return;
+    }
+    chooseKind(named?.category);
+    if (named !== undefined && 'unknown' in named) {
+      data.notices.tell({ text: m.search_by_type_not_found({ lieu: named.unknown }) });
+    }
+  };
 
   const wakeSearch = (): void => {
     searchWakes.next();
@@ -244,11 +281,12 @@
 
   const actOn = (entered: Entered): void => {
     if (entered.kind === 'category') {
-      chooseKind(entered.category);
+      kindNamed.pipe(take(1)).subscribe(chooseNamed);
     } else if (entered.kind === 'opened') {
       choosePlace('search')(entered.found);
     } else {
-      kindChoices.next({ name: entered.query, places: entered.places });
+      const { query: name, places, from } = entered;
+      kindChoices.next({ name, places, ...(from === undefined ? {} : { from }) });
     }
   };
 
@@ -346,7 +384,7 @@
       closings={data.closing.of('search').closings}
     >
       {#snippet lead(panel)}
-        <KindNamed named={kindNamed} choice={categoryChoice} onChoose={chooseKind} onClear={(): void => panel.settle('')} />
+        <KindNamed named={kindNamed} choice={categoryChoice} onChoose={chooseNamed} onClear={(): void => panel.settle('')} />
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
@@ -476,7 +514,7 @@
         stationExitsOverlay(data.station.view, data.station.touched),
         framingOverlay({
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces)),
-          districtsOpened: data.districts.framed,
+          districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
           placesListed: placesFoundAt(kindSearch)
         }),
         zoomOverlay(zooms),

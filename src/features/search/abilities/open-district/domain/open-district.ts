@@ -12,6 +12,7 @@ import {
   switchMap,
   take
 } from 'rxjs';
+import type { KnownOutline, LoadOutlines, Outline } from '../../../domain/outline';
 
 type Coordinates = {
   readonly longitude: number;
@@ -24,16 +25,6 @@ type District = {
   readonly addressLocality: string;
   readonly coordinates: Coordinates;
 };
-
-type Outline = readonly Coordinates[];
-
-type KnownOutline = {
-  readonly name: string;
-  readonly postalCode: string;
-  readonly outline: Outline;
-};
-
-type LoadOutlines = () => Observable<readonly KnownOutline[]>;
 
 type DistrictSheet =
   | { readonly status: 'closed' }
@@ -107,13 +98,4 @@ const outlinedOf = (sheet: DistrictSheet): Outline | undefined =>
 const districtsOutlined = (sheet$: Observable<DistrictSheet>): Observable<Outline | undefined> =>
   sheet$.pipe(map(outlinedOf), distinctUntilChanged());
 
-export {
-  type District,
-  type DistrictSheet,
-  districtsFramedAt,
-  districtsOutlined,
-  type FramedDistrict,
-  type KnownOutline,
-  type LoadOutlines,
-  openDistrict
-};
+export { type District, type DistrictSheet, districtsFramedAt, districtsOutlined, type FramedDistrict, openDistrict };

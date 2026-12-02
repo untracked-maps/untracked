@@ -1,0 +1,31 @@
+{
+  "near": ["a", "au", "aux", "en", "sur", "dans", "pres", "vers", "proche", "autour", "cote"],
+  "articles": ["de", "du", "des", "d", "le", "la", "les", "l"],
+  "streets": [
+    "rue",
+    "avenue",
+    "boulevard",
+    "place",
+    "quai",
+    "chemin",
+    "allee",
+    "impasse",
+    "route",
+    "cours",
+    "passage",
+    "square",
+    "villa",
+    "cite",
+    "faubourg",
+    "esplanade",
+    "promenade",
+    "pont",
+    "porte",
+    "parvis",
+    "sentier",
+    "voie"
+  ],
+  "numbers": ["bis", "ter"],
+  "stations": ["gare", "station"],
+  "arrondissements": ["paris", "arrondissement", "arr", "arrdt"]
+}

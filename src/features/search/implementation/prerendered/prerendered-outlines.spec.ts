@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { KnownOutline } from '../../domain/open-district';
+import type { KnownOutline } from '../../domain/outline';
 import { prerenderedOutlines } from './prerendered-outlines';
 
 const RING = [
