@@ -295,6 +295,77 @@
 - When the visitor enters "garcia"
 - Then 3 places named "Boulangerie Garcia" are listed under "garcia"
 
+## Rule: A name borne by shops of one kind far apart offers to show them all
+
+### Background:
+
+- Given these places to search
+  | name            | kind             | longitude | latitude |
+  | --------------- | ---------------- | --------- | -------- |
+  | Fournil du Coin | bakery           | 2.30      | 48.85    |
+  | Fournil du Coin | bakery           | 2.35      | 48.86    |
+  | FOURNIL DU COIN | bakery           | 2.40      | 48.87    |
+  | Le Central      | bar              | 2.30      | 48.83    |
+  | Le Central      | bar              | 2.38      | 48.84    |
+  | Le Central      | bakery           | 2.33      | 48.88    |
+  | Le Voisin       | bar              | 2.300     | 48.85    |
+  | Le Voisin       | bar              | 2.305     | 48.85    |
+  | Le Mélange      | bar              | 2.31      | 48.86    |
+  | Le Mélange      | bakery           | 2.39      | 48.86    |
+  | Saint-Joseph    | place-of-worship | 2.30      | 48.85    |
+  | Saint-Joseph    | place-of-worship | 2.35      | 48.86    |
+  | Saint-Joseph    | place-of-worship | 2.40      | 48.87    |
+  | Comète City     | supermarket      | 2.30      | 48.85    |
+  | Comète Market   | supermarket      | 2.40      | 48.87    |
+  | Le Solitaire    | bar              | 2.30      | 48.85    |
+
+### Scenario: Three bakeries of a chain stand apart
+
+- When the visitor searches for "fournil du coin"
+- Then the visitor is offered to show the places named "Fournil du Coin"
+
+### Scenario: The kind of most of the places is enough
+
+- When the visitor searches for "le central"
+- Then the visitor is offered to show the places named "Le Central"
+
+### Scenario: No kind gathers most of the places
+
+- When the visitor searches for "le melange"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: The places stand within 500 metres of each other
+
+- When the visitor searches for "le voisin"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: The places are places of worship
+
+- When the visitor searches for "saint joseph"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: Names that only begin alike are not grouped
+
+- When the visitor searches for "comete"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: A single place bears the name
+
+- When the visitor searches for "le solitaire"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: The first suggestion is an address
+
+- Given the first suggestion for "fournil du coin" is the address "12 Rue du Fournil"
+- When the visitor searches for "fournil du coin"
+- Then the visitor is not offered to show the places of a name
+
+### Scenario: The text names a category
+
+- Given the text "fournil du coin" names the category "bakeries"
+- When the visitor searches for "fournil du coin"
+- Then the visitor is not offered to show the places of a name
+
 ## Rule: A place found by a typo alone stays listed when a single place bears every word
 
 ### Scenario: One bakery bears the name, another is found by a typo

@@ -29,6 +29,18 @@ describe('the line of an address', () => {
     ).toBe('Keizersgracht 123, 1015 CJ Amsterdam');
   });
 
+  it('writes a British address with its number before its street', async () => {
+    expect(
+      await lineOf({
+        houseNumber: '221',
+        street: 'Baker Street',
+        postalCode: 'NW1 6XE',
+        addressLocality: 'London',
+        addressCountry: 'GB'
+      })
+    ).toBe('221 Baker Street, London, NW1 6XE');
+  });
+
   it('writes a street without a number', async () => {
     expect(await lineOf({ street: 'Rue de Rivoli', postalCode: '75001', addressLocality: 'Paris', addressCountry: 'FR' })).toBe(
       'Rue de Rivoli, 75001 Paris'

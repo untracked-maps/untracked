@@ -29,13 +29,20 @@ describe('status of a search', () => {
   });
 
   it('tells the visitor a single result is found', () => {
-    expect(statusOf(true, { kind: 'found', query: 'louvre', places: [LOUVRE] })).toBe('1 result found.');
+    expect(statusOf(true, { kind: 'found', query: 'louvre', places: [LOUVRE], from: LOUVRE.coordinates })).toBe(
+      '1 result found.'
+    );
   });
 
   it('counts the results found', () => {
-    expect(statusOf(true, { kind: 'found', query: 'louvre', places: [LOUVRE, { ...LOUVRE, id: 'louvre-lens' }] })).toBe(
-      '2 results found.'
-    );
+    expect(
+      statusOf(true, {
+        kind: 'found',
+        query: 'louvre',
+        places: [LOUVRE, { ...LOUVRE, id: 'louvre-lens' }],
+        from: LOUVRE.coordinates
+      })
+    ).toBe('2 results found.');
   });
 
   it('tells the visitor nothing matches the text typed', () => {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { firstValueFrom, NEVER, type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
+import type { CategoryKey } from '../../domain/categories';
 import { ADDRESS_KINDS, type Found } from '../../domain/found';
 import { PLACE_KINDS, type Place } from '../../domain/place';
 import { bearsEveryWord } from './domain/bearing';
@@ -15,6 +16,7 @@ type SearchPlacesWorld = World & {
   findPlaces: FindPlaces;
   mapView: Observable<{ readonly center: Place['coordinates'] }>;
   state: SearchState;
+  category?: CategoryKey;
   addressesShown: readonly Place['coordinates'][];
 };
 
@@ -30,6 +32,15 @@ const kindOf = (kind: string): Found['kind'] => {
   return kind;
 };
 
+const PLACE_KIND_NAMES: ReadonlySet<string> = new Set(PLACE_KINDS);
+
+const isPlaceKind = (kind: string): kind is Place['kind'] => PLACE_KIND_NAMES.has(kind);
+
+const placeKindOf = (kind: string): Place['kind'] => {
+  assert.ok(isPlaceKind(kind));
+  return kind;
+};
+
 const PARIS_CENTRE = { longitude: 2.3522, latitude: 48.8566 };
 
 const otherNamesFrom = (otherNames: string | undefined): Pick<Place, 'alternateName'> =>
@@ -38,7 +49,7 @@ const otherNamesFrom = (otherNames: string | undefined): Pick<Place, 'alternateN
 const placeFrom = (row: Readonly<Partial<Record<string, string>>>, index: number): Place => ({
   id: `place-${index}`,
   name: row['name'] ?? '',
-  kind: 'attraction',
+  kind: placeKindOf(row['kind'] ?? 'attraction'),
   address: {
     ...(row['house number'] === undefined ? {} : { houseNumber: row['house number'] }),
     street: row['street'] ?? '',
@@ -99,7 +110,8 @@ When('the visitor searches for {string}', function theVisitorSearchesFor(this: S
     })({
       wake: of(undefined),
       query: cold('-q', { q: query }),
-      mapView: this.mapView
+      mapView: this.mapView,
+      category: of(this.category)
     }).states.subscribe((state) => {
       this.state = state;
     });
@@ -127,6 +139,20 @@ Then(
   'the visitor is told that no place is named {string}',
   function theVisitorIsToldNoPlaceIsNamed(this: SearchPlacesWorld, query: string) {
     assert.deepEqual(this.state, { kind: 'not-found', query });
+  }
+);
+
+Then(
+  'the visitor is offered to show the places named {string}',
+  function theVisitorIsOfferedTheName(this: SearchPlacesWorld, name: string) {
+    assert.equal(this.state.kind === 'found' && this.state.brand, name);
+  }
+);
+
+Then(
+  'the visitor is not offered to show the places of a name',
+  function theVisitorIsNotOfferedTheNameOfShops(this: SearchPlacesWorld) {
+    assert.equal(this.state.kind === 'found' ? this.state.brand : undefined, undefined);
   }
 );
 

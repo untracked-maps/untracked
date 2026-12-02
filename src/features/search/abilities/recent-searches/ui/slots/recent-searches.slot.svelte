@@ -1,6 +1,6 @@
 <script lang="ts">
   import ClockIcon from '#libraries/design/clock-icon.svelte';
-  import Suggestion from '#libraries/design/suggestion.svelte';
+  import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import '#libraries/design/tokens.css';
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
@@ -30,13 +30,11 @@
     <ul>
       {#each $recents as recent (recent.id)}
         <li>
-          <button type="button" class="recent" onclick={choose(recent)}>
-            <Suggestion name={recent.name} details={detailsOf($addressLine)(recent)}>
-              {#snippet icon()}
-                <ClockIcon />
-              {/snippet}
-            </Suggestion>
-          </button>
+          <SuggestionButton name={recent.name} details={detailsOf($addressLine)(recent)} onclick={choose(recent)}>
+            {#snippet icon()}
+              <ClockIcon />
+            {/snippet}
+          </SuggestionButton>
         </li>
       {/each}
     </ul>
@@ -78,10 +76,5 @@
     min-block-size: 1.5rem;
     font-weight: var(--font-weight-strong);
     color: var(--accent);
-  }
-
-  .recent {
-    display: block;
-    inline-size: 100%;
   }
 </style>
