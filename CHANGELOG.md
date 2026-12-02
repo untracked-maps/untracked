@@ -1,3 +1,9 @@
+# [1.42.0](https://github.com/untracked-maps/untracked/compare/v1.41.0...v1.42.0) (2026-12-02)
+
+### Features
+
+* offer to show the places of a chain and far namesakes' distance ([#265](https://github.com/untracked-maps/untracked/issues/265)) ([ac6b6ef](https://github.com/untracked-maps/untracked/commit/ac6b6ef2a966787e90f0cf7ac01d4c94342466ac)), closes [#93](https://github.com/untracked-maps/untracked/issues/93) [#260](https://github.com/untracked-maps/untracked/issues/260) [#259](https://github.com/untracked-maps/untracked/issues/259) [#259](https://github.com/untracked-maps/untracked/issues/259)
+
 # [1.41.0](https://github.com/untracked-maps/untracked/compare/v1.40.1...v1.41.0) (2026-12-02)
 
 ### Features
