@@ -455,3 +455,26 @@ export const TakesTheWholeWidthOfTheScreen: Story = inSheet({
     expect(canvas.getAllByRole('region').at(-1)).toHaveStyle({ inlineSize: '390px' });
   }
 });
+
+const OUT_OF_AREA = /^This place is outside the cities covered by our detailed data/u;
+
+export const TitlesSharedPosition: Story = {
+  args: { spot: of<InspectedSpot>({ kind: 'no-address', spot: LOUVRE, shared: { name: 'Chez Gladines', outside: false } }) },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByRole('heading', { name: 'Shared position' })).toBeVisible());
+  }
+};
+
+export const SaysSharedPositionFarAwayIsOutOfTheCitiesCovered: Story = {
+  args: { spot: of<InspectedSpot>({ kind: 'no-address', spot: LOUVRE, shared: { name: 'Place Bellecour', outside: true } }) },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText(OUT_OF_AREA)).toBeVisible());
+  }
+};
+
+export const DoesNotSayInspectedSpotIsOutOfTheCitiesCovered: Story = {
+  play: async ({ canvas }) => {
+    await canvas.findByRole('heading', { name: 'Rue de Rivoli' });
+    expect(canvas.queryByText(OUT_OF_AREA)).toBeNull();
+  }
+};

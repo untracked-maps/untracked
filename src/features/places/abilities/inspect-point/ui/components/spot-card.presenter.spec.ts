@@ -126,3 +126,57 @@ describe('the card shown for a spot', () => {
     expect(spotCardOf({ kind: 'looking', spot: LOUVRE }, () => undefined)?.at).toEqual(LOUVRE);
   });
 });
+
+describe('spot card presenter, for a shared position', () => {
+  const gladines = { name: 'Chez Gladines', outside: false } as const;
+
+  it('titles the card as a shared position', () => {
+    expect(spotCardOf({ kind: 'no-address', spot: LOUVRE, shared: gladines }, lineAs(''))?.title).toBe('Shared position');
+  });
+
+  it('gives the name of the link and the address under the title', () => {
+    expect(
+      spotCardOf({ kind: 'address', spot: LOUVRE, address: RIVOLI, shared: gladines }, lineAs('1 Rue de Rivoli, 75001 Paris'))
+        ?.subtitle
+    ).toBe('Chez Gladines · 1 Rue de Rivoli, 75001 Paris');
+  });
+
+  it('says the address is being looked for after the name', () => {
+    expect(spotCardOf({ kind: 'looking', spot: LOUVRE, shared: gladines }, lineAs(''))?.subtitle).toBe(
+      'Chez Gladines · Address'
+    );
+  });
+
+  it('gives the address alone when the link gives no name', () => {
+    expect(
+      spotCardOf(
+        { kind: 'address', spot: LOUVRE, address: RIVOLI, shared: { outside: false } },
+        lineAs('1 Rue de Rivoli, 75001 Paris')
+      )?.subtitle
+    ).toBe('1 Rue de Rivoli, 75001 Paris');
+  });
+
+  it('gives the name alone out of the cities covered', () => {
+    expect(
+      spotCardOf({ kind: 'no-address', spot: LOUVRE, shared: { name: 'Place Bellecour', outside: true } }, lineAs(''))?.subtitle
+    ).toBe('Place Bellecour');
+  });
+
+  it('gives the coordinates out of the cities covered when the link gives no name', () => {
+    expect(spotCardOf({ kind: 'no-address', spot: LOUVRE, shared: { outside: true } }, lineAs(''))?.subtitle).toBe(
+      '48.86061, 2.33764'
+    );
+  });
+
+  it('says it is out of the cities covered', () => {
+    expect(spotCardOf({ kind: 'no-address', spot: LOUVRE, shared: { outside: true } }, lineAs(''))?.outside).toBe(true);
+  });
+
+  it('does not say a shared position in the cities is out of them', () => {
+    expect(spotCardOf({ kind: 'no-address', spot: LOUVRE, shared: gladines }, lineAs(''))?.outside).toBe(false);
+  });
+
+  it('does not say an inspected spot is out of the cities covered', () => {
+    expect(spotCardOf({ kind: 'no-address', spot: LOUVRE }, lineAs(''))?.outside).toBe(false);
+  });
+});

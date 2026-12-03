@@ -78,3 +78,38 @@
 - When the visitor inspects the spot at longitude 2.3377 and latitude 48.8606
 - And the visitor dismisses the spot
 - Then no spot is inspected
+
+## Rule: A shared position is shown with its name, and says when it is out of the cities covered
+
+> A map link pasted in the search shows a spot the places do not hold as a
+> shared position, with the name the link gives.
+
+### Background:
+
+- Given the detailed data covers the box "2.22,48.81,2.47,48.91"
+- And these addresses on the map
+  | number | street                | postcode | city  | longitude | latitude |
+  | ------ | --------------------- | -------- | ----- | --------- | -------- |
+  | 30     | Rue des Cinq Diamants | 75013    | Paris | 2.3511    | 48.8271  |
+
+### Scenario: The visitor opens a shared position in the city
+
+- When the visitor opens the shared position "Chez Gladines" at longitude 2.35107 and latitude 48.82712
+- Then the visitor reads the address "Rue des Cinq Diamants" in "75013"
+- And the spot is the shared position "Chez Gladines", in the cities covered
+
+### Scenario: The visitor opens a shared position far away
+
+- When the visitor opens the shared position "Place Bellecour" at longitude 4.83194 and latitude 45.75778
+- Then the spot is the shared position "Place Bellecour", out of the cities covered
+
+### Scenario: The shared position has no name
+
+- When the visitor opens a shared position at longitude 2.35107 and latitude 48.82712
+- Then the spot is a shared position with no name
+
+### Scenario: The visitor inspects another spot after a shared position
+
+- When the visitor opens the shared position "Chez Gladines" at longitude 2.35107 and latitude 48.82712
+- And the visitor inspects the spot at longitude 2.3377 and latitude 48.8606
+- Then the spot is not a shared position

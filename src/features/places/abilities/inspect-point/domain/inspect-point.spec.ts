@@ -1,4 +1,4 @@
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, lastValueFrom, type Observable, of, Subject, take, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -51,7 +51,7 @@ const answersOf = (run: Run, marbles: Marbles): ReverseGeocode => {
 
 const expectInspection = (marbles: Marbles, expected: string): void =>
   new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run((run: Run) => {
-    const spot$ = inspectPoint({ reverseGeocode: answersOf(run, marbles) })({
+    const spot$ = inspectPoint({ reverseGeocode: answersOf(run, marbles), areas: [] })({
       inspected: run.cold(marbles.inspected, SPOTS),
       located: run.cold(marbles.located ?? '', { r: { spot: LOUVRE, address: RIVOLI_STREET } }),
       dismissed: run.cold(marbles.dismissed ?? '', { d: undefined })
@@ -83,10 +83,9 @@ describe('inspect point, for one spot', () => {
   it('says the address is unavailable when it cannot be looked for', () => {
     new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, expectObservable }: Run) => {
       const failing: ReverseGeocode = () => throwError(() => new Error('The addresses file answered 500.'));
-      expectObservable(inspectPoint({ reverseGeocode: failing })({ inspected: cold('-l', SPOTS), dismissed: cold('') })).toBe(
-        'n(lu)',
-        STATES
-      );
+      expectObservable(
+        inspectPoint({ reverseGeocode: failing, areas: [] })({ inspected: cold('-l', SPOTS), dismissed: cold('') })
+      ).toBe('n(lu)', STATES);
     });
   });
 });
@@ -127,7 +126,7 @@ describe('inspect point, over time', () => {
   });
 
   it('shares the spot between its viewers', () => {
-    const spot$ = inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected: of(LOUVRE), dismissed: of() });
+    const spot$ = inspectPoint({ reverseGeocode: () => of(RIVOLI), areas: [] })({ inspected: of(LOUVRE), dismissed: of() });
     const seen: InspectedSpot[] = [];
     const first = spot$.subscribe();
     spot$
@@ -142,10 +141,50 @@ describe('inspect point, over time', () => {
 
   it('stops inspecting once nobody views the spot', () => {
     const inspected = new Subject<Coordinates>();
-    inspectPoint({ reverseGeocode: () => of(RIVOLI) })({ inspected, dismissed: of() })
+    inspectPoint({ reverseGeocode: () => of(RIVOLI), areas: [] })({ inspected, dismissed: of() })
       .subscribe()
       .unsubscribe();
 
     expect(inspected.observed).toBe(false);
+  });
+});
+
+const PARIS = { west: 2.22, south: 48.81, east: 2.47, north: 48.91 };
+
+const sharedSpot = (name?: string, spot: Coordinates = LOUVRE): Promise<InspectedSpot> =>
+  lastValueFrom(
+    inspectPoint({ reverseGeocode: () => of(RIVOLI), areas: [PARIS] })({
+      inspected: EMPTY,
+      shared: of(name === undefined ? { spot } : { spot, name }),
+      dismissed: EMPTY
+    }).pipe(take(3))
+  );
+
+describe('a shared position', () => {
+  it('reads the address of the spot', async () => {
+    expect(await sharedSpot('Chez Gladines')).toMatchObject({ kind: 'address', address: RIVOLI_STREET });
+  });
+
+  it('keeps the name the link gives', async () => {
+    expect(await sharedSpot('Chez Gladines')).toMatchObject({ shared: { name: 'Chez Gladines' } });
+  });
+
+  it('has no name when the link gives none', async () => {
+    expect(await sharedSpot()).toStrictEqual({
+      kind: 'address',
+      spot: LOUVRE,
+      address: RIVOLI_STREET,
+      shared: { outside: false }
+    });
+  });
+
+  it('stands in the cities covered', async () => {
+    expect(await sharedSpot('Chez Gladines')).toMatchObject({ shared: { outside: false } });
+  });
+
+  it('stands out of the cities covered', async () => {
+    expect(await sharedSpot('Place Bellecour', { longitude: 4.831_94, latitude: 45.757_78 })).toMatchObject({
+      shared: { outside: true }
+    });
   });
 });

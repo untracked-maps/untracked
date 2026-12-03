@@ -16,6 +16,7 @@ import {
   type InspectedSpot,
   inspectPoint,
   type LocatedSpot,
+  type SharedSpot,
   type Coordinates as SpotCoordinates
 } from '#features/places/abilities/inspect-point/domain/inspect-point';
 import { nearestAddress } from '#features/places/abilities/inspect-point/implementation/prerendered/nearest-address';
@@ -176,6 +177,7 @@ type Spots = {
   readonly sheetOpen: Observable<boolean>;
   readonly inspect: (spot: SpotCoordinates) => void;
   readonly locate: (located: LocatedSpot) => void;
+  readonly share: (shared: SharedSpot) => void;
   readonly dismiss: () => void;
   readonly closeSheets: () => void;
 };
@@ -187,16 +189,22 @@ type Sheets = {
   readonly alone: SheetsAlone;
 };
 
-const spotsInspected = ({ places, districts, dismissed, alone }: Sheets, addressesUrl: string): Spots => {
+const spotsInspected = (
+  { places, districts, dismissed, alone }: Sheets,
+  addressesUrl: string,
+  areas: readonly Area[]
+): Spots => {
   const inspected = new Subject<SpotCoordinates>();
   const located = new Subject<LocatedSpot>();
+  const shared = new Subject<SharedSpot>();
   const reverseGeocode = nearestAddress(prerenderedAddresses(fetchFile, addressesUrl));
-  const spot = inspectPoint({ reverseGeocode })({ inspected, located, dismissed });
+  const spot = inspectPoint({ reverseGeocode, areas })({ inspected, located, shared, dismissed });
   return {
     spot,
     sheetOpen: anySheetOpen({ place: places.sheet, spot, district: districts.sheet }),
     inspect: alone.opening('spot', (at: SpotCoordinates) => inspected.next(at)),
     locate: alone.opening('spot', (at: LocatedSpot) => located.next(at)),
+    share: alone.opening('spot', (at: SharedSpot) => shared.next(at)),
     dismiss: () => dismissed.next(),
     closeSheets: alone.closeAll
   };
@@ -404,7 +412,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     spot: () => dismissed.next()
   });
   const places = placeSheets(covered, notices, alone);
-  const spots = spotsInspected({ places, districts, dismissed, alone }, resolve('/data/addresses.json'));
+  const spots = spotsInspected({ places, districts, dismissed, alone }, resolve('/data/addresses.json'), data.areas);
   return {
     ...data,
     search: searchSources(covered),

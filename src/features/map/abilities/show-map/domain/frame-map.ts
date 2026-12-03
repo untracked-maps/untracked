@@ -1,4 +1,4 @@
-import { map, merge, type Observable, switchMap } from 'rxjs';
+import { EMPTY, map, merge, type Observable, switchMap } from 'rxjs';
 import type { Coordinates } from './show-map';
 
 type FramedDistrict = {
@@ -6,8 +6,14 @@ type FramedDistrict = {
   readonly outline: readonly Coordinates[];
 };
 
+type FramedView = {
+  readonly at: Coordinates;
+  readonly zoom: number;
+};
+
 type Framed =
   | { readonly kind: 'place'; readonly at: Coordinates }
+  | ({ readonly kind: 'view' } & FramedView)
   | { readonly kind: 'district'; readonly at: Coordinates }
   | { readonly kind: 'places'; readonly at: readonly [Coordinates, ...Coordinates[]] }
   | { readonly kind: 'outline'; readonly at: readonly [Coordinates, ...Coordinates[]] };
@@ -16,6 +22,7 @@ type FramingInputs = {
   readonly placesOpened: Observable<Coordinates>;
   readonly districtsOpened: Observable<FramedDistrict>;
   readonly placesListed: Observable<readonly [Coordinates, ...Coordinates[]]>;
+  readonly viewsOpened?: Observable<FramedView>;
 };
 
 type SheetCover =
@@ -155,6 +162,13 @@ const fitOf = (at: readonly [Coordinates, ...Coordinates[]], padding: Padding, f
   essential: false
 });
 
+const zoomOf = (framed: Framed, measures: MapMeasures): number => {
+  if (framed.kind === 'view') {
+    return framed.zoom;
+  }
+  return framed.kind === 'district' ? DISTRICT_ZOOM : Math.max(measures.zoom, PLACE_ZOOM);
+};
+
 const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
   if (framed.kind === 'places' || framed.kind === 'outline') {
     return fitOf(framed.at, paddingOf(measures, framed.kind === 'places' ? PLACES_MARGINS : DISTRICT_MARGINS), framed.kind);
@@ -162,7 +176,7 @@ const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
   return {
     kind: 'flight',
     center: framed.at,
-    zoom: framed.kind === 'district' ? DISTRICT_ZOOM : Math.max(measures.zoom, PLACE_ZOOM),
+    zoom: zoomOf(framed, measures),
     offset: offsetOf(measures),
     duration: framed.kind === 'district' ? DISTRICT_DURATION : FLIGHT_DURATION,
     essential: false
@@ -174,11 +188,12 @@ const districtFramed = ({ at, outline: [first, ...others] }: FramedDistrict): Fr
 
 const frameMap =
   ({ measure }: FrameMapPorts) =>
-  ({ placesOpened, districtsOpened, placesListed }: FramingInputs): Observable<CameraMove> =>
+  ({ placesOpened, districtsOpened, placesListed, viewsOpened = EMPTY }: FramingInputs): Observable<CameraMove> =>
     merge(
+      viewsOpened.pipe(map((view): Framed => ({ kind: 'view', ...view }))),
       placesOpened.pipe(map((at): Framed => ({ kind: 'place', at }))),
       districtsOpened.pipe(map(districtFramed)),
       placesListed.pipe(map((at): Framed => ({ kind: 'places', at })))
     ).pipe(switchMap((framed) => measure().pipe(map((measures) => moveOf(framed, measures)))));
 
-export { type CameraMove, type FramingInputs, frameMap, type MapMeasures };
+export { type CameraMove, type FramedView, type FramingInputs, frameMap, type MapMeasures };
