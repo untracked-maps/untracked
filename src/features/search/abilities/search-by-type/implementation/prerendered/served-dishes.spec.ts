@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Place } from '../../../domain/place';
-import { servesDish } from './dishes';
+import type { Place } from '../../../../domain/place';
+import { servesDish } from './served-dishes';
 
 const RESTAURANT: Place = {
   id: 'r',

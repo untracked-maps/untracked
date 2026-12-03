@@ -3,6 +3,7 @@ import { kindsOf } from '../../../../domain/categories';
 import type { Coordinates, LoadPlaces, Place } from '../../../../domain/place';
 import { nearestTo } from '../../domain/nearest-of-category';
 import type { AreaBounds, LoadPlacesIn } from '../../domain/places-in-area';
+import { servesDish } from './served-dishes';
 
 const HALF = 2;
 
@@ -18,13 +19,13 @@ const centreOf = ({ west, south, east, north }: AreaBounds): Coordinates => ({
 
 const prerenderedPlacesIn =
   (loadPlaces: LoadPlaces): LoadPlacesIn =>
-  ({ bbox, category, limit, keeps = (): boolean => true }): Observable<readonly Place[]> =>
+  ({ bbox, category, limit, dish }): Observable<readonly Place[]> =>
     loadPlaces().pipe(
       map((places) =>
         places
           .filter(({ kind }) => kindsOf(category).includes(kind))
           .filter(isIn(bbox))
-          .filter(keeps)
+          .filter((place) => dish === undefined || servesDish(dish)(place))
           .toSorted(nearestTo(centreOf(bbox)))
           .slice(0, limit)
       )

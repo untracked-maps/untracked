@@ -23,7 +23,9 @@ const MAP: MapArea = {
   bounds: { west: 2.29, south: 48.84, east: 2.31, north: 48.86 }
 };
 
-const loadPlacesIn: LoadPlacesIn = ({ keeps = (): boolean => true }) => of(PLACES.filter(keeps));
+const SERVING: Readonly<Record<string, readonly Place[]>> = { italian: PLACES.slice(0, 1) };
+
+const loadPlacesIn: LoadPlacesIn = ({ dish }) => of(SERVING[String(dish)] ?? PLACES);
 
 const lastOf = (choice: AskedCategory): KindSearch => {
   const seen: KindSearch[] = [];

@@ -1,7 +1,6 @@
 import type { Observable } from 'rxjs';
 import type { CategoryKey } from '../../../domain/categories';
 import type { Coordinates, Place } from '../../../domain/place';
-import { servesDish } from './dishes';
 
 type AreaBounds = {
   readonly west: number;
@@ -19,7 +18,7 @@ type PlacesQuery = {
   readonly bbox: AreaBounds;
   readonly category: CategoryKey;
   readonly limit: number;
-  readonly keeps?: (place: Place) => boolean;
+  readonly dish?: string | undefined;
 };
 
 type LoadPlacesIn = (query: PlacesQuery) => Observable<readonly Place[]>;
@@ -28,7 +27,7 @@ const queryOf = (
   bbox: AreaBounds,
   { category, dish }: { readonly category: CategoryKey; readonly dish?: string | undefined },
   limit: number
-): PlacesQuery => ({ bbox, category, limit, ...(dish === undefined ? {} : { keeps: servesDish(dish) }) });
+): PlacesQuery => ({ bbox, category, limit, dish });
 
 const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
