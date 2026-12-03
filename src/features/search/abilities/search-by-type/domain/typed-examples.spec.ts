@@ -1,7 +1,9 @@
 import type { Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { type ExampleForms, typedExamples } from './typed-examples';
+import { typedExamples } from './typed-examples';
+
+type ExampleForms = Parameters<ReturnType<typeof typedExamples>>[0];
 
 type Helpers = Pick<Parameters<Parameters<TestScheduler['run']>[0]>[0], 'hot' | 'expectObservable'>;
 

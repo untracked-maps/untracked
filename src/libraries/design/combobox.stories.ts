@@ -62,6 +62,20 @@ export const TheFieldHintsAtWhatToType: Story = {
   }
 };
 
+export const TheFieldShowsTheHintTypedForIt: Story = {
+  args: { typedHints: () => of('Apri') },
+  play: async () => {
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Apri'));
+  }
+};
+
+export const TheFieldHintsAgainOnceTheTypedHintIsErased: Story = {
+  args: { typedHints: () => of('Apri', '') },
+  play: async () => {
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Search a fruit'));
+  }
+};
+
 const HINTS = { long: 'Search a fruit, a vegetable or a nut', short: 'Fruit' };
 
 const narrowed = (canvasElement: HTMLElement, width: string): void => {

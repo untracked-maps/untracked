@@ -739,6 +739,42 @@ export const MomentsChooseTheHourOnTheDayShown: Story = {
   }
 };
 
+const wholeDay: unknown[] = [];
+
+export const MomentsChooseTheWholeDay: Story = {
+  args: { search: of(OPEN_TONIGHT), ...filtersRecordedIn(wholeDay) },
+  play: async () => {
+    await openMenu('Tonight 20:00');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time' }), 'All day');
+    expect(wholeDay).toEqual([{ day: 0 }]);
+  }
+};
+
+const OPEN_TODAY: KindSearch = {
+  ...FOUND,
+  places: [GARCIA],
+  filters: {
+    when: { kind: 'day', daysAhead: 0 },
+    active: [],
+    apartShown: true,
+    offered: [],
+    matching: 1,
+    apart: [NOEL],
+    apartCount: 1
+  }
+};
+
+const otherDay: unknown[] = [];
+
+export const MomentsKeepTheWholeDayOnTheDayChosen: Story = {
+  args: { search: of(OPEN_TODAY), ...filtersRecordedIn(otherDay) },
+  play: async () => {
+    await openMenu('Today');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Day' }), 'Thursday');
+    expect(otherDay).toEqual([{ day: 3 }]);
+  }
+};
+
 const menuClosings = new Subject<void>();
 
 export const MomentsCloseWhenAskedTo: Story = {
