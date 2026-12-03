@@ -1,3 +1,9 @@
+# [1.44.0](https://github.com/untracked-maps/untracked/compare/v1.43.0...v1.44.0) (2026-12-03)
+
+### Features
+
+* understand a moment, criteria and a dish typed with a category ([#272](https://github.com/untracked-maps/untracked/issues/272)) ([377c79a](https://github.com/untracked-maps/untracked/commit/377c79a10d2f880c34a90165fa0e4866eeb4fcc8)), closes [#271](https://github.com/untracked-maps/untracked/issues/271) [#271](https://github.com/untracked-maps/untracked/issues/271) [#93](https://github.com/untracked-maps/untracked/issues/93) [#93](https://github.com/untracked-maps/untracked/issues/93) [#248](https://github.com/untracked-maps/untracked/issues/248)
+
 # [1.43.0](https://github.com/untracked-maps/untracked/compare/v1.42.0...v1.43.0) (2026-12-02)
 
 ### Features
