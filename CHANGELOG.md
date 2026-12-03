@@ -1,3 +1,9 @@
+# [1.45.0](https://github.com/untracked-maps/untracked/compare/v1.44.0...v1.45.0) (2026-12-03)
+
+### Features
+
+* read a Google Maps or Apple Plans link pasted in the search ([#279](https://github.com/untracked-maps/untracked/issues/279)) ([da37bee](https://github.com/untracked-maps/untracked/commit/da37beefb29d09c55744a993f843a545e2781057)), closes [#278](https://github.com/untracked-maps/untracked/issues/278)
+
 # [1.44.0](https://github.com/untracked-maps/untracked/compare/v1.43.0...v1.44.0) (2026-12-03)
 
 ### Features
