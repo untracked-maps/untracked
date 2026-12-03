@@ -47,15 +47,15 @@ Then('the link opens the place {string}', function theLinkOpensThePlace(this: Li
 });
 
 Then(
-  'the link shows a shared position at {float}, {float} named {string}',
-  function theLinkShowsNamedPosition(this: LinkWorld, latitude: number, longitude: number, name: string) {
+  'the link gives a shared position at {float}, {float} named {string}',
+  function theLinkGivesNamedPosition(this: LinkWorld, latitude: number, longitude: number, name: string) {
     assert.deepEqual(pinOf(this.read), [latitude.toFixed(DECIMALS), longitude.toFixed(DECIMALS), name]);
   }
 );
 
 Then(
-  'the link shows a shared position at {float}, {float} with no name',
-  function theLinkShowsPosition(this: LinkWorld, latitude: number, longitude: number) {
+  'the link gives a shared position at {float}, {float} with no name',
+  function theLinkGivesPosition(this: LinkWorld, latitude: number, longitude: number) {
     assert.deepEqual(pinOf(this.read), [latitude.toFixed(DECIMALS), longitude.toFixed(DECIMALS), undefined]);
   }
 );

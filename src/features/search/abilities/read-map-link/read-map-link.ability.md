@@ -48,16 +48,16 @@
 ### Scenario: A place of that name stands 300 metres away
 
 - When the visitor pastes "https://maps.apple.com/?ll=48.85674,2.33263&q=Caf%C3%A9%20de%20Flore"
-- Then the link shows a shared position at 48.85674, 2.33263 named "Café de Flore"
+- Then the link gives a shared position at 48.85674, 2.33263 named "Café de Flore"
 
 ### Scenario: The place bears only some words of the name
 
 - When the visitor pastes "https://maps.apple.com/?ll=48.88,2.35&q=Caf%C3%A9%20de%20Flore"
-- Then the link shows a shared position at 48.88, 2.35 named "Café de Flore"
+- Then the link gives a shared position at 48.88, 2.35 named "Café de Flore"
 
 ### Scenario: The link is written in the middle of a message
 
-- When the visitor pastes "On se retrouve là : https://maps.apple.com/?ll=48.85404,2.33263&q=Caf%C3%A9%20de%20Flore à 20 h"
+- When the visitor pastes "On se retrouve là : https://maps.apple.com/?ll=48.85404,2.33263&q=Caf%C3%A9%20de%20Flore à 20 h"
 - Then the link opens the place "flore"
 
 ## Rule: A link to another spot shows a shared position
@@ -65,27 +65,27 @@
 ### Scenario: The place is missing from the map
 
 - When the visitor pastes "https://www.google.com/maps/place/Chez+Gladines/@48.8271,2.3500,17z/data=!4m6!3m5!8m2!3d48.82712!4d2.35107"
-- Then the link shows a shared position at 48.82712, 2.35107 named "Chez Gladines"
+- Then the link gives a shared position at 48.82712, 2.35107 named "Chez Gladines"
 
 ### Scenario: The link holds only coordinates
 
 - When the visitor pastes "https://www.google.com/maps?q=48.85404,2.33263"
-- Then the link shows a shared position at 48.85404, 2.33263 with no name
+- Then the link gives a shared position at 48.85404, 2.33263 with no name
 
 ### Scenario: The link searches coordinates
 
 - When the visitor pastes "https://www.google.com/maps/search/?api=1&query=48.8606,2.3376"
-- Then the link shows a shared position at 48.8606, 2.3376 with no name
+- Then the link gives a shared position at 48.8606, 2.3376 with no name
 
 ### Scenario: The link is a pin dropped in Google Maps
 
 - When the visitor pastes "https://www.google.fr/maps/place/48%C2%B051'14.5%22N+2%C2%B019'57.5%22E/@48.854,2.332,17z"
-- Then the link shows a shared position at 48.85403, 2.33264 with no name
+- Then the link gives a shared position at 48.85403, 2.33264 with no name
 
 ### Scenario: The link gives an address and a point
 
 - When the visitor pastes "https://maps.apple.com/?address=Place%20Bellecour,%2069002%20Lyon&ll=45.75778,4.83194"
-- Then the link shows a shared position at 45.75778, 4.83194 named "Place Bellecour, 69002 Lyon"
+- Then the link gives a shared position at 45.75778, 4.83194 named "Place Bellecour, 69002 Lyon"
 
 ## Rule: A link to a view moves the map there
 
