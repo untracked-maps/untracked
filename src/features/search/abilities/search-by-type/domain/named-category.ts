@@ -12,7 +12,9 @@ import {
 } from 'rxjs';
 import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
 import type { Where, Zone } from '../../../domain/zone';
-import type { FindCategory } from './category-words';
+import type { FindCategory, Request } from './category-words';
+import type { TableFilter } from './list-filters';
+import type { WallClock, When } from './moments';
 
 type LoadCategoryFinder = () => Observable<FindCategory>;
 
@@ -25,59 +27,83 @@ type NamedCategoryInputs = {
   readonly query: Observable<string>;
   readonly choice: Observable<CategoryChoice>;
   readonly where?: Observable<Where | undefined>;
+  readonly clock?: Observable<WallClock>;
 };
 
-type NamedCategory =
+type Asked = {
+  readonly when?: When;
+  readonly active?: readonly TableFilter[];
+  readonly dish?: string;
+};
+
+type NamedCategory = (
   | { readonly category: CategoryKey }
   | { readonly category: CategoryKey; readonly zone: Zone }
-  | { readonly category: CategoryKey; readonly unknown: string };
+  | { readonly category: CategoryKey; readonly unknown: string }
+) &
+  Asked;
+
+const UNTIMED: readonly CategoryKey[] = ['metro'];
+
+const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
 
 const FINDS_NOTHING: FindCategory = () => undefined;
 
-const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
+const loadedOnWake = <Finder>(load: () => Observable<Finder>, wake: Observable<void>, nothing: Finder): Observable<Finder> =>
   wake.pipe(
     take(1),
-    switchMap(() => loadCategoryFinder().pipe(take(1))),
-    catchError(() => of(FINDS_NOTHING)),
-    startWith(FINDS_NOTHING)
+    switchMap(() => load().pipe(take(1))),
+    catchError(() => of(nothing)),
+    startWith(nothing)
   );
+
+const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
+  loadedOnWake(loadCategoryFinder, wake, FINDS_NOTHING);
+
+const askedOf = ({ category, when, criteria, dish }: Request): NamedCategory =>
+  UNTIMED.includes(category)
+    ? { category }
+    : {
+        category,
+        ...(when === undefined ? {} : { when }),
+        ...(criteria === undefined ? {} : { active: criteria }),
+        ...(dish === undefined ? {} : { dish })
+      };
 
 const namedOf = (
   findCategory: FindCategory,
-  typed: string,
-  chosen: CategoryChoice,
-  where: Where | undefined
+  [typed, chosen, where, clock]: readonly [string, CategoryChoice, Where | undefined, WallClock]
 ): NamedCategory | undefined => {
-  const category = findCategory(typed, chosen);
-  if (category !== undefined || where === undefined) {
-    return category === undefined ? undefined : { category };
+  const request = findCategory(typed, chosen, clock);
+  if (request !== undefined || where === undefined) {
+    return request === undefined ? undefined : askedOf(request);
   }
-  const zoned = findCategory(where.what, chosen);
+  const zoned = findCategory(where.what, chosen, clock);
   if (zoned === undefined) {
     return undefined;
   }
-  return 'zone' in where ? { category: zoned, zone: where.zone } : { category: zoned, unknown: where.unknown };
+  const asked = askedOf(zoned);
+  return 'zone' in where ? { ...asked, zone: where.zone } : { ...asked, unknown: where.unknown };
 };
 
-const keyOf = (named: NamedCategory | undefined): string | undefined =>
-  named === undefined
-    ? undefined
-    : JSON.stringify([
-        named.category,
-        'zone' in named ? named.zone.name : undefined,
-        'unknown' in named ? named.unknown : undefined
-      ]);
+const keyOf = (named: NamedCategory | undefined): string => JSON.stringify([named]);
 
 const isSame = (first: NamedCategory | undefined, second: NamedCategory | undefined): boolean => keyOf(first) === keyOf(second);
 
 const namedCategory =
   ({ loadCategoryFinder }: NamedCategoryPorts) =>
-  ({ wake, query, choice, where = of(undefined) }: NamedCategoryInputs): Observable<NamedCategory | undefined> =>
-    combineLatest([finderOnWake(loadCategoryFinder, wake), query, choice, where.pipe(startWith(undefined))]).pipe(
-      map(([findCategory, typed, chosen, named]) => namedOf(findCategory, typed, chosen, named)),
+  ({
+    wake,
+    query,
+    choice,
+    where = of(undefined),
+    clock = of(SUNDAY_MIDNIGHT)
+  }: NamedCategoryInputs): Observable<NamedCategory | undefined> =>
+    combineLatest([finderOnWake(loadCategoryFinder, wake), query, choice, where.pipe(startWith(undefined)), clock]).pipe(
+      map(([findCategory, ...asked]) => namedOf(findCategory, asked)),
       startWith(undefined),
       distinctUntilChanged(isSame),
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-export { finderOnWake, type LoadCategoryFinder, type NamedCategory, namedCategory };
+export { finderOnWake, type LoadCategoryFinder, loadedOnWake, type NamedCategory, namedCategory };

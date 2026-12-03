@@ -7,6 +7,7 @@ import type { Coordinates, LoadPlaces, Place } from '../../domain/place';
 import type { Where, Zone } from '../../domain/zone';
 import { categoryNamedIn } from './domain/category-words';
 import type { ListChoice } from './domain/list-choice';
+import type { WallClock } from './domain/moments';
 import { type NamedCategory, namedCategory } from './domain/named-category';
 import { zoneFramedAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
@@ -19,6 +20,7 @@ type ZoneWorld = World & {
   namedInZone: NamedCategory | undefined;
   named: CategoryKey | undefined;
   choice: CategoryChoice | undefined;
+  clock: WallClock | undefined;
   search: KindSearch;
 };
 
@@ -65,7 +67,8 @@ When('the visitor types {string}', function theVisitorTypes(this: ZoneWorld, que
     wake: of(undefined),
     query: of(query),
     choice: of(this.choice ?? []),
-    where: of(this.where)
+    where: of(this.where),
+    clock: of(this.clock ?? { weekday: 3, minutes: 900 })
   }).subscribe((named) => {
     this.namedInZone = named;
     this.named = named?.category;

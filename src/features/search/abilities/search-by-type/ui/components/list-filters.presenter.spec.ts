@@ -101,34 +101,34 @@ describe('the line under the title, with a table filter', () => {
 
 describe('the line under the title, with a moment', () => {
   it('count the places open now', () => {
-    expect(filteredLineOf({ ...NONE, when: { kind: 'now' }, matching: 8 }, MONDAY)).toBe('8 open now');
+    expect(filteredLineOf({ ...NONE, when: { kind: 'now' }, matching: 8 }, MONDAY)).toBe('8 places open now');
   });
 
   it('count a single place open', () => {
-    expect(filteredLineOf({ ...NONE, when: { kind: 'now' }, matching: 1 }, MONDAY)).toBe('1 open now');
+    expect(filteredLineOf({ ...NONE, when: { kind: 'now' }, matching: 1 }, MONDAY)).toBe('1 place open now');
   });
 
   it('say no place is open at the moment', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 1, minutes: 750 }, matching: 0 }, MONDAY)).toBe(
-      'None open tomorrow at 12:30 in this area'
+      'No place open tomorrow at 12:30 in this area'
     );
   });
 
   it('call six in the evening tonight', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 0, minutes: 1080 } }, MONDAY)).toBe(
-      '12 open tonight at 18:00'
+      '12 places open tonight at 18:00'
     );
   });
 
   it('say the places open today', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 0, minutes: 750 } }, MONDAY)).toBe(
-      '12 open today at 12:30'
+      '12 places open today at 12:30'
     );
   });
 
   it('say the places open on a later day', () => {
     expect(filteredLineOf({ ...NONE, when: { kind: 'at', daysAhead: 3, minutes: 1200 } }, MONDAY)).toBe(
-      '12 open on Thursday at 20:00'
+      '12 places open on Thursday at 20:00'
     );
   });
 

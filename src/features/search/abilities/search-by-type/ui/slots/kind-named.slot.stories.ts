@@ -108,3 +108,31 @@ export const SaysThePlaceIsNotFound: Story = {
     );
   }
 };
+
+const ASKED: NamedCategory = { ...ELEVENTH, when: { kind: 'day', daysAhead: 1 }, active: ['takeaway'] };
+
+const BAKERIES_OPEN = /^Bakeries open/u;
+
+export const SaysWhatTheVisitorAsked: Story = {
+  args: { named: of(ASKED) },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: BAKERIES_OPEN })).toHaveAccessibleName(
+      'Bakeries open tomorrow with takeaway Arrondissement 11 · from the known hours'
+    );
+  }
+};
+
+const askedChosen: NamedCategory[] = [];
+
+export const ChoosesWhatTheVisitorAsked: Story = {
+  args: {
+    named: of(ASKED),
+    onChoose: (named: NamedCategory): void => {
+      askedChosen.push(named);
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: BAKERIES_OPEN }));
+    await waitFor(() => expect(askedChosen).toEqual([ASKED]));
+  }
+};

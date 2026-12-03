@@ -35,7 +35,7 @@ type OpeningStatus =
 
 type Later = {
   readonly daysAhead: number;
-  readonly minutes: number;
+  readonly minutes?: number;
 };
 
 type OpenRange = {
@@ -128,13 +128,27 @@ const statusOn = (read: OpeningHours, now: Date, until?: Date): OpeningStatus =>
 const statusAt = (hours: OsmOpeningHours, time: number): OpeningStatus =>
   statusOn(hours[READ], wallClockOf(time, hours.timeZone));
 
+const dayAfter = (day: Date, days: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
+
+const statusDuring = (read: OpeningHours, now: Date, daysAhead: number): OpeningStatus => {
+  const start = daysAhead === 0 ? now : dayAfter(now, daysAhead);
+  const intervals: readonly Interval[] = read.getOpenIntervals(start, dayAfter(start, 1));
+  const known = intervals.find(([, , unknown]) => !unknown);
+  if (known !== undefined) {
+    const from = Math.max(known[0].getTime(), start.getTime());
+    return statusOn(read, new Date(from), new Date(from + FARTHEST_CHANGE));
+  }
+  return intervals.length > 0 ? { state: 'uncertain' } : { state: 'closed' };
+};
+
 const statusLater = (hours: OsmOpeningHours, time: number, { daysAhead, minutes }: Later): OpeningStatus => {
   const now = wallClockOf(time, hours.timeZone);
+  if (minutes === undefined) {
+    return statusDuring(hours[READ], now, daysAhead);
+  }
   const then = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead, 0, minutes);
   return statusOn(hours[READ], then, new Date(then.getTime() + FARTHEST_CHANGE));
 };
-
-const dayAfter = (day: Date, days: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
 
 const hoursOfDay = (read: OpeningHours, start: Date): DayHours => {
   const end = dayAfter(start, 1);

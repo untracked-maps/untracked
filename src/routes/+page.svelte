@@ -3,6 +3,8 @@
   import {
     BehaviorSubject,
     combineLatest,
+    defer,
+    first,
     map,
     merge,
     NEVER,
@@ -10,6 +12,8 @@
     of,
     ReplaySubject,
     Subject,
+    shareReplay,
+    switchMap,
     take,
     tap
   } from 'rxjs';
@@ -97,6 +101,7 @@
   import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
   import { lazyCategoryWords } from '#features/search/abilities/search-by-type/implementation/lazy/lazy-category-words';
+  import { isAsked } from '#features/search/abilities/search-by-type/ui/components/asked.presenter';
   import { categoryPinAt } from '#features/search/abilities/search-by-type/ui/components/category-pin-at';
   import { kindPlacesOverlay } from '#features/search/abilities/search-by-type/ui/components/kind-places-overlay';
   import KindNamed from '#features/search/abilities/search-by-type/ui/slots/kind-named.slot.svelte';
@@ -227,12 +232,15 @@
     data.notices.tell({ text: m.customise_categories_added({ nom: name }) });
   };
 
-  const zoneNamed = nameZone({ loadWhereFinder: () => data.search.loadWhereFinder() })(searchInputs);
+  const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
+
+  const zoneNamed = nameZone({ loadWhereFinder: () => whereFinder })(searchInputs);
 
   const kindNamed = namedCategory({ loadCategoryFinder: lazyCategoryWords })({
     ...searchInputs,
     choice: categoryChoice,
-    where: zoneNamed
+    where: zoneNamed,
+    clock: defer(() => data.hours.list.clock)
   });
 
   const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
@@ -252,7 +260,7 @@
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
   const chooseNamed = (named: NamedCategory | undefined): void => {
-    if (named !== undefined && 'zone' in named) {
+    if (named !== undefined && ('zone' in named || isAsked(named))) {
       kindChoices.next(named);
       return;
     }
@@ -301,7 +309,11 @@
       choosePlace('search')(recent);
     };
 
-  const examples = searchExamples({ loadCategoryFinder: lazyCategoryWords })([m.search_examples_metro()])({
+  const examples = searchExamples({ loadCategoryFinder: lazyCategoryWords, loadWhereFinder: () => whereFinder })([
+    m.search_examples_restaurant(),
+    m.search_examples_bakery(),
+    m.search_examples_metro()
+  ])({
     wake: searchWakes,
     choice: categoryChoice,
     recentsKept: recents.pipe(map((kept) => kept.length > 0))
@@ -360,6 +372,20 @@
     acknowledge: (): void => acknowledgement?.acknowledge()
   };
 
+  const typedHints = (field: HTMLInputElement): Observable<string> =>
+    welcomeCard.shown.pipe(
+      first((shown) => !shown),
+      switchMap(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field')),
+      switchMap(({ typedExamplesIn }) =>
+        typedExamplesIn({
+          field,
+          style: getComputedStyle(field),
+          canvas: document.createElement('canvas').getContext('2d'),
+          media: globalThis
+        })(of(undefined), searchWakes)
+      )
+    );
+
   const photoSource = (path: string): string => `${resolve('/')}${path}`;
 
   const welcomeShown: Observable<boolean> = $derived(
@@ -382,9 +408,16 @@
       ready={browser}
       onOpen={data.closing.of('search').onToggle}
       closings={data.closing.of('search').closings}
+      {typedHints}
     >
       {#snippet lead(panel)}
-        <KindNamed named={kindNamed} choice={categoryChoice} onChoose={chooseNamed} onClear={(): void => panel.settle('')} />
+        <KindNamed
+          named={kindNamed}
+          choice={categoryChoice}
+          clock={data.hours.list.clock}
+          onChoose={chooseNamed}
+          onClear={(): void => panel.settle('')}
+        />
       {/snippet}
       {#snippet suggestions(panel)}
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />

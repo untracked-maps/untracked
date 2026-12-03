@@ -18,9 +18,16 @@ type PlacesQuery = {
   readonly bbox: AreaBounds;
   readonly category: CategoryKey;
   readonly limit: number;
+  readonly dish?: string | undefined;
 };
 
 type LoadPlacesIn = (query: PlacesQuery) => Observable<readonly Place[]>;
+
+const queryOf = (
+  bbox: AreaBounds,
+  { category, dish }: { readonly category: CategoryKey; readonly dish?: string | undefined },
+  limit: number
+): PlacesQuery => ({ bbox, category, limit, dish });
 
 const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
@@ -34,4 +41,4 @@ const UNSEEN: MapArea = {
   }
 };
 
-export { type AreaBounds, type LoadPlacesIn, type MapArea, UNSEEN };
+export { type AreaBounds, type LoadPlacesIn, type MapArea, queryOf, UNSEEN };

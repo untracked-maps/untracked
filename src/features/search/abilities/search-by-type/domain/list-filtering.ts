@@ -1,5 +1,6 @@
 import { map, merge, type Observable, of, scan, shareReplay, startWith, withLatestFrom } from 'rxjs';
 import type { ListKey } from '../../../domain/categories';
+import { type AskedCategory, keyOf, type ListChoice } from './list-choice';
 import type { TableFilter } from './list-filters';
 import { type MomentChoice, type WallClock, type When, whenOf } from './moments';
 
@@ -25,9 +26,15 @@ type Change = (chosen: Chosen) => Chosen;
 const NO_FILTERING: Chosen = { when: undefined, active: [], apartShown: false, category: undefined };
 
 const categoryChosen =
-  (category: ListKey | undefined): Change =>
-  ({ when }): Chosen =>
-    category === undefined ? NO_FILTERING : { ...NO_FILTERING, category, when };
+  (choice: ListChoice | undefined): Change =>
+  ({ when }): Chosen => {
+    const category = keyOf(choice);
+    if (category === undefined) {
+      return NO_FILTERING;
+    }
+    const asked: Partial<AskedCategory> = typeof choice === 'object' && 'category' in choice ? choice : {};
+    return { ...NO_FILTERING, category, when: asked.when ?? when, active: asked.active ?? [] };
+  };
 
 const momentChosen =
   (when: When | undefined): Change =>
@@ -45,7 +52,7 @@ const apartToggled =
   (chosen): Chosen => ({ ...chosen, apartShown: shown });
 
 const filteringOf = (
-  chosen$: Observable<ListKey | undefined>,
+  chosen$: Observable<ListChoice | undefined>,
   { moments = of(), toggled = of(), apartShown = of(), clock = of() }: FilteringInputs
 ): Observable<Chosen> =>
   merge(

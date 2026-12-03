@@ -58,4 +58,16 @@ describe('places of a category in an area, read from the places file', () => {
   it('keep the nearest to the centre of the area within the limit', async () => {
     expect(await idsIn([placeAt('far', 2.39, 48.89), placeAt('near', 2.351, 48.851)], 1)).toEqual(['near']);
   });
+
+  it('keep only the places that serve the dish asked', async () => {
+    const served = { ...placeAt('served', 2.35, 48.85, 'restaurant'), cuisine: 'thai' };
+    const places = [served, placeAt('other', 2.35, 48.85, 'restaurant')];
+    expect(
+      (
+        await firstValueFrom(
+          prerenderedPlacesIn(() => of(places))({ bbox: BBOX, category: 'restaurants', limit: 25, dish: 'thai' })
+        )
+      ).map(({ id }) => id)
+    ).toEqual(['served']);
+  });
 });

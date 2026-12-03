@@ -75,6 +75,9 @@ const momentLabelOf = (when: When | undefined, clock: WallClock): string => {
   if (when === undefined || when.kind === 'now') {
     return m.search_by_type_open_at();
   }
+  if (when.kind === 'day') {
+    return dayChoiceOf(clock, when.daysAhead);
+  }
   const heure = hourOf(when.minutes);
   if (when.daysAhead === 0) {
     return when.minutes >= EVENING_STARTS
@@ -86,9 +89,21 @@ const momentLabelOf = (when: When | undefined, clock: WallClock): string => {
     : m.search_by_type_moment_day({ jour: capitalised(weekdayOf(clock, when.daysAhead)), heure });
 };
 
+const dayTextOf = (clock: WallClock, daysAhead: number): string => {
+  if (daysAhead === 0) {
+    return m.search_by_type_when_today_all();
+  }
+  return daysAhead === 1
+    ? m.search_by_type_when_tomorrow_all()
+    : m.search_by_type_when_on_day({ jour: weekdayOf(clock, daysAhead) });
+};
+
 const whenTextOf = (when: When, clock: WallClock): string => {
   if (when.kind === 'now') {
     return m.search_by_type_when_now();
+  }
+  if (when.kind === 'day') {
+    return dayTextOf(clock, when.daysAhead);
   }
   const heure = hourOf(when.minutes);
   if (when.daysAhead === 0) {
@@ -146,4 +161,4 @@ const apartButtonOf = (filters: Filters): ApartButton | undefined => {
     : { label: apartLabelOf(apartShown, active.length === 0)({ count }), note: apartNoteOf(filters) };
 };
 
-export { apartButtonOf, dayChoiceOf, filteredLineOf, filterNameOf, hourOf, momentLabelOf };
+export { apartButtonOf, CRITERIA, dayChoiceOf, filteredLineOf, filterNameOf, hourOf, momentLabelOf, whenTextOf };

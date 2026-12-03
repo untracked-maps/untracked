@@ -3,16 +3,25 @@ type WallClock = {
   readonly minutes: number;
 };
 
-type Later = {
+type At = {
   readonly daysAhead: number;
   readonly minutes: number;
 };
 
-type When = { readonly kind: 'now' } | ({ readonly kind: 'at' } & Later);
+type Later = Pick<At, 'daysAhead'> & Partial<Pick<At, 'minutes'>>;
+
+type When = { readonly kind: 'now' } | ({ readonly kind: 'at' } & At) | { readonly kind: 'day'; readonly daysAhead: number };
+
+type TypedMoment = {
+  readonly ahead?: number;
+  readonly weekday?: number;
+  readonly minutes?: number;
+  readonly evening?: true;
+};
 
 type DayAndHour = {
   readonly day: number;
-  readonly minutes: number;
+  readonly minutes?: number;
 };
 
 type MomentChoice = 'now' | 'noon' | 'tonight' | 'tomorrow-night' | DayAndHour;
@@ -54,7 +63,9 @@ const whenOf = (choice: MomentChoice, { minutes }: WallClock): When => {
     case 'tomorrow-night':
       return at(1, EVENING);
     default:
-      return at(choice.minutes < NIGHT_ENDS ? choice.day + 1 : choice.day, choice.minutes);
+      return choice.minutes === undefined
+        ? { kind: 'day', daysAhead: choice.day }
+        : at(choice.minutes < NIGHT_ENDS ? choice.day + 1 : choice.day, choice.minutes);
   }
 };
 
@@ -64,10 +75,31 @@ const dayAndHourOf = (when: When | undefined): DayAndHour => {
   if (when === undefined || when.kind === 'now') {
     return DEFAULT_CHOICE;
   }
+  if (when.kind === 'day') {
+    return { day: when.daysAhead };
+  }
   return { day: when.minutes < NIGHT_ENDS ? when.daysAhead - 1 : when.daysAhead, minutes: when.minutes };
 };
 
-const laterOf = (when: When | undefined): Later | undefined =>
-  when?.kind === 'at' ? { daysAhead: when.daysAhead, minutes: when.minutes } : undefined;
+const laterOf = (when: When | undefined): Later | undefined => {
+  if (when?.kind === 'day') {
+    return { daysAhead: when.daysAhead };
+  }
+  return when?.kind === 'at' ? { daysAhead: when.daysAhead, minutes: when.minutes } : undefined;
+};
 
-export { DAY_CHOICES, dayAndHourOf, HOUR_CHOICES, hourChoiceAt, laterOf, type MomentChoice, type WallClock, type When, whenOf };
+export {
+  at,
+  DAY_CHOICES,
+  dayAndHourOf,
+  HOUR_CHOICES,
+  hourChoiceAt,
+  laterOf,
+  type MomentChoice,
+  NIGHT_ENDS,
+  NOW,
+  type TypedMoment,
+  type WallClock,
+  type When,
+  whenOf
+};

@@ -1,47 +1,75 @@
 <script lang="ts">
-  import { type Observable, of } from 'rxjs';
+  import { combineLatest, from, map, type Observable, of, switchMap } from 'rxjs';
   import { m } from '#i18n/messages';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import type { CategoryChoice } from '../../../../domain/categories';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
   import { zoneNameOf } from '../../../../ui/components/zone-names.presenter';
+  import type { WallClock } from '../../domain/moments';
   import type { NamedCategory } from '../../domain/named-category';
+  import { isAsked } from '../components/asked.presenter';
 
   type Props = {
     readonly named: Observable<NamedCategory | undefined>;
     readonly onChoose: (named: NamedCategory) => void;
     readonly onClear: () => void;
     readonly choice?: Observable<CategoryChoice>;
+    readonly clock?: Observable<WallClock>;
+  };
+
+  type Row = {
+    readonly chosen: NamedCategory;
+    readonly name: string;
+    readonly details: string;
   };
 
   const NO_NAME_GIVEN: CategoryChoice = [];
 
-  const { named, onChoose, onClear, choice = of(NO_NAME_GIVEN) }: Props = $props();
+  const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
+
+  const { named, onChoose, onClear, choice = of(NO_NAME_GIVEN), clock = of(SUNDAY_MIDNIGHT) }: Props = $props();
 
   const choose = (chosen: NamedCategory) => (): void => {
     onClear();
     onChoose(chosen);
   };
 
-  const detailsOf = (chosen: NamedCategory): string => {
+  const placeOf = (chosen: NamedCategory): string => {
     if ('zone' in chosen) {
       return zoneNameOf(chosen.zone);
     }
     return 'unknown' in chosen ? m.search_by_type_not_found({ lieu: chosen.unknown }) : m.search_by_type_near_centre();
   };
+
+  const askedRowOf = (chosen: NamedCategory, name: string, now: WallClock): Observable<Row> =>
+    from(import('../components/named-title.presenter')).pipe(
+      map(({ askedTitleOf, askedDetailsOf }) => ({
+        chosen,
+        name: askedTitleOf(chosen, name, now),
+        details: askedDetailsOf(chosen, placeOf(chosen))
+      }))
+    );
+
+  const rowOf = (chosen: NamedCategory | undefined, given: CategoryChoice, now: WallClock): Observable<Row | undefined> => {
+    if (chosen === undefined) {
+      return of(undefined);
+    }
+    const name = nameIn(given)(chosen.category);
+    if (isAsked(chosen)) {
+      return askedRowOf(chosen, name, now);
+    }
+    const shown = 'zone' in chosen || 'unknown' in chosen ? name : m.search_by_type_near_you({ types: name });
+    return of({ chosen, name: shown, details: placeOf(chosen) });
+  };
+
+  const row = $derived(combineLatest([named, choice, clock]).pipe(switchMap((asked) => rowOf(...asked))));
 </script>
 
-{#if $named !== undefined}
-  <SuggestionButton
-    name={'zone' in $named || 'unknown' in $named
-      ? nameIn($choice)($named.category)
-      : m.search_by_type_near_you({ types: nameIn($choice)($named.category) })}
-    details={detailsOf($named)}
-    onclick={choose($named)}
-  >
+{#if $row !== undefined}
+  <SuggestionButton name={$row.name} details={$row.details} onclick={choose($row.chosen)}>
     {#snippet icon()}
-      <CategoryDot category={$named.category} />
+      <CategoryDot category={$row.chosen.category} />
     {/snippet}
   </SuggestionButton>
 {/if}

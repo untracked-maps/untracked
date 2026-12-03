@@ -2,7 +2,7 @@ import { map, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
-import type { FindCategory } from './category-words';
+import type { FindCategory, Request } from './category-words';
 import { type LoadCategoryFinder, namedCategory } from './named-category';
 
 const CATEGORIES: Readonly<Record<string, CategoryKey>> = {
@@ -11,7 +11,11 @@ const CATEGORIES: Readonly<Record<string, CategoryKey>> = {
   pharmacie: 'pharmacies'
 };
 
-const findCategory: FindCategory = (query, choice) => choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query];
+const requestOf = (category: CategoryKey | undefined): Request | undefined =>
+  category === undefined ? undefined : { category };
+
+const findCategory: FindCategory = (query, choice) =>
+  requestOf(choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query]);
 
 type Inputs = {
   readonly wake?: string;
