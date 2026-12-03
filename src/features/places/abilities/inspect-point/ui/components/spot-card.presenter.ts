@@ -9,6 +9,7 @@ type SpotCard = {
   readonly subtitle: string;
   readonly address: string | undefined;
   readonly reportHref: string;
+  readonly outside: boolean;
 };
 
 const DECIMALS = 5;
@@ -54,12 +55,28 @@ const addressed = (spot: ShownSpot, address: string): Pick<SpotCard, 'title' | '
   return { title: street, subtitle: locality || coordinatesOf(spot.spot) };
 };
 
+const SHARED_SEPARATOR = ' · ';
+
+const shared = (spot: ShownSpot, address: string | undefined): Pick<SpotCard, 'title' | 'subtitle'> => {
+  const where = spot.shared?.outside === true ? [] : [address ?? unaddressed(spot).subtitle];
+  const parts = [...(spot.shared?.name === undefined ? [] : [spot.shared.name]), ...where];
+  return { title: m.inspect_point_shared(), subtitle: parts.join(SHARED_SEPARATOR) || coordinatesOf(spot.spot) };
+};
+
+const titlesOf = (spot: ShownSpot, address: string | undefined): Pick<SpotCard, 'title' | 'subtitle'> => {
+  if (spot.shared !== undefined) {
+    return shared(spot, address);
+  }
+  return address === undefined ? unaddressed(spot) : addressed(spot, address);
+};
+
 const cardOf = (spot: ShownSpot, line: AddressLine | undefined): SpotCard => {
   const address = addressesOf(spot, line).at(0);
   return {
-    ...(address === undefined ? unaddressed(spot) : addressed(spot, address)),
+    ...titlesOf(spot, address),
     address,
-    reportHref: noteHrefOf(spot.spot)
+    reportHref: noteHrefOf(spot.spot),
+    outside: spot.shared?.outside === true
   };
 };
 

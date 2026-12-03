@@ -60,6 +60,9 @@
           <div data-sheet-actions>
             <ButtonLink href={card.reportHref} external tone="soft"><WarningIcon />{m.inspect_point_report()}</ButtonLink>
           </div>
+          {#if card.outside}
+            <p class="contribute">{m.place_out_of_area()}</p>
+          {/if}
           <p class="contribute">
             {m.inspect_point_missing()}
             <a href={card.reportHref} rel="external">{m.inspect_point_report_on_openstreetmap()}</a>{m.inspect_point_free_map()}

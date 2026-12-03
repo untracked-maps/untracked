@@ -4,6 +4,7 @@
     BehaviorSubject,
     combineLatest,
     defer,
+    filter,
     first,
     map,
     merge,
@@ -12,6 +13,7 @@
     of,
     ReplaySubject,
     Subject,
+    share,
     shareReplay,
     switchMap,
     take,
@@ -37,6 +39,7 @@
   import { mapLibreBasemapEvents } from '#features/map/abilities/report-basemap-outage/implementation/maplibre/basemap-events';
   import BasemapOutage from '#features/map/abilities/report-basemap-outage/ui/slots/basemap-outage.slot.svelte';
   import { loadBikeLanesLayers } from '#features/map/abilities/show-bike-lanes/ui/components/bike-lanes-overlay';
+  import type { FramedView } from '#features/map/abilities/show-map/domain/frame-map';
   import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
@@ -89,6 +92,14 @@
   import { nameZone } from '#features/search/abilities/name-zone/domain/name-zone';
   import { districtOutlineLayers } from '#features/search/abilities/open-district/ui/components/district-outline';
   import DistrictSheetCard from '#features/search/abilities/open-district/ui/slots/district-sheet.slot.svelte';
+  import type { SharedLink } from '#features/search/abilities/read-map-link/domain/linked-place';
+  import {
+    type LinkEntered,
+    type OpenedLink,
+    readMapLink
+  } from '#features/search/abilities/read-map-link/domain/read-map-link';
+  import { lazyLinkFinder } from '#features/search/abilities/read-map-link/implementation/lazy/lazy-link-finder';
+  import MapLink from '#features/search/abilities/read-map-link/ui/slots/map-link.slot.svelte';
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
@@ -179,6 +190,17 @@
 
   const entries = new Subject<string>();
 
+  const linkEntries = new Subject<string>();
+
+  const pinsShared = new Subject<FramedView['at']>();
+
+  const viewsShared = new Subject<FramedView>();
+
+  const mapLink = readMapLink({ loadLinkFinder: lazyLinkFinder(() => data.search.loadPlaces()) })({
+    query: searchQueries,
+    entered: linkEntries
+  });
+
   const kindChoices = new Subject<ListChoice | undefined>();
 
   const kindMoments = new Subject<MomentChoice | undefined>();
@@ -243,7 +265,9 @@
     clock: defer(() => data.hours.list.clock)
   });
 
-  const categoryNamed = kindNamed.pipe(map((named) => named !== undefined));
+  const categoryNamed = combineLatest([kindNamed, mapLink.link]).pipe(
+    map(([named, link]) => named !== undefined || link !== undefined)
+  );
 
   const placeSearch = $derived(
     searchPlaces(data.search)({
@@ -255,7 +279,7 @@
     })
   );
 
-  const enter = (text: string): void => entries.next(text);
+  const enter = (text: string): void => linkEntries.next(text);
 
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
@@ -286,6 +310,38 @@
         chooseKind();
       }
     };
+
+  const openLink = (link: OpenedLink): void => {
+    if (link.kind === 'place') {
+      choosePlace('search')(link.place);
+    } else if (link.kind === 'pin') {
+      data.spots.share({ spot: link.at, ...(link.name === undefined ? {} : { name: link.name }) });
+      pinsShared.next(link.at);
+    } else {
+      viewsShared.next(link);
+    }
+  };
+
+  const chooseLink =
+    ({ settle, type }: ComboboxPanel) =>
+    (link: SharedLink): void => {
+      if (link.kind === 'name') {
+        type(link.name);
+      } else if (link.kind !== 'short') {
+        settle(link.kind === 'place' ? link.place.name : '');
+        openLink(link);
+      }
+    };
+
+  const actOnLink = (entered: LinkEntered): void => {
+    if (entered.kind === 'searched') {
+      entries.next(entered.text);
+    } else if (entered.kind === 'opened') {
+      openLink(entered.link);
+    }
+  };
+
+  const linkEntered = mapLink.entered.pipe(share());
 
   const actOn = (entered: Entered): void => {
     if (entered.kind === 'category') {
@@ -334,6 +390,7 @@
     const subscription = merge(
       recents,
       placeSearch.entered.pipe(tap(actOn)),
+      linkEntered.pipe(tap(actOnLink)),
       categoryChoice,
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
@@ -400,7 +457,7 @@
     <SearchPlaces
       state={placeSearch.states}
       onEnter={enter}
-      leavings={placeSearch.entered}
+      leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')))}
       onWake={wakeSearch}
       onQuery={searchFor}
       onChoose={choosePlace('search')}
@@ -411,6 +468,7 @@
       {typedHints}
     >
       {#snippet lead(panel)}
+        <MapLink link={mapLink.link} onChoose={chooseLink(panel)} />
         <KindNamed
           named={kindNamed}
           choice={categoryChoice}
@@ -546,7 +604,8 @@
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view, data.station.touched),
         framingOverlay({
-          placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces)),
+          placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
+          viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
           placesListed: placesFoundAt(kindSearch)
         }),

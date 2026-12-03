@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
-import { type Coordinates, type InspectedSpot, inspectPoint, type LocatedSpot } from './domain/inspect-point';
+import type { Area } from '../../domain/coverage';
+import { type Coordinates, type InspectedSpot, inspectPoint, type LocatedSpot, type SharedSpot } from './domain/inspect-point';
 import { nearestAddress } from './implementation/prerendered/nearest-address';
 import type { KnownAddress } from './implementation/prerendered/prerendered-addresses';
 
@@ -9,6 +10,8 @@ type InspectPointWorld = World & {
   addresses: Observable<readonly KnownAddress[]>;
   inspected: Subject<Coordinates>;
   located: Subject<LocatedSpot>;
+  shared: Subject<SharedSpot>;
+  areas?: readonly Area[];
   dismissed: Subject<void>;
   spot: InspectedSpot;
 };
@@ -19,10 +22,12 @@ const inspectionStarted = (world: InspectPointWorld): void => {
   }
   world.inspected = new Subject<Coordinates>();
   world.located = new Subject<LocatedSpot>();
+  world.shared = new Subject<SharedSpot>();
   world.dismissed = new Subject<void>();
-  inspectPoint({ reverseGeocode: nearestAddress(() => world.addresses) })({
+  inspectPoint({ reverseGeocode: nearestAddress(() => world.addresses), areas: world.areas ?? [] })({
     inspected: world.inspected,
     located: world.located,
+    shared: world.shared,
     dismissed: world.dismissed
   }).subscribe((spot) => {
     world.spot = spot;
@@ -114,4 +119,42 @@ Then('the visitor is told that the address is unavailable', function theAddressI
 
 Then('no spot is inspected', function noSpotIsInspected(this: InspectPointWorld) {
   assert.equal(this.spot.kind, 'none');
+});
+
+When(
+  'the visitor opens the shared position {string} at longitude {float} and latitude {float}',
+  function theVisitorOpensNamedSharedPosition(this: InspectPointWorld, name: string, longitude: number, latitude: number) {
+    inspectionStarted(this);
+    this.shared.next({ spot: { longitude, latitude }, name });
+  }
+);
+
+When(
+  'the visitor opens a shared position at longitude {float} and latitude {float}',
+  function theVisitorOpensSharedPosition(this: InspectPointWorld, longitude: number, latitude: number) {
+    inspectionStarted(this);
+    this.shared.next({ spot: { longitude, latitude } });
+  }
+);
+
+Then(
+  'the spot is the shared position {string}, in the cities covered',
+  function theSpotIsSharedInside(this: InspectPointWorld, name: string) {
+    assert.deepEqual(this.spot.kind === 'none' ? undefined : this.spot.shared, { name, outside: false });
+  }
+);
+
+Then(
+  'the spot is the shared position {string}, out of the cities covered',
+  function theSpotIsSharedOutside(this: InspectPointWorld, name: string) {
+    assert.deepEqual(this.spot.kind === 'none' ? undefined : this.spot.shared, { name, outside: true });
+  }
+);
+
+Then('the spot is a shared position with no name', function theSpotIsSharedWithNoName(this: InspectPointWorld) {
+  assert.deepEqual(this.spot.kind === 'none' ? undefined : this.spot.shared, { outside: false });
+});
+
+Then('the spot is not a shared position', function theSpotIsNotShared(this: InspectPointWorld) {
+  assert.equal(this.spot.kind === 'none' ? 'none' : this.spot.shared, undefined);
 });

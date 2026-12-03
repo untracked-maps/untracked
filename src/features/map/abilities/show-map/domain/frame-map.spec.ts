@@ -20,12 +20,14 @@ const LARGE: MapMeasures = {
 type Framed =
   | { readonly kind: 'place'; readonly at: Coordinates }
   | { readonly kind: 'district'; readonly at: Coordinates; readonly outline?: readonly Coordinates[] }
-  | { readonly kind: 'places'; readonly at: readonly [Coordinates, ...Coordinates[]] };
+  | { readonly kind: 'places'; readonly at: readonly [Coordinates, ...Coordinates[]] }
+  | { readonly kind: 'view'; readonly at: Coordinates; readonly zoom: number };
 
 const inputsOf = (framed: Framed): FramingInputs => ({
   placesOpened: framed.kind === 'place' ? of(framed.at) : EMPTY,
   districtsOpened: framed.kind === 'district' ? of({ at: framed.at, outline: framed.outline ?? [] }) : EMPTY,
-  placesListed: framed.kind === 'places' ? of(framed.at) : EMPTY
+  placesListed: framed.kind === 'places' ? of(framed.at) : EMPTY,
+  ...(framed.kind === 'view' ? { viewsOpened: of({ at: framed.at, zoom: framed.zoom }) } : {})
 });
 
 const moveOf = (framed: Framed, measures: MapMeasures): Promise<CameraMove> =>
@@ -116,6 +118,20 @@ const MARAIS_OUTLINE: readonly Coordinates[] = [
   { longitude: 2.362, latitude: 48.866 },
   { longitude: 2.35, latitude: 48.852 }
 ];
+
+describe('the flight to a view', () => {
+  it('flies to the centre of the view', async () => {
+    expect(await moveOf({ kind: 'view', at: LOUVRE, zoom: 15 }, PHONE)).toMatchObject({ kind: 'flight', center: LOUVRE });
+  });
+
+  it('shows the zoom of the view, even farther than the map', async () => {
+    expect(await moveOf({ kind: 'view', at: LOUVRE, zoom: 11 }, PHONE)).toMatchObject({ zoom: 11 });
+  });
+
+  it('flies in 800 ms', async () => {
+    expect(await moveOf({ kind: 'view', at: LOUVRE, zoom: 15 }, PHONE)).toMatchObject({ duration: 800 });
+  });
+});
 
 describe('the frame of a district without an outline', () => {
   it('flies to the district', async () => {
