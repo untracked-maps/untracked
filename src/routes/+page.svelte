@@ -376,7 +376,14 @@
     welcomeCard.shown.pipe(
       first((shown) => !shown),
       switchMap(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field')),
-      switchMap(({ typedExamplesIn }) => typedExamplesIn(field, of(undefined), searchWakes))
+      switchMap(({ typedExamplesIn }) =>
+        typedExamplesIn({
+          field,
+          style: getComputedStyle(field),
+          canvas: document.createElement('canvas').getContext('2d'),
+          media: globalThis
+        })(of(undefined), searchWakes)
+      )
     );
 
   const photoSource = (path: string): string => `${resolve('/')}${path}`;
