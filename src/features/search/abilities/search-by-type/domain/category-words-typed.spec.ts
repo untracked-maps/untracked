@@ -14,12 +14,20 @@ describe('a moment typed with a category', () => {
     expect(categoryNamedIn(query, [])?.when).toEqual({ kind: 'at', daysAhead: 0, minutes });
   });
 
-  it.each(['café 24h', 'café 21h60', 'café 21 h 60', 'café 21 60', 'café 21', 'café 123h'])(
-    'reads no hour in "%s"',
-    (query) => {
-      expect(categoryNamedIn(query, [])).toBeUndefined();
-    }
-  );
+  it.each([
+    'café 24h',
+    'café 21h60',
+    'café 21 h 60',
+    'café 21 60',
+    'café 21',
+    'café 123h',
+    'café 21h30x',
+    'café 1e1 h',
+    'café 21 0e10',
+    'café 21 10e0'
+  ])('reads no hour in "%s"', (query) => {
+    expect(categoryNamedIn(query, [])).toBeUndefined();
+  });
 
   it.each([
     ['café aujourd’hui', { kind: 'day', daysAhead: 0 }],
@@ -33,6 +41,10 @@ describe('a moment typed with a category', () => {
     ['café ouvert demain 9h', { kind: 'at', daysAhead: 1, minutes: 540 }]
   ])('reads "%s" on a Sunday at midnight', (query, when) => {
     expect(categoryNamedIn(query, [])?.when).toEqual(when);
+  });
+
+  it('reads the evening as now once it has begun', () => {
+    expect(categoryNamedIn('bar ce soir', [], { weekday: 3, minutes: 1380 })?.when).toEqual({ kind: 'now' });
   });
 
   it('reads a moment from the clock told', () => {
@@ -60,12 +72,20 @@ describe('criteria typed with a category', () => {
     expect(categoryNamedIn('café avec terrasse à emporter', [])?.criteria).toEqual(['terrace', 'takeaway']);
   });
 
+  it('include the vegetarian dishes', () => {
+    expect(categoryNamedIn('restaurant végétarien', [])?.criteria).toEqual(['vegetarian']);
+  });
+
+  it('follow a moment of two words', () => {
+    expect(categoryNamedIn('café après-midi avec terrasse', [])?.criteria).toEqual(['terrace']);
+  });
+
   it('are told once each', () => {
     expect(categoryNamedIn('restaurant accessible en fauteuil', [])?.criteria).toEqual(['wheelchair']);
   });
 
   it('are none when none is typed', () => {
-    expect(categoryNamedIn('café', [])).toEqual({ category: 'cafes' });
+    expect(categoryNamedIn('café', [])).toStrictEqual({ category: 'cafes' });
   });
 });
 

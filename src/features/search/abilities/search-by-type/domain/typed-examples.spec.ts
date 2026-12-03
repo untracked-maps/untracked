@@ -42,6 +42,19 @@ describe('the examples typed in the empty search field', () => {
     });
   });
 
+  it('are the short forms when one of the long ones does not fit', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(
+          typedExamples({ fits: (text) => text === 'c', still: false })(FORMS)({
+            start: helpers.hot('s', { s: undefined }),
+            stop: helpers.hot('-')
+          })
+        )
+        .toBe('932ms d 849ms (ee|)', TYPED);
+    });
+  });
+
   it('wait for the start', () => {
     scheduler().run((helpers) => {
       helpers

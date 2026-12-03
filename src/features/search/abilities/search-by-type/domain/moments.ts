@@ -13,7 +13,6 @@ type Later = Pick<At, 'daysAhead'> & Partial<Pick<At, 'minutes'>>;
 type When = { readonly kind: 'now' } | ({ readonly kind: 'at' } & At) | { readonly kind: 'day'; readonly daysAhead: number };
 
 type TypedMoment = {
-  readonly now?: true;
   readonly ahead?: number;
   readonly weekday?: number;
   readonly minutes?: number;

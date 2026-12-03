@@ -31,30 +31,30 @@ const askedIn = (query: string, withClock: boolean, findCategory = findRequest):
 
 describe('category named with what was asked', () => {
   it('is open at the moment asked', async () => {
-    expect(await askedIn('pharmacie ouverte', true)).toEqual({ category: 'pharmacies', when: { kind: 'now' } });
+    expect(await askedIn('pharmacie ouverte', true)).toStrictEqual({ category: 'pharmacies', when: { kind: 'now' } });
   });
 
   it('keeps the criteria asked as filters', async () => {
-    expect(await askedIn('café avec terrasse', true)).toEqual({ category: 'cafes', active: ['terrace'] });
+    expect(await askedIn('café avec terrasse', true)).toStrictEqual({ category: 'cafes', active: ['terrace'] });
   });
 
   it('keeps the dish asked', async () => {
-    expect(await askedIn('italien', true)).toEqual({ category: 'restaurants', dish: 'italian' });
+    expect(await askedIn('italien', true)).toStrictEqual({ category: 'restaurants', dish: 'italian' });
   });
 
   it('drops the moment and the criteria of the Métro', async () => {
-    expect(await askedIn('métro ouvert avec terrasse', true)).toEqual({ category: 'metro' });
+    expect(await askedIn('métro ouvert avec terrasse', true)).toStrictEqual({ category: 'metro' });
   });
 
   it('reads a day from the clock of Paris', async () => {
-    expect(await askedIn('boulangerie dimanche', true, categoryNamedIn)).toEqual({
+    expect(await askedIn('boulangerie dimanche', true, categoryNamedIn)).toStrictEqual({
       category: 'bakeries',
       when: { kind: 'day', daysAhead: 4 }
     });
   });
 
-  it('reads a day from Sunday when no clock is told', async () => {
-    expect(await askedIn('boulangerie dimanche', false, categoryNamedIn)).toEqual({
+  it('reads the week from a Sunday when no clock is told, so Sunday is today', async () => {
+    expect(await askedIn('boulangerie dimanche', false, categoryNamedIn)).toStrictEqual({
       category: 'bakeries',
       when: { kind: 'day', daysAhead: 0 }
     });
@@ -70,6 +70,6 @@ describe('category named with what was asked', () => {
           where: of({ what: 'pharmacie ouverte', zone: ZONE })
         })
       )
-    ).toEqual({ category: 'pharmacies', when: { kind: 'now' }, zone: ZONE });
+    ).toStrictEqual({ category: 'pharmacies', when: { kind: 'now' }, zone: ZONE });
   });
 });

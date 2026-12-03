@@ -8,7 +8,7 @@ const WEDNESDAY_LATE: WallClock = { weekday: 3, minutes: 1410 };
 
 describe('the moment typed', () => {
   it('is now when only « ouvert » is typed', () => {
-    expect(whenTyped({ now: true }, WEDNESDAY_AFTERNOON)).toEqual({ kind: 'now' });
+    expect(whenTyped({}, WEDNESDAY_AFTERNOON)).toEqual({ kind: 'now' });
   });
 
   it('is a whole day when a day comes without an hour', () => {
@@ -59,7 +59,7 @@ describe('the hour typed with a day', () => {
     });
   });
 
-  it('is that day from six', () => {
+  it('counts an hour from six as the day typed, not the night before', () => {
     expect(whenTyped({ weekday: 6, minutes: 360 }, WEDNESDAY_AFTERNOON)).toEqual({ kind: 'at', daysAhead: 3, minutes: 360 });
   });
 

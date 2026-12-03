@@ -60,18 +60,18 @@ const hourMatch = (hour: string | undefined, minute: string | undefined, size: n
     : undefined;
 };
 
-const hourAt = ([first = '', second = '', third = '']: readonly string[]): Match | undefined => {
-  const written = HOUR.exec(first)?.groups;
+const hourAt = ([first, second, third]: readonly (string | undefined)[]): Match | undefined => {
+  const written = HOUR.exec(String(first))?.groups;
   if (written !== undefined) {
     return hourMatch(written['hour'], written['minute'], ONE_WORD);
   }
-  if (!NUMBER.test(first)) {
+  if (!NUMBER.test(String(first))) {
     return undefined;
   }
   if (second === 'h') {
-    return MINUTE.test(third) ? hourMatch(first, third, THREE_WORDS) : hourMatch(first, undefined, TWO_WORDS);
+    return MINUTE.test(String(third)) ? hourMatch(first, third, THREE_WORDS) : hourMatch(first, undefined, TWO_WORDS);
   }
-  return MINUTE.test(second) ? hourMatch(first, second, TWO_WORDS) : undefined;
+  return MINUTE.test(String(second)) ? hourMatch(first, second, TWO_WORDS) : undefined;
 };
 
 const phraseMatch = (phrase: string, size: number): Match | undefined => {
@@ -81,7 +81,7 @@ const phraseMatch = (phrase: string, size: number): Match | undefined => {
     DAYS.has(phrase) ? { moment: { ahead: Number(DAYS.get(phrase)) } } : undefined,
     WEEKDAYS.has(phrase) ? { moment: { weekday: Number(WEEKDAYS.get(phrase)) } } : undefined,
     part === undefined ? undefined : { moment: { minutes: part, ...(EVENINGS.has(phrase) ? { evening: true } : {}) } },
-    NOW.has(phrase) ? { moment: { now: true } } : undefined,
+    NOW.has(phrase) ? { moment: {} } : undefined,
     isCriterion(criterion) ? { criterion } : undefined,
     DISHES.has(phrase) ? { dish: String(DISHES.get(phrase)) } : undefined
   ];
@@ -97,10 +97,10 @@ const leadMatchOf = (words: readonly string[]): Match | undefined => {
   return match === undefined ? matchOf(words) : { ...match, size: match.size + 1 };
 };
 
-const withPiece = (typed: Typed, { moment, criterion, dish }: Piece): Typed => ({
+const withPiece = (typed: Typed, { moment, criterion, ...dish }: Piece): Typed => ({
   ...typed,
   ...(moment === undefined ? {} : { moment: { ...typed.moment, ...moment } }),
-  ...(dish === undefined ? {} : { dish }),
+  ...dish,
   criteria: criterion === undefined || typed.criteria.includes(criterion) ? typed.criteria : [...typed.criteria, criterion]
 });
 
@@ -108,7 +108,7 @@ const typedOf = (words: readonly string[], kept: (word: string) => boolean, type
   if (words.length === 0) {
     return typed;
   }
-  const [first = ''] = words;
+  const first = String(words[0]);
   const match = kept(first) ? undefined : leadMatchOf(words);
   return match === undefined
     ? typedOf(words.slice(1), kept, { ...typed, rest: [...typed.rest, first] })
