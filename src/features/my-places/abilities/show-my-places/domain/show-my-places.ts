@@ -32,7 +32,10 @@ const placesIn = ({ id, icon, colour, places }: PlaceList): readonly MyPlace[] =
 const isFirstOf = (place: MyPlace, index: number, all: readonly MyPlace[]): boolean =>
   all.findIndex(isSamePlace(place)) === index;
 
-const myPlacesIn = (lists: PlaceLists): readonly MyPlace[] => lists.toSorted(byPrecedence).flatMap(placesIn).filter(isFirstOf);
+const isOnMap = ({ hidden }: PlaceList): boolean => hidden !== true;
+
+const myPlacesIn = (lists: PlaceLists): readonly MyPlace[] =>
+  lists.filter(isOnMap).toSorted(byPrecedence).flatMap(placesIn).filter(isFirstOf);
 
 const isListed =
   (listed: readonly SavedPlace[] | undefined) =>

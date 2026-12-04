@@ -38,11 +38,17 @@ const NORTH_PER_METRE = 1 / METRES_PER_DEGREE_OF_LATITUDE;
 
 const GRAND_PALAIS = { longitude: 2.3125, latitude: 48.8661 };
 
-const placeNamed = (name: string, metresNorth = 0): SavedPlace => ({
-  id: metresNorth === 0 ? name : `${name} ${metresNorth}`,
-  name,
-  coordinates: { ...GRAND_PALAIS, latitude: GRAND_PALAIS.latitude + metresNorth * NORTH_PER_METRE }
-});
+const PLACE_AWAY = /^(?<name>.+) (?<metres>\d+) m away$/u;
+
+const placeNamed = (written: string, metresNorth = 0): SavedPlace => {
+  const { name = written, metres = String(metresNorth) } = PLACE_AWAY.exec(written)?.groups ?? {};
+  const north = Number(metres);
+  return {
+    id: north === 0 ? name : `${name} ${north}`,
+    name,
+    coordinates: { ...GRAND_PALAIS, latitude: GRAND_PALAIS.latitude + north * NORTH_PER_METRE }
+  };
+};
 
 const shownName = (list: PlaceList): string => list.name ?? FAVOURITES_NAME;
 
@@ -92,7 +98,6 @@ const listNamed = (world: SavePlaceWorld, name: string): PlaceList => {
 };
 
 const namesIn = (places: readonly SavedPlace[]): string => places.map(({ name }) => name).join(', ');
-
 const startingWith = (world: SavePlaceWorld, stored: PlaceLists, refusing: boolean): void => {
   world.stored = stored;
   world.refusing = refusing;
@@ -169,10 +174,6 @@ Then('the list {string} holds {string}', function theListHolds(this: SavePlaceWo
 Then('the visitor is told the place was saved in {string}', function theVisitorIsToldSaved(this: SavePlaceWorld, name: string) {
   const { told } = lastShown(this);
   assert.equal(told?.kind === 'saved' ? shownName(told.list) : told?.kind, name);
-});
-
-Then('the visitor is told the list was made', function theVisitorIsToldMade(this: SavePlaceWorld) {
-  assert.equal(lastShown(this).told?.kind, 'made');
 });
 
 Then('the visitor is told the place left their places', function theVisitorIsToldLeft(this: SavePlaceWorld) {

@@ -60,6 +60,7 @@
   import type { ListInUse } from '#features/my-places/abilities/save-place/domain/lists-in-use';
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
   import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
+  import type { ToldNotice } from '#features/my-places/abilities/save-place/ui/components/list-names.presenter';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
@@ -68,7 +69,7 @@
   import { myPlaceAt } from '#features/my-places/abilities/show-my-places/ui/components/my-place-at';
   import { myPlacesOverlay } from '#features/my-places/abilities/show-my-places/ui/components/my-places-overlay';
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
-  import type { PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
+  import type { Coordinates, PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
@@ -275,11 +276,11 @@
 
   const listEdits = new Subject<ListEdit>();
 
-  type ShownLists = { readonly lists: PlaceLists; readonly inUse: readonly ListInUse[]; readonly told?: string };
+  type ShownLists = { readonly lists: PlaceLists; readonly inUse: readonly ListInUse[]; readonly told?: ToldNotice };
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
-        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, toldText }] = await Promise.all([
+        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, toldNotice }] = await Promise.all([
           import('#features/my-places/abilities/save-place/domain/save-place'),
           import('#features/my-places/abilities/save-place/implementation/browser/local-lists'),
           import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
@@ -289,7 +290,7 @@
         return savePlace(ports)({ edits: listEdits }).pipe(
           map(
             ({ lists, inUse, told }): ShownLists =>
-              told === undefined ? { lists, inUse } : { lists, inUse, told: toldText(told) }
+              told === undefined ? { lists, inUse } : { lists, inUse, told: toldNotice(told) }
           )
         );
       }).pipe(
@@ -301,6 +302,8 @@
   const placeLists: Observable<PlaceLists> = shownLists.pipe(map(({ lists }) => lists));
 
   const editLists = (edit: ListEdit): void => listEdits.next(edit);
+
+  const listsFramed = new Subject<readonly [Coordinates, ...Coordinates[]]>();
 
   const openPlaceId: Observable<string | undefined> = $derived(
     data.places.sheet.pipe(map((sheet) => openedPlaceOf(sheet)?.id))
@@ -338,7 +341,11 @@
 
   const tellSaved = ({ told }: ShownLists): void => {
     if (told !== undefined) {
-      data.notices.tell({ text: told, action: { label: m.notice_undo(), run: () => listEdits.next({ kind: 'undone' }) } });
+      data.notices.tell(
+        told.undoable
+          ? { text: told.text, action: { label: m.notice_undo(), run: () => listEdits.next({ kind: 'undone' }) } }
+          : { text: told.text }
+      );
     }
   };
 
@@ -624,8 +631,12 @@
     <MyPlaces
       open={myPlacesOpen}
       lists={myPlacesLists}
-      onMake={(name): void => listEdits.next({ kind: 'made', name })}
+      onEdit={editLists}
       onClose={closeMyPlaces}
+      {position}
+      {views}
+      onOpenPlace={(known): void => data.places.open({ id: known.id, from: 'map', known })}
+      onFrame={(places): void => listsFramed.next(places)}
       covered={listsCovered}
       onSheetHeight={data.sheetHeights.of('my places')}
       closings={data.closing.of('my places').closings}
@@ -743,7 +754,7 @@
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
           viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: placesFoundAt(kindSearch)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed)
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),

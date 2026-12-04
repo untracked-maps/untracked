@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
-import { addedText, foldedOf, isFoldable, refusalOf } from './my-places.presenter';
+import { foldedOf, isFoldable, lastDoneText, refusalOf } from './my-places.presenter';
 
 const listNumbered = (number: number): ListInUse => ({
   list: { id: `list-${number}`, name: String(number), icon: 'star', colour: '#E0862F', places: [] }
@@ -11,7 +11,11 @@ const listsOf = (count: number): readonly ListInUse[] => Array.from({ length: co
 
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
 
-const addedAgo = (addedDaysAgo: number): string | undefined => addedText({ list: FAVOURITES, addedDaysAgo });
+const addedAgo = (daysAgo: number): string | undefined =>
+  lastDoneText({ list: FAVOURITES, lastDone: { done: 'added', daysAgo } });
+
+const openedAgo = (daysAgo: number): string | undefined =>
+  lastDoneText({ list: FAVOURITES, lastDone: { done: 'opened', daysAgo } });
 
 describe('the lists of my places', () => {
   it('are all shown up to five', () => {
@@ -49,7 +53,21 @@ describe('the day a place was added to a list', () => {
   });
 
   it('is not told when unknown', () => {
-    expect(addedText({ list: FAVOURITES })).toBeUndefined();
+    expect(lastDoneText({ list: FAVOURITES })).toBeUndefined();
+  });
+});
+
+describe('the day a list was opened', () => {
+  it('is today', () => {
+    expect(openedAgo(0)).toBe('Opened today');
+  });
+
+  it('is yesterday', () => {
+    expect(openedAgo(1)).toBe('Opened yesterday');
+  });
+
+  it('is a number of days ago', () => {
+    expect(openedAgo(5)).toBe('Opened 5 days ago');
   });
 });
 

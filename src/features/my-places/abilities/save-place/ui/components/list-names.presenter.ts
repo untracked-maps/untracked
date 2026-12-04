@@ -17,12 +17,33 @@ const listsNamed = (lists: PlaceLists): string =>
     lists: new Intl.ListFormat(getLocale(), { style: 'narrow', type: 'conjunction' }).format(lists.map(listName))
   });
 
-const TOLD: Readonly<Record<Exclude<Told['kind'], 'saved'>, () => string>> = {
-  left: m.save_place_left,
-  made: m.my_places_list_made
+type ToldNotice = {
+  readonly text: string;
+  readonly undoable: boolean;
 };
 
-const toldText = (told: Told): string =>
-  told.kind === 'saved' ? m.save_place_saved_in({ list: listName(told.list) }) : TOLD[told.kind]();
+const toldText = (told: Told): string => {
+  switch (told.kind) {
+    case 'left':
+      return m.save_place_left();
+    case 'made':
+      return m.my_places_list_made();
+    case 'saved':
+      return m.save_place_saved_in({ list: listName(told.list) });
+    case 'takenOut':
+      return m.my_places_taken_out({ place: told.place.name, list: listName(told.list) });
+    case 'deleted':
+      return m.my_places_list_deleted({ list: listName(told.list) });
+    case 'hidden':
+      return m.my_places_hidden_on_map({ list: listName(told.list) });
+    default:
+      return m.my_places_shown_on_map({ list: listName(told.list) });
+  }
+};
 
-export { favouritesName, listName, listsNamed, placesCounted, toldText };
+const toldNotice = (told: Told): ToldNotice => ({
+  text: toldText(told),
+  undoable: told.kind !== 'hidden' && told.kind !== 'shown'
+});
+
+export { favouritesName, listName, listsNamed, placesCounted, type ToldNotice, toldNotice };

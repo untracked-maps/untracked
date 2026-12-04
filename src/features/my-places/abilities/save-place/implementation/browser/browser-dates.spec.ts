@@ -66,3 +66,35 @@ describe('the day a place was added to a list kept on this device', () => {
     expect(await dayRead('2026-02-28')).toBe('2026-02-28');
   });
 });
+
+const openedRead = async (openedOn: unknown): Promise<string | undefined> =>
+  (await firstRead({ ...FAVOURITES, openedOn }))?.openedOn;
+
+const hiddenRead = async (hidden: unknown): Promise<boolean | undefined> =>
+  (await firstRead({ ...FAVOURITES, hidden }))?.hidden;
+
+describe('the day a list kept on this device was opened', () => {
+  it('is read when it is a day', async () => {
+    expect(await openedRead('2026-12-03')).toBe('2026-12-03');
+  });
+
+  it('is skipped when it is not a day', async () => {
+    expect(await openedRead('hier')).toBeUndefined();
+  });
+});
+
+describe('a list kept hidden on the map', () => {
+  it('is read hidden', async () => {
+    expect(await hiddenRead(true)).toBe(true);
+  });
+
+  it('is read shown when hidden is not true', async () => {
+    expect(await hiddenRead('true')).toBeUndefined();
+  });
+});
+
+describe('the pictogram of a list kept on this device', () => {
+  it('is read among the ten', async () => {
+    expect((await firstRead({ ...FAVOURITES, id: 'list-1', icon: 'book' }))?.icon).toBe('book');
+  });
+});

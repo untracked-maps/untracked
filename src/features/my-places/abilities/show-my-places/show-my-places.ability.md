@@ -2,7 +2,8 @@
 
 > The places the visitor saved stay on the map, each once, with the
 > pictogram and the colour of one of its lists. The visitor can hide them
-> all. While a category is chosen, only those of its list stay.
+> all, or the places of one list. While a category is chosen, only those of
+> its list stay.
 
 ## Rule: Each saved place shows once, with one of its lists
 
@@ -132,3 +133,42 @@
 - When the visitor hides their places on the map
 - And the map shows the places "Grand Palais, Petit Palais"
 - Then the other places shown are "Grand Palais, Petit Palais"
+
+## Rule: The visitor can hide one list on the map
+
+### Scenario: The places of a hidden list leave the map
+
+- Given the lists on this device
+  | list    | used | places       | hidden |
+  | ------- | ---- | ------------ | ------ |
+  | Favoris |      | Grand Palais |        |
+  | Musées  | 1    | Louvre       | yes    |
+- Then the map shows my places "Grand Palais in Favoris"
+
+### Scenario: A place of a hidden list stays with a list shown
+
+- Given the lists on this device
+  | list    | used | places | hidden |
+  | ------- | ---- | ------ | ------ |
+  | Favoris |      | Louvre | yes    |
+  | Musées  | 1    | Louvre |        |
+- Then the map shows my places "Louvre in Musées"
+
+### Scenario: A place goes when all its lists are hidden
+
+- Given the lists on this device
+  | list    | used | places | hidden |
+  | ------- | ---- | ------ | ------ |
+  | Favoris |      | Louvre | yes    |
+  | Musées  | 1    | Louvre | yes    |
+- Then the map shows none of my places
+
+### Scenario: A hidden list stays hidden while a category is chosen
+
+- Given the lists on this device
+  | list    | used | places | hidden |
+  | ------- | ---- | ------ | ------ |
+  | Favoris |      |        |        |
+  | Musées  | 1    | Louvre | yes    |
+- When the visitor chooses a category listing "Louvre"
+- Then the map shows none of my places

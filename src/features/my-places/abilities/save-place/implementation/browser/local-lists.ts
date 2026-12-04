@@ -3,6 +3,7 @@ import {
   type Coordinates,
   FAVOURITES,
   LIST_COLOURS,
+  LIST_ICONS,
   LIST_PREFIX,
   type ListIcon,
   type PlaceList,
@@ -15,7 +16,7 @@ import { LISTS_KEY } from './kept-lists';
 
 const LIST_NUMBER = /^[1-9][0-9]*$/u;
 
-const ICONS: ReadonlySet<unknown> = new Set<ListIcon>(['heart', 'star']);
+const ICONS: ReadonlySet<unknown> = new Set<ListIcon>(LIST_ICONS);
 
 const COLOURS: ReadonlySet<unknown> = new Set<string>(LIST_COLOURS);
 
@@ -86,11 +87,18 @@ const isDay = (text: string): boolean => {
 const usedOf = (used: unknown): Partial<Pick<PlaceList, 'used'>> =>
   Number.isSafeInteger(used) && Number(used) > 0 ? { used: Number(used) } : {};
 
-const addedOnOf = (addedOn: unknown): Partial<Pick<PlaceList, 'addedOn'>> =>
-  typeof addedOn === 'string' && isDay(addedOn) ? { addedOn } : {};
+const dayOf = (day: unknown): readonly string[] => (typeof day === 'string' && isDay(day) ? [day] : []);
+
+const datesOf = (addedOn: unknown, openedOn: unknown): Partial<Pick<PlaceList, 'addedOn' | 'openedOn'>> => {
+  const [added] = dayOf(addedOn);
+  const [opened] = dayOf(openedOn);
+  return { ...(added === undefined ? {} : { addedOn: added }), ...(opened === undefined ? {} : { openedOn: opened }) };
+};
+
+const hiddenOf = (hidden: unknown): Partial<Pick<PlaceList, 'hidden'>> => (hidden === true ? { hidden } : {});
 
 const listOf = (value: unknown): PlaceLists => {
-  const { id, name, icon, colour, places, used, addedOn } = fieldsOf(value);
+  const { id, name, icon, colour, places, used, addedOn, openedOn, hidden } = fieldsOf(value);
   return typeof id === 'string' && isListId(id) && isIcon(icon) && typeof colour === 'string' && COLOURS.has(colour)
     ? [
         {
@@ -100,7 +108,8 @@ const listOf = (value: unknown): PlaceLists => {
           colour,
           places: placesOf(places),
           ...usedOf(used),
-          ...addedOnOf(addedOn)
+          ...datesOf(addedOn, openedOn),
+          ...hiddenOf(hidden)
         }
       ]
     : [];

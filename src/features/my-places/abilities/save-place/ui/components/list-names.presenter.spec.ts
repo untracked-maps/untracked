@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
-import { listName, listsNamed, placesCounted, toldText } from './list-names.presenter';
+import { listName, listsNamed, placesCounted, toldNotice } from './list-names.presenter';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -50,14 +50,38 @@ describe('the lists that hold a place', () => {
 
 describe('what the visitor is told', () => {
   it('names the list the place was saved in', () => {
-    expect(toldText({ kind: 'saved', list: FAVOURITES })).toBe('Saved to Favourites');
+    expect(toldNotice({ kind: 'saved', list: FAVOURITES })).toStrictEqual({ text: 'Saved to Favourites', undoable: true });
   });
 
   it('says the place left their places', () => {
-    expect(toldText({ kind: 'left' })).toBe('Removed from My places');
+    expect(toldNotice({ kind: 'left' }).text).toBe('Removed from My places');
   });
 
   it('says the list was made', () => {
-    expect(toldText({ kind: 'made' })).toBe('List made');
+    expect(toldNotice({ kind: 'made' }).text).toBe('List made');
+  });
+
+  it('names the place taken out and its list', () => {
+    expect(toldNotice({ kind: 'takenOut', list: SUNDAY, place: PALAIS }).text).toBe(
+      '“Grand Palais” taken out of Restos du dimanche'
+    );
+  });
+
+  it('names the list deleted', () => {
+    expect(toldNotice({ kind: 'deleted', list: SUNDAY }).text).toBe('List “Restos du dimanche” deleted');
+  });
+
+  it('says a list no longer shows on the map, with nothing to undo', () => {
+    expect(toldNotice({ kind: 'hidden', list: SUNDAY })).toStrictEqual({
+      text: '“Restos du dimanche” no longer shows on the map.',
+      undoable: false
+    });
+  });
+
+  it('says a list shows on the map, with nothing to undo', () => {
+    expect(toldNotice({ kind: 'shown', list: SUNDAY })).toStrictEqual({
+      text: '“Restos du dimanche” shows on the map.',
+      undoable: false
+    });
   });
 });
