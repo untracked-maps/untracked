@@ -1,3 +1,9 @@
+# [1.47.0](https://github.com/untracked-maps/untracked/compare/v1.46.0...v1.47.0) (2026-12-04)
+
+### Features
+
+* save a place in a list of the device ([#288](https://github.com/untracked-maps/untracked/issues/288)) ([fdb49ab](https://github.com/untracked-maps/untracked/commit/fdb49abbe2672ca22675d02441fd886740fc3560)), closes [#285](https://github.com/untracked-maps/untracked/issues/285)
+
 # [1.46.0](https://github.com/untracked-maps/untracked/compare/v1.45.0...v1.46.0) (2026-12-04)
 
 ### Features
