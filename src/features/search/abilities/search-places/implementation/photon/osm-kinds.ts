@@ -76,4 +76,4 @@ const osmTagOf = (kind: PlaceKind): OsmTag => OSM_TAGS[kind];
 
 const kindTagged = (key: string, value: string): PlaceKind | undefined => TAG_KINDS.get(`${key}=${value}`);
 
-export { kindTagged, type OsmTag, osmTagOf };
+export { kindTagged, osmTagOf };

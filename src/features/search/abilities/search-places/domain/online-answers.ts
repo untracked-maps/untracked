@@ -70,4 +70,4 @@ const onlineAnswers =
     );
   };
 
-export { type Asked, type AskOnline, type Covers, onlineAnswers, type SearchOnline };
+export { type AskOnline, type Covers, onlineAnswers, type SearchOnline };
