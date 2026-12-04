@@ -1,13 +1,13 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
-  import type { CategoryKey } from '../../../../domain/categories';
+  import type { RowKey } from '../../../../domain/categories';
   import '../../../../ui/components/category-colours.css';
 
   type Props = {
-    readonly category: CategoryKey;
+    readonly category: RowKey;
     readonly label: string;
     readonly on: boolean;
-    readonly onSwitch: (category: CategoryKey, on: boolean) => void;
+    readonly onSwitch: (category: RowKey, on: boolean) => void;
   };
 
   const { category, label, on, onSwitch }: Props = $props();

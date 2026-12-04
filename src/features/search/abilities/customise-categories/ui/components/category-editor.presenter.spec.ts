@@ -31,6 +31,15 @@ describe('the rows shown in the editor', () => {
   it('mark the last row', () => {
     expect(shownRowsOf(CHOICE).map(({ last }) => last)).toEqual([false, false, true]);
   });
+
+  it('let every category but Mes lieux be hidden', () => {
+    expect(shownRowsOf([{ category: 'my-places' }, ...CHOICE]).map(({ hideable }) => hideable)).toEqual([
+      false,
+      true,
+      true,
+      true
+    ]);
+  });
 });
 
 describe('the groups of the editor', () => {

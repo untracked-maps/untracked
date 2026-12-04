@@ -1,7 +1,8 @@
 import { m } from '#i18n/messages';
-import { type CategoryChoice, type CategoryKey, nameGivenIn } from '../../domain/categories';
+import { type CategoryChoice, nameGivenIn, type RowKey } from '../../domain/categories';
 
-const CATEGORY_NAMES: Readonly<Record<CategoryKey, () => string>> = {
+const CATEGORY_NAMES: Readonly<Record<RowKey, () => string>> = {
+  'my-places': m.category_my_places,
   restaurants: m.category_restaurants,
   cafes: m.category_cafes,
   bars: m.category_bars,
@@ -63,11 +64,11 @@ const CATEGORY_NAMES: Readonly<Record<CategoryKey, () => string>> = {
   hotels: m.category_hotels
 };
 
-const nameOf = (category: CategoryKey): string => CATEGORY_NAMES[category]();
+const nameOf = (category: RowKey): string => CATEGORY_NAMES[category]();
 
 const nameIn =
   (choice: CategoryChoice) =>
-  (category: CategoryKey): string =>
+  (category: RowKey): string =>
     nameGivenIn(choice, category) ?? nameOf(category);
 
 export { nameIn };

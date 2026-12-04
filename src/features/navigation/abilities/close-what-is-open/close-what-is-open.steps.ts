@@ -28,6 +28,7 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   place: 'place',
   district: 'district',
   'moment menu': 'moment menu',
+  'my places': 'my places',
   'kind list': 'kind list',
   search: 'search'
 };

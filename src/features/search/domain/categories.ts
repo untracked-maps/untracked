@@ -64,7 +64,13 @@ const CATEGORY_KEYS = [
 
 type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
+const MY_PLACES = 'my-places';
+
+type RowKey = CategoryKey | typeof MY_PLACES;
+
 type ListKey = CategoryKey | 'named';
+
+const ROW_KEYS: readonly RowKey[] = [MY_PLACES, ...CATEGORY_KEYS];
 
 const CATEGORIES: Readonly<Record<CategoryKey, readonly [PlaceKind, ...PlaceKind[]]>> = {
   restaurants: ['restaurant'],
@@ -130,10 +136,10 @@ const CATEGORIES: Readonly<Record<CategoryKey, readonly [PlaceKind, ...PlaceKind
 
 const kindsOf = (category: CategoryKey): readonly PlaceKind[] => CATEGORIES[category];
 
-const CHIPS: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
+const CHIPS: readonly RowKey[] = [MY_PLACES, 'restaurants', 'cafes', 'metro', 'pharmacies'];
 
 type CustomisedCategory = {
-  readonly category: CategoryKey;
+  readonly category: RowKey;
   readonly name?: string;
   readonly hidden?: true;
 };
@@ -144,7 +150,7 @@ const isShown = ({ hidden }: CustomisedCategory): boolean => hidden !== true;
 
 const rowOf = (choice: CategoryChoice): readonly CustomisedCategory[] => choice.filter(isShown);
 
-const nameGivenIn = (choice: CategoryChoice, category: CategoryKey): string | undefined =>
+const nameGivenIn = (choice: CategoryChoice, category: RowKey): string | undefined =>
   choice.find((customised) => customised.category === category)?.name;
 
 export {
@@ -156,6 +162,9 @@ export {
   isShown,
   kindsOf,
   type ListKey,
+  MY_PLACES,
   nameGivenIn,
+  ROW_KEYS,
+  type RowKey,
   rowOf
 };

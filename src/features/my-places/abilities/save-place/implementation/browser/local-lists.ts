@@ -55,10 +55,31 @@ const placeOf = (value: unknown): readonly SavedPlace[] => {
 
 const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value) ? value.flatMap(placeOf) : []);
 
+const isDay = (text: string): boolean => {
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().split('T')[0] === text;
+};
+
+const usedOf = (used: unknown): Partial<Pick<PlaceList, 'used'>> =>
+  Number.isSafeInteger(used) && Number(used) > 0 ? { used: Number(used) } : {};
+
+const addedOnOf = (addedOn: unknown): Partial<Pick<PlaceList, 'addedOn'>> =>
+  typeof addedOn === 'string' && isDay(addedOn) ? { addedOn } : {};
+
 const listOf = (value: unknown): PlaceLists => {
-  const { id, name, icon, colour, places } = fieldsOf(value);
+  const { id, name, icon, colour, places, used, addedOn } = fieldsOf(value);
   return typeof id === 'string' && isListId(id) && isIcon(icon) && typeof colour === 'string' && COLOURS.has(colour)
-    ? [{ id, ...(typeof name === 'string' ? { name } : {}), icon, colour, places: placesOf(places) }]
+    ? [
+        {
+          id,
+          ...(typeof name === 'string' ? { name } : {}),
+          icon,
+          colour,
+          places: placesOf(places),
+          ...usedOf(used),
+          ...addedOnOf(addedOn)
+        }
+      ]
     : [];
 };
 

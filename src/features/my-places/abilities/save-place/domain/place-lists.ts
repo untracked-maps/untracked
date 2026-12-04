@@ -17,6 +17,8 @@ type PlaceList = {
   readonly icon: ListIcon;
   readonly colour: string;
   readonly places: readonly SavedPlace[];
+  readonly used?: number;
+  readonly addedOn?: string;
 };
 
 type PlaceLists = readonly PlaceList[];
@@ -63,11 +65,17 @@ const holds =
 
 const listsHolding = (lists: PlaceLists, place: SavedPlace): PlaceLists => lists.filter(holds(place));
 
+const isNamed =
+  (name: string, favouritesName: string) =>
+  (list: PlaceList): boolean =>
+    (list.name ?? favouritesName).toLocaleLowerCase() === name.toLocaleLowerCase();
+
 export {
   type Coordinates,
   FAVOURITES,
   FIRST_LISTS,
   holds,
+  isNamed,
   isSamePlace,
   LIST_COLOURS,
   LIST_PREFIX,

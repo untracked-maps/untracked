@@ -77,6 +77,12 @@ export const ListsTheListsUnderTheirTitle: Story = {
   }
 };
 
+export const TellsWhereTheListsAreFoundAgain: Story = {
+  play: async (context) => {
+    await expect(within(await opened(context)).getByText('Found again in “My places”.')).toBeVisible();
+  }
+};
+
 export const NamesEachListWithItsCount: Story = {
   play: async (context) => {
     await expect(within(await opened(context)).getByRole('button', { name: 'Restos du dimanche 0 places' })).toBeVisible();

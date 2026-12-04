@@ -39,9 +39,11 @@ const GARCIA_BUTTON = /^Café Garcia/u;
 
 const cafes = (): HTMLElement => screen.getByRole('region', { name: 'Cafés' });
 
-export const ChipsOfferRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
+export const ChipsOfferMyPlacesRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
   play: async () => {
-    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent('Restaurants Cafés Metro Pharmacies');
+    await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent(
+      'My places Restaurants Cafés Metro Pharmacies'
+    );
   }
 };
 
@@ -59,7 +61,46 @@ export const ChipsStayWithinNarrowPhoneScreen: Story = {
 export const ChipsWaitForThePageToBeReady: Story = {
   args: { ready: false },
   play: async () => {
-    await expect(chip('Cafés')).toBeDisabled();
+    await expect(chip('Cafés')).toHaveAttribute('aria-disabled', 'true');
+  }
+};
+
+const touchedBeforeReady: string[] = [];
+
+export const ChipsDoNothingBeforeThePageIsReady: Story = {
+  args: {
+    ready: false,
+    ...recordedIn(touchedBeforeReady),
+    onMyPlaces: (): void => {
+      touchedBeforeReady.push('my places');
+    }
+  },
+  play: async () => {
+    await userEvent.click(chip('Cafés'));
+    await userEvent.click(chip('My places'));
+    expect(touchedBeforeReady).toEqual([]);
+  }
+};
+
+const myPlacesTouched: string[] = [];
+
+export const ChipOfMyPlacesOpensTheScreenOfMyPlaces: Story = {
+  args: {
+    ...recordedIn(myPlacesTouched),
+    onMyPlaces: (): void => {
+      myPlacesTouched.push('my places');
+    }
+  },
+  play: async () => {
+    await userEvent.click(chip('My places'));
+    expect(myPlacesTouched).toEqual(['my places']);
+  }
+};
+
+export const ChipOfMyPlacesShowsTheScreenIsOpen: Story = {
+  args: { myPlaces: of(true) },
+  play: async () => {
+    await expect(chip('My places')).toHaveAttribute('aria-pressed', 'true');
   }
 };
 

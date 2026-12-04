@@ -9,6 +9,8 @@ const placeAt = (id: string, name: string, latitude = 48.8661): SavedPlace => ({
   coordinates: { longitude: 2.3125, latitude }
 });
 
+const TODAY = '2026-12-04';
+const USED = { used: 1, addedOn: TODAY } as const;
 const PALAIS = placeAt('palais', 'Grand Palais');
 const PANTHEON = placeAt('pantheon', 'Panthéon', 48.8462);
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -28,7 +30,8 @@ const shownAfter = (stored: PlaceLists, edits: readonly ListEdit[], options: Opt
   savePlace({
     storedLists: () => options.stored ?? of(stored),
     storeLists: options.storeLists ?? storeNowhere,
-    favouritesName: 'Favoris'
+    favouritesName: 'Favoris',
+    today: () => TODAY
   })({ edits: concat(of(...edits), NEVER) }).subscribe((saved) => {
     shown.push(saved);
   });
@@ -49,19 +52,19 @@ const UNDO: ListEdit = { kind: 'undone' };
 describe('touching a list', () => {
   it('saves the place in it, most recent first', () => {
     expect(listsAfter([], [touch('favourites', PALAIS), touch('favourites', PANTHEON)])).toStrictEqual([
-      { ...FAVOURITES, places: [PANTHEON, PALAIS] }
+      { ...FAVOURITES, places: [PANTHEON, PALAIS], used: 2, addedOn: TODAY }
     ]);
   });
 
   it('keeps only what names and places the place', () => {
     const richer = { ...PALAIS, kind: 'museum', coordinates: { ...PALAIS.coordinates, altitude: 35 } };
-    expect(listsAfter([], [touch('favourites', richer)])).toStrictEqual([{ ...FAVOURITES, places: [PALAIS] }]);
+    expect(listsAfter([], [touch('favourites', richer)])).toStrictEqual([{ ...FAVOURITES, places: [PALAIS], ...USED }]);
   });
 
   it('tells the list the place was saved in', () => {
     expect(lastAfter([], [touch('favourites', PALAIS)])?.told).toStrictEqual({
       kind: 'saved',
-      list: { ...FAVOURITES, places: [PALAIS] }
+      list: { ...FAVOURITES, places: [PALAIS], ...USED }
     });
   });
 
@@ -85,36 +88,40 @@ describe('touching a list', () => {
           { ...SUNDAY, places: [PALAIS] }
         ],
         [touch('favourites', PALAIS)]
-      )
-    ).toStrictEqual({ lists: [FAVOURITES, { ...SUNDAY, places: [PALAIS] }] });
+      )?.told
+    ).toBeUndefined();
   });
 
   it('changes only the list touched', () => {
     expect(listsAfter([FAVOURITES, SUNDAY], [touch('list-4', PALAIS)])).toStrictEqual([
       FAVOURITES,
-      { ...SUNDAY, places: [PALAIS] }
+      { ...SUNDAY, places: [PALAIS], ...USED }
     ]);
   });
 
   it('changes nothing when the list is gone', () => {
-    expect(lastAfter([], [touch('list-9', PALAIS)])).toStrictEqual({ lists: [FAVOURITES] });
+    expect(listsAfter([], [touch('list-9', PALAIS)])).toStrictEqual([FAVOURITES]);
   });
 });
 
 describe('undoing', () => {
   it('brings back the lists before the last change', () => {
     expect(listsAfter([], [touch('favourites', PALAIS), touch('favourites', PANTHEON), UNDO])).toStrictEqual([
-      { ...FAVOURITES, places: [PALAIS] }
+      { ...FAVOURITES, places: [PALAIS], ...USED }
     ]);
   });
 
   it('tells nothing', () => {
-    expect(lastAfter([], [touch('favourites', PALAIS), UNDO])).toStrictEqual({ lists: [FAVOURITES] });
+    expect(lastAfter([], [touch('favourites', PALAIS), UNDO])?.told).toBeUndefined();
+  });
+
+  it('brings back the lists as they were', () => {
+    expect(listsAfter([], [touch('favourites', PALAIS), UNDO])).toStrictEqual([FAVOURITES]);
   });
 
   it('undoes only once', () => {
     expect(listsAfter([], [touch('favourites', PALAIS), touch('favourites', PANTHEON), UNDO, UNDO])).toStrictEqual([
-      { ...FAVOURITES, places: [PALAIS] }
+      { ...FAVOURITES, places: [PALAIS], ...USED }
     ]);
   });
 });
@@ -123,7 +130,7 @@ describe('making a list', () => {
   it('adds a list with a star in the next colour', () => {
     expect(listsAfter([], [make('Restos du dimanche', PALAIS)])).toStrictEqual([
       FAVOURITES,
-      { id: 'list-1', name: 'Restos du dimanche', icon: 'star', colour: '#E0862F', places: [PALAIS] }
+      { id: 'list-1', name: 'Restos du dimanche', icon: 'star', colour: '#E0862F', places: [PALAIS], used: 2, addedOn: TODAY }
     ]);
   });
 
@@ -139,7 +146,7 @@ describe('making a list', () => {
   it('tells the new list the place was saved in', () => {
     expect(lastAfter([], [make('Musées', PALAIS)])?.told).toStrictEqual({
       kind: 'saved',
-      list: { id: 'list-1', name: 'Musées', icon: 'star', colour: '#E0862F', places: [PALAIS] }
+      list: { id: 'list-1', name: 'Musées', icon: 'star', colour: '#E0862F', places: [PALAIS], used: 2, addedOn: TODAY }
     });
   });
 
@@ -148,23 +155,23 @@ describe('making a list', () => {
   });
 
   it('makes no list without a name', () => {
-    expect(lastAfter([], [make('   ', PALAIS)])).toStrictEqual({ lists: [FAVOURITES] });
+    expect(listsAfter([], [make('   ', PALAIS)])).toStrictEqual([FAVOURITES]);
   });
 
   it('chooses Favoris under its shown name, whatever the case', () => {
-    expect(listsAfter([], [make(' FAVORIS ', PALAIS)])).toStrictEqual([{ ...FAVOURITES, places: [PALAIS] }]);
+    expect(listsAfter([], [make(' FAVORIS ', PALAIS)])).toStrictEqual([{ ...FAVOURITES, places: [PALAIS], ...USED }]);
   });
 
   it('chooses an existing list under its name', () => {
     expect(listsAfter([FAVOURITES, SUNDAY], [make('restos du dimanche', PALAIS)])).toStrictEqual([
       FAVOURITES,
-      { ...SUNDAY, places: [PALAIS] }
+      { ...SUNDAY, places: [PALAIS], ...USED }
     ]);
   });
 
   it('leaves the place in the existing list that holds it', () => {
-    expect(lastAfter([{ ...FAVOURITES, places: [PALAIS] }], [make('Favoris', PALAIS)])).toStrictEqual({
-      lists: [{ ...FAVOURITES, places: [PALAIS] }]
-    });
+    expect(listsAfter([{ ...FAVOURITES, places: [PALAIS] }], [make('Favoris', PALAIS)])).toStrictEqual([
+      { ...FAVOURITES, places: [PALAIS] }
+    ]);
   });
 });

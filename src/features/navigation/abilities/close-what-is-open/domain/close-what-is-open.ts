@@ -11,6 +11,7 @@ const CLOSING_ORDER = [
   'place',
   'district',
   'moment menu',
+  'my places',
   'kind list',
   'search'
 ] as const;

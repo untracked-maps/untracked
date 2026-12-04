@@ -2,7 +2,7 @@
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
-  import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
+  import type { CategoryChoice, RowKey } from '../../../../domain/categories';
   import type { GroupKey } from '../../domain/category-groups';
   import type { CategoryEdit } from '../../domain/customise-categories';
   import { foundIn, groupNoticeOf, groupsOf, type HiddenRow, shownRowsOf } from './category-editor.presenter';
@@ -23,7 +23,7 @@
 
   const found = $derived(foundIn($choice, $typed));
 
-  const switched = (category: CategoryKey, on: boolean): void => onEdit({ kind: 'shown', category, shown: on });
+  const switched = (category: RowKey, on: boolean): void => onEdit({ kind: 'shown', category, shown: on });
 
   const wholeGroup = (group: GroupKey, showsAll: boolean) => (): void => {
     onTell(groupNoticeOf($choice, group, showsAll));

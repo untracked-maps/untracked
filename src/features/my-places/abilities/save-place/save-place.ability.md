@@ -2,7 +2,9 @@
 
 > The visitor keeps a place in one or several lists of their own: touching a
 > list saves the place in it or takes it out, and a new list can be made on
-> the way. The lists are kept on this device and never leave it.
+> the way or from their places. Their places show Favoris first, then the
+> lists by their last use. The lists are kept on this device and never leave
+> it.
 
 ## Rule: At first, Favoris is the only list
 
@@ -95,6 +97,98 @@
 - When the visitor makes the list " " for "Grand Palais"
 - Then the lists are "Favoris"
 - And the list "Favoris" holds no place
+
+## Rule: The visitor makes an empty list from their places
+
+### Scenario: The visitor makes a list from their places
+
+- Given no saved place on this device
+- When the visitor makes the list "Week-end Lyon"
+- Then the lists are "Favoris, Week-end Lyon"
+- And the list "Week-end Lyon" holds no place
+
+### Scenario: The name of a list that exists makes no list
+
+- Given no saved place on this device
+- When the visitor makes the list "Week-end Lyon"
+- And the visitor makes the list " week-end lyon "
+- Then the lists are "Favoris, Week-end Lyon"
+
+### Scenario: Favoris cannot be made again
+
+- Given no saved place on this device
+- When the visitor makes the list "favoris"
+- Then the lists are "Favoris"
+
+### Scenario: A list without a name is not made from their places
+
+- Given no saved place on this device
+- When the visitor makes the list " "
+- Then the lists are "Favoris"
+
+## Rule: Their places show Favoris first, then the lists last used first
+
+### Scenario: A list just made comes right after Favoris
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor makes the list "Restos"
+- Then their places show "Favoris, Restos, Musées"
+
+### Scenario: Saving a place in a list uses it
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor makes the list "Restos"
+- And the visitor touches the list "Musées" for "Louvre"
+- Then their places show "Favoris, Musées, Restos"
+
+### Scenario: Taking a place out does not use the list
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées" for "Louvre"
+- And the visitor makes the list "Restos"
+- And the visitor touches the list "Musées" for "Louvre"
+- Then their places show "Favoris, Restos, Musées"
+
+### Scenario: Lists kept without a date come last
+
+- Given "Louvre" saved in "Musées, Restos" on this device
+- When the visitor makes the list "Bars"
+- Then their places show "Favoris, Bars, Musées, Restos"
+
+## Rule: Each list tells when a place was last added, up to 30 days
+
+### Scenario: A place added today
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- Then the list "Favoris" tells a place added 0 days ago
+
+### Scenario: A place added 30 days ago
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And 30 days go by
+- Then the list "Favoris" tells a place added 30 days ago
+
+### Scenario: A place added 31 days ago
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And 31 days go by
+- Then the list "Favoris" tells no place added
+
+### Scenario: A list made without a place tells nothing
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- Then the list "Musées" tells no place added
+
+### Scenario: A list kept without a date tells nothing
+
+- Given "Louvre" saved in "Musées" on this device
+- Then the list "Musées" tells no place added
 
 ## Rule: A place is the same by its identifier, or by its name close by
 

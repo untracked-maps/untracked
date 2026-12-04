@@ -65,7 +65,7 @@ const KINDS: readonly (readonly [CategoryKey, readonly PlaceKind[]])[] = [
 ];
 
 describe('categories', () => {
-  it('are fifty-nine until « Mes lieux » comes with its lot', () => {
+  it('are fifty-nine, besides « Mes lieux », which gathers no kind of place', () => {
     expect(CATEGORY_KEYS).toHaveLength(59);
   });
 
@@ -83,8 +83,8 @@ describe('categories', () => {
 });
 
 describe('chips of the categories', () => {
-  it('are restaurants, cafés, the Métro and pharmacies, in that order', () => {
-    expect(CHIPS).toEqual(['restaurants', 'cafes', 'metro', 'pharmacies']);
+  it('are Mes lieux, restaurants, cafés, the Métro and pharmacies, in that order', () => {
+    expect(CHIPS).toEqual(['my-places', 'restaurants', 'cafes', 'metro', 'pharmacies']);
   });
 });
 

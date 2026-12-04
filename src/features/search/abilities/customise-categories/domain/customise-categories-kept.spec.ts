@@ -1,6 +1,6 @@
 import { from, lastValueFrom, NEVER, type Observable, of, Subject, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type CategoryChoice, type CategoryKey, rowOf } from '../../../domain/categories';
+import { type CategoryChoice, type RowKey, rowOf } from '../../../domain/categories';
 import { type CategoryEdit, customiseCategories, type StoreChoice, type StoredChoice } from './customise-categories';
 
 const SILENT: StoreChoice = () => of(undefined);
@@ -10,10 +10,10 @@ const readBack = (storedChoice: StoredChoice): Promise<CategoryChoice> =>
 
 const read = (stored: CategoryChoice): Promise<CategoryChoice> => readBack(() => of(stored));
 
-const rowRead = async (stored: CategoryChoice): Promise<readonly CategoryKey[]> =>
+const rowRead = async (stored: CategoryChoice): Promise<readonly RowKey[]> =>
   rowOf(await read(stored)).map(({ category }) => category);
 
-const hiddenBut = (shown: readonly CategoryKey[]): CategoryChoice =>
+const hiddenBut = (shown: readonly RowKey[]): CategoryChoice =>
   (['restaurants', 'cafes', 'metro', 'pharmacies', 'bakeries'] as const)
     .filter((category) => !shown.includes(category))
     .map((category) => ({ category, hidden: true }));
@@ -41,31 +41,41 @@ describe('the choice kept on the device', () => {
   it('is read back', async () => {
     expect(
       await rowRead([{ category: 'pharmacies' }, { category: 'bakeries' }, ...hiddenBut(['pharmacies', 'bakeries'])])
-    ).toEqual(['pharmacies', 'bakeries']);
+    ).toEqual(['my-places', 'pharmacies', 'bakeries']);
   });
 
   it('puts the row before the hidden ones', async () => {
-    expect((await read([{ category: 'cafes', hidden: true }, { category: 'bakeries' }]))[0]).toStrictEqual({
+    expect(
+      (await read([{ category: 'cafes', hidden: true }, { category: 'bakeries' }, { category: 'my-places' }]))[0]
+    ).toStrictEqual({
       category: 'bakeries'
     });
   });
 
   it('reads a category kept twice once', async () => {
     expect(await rowRead([{ category: 'pharmacies' }, { category: 'pharmacies' }, ...hiddenBut(['pharmacies'])])).toEqual([
+      'my-places',
       'pharmacies'
     ]);
   });
 
   it('leaves out a category unknown to this version', async () => {
-    expect(await rowRead(KEPT_BY_A_LATER_VERSION)).toEqual(['pharmacies']);
+    expect(await rowRead(KEPT_BY_A_LATER_VERSION)).toEqual(['my-places', 'pharmacies']);
   });
 
   it('reads the Métro back', async () => {
-    expect(await rowRead([{ category: 'metro' }, ...hiddenBut(['metro'])])).toEqual(['metro']);
+    expect(await rowRead([{ category: 'metro' }, ...hiddenBut(['metro'])])).toEqual(['my-places', 'metro']);
   });
 
   it('adds at the end of the row a category of the row it did not know', async () => {
-    expect(await rowRead([{ category: 'bakeries' }])).toEqual(['bakeries', 'restaurants', 'cafes', 'metro', 'pharmacies']);
+    expect(await rowRead([{ category: 'my-places' }, { category: 'bakeries' }])).toEqual([
+      'my-places',
+      'bakeries',
+      'restaurants',
+      'cafes',
+      'metro',
+      'pharmacies'
+    ]);
   });
 
   it('adds among the hidden ones a hidden category it did not know', async () => {
@@ -73,17 +83,42 @@ describe('the choice kept on the device', () => {
   });
 
   it('keeps the first 20 characters of a name kept too long', async () => {
-    expect((await read([{ category: 'cafes', name: 'Les cafés de mon quartier' }]))[0]?.name).toBe('Les cafés de mon qua');
+    expect(
+      (await read([{ category: 'cafes', name: 'Les cafés de mon quartier' }])).find(({ category }) => category === 'cafes')
+        ?.name
+    ).toBe('Les cafés de mon qua');
   });
 
   it('drops a name kept empty', async () => {
-    expect((await read([{ category: 'cafes', name: '  ' }]))[0]).toStrictEqual({ category: 'cafes' });
+    expect((await read([{ category: 'cafes', name: '  ' }])).find(({ category }) => category === 'cafes')).toStrictEqual({
+      category: 'cafes'
+    });
+  });
+});
+
+describe('« Mes lieux » kept on the device', () => {
+  it('puts Mes lieux first in a choice kept before it', async () => {
+    expect((await rowRead([{ category: 'metro' }, ...hiddenBut(['metro'])]))[0]).toBe('my-places');
+  });
+
+  it('keeps Mes lieux where the visitor moved it', async () => {
+    expect(await rowRead([{ category: 'metro' }, { category: 'my-places' }, ...hiddenBut(['metro'])])).toEqual([
+      'metro',
+      'my-places'
+    ]);
+  });
+
+  it('shows Mes lieux kept hidden', async () => {
+    expect(await rowRead([{ category: 'metro' }, { category: 'my-places', hidden: true }, ...hiddenBut(['metro'])])).toEqual([
+      'metro',
+      'my-places'
+    ]);
   });
 });
 
 describe('the device that keeps the choice', () => {
   it('gives the original choice when it cannot be read', async () => {
-    expect(await readBack(() => throwError(() => new Error('Denied.')))).toHaveLength(59);
+    expect(await readBack(() => throwError(() => new Error('Denied.')))).toHaveLength(60);
   });
 
   it('is read once', async () => {
@@ -117,7 +152,7 @@ describe('the device that keeps the choice', () => {
           })({ edits: of(BAKERIES_SHOWN) })
         )
       )
-    ).toHaveLength(5);
+    ).toHaveLength(6);
   });
 
   it('is read again once nobody watches the choice any more', () => {

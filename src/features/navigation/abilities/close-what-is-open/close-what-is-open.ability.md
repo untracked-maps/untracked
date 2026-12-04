@@ -135,6 +135,14 @@
 - When the visitor presses Escape
 - Then the "kind list" is still open
 
+### Scenario: The editor of the categories closes before my places
+
+- Given the visitor has opened the "my places"
+- And the visitor has opened the "categories editor"
+- When the visitor presses Escape
+- Then the "categories editor" is closed
+- And the "my places" is still open
+
 ### Scenario: The map menu closes before the editor of the categories
 
 - Given the visitor has opened the "categories editor"

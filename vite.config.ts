@@ -47,6 +47,7 @@ const config: ViteUserConfig = defineConfig({
       },
       adapter: adapter(),
       version: { name: version },
+      inlineStyleThreshold: 1024,
       paths: { relative: false, base: kitBasePath(basePath) },
       csp: {
         mode: 'hash',

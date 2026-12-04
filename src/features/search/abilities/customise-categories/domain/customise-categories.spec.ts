@@ -1,6 +1,6 @@
 import { from, lastValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
+import type { CategoryChoice, RowKey } from '../../../domain/categories';
 import { type CategoryEdit, customiseCategories, type StoreChoice } from './customise-categories';
 
 const storeNowhere: StoreChoice = () => of(undefined);
@@ -12,30 +12,30 @@ const choiceAfter = (
 ): Promise<CategoryChoice> =>
   lastValueFrom(customiseCategories({ storedChoice: () => of(stored), storeChoice })({ edits: from(edits) }));
 
-const rowAfter = async (edits: readonly CategoryEdit[], stored: CategoryChoice = []): Promise<readonly CategoryKey[]> =>
+const rowAfter = async (edits: readonly CategoryEdit[], stored: CategoryChoice = []): Promise<readonly RowKey[]> =>
   (await choiceAfter(edits, stored)).filter(({ hidden }) => hidden !== true).map(({ category }) => category);
 
-const hiddenAfter = async (edits: readonly CategoryEdit[]): Promise<readonly CategoryKey[]> =>
+const hiddenAfter = async (edits: readonly CategoryEdit[]): Promise<readonly RowKey[]> =>
   (await choiceAfter(edits)).filter(({ hidden }) => hidden === true).map(({ category }) => category);
 
 const nameAfter = async (
   edits: readonly CategoryEdit[],
-  category: CategoryKey,
+  category: RowKey,
   stored: CategoryChoice = []
 ): Promise<string | undefined> =>
   (await choiceAfter(edits, stored)).find((customised) => customised.category === category)?.name;
 
-const show = (category: CategoryKey): CategoryEdit => ({ kind: 'shown', category, shown: true });
+const show = (category: RowKey): CategoryEdit => ({ kind: 'shown', category, shown: true });
 
-const hide = (category: CategoryKey): CategoryEdit => ({ kind: 'shown', category, shown: false });
+const hide = (category: RowKey): CategoryEdit => ({ kind: 'shown', category, shown: false });
 
-const up = (category: CategoryKey): CategoryEdit => ({ kind: 'moved', category, by: -1 });
+const up = (category: RowKey): CategoryEdit => ({ kind: 'moved', category, by: -1 });
 
-const down = (category: CategoryKey): CategoryEdit => ({ kind: 'moved', category, by: 1 });
+const down = (category: RowKey): CategoryEdit => ({ kind: 'moved', category, by: 1 });
 
-const name = (category: CategoryKey, given: string): CategoryEdit => ({ kind: 'named', category, name: given });
+const name = (category: RowKey, given: string): CategoryEdit => ({ kind: 'named', category, name: given });
 
-const DEFAULT_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
+const DEFAULT_ROW: readonly RowKey[] = ['my-places', 'restaurants', 'cafes', 'metro', 'pharmacies'];
 
 describe('the categories at first', () => {
   it('show the row of the former app', async () => {
@@ -55,7 +55,7 @@ describe('the categories at first', () => {
   });
 
   it('mark only hidden categories as hidden', async () => {
-    expect((await choiceAfter([]))[0]).toStrictEqual({ category: 'restaurants' });
+    expect((await choiceAfter([]))[0]).toStrictEqual({ category: 'my-places' });
   });
 });
 
@@ -73,7 +73,11 @@ describe('a category shown or hidden', () => {
   });
 
   it('leaves the row once hidden', async () => {
-    expect(await rowAfter([hide('cafes')])).toEqual(['restaurants', 'metro', 'pharmacies']);
+    expect(await rowAfter([hide('cafes')])).toEqual(['my-places', 'restaurants', 'metro', 'pharmacies']);
+  });
+
+  it('never leaves the row for Mes lieux', async () => {
+    expect(await rowAfter([hide('my-places')])).toEqual(DEFAULT_ROW);
   });
 
   it('goes to the top of the hidden ones once hidden', async () => {
@@ -91,15 +95,15 @@ describe('a category shown or hidden', () => {
 
 describe('the order of the row', () => {
   it('moves a category up', async () => {
-    expect(await rowAfter([up('pharmacies')])).toEqual(['restaurants', 'cafes', 'pharmacies', 'metro']);
+    expect(await rowAfter([up('pharmacies')])).toEqual(['my-places', 'restaurants', 'cafes', 'pharmacies', 'metro']);
   });
 
   it('moves a category down', async () => {
-    expect(await rowAfter([down('restaurants')])).toEqual(['cafes', 'restaurants', 'metro', 'pharmacies']);
+    expect(await rowAfter([down('restaurants')])).toEqual(['my-places', 'cafes', 'restaurants', 'metro', 'pharmacies']);
   });
 
   it('keeps the first category first', async () => {
-    expect(await rowAfter([up('restaurants')])).toEqual(DEFAULT_ROW);
+    expect(await rowAfter([up('my-places')])).toEqual(DEFAULT_ROW);
   });
 
   it('keeps the last category last', async () => {
@@ -108,6 +112,10 @@ describe('the order of the row', () => {
 
   it('does not move a hidden category', async () => {
     expect(await rowAfter([up('bakeries')])).toEqual(DEFAULT_ROW);
+  });
+
+  it('moves Mes lieux like the others', async () => {
+    expect(await rowAfter([down('my-places')])).toEqual(['restaurants', 'my-places', 'cafes', 'metro', 'pharmacies']);
   });
 
   it('keeps the hidden categories after a move', async () => {

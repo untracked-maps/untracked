@@ -21,9 +21,16 @@ type SavePlaceWorld = World & {
   refusing: boolean;
   shown: readonly SavedLists[];
   visit: Visit | undefined;
+  daysGone: number;
 };
 
 const FAVOURITES_NAME = 'Favoris';
+
+const FIRST_DAY = Date.parse('2026-12-04T12:00:00Z');
+
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+const dayAfter = (days: number): string => new Date(FIRST_DAY + days * MILLISECONDS_PER_DAY).toISOString().split('T')[0] ?? '';
 
 const METRES_PER_DEGREE_OF_LATITUDE = 110_540;
 
@@ -59,7 +66,8 @@ const visitOf = (world: SavePlaceWorld): Visit => {
   const subscription = savePlace({
     storedLists: () => of(world.stored),
     storeLists: storeOn(world),
-    favouritesName: FAVOURITES_NAME
+    favouritesName: FAVOURITES_NAME,
+    today: () => dayAfter(world.daysGone)
   })({ edits }).subscribe((saved) => {
     world.shown = [...world.shown, saved];
   });
@@ -67,12 +75,11 @@ const visitOf = (world: SavePlaceWorld): Visit => {
 };
 
 const visiting = (world: SavePlaceWorld): Visit => {
-  world.visit ??= visitOf(world);
+  assert.ok(world.visit, 'The visitor is not visiting');
   return world.visit;
 };
 
 const lastShown = (world: SavePlaceWorld): SavedLists => {
-  visiting(world);
   const last = world.shown.at(-1);
   assert.ok(last, 'No lists were shown');
   return last;
@@ -86,22 +93,34 @@ const listNamed = (world: SavePlaceWorld, name: string): PlaceList => {
 
 const namesIn = (places: readonly SavedPlace[]): string => places.map(({ name }) => name).join(', ');
 
+const startingWith = (world: SavePlaceWorld, stored: PlaceLists, refusing: boolean): void => {
+  world.stored = stored;
+  world.refusing = refusing;
+  world.shown = [];
+  world.daysGone = 0;
+  world.visit = visitOf(world);
+};
+
+const comingBack = (world: SavePlaceWorld): void => {
+  visiting(world).subscription.unsubscribe();
+  world.shown = [];
+  world.visit = visitOf(world);
+};
+
 Given('no saved place on this device', function noSavedPlace(this: SavePlaceWorld) {
-  this.stored = [];
-  this.refusing = false;
-  this.shown = [];
+  startingWith(this, [], false);
 });
 
 Given('{string} saved in {string} on this device', function savedIn(this: SavePlaceWorld, place: string, lists: string) {
-  this.stored = lists.split(', ').map((name, index) => listOf(name, index, [placeNamed(place)]));
-  this.refusing = false;
-  this.shown = [];
+  startingWith(
+    this,
+    lists.split(', ').map((name, index) => listOf(name, index, [placeNamed(place)])),
+    false
+  );
 });
 
 Given('a device that cannot keep the lists', function aDeviceThatCannotKeepTheLists(this: SavePlaceWorld) {
-  this.stored = FIRST_LISTS;
-  this.refusing = true;
-  this.shown = [];
+  startingWith(this, FIRST_LISTS, true);
 });
 
 When(
@@ -118,14 +137,21 @@ When(
   }
 );
 
+When('the visitor makes the list {string}', function theVisitorMakesEmpty(this: SavePlaceWorld, name: string) {
+  visiting(this).edits.next({ kind: 'made', name });
+});
+
+When('{int} days go by', function daysGoBy(this: SavePlaceWorld, days: number) {
+  this.daysGone += days;
+  comingBack(this);
+});
+
 When('the visitor undoes the last change', function theVisitorUndoes(this: SavePlaceWorld) {
   visiting(this).edits.next({ kind: 'undone' });
 });
 
 When('the visitor comes back to their places later', function theVisitorComesBack(this: SavePlaceWorld) {
-  visiting(this).subscription.unsubscribe();
-  this.visit = undefined;
-  this.shown = [];
+  comingBack(this);
 });
 
 Then('the lists are {string}', function theListsAre(this: SavePlaceWorld, names: string) {
@@ -153,10 +179,14 @@ Then('the visitor is told nothing about their places', function theVisitorIsTold
   assert.equal(lastShown(this).told, undefined);
 });
 
-Then('{string} {int} m away is in {string}', function isIn(this: SavePlaceWorld, name: string, metres: number, lists: string) {
-  assert.equal(listsHolding(lastShown(this).lists, placeNamed(name, metres)).map(shownName).join(', '), lists);
-});
-
-Then('{string} {int} m away is in no list', function isInNoList(this: SavePlaceWorld, name: string, metres: number) {
-  assert.equal(listsHolding(lastShown(this).lists, placeNamed(name, metres)).length, 0);
-});
+Then(
+  /^"(?<name>[^"]+)" (?<metres>\d+) m away is in (?:"(?<lists>[^"]+)"|no list)$/u,
+  function isIn(this: SavePlaceWorld, name: string, metres: string, lists?: string) {
+    assert.equal(
+      listsHolding(lastShown(this).lists, placeNamed(name, Number(metres)))
+        .map(shownName)
+        .join(', '),
+      lists ?? ''
+    );
+  }
+);

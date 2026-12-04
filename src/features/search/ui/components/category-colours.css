@@ -101,6 +101,10 @@
   --category-colour: rgb(110 139 116);
 }
 
+[data-category="my-places"] {
+  --category-colour: rgb(214 58 122);
+}
+
 [data-category="metro"] {
   --category-colour: rgb(43 71 147);
 }
