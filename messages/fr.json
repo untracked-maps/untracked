@@ -358,6 +358,22 @@
   "recent_searches_clear": "Effacer",
   "recent_searches_cleared": "Lieux récents effacés",
   "recent_searches_title": "Récents",
+  "save_place_button": "Enregistrer",
+  "save_place_button_label": "Enregistrer dans une liste",
+  "save_place_close": "Fermer",
+  "save_place_count_many": "{count} lieux",
+  "save_place_count_one": "{count} lieu",
+  "save_place_create": "Créer",
+  "save_place_favourites": "Favoris",
+  "save_place_in_a_list": "Dans une liste",
+  "save_place_in_lists": "Dans {lists}",
+  "save_place_left": "Retiré de Mes lieux",
+  "save_place_new_list": "Nouvelle liste…",
+  "save_place_new_list_name": "Nom de la nouvelle liste",
+  "save_place_saved": "Enregistré",
+  "save_place_saved_in": "Enregistré dans {list}",
+  "save_place_saved_label": "Enregistré : modifier les listes",
+  "save_place_title": "Enregistrer dans",
   "search_by_type_agreement": [
     {
       "match": {

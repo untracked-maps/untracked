@@ -358,6 +358,22 @@
   "recent_searches_clear": "Clear",
   "recent_searches_cleared": "Recent places cleared",
   "recent_searches_title": "Recent",
+  "save_place_button": "Save",
+  "save_place_button_label": "Save to a list",
+  "save_place_close": "Close",
+  "save_place_count_many": "{count} places",
+  "save_place_count_one": "{count} place",
+  "save_place_create": "Create",
+  "save_place_favourites": "Favourites",
+  "save_place_in_a_list": "In a list",
+  "save_place_in_lists": "In {lists}",
+  "save_place_left": "Removed from My places",
+  "save_place_new_list": "New list…",
+  "save_place_new_list_name": "Name of the new list",
+  "save_place_saved": "Saved",
+  "save_place_saved_in": "Saved to {list}",
+  "save_place_saved_label": "Saved: change the lists",
+  "save_place_title": "Save to",
   "search_by_type_agreement": [
     {
       "match": {

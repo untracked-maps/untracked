@@ -29,6 +29,8 @@
     readonly freshness?: Snippet;
     readonly glance?: Snippet;
     readonly photos?: Snippet<[name: string]>;
+    readonly save?: Snippet<[place: SheetPlace]>;
+    readonly saved?: Snippet<[place: SheetPlace]>;
     readonly onShare?: (shared: {
       readonly title: string;
       readonly at: SheetPlace['coordinates'];
@@ -49,7 +51,9 @@
     hours,
     freshness,
     glance,
-    photos
+    photos,
+    save,
+    saved
   }: Props = $props();
 
   const uid = $props.id();
@@ -83,6 +87,7 @@
               <p>{typeOf(place, $typed)}</p>
               {@render local(localNameOf(place))}
             </hgroup>
+            {@render saved?.(place)}
             {@render freshness?.()}
             {#if onShare !== undefined}
               <div class="share">
@@ -96,7 +101,7 @@
               <CloseButton label={m.place_sheet_close()} onclick={onClose} />
             </div>
           </div>
-          <PlaceActions {place} />
+          <PlaceActions {place} {save} />
           {@render glance?.()}
           {@render photos?.(place.name)}
           {@render first?.()}

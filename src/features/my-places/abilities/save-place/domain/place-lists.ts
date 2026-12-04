@@ -1,0 +1,79 @@
+type Coordinates = {
+  readonly longitude: number;
+  readonly latitude: number;
+};
+
+type SavedPlace = {
+  readonly id: string;
+  readonly name: string;
+  readonly coordinates: Coordinates;
+};
+
+type ListIcon = 'heart' | 'star';
+
+type PlaceList = {
+  readonly id: string;
+  readonly name?: string;
+  readonly icon: ListIcon;
+  readonly colour: string;
+  readonly places: readonly SavedPlace[];
+};
+
+type PlaceLists = readonly PlaceList[];
+
+const FAVOURITES = 'favourites';
+
+const LIST_PREFIX = 'list-';
+
+const LIST_COLOURS = ['#D63A7A', '#E0862F', '#2A5BD7', '#1E8E3E', '#7A4FC4', '#0E8A94', '#C7972B', '#5F6B7A'] as const;
+
+const FIRST_LISTS: PlaceLists = [{ id: FAVOURITES, icon: 'heart', colour: LIST_COLOURS[0], places: [] }];
+
+const NO_ARTICLE = /^(?:l'|les |le |la |the )/u;
+
+const COMBINING_MARKS = /\p{M}/gu;
+
+const SAME_SPOT_IN_METRES = 50;
+
+const EARTH_RADIUS_IN_METRES = 6_371_000;
+
+const HALF_TURN_IN_DEGREES = 180;
+
+const RADIANS_PER_DEGREE = Math.PI / HALF_TURN_IN_DEGREES;
+
+const folded = (name: string): string =>
+  name.normalize('NFD').replace(COMBINING_MARKS, '').replaceAll('’', "'").toLowerCase().trim().replace(NO_ARTICLE, '');
+
+const metresBetween = (from: Coordinates, to: Coordinates): number => {
+  const northward = (to.latitude - from.latitude) * RADIANS_PER_DEGREE;
+  const eastward = (to.longitude - from.longitude) * RADIANS_PER_DEGREE * Math.cos(from.latitude * RADIANS_PER_DEGREE);
+  return EARTH_RADIUS_IN_METRES * Math.hypot(eastward, northward);
+};
+
+const isSamePlace =
+  (place: SavedPlace) =>
+  (other: SavedPlace): boolean =>
+    other.id === place.id ||
+    (folded(other.name) === folded(place.name) && metresBetween(other.coordinates, place.coordinates) < SAME_SPOT_IN_METRES);
+
+const holds =
+  (place: SavedPlace) =>
+  ({ places }: PlaceList): boolean =>
+    places.some(isSamePlace(place));
+
+const listsHolding = (lists: PlaceLists, place: SavedPlace): PlaceLists => lists.filter(holds(place));
+
+export {
+  type Coordinates,
+  FAVOURITES,
+  FIRST_LISTS,
+  holds,
+  isSamePlace,
+  LIST_COLOURS,
+  LIST_PREFIX,
+  type ListIcon,
+  listsHolding,
+  type PlaceList,
+  type PlaceLists,
+  type SavedPlace
+};

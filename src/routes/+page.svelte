@@ -56,6 +56,10 @@
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
+  import type { PlaceLists, SavedPlace } from '#features/my-places/abilities/save-place/domain/place-lists';
+  import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
+  import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
+  import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
@@ -254,6 +258,38 @@
     data.notices.tell({ text: m.customise_categories_added({ nom: name }) });
   };
 
+  const SAVE_WINDOW = 'save-window';
+
+  const listEdits = new Subject<ListEdit>();
+
+  type ShownLists = { readonly lists: PlaceLists; readonly told?: string };
+
+  const shownLists: Observable<ShownLists> = browser
+    ? defer(async () => {
+        const [{ savePlace }, { localLists }, { favouritesName, toldText }] = await Promise.all([
+          import('#features/my-places/abilities/save-place/domain/save-place'),
+          import('#features/my-places/abilities/save-place/implementation/browser/local-lists'),
+          import('#features/my-places/abilities/save-place/ui/components/list-names.presenter')
+        ]);
+        return savePlace({ ...localLists(localStorage), favouritesName: favouritesName() })({ edits: listEdits }).pipe(
+          map(({ lists, told }): ShownLists => (told === undefined ? { lists } : { lists, told: toldText(told) }))
+        );
+      }).pipe(
+        switchMap((lists) => lists),
+        shareReplay({ bufferSize: 1, refCount: true })
+      )
+    : of({ lists: [] });
+
+  const placeLists: Observable<PlaceLists> = shownLists.pipe(map(({ lists }) => lists));
+
+  const editLists = (edit: ListEdit): void => listEdits.next(edit);
+
+  const tellSaved = ({ told }: ShownLists): void => {
+    if (told !== undefined) {
+      data.notices.tell({ text: told, action: { label: m.notice_undo(), run: () => listEdits.next({ kind: 'undone' }) } });
+    }
+  };
+
   const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
 
   const zoneNamed = nameZone({ loadWhereFinder: () => whereFinder })(searchInputs);
@@ -392,6 +428,7 @@
       placeSearch.entered.pipe(tap(actOn)),
       linkEntered.pipe(tap(actOnLink)),
       categoryChoice,
+      shownLists.pipe(tap(tellSaved)),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
@@ -561,7 +598,20 @@
       {#snippet photos(name: string)}
         <PhotoStrip photos={data.photos} {name} source={photoSource} closable={data.closing.of('photo viewer')} />
       {/snippet}
+      {#snippet save(place: SavedPlace)}
+        <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} />
+      {/snippet}
+      {#snippet saved(place: SavedPlace)}
+        <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} />
+      {/snippet}
     </PlaceSheetCard>
+    <SaveWindow
+      id={SAVE_WINDOW}
+      lists={placeLists}
+      place={$placeSheetState.status === 'open' ? $placeSheetState.place : undefined}
+      onEdit={editLists}
+      closable={data.closing.of('save window')}
+    />
   {/snippet}
   {#snippet spotSheet()}
     <SpotCard

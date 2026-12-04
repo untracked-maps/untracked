@@ -1552,3 +1552,36 @@ export const SaysNothingOfCoverageForPlaceInsideCity: Story = {
     await waitFor(() => expect(screen.queryByText(OUT_OF_AREA_SHOWN)).toBeNull());
   }
 };
+
+const SAVE_SAVING = createRawSnippet((place: () => SheetPlace) => ({
+  render: (): string => `<button type="button">Save ${place().name}</button>`
+}));
+
+const SAVED_SAVING = createRawSnippet((place: () => SheetPlace) => ({
+  render: (): string => `<p>${place().name} is in Favourites</p>`
+}));
+
+const argsSaving = {
+  sheet: of(openedShown(VERT_GALANT_SHOWN)),
+  onClose: (): void => undefined,
+  onCopy: (): void => undefined,
+  vibrate: (): void => undefined,
+  save: SAVE_SAVING,
+  saved: SAVED_SAVING
+};
+
+export const OffersToSavePlacesWithoutPhoneOrWebsite: Story = {
+  args: argsSaving,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Save Square du Vert-Galant' })).toBeVisible();
+  }
+};
+
+export const SaysUnderItsNameWhereThePlaceIsSaved: Story = {
+  args: argsSaving,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Square du Vert-Galant' }).closest('.heading')).toHaveTextContent(
+      'Square du Vert-Galant is in Favourites'
+    );
+  }
+};

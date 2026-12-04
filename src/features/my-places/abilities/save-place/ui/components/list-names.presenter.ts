@@ -1,0 +1,20 @@
+import { m } from '#i18n/messages';
+import { getLocale } from '#i18n/runtime';
+import type { PlaceList, PlaceLists } from '../../domain/place-lists';
+import type { Told } from '../../domain/save-place';
+
+const favouritesName = (): string => m.save_place_favourites();
+
+const listName = (list: PlaceList): string => list.name ?? favouritesName();
+
+const placesCounted = ({ places: { length } }: PlaceList): string =>
+  new Intl.PluralRules(getLocale()).select(length) === 'one'
+    ? m.save_place_count_one({ count: length })
+    : m.save_place_count_many({ count: length });
+
+const listsNamed = (lists: PlaceLists): string => m.save_place_in_lists({ lists: lists.map(listName).join(', ') });
+
+const toldText = (told: Told): string =>
+  told.kind === 'saved' ? m.save_place_saved_in({ list: listName(told.list) }) : m.save_place_left();
+
+export { favouritesName, listName, listsNamed, placesCounted, toldText };
