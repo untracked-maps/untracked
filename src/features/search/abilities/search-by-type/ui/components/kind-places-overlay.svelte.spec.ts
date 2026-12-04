@@ -51,9 +51,10 @@ const loadedMap = async (): Promise<MapLibreMap> => {
 const drawnOn = (
   map: MapLibreMap,
   search$: Observable<KindSearch>,
-  palette$: Observable<'light' | 'dark'> = of('light')
+  palette$: Observable<'light' | 'dark'> = of('light'),
+  apart$: Observable<readonly { readonly id: string }[]> = of([])
 ): void => {
-  const subscription = kindPlacesOverlay(search$, palette$)(map).subscribe();
+  const subscription = kindPlacesOverlay(search$, palette$, apart$)(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
 };
 
@@ -161,5 +162,15 @@ describe('the places of a category on the map', () => {
     await pinned(map);
 
     expect(map.isMoving()).toBe(false);
+  });
+});
+
+describe('the places of a category drawn apart', () => {
+  it('are not pinned', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND), of('light'), of([{ id: 'boulangerie-garcia' }]));
+    await pinned(map);
+
+    expect(await namesOn(map)).toStrictEqual(['Boulangerie Noel']);
   });
 });

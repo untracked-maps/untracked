@@ -1,7 +1,7 @@
 import { firstValueFrom, of, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../domain/place';
-import { isPinned, otherPlacesHidden, placesPinned } from './category-on-map';
+import { isPinned, otherPlacesHidden, placesKept, placesPinned } from './category-on-map';
 import type { KindSearch } from './search-by-type';
 
 const SEARCHING: KindSearch = { status: 'searching', category: 'bakeries' };
@@ -56,5 +56,25 @@ describe('a category on the map', () => {
 
   it('pins nothing before', () => {
     expect(isPinned(undefined)).toBe(false);
+  });
+});
+
+describe('the places kept on the map', () => {
+  it('are the places pinned once the category is found', async () => {
+    expect(
+      await firstValueFrom(placesKept(of({ status: 'found', category: 'bakeries', places: [NOEL], framed: true })))
+    ).toStrictEqual([NOEL]);
+  });
+
+  it('are none while the category is looked for', async () => {
+    expect(await firstValueFrom(placesKept(of(SEARCHING)))).toStrictEqual([]);
+  });
+
+  it('are all while the Métro is chosen', async () => {
+    expect(await firstValueFrom(placesKept(of({ status: 'none-near', category: 'metro' })))).toBeUndefined();
+  });
+
+  it('are all while no category is chosen', async () => {
+    expect(await firstValueFrom(placesKept(of({ status: 'closed' })))).toBeUndefined();
   });
 });

@@ -11,8 +11,7 @@ import {
   type SavedPlace
 } from '../../../../domain/place-lists';
 import type { StoredLists, StoreLists } from '../../domain/save-place';
-
-const LISTS_KEY = 'untracked-maps.my-places';
+import { LISTS_KEY } from './kept-lists';
 
 const LIST_NUMBER = /^[1-9][0-9]*$/u;
 

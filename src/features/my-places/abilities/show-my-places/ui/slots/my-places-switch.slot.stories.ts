@@ -1,0 +1,41 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { expect } from 'storybook/test';
+import MyPlacesSwitch from './my-places-switch.slot.svelte';
+
+const MY_PLACES = { name: 'My places on the map' };
+
+const toggles: boolean[] = [];
+
+const meta: Meta<typeof MyPlacesSwitch> = {
+  component: MyPlacesSwitch,
+  args: {
+    shown: true,
+    onToggle: (shown: boolean): void => {
+      toggles.push(shown);
+    }
+  }
+};
+
+export default meta;
+
+type Story = StoryObj<typeof MyPlacesSwitch>;
+
+export const TicksMyPlacesShown: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('checkbox', MY_PLACES)).toBeChecked();
+  }
+};
+
+export const LeavesMyPlacesHiddenUnticked: Story = {
+  args: { shown: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('checkbox', MY_PLACES)).not.toBeChecked();
+  }
+};
+
+export const HidesMyPlacesWhenUnticked: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('checkbox', MY_PLACES));
+    expect(toggles.at(-1)).toBe(false);
+  }
+};

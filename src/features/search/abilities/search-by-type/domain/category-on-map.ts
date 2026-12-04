@@ -19,6 +19,12 @@ const isPinned = (pinned: Pinned | undefined): pinned is Pinned => pinned !== un
 const otherPlacesHidden = (search$: Observable<KindSearch>): Observable<boolean> =>
   search$.pipe(map(hidesOtherPlaces), distinctUntilChanged());
 
+const placesKeptOf = (search: KindSearch): readonly Place[] | undefined =>
+  hidesOtherPlaces(search) ? (pinnedOf(search)?.places ?? []) : undefined;
+
+const placesKept = (search$: Observable<KindSearch>): Observable<readonly Place[] | undefined> =>
+  search$.pipe(map(placesKeptOf));
+
 const placesPinned = (search$: Observable<KindSearch>): Observable<Pinned | undefined> => search$.pipe(map(pinnedOf));
 
-export { isPinned, otherPlacesHidden, type Pinned, placesPinned };
+export { isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned };

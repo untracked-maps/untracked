@@ -1,13 +1,21 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { connect, filter, from, type Observable, ReplaySubject, switchMap, take } from 'rxjs';
+import { combineLatest, connect, filter, from, map, type Observable, ReplaySubject, switchMap, take } from 'rxjs';
 import { isPinned, type Pinned, placesPinned } from '../../domain/category-on-map';
 import type { KindSearch } from '../../domain/search-by-type';
 import type { PinPalette } from './category-pins-style';
 
+type Apart = readonly { readonly id: string }[];
+
+const without = (pinned: Pinned | undefined, apart: Apart): Pinned | undefined =>
+  pinned === undefined
+    ? undefined
+    : { ...pinned, places: pinned.places.filter(({ id }) => !apart.some((place) => place.id === id)) };
+
 const kindPlacesOverlay =
-  (search$: Observable<KindSearch>, palette$: Observable<PinPalette>) =>
+  (search$: Observable<KindSearch>, palette$: Observable<PinPalette>, apart$: Observable<Apart>) =>
   (target: MapLibreMap): Observable<never> =>
-    placesPinned(search$).pipe(
+    combineLatest([placesPinned(search$), apart$]).pipe(
+      map(([pinned, apart]) => without(pinned, apart)),
       connect(
         (pinned$) =>
           pinned$.pipe(

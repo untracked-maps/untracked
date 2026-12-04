@@ -15,6 +15,7 @@
     Subject,
     share,
     shareReplay,
+    startWith,
     switchMap,
     take,
     tap
@@ -58,9 +59,15 @@
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
   import type { ListInUse } from '#features/my-places/abilities/save-place/domain/lists-in-use';
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
+  import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
+  import { apartFromMyPlaces, savedAs } from '#features/my-places/abilities/show-my-places/domain/apart-from-my-places';
+  import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
+  import { myPlaceAt } from '#features/my-places/abilities/show-my-places/ui/components/my-place-at';
+  import { myPlacesOverlay } from '#features/my-places/abilities/show-my-places/ui/components/my-places-overlay';
+  import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
   import type { PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
@@ -109,7 +116,7 @@
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
-  import { otherPlacesHidden } from '#features/search/abilities/search-by-type/domain/category-on-map';
+  import { otherPlacesHidden, placesKept } from '#features/search/abilities/search-by-type/domain/category-on-map';
   import type { ListChoice } from '#features/search/abilities/search-by-type/domain/list-choice';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
@@ -145,7 +152,11 @@
 
   const layers = $derived(data.layers);
 
-  const [transitLinesShown, bikeLanesShown] = $derived([layers.transitLinesShown, layers.bikeLanesShown]);
+  const [transitLinesShown, bikeLanesShown, myPlacesShown] = $derived([
+    layers.transitLinesShown,
+    layers.bikeLanesShown,
+    layers.myPlacesShown
+  ]);
 
   const scene: Observable<MapScene<StyleSpecification>> = $derived(
     browser
@@ -290,6 +301,24 @@
   const placeLists: Observable<PlaceLists> = shownLists.pipe(map(({ lists }) => lists));
 
   const editLists = (edit: ListEdit): void => listEdits.next(edit);
+
+  const openPlaceId: Observable<string | undefined> = $derived(
+    data.places.sheet.pipe(map((sheet) => openedPlaceOf(sheet)?.id))
+  );
+
+  const myPlacesWanted: Observable<unknown> = browser && listsKept(localStorage) ? of(true) : listEdits;
+
+  const myPlacesOnMap: Observable<readonly MyPlace[]> = $derived(
+    myPlacesWanted.pipe(
+      take(1),
+      switchMap(() => import('#features/my-places/abilities/show-my-places/domain/show-my-places')),
+      switchMap(({ showMyPlaces }) =>
+        showMyPlaces({ lists: placeLists, shown: layers.myPlacesShown, listed: placesKept(kindSearch) })
+      ),
+      startWith([]),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
 
   const myPlacesOpen = new BehaviorSubject(false);
 
@@ -696,9 +725,17 @@
       protocol={openFreeMapProtocol((url, init) => fetch(url, init))}
       onViewChange={(view): void => views.next(view)}
       overlays={[
-        placeDotsOverlay((zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)), data.theme.colourScheme),
+        placeDotsOverlay(
+          (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)).pipe(apartFromMyPlaces(myPlacesOnMap)),
+          data.theme.colourScheme
+        ),
         positionOverlay(located),
-        kindPlacesOverlay(kindSearch, data.theme.colourScheme),
+        kindPlacesOverlay(kindSearch, data.theme.colourScheme, myPlacesOnMap),
+        myPlacesOverlay({
+          places: myPlacesOnMap,
+          open: openPlaceId,
+          palette: data.theme.colourScheme
+        }),
         hiddenLayersOverlay(otherPlacesHidden(kindSearch), [STATION_LAYER]),
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view, data.station.touched),
@@ -714,10 +751,10 @@
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
-          placeAt: (target, point) => categoryPinAt(target, point) ?? placeDotAt(target, point),
+          placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
-          onOpenPlace: (id) => data.places.open({ id, from: 'map' }),
+          onOpenPlace: (id) => data.places.open({ id, from: 'map', ...savedAs($myPlacesOnMap, id) }),
           onInspect: data.spots.inspect,
           onClose: data.spots.closeSheets
         })
@@ -754,6 +791,9 @@
     >
       {#snippet basemap()}
         <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={layers.basemap.keep} />
+      {/snippet}
+      {#snippet otherOverlays()}
+        <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />
       {/snippet}
       {#snippet theme()}
         <ThemeSwitcher choice={data.theme.choice} onChoose={data.theme.choose} />
