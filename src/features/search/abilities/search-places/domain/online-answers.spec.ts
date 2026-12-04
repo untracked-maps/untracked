@@ -52,8 +52,8 @@ const answerOf = ({
       next: (places): void => {
         ids.push(...places.map(({ id }) => id));
       },
-      error: (): void => {
-        ids.push('given up');
+      error: (error: unknown): void => {
+        ids.push(String(error));
       }
     });
     flush();
@@ -137,7 +137,7 @@ describe('online answers, given up', () => {
   });
 
   it('gives up after 4 seconds where the app has data', () => {
-    expect(answerOf({ online: later(4001) })).toEqual(['given up']);
+    expect(answerOf({ online: later(4001) })).toEqual(['Error: The online search gave up.']);
   });
 
   it('waits less than 10 seconds where the app has no data', () => {
@@ -145,6 +145,6 @@ describe('online answers, given up', () => {
   });
 
   it('gives up after 10 seconds where the app has no data', () => {
-    expect(answerOf({ covered: false, online: later(10_001) })).toEqual(['given up']);
+    expect(answerOf({ covered: false, online: later(10_001) })).toEqual(['Error: The online search gave up.']);
   });
 });

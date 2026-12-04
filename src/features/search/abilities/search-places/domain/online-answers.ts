@@ -1,4 +1,4 @@
-import { map, type Observable, timeout } from 'rxjs';
+import { map, merge, type Observable, switchMap, take, throwError, timer } from 'rxjs';
 import { kilometresBetween } from '../../../domain/distance';
 import type { Found } from '../../../domain/found';
 import type { Coordinates } from '../../../domain/place';
@@ -34,6 +34,8 @@ const METRES_PER_KILOMETRE = 1000;
 
 const FARTHEST_IN_DEGREES = 25;
 
+const GIVEN_UP = 'The online search gave up.';
+
 const isDouble =
   (local: readonly Found[]) =>
   (online: Found): boolean =>
@@ -64,10 +66,10 @@ const onlineAnswers =
   ({ searchOnline, covers }: OnlineAnswersPorts): AskOnline =>
   (asked: Asked): Observable<readonly Found[]> => {
     const covered = covers(asked.near);
-    return searchOnline(asked.query, asked.near).pipe(
-      timeout({ first: covered ? PATIENCE_WITH_DATA : PATIENCE_ELSEWHERE }),
-      map(mergedWith(asked, covered))
+    const givenUp = timer(covered ? PATIENCE_WITH_DATA : PATIENCE_ELSEWHERE).pipe(
+      switchMap(() => throwError(() => new Error(GIVEN_UP)))
     );
+    return merge(searchOnline(asked.query, asked.near), givenUp).pipe(take(1), map(mergedWith(asked, covered)));
   };
 
 export { type AskOnline, type Covers, onlineAnswers, type SearchOnline };
