@@ -26,6 +26,7 @@
 
 <section aria-labelledby="{uid}-lists">
   <h3 id="{uid}-lists">{m.save_place_in_a_list()}</h3>
+  <p class="help">{m.save_place_in_a_list_help()}</p>
   <ul>
     {#each lists as list (list.id)}
       <li>
@@ -51,9 +52,15 @@
 
 <style>
   h3 {
-    margin: 0 0 var(--space-2);
+    margin: 0;
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-strong);
+    color: var(--text-muted);
+  }
+
+  .help {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-meta);
     color: var(--text-muted);
   }
 

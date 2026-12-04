@@ -19,6 +19,7 @@ import {
   FAVOURITES,
   FIRST_LISTS,
   holds,
+  isNamed,
   isSamePlace,
   LIST_COLOURS,
   LIST_PREFIX,
@@ -79,10 +80,6 @@ const savedOf = ({ id, name, coordinates: { longitude, latitude } }: SavedPlace)
 
 const nameOf = (name: string): string => name.trim().slice(0, LONGEST_NAME).trim();
 
-const sameName = (one: string, other: string): boolean => one.toLocaleLowerCase() === other.toLocaleLowerCase();
-
-const shownName = (list: PlaceList, favouritesName: string): string => list.name ?? favouritesName;
-
 const numberOf = ({ id }: PlaceList): number => (id === FAVOURITES ? 0 : Number(id.slice(LIST_PREFIX.length)));
 
 const newList = (lists: PlaceLists, name: string): PlaceList => ({
@@ -119,7 +116,7 @@ const touched = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: s
 };
 
 const listNamed = (lists: PlaceLists, name: string, favouritesName: string): PlaceList =>
-  lists.find((list) => sameName(shownName(list, favouritesName), name)) ?? newList(lists, name);
+  lists.find(isNamed(name, favouritesName)) ?? newList(lists, name);
 
 type Making = Extract<ListEdit, { readonly kind: 'made' }>;
 

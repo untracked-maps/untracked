@@ -65,11 +65,17 @@ const holds =
 
 const listsHolding = (lists: PlaceLists, place: SavedPlace): PlaceLists => lists.filter(holds(place));
 
+const isNamed =
+  (name: string, favouritesName: string) =>
+  (list: PlaceList): boolean =>
+    (list.name ?? favouritesName).toLocaleLowerCase() === name.trim().toLocaleLowerCase();
+
 export {
   type Coordinates,
   FAVOURITES,
   FIRST_LISTS,
   holds,
+  isNamed,
   isSamePlace,
   LIST_COLOURS,
   LIST_PREFIX,

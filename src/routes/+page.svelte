@@ -56,8 +56,10 @@
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
+  import type { ListInUse } from '#features/my-places/abilities/save-place/domain/lists-in-use';
   import type { PlaceLists, SavedPlace } from '#features/my-places/abilities/save-place/domain/place-lists';
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
+  import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
@@ -262,7 +264,7 @@
 
   const listEdits = new Subject<ListEdit>();
 
-  type ShownLists = { readonly lists: PlaceLists; readonly told?: string };
+  type ShownLists = { readonly lists: PlaceLists; readonly inUse: readonly ListInUse[]; readonly told?: string };
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
@@ -274,17 +276,36 @@
         ]);
         const ports = { ...localLists(localStorage), favouritesName: favouritesName(), today: () => dayOf(new Date()) };
         return savePlace(ports)({ edits: listEdits }).pipe(
-          map(({ lists, told }): ShownLists => (told === undefined ? { lists } : { lists, told: toldText(told) }))
+          map(
+            ({ lists, inUse, told }): ShownLists =>
+              told === undefined ? { lists, inUse } : { lists, inUse, told: toldText(told) }
+          )
         );
       }).pipe(
         switchMap((lists) => lists),
         shareReplay({ bufferSize: 1, refCount: true })
       )
-    : of({ lists: [] });
+    : of({ lists: [], inUse: [] });
 
   const placeLists: Observable<PlaceLists> = shownLists.pipe(map(({ lists }) => lists));
 
   const editLists = (edit: ListEdit): void => listEdits.next(edit);
+
+  const myPlacesOpen = new BehaviorSubject(false);
+
+  const myPlacesLists: Observable<readonly ListInUse[]> = myPlacesOpen.pipe(
+    filter(Boolean),
+    take(1),
+    switchMap(() => shownLists),
+    map(({ inUse }) => inUse)
+  );
+
+  const toggleMyPlaces = (): void => {
+    kindChoices.next(undefined);
+    myPlacesOpen.next(!myPlacesOpen.getValue());
+  };
+
+  const closeMyPlaces = (): void => myPlacesOpen.next(false);
 
   const tellSaved = ({ told }: ShownLists): void => {
     if (told !== undefined) {
@@ -441,6 +462,11 @@
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
       placeSheetState.pipe(tap(({ status }) => data.closing.of('place').onToggle(status === 'open'))),
       kindSearch.pipe(tap(({ status }) => data.closing.of('kind list').onToggle(status !== 'closed'))),
+      kindSearch.pipe(
+        filter(({ status }) => status !== 'closed'),
+        tap(closeMyPlaces)
+      ),
+      myPlacesOpen.pipe(tap(data.closing.of('my places').onToggle)),
       districtSheetState.pipe(tap(({ status }) => data.closing.of('district').onToggle(status === 'open'))),
       data.links.followed,
       data.hours.preloaded(views),
@@ -546,6 +572,8 @@
       momentMenu={data.closing.of('moment menu')}
       choice={categoryChoice}
       onAdd={addCategory}
+      myPlaces={myPlacesOpen}
+      onMyPlaces={toggleMyPlaces}
     >
       {#snippet state(place)}
         <OpeningLine status={$listedStatuses.get(place.id)} />
@@ -563,6 +591,21 @@
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />
       {/snippet}
     </KindSearch>
+    <MyPlaces
+      open={myPlacesOpen}
+      lists={myPlacesLists}
+      onMake={(name): void => listEdits.next({ kind: 'made', name })}
+      onClose={closeMyPlaces}
+      covered={$inspectedSpotState.kind !== 'none' ||
+        $placeSheetState.status === 'open' ||
+        $districtSheetState.status === 'open'}
+      onSheetHeight={data.sheetHeights.of('my places')}
+      closings={data.closing.of('my places').closings}
+    >
+      {#snippet customise()}
+        <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+      {/snippet}
+    </MyPlaces>
     <CategoriesEditor
       id={CATEGORIES_EDITOR}
       choice={categoryChoice}
