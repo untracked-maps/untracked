@@ -6,7 +6,7 @@ import { on } from 'svelte/events';
 import type { ComboboxPanel as SearchPanel } from '#libraries/design/combobox.presenter';
 import type { Found } from '../../../../domain/found';
 import type { Place } from '../../../../domain/place';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 import SearchPlaces from './search-places.slot.svelte';
 
 type Story = StoryObj<typeof SearchPlaces>;
@@ -185,6 +185,37 @@ export const TheStatusTellsTheVisitorTheSearchIsUnavailable: Story = {
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Search is not available right now. Try again later.')
     );
+  }
+};
+
+const ONLINE_UNAVAILABLE = 'Online search unavailable: results limited to the places the app knows.';
+
+export const TheNoteTellsUnderThePlacesFoundThatTheOnlineSearchIsUnavailable: Story = {
+  args: { state: of<SearchState>({ ...FOUND, online: 'failed' }) },
+  play: async () => {
+    await typed();
+    await waitFor(() => expect(screen.getByText(ONLINE_UNAVAILABLE)).toBeVisible());
+  }
+};
+
+export const TheNoteTellsAfterNothingFoundThatTheOnlineSearchIsUnavailable: Story = {
+  args: { state: of<SearchState>({ kind: 'not-found', query: 'zzz', online: 'failed' }) },
+  play: async () => {
+    await typed('zzz');
+    await waitFor(() =>
+      expect(screen.getAllByRole('status').map(({ textContent }) => textContent?.trim())).toEqual([
+        NOTHING_FOUND,
+        ONLINE_UNAVAILABLE
+      ])
+    );
+  }
+};
+
+export const TheNoteIsAbsentWhileTheOnlineSearchAnswers: Story = {
+  args: { state: of(FOUND) },
+  play: async () => {
+    await typed();
+    await expect(screen.queryByText(ONLINE_UNAVAILABLE)).not.toBeInTheDocument();
   }
 };
 

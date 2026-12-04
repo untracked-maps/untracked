@@ -18,13 +18,15 @@ const LUIGI: SheetPlace = { id: 'luigi', name: 'Chez Luigi', coordinates: { long
 const OPENINGS: Readonly<Record<string, Opening>> = {
   f: { id: 'flore', from: 'search' },
   l: { id: 'luigi', from: 'kind list' },
-  u: { id: 'unknown', from: 'search' }
+  u: { id: 'unknown', from: 'search' },
+  o: { id: 'N1', from: 'search', known: { ...LUIGI, id: 'N1' } }
 };
 
 const SHEETS: Readonly<Record<string, PlaceSheet>> = {
   c: { status: 'closed' },
   f: { status: 'open', place: FLORE, from: 'search' },
-  l: { status: 'open', place: LUIGI, from: 'kind list' }
+  l: { status: 'open', place: LUIGI, from: 'kind list' },
+  o: { status: 'open', place: { ...LUIGI, id: 'N1' }, from: 'search' }
 };
 
 type Run = Parameters<Parameters<TestScheduler['run']>[0]>[0];
@@ -48,6 +50,16 @@ const expectSheet = (marbles: Marbles, expected: string): void =>
     run.expectObservable(sheetOf(run, marbles)).toBe(expected, SHEETS);
   });
 
+describe('the sheet of a place the app does not have', () => {
+  it('opens with what the search knows of a place found online', () => {
+    expectSheet({ opened: '-o' }, 'co');
+  });
+
+  it('closes when the place chosen is not known', () => {
+    expectSheet({ opened: '-f-u' }, 'cf-c');
+  });
+});
+
 describe('the sheet of a place', () => {
   it('is closed at first', () => {
     expectSheet({ opened: '' }, 'c');
@@ -67,10 +79,6 @@ describe('the sheet of a place', () => {
 
   it('opens with the first places given', () => {
     expectSheet({ places: '-(pq)', opened: 'f' }, 'cf');
-  });
-
-  it('closes when the place chosen is not known', () => {
-    expectSheet({ opened: '-f-u' }, 'cf-c');
   });
 
   it('closes when the visitor closes it', () => {

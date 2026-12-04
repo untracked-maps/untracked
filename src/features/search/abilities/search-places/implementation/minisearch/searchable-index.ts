@@ -1,6 +1,6 @@
 import type { Coordinates, Place } from '../../../../domain/place';
 import { placesNamed } from '../../domain/places-named';
-import type { FindPlaces } from '../../domain/search-places';
+import type { FindPlaces } from '../../domain/search-state';
 import { wordFinderOf } from './word-finder';
 
 const searchableIndexOf = (places: readonly Place[]): FindPlaces => {

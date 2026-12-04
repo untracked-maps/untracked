@@ -549,6 +549,7 @@
   "search_places_kind_wine": "Wine shop",
   "search_places_label": "Search a place, an address",
   "search_places_not_found": "No result for “{query}”. Try a place name or an address.",
+  "search_places_online_unavailable": "Online search unavailable: results limited to the places the app knows.",
   "search_places_places": "Places and addresses found",
   "search_places_searching": "Searching…",
   "search_places_show_places": "Show the places",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
-import { statusOf } from './search-status.presenter';
+import { noteOf, statusOf } from './search-status.presenter';
 
 const LOUVRE: Place = {
   id: 'louvre',
@@ -61,5 +61,29 @@ describe('status of a search', () => {
 
   it('still tells the visitor it is searching while something else answers', () => {
     expect(statusOf(true, { kind: 'searching', query: 'métro le plus proche' }, true)).toBe('Searching…');
+  });
+});
+
+describe('the note under the results', () => {
+  it('tells the online search is unavailable', () => {
+    expect(noteOf(true, { kind: 'not-found', query: 'louvre', online: 'failed' })).toBe(
+      'Online search unavailable: results limited to the places the app knows.'
+    );
+  });
+
+  it('is empty while the online search answers', () => {
+    expect(noteOf(true, { kind: 'not-found', query: 'louvre' })).toBe('');
+  });
+
+  it('is empty while the search runs', () => {
+    expect(noteOf(true, { kind: 'searching', query: 'louvre' })).toBe('');
+  });
+
+  it('is empty before the visitor types', () => {
+    expect(noteOf(true, undefined)).toBe('');
+  });
+
+  it('is empty while the search is closed', () => {
+    expect(noteOf(false, { kind: 'not-found', query: 'louvre', online: 'failed' })).toBe('');
   });
 });

@@ -6,7 +6,9 @@ import type { Coordinates, Place } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
 import { bearsEveryWord } from './bearing';
 import type { Entered } from './entered-search';
-import { type FindPlaces, searchPlaces } from './search-places';
+import { onlineAnswers } from './online-answers';
+import { type LoadOnline, searchPlaces } from './search-places';
+import type { FindPlaces } from './search-state';
 
 const place = (id: string, longitude: number): Place => ({
   id,
@@ -32,6 +34,8 @@ type Inputs = {
   readonly mapView?: string;
   readonly loadPlaces?: () => Observable<readonly Place[]>;
   readonly where?: Where;
+  readonly text?: string;
+  readonly loadOnline?: LoadOnline;
 };
 
 const enteredOf =
@@ -41,13 +45,20 @@ const enteredOf =
     typed = 'orsay',
     mapView = '',
     loadPlaces = (): Observable<readonly Place[]> => of([]),
-    where
+    where,
+    text = typed,
+    loadOnline
   }: Inputs): Observable<Entered> =>
-    searchPlaces({ loadPlaces, indexPlaces: () => of(findingFrom), loadBearing: () => of(bearsEveryWord) })({
+    searchPlaces({
+      loadPlaces,
+      indexPlaces: () => of(findingFrom),
+      loadBearing: () => of(bearsEveryWord),
+      ...(loadOnline === undefined ? {} : { loadOnline })
+    })({
       wake: of(undefined),
       query: of(typed),
       mapView: cold(mapView, { s: SOUTH }),
-      entered: hot(entered, { e: typed }),
+      entered: hot(entered, { e: text }),
       where: of(where)
     }).entered;
 
@@ -104,6 +115,28 @@ describe('enter in the search', () => {
           })
         )
         .toBe('-o', { o: { kind: 'opened', found: ORSAY } });
+    });
+  });
+});
+
+const ORSAY_ONLINE = place('N1', 2.2);
+
+const findingOnline: LoadOnline = () => of(onlineAnswers({ searchOnline: () => of([ORSAY_ONLINE]), covers: () => true }));
+
+describe('enter in the search, with the places found online', () => {
+  it('lists the places found online shown in the suggestions', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(enteredOf(helpers)({ entered: '- 300ms e', loadOnline: findingOnline }))
+        .toBe('- 300ms l', { l: { kind: 'listed', query: 'orsay', places: [ORSAY, ORSAY_SOUTH, ORSAY_ONLINE] } });
+    });
+  });
+
+  it('leaves out the suggestions shown for another text', () => {
+    scheduler().run((helpers) => {
+      helpers
+        .expectObservable(enteredOf(helpers)({ entered: '- 300ms e', text: 'pharmacie orsay', loadOnline: findingOnline }))
+        .toBe('- 300ms l', { l: { kind: 'listed', query: 'pharmacie orsay', places: [ORSAY, ORSAY_SOUTH] } });
     });
   });
 });

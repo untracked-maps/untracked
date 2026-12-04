@@ -1,5 +1,5 @@
 import { m } from '#i18n/messages';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 
 const foundMessageOf = (count: number): string =>
   count === 1 ? m.search_places_found_one() : m.search_places_found_many({ count });
@@ -20,4 +20,7 @@ const messageOf = (state: SearchState): string => {
 const statusOf = (open: boolean, state: SearchState | undefined, answered = false): string =>
   open && state !== undefined && !(answered && state.kind === 'not-found') ? messageOf(state) : '';
 
-export { statusOf };
+const noteOf = (open: boolean, state: SearchState | undefined): string =>
+  open && state !== undefined && 'online' in state ? m.search_places_online_unavailable() : '';
+
+export { noteOf, statusOf };

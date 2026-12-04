@@ -12,10 +12,10 @@
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
-  import type { SearchState } from '../../domain/search-places';
+  import type { SearchState } from '../../domain/search-state';
   import { detailsAwayOf } from '../components/details-away.presenter';
   import { brandOf, offersSuggestions, placesOf } from '../components/search-options.presenter';
-  import { statusOf } from '../components/search-status.presenter';
+  import { noteOf, statusOf } from '../components/search-status.presenter';
 
   type Props = {
     readonly state: Observable<SearchState>;
@@ -94,6 +94,7 @@
     keyOf={idOf}
     textOf={nameOf}
     statusOf={(open: boolean): string => statusOf(open, $search, $answered)}
+    noteOf={(open: boolean): string => noteOf(open, $search)}
     offersSuggestions={(open: boolean): boolean => offersSuggestions(open, $search)}
     {onWake}
     {onQuery}

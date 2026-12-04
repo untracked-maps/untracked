@@ -33,6 +33,12 @@
 - When the visitor opens "tour-eiffel" from the search
 - Then no sheet is open
 
+### Scenario: A place found online opens with what the search knows of it
+
+- When the visitor opens "Galerie Vivienne", an attraction found online, from the search
+- Then the sheet of "Galerie Vivienne" is open
+- And its kind is "attraction"
+
 ## Rule: Closing the sheet takes the visitor back to where the place was chosen
 
 ### Background:

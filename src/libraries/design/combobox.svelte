@@ -31,6 +31,7 @@
     textOf,
     option,
     statusOf,
+    noteOf = (): string => '',
     onWake,
     onQuery,
     onChoose,
@@ -72,6 +73,8 @@
   );
 
   const status = $derived(statusOf($combobox.open));
+
+  const note = $derived(noteOf($combobox.open));
 
   const statusClass = $derived(isExpanded($combobox) ? 'announced' : undefined);
 
@@ -242,6 +245,9 @@
       {status}
     {/if}
   </p>
+  {#if note !== ''}
+    <p role="status">{note}</p>
+  {/if}
 </div>
 
 <style>
