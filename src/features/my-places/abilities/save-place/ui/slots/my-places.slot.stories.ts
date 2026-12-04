@@ -193,3 +193,13 @@ export const ShowsNoListBeforeTheyAreRead: Story = {
     await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
   }
 };
+
+export const CanBeReducedOnceEnlarged: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: { lists: of(listsOf(6)) },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'See the 2 other lists' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Enlarge the sheet' }));
+    await expect(await screen.findByRole('button', { name: 'Reduce the sheet' })).toBeVisible();
+  }
+};
