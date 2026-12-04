@@ -3,6 +3,7 @@ import { concat, concatMap, EMPTY, ignoreElements, map, merge, type Observable, 
 const CLOSING_ORDER = [
   'about',
   'photo viewer',
+  'save window',
   'map menu',
   'categories editor',
   'place window',

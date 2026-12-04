@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
   import type { SheetPlace } from '../../domain/open-place';
@@ -7,12 +8,13 @@
 
   type Props = {
     readonly place: SheetPlace;
+    readonly save?: Snippet<[place: SheetPlace]> | undefined;
   };
 
-  const { place }: Props = $props();
+  const { place, save }: Props = $props();
 </script>
 
-{#if quickActionsShown(place)}
+{#if quickActionsShown(place) || save !== undefined}
   <div class="actions" data-sheet-actions>
     {#if place.phone !== undefined}
       <a href={callLink(place.phone)}>
@@ -33,6 +35,7 @@
         {m.place_sheet_website()}
       </a>
     {/if}
+    {@render save?.(place)}
   </div>
 {/if}
 

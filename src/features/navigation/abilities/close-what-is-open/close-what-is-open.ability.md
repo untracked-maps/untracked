@@ -149,6 +149,27 @@
 - When the visitor presses Escape
 - Then the "place" is still open
 
+### Scenario: The window to save a place closes before its sheet
+
+- Given the visitor has opened the "place"
+- And the visitor has opened the "save window"
+- When the visitor presses Escape
+- Then the "place" is still open
+
+### Scenario: The window to save a place closes before the map menu
+
+- Given the visitor has opened the "map menu"
+- And the visitor has opened the "save window"
+- When the visitor presses Escape
+- Then the "map menu" is still open
+
+### Scenario: The photos in full screen close before the window to save a place
+
+- Given the visitor has opened the "save window"
+- And the visitor has opened the "photo viewer"
+- When the visitor presses Escape
+- Then the "save window" is still open
+
 ### Scenario: The sheet of a spot closes before the list of a kind
 
 - Given the visitor has opened the "spot"
