@@ -21,7 +21,7 @@ overrides:
   "typed-rest-client>qs": 6.17.1
   "sharp@<0.35.5": 0.35.5
   "katex@<0.18.2": 0.18.2
-  "minimatch@>=7.0.0 <11.0.1": 11.0.9
+  "minimatch@>=7.0.0 <11.0.1": 11.0.10
   "glob@>=9.0.0 <14.0.2": 14.0.6
   "basic-ftp@<6.2.4": 6.2.6
   "cross-spawn@>=7.0.0 <7.1.0": 7.1.2
