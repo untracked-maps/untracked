@@ -1,3 +1,9 @@
+## [1.50.1](https://github.com/untracked-maps/untracked/compare/v1.50.0...v1.50.1) (2026-12-04)
+
+### Bug Fixes
+
+* hide the welcome card while « Mes lieux » is open ([#301](https://github.com/untracked-maps/untracked/issues/301)) ([a343c0d](https://github.com/untracked-maps/untracked/commit/a343c0d27dab2cc6e4e2800ca64a515378579051)), closes [#298](https://github.com/untracked-maps/untracked/issues/298) [#298](https://github.com/untracked-maps/untracked/issues/298)
+
 # [1.50.0](https://github.com/untracked-maps/untracked/compare/v1.49.0...v1.50.0) (2026-12-04)
 
 ### Features
