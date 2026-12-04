@@ -1,5 +1,6 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
+  import { pictogramPath } from '#libraries/place-dots/place-dot';
   import type { PlaceList } from '../../../../domain/place-lists';
 
   type Props = {
@@ -8,18 +9,12 @@
   };
 
   const { list, small = false }: Props = $props();
-
-  const DRAWINGS = {
-    heart:
-      'M12 20.3l-1.3-1.2C6 14.9 3 12.2 3 8.9 3 6.2 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.2 21 8.9c0 3.3-3 6-7.7 10.2z',
-    star: 'M12 3.2l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.4l-5.3 3 1.2-5.9L3.4 9.4l6-.7z'
-  } as const;
 </script>
 
 <span class={['dot', small && 'small']} data-colour={list.colour}>
   {#if !small}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path fill-rule="evenodd" d={DRAWINGS[list.icon]} />
+      <path fill-rule="evenodd" d={pictogramPath(list.icon)} />
     </svg>
   {/if}
 </span>

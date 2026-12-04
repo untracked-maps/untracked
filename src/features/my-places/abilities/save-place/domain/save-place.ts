@@ -14,27 +14,16 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import {
-  FAVOURITES,
-  FIRST_LISTS,
-  holds,
-  isNamed,
-  isSamePlace,
-  LIST_COLOURS,
-  LIST_PREFIX,
-  type PlaceList,
-  type PlaceLists,
-  type SavedPlace,
-  savedOf
-} from '../../../domain/place-lists';
-import { type ListInUse, listsInUse, nextUseIn } from './lists-in-use';
+import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace } from '../../../domain/place-lists';
+import { made, type SavingTold, touched } from './list-savings';
+import { type ListInUse, listsInUse } from './lists-in-use';
 
 type ListEdit =
   | { readonly kind: 'touched'; readonly list: string; readonly place: SavedPlace }
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' };
 
-type Told = { readonly kind: 'saved'; readonly list: PlaceList } | { readonly kind: 'left' } | { readonly kind: 'made' };
+type Told = SavingTold;
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -67,66 +56,6 @@ type Kept = Edited & {
 type Dated = {
   readonly edit: ListEdit;
   readonly today: string;
-};
-
-const LONGEST_NAME = 40;
-
-const NEXT_LIST = 1;
-
-const nameOf = (name: string): string => name.trim().slice(0, LONGEST_NAME).trim();
-
-const numberOf = ({ id }: PlaceList): number => (id === FAVOURITES ? 0 : Number(id.slice(LIST_PREFIX.length)));
-
-const newList = (lists: PlaceLists, name: string): PlaceList => ({
-  id: `${LIST_PREFIX}${Math.max(...lists.map(numberOf)) + NEXT_LIST}`,
-  name,
-  icon: 'star',
-  colour: String(LIST_COLOURS[lists.length % LIST_COLOURS.length]),
-  places: [],
-  used: nextUseIn(lists)
-});
-
-const withPlace = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: string): PlaceList => ({
-  ...list,
-  places: [savedOf(place), ...list.places],
-  used: nextUseIn(lists),
-  addedOn: today
-});
-
-const withoutPlace = (list: PlaceList, place: SavedPlace): PlaceList => ({
-  ...list,
-  places: list.places.filter((saved) => !isSamePlace(place)(saved))
-});
-
-const changedList = (lists: PlaceLists, changed: PlaceList): PlaceLists =>
-  lists.map((list) => (list.id === changed.id ? changed : list));
-
-const touched = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: string): Edited => {
-  if (!holds(place)(list)) {
-    const saved = withPlace(lists, list, place, today);
-    return { lists: changedList(lists, saved), told: { kind: 'saved', list: saved } };
-  }
-  const left = changedList(lists, withoutPlace(list, place));
-  return left.some(holds(place)) ? { lists: left } : { lists: left, told: { kind: 'left' } };
-};
-
-const listNamed = (lists: PlaceLists, name: string, favouritesName: string): PlaceList =>
-  lists.find(isNamed(name, favouritesName)) ?? newList(lists, name);
-
-type Making = Extract<ListEdit, { readonly kind: 'made' }>;
-
-const made = (lists: PlaceLists, { name: typed, place }: Making, favouritesName: string, today: string): Edited => {
-  const name = nameOf(typed);
-  if (name === '') {
-    return { lists };
-  }
-  const list = listNamed(lists, name, favouritesName);
-  const isNew = !lists.includes(list);
-  const all = isNew ? [...lists, list] : lists;
-  if (place === undefined) {
-    return isNew ? { lists: all, told: { kind: 'made' } } : { lists };
-  }
-  return holds(place)(list) ? { lists: all } : touched(all, list, place, today);
 };
 
 const editedWith =
