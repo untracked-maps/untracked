@@ -5,6 +5,7 @@
   import type { ListEdit } from '../../domain/save-place';
   import ListDot from './list-dot.svelte';
   import { listName, placesCounted } from './list-names.presenter';
+  import NewListForm from './new-list-form.svelte';
 
   type Props = {
     readonly lists: PlaceLists;
@@ -17,18 +18,9 @@
 
   const uid = $props.id();
 
-  const LONGEST_NAME = 40;
-
-  type Submitting = SubmitEvent & { readonly currentTarget: HTMLFormElement };
-
-  const made = (event: Submitting): void => {
-    const name = String(new FormData(event.currentTarget).get('name')).trim();
-    if (name === '') {
-      event.preventDefault();
-      return;
-    }
+  const made = (name: string): boolean => {
     onEdit({ kind: 'made', name, place });
-    event.currentTarget.reset();
+    return true;
   };
 </script>
 
@@ -54,18 +46,7 @@
       </li>
     {/each}
   </ul>
-  <form method="dialog" onsubmit={made}>
-    <label for="{uid}-name" class="label">{m.save_place_new_list_name()}</label>
-    <input
-      id="{uid}-name"
-      name="name"
-      type="text"
-      maxlength={LONGEST_NAME}
-      placeholder={m.save_place_new_list()}
-      autocomplete="off"
-    />
-    <button type="submit" class="create">{m.save_place_create()}</button>
-  </form>
+  <NewListForm onMake={made} closesDialog />
 </section>
 
 <style>
@@ -121,41 +102,5 @@
 
   [aria-pressed="true"] .check {
     visibility: visible;
-  }
-
-  form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2);
-    align-items: center;
-    margin-block-start: var(--space-3);
-  }
-
-  .label {
-    grid-column: 1 / -1;
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
-  input {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-3);
-    font: inherit;
-    color: var(--text);
-    background: var(--surface-sunken);
-    border: 0;
-    border-radius: var(--radius-m);
-  }
-
-  .create {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--text-on-accent);
-    cursor: pointer;
-    background: var(--accent-strong);
-    border: 0;
-    border-radius: var(--radius-full);
   }
 </style>
