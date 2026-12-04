@@ -4,10 +4,13 @@ import { apartFromMyPlaces, savedAs } from './apart-from-my-places';
 
 const PALAIS = { id: 'palais', name: 'Grand Palais' };
 const PETIT_PALAIS = { id: 'petit-palais', name: 'Petit Palais' };
+const LOUVRE = { id: 'louvre', name: 'Louvre' };
 
 describe('the other places of the map', () => {
   it('leave out my places', async () => {
-    expect(await firstValueFrom(apartFromMyPlaces(of([PALAIS]))(of([PALAIS, PETIT_PALAIS])))).toStrictEqual([PETIT_PALAIS]);
+    expect(await firstValueFrom(apartFromMyPlaces(of([LOUVRE, PALAIS]))(of([PALAIS, PETIT_PALAIS])))).toStrictEqual([
+      PETIT_PALAIS
+    ]);
   });
 });
 

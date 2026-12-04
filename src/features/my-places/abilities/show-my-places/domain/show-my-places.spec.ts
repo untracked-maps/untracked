@@ -89,9 +89,9 @@ describe('my places on the map', () => {
   });
 
   it('are only those listed while a category is chosen', async () => {
-    expect(await shownOf([{ ...FAVOURITES, places: [PALAIS, LOUVRE] }], true, [LOUVRE])).toStrictEqual([
-      inList(LOUVRE, FAVOURITES)
-    ]);
+    expect(
+      await shownOf([{ ...FAVOURITES, places: [PALAIS, LOUVRE] }], true, [placeAt('flore', 'Café de Flore', 48.854), LOUVRE])
+    ).toStrictEqual([inList(LOUVRE, FAVOURITES)]);
   });
 
   it('follow the visitor hiding and showing them', () => {

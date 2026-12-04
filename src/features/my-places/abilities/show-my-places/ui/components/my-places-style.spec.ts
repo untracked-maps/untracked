@@ -11,6 +11,11 @@ const PALAIS: MyPlace = {
   colour: '#D63A7A'
 };
 
+const SVG_START = /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="17" height="17" viewBox="0 0 17 17"><rect /u;
+
+const SVG_END =
+  /"\/><path transform="translate\(4.25 4.25\) scale\(0.354\)" fill="#FFFFFF" fill-rule="evenodd" d="M12 [^"]+"\/><\/svg>$/u;
+
 const [lightNames, lightSquares] = myPlacesLayers('light');
 
 const [darkNames] = myPlacesLayers('dark');
@@ -20,10 +25,20 @@ const propertiesOf = (place: MyPlace, palette: 'light' | 'dark'): unknown =>
 
 describe('my places on the map', () => {
   it('are a collection of points', () => {
-    expect(myPlacesData([PALAIS], 'light').features[0]?.geometry).toStrictEqual({
-      type: 'Point',
-      coordinates: [2.3125, 48.8661]
+    expect(myPlacesData([PALAIS], 'light')).toStrictEqual({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { id: 'palais', name: 'Grand Palais', image: 'my-place-heart-D63A7A', nameColour: '#a72d5f' },
+          geometry: { type: 'Point', coordinates: [2.3125, 48.8661] }
+        }
+      ]
     });
+  });
+
+  it('name with two digits for each channel of a dark colour', () => {
+    expect(propertiesOf({ ...PALAIS, colour: '#0E8A94' }, 'light')).toHaveProperty('nameColour', '#0b6c73');
   });
 
   it('carry their identifier, their name and the image of their list', () => {
@@ -67,6 +82,14 @@ describe('the square of one of my places', () => {
 
   it('has very rounded corners', () => {
     expect(myPlaceSvg({ icon: 'star', colour: '#E0862F' })).toContain('rx="5"');
+  });
+
+  it('is a picture of 17 pixels', () => {
+    expect(myPlaceSvg({ icon: 'star', colour: '#E0862F' })).toMatch(SVG_START);
+  });
+
+  it('ends with its white pictogram', () => {
+    expect(myPlaceSvg({ icon: 'heart', colour: '#E0862F' })).toMatch(SVG_END);
   });
 });
 

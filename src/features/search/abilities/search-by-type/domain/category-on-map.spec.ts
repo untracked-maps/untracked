@@ -40,12 +40,12 @@ describe('the other places of the map', () => {
 describe('the places pinned on the map', () => {
   it('are the places of the category found', async () => {
     expect(
-      await firstValueFrom(placesPinned(of({ status: 'found', category: 'bakeries', places: [NOEL], framed: true })))
+      await firstValueFrom(placesPinned(of({ status: 'found', category: 'bakeries', places: [NOEL], framed: true }), of([])))
     ).toStrictEqual({ category: 'bakeries', places: [NOEL] });
   });
 
   it('are none while the category is looked for', async () => {
-    expect(await firstValueFrom(placesPinned(of(SEARCHING)))).toBeUndefined();
+    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([])))).toBeUndefined();
   });
 });
 
@@ -76,5 +76,20 @@ describe('the places kept on the map', () => {
 
   it('are all while no category is chosen', async () => {
     expect(await firstValueFrom(placesKept(of({ status: 'closed' })))).toBeUndefined();
+  });
+});
+
+describe('the places pinned apart from others', () => {
+  it('leave out the places drawn apart', async () => {
+    const pons = { ...NOEL, id: 'boulangerie-pons', name: 'Boulangerie Pons' };
+    const found = of({ status: 'found', category: 'bakeries', places: [NOEL, pons], framed: true } as const);
+    expect(await firstValueFrom(placesPinned(found, of([{ id: 'louvre' }, { id: 'boulangerie-noel' }])))).toStrictEqual({
+      category: 'bakeries',
+      places: [pons]
+    });
+  });
+
+  it('are none before the category is found', async () => {
+    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([{ id: 'boulangerie-noel' }])))).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import { distinctUntilChanged, map, type Observable } from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 import type { ListKey } from '../../../domain/categories';
 import type { Place } from '../../../domain/place';
 import { placesPinnedOf } from './places-found';
@@ -14,6 +14,13 @@ const hidesOtherPlaces = (search: KindSearch): boolean => search.status !== 'clo
 const pinnedOf = (search: KindSearch): Pinned | undefined =>
   search.status === 'found' ? { category: search.category, places: placesPinnedOf(search) } : undefined;
 
+type Apart = readonly { readonly id: string }[];
+
+const pinnedApart = ([pinned, apart]: readonly [Pinned | undefined, Apart]): Pinned | undefined =>
+  pinned === undefined
+    ? undefined
+    : { ...pinned, places: pinned.places.filter(({ id }) => !apart.some((place) => place.id === id)) };
+
 const isPinned = (pinned: Pinned | undefined): pinned is Pinned => pinned !== undefined;
 
 const otherPlacesHidden = (search$: Observable<KindSearch>): Observable<boolean> =>
@@ -25,6 +32,7 @@ const placesKeptOf = (search: KindSearch): readonly Place[] | undefined =>
 const placesKept = (search$: Observable<KindSearch>): Observable<readonly Place[] | undefined> =>
   search$.pipe(map(placesKeptOf));
 
-const placesPinned = (search$: Observable<KindSearch>): Observable<Pinned | undefined> => search$.pipe(map(pinnedOf));
+const placesPinned = (search$: Observable<KindSearch>, apart$: Observable<Apart>): Observable<Pinned | undefined> =>
+  combineLatest([search$.pipe(map(pinnedOf)), apart$]).pipe(map(pinnedApart));
 
-export { isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned };
+export { type Apart, isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned };
