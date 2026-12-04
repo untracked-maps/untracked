@@ -106,6 +106,14 @@
 - When the visitor makes the list "Week-end Lyon"
 - Then the lists are "Favoris, Week-end Lyon"
 - And the list "Week-end Lyon" holds no place
+- And the visitor is told the list was made
+
+### Scenario: The visitor undoes a list made from their places
+
+- Given no saved place on this device
+- When the visitor makes the list "Week-end Lyon"
+- And the visitor undoes the last change
+- Then the lists are "Favoris"
 
 ### Scenario: The name of a list that exists makes no list
 
@@ -113,6 +121,7 @@
 - When the visitor makes the list "Week-end Lyon"
 - And the visitor makes the list " week-end lyon "
 - Then the lists are "Favoris, Week-end Lyon"
+- And the visitor is told nothing about their places
 
 ### Scenario: Favoris cannot be made again
 

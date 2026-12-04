@@ -157,6 +157,12 @@ export const StaysOpenWithoutName: Story = {
   }
 };
 
+export const AsksForNameWithoutOne: Story = {
+  play: async (context) => {
+    await expect(within(await named(context, '   ')).getByRole('textbox')).toHaveAccessibleDescription('Give the list a name.');
+  }
+};
+
 export const NamesHaveFortyCharactersAtMost: Story = {
   play: async (context) => {
     await expect(within(await opened(context)).getByRole('textbox')).toHaveAttribute('maxlength', '40');

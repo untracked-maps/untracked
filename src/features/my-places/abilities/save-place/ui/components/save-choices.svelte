@@ -18,9 +18,8 @@
 
   const uid = $props.id();
 
-  const made = (name: string): boolean => {
+  const made = (name: string): undefined => {
     onEdit({ kind: 'made', name, place });
-    return true;
   };
 </script>
 

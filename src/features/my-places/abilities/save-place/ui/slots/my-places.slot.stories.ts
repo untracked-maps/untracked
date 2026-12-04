@@ -158,6 +158,42 @@ export const MakesNothingWithoutName: Story = {
   }
 };
 
+export const TellsNameIsTaken: Story = {
+  play: async () => {
+    await userEvent.type(await field(), ' favourites {Enter}');
+    await expect(await field()).toHaveAccessibleDescription('A list already bears this name.');
+  }
+};
+
+export const MarksTakenNameAsInvalid: Story = {
+  play: async () => {
+    await userEvent.type(await field(), ' favourites {Enter}');
+    await expect(await field()).toHaveAttribute('aria-invalid', 'true');
+  }
+};
+
+export const MakesNoListUnderTakenName: Story = {
+  play: async () => {
+    const before = made.length;
+    await userEvent.type(await field(), ' favourites {Enter}');
+    expect(made).toHaveLength(before);
+  }
+};
+
+export const AsksForNameWithoutOne: Story = {
+  play: async () => {
+    await userEvent.type(await field(), '   {Enter}');
+    await expect(await field()).toHaveAccessibleDescription('Give the list a name.');
+  }
+};
+
+export const ForgetsRefusalOnceNameChanges: Story = {
+  play: async () => {
+    await userEvent.type(await field(), ' favourites {Enter}s');
+    await expect(await field()).not.toHaveAccessibleDescription();
+  }
+};
+
 export const TellsThePlacesStayOnTheDevice: Story = {
   play: async () => {
     await expect(await screen.findByText('Your places stay on this device: no account, no server.')).toBeVisible();

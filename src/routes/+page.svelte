@@ -451,8 +451,7 @@
       placeSearch.entered.pipe(tap(actOn)),
       linkEntered.pipe(tap(actOnLink)),
       categoryChoice,
-      placeSheetState.pipe(
-        filter(({ status }) => status === 'open'),
+      merge(placeSheetState.pipe(filter(({ status }) => status === 'open')), myPlacesOpen.pipe(filter(Boolean))).pipe(
         take(1),
         switchMap(() => shownLists),
         tap(tellSaved)

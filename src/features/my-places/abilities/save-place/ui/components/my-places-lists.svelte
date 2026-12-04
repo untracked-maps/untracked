@@ -6,7 +6,7 @@
   import type { ListInUse } from '../../domain/lists-in-use';
   import ListDot from './list-dot.svelte';
   import { favouritesName, listName, placesCounted } from './list-names.presenter';
-  import { addedText, foldedOf, isFoldable, isNewName } from './my-places.presenter';
+  import { addedText, foldedOf, isFoldable, refusalOf } from './my-places.presenter';
   import NewListForm from './new-list-form.svelte';
 
   type Props = {
@@ -23,10 +23,12 @@
 
   const folded = $derived(foldedOf(lists, $unfolded));
 
-  const made = (name: string): boolean => {
-    const fresh = isNewName(lists, name, favouritesName());
-    onMake(name);
-    return fresh;
+  const made = (name: string): string | undefined => {
+    const refusal = refusalOf(lists, name, favouritesName());
+    if (refusal === undefined) {
+      onMake(name);
+    }
+    return refusal;
   };
 
   const toggle = (): void => unfolded.next(!unfolded.getValue());

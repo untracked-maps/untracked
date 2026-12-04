@@ -1,9 +1,10 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
+  import { BehaviorSubject } from 'rxjs';
   import { m } from '#i18n/messages';
 
   type Props = {
-    readonly onMake: (name: string) => boolean;
+    readonly onMake: (name: string) => string | undefined;
     readonly closesDialog?: boolean;
   };
 
@@ -15,12 +16,16 @@
 
   type Submitting = SubmitEvent & { readonly currentTarget: HTMLFormElement };
 
+  const refusal = new BehaviorSubject<string | undefined>(undefined);
+
   const made = (event: Submitting): void => {
     const name = String(new FormData(event.currentTarget).get('name')).trim();
-    if (name === '' || !closesDialog) {
+    const refused = name === '' ? m.save_place_name_missing() : onMake(name);
+    if (refused !== undefined || !closesDialog) {
       event.preventDefault();
     }
-    if (name !== '' && onMake(name)) {
+    refusal.next(refused);
+    if (refused === undefined) {
       event.currentTarget.reset();
     }
   };
@@ -35,8 +40,12 @@
     maxlength={LONGEST_NAME}
     placeholder={m.save_place_new_list()}
     autocomplete="off"
+    aria-invalid={$refusal !== undefined}
+    aria-describedby={$refusal === undefined ? undefined : `${uid}-refusal`}
+    oninput={(): void => refusal.next(undefined)}
   />
   <button type="submit" class="create">{m.save_place_create()}</button>
+  <p id="{uid}-refusal" class="refusal" aria-live="polite">{$refusal ?? ''}</p>
 </form>
 
 <style>
@@ -62,6 +71,13 @@
     background: var(--surface-sunken);
     border: 0;
     border-radius: var(--radius-m);
+  }
+
+  .refusal {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--font-size-meta);
+    color: var(--closed);
   }
 
   .create {

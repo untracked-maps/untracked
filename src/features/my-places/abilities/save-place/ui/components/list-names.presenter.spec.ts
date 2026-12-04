@@ -56,4 +56,8 @@ describe('what the visitor is told', () => {
   it('says the place left their places', () => {
     expect(toldText({ kind: 'left' })).toBe('Removed from My places');
   });
+
+  it('says the list was made', () => {
+    expect(toldText({ kind: 'made' })).toBe('List made');
+  });
 });
