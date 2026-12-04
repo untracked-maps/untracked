@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
-import type { PlaceList, SavedPlace } from '../../domain/place-lists';
+import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import { listName, listsNamed, placesCounted, toldText } from './list-names.presenter';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };

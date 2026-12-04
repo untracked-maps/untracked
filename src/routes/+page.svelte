@@ -57,11 +57,11 @@
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
   import type { ListInUse } from '#features/my-places/abilities/save-place/domain/lists-in-use';
-  import type { PlaceLists, SavedPlace } from '#features/my-places/abilities/save-place/domain/place-lists';
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
+  import type { PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';

@@ -3,7 +3,7 @@ import { NEVER, of, Subject } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { ComponentProps } from 'svelte';
 import type { Closable } from '#libraries/design/closable';
-import type { PlaceList, SavedPlace } from '../../domain/place-lists';
+import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import type { ListEdit } from '../../domain/save-place';
 import SaveWindow from './save-window.slot.svelte';
 

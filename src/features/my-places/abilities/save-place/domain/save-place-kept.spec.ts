@@ -1,6 +1,6 @@
 import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceList, PlaceLists, SavedPlace } from './place-lists';
+import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import { type ListEdit, type SavedLists, type StoreLists, savePlace } from './save-place';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };

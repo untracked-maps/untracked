@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
+import type { PlaceList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
-import type { PlaceList } from '../../domain/place-lists';
 import MyPlaces from './my-places.slot.svelte';
 
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };

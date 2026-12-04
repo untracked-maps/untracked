@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceList } from '../../domain/place-lists';
+import type { PlaceList } from '../../../../domain/place-lists';
 import { localLists } from './local-lists';
 
 const FAVOURITES = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };

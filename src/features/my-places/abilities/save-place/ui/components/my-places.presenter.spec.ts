@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { PlaceList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
-import type { PlaceList } from '../../domain/place-lists';
 import { addedText, foldedOf, isFoldable, refusalOf } from './my-places.presenter';
 
 const listNumbered = (number: number): ListInUse => ({

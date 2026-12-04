@@ -1,6 +1,6 @@
 import { m } from '#i18n/messages';
+import { isNamed } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
-import { isNamed } from '../../domain/place-lists';
 
 type Folded = {
   readonly shown: readonly ListInUse[];

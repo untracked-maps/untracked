@@ -1,6 +1,6 @@
 import { m } from '#i18n/messages';
 import { getLocale } from '#i18n/runtime';
-import type { PlaceList, PlaceLists } from '../../domain/place-lists';
+import type { PlaceList, PlaceLists } from '../../../../domain/place-lists';
 import type { Told } from '../../domain/save-place';
 
 const favouritesName = (): string => m.save_place_favourites();

@@ -14,7 +14,6 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import { type ListInUse, listsInUse, nextUseIn } from './lists-in-use';
 import {
   FAVOURITES,
   FIRST_LISTS,
@@ -26,7 +25,8 @@ import {
   type PlaceList,
   type PlaceLists,
   type SavedPlace
-} from './place-lists';
+} from '../../../domain/place-lists';
+import { type ListInUse, listsInUse, nextUseIn } from './lists-in-use';
 
 type ListEdit =
   | { readonly kind: 'touched'; readonly list: string; readonly place: SavedPlace }

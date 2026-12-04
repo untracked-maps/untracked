@@ -8,7 +8,7 @@ import {
   type PlaceList,
   type PlaceLists,
   type SavedPlace
-} from '../../domain/place-lists';
+} from '../../../../domain/place-lists';
 import type { StoredLists, StoreLists } from '../../domain/save-place';
 
 const LISTS_KEY = 'untracked-maps.my-places';

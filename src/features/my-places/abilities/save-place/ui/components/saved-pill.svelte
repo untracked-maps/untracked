@@ -1,7 +1,7 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
   import type { Observable } from 'rxjs';
-  import { listsHolding, type PlaceLists, type SavedPlace } from '../../domain/place-lists';
+  import { listsHolding, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
   import ListDot from './list-dot.svelte';
   import { listsNamed } from './list-names.presenter';
 

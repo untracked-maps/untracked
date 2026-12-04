@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceLists } from '../../domain/place-lists';
+import type { PlaceLists } from '../../../../domain/place-lists';
 import { localLists } from './local-lists';
 
 const KEY = 'untracked-maps.my-places';

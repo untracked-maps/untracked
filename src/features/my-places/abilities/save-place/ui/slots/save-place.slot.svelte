@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
-  import type { PlaceLists, SavedPlace } from '../../domain/place-lists';
+  import type { PlaceLists, SavedPlace } from '../../../../domain/place-lists';
 
   type Props = {
     readonly look: 'button' | 'pill';

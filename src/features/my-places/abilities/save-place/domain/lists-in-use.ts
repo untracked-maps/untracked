@@ -1,4 +1,4 @@
-import { FAVOURITES, type PlaceList, type PlaceLists } from './place-lists';
+import { FAVOURITES, type PlaceList, type PlaceLists } from '../../../domain/place-lists';
 
 type ListInUse = {
   readonly list: PlaceList;

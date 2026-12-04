@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { NEVER, of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
-import type { PlaceList, SavedPlace } from '../../domain/place-lists';
+import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import SavePlace from './save-place.slot.svelte';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
