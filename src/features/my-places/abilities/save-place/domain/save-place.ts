@@ -15,15 +15,18 @@ import {
   take
 } from 'rxjs';
 import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace } from '../../../domain/place-lists';
+import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
 import { made, type SavingTold, touched } from './list-savings';
 import { type ListInUse, listsInUse } from './lists-in-use';
 
 type ListEdit =
   | { readonly kind: 'touched'; readonly list: string; readonly place: SavedPlace }
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
-  | { readonly kind: 'undone' };
+  | { readonly kind: 'undone' }
+  | ListChange
+  | ListRemoval;
 
-type Told = SavingTold;
+type Told = SavingTold | RemovalTold | ChangeTold;
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -58,21 +61,34 @@ type Dated = {
   readonly today: string;
 };
 
+type Undoable = Exclude<ListEdit, ListChange | { readonly kind: 'undone' }>;
+
 const editedWith =
   (favouritesName: string, today: string) =>
-  (lists: PlaceLists, edit: Exclude<ListEdit, { readonly kind: 'undone' }>): Edited => {
+  (lists: PlaceLists, edit: Undoable): Edited => {
     if (edit.kind === 'made') {
       return made(lists, edit, favouritesName, today);
+    }
+    if (edit.kind !== 'touched') {
+      return removed(lists, edit);
     }
     const list = lists.find(({ id }) => id === edit.list);
     return list === undefined ? { lists } : touched(lists, list, edit.place, today);
   };
+
+const CHANGES: ReadonlySet<ListEdit['kind']> = new Set<ListChange['kind']>(['opened', 'renamed', 'restyled', 'hidden']);
+
+const isChange = (edit: ListEdit): edit is ListChange => CHANGES.has(edit.kind);
 
 const keptAfter =
   (favouritesName: string) =>
   (kept: Kept, { edit, today }: Dated): Kept => {
     if (edit.kind === 'undone') {
       return { lists: kept.before ?? kept.lists, before: undefined };
+    }
+    if (isChange(edit)) {
+      const change = changed(edit, { favouritesName, today });
+      return { ...change(kept.lists), before: kept.before === undefined ? undefined : change(kept.before).lists };
     }
     return { ...editedWith(favouritesName, today)(kept.lists, edit), before: kept.lists };
   };

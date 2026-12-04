@@ -3,8 +3,9 @@
 > The visitor keeps a place in one or several lists of their own: touching a
 > list saves the place in it or takes it out, and a new list can be made on
 > the way or from their places. Their places show Favoris first, then the
-> lists by their last use. The lists are kept on this device and never leave
-> it.
+> lists by their last use. An opened list shows its places nearest first; the
+> visitor renames it, changes its look, takes places out of it, deletes it or
+> hides it on the map. The lists are kept on this device and never leave it.
 
 ## Rule: At first, Favoris is the only list
 
@@ -225,3 +226,207 @@
 - Given a device that cannot keep the lists
 - When the visitor touches the list "Favoris" for "Grand Palais"
 - Then the list "Favoris" holds "Grand Palais"
+
+## Rule: Opening a list uses it
+
+### Scenario: An opened list comes right after Favoris
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor makes the list "Restos"
+- And the visitor opens the list "Musées"
+- Then their places show "Favoris, Musées, Restos"
+
+### Scenario: An opened list tells when it was opened
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And 2 days go by
+- And the visitor opens the list "Favoris"
+- Then the list "Favoris" tells it was opened 0 days ago
+
+### Scenario: A place added after the opening tells the adding
+
+- Given no saved place on this device
+- When the visitor opens the list "Favoris"
+- And 2 days go by
+- And the visitor touches the list "Favoris" for "Grand Palais"
+- Then the list "Favoris" tells a place added 0 days ago
+
+### Scenario: An opening 31 days ago tells nothing
+
+- Given no saved place on this device
+- When the visitor opens the list "Favoris"
+- And 31 days go by
+- Then the list "Favoris" tells no place added
+
+### Scenario: Opening a list leaves the last change to undo
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And the visitor opens the list "Favoris"
+- And the visitor undoes the last change
+- Then the list "Favoris" holds no place
+
+## Rule: An opened list shows its places nearest first
+
+### Scenario: Nearest to the visitor first
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées" for "Louvre 300 m away"
+- And the visitor touches the list "Musées" for "Orsay 100 m away"
+- And the visitor touches the list "Musées" for "Panthéon 200 m away"
+- And the visitor 240 m away opens the list "Musées"
+- Then the opened list shows "Panthéon, Louvre, Orsay" nearest to the visitor
+
+### Scenario: Nearest to the map's centre without the visitor's position
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées" for "Louvre 300 m away"
+- And the visitor touches the list "Musées" for "Orsay 100 m away"
+- And the visitor touches the list "Musées" for "Panthéon 200 m away"
+- And the visitor opens the list "Musées" with the map centred 0 m away
+- Then the opened list shows "Orsay, Panthéon, Louvre" by distance
+
+## Rule: A list can be renamed, except Favoris
+
+### Scenario: The visitor renames a list
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor renames the list "Musées" "Musées parisiens"
+- Then the lists are "Favoris, Musées parisiens"
+
+### Scenario: A new name has 40 characters at most
+
+- Given no saved place on this device
+- When the visitor makes the list "Restos"
+- And the visitor renames the list "Restos" "Les meilleurs restaurants du dimanche midi"
+- Then the lists are "Favoris, Les meilleurs restaurants du dimanche mi"
+
+### Scenario: A list keeps its name when the new one is empty
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor renames the list "Musées" " "
+- Then the lists are "Favoris, Musées"
+
+### Scenario: A list keeps its name when another list has the new one
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor makes the list "Restos"
+- And the visitor renames the list "Restos" " musées "
+- Then the lists are "Favoris, Musées, Restos"
+
+### Scenario: Favoris keeps its name
+
+- Given no saved place on this device
+- When the visitor renames the list "Favoris" "Coups de cœur"
+- Then the lists are "Favoris"
+
+### Scenario: Renaming a list does not use it
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And the visitor makes the list "Restos"
+- And the visitor renames the list "Musées" "Expos"
+- Then their places show "Favoris, Restos, Expos"
+
+## Rule: A list takes one of ten pictograms and one of eight colours
+
+### Scenario: The visitor changes the look of a list
+
+- Given no saved place on this device
+- When the visitor makes the list "Lectures"
+- And the visitor gives the list "Lectures" the pictogram "book" and the colour "#2A5BD7"
+- Then the list "Lectures" has the pictogram "book" and the colour "#2A5BD7"
+
+### Scenario: A pictogram or a colour of another set is refused
+
+- Given no saved place on this device
+- When the visitor makes the list "Lectures"
+- And the visitor gives the list "Lectures" the pictogram "rocket" and the colour "#000000"
+- Then the list "Lectures" has the pictogram "star" and the colour "#E0862F"
+
+## Rule: The visitor takes a place out of an opened list
+
+### Scenario: The place stays in its other lists
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- When the visitor takes "Louvre" out of the list "Musées"
+- Then the list "Musées" holds no place
+- And the list "Favoris" holds "Louvre"
+- And the visitor is told "Louvre" was taken out of "Musées"
+
+### Scenario: The place leaves its last list
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor takes "Louvre" out of the list "Musées"
+- Then the list "Musées" holds no place
+- And the visitor is told the place left their places
+
+### Scenario: The visitor undoes taking a place out
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor takes "Louvre" out of the list "Musées"
+- And the visitor undoes the last change
+- Then the list "Musées" holds "Louvre"
+
+## Rule: A list can be deleted, except Favoris
+
+### Scenario: The visitor deletes a list
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- When the visitor deletes the list "Musées"
+- Then the lists are "Favoris"
+- And the list "Favoris" holds "Louvre"
+- And the visitor is told the list "Musées" was deleted
+
+### Scenario: The visitor undoes deleting a list
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- When the visitor deletes the list "Musées"
+- And the visitor undoes the last change
+- Then the lists are "Favoris, Musées"
+- And the list "Musées" holds "Louvre"
+
+### Scenario: Favoris cannot be deleted
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor deletes the list "Favoris"
+- Then the list "Favoris" holds "Louvre"
+- And the visitor is told nothing about their places
+
+## Rule: A list can be hidden on the map
+
+### Scenario: The visitor hides a list on the map
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- When the visitor hides the list "Musées" on the map
+- Then the list "Musées" is hidden on the map
+- And the visitor is told "Musées" no longer shows on the map
+
+### Scenario: The visitor shows a hidden list again
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- When the visitor hides the list "Musées" on the map
+- And the visitor shows the list "Musées" on the map
+- Then the list "Musées" shows on the map
+- And the visitor is told "Musées" shows on the map
+
+### Scenario: A hidden list stays hidden when the visitor comes back
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor hides the list "Musées" on the map
+- And the visitor comes back to their places later
+- Then the list "Musées" is hidden on the map
+
+### Scenario: Hiding a list leaves the last change to undo
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And the visitor hides the list "Favoris" on the map
+- And the visitor undoes the last change
+- Then the list "Favoris" holds no place
+- And the list "Favoris" is hidden on the map

@@ -22,6 +22,13 @@ Then(
   function theListTellsAdded(this: DaysWorld, name: string, days: unknown) {
     const used = inUseNow(this).find((inUse) => nameOf(inUse) === name);
     assert.ok(used, `No list is named ${name}`);
-    assert.equal(used.addedDaysAgo, typeof days === 'string' ? Number(days) : undefined);
+    assert.deepEqual(used.lastDone, typeof days === 'string' ? { done: 'added', daysAgo: Number(days) } : undefined);
+  }
+);
+
+Then(
+  'the list {string} tells it was opened {int} days ago',
+  function theListTellsOpened(this: DaysWorld, name: string, days: number) {
+    assert.deepEqual(inUseNow(this).find((inUse) => nameOf(inUse) === name)?.lastDone, { done: 'opened', daysAgo: days });
   }
 );

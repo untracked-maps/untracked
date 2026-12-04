@@ -6,9 +6,10 @@
   type Props = {
     readonly onMake: (name: string) => string | undefined;
     readonly closesDialog?: boolean;
+    readonly renaming?: { readonly name: string; readonly label: string; readonly submit: string } | undefined;
   };
 
-  const { onMake, closesDialog = false }: Props = $props();
+  const { onMake, closesDialog = false, renaming }: Props = $props();
 
   const uid = $props.id();
 
@@ -25,26 +26,27 @@
       event.preventDefault();
     }
     refusal.next(refused);
-    if (refused === undefined) {
+    if (refused === undefined && renaming === undefined) {
       event.currentTarget.reset();
     }
   };
 </script>
 
 <form method={closesDialog ? 'dialog' : undefined} onsubmit={made}>
-  <label for="{uid}-name" class="label">{m.save_place_new_list_name()}</label>
+  <label for="{uid}-name" class="label">{renaming?.label ?? m.save_place_new_list_name()}</label>
   <input
     id="{uid}-name"
     name="name"
     type="text"
     maxlength={LONGEST_NAME}
-    placeholder={m.save_place_new_list()}
+    value={renaming?.name}
+    placeholder={renaming === undefined ? m.save_place_new_list() : undefined}
     autocomplete="off"
     aria-invalid={$refusal !== undefined}
     aria-describedby={$refusal === undefined ? undefined : `${uid}-refusal`}
     oninput={(): void => refusal.next(undefined)}
   />
-  <button type="submit" class="create">{m.save_place_create()}</button>
+  <button type="submit" class="create">{renaming?.submit ?? m.save_place_create()}</button>
   <p id="{uid}-refusal" class="refusal" aria-live="polite">{$refusal ?? ''}</p>
 </form>
 

@@ -105,3 +105,23 @@ describe('my places on the map', () => {
     expect(seen.map((places) => places.length)).toStrictEqual([1, 0, 1]);
   });
 });
+
+describe('a list hidden on the map', () => {
+  it('leaves its places out', async () => {
+    expect(
+      await shownOf([
+        { ...FAVOURITES, places: [PALAIS] },
+        { ...MUSEUMS, hidden: true, places: [LOUVRE] }
+      ])
+    ).toStrictEqual([inList(PALAIS, FAVOURITES)]);
+  });
+
+  it('leaves a place that another list shows', async () => {
+    expect(
+      await shownOf([
+        { ...MUSEUMS, used: 2, hidden: true, places: [LOUVRE] },
+        { ...RESTAURANTS, used: 1, places: [LOUVRE] }
+      ])
+    ).toStrictEqual([inList(LOUVRE, RESTAURANTS)]);
+  });
+});

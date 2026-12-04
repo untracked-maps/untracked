@@ -4,18 +4,20 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import type { ListInUse } from '../../domain/lists-in-use';
+  import type { ListEdit } from '../../domain/save-place';
   import ListDot from './list-dot.svelte';
   import { favouritesName, listName, placesCounted } from './list-names.presenter';
-  import { addedText, foldedOf, isFoldable, refusalOf } from './my-places.presenter';
+  import { foldedOf, isFoldable, lastDoneText, refusalOf } from './my-places.presenter';
   import NewListForm from './new-list-form.svelte';
 
   type Props = {
     readonly lists: readonly ListInUse[];
-    readonly onMake: (name: string) => void;
+    readonly onEdit: (edit: ListEdit) => void;
+    readonly onOpen: (id: string) => void;
     readonly customise?: Snippet | undefined;
   };
 
-  const { lists, onMake, customise }: Props = $props();
+  const { lists, onEdit, onOpen, customise }: Props = $props();
 
   const uid = $props.id();
 
@@ -26,7 +28,7 @@
   const made = (name: string): string | undefined => {
     const refusal = refusalOf(lists, name, favouritesName());
     if (refusal === undefined) {
-      onMake(name);
+      onEdit({ kind: 'made', name });
     }
     return refusal;
   };
@@ -39,12 +41,14 @@
   <ul id="{uid}-rows">
     {#each folded.shown as inUse (inUse.list.id)}
       <li>
-        <ListDot list={inUse.list} />
-        <span class="name">{listName(inUse.list)}</span>
-        <span class="count">{placesCounted(inUse.list)}</span>
-        {#if addedText(inUse) !== undefined}
-          <span class="added">{addedText(inUse)}</span>
-        {/if}
+        <button type="button" class="row" onclick={(): void => onOpen(inUse.list.id)}>
+          <ListDot list={inUse.list} />
+          <span class="name">{listName(inUse.list)}</span>
+          <span class="count">{placesCounted(inUse.list)}</span>
+          {#if lastDoneText(inUse) !== undefined}
+            <span class="added">{lastDoneText(inUse)}</span>
+          {/if}
+        </button>
       </li>
     {/each}
   </ul>
@@ -81,16 +85,24 @@
     list-style: none;
   }
 
-  li {
+  .row {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--space-3);
     align-content: center;
     align-items: center;
+    inline-size: 100%;
     min-block-size: 3.25rem;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
   }
 
-  li :global(.dot) {
+  .row :global(.dot) {
     grid-row: span 2;
   }
 

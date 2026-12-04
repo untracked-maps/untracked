@@ -26,7 +26,7 @@ const idsAfter = (stored: PlaceLists, edits: readonly ListEdit[]): readonly stri
 
 const addedOn = (day: string): PlaceLists => [{ ...FAVOURITES, places: [PALAIS], addedOn: day }];
 
-const daysAgoOn = (day: string): number | undefined => inUseAfter(addedOn(day), [])[0]?.addedDaysAgo;
+const daysAgoOn = (day: string): number | undefined => inUseAfter(addedOn(day), [])[0]?.lastDone?.daysAgo;
 
 const make = (name: string): ListEdit => ({ kind: 'made', name });
 
@@ -107,5 +107,18 @@ describe('a list made from the places', () => {
 
   it('is not made again under the name of a list', () => {
     expect(idsAfter([FAVOURITES, MUSEUMS], [make(' musées ')])).toEqual(['favourites', 'list-1']);
+  });
+});
+
+describe('the day a list was opened', () => {
+  it('is told rather than the day a place was added', () => {
+    expect(inUseAfter([{ ...FAVOURITES, addedOn: '2026-12-01', openedOn: '2026-12-03' }], [])[0]?.lastDone).toStrictEqual({
+      done: 'opened',
+      daysAgo: 1
+    });
+  });
+
+  it('is not told after 30 days', () => {
+    expect(inUseAfter([{ ...FAVOURITES, openedOn: '2026-11-03' }], [])[0]?.lastDone).toBeUndefined();
   });
 });

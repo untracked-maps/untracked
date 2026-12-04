@@ -19,7 +19,9 @@ type SavedPlace = {
   readonly address?: PostalAddress;
 };
 
-type ListIcon = 'heart' | 'star';
+const LIST_ICONS = ['heart', 'flag', 'star', 'utensils', 'cup', 'bed', 'tree', 'bag', 'ticket', 'book'] as const;
+
+type ListIcon = (typeof LIST_ICONS)[number];
 
 type PlaceList = {
   readonly id: string;
@@ -29,6 +31,8 @@ type PlaceList = {
   readonly places: readonly SavedPlace[];
   readonly used?: number;
   readonly addedOn?: string;
+  readonly openedOn?: string;
+  readonly hidden?: true;
 };
 
 type PlaceLists = readonly PlaceList[];
@@ -104,9 +108,11 @@ export {
   isNamed,
   isSamePlace,
   LIST_COLOURS,
+  LIST_ICONS,
   LIST_PREFIX,
   type ListIcon,
   listsHolding,
+  metresBetween,
   type PlaceList,
   type PlaceLists,
   type PostalAddress,

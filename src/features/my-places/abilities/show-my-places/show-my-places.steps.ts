@@ -34,13 +34,17 @@ const placeOf = (written: string): SavedPlace => {
 
 const placesOf = (written: string): readonly SavedPlace[] => (written === '' ? [] : written.split(', ').map(placeOf));
 
-const listOf = ({ list: name = '', used = '', places = '' }: Readonly<Record<string, string>>, index: number): PlaceList => ({
+const listOf = (
+  { list: name = '', used = '', places = '', hidden = '' }: Readonly<Record<string, string>>,
+  index: number
+): PlaceList => ({
   id: name === FAVOURITES_NAME ? FAVOURITES : `list-${index}`,
   ...(name === FAVOURITES_NAME ? {} : { name }),
   icon: name === FAVOURITES_NAME ? 'heart' : 'star',
   colour: name === FAVOURITES_NAME ? '#D63A7A' : '#E0862F',
   places: placesOf(places),
-  ...(used === '' ? {} : { used: Number(used) })
+  ...(used === '' ? {} : { used: Number(used) }),
+  ...(hidden === 'yes' ? { hidden: true } : {})
 });
 
 const listNamed = (lists: PlaceLists, { listId }: MyPlace): string =>

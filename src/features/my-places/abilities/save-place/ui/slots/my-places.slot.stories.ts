@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
-import type { PlaceList } from '../../../../domain/place-lists';
+import type { Coordinates, PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
+import type { ListEdit } from '../../domain/save-place';
 import MyPlaces from './my-places.slot.svelte';
 
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -14,7 +15,7 @@ const SUNDAY: PlaceList = {
   icon: 'star',
   colour: '#E0862F',
   places: [
-    { id: 'a', name: 'Chez A', coordinates: { longitude: 2.35, latitude: 48.86 } },
+    { id: 'a', name: 'Chez A', coordinates: { longitude: 2.35, latitude: 48.86 }, kind: 'Restaurant' },
     { id: 'b', name: 'Chez B', coordinates: { longitude: 2.35, latitude: 48.87 } }
   ]
 };
@@ -30,6 +31,12 @@ const listsOf = (count: number): readonly ListInUse[] => [
 
 const made: string[] = [];
 
+const edits: ListEdit[] = [];
+
+const placesOpened: SavedPlace[] = [];
+
+const framings: (readonly Coordinates[])[] = [];
+
 const closed: string[] = [];
 
 const closings = new Subject<void>();
@@ -38,9 +45,20 @@ const meta: Meta<typeof MyPlaces> = {
   component: MyPlaces,
   args: {
     open: of(true),
-    lists: of([{ list: FAVOURITES }, { list: SUNDAY, addedDaysAgo: 1 }]),
-    onMake: (name: string): void => {
-      made.push(name);
+    lists: of([{ list: FAVOURITES }, { list: SUNDAY, lastDone: { done: 'added', daysAgo: 1 } }]),
+    onEdit: (edit: ListEdit): void => {
+      edits.push(edit);
+      if (edit.kind === 'made') {
+        made.push(edit.name);
+      }
+    },
+    position: of(undefined),
+    views: of({ center: { longitude: 2.35, latitude: 48.875 } }),
+    onOpenPlace: (place: SavedPlace): void => {
+      placesOpened.push(place);
+    },
+    onFrame: (places: readonly Coordinates[]): void => {
+      framings.push(places);
     },
     onClose: (): void => {
       closed.push('closed');
@@ -237,5 +255,315 @@ export const CanBeReducedOnceEnlarged: Story = {
     await userEvent.click(await screen.findByRole('button', { name: 'See the 2 other lists' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Enlarge the sheet' }));
     await expect(await screen.findByRole('button', { name: 'Reduce the sheet' })).toBeVisible();
+  }
+};
+
+const reopened = new BehaviorSubject(true);
+
+const listsChanging = new BehaviorSubject<readonly ListInUse[]>([{ list: FAVOURITES }, { list: SUNDAY }]);
+
+const SUNDAY_ROW = /^Restos du dimanche/u;
+
+const FAVOURITES_ROW = /^Favourites/u;
+
+const A_PLACE = /^Chez/u;
+
+const PLACE_A = /^Chez A/u;
+
+const openSunday = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: SUNDAY_ROW }));
+};
+
+const openFavourites = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: FAVOURITES_ROW }));
+};
+
+const editButton = (): Promise<HTMLElement> => screen.findByRole('button', { name: 'Edit' });
+
+const editSunday = async (): Promise<void> => {
+  await openSunday();
+  await userEvent.click(await editButton());
+};
+
+const renamedTo = async (typed: string): Promise<HTMLElement> => {
+  await editSunday();
+  const name = await screen.findByRole('textbox', { name: 'New name of the list' });
+  await userEvent.clear(name);
+  await userEvent.type(name, typed);
+  return name;
+};
+
+const askDeletion = async (): Promise<void> => {
+  await editSunday();
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete the list “Restos du dimanche”' }));
+};
+
+const openedPlaces = async (): Promise<readonly string[]> => {
+  const list = await screen.findByRole('region', { name: 'Restos du dimanche' });
+  await waitFor(() => expect(list.querySelectorAll('li')).toHaveLength(2));
+  return [...list.querySelectorAll('.name')].map((name) => name.textContent);
+};
+
+export const TellsWhenListWasOpened: Story = {
+  args: { lists: of([{ list: FAVOURITES, lastDone: { done: 'opened', daysAgo: 0 } }]) },
+  play: async () => {
+    await expect((await rows())[0]).toHaveTextContent('Favourites 0 places Opened today');
+  }
+};
+
+export const OpensListWhenTouched: Story = {
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' })).toBeVisible();
+  }
+};
+
+export const UsesTheListOpened: Story = {
+  play: async () => {
+    await openSunday();
+    expect(edits.at(-1)).toStrictEqual({ kind: 'opened', list: 'list-1' });
+  }
+};
+
+export const ShowsThePlacesNearestTheCentreOfTheMapFirst: Story = {
+  play: async () => {
+    await openSunday();
+    expect(await openedPlaces()).toStrictEqual(['Chez B', 'Chez A']);
+  }
+};
+
+export const SaysThePlacesAreByDistance: Story = {
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('2 places, by distance')).toBeVisible();
+  }
+};
+
+export const ShowsThePlacesNearestTheVisitorFirst: Story = {
+  args: { position: of({ longitude: 2.35, latitude: 48.855 }) },
+  play: async () => {
+    await openSunday();
+    expect(await openedPlaces()).toStrictEqual(['Chez A', 'Chez B']);
+  }
+};
+
+export const SaysThePlacesAreNearestTheVisitorFirst: Story = {
+  args: { position: of({ longitude: 2.35, latitude: 48.855 }) },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('2 places, nearest to you first')).toBeVisible();
+  }
+};
+
+export const ShowsTheTypeOfPlace: Story = {
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('Restaurant')).toBeVisible();
+  }
+};
+
+export const ShowsNoPlaceBeforeTheMapIsKnown: Story = {
+  args: { views: NEVER },
+  play: async () => {
+    await openSunday();
+    await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' });
+    expect(screen.queryByRole('button', { name: A_PLACE })).toBeNull();
+  }
+};
+
+export const FramesTheMapOnThePlacesOfTheList: Story = {
+  play: async () => {
+    await openSunday();
+    expect(framings.at(-1)).toStrictEqual(SUNDAY.places.map(({ coordinates }) => coordinates));
+  }
+};
+
+export const FramesNothingForEmptyList: Story = {
+  play: async () => {
+    const before = framings.length;
+    await openFavourites();
+    await screen.findByRole('heading', { level: 3, name: 'Favourites' });
+    expect(framings).toHaveLength(before);
+  }
+};
+
+export const TellsHowToFillEmptyList: Story = {
+  play: async () => {
+    await openFavourites();
+    await expect(await screen.findByText('No place yet: touch “Save” on the sheet of a place.')).toBeVisible();
+  }
+};
+
+export const OpensPlaceOfTheList: Story = {
+  play: async () => {
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: PLACE_A }));
+    expect(placesOpened.at(-1)?.id).toBe('a');
+  }
+};
+
+export const GoesBackToTheLists: Story = {
+  play: async () => {
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Back to My places' }));
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const ClosesTheOpenedList: Story = {
+  play: async () => {
+    const before = closed.length;
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Close the list' }));
+    expect(closed).toHaveLength(before + 1);
+  }
+};
+
+export const ShowsTheListsAgainOnceReopened: Story = {
+  args: { open: reopened },
+  play: async () => {
+    await openSunday();
+    reopened.next(false);
+    reopened.next(true);
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const ShowsTheListsOnceTheListOpenedIsGone: Story = {
+  args: { lists: listsChanging },
+  play: async () => {
+    await openSunday();
+    listsChanging.next([{ list: FAVOURITES }]);
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const HidesTheListOnTheMap: Story = {
+  play: async () => {
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Hide on the map' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'hidden', list: 'list-1', hidden: true });
+  }
+};
+
+export const ShowsHiddenListOnTheMap: Story = {
+  args: { lists: of([{ list: { ...SUNDAY, hidden: true } }]) },
+  play: async () => {
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Show on the map' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'hidden', list: 'list-1', hidden: false });
+  }
+};
+
+export const EditsTheListWhenAsked: Story = {
+  play: async () => {
+    await editSunday();
+    await expect(await screen.findByRole('textbox', { name: 'New name of the list' })).toHaveValue('Restos du dimanche');
+  }
+};
+
+export const OpensTheSheetWholeWhileTheListIsEdited: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await editSunday();
+    await expect(await screen.findByRole('button', { name: 'Reduce the sheet' })).toBeVisible();
+  }
+};
+
+export const LowersTheSheetOnceTheEditingEnds: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await editSunday();
+    await screen.findByRole('button', { name: 'Reduce the sheet' });
+    await userEvent.click(await editButton());
+    await expect(await screen.findByRole('button', { name: 'Enlarge the sheet' })).toBeVisible();
+  }
+};
+
+export const RenamesTheList: Story = {
+  play: async () => {
+    await renamedTo('Brunchs{Enter}');
+    expect(edits.at(-1)).toStrictEqual({ kind: 'renamed', list: 'list-1', name: 'Brunchs' });
+  }
+};
+
+export const EndsTheEditingOnceRenamed: Story = {
+  play: async () => {
+    await editSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
+    await expect(await editButton()).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+export const RefusesTheNameOfAnotherList: Story = {
+  play: async () => {
+    await expect(await renamedTo(' favourites {Enter}')).toHaveAccessibleDescription('A list already bears this name.');
+  }
+};
+
+export const GivesTheListAnotherPictogram: Story = {
+  play: async () => {
+    await editSunday();
+    await userEvent.click(await screen.findByRole('radio', { name: 'Book' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'restyled', list: 'list-1', icon: 'book', colour: '#E0862F' });
+  }
+};
+
+export const GivesTheListAnotherColour: Story = {
+  play: async () => {
+    await editSunday();
+    await userEvent.click(await screen.findByRole('radio', { name: 'Blue' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'restyled', list: 'list-1', icon: 'star', colour: '#2A5BD7' });
+  }
+};
+
+export const TakesPlaceOutOfTheList: Story = {
+  play: async () => {
+    await editSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Take Chez A out of the list' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'takenOut', list: 'list-1', place: SUNDAY.places[0] });
+  }
+};
+
+export const AsksBeforeDeletingTheList: Story = {
+  play: async () => {
+    await askDeletion();
+    await expect(
+      await screen.findByRole('dialog', { name: 'Delete the list “Restos du dimanche”?' })
+    ).toHaveAccessibleDescription('Its 2 places will leave My places too, except those in another list.');
+  }
+};
+
+export const DeletesTheList: Story = {
+  play: async () => {
+    await askDeletion();
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'deleted', list: 'list-1' });
+  }
+};
+
+export const KeepsTheListWhenTheDeletionIsCancelled: Story = {
+  play: async () => {
+    await askDeletion();
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    expect(edits.at(-1)?.kind).toBe('opened');
+  }
+};
+
+export const EditsFavouritesWithoutNameNorDeletion: Story = {
+  play: async () => {
+    await openFavourites();
+    await userEvent.click(await editButton());
+    await screen.findByRole('radio', { name: 'Heart' });
+    expect(screen.queryByRole('textbox', { name: 'New name of the list' })).toBeNull();
+  }
+};
+
+export const EndsTheEditingOfFavourites: Story = {
+  play: async () => {
+    await openFavourites();
+    await userEvent.click(await editButton());
+    await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
+    await expect(await editButton()).toHaveAttribute('aria-expanded', 'false');
   }
 };

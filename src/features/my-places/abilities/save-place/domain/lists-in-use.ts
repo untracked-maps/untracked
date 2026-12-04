@@ -1,8 +1,13 @@
 import { FAVOURITES, type PlaceList, type PlaceLists } from '../../../domain/place-lists';
 
+type LastDone = {
+  readonly done: 'added' | 'opened';
+  readonly daysAgo: number;
+};
+
 type ListInUse = {
   readonly list: PlaceList;
-  readonly addedDaysAgo?: number;
+  readonly lastDone?: LastDone;
 };
 
 const LONGEST_AGO_IN_DAYS = 30;
@@ -13,11 +18,15 @@ const dayNumberOf = (day: string): number => Date.parse(`${day}T00:00:00Z`) / MI
 
 const daysAgo = (addedOn: string, today: string): number => Math.max(0, dayNumberOf(today) - dayNumberOf(addedOn));
 
+const lastDoneOn = ({ addedOn, openedOn }: PlaceList): Pick<LastDone, 'done'> & { readonly on: string | undefined } =>
+  openedOn === undefined ? { done: 'added', on: addedOn } : { done: 'opened', on: openedOn };
+
 const inUseOn =
   (today: string) =>
   (list: PlaceList): ListInUse => {
-    const ago = list.addedOn === undefined ? Number.POSITIVE_INFINITY : daysAgo(list.addedOn, today);
-    return ago > LONGEST_AGO_IN_DAYS ? { list } : { list, addedDaysAgo: ago };
+    const { done, on } = lastDoneOn(list);
+    const ago = on === undefined ? Number.POSITIVE_INFINITY : daysAgo(on, today);
+    return ago > LONGEST_AGO_IN_DAYS ? { list } : { list, lastDone: { done, daysAgo: ago } };
   };
 
 const isFavourites = ({ id }: PlaceList): boolean => id === FAVOURITES;

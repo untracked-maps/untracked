@@ -32,7 +32,7 @@ const newList = (lists: PlaceLists, name: string): PlaceList => ({
   used: nextUseIn(lists)
 });
 
-const withPlace = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: string): PlaceList => ({
+const withPlace = (lists: PlaceLists, { openedOn: _, ...list }: PlaceList, place: SavedPlace, today: string): PlaceList => ({
   ...list,
   places: [savedOf(place), ...list.places],
   used: nextUseIn(lists),

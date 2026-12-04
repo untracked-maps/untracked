@@ -20,17 +20,23 @@ const foldedOf = (lists: readonly ListInUse[], unfolded: boolean): Folded =>
 
 const isFoldable = (lists: readonly ListInUse[]): boolean => lists.length > SHOWN_WHOLE;
 
-const addedText = ({ addedDaysAgo }: ListInUse): string | undefined => {
-  if (addedDaysAgo === undefined) {
+const DONE_TEXTS = {
+  added: [m.my_places_added_today, m.my_places_added_yesterday, m.my_places_added_days_ago],
+  opened: [m.my_places_opened_today, m.my_places_opened_yesterday, m.my_places_opened_days_ago]
+} as const;
+
+const lastDoneText = ({ lastDone }: ListInUse): string | undefined => {
+  if (lastDone === undefined) {
     return undefined;
   }
-  if (addedDaysAgo === 0) {
-    return m.my_places_added_today();
+  const [today, yesterday, daysAgo] = DONE_TEXTS[lastDone.done];
+  if (lastDone.daysAgo === 0) {
+    return today();
   }
-  return addedDaysAgo === YESTERDAY ? m.my_places_added_yesterday() : m.my_places_added_days_ago({ count: addedDaysAgo });
+  return lastDone.daysAgo === YESTERDAY ? yesterday() : daysAgo({ count: lastDone.daysAgo });
 };
 
 const refusalOf = (lists: readonly ListInUse[], typed: string, favouritesName: string): string | undefined =>
   lists.some(({ list }) => isNamed(typed.trim(), favouritesName)(list)) ? m.my_places_name_taken() : undefined;
 
-export { addedText, foldedOf, isFoldable, refusalOf };
+export { foldedOf, isFoldable, lastDoneText, refusalOf };
