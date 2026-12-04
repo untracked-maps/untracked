@@ -548,8 +548,8 @@
   const photoSource = (path: string): string => `${resolve('/')}${path}`;
 
   const welcomeShown: Observable<boolean> = $derived(
-    combineLatest([welcomeCard.shown, data.spots.sheetOpen, kindSearch]).pipe(
-      map(([shown, sheetOpen, list]) => shown && !sheetOpen && list.status === 'closed')
+    combineLatest([welcomeCard.shown, data.spots.sheetOpen, kindSearch, myPlacesOpen]).pipe(
+      map(([shown, sheetOpen, list, myPlaces]) => shown && !sheetOpen && !myPlaces && list.status === 'closed')
     )
   );
 </script>
