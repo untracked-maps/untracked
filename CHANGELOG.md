@@ -1,3 +1,9 @@
+# [1.51.0](https://github.com/untracked-maps/untracked/compare/v1.50.1...v1.51.0) (2026-12-04)
+
+### Features
+
+* open, edit, delete and hide a list of « Mes lieux » (step 38) ([#304](https://github.com/untracked-maps/untracked/issues/304)) ([cae6d0a](https://github.com/untracked-maps/untracked/commit/cae6d0afc219d40ce6d8d101a633459cb818e4d9)), closes [#302](https://github.com/untracked-maps/untracked/issues/302) [#302](https://github.com/untracked-maps/untracked/issues/302) [#302](https://github.com/untracked-maps/untracked/issues/302)
+
 ## [1.50.1](https://github.com/untracked-maps/untracked/compare/v1.50.0...v1.50.1) (2026-12-04)
 
 ### Bug Fixes
