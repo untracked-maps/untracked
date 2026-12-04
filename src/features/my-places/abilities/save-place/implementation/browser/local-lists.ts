@@ -15,8 +15,6 @@ const LISTS_KEY = 'untracked-maps.my-places';
 
 const LIST_NUMBER = /^[1-9][0-9]*$/u;
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/u;
-
 const ICONS: ReadonlySet<unknown> = new Set<ListIcon>(['heart', 'star']);
 
 const COLOURS: ReadonlySet<unknown> = new Set<string>(LIST_COLOURS);
@@ -57,11 +55,16 @@ const placeOf = (value: unknown): readonly SavedPlace[] => {
 
 const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value) ? value.flatMap(placeOf) : []);
 
+const isDay = (text: string): boolean => {
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().split('T')[0] === text;
+};
+
 const usedOf = (used: unknown): Partial<Pick<PlaceList, 'used'>> =>
   Number.isSafeInteger(used) && Number(used) > 0 ? { used: Number(used) } : {};
 
 const addedOnOf = (addedOn: unknown): Partial<Pick<PlaceList, 'addedOn'>> =>
-  typeof addedOn === 'string' && DAY.test(addedOn) ? { addedOn } : {};
+  typeof addedOn === 'string' && isDay(addedOn) ? { addedOn } : {};
 
 const listOf = (value: unknown): PlaceLists => {
   const { id, name, icon, colour, places, used, addedOn } = fieldsOf(value);

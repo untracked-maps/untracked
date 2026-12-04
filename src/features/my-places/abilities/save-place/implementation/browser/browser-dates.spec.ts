@@ -53,4 +53,16 @@ describe('the day a place was added to a list kept on this device', () => {
   it('is skipped when its year lacks a digit', async () => {
     expect(await dayRead('226-12-04')).toBeUndefined();
   });
+
+  it('is skipped when its month does not exist', async () => {
+    expect(await dayRead('2026-13-04')).toBeUndefined();
+  });
+
+  it('is skipped when its month has no such day', async () => {
+    expect(await dayRead('2026-02-30')).toBeUndefined();
+  });
+
+  it('is read when it is a day', async () => {
+    expect(await dayRead('2026-02-28')).toBe('2026-02-28');
+  });
 });
