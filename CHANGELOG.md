@@ -1,3 +1,9 @@
+# [1.48.0](https://github.com/untracked-maps/untracked/compare/v1.47.0...v1.48.0) (2026-12-04)
+
+### Features
+
+* « Mes lieux », its screen and its lists (step 36) ([#292](https://github.com/untracked-maps/untracked/issues/292)) ([ca95efe](https://github.com/untracked-maps/untracked/commit/ca95efe32425211024bbb824fd2f904638dc15c6)), closes [#290](https://github.com/untracked-maps/untracked/issues/290) [#290](https://github.com/untracked-maps/untracked/issues/290) [#290](https://github.com/untracked-maps/untracked/issues/290) [#290](https://github.com/untracked-maps/untracked/issues/290) [#290](https://github.com/untracked-maps/untracked/issues/290) [#290](https://github.com/untracked-maps/untracked/issues/290)
+
 # [1.47.0](https://github.com/untracked-maps/untracked/compare/v1.46.0...v1.47.0) (2026-12-04)
 
 ### Features
