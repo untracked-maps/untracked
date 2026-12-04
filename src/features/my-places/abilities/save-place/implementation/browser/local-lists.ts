@@ -7,6 +7,7 @@ import {
   type ListIcon,
   type PlaceList,
   type PlaceLists,
+  type PostalAddress,
   type SavedPlace
 } from '../../../../domain/place-lists';
 import type { StoredLists, StoreLists } from '../../domain/save-place';
@@ -46,10 +47,33 @@ const coordinatesOf = (value: unknown): readonly Coordinates[] => {
   return isWithin(longitude, LONGEST_LONGITUDE) && isWithin(latitude, LONGEST_LATITUDE) ? [{ longitude, latitude }] : [];
 };
 
+const kindOf = (kind: unknown): Pick<SavedPlace, 'kind'> => (typeof kind === 'string' ? { kind } : {});
+
+const houseNumberOf = (houseNumber: unknown): Pick<PostalAddress, 'houseNumber'> =>
+  typeof houseNumber === 'string' ? { houseNumber } : {};
+
+const streetOf = (street: unknown): Pick<PostalAddress, 'street'> => (typeof street === 'string' ? { street } : {});
+
+const addressOf = (value: unknown): Pick<SavedPlace, 'address'> => {
+  const { houseNumber, street, postalCode, addressLocality, addressCountry } = fieldsOf(value);
+  return typeof postalCode === 'string' && typeof addressLocality === 'string' && typeof addressCountry === 'string'
+    ? {
+        address: {
+          ...houseNumberOf(houseNumber),
+          ...streetOf(street),
+          postalCode,
+          addressLocality,
+          addressCountry
+        }
+      }
+    : {};
+};
+
 const placeOf = (value: unknown): readonly SavedPlace[] => {
-  const { id, name, coordinates } = fieldsOf(value);
-  return typeof id === 'string' && typeof name === 'string'
-    ? coordinatesOf(coordinates).map((read) => ({ id, name, coordinates: read }))
+  const { id, name, coordinates, kind, address } = fieldsOf(value);
+  const [read] = coordinatesOf(coordinates);
+  return typeof id === 'string' && typeof name === 'string' && read !== undefined
+    ? [{ id, name, coordinates: read, ...kindOf(kind), ...addressOf(address) }]
     : [];
 };
 

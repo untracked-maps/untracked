@@ -24,7 +24,8 @@ import {
   LIST_PREFIX,
   type PlaceList,
   type PlaceLists,
-  type SavedPlace
+  type SavedPlace,
+  savedOf
 } from '../../../domain/place-lists';
 import { type ListInUse, listsInUse, nextUseIn } from './lists-in-use';
 
@@ -71,12 +72,6 @@ type Dated = {
 const LONGEST_NAME = 40;
 
 const NEXT_LIST = 1;
-
-const savedOf = ({ id, name, coordinates: { longitude, latitude } }: SavedPlace): SavedPlace => ({
-  id,
-  name,
-  coordinates: { longitude, latitude }
-});
 
 const nameOf = (name: string): string => name.trim().slice(0, LONGEST_NAME).trim();
 

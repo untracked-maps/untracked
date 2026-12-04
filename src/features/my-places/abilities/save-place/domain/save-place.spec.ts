@@ -57,7 +57,7 @@ describe('touching a list', () => {
   });
 
   it('keeps only what names and places the place', () => {
-    const richer = { ...PALAIS, kind: 'museum', coordinates: { ...PALAIS.coordinates, altitude: 35 } };
+    const richer = { ...PALAIS, phone: '+33 1 44 13 17 17', coordinates: { ...PALAIS.coordinates, altitude: 35 } };
     expect(listsAfter([], [touch('favourites', richer)])).toStrictEqual([{ ...FAVOURITES, places: [PALAIS], ...USED }]);
   });
 
