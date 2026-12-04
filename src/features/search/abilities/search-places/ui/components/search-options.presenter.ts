@@ -1,5 +1,5 @@
 import type { Found } from '../../../../domain/found';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 
 const placesOf = (state: SearchState): readonly Found[] => (state.kind === 'found' ? state.places : []);
 

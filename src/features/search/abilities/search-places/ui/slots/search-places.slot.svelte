@@ -12,7 +12,7 @@
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
-  import type { SearchState } from '../../domain/search-places';
+  import type { SearchState } from '../../domain/search-state';
   import { detailsAwayOf } from '../components/details-away.presenter';
   import { brandOf, offersSuggestions, placesOf } from '../components/search-options.presenter';
   import { statusOf } from '../components/search-status.presenter';

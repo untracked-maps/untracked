@@ -48,6 +48,12 @@ const expectSheet = (marbles: Marbles, expected: string): void =>
     run.expectObservable(sheetOf(run, marbles)).toBe(expected, SHEETS);
   });
 
+describe('the sheet of a place the app does not have', () => {
+  it('closes when the place chosen is not known', () => {
+    expectSheet({ opened: '-f-u' }, 'cf-c');
+  });
+});
+
 describe('the sheet of a place', () => {
   it('is closed at first', () => {
     expectSheet({ opened: '' }, 'c');
@@ -67,10 +73,6 @@ describe('the sheet of a place', () => {
 
   it('opens with the first places given', () => {
     expectSheet({ places: '-(pq)', opened: 'f' }, 'cf');
-  });
-
-  it('closes when the place chosen is not known', () => {
-    expectSheet({ opened: '-f-u' }, 'cf-c');
   });
 
   it('closes when the visitor closes it', () => {

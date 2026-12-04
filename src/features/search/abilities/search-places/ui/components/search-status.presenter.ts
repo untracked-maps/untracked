@@ -1,5 +1,5 @@
 import { m } from '#i18n/messages';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 
 const foundMessageOf = (count: number): string =>
   count === 1 ? m.search_places_found_one() : m.search_places_found_many({ count });

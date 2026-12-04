@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict';
 import { Then, When, type World } from '@cucumber/cucumber';
-import { type ChoiceOrigin, chosenOpened } from './domain/chosen-place';
+import { type Observable, of } from 'rxjs';
+import { ADDRESS_KINDS, type Found } from '../../domain/found';
+import { type Coordinates, PLACE_KINDS } from '../../domain/place';
+import { addressesChosenAt, type ChoiceOrigin, chosenOpened } from './domain/chosen-place';
 
 type ChosenWorld = World & {
   opened: string;
+  addressesShown: readonly Coordinates[];
+};
+
+const KINDS: ReadonlySet<string> = new Set([...PLACE_KINDS, ...ADDRESS_KINDS]);
+
+const isKind = (kind: string): kind is Found['kind'] => KINDS.has(kind);
+
+const kindOf = (kind: string): Found['kind'] => {
+  assert.ok(isKind(kind));
+  return kind;
 };
 
 const CHOSEN_RESULT = {
@@ -61,3 +74,29 @@ Then(
     assert.equal(this.opened, `place ${id} ${from}`);
   }
 );
+
+When(
+  /^the visitor chooses an? (?<kind>\w+) at (?<latitude>[\d.]+), (?<longitude>[\d.]+)$/u,
+  function theVisitorChoosesAt(this: ChosenWorld, kind: string, latitude: string, longitude: string) {
+    const chosen = of({ kind: kindOf(kind), coordinates: { longitude: Number(longitude), latitude: Number(latitude) } });
+    const shown = (told: Observable<Coordinates>): readonly Coordinates[] => {
+      const all: Coordinates[] = [];
+      told.subscribe((at) => {
+        all.push(at);
+      });
+      return all;
+    };
+    this.addressesShown = shown(addressesChosenAt(chosen));
+  }
+);
+
+Then(
+  'the map is told to show an address at {float}, {float}',
+  function theMapIsToldToShowTheAddress(this: ChosenWorld, latitude: number, longitude: number) {
+    assert.deepEqual(this.addressesShown, [{ longitude, latitude }]);
+  }
+);
+
+Then('the map is told nothing by the search', function theMapIsToldNothing(this: ChosenWorld) {
+  assert.deepEqual(this.addressesShown, []);
+});

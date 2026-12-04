@@ -8,7 +8,8 @@ import type { Place } from '../../domain/place';
 import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
-import { type FindPlaces, searchPlaces } from './domain/search-places';
+import { searchPlaces } from './domain/search-places';
+import type { FindPlaces } from './domain/search-state';
 
 type EnteredWorld = World & {
   loadPlaces: () => Observable<readonly Place[]>;

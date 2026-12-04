@@ -6,7 +6,7 @@ import { on } from 'svelte/events';
 import type { ComboboxPanel as SearchPanel } from '#libraries/design/combobox.presenter';
 import type { Found } from '../../../../domain/found';
 import type { Place } from '../../../../domain/place';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 import SearchPlaces from './search-places.slot.svelte';
 
 type Story = StoryObj<typeof SearchPlaces>;

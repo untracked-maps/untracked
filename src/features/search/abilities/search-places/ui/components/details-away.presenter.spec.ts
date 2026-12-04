@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 import { detailsAwayOf } from './details-away.presenter';
 
 const KILOMETRE_IN_DEGREES_AT_THE_EQUATOR = 1 / 111.32;

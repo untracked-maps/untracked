@@ -3,7 +3,7 @@ import type { AddressLine } from '#libraries/postal-address/address-line.present
 import { kilometresBetween } from '../../../../domain/distance';
 import type { Found } from '../../../../domain/found';
 import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
-import type { SearchState } from '../../domain/search-places';
+import type { SearchState } from '../../domain/search-state';
 
 const FARTHEST_UNTOLD_KILOMETRES = 20;
 

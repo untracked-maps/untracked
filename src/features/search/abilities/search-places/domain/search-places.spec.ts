@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import { normalised } from '../../../domain/text';
 import { bearsEveryWord } from './bearing';
-import { type FindPlaces, type IndexPlaces, type SearchState, searchPlaces } from './search-places';
+import { type IndexPlaces, searchPlaces } from './search-places';
+import type { FindPlaces, SearchState } from './search-state';
 
 const place = (id: string, name: string, coordinates: Coordinates): Place => ({
   id,

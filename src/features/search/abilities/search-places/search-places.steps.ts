@@ -3,11 +3,10 @@ import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumbe
 import { firstValueFrom, NEVER, type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import type { CategoryKey } from '../../domain/categories';
-import { ADDRESS_KINDS, type Found } from '../../domain/found';
 import { PLACE_KINDS, type Place } from '../../domain/place';
 import { bearsEveryWord } from './domain/bearing';
-import { addressesChosenAt } from './domain/chosen-place';
-import { type FindPlaces, type SearchState, searchPlaces } from './domain/search-places';
+import { searchPlaces } from './domain/search-places';
+import type { FindPlaces, SearchState } from './domain/search-state';
 import { miniSearchIndex } from './implementation/minisearch/minisearch-index';
 
 type SearchPlacesWorld = World & {
@@ -17,20 +16,10 @@ type SearchPlacesWorld = World & {
   mapView: Observable<{ readonly center: Place['coordinates'] }>;
   state: SearchState;
   category?: CategoryKey;
-  addressesShown: readonly Place['coordinates'][];
 };
 
 const placesFound = (state: SearchState): readonly string[] =>
   state.kind === 'found' ? state.places.map(({ name }) => name) : [];
-
-const KINDS: ReadonlySet<string> = new Set([...PLACE_KINDS, ...ADDRESS_KINDS]);
-
-const isKind = (kind: string): kind is Found['kind'] => KINDS.has(kind);
-
-const kindOf = (kind: string): Found['kind'] => {
-  assert.ok(isKind(kind));
-  return kind;
-};
 
 const PLACE_KIND_NAMES: ReadonlySet<string> = new Set(PLACE_KINDS);
 
@@ -166,30 +155,4 @@ Then('the visitor is told that the search is on its way', function theSearchIsOn
 
 Then('the visitor is told that the search is unavailable', function theSearchIsUnavailable(this: SearchPlacesWorld) {
   assert.equal(this.state.kind, 'unavailable');
-});
-
-When(
-  /^the visitor chooses an? (?<kind>\w+) at (?<latitude>[\d.]+), (?<longitude>[\d.]+)$/u,
-  function theVisitorChoosesAt(this: SearchPlacesWorld, kind: string, latitude: string, longitude: string) {
-    const chosen = of({ kind: kindOf(kind), coordinates: { longitude: Number(longitude), latitude: Number(latitude) } });
-    const shown = (told: Observable<Place['coordinates']>): readonly Place['coordinates'][] => {
-      const all: Place['coordinates'][] = [];
-      told.subscribe((at) => {
-        all.push(at);
-      });
-      return all;
-    };
-    this.addressesShown = shown(addressesChosenAt(chosen));
-  }
-);
-
-Then(
-  'the map is told to show an address at {float}, {float}',
-  function theMapIsToldToShowTheAddress(this: SearchPlacesWorld, latitude: number, longitude: number) {
-    assert.deepEqual(this.addressesShown, [{ longitude, latitude }]);
-  }
-);
-
-Then('the map is told nothing by the search', function theMapIsToldNothing(this: SearchPlacesWorld) {
-  assert.deepEqual(this.addressesShown, []);
 });

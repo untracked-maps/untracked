@@ -6,7 +6,8 @@ import type { Coordinates, Place } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
 import { bearsEveryWord } from './bearing';
 import type { Entered } from './entered-search';
-import { type FindPlaces, searchPlaces } from './search-places';
+import { searchPlaces } from './search-places';
+import type { FindPlaces } from './search-state';
 
 const place = (id: string, longitude: number): Place => ({
   id,
