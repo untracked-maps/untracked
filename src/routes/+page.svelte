@@ -481,6 +481,10 @@
     data.districts.sheet
   ]);
 
+  const listsCovered = $derived(
+    $inspectedSpotState.kind !== 'none' || $placeSheetState.status === 'open' || $districtSheetState.status === 'open'
+  );
+
   const glanced: Observable<Glance> = $derived(
     browser
       ? glanceAtPlace({
@@ -560,9 +564,7 @@
       onChoose={chooseKind}
       onChoosePlace={choosePlace('kind list')}
       ready={browser}
-      covered={$inspectedSpotState.kind !== 'none' ||
-        $placeSheetState.status === 'open' ||
-        $districtSheetState.status === 'open'}
+      covered={listsCovered}
       onSheetHeight={data.sheetHeights.of('list')}
       closings={data.closing.of('kind list').closings}
       clock={data.hours.list.clock}
@@ -596,9 +598,7 @@
       lists={myPlacesLists}
       onMake={(name): void => listEdits.next({ kind: 'made', name })}
       onClose={closeMyPlaces}
-      covered={$inspectedSpotState.kind !== 'none' ||
-        $placeSheetState.status === 'open' ||
-        $districtSheetState.status === 'open'}
+      covered={listsCovered}
       onSheetHeight={data.sheetHeights.of('my places')}
       closings={data.closing.of('my places').closings}
     >
