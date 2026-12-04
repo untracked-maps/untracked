@@ -13,7 +13,7 @@ import type { StoredLists, StoreLists } from '../../domain/save-place';
 
 const LISTS_KEY = 'untracked-maps.my-places';
 
-const LIST_ID = new RegExp(`^(?:${FAVOURITES}|${LIST_PREFIX}[1-9][0-9]*)$`, 'u');
+const LIST_NUMBER = /^[1-9][0-9]*$/u;
 
 const ICONS: ReadonlySet<unknown> = new Set<ListIcon>(['heart', 'star']);
 
@@ -33,6 +33,9 @@ type LocalLists = {
 type Fields = Readonly<Record<string, unknown>>;
 
 const fieldsOf = (value: unknown): Fields => Object.fromEntries(Object.entries(new Object(value)));
+
+const isListId = (id: string): boolean =>
+  id === FAVOURITES || (id.startsWith(LIST_PREFIX) && LIST_NUMBER.test(id.slice(LIST_PREFIX.length)));
 
 const isIcon = (value: unknown): value is ListIcon => ICONS.has(value);
 
@@ -54,7 +57,7 @@ const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value
 
 const listOf = (value: unknown): PlaceLists => {
   const { id, name, icon, colour, places } = fieldsOf(value);
-  return typeof id === 'string' && LIST_ID.test(id) && isIcon(icon) && typeof colour === 'string' && COLOURS.has(colour)
+  return typeof id === 'string' && isListId(id) && isIcon(icon) && typeof colour === 'string' && COLOURS.has(colour)
     ? [{ id, ...(typeof name === 'string' ? { name } : {}), icon, colour, places: placesOf(places) }]
     : [];
 };

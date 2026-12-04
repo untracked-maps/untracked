@@ -1,6 +1,6 @@
 import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { FIRST_LISTS, type PlaceList, type PlaceLists, type SavedPlace } from './place-lists';
+import type { PlaceList, PlaceLists, SavedPlace } from './place-lists';
 import { type ListEdit, type SavedLists, type StoreLists, savePlace } from './save-place';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
@@ -85,8 +85,20 @@ describe('the lists kept on the device', () => {
   it('starts with the lists before any change', () => {
     expect(shownIn({ edits: of(SAVE) }).length).toBe(2);
   });
+});
 
-  it('starts from the first lists', () => {
-    expect(FIRST_LISTS).toStrictEqual([FAVOURITES]);
+describe('the lists read from the device', () => {
+  it('are read again once nobody follows them any more', () => {
+    const reads: string[] = [];
+    const storedLists = (): Observable<PlaceLists> => {
+      reads.push('read');
+      return of([]);
+    };
+    const saved$ = savePlace({ storedLists, storeLists: storeNowhere, favouritesName: 'Favoris' })({ edits: NEVER });
+    saved$.subscribe().unsubscribe();
+
+    saved$.subscribe();
+
+    expect(reads).toHaveLength(2);
   });
 });

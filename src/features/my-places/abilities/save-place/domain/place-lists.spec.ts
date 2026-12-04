@@ -3,6 +3,8 @@ import { listsHolding, type PlaceList, type SavedPlace } from './place-lists';
 
 const NORTH_PER_METRE = 1 / 110_540;
 
+const FIFTY_METRES_IN_DEGREES = 0.000_449_660_802_959_365_34;
+
 const placeAt = (id: string, name: string, metresNorth = 0): SavedPlace => ({
   id,
   name,
@@ -44,13 +46,27 @@ describe('the lists holding a place', () => {
     expect(holding(placeAt('other', 'Grand le Palais', 10))).toStrictEqual([]);
   });
 
+  it('hold nothing different', () => {
+    expect(holding(placeAt('other', 'Petit Palais'))).toStrictEqual([]);
+  });
+});
+
+describe('the distance between two places of the same name', () => {
   it('read the distance across the longitude too', () => {
     expect(
       listsHolding([FAVOURITES], { ...PALAIS, id: 'other', coordinates: { ...PALAIS.coordinates, longitude: 2.3135 } })
     ).toStrictEqual([]);
   });
 
-  it('hold nothing different', () => {
-    expect(holding(placeAt('other', 'Petit Palais'))).toStrictEqual([]);
+  it('hold it under the same name 45 m east', () => {
+    expect(
+      listsHolding([FAVOURITES], { ...PALAIS, id: 'other', coordinates: { ...PALAIS.coordinates, longitude: 2.313_12 } })
+    ).toHaveLength(1);
+  });
+
+  it('do not hold it under the same name exactly 50 m away', () => {
+    const atNullIsland = { ...PALAIS, coordinates: { longitude: 0, latitude: 0 } };
+    const fiftyMetresNorth = { ...PALAIS, id: 'other', coordinates: { longitude: 0, latitude: FIFTY_METRES_IN_DEGREES } };
+    expect(listsHolding([{ ...FAVOURITES, places: [atNullIsland] }], fiftyMetresNorth)).toStrictEqual([]);
   });
 });
