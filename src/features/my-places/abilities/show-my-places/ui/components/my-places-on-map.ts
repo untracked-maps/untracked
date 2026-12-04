@@ -12,11 +12,11 @@ import {
   tap
 } from 'rxjs';
 import { LIST_COLOURS, type ListIcon } from '../../../../domain/place-lists';
+import type { MyPlacesPalette } from '../../domain/name-colours';
 import type { MyPlace } from '../../domain/show-my-places';
 import { MY_PLACE_NAMES_LAYER, MY_PLACES_LAYER } from './my-place-layers';
 import {
   MY_PLACES_SOURCE,
-  type MyPlacesPalette,
   type MyPlacesShown,
   myPlaceImageOf,
   myPlaceSvg,

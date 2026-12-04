@@ -2,10 +2,9 @@ import type { GeoJSONSourceSpecification, SymbolLayerSpecification } from '@mapl
 import type { Observable } from 'rxjs';
 import { pictogramPath } from '#libraries/place-dots/place-dot';
 import type { ListIcon } from '../../../../domain/place-lists';
+import { type MyPlacesPalette, nameColourOf } from '../../domain/name-colours';
 import type { MyPlace } from '../../domain/show-my-places';
 import { MY_PLACE_NAMES_LAYER, MY_PLACES_LAYER } from './my-place-layers';
-
-type MyPlacesPalette = 'light' | 'dark';
 
 type MyPlacesShown = {
   readonly places: Observable<readonly MyPlace[]>;
@@ -30,27 +29,6 @@ const NAME_WIDTH = 8;
 const HALO_WIDTH = 1.8;
 
 const HALOS: Readonly<Record<MyPlacesPalette, string>> = { light: '#FFFFFF', dark: 'rgba(22,24,28,0.9)' };
-
-const DARKENED = 0.78;
-
-const LIGHTENED = 0.45;
-
-const WHITE = 255;
-
-const HEX = 16;
-
-const CHANNELS = /[\da-f]{2}/giu;
-
-const channelsOf = (colour: string): readonly number[] =>
-  Array.from(colour.matchAll(CHANNELS), ([channel]) => Number.parseInt(channel, HEX));
-
-const hexOf = (channels: readonly number[]): string =>
-  `#${channels.map((channel) => Math.round(channel).toString(HEX).padStart(2, '0')).join('')}`;
-
-const nameColourOf = (colour: string, palette: MyPlacesPalette): string =>
-  hexOf(
-    channelsOf(colour).map((channel) => (palette === 'light' ? channel * DARKENED : channel + (WHITE - channel) * LIGHTENED))
-  );
 
 const myPlaceImageOf = ({ icon, colour }: Look): string => `my-place-${icon}-${colour.slice(1)}`;
 
@@ -107,4 +85,4 @@ const SQUARES: SymbolLayerSpecification = {
 
 const myPlacesLayers = (palette: MyPlacesPalette): readonly SymbolLayerSpecification[] => [namesLayer(palette), SQUARES];
 
-export { MY_PLACES_SOURCE, type MyPlacesPalette, type MyPlacesShown, myPlaceImageOf, myPlaceSvg, myPlacesData, myPlacesLayers };
+export { MY_PLACES_SOURCE, type MyPlacesShown, myPlaceImageOf, myPlaceSvg, myPlacesData, myPlacesLayers };

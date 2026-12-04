@@ -24,7 +24,7 @@ const propertiesOf = (place: MyPlace, palette: 'light' | 'dark'): unknown =>
   myPlacesData([place], palette).features[0]?.properties;
 
 describe('my places on the map', () => {
-  it('are a collection of points', () => {
+  it('are points carrying what draws them', () => {
     expect(myPlacesData([PALAIS], 'light')).toStrictEqual({
       type: 'FeatureCollection',
       features: [
@@ -37,10 +37,6 @@ describe('my places on the map', () => {
     });
   });
 
-  it('name with two digits for each channel of a dark colour', () => {
-    expect(propertiesOf({ ...PALAIS, colour: '#0E8A94' }, 'light')).toHaveProperty('nameColour', '#0b6c73');
-  });
-
   it('carry their identifier, their name and the image of their list', () => {
     expect(propertiesOf(PALAIS, 'light')).toStrictEqual({
       id: 'palais',
@@ -48,10 +44,6 @@ describe('my places on the map', () => {
       image: 'my-place-heart-D63A7A',
       nameColour: '#a72d5f'
     });
-  });
-
-  it('name in the colour of their list, lightened, in the dark theme', () => {
-    expect(propertiesOf({ ...PALAIS, colour: '#2A5BD7' }, 'dark')).toHaveProperty('nameColour', '#8aa5e9');
   });
 
   it('are drawn from their own source', () => {
@@ -84,7 +76,7 @@ describe('the square of one of my places', () => {
     expect(myPlaceSvg({ icon: 'star', colour: '#E0862F' })).toContain('rx="5"');
   });
 
-  it('is a picture of 17 pixels', () => {
+  it('is a picture of 17 pixels square', () => {
     expect(myPlaceSvg({ icon: 'star', colour: '#E0862F' })).toMatch(SVG_START);
   });
 
