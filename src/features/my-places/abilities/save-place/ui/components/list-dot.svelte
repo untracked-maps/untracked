@@ -1,6 +1,6 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
-  import type { PlaceList } from '../../domain/place-lists';
+  import type { PlaceList } from '../../../../domain/place-lists';
 
   type Props = {
     readonly list: PlaceList;

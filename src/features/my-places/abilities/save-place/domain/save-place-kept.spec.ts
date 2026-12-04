@@ -1,11 +1,12 @@
 import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceList, PlaceLists, SavedPlace } from './place-lists';
+import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import { type ListEdit, type SavedLists, type StoreLists, savePlace } from './save-place';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
 const SUNDAY: PlaceList = { id: 'list-4', name: 'Restos du dimanche', icon: 'star', colour: '#E0862F', places: [] };
+const PARIS_8 = { postalCode: '75008', addressLocality: 'Paris', addressCountry: 'FR' } as const;
 const SAVE: ListEdit = { kind: 'touched', list: 'favourites', place: PALAIS };
 
 const storeNowhere: StoreLists = () => of(undefined);
@@ -109,5 +110,24 @@ describe('the lists read from the device', () => {
     saved$.subscribe();
 
     expect(reads).toHaveLength(2);
+  });
+});
+
+const savedAs = (place: SavedPlace): readonly SavedPlace[] | undefined =>
+  listsIn({ edits: of({ kind: 'touched', list: 'favourites', place }) })?.[0]?.places;
+
+describe('a saved place', () => {
+  it('keeps the type of the place', () => {
+    expect(savedAs({ ...PALAIS, kind: 'museum' })).toStrictEqual([{ ...PALAIS, kind: 'museum' }]);
+  });
+
+  it('keeps the address of the place', () => {
+    const address = { houseNumber: '3', street: 'Avenue du Général Eisenhower', ...PARIS_8 };
+    expect(savedAs({ ...PALAIS, address })).toStrictEqual([{ ...PALAIS, address }]);
+  });
+
+  it('keeps only the fields of an address', () => {
+    const district = { ...PARIS_8, district: '8e' };
+    expect(savedAs({ ...PALAIS, address: district })).toStrictEqual([{ ...PALAIS, address: PARIS_8 }]);
   });
 });

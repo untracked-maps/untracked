@@ -29,6 +29,7 @@ const meta: Meta<typeof LayersMenu> = {
         bikeToggles.push(shown);
       }
     },
+    otherOverlays: createRawSnippet(() => ({ render: (): string => '<p>Other overlays</p>' })),
     closable: { onToggle: (): undefined => undefined, closings: NEVER }
   }
 };
@@ -48,6 +49,13 @@ export const GroupsTheOverlaysUnderLayers: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Map type' }));
     await expect(await canvas.findByRole('group', { name: 'Layers' })).toBeVisible();
+  }
+};
+
+export const ListsTheOtherOverlaysUnderLayers: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Map type' }));
+    await expect(await canvas.findByText('Other overlays')).toBeVisible();
   }
 };
 

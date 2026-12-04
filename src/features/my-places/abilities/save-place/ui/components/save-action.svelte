@@ -2,7 +2,7 @@
   import '#libraries/design/tokens.css';
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
-  import { listsHolding, type PlaceLists, type SavedPlace } from '../../domain/place-lists';
+  import { listsHolding, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
 
   type Props = {
     readonly lists: Observable<PlaceLists>;

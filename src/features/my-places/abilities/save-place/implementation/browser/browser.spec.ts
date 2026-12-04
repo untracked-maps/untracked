@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceLists } from '../../domain/place-lists';
+import type { PlaceLists } from '../../../../domain/place-lists';
 import { localLists } from './local-lists';
 
 const KEY = 'untracked-maps.my-places';
@@ -149,7 +149,7 @@ describe('the saved places kept by another version', () => {
   });
 
   it('skip the fields they do not know', async () => {
-    expect(await placesRead([{ ...PALAIS, kind: 'museum', coordinates: { ...PALAIS.coordinates, z: 1 } }])).toStrictEqual([
+    expect(await placesRead([{ ...PALAIS, phone: '+33 1', coordinates: { ...PALAIS.coordinates, z: 1 } }])).toStrictEqual([
       PALAIS
     ]);
   });

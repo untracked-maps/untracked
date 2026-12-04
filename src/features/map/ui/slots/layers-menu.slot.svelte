@@ -17,10 +17,11 @@
     readonly theme: Snippet;
     readonly transitLines: Overlay;
     readonly bikeLanes: Overlay;
+    readonly otherOverlays: Snippet;
     readonly closable: Closable;
   };
 
-  const { basemap, theme, transitLines, bikeLanes, closable }: Props = $props();
+  const { basemap, theme, transitLines, bikeLanes, otherOverlays, closable }: Props = $props();
 </script>
 
 <PopoverButton label={m.layers_label()} {closable}>
@@ -36,6 +37,7 @@
       onToggle={transitLines.onToggle}
     />
     <Checkbox label={m.bike_lanes()} hint={m.bike_lanes_hint()} checked={bikeLanes.shown} onToggle={bikeLanes.onToggle} />
+    {@render otherOverlays()}
   </FieldGroup>
   {@render theme()}
 </PopoverButton>

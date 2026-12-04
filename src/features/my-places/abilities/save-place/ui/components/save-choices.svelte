@@ -1,7 +1,7 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
-  import { holds, type PlaceLists, type SavedPlace } from '../../domain/place-lists';
+  import { holds, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
   import ListDot from './list-dot.svelte';
   import { listName, placesCounted } from './list-names.presenter';

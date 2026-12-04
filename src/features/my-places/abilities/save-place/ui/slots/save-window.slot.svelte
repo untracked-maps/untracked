@@ -3,7 +3,7 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
-  import type { PlaceLists, SavedPlace } from '../../domain/place-lists';
+  import type { PlaceLists, SavedPlace } from '../../../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
 
   type Props = {

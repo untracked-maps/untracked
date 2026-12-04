@@ -1,13 +1,13 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { connect, filter, from, type Observable, ReplaySubject, switchMap, take } from 'rxjs';
-import { isPinned, type Pinned, placesPinned } from '../../domain/category-on-map';
+import { type Apart, isPinned, type Pinned, placesPinned } from '../../domain/category-on-map';
 import type { KindSearch } from '../../domain/search-by-type';
 import type { PinPalette } from './category-pins-style';
 
 const kindPlacesOverlay =
-  (search$: Observable<KindSearch>, palette$: Observable<PinPalette>) =>
+  (search$: Observable<KindSearch>, palette$: Observable<PinPalette>, apart$: Observable<Apart>) =>
   (target: MapLibreMap): Observable<never> =>
-    placesPinned(search$).pipe(
+    placesPinned(search$, apart$).pipe(
       connect(
         (pinned$) =>
           pinned$.pipe(

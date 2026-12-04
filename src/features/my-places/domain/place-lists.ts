@@ -1,3 +1,11 @@
+type PostalAddress = {
+  readonly houseNumber?: string;
+  readonly street?: string;
+  readonly postalCode: string;
+  readonly addressLocality: string;
+  readonly addressCountry: string;
+};
+
 type Coordinates = {
   readonly longitude: number;
   readonly latitude: number;
@@ -7,6 +15,8 @@ type SavedPlace = {
   readonly id: string;
   readonly name: string;
   readonly coordinates: Coordinates;
+  readonly kind?: string;
+  readonly address?: PostalAddress;
 };
 
 type ListIcon = 'heart' | 'star';
@@ -65,6 +75,22 @@ const holds =
 
 const listsHolding = (lists: PlaceLists, place: SavedPlace): PlaceLists => lists.filter(holds(place));
 
+const addressOf = ({ houseNumber, street, postalCode, addressLocality, addressCountry }: PostalAddress): PostalAddress => ({
+  ...(houseNumber === undefined ? {} : { houseNumber }),
+  ...(street === undefined ? {} : { street }),
+  postalCode,
+  addressLocality,
+  addressCountry
+});
+
+const savedOf = ({ id, name, coordinates: { longitude, latitude }, kind, address }: SavedPlace): SavedPlace => ({
+  id,
+  name,
+  coordinates: { longitude, latitude },
+  ...(kind === undefined ? {} : { kind }),
+  ...(address === undefined ? {} : { address: addressOf(address) })
+});
+
 const isNamed =
   (name: string, favouritesName: string) =>
   (list: PlaceList): boolean =>
@@ -83,5 +109,7 @@ export {
   listsHolding,
   type PlaceList,
   type PlaceLists,
-  type SavedPlace
+  type PostalAddress,
+  type SavedPlace,
+  savedOf
 };

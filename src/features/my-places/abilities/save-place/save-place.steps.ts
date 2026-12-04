@@ -8,7 +8,7 @@ import {
   type PlaceList,
   type PlaceLists,
   type SavedPlace
-} from './domain/place-lists';
+} from '../../domain/place-lists';
 import { type ListEdit, type SavedLists, savePlace } from './domain/save-place';
 
 type Visit = {

@@ -1,7 +1,7 @@
 import { concat, NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import type { ListInUse } from './lists-in-use';
-import type { PlaceList, PlaceLists, SavedPlace } from './place-lists';
 import { type ListEdit, savePlace } from './save-place';
 
 const TODAY = '2026-12-04';
