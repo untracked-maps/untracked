@@ -1,3 +1,9 @@
+# [1.46.0](https://github.com/untracked-maps/untracked/compare/v1.45.0...v1.46.0) (2026-12-04)
+
+### Features
+
+* search online through a fake Photon service, and its failure ([#283](https://github.com/untracked-maps/untracked/issues/283)) ([f6a782b](https://github.com/untracked-maps/untracked/commit/f6a782bc5ed33ba0ee5456cf27884be5ad15f2c5)), closes [#281](https://github.com/untracked-maps/untracked/issues/281)
+
 # [1.45.0](https://github.com/untracked-maps/untracked/compare/v1.44.0...v1.45.0) (2026-12-03)
 
 ### Features
