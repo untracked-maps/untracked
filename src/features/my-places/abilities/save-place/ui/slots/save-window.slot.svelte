@@ -1,6 +1,8 @@
 <script lang="ts">
-  import type { Observable } from 'rxjs';
+  import { BehaviorSubject, type Observable } from 'rxjs';
+  import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
+  import DialogButton from '#libraries/design/dialog-button.svelte';
   import type { PlaceLists, SavedPlace } from '../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
 
@@ -13,8 +15,22 @@
   };
 
   const { id, lists, place, onEdit, closable = NEVER_ASKED }: Props = $props();
+
+  const open = new BehaviorSubject(false);
+
+  const told: Closable = $derived({
+    onToggle: (opened: boolean): void => {
+      closable.onToggle(opened);
+      open.next(opened);
+    },
+    closings: closable.closings
+  });
 </script>
 
-{#await import('../components/save-dialog.svelte') then { default: SaveDialog }}
-  <SaveDialog {id} {lists} {place} {onEdit} {closable} />
-{/await}
+<DialogButton {id} trigger="none" title={m.save_place_title()} closeLabel={m.save_place_close()} closable={told}>
+  {#if $open && place !== undefined}
+    {#await import('../components/save-choices.svelte') then { default: SaveChoices }}
+      <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />
+    {/await}
+  {/if}
+</DialogButton>
