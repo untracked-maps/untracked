@@ -173,10 +173,6 @@ Then('the row of categories is {string}', function theRowIs(this: CustomiseCateg
   );
 });
 
-Then('the row of categories is empty', function theRowIsEmpty(this: CustomiseCategoriesWorld) {
-  assert.deepEqual(rowOf(shown(this)), []);
-});
-
 Then('the hidden categories start with {string}', function theHiddenStartWith(this: CustomiseCategoriesWorld, names: string) {
   const hidden = shown(this).filter((customised) => !isShown(customised));
   assert.deepEqual(
