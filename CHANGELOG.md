@@ -1,3 +1,9 @@
+# [1.49.0](https://github.com/untracked-maps/untracked/compare/v1.48.0...v1.49.0) (2026-12-04)
+
+### Features
+
+* tell that a list was made, and why a name is refused ([#296](https://github.com/untracked-maps/untracked/issues/296)) ([8eb633a](https://github.com/untracked-maps/untracked/commit/8eb633aa51f80eae7a55939c8bc744ed7a5f9bbc)), closes [#291](https://github.com/untracked-maps/untracked/issues/291)
+
 # [1.48.0](https://github.com/untracked-maps/untracked/compare/v1.47.0...v1.48.0) (2026-12-04)
 
 ### Features
