@@ -17,7 +17,12 @@ const listsNamed = (lists: PlaceLists): string =>
     lists: new Intl.ListFormat(getLocale(), { style: 'narrow', type: 'conjunction' }).format(lists.map(listName))
   });
 
+const TOLD: Readonly<Record<Exclude<Told['kind'], 'saved'>, () => string>> = {
+  left: m.save_place_left,
+  made: m.my_places_list_made
+};
+
 const toldText = (told: Told): string =>
-  told.kind === 'saved' ? m.save_place_saved_in({ list: listName(told.list) }) : m.save_place_left();
+  told.kind === 'saved' ? m.save_place_saved_in({ list: listName(told.list) }) : TOLD[told.kind]();
 
 export { favouritesName, listName, listsNamed, placesCounted, toldText };

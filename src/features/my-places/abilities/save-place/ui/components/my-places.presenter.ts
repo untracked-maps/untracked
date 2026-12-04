@@ -30,7 +30,7 @@ const addedText = ({ addedDaysAgo }: ListInUse): string | undefined => {
   return addedDaysAgo === YESTERDAY ? m.my_places_added_yesterday() : m.my_places_added_days_ago({ count: addedDaysAgo });
 };
 
-const isNewName = (lists: readonly ListInUse[], typed: string, favouritesName: string): boolean =>
-  !lists.some(({ list }) => isNamed(typed.trim(), favouritesName)(list));
+const refusalOf = (lists: readonly ListInUse[], typed: string, favouritesName: string): string | undefined =>
+  lists.some(({ list }) => isNamed(typed.trim(), favouritesName)(list)) ? m.my_places_name_taken() : undefined;
 
-export { addedText, foldedOf, isFoldable, isNewName };
+export { addedText, foldedOf, isFoldable, refusalOf };

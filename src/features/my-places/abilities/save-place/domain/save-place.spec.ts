@@ -175,3 +175,13 @@ describe('making a list', () => {
     ]);
   });
 });
+
+describe('making a list from my places', () => {
+  it('tells the list was made', () => {
+    expect(lastAfter([], [{ kind: 'made', name: 'Musées' }])?.told).toStrictEqual({ kind: 'made' });
+  });
+
+  it('tells nothing when a list already bears the name', () => {
+    expect(lastAfter([FAVOURITES, SUNDAY], [{ kind: 'made', name: 'restos du dimanche' }])?.told).toBeUndefined();
+  });
+});

@@ -298,6 +298,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text);
+    white-space: nowrap;
     cursor: pointer;
     background: var(--surface);
     border: 0;

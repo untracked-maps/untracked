@@ -171,6 +171,10 @@ Then('the visitor is told the place was saved in {string}', function theVisitorI
   assert.equal(told?.kind === 'saved' ? shownName(told.list) : told?.kind, name);
 });
 
+Then('the visitor is told the list was made', function theVisitorIsToldMade(this: SavePlaceWorld) {
+  assert.equal(lastShown(this).told?.kind, 'made');
+});
+
 Then('the visitor is told the place left their places', function theVisitorIsToldLeft(this: SavePlaceWorld) {
   assert.equal(lastShown(this).told?.kind, 'left');
 });

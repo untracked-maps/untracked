@@ -33,7 +33,7 @@ type ListEdit =
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' };
 
-type Told = { readonly kind: 'saved'; readonly list: PlaceList } | { readonly kind: 'left' };
+type Told = { readonly kind: 'saved'; readonly list: PlaceList } | { readonly kind: 'left' } | { readonly kind: 'made' };
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -126,8 +126,12 @@ const made = (lists: PlaceLists, { name: typed, place }: Making, favouritesName:
     return { lists };
   }
   const list = listNamed(lists, name, favouritesName);
-  const all = lists.includes(list) ? lists : [...lists, list];
-  return place === undefined || holds(place)(list) ? { lists: all } : touched(all, list, place, today);
+  const isNew = !lists.includes(list);
+  const all = isNew ? [...lists, list] : lists;
+  if (place === undefined) {
+    return isNew ? { lists: all, told: { kind: 'made' } } : { lists };
+  }
+  return holds(place)(list) ? { lists: all } : touched(all, list, place, today);
 };
 
 const editedWith =
