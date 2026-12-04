@@ -428,7 +428,12 @@
       placeSearch.entered.pipe(tap(actOn)),
       linkEntered.pipe(tap(actOnLink)),
       categoryChoice,
-      shownLists.pipe(tap(tellSaved)),
+      placeSheetState.pipe(
+        filter(({ status }) => status === 'open'),
+        take(1),
+        switchMap(() => shownLists),
+        tap(tellSaved)
+      ),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
