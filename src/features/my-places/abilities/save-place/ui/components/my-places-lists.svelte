@@ -84,6 +84,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     column-gap: var(--space-3);
+    align-content: center;
     align-items: center;
     min-block-size: 3.25rem;
   }
