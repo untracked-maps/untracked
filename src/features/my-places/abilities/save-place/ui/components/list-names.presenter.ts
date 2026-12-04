@@ -12,7 +12,10 @@ const placesCounted = ({ places: { length } }: PlaceList): string =>
     ? m.save_place_count_one({ count: length })
     : m.save_place_count_many({ count: length });
 
-const listsNamed = (lists: PlaceLists): string => m.save_place_in_lists({ lists: lists.map(listName).join(', ') });
+const listsNamed = (lists: PlaceLists): string =>
+  m.save_place_in_lists({
+    lists: new Intl.ListFormat(getLocale(), { style: 'narrow', type: 'conjunction' }).format(lists.map(listName))
+  });
 
 const toldText = (told: Told): string =>
   told.kind === 'saved' ? m.save_place_saved_in({ list: listName(told.list) }) : m.save_place_left();

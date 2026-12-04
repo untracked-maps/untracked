@@ -202,7 +202,7 @@ export const ShowsNoListUntilTheListsAreRead: Story = {
   }
 };
 
-export const WorksWithoutAnyoneToTell: Story = {
+export const OpensWhenNothingAsksItToClose: Story = {
   args: { closable: undefined },
   play: async (context) => {
     await expect(await opened(context)).toHaveAttribute('open');

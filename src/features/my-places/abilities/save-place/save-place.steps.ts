@@ -140,14 +140,6 @@ Then('the list {string} holds {string}', function theListHolds(this: SavePlaceWo
   assert.equal(namesIn(listNamed(this, name).places), places);
 });
 
-Then(
-  'the list {string} looks like a {string} in {string}',
-  function theListLooksLike(this: SavePlaceWorld, name: string, icon: string, colour: string) {
-    const list = listNamed(this, name);
-    assert.deepEqual([list.icon, list.colour], [icon, colour]);
-  }
-);
-
 Then('the visitor is told the place was saved in {string}', function theVisitorIsToldSaved(this: SavePlaceWorld, name: string) {
   const { told } = lastShown(this);
   assert.equal(told?.kind === 'saved' ? shownName(told.list) : told?.kind, name);

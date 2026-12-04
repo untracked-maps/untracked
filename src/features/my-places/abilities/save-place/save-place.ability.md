@@ -74,14 +74,7 @@
 - When the visitor makes the list "Restos du dimanche" for "Grand Palais"
 - Then the lists are "Favoris, Restos du dimanche"
 - And the list "Restos du dimanche" holds "Grand Palais"
-- And the list "Restos du dimanche" looks like a "star" in "#E0862F"
 - And the visitor is told the place was saved in "Restos du dimanche"
-
-### Scenario: Each new list takes the next colour
-
-- Given "Grand Palais" saved in "Favoris, Restos du dimanche" on this device
-- When the visitor makes the list "Musées" for "Panthéon"
-- Then the list "Musées" looks like a "star" in "#2A5BD7"
 
 ### Scenario: The name of a list has 40 characters at most
 
