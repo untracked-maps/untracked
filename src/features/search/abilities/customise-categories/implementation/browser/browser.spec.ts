@@ -72,6 +72,10 @@ describe('the local choice of categories kept by another version', () => {
     expect(await readFrom(storedWith(['cafes', null, { category: 'bars' }]))).toEqual([{ category: 'bars' }]);
   });
 
+  it('reads Mes lieux back', async () => {
+    expect(await readFrom(storedWith([{ category: 'my-places' }]))).toEqual([{ category: 'my-places' }]);
+  });
+
   it('skips a category this version does not know', async () => {
     expect(await readFrom(storedWith([{ category: 'drive-in' }, { category: 'bars' }]))).toEqual([{ category: 'bars' }]);
   });

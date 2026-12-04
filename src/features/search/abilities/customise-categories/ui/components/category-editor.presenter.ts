@@ -1,18 +1,19 @@
 import { m } from '#i18n/messages';
-import { type CategoryChoice, type CategoryKey, isShown, rowOf } from '../../../../domain/categories';
+import { type CategoryChoice, isShown, MY_PLACES, type RowKey, rowOf } from '../../../../domain/categories';
 import { normalised } from '../../../../domain/text';
 import { nameIn } from '../../../../ui/components/category-names.presenter';
 import { categoriesOf, GROUP_KEYS, type GroupKey } from '../../domain/category-groups';
 
 type ShownRow = {
-  readonly category: CategoryKey;
+  readonly category: RowKey;
   readonly name: string;
+  readonly hideable: boolean;
   readonly first: boolean;
   readonly last: boolean;
 };
 
 type HiddenRow = {
-  readonly category: CategoryKey;
+  readonly category: RowKey;
   readonly name: string;
 };
 
@@ -47,15 +48,16 @@ const shownRowsOf = (choice: CategoryChoice): readonly ShownRow[] => {
   return row.map(({ category }, index) => ({
     category,
     name: nameIn(choice)(category),
+    hideable: category !== MY_PLACES,
     first: index === 0,
     last: index === row.length - 1
   }));
 };
 
-const hiddenIn = (choice: CategoryChoice): readonly CategoryKey[] =>
+const hiddenIn = (choice: CategoryChoice): readonly RowKey[] =>
   choice.filter((customised) => !isShown(customised)).map(({ category }) => category);
 
-const hiddenRowsOf = (choice: CategoryChoice, categories: readonly CategoryKey[]): readonly HiddenRow[] => {
+const hiddenRowsOf = (choice: CategoryChoice, categories: readonly RowKey[]): readonly HiddenRow[] => {
   const hidden = hiddenIn(choice);
   return categories
     .filter((category) => hidden.includes(category))

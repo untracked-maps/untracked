@@ -1,5 +1,5 @@
 import { defer, type Observable, of } from 'rxjs';
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../../../domain/categories';
+import { type CategoryChoice, ROW_KEYS, type RowKey } from '../../../../domain/categories';
 import type { StoreChoice, StoredChoice } from '../../domain/customise-categories';
 
 const CHOICE_KEY = 'untracked-maps.categories';
@@ -13,9 +13,9 @@ type LocalCategoryChoice = {
 
 type Fields = Readonly<Record<string, unknown>>;
 
-const KNOWN_CATEGORIES: ReadonlySet<unknown> = new Set(CATEGORY_KEYS);
+const KNOWN_CATEGORIES: ReadonlySet<unknown> = new Set(ROW_KEYS);
 
-const isCategory = (value: unknown): value is CategoryKey => KNOWN_CATEGORIES.has(value);
+const isCategory = (value: unknown): value is RowKey => KNOWN_CATEGORIES.has(value);
 
 const customisedOf = (value: unknown): CategoryChoice => {
   const fields: Fields = Object.fromEntries(Object.entries(new Object(value)));

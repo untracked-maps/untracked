@@ -1,7 +1,7 @@
 import { map, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
+import type { CategoryChoice, CategoryKey, RowKey } from '../../../domain/categories';
 import type { FindCategory, Request } from './category-words';
 import { type LoadCategoryFinder, namedCategory } from './named-category';
 
@@ -11,8 +11,8 @@ const CATEGORIES: Readonly<Record<string, CategoryKey>> = {
   pharmacie: 'pharmacies'
 };
 
-const requestOf = (category: CategoryKey | undefined): Request | undefined =>
-  category === undefined ? undefined : { category };
+const requestOf = (category: RowKey | undefined): Request | undefined =>
+  category === undefined || category === 'my-places' ? undefined : { category };
 
 const findCategory: FindCategory = (query, choice) =>
   requestOf(choice.find(({ name }) => name === query)?.category ?? CATEGORIES[query]);

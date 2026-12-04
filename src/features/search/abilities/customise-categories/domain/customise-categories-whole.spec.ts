@@ -1,6 +1,6 @@
 import { from, lastValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type CategoryChoice, type CategoryKey, isShown, rowOf } from '../../../domain/categories';
+import { type CategoryChoice, isShown, type RowKey, rowOf } from '../../../domain/categories';
 import { type CategoryEdit, customiseCategories, type StoreChoice } from './customise-categories';
 
 const keepNothing: StoreChoice = () => of(undefined);
@@ -12,17 +12,17 @@ const choiceWith = (
 ): Promise<CategoryChoice> =>
   lastValueFrom(customiseCategories({ storedChoice: () => of(stored), storeChoice })({ edits: from(edits) }));
 
-const keysOf = (choice: CategoryChoice): readonly CategoryKey[] => choice.map(({ category }) => category);
+const keysOf = (choice: CategoryChoice): readonly RowKey[] => choice.map(({ category }) => category);
 
-const rowWith = async (edits: readonly CategoryEdit[], stored?: CategoryChoice): Promise<readonly CategoryKey[]> =>
+const rowWith = async (edits: readonly CategoryEdit[], stored?: CategoryChoice): Promise<readonly RowKey[]> =>
   keysOf(rowOf(await choiceWith(edits, stored)));
 
-const hiddenWith = async (edits: readonly CategoryEdit[]): Promise<readonly CategoryKey[]> =>
+const hiddenWith = async (edits: readonly CategoryEdit[]): Promise<readonly RowKey[]> =>
   keysOf((await choiceWith(edits)).filter((customised) => !isShown(customised)));
 
 const nameWith = async (
   edits: readonly CategoryEdit[],
-  category: CategoryKey,
+  category: RowKey,
   stored?: CategoryChoice
 ): Promise<string | undefined> =>
   (await choiceWith(edits, stored)).find((customised) => customised.category === category)?.name;
@@ -31,7 +31,7 @@ const UNDONE: CategoryEdit = { kind: 'undone' };
 
 const RESET: CategoryEdit = { kind: 'reset' };
 
-const ORIGINAL_ROW: readonly CategoryKey[] = ['restaurants', 'cafes', 'metro', 'pharmacies'];
+const ORIGINAL_ROW: readonly RowKey[] = ['my-places', 'restaurants', 'cafes', 'metro', 'pharmacies'];
 
 describe('a whole group', () => {
   it('joins the end of the row once shown', async () => {
@@ -45,7 +45,20 @@ describe('a whole group', () => {
   });
 
   it('leaves the row once hidden', async () => {
-    expect(await rowWith([{ kind: 'group', group: 'food-and-drink', shown: false }])).toEqual(['metro', 'pharmacies']);
+    expect(await rowWith([{ kind: 'group', group: 'food-and-drink', shown: false }])).toEqual([
+      'my-places',
+      'metro',
+      'pharmacies'
+    ]);
+  });
+
+  it('leaves Mes lieux in the row once hidden', async () => {
+    expect(await rowWith([{ kind: 'group', group: 'getting-around', shown: false }])).toEqual([
+      'my-places',
+      'restaurants',
+      'cafes',
+      'pharmacies'
+    ]);
   });
 
   it('goes to the top of the hidden ones once hidden', async () => {
@@ -63,7 +76,7 @@ describe('a whole group', () => {
         { kind: 'group', group: 'food-and-drink', shown: false },
         UNDONE
       ])
-    ).toEqual(['restaurants', 'cafes', 'pharmacies', 'metro']);
+    ).toEqual(['my-places', 'restaurants', 'cafes', 'pharmacies', 'metro']);
   });
 
   it('is taken back once only', async () => {
@@ -83,7 +96,7 @@ describe('a whole group', () => {
 
 describe('a whole group, among the other categories', () => {
   it('keeps every category once shown', async () => {
-    expect(await choiceWith([{ kind: 'group', group: 'health-and-animals', shown: true }])).toHaveLength(59);
+    expect(await choiceWith([{ kind: 'group', group: 'health-and-animals', shown: true }])).toHaveLength(60);
   });
 
   it('leaves its hidden categories where they were once hidden', async () => {

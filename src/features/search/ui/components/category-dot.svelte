@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { ListKey } from '../../domain/categories';
+  import type { ListKey, RowKey } from '../../domain/categories';
   import './category-colours.css';
 
   type Props = {
-    readonly category: ListKey;
+    readonly category: ListKey | RowKey;
   };
 
   const { category }: Props = $props();

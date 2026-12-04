@@ -1,7 +1,7 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
-  import type { CategoryKey } from '../../../../domain/categories';
+  import type { RowKey } from '../../../../domain/categories';
   import type { CategoryEdit } from '../../domain/customise-categories';
   import type { ShownRow } from './category-editor.presenter';
   import CategorySwitch from './category-switch.svelte';
@@ -15,20 +15,24 @@
 
   type Typing = Event & { readonly currentTarget: HTMLInputElement };
 
-  const switched = (category: CategoryKey, on: boolean): void => onEdit({ kind: 'shown', category, shown: on });
+  const switched = (category: RowKey, on: boolean): void => onEdit({ kind: 'shown', category, shown: on });
 
   const named =
-    (category: CategoryKey) =>
+    (category: RowKey) =>
     (event: Typing): void =>
       onEdit({ kind: 'named', category, name: event.currentTarget.value });
 
-  const moved = (category: CategoryKey, by: -1 | 1) => (): void => onEdit({ kind: 'moved', category, by });
+  const moved = (category: RowKey, by: -1 | 1) => (): void => onEdit({ kind: 'moved', category, by });
 </script>
 
 <ul>
   {#each rows as row (row.category)}
     <li>
-      <CategorySwitch category={row.category} label={m.customise_categories_show({ nom: row.name })} on onSwitch={switched} />
+      {#if row.hideable}
+        <CategorySwitch category={row.category} label={m.customise_categories_show({ nom: row.name })} on onSwitch={switched} />
+      {:else}
+        <span></span>
+      {/if}
       <input
         type="text"
         value={row.name}

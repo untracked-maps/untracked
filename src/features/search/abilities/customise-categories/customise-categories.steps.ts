@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, type Subscription, throwError } from 'rxjs';
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, isShown, rowOf } from '../../domain/categories';
+import { CATEGORY_KEYS, type CategoryChoice, isShown, ROW_KEYS, type RowKey, rowOf } from '../../domain/categories';
 import { GROUP_KEYS, type GroupKey } from './domain/category-groups';
 import { type CategoryEdit, customiseCategories } from './domain/customise-categories';
 
@@ -17,15 +17,15 @@ type CustomiseCategoriesWorld = World & {
   visit: Visit | undefined;
 };
 
-const KNOWN_CATEGORIES: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+const KNOWN_CATEGORIES: ReadonlySet<string> = new Set(ROW_KEYS);
 
 const KNOWN_GROUPS: ReadonlySet<string> = new Set(GROUP_KEYS);
 
-const isCategory = (value: string): value is CategoryKey => KNOWN_CATEGORIES.has(value);
+const isCategory = (value: string): value is RowKey => KNOWN_CATEGORIES.has(value);
 
 const isGroup = (value: string): value is GroupKey => KNOWN_GROUPS.has(value);
 
-const categoryOf = (value: string): CategoryKey => {
+const categoryOf = (value: string): RowKey => {
   assert.ok(isCategory(value), `${value} is no category`);
   return value;
 };
@@ -99,6 +99,17 @@ Given(
       this,
       listed(names).map((category) => ({ category: categoryOf(category) }))
     );
+  }
+);
+
+Given(
+  'the categories {string} shown on this device, and {string} hidden',
+  function theCategoriesShownAndHidden(this: CustomiseCategoriesWorld, names: string, hidden: string) {
+    const others = CATEGORY_KEYS.filter((category) => !listed(names).includes(category));
+    keptOn(this, [
+      ...listed(names).map((category) => ({ category: categoryOf(category) })),
+      ...[categoryOf(hidden), ...others].map((category) => ({ category, hidden: true }))
+    ]);
   }
 );
 

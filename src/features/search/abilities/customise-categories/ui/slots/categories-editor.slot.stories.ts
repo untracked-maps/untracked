@@ -54,6 +54,13 @@ const recording: Partial<ComponentProps<typeof CategoriesEditor>> = {
 
 const lastEdit = (): CategoryEdit | undefined => edits.at(-1);
 
+export const KeepsMyPlacesInTheRowWithoutSwitch: Story = {
+  args: { choice: of([{ category: 'my-places' }, ...CHOICE]) },
+  play: async (context) => {
+    expect(within(await opened(context)).queryByRole('switch', { name: 'Show My places' })).toBeNull();
+  }
+};
+
 export const IsTitledCategories: Story = {
   play: async (context) => {
     await expect(await opened(context)).toHaveAccessibleName('Categories');

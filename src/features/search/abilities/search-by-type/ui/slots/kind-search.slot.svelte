@@ -9,7 +9,15 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
-  import { type CategoryChoice, type CategoryKey, CHIPS, type ListKey, rowOf } from '../../../../domain/categories';
+  import {
+    type CategoryChoice,
+    type CategoryKey,
+    CHIPS,
+    type ListKey,
+    MY_PLACES,
+    type RowKey,
+    rowOf
+  } from '../../../../domain/categories';
   import type { Place } from '../../../../domain/place';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
@@ -48,6 +56,8 @@
     readonly choice?: Observable<CategoryChoice>;
     readonly customise?: Snippet;
     readonly onAdd: (category: CategoryKey, name: string) => void;
+    readonly myPlaces?: Observable<boolean>;
+    readonly onMyPlaces?: () => void;
   };
 
   const NOT_TOLD = (): void => undefined;
@@ -74,7 +84,9 @@
     passages,
     choice = of(ORIGINAL_CHOICE),
     customise,
-    onAdd
+    onAdd,
+    myPlaces = of(false),
+    onMyPlaces = NOT_TOLD
   }: Props = $props();
 
   const uid = $props.id();
@@ -83,12 +95,23 @@
 
   const filters = $derived($search.status === 'found' ? $search.filters : undefined);
 
-  const chipId = (category: ListKey): string => `${uid}-${category}`;
+  const chipId = (category: ListKey | RowKey): string => `${uid}-${category}`;
 
   const focusChip = (category: ListKey): void =>
     document.querySelector<HTMLElement>(`#${CSS.escape(chipId(category))}`)?.focus();
 
-  const toggle = (category: CategoryKey) => (): void => onChoose(categoryToggled(shownCategory, category));
+  const toggle = (category: RowKey) => (): void => {
+    if (!ready) {
+      return;
+    }
+    if (category === MY_PLACES) {
+      onMyPlaces();
+    } else {
+      onChoose(categoryToggled(shownCategory, category));
+    }
+  };
+
+  const pressed = (category: RowKey): boolean => (category === MY_PLACES ? $myPlaces : category === shownCategory);
 
   const close = (category: ListKey) => (): void => {
     focusChip(category);
@@ -134,8 +157,8 @@
             type="button"
             class="chip"
             data-category={category}
-            aria-pressed={category === shownCategory}
-            disabled={!ready}
+            aria-pressed={pressed(category)}
+            aria-disabled={!ready}
             onclick={toggle(category)}
           >
             <CategoryDot {category} />
