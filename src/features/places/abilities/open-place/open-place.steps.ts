@@ -89,6 +89,14 @@ When('the visitor opens {string} from the search', function theVisitorOpensFromT
 });
 
 When(
+  'the visitor opens {string}, an {word} found online, from the search',
+  function theVisitorOpensFoundOnline(this: OpenPlaceWorld, name: string, kind: string) {
+    sheetStarted(this);
+    this.opened.next({ id: 'N1', from: 'search', known: placeOf({ id: 'N1', name, kind }) });
+  }
+);
+
+When(
   'the visitor opens {string} from the list of a kind',
   function theVisitorOpensFromTheList(this: OpenPlaceWorld, id: string) {
     sheetStarted(this);

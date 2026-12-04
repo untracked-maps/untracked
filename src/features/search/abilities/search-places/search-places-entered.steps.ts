@@ -8,6 +8,7 @@ import type { Place } from '../../domain/place';
 import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
+import { onlineAnswers, type SearchOnline } from './domain/online-answers';
 import { searchPlaces } from './domain/search-places';
 import type { FindPlaces } from './domain/search-state';
 
@@ -18,6 +19,7 @@ type EnteredWorld = World & {
   category?: CategoryKey;
   where?: Where;
   entered: readonly Entered[];
+  searchOnline?: SearchOnline;
 };
 
 const ZONE_HALF_SIDE = 0.05;
@@ -28,11 +30,13 @@ const isCategoryKey = (key: string): key is CategoryKey => KEYS.has(key);
 
 const enter = (world: EnteredWorld, pressed: string, query: string): void => {
   const entered: Entered[] = [];
+  const { searchOnline } = world;
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
     const search = searchPlaces({
       loadPlaces: world.loadPlaces,
       indexPlaces: () => of(world.findPlaces),
-      loadBearing: () => of(bearsEveryWord)
+      loadBearing: () => of(bearsEveryWord),
+      ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => true })) })
     })({
       wake: of(undefined),
       query: cold('-q', { q: query }),

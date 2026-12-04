@@ -451,6 +451,203 @@
 - When the visitor searches for "louvre"
 - Then the visitor is told that the search is unavailable
 
+## Rule: The places found online join the places the app knows
+
+### Background:
+
+- Given these places to search
+  | name             | kind    | longitude | latitude |
+  | ---------------- | ------- | --------- | -------- |
+  | Grand Palais     | museum  | 2.3125    | 48.8661  |
+  | Vivienne Fleurs  | florist | 2.3390    | 48.8670  |
+  | Galerie Vivianne | clothes | 2.3500    | 48.8600  |
+
+### Scenario: A place the app knows is shown once
+
+- Given the online search knows these places
+  | name         | kind   | longitude | latitude |
+  | ------------ | ------ | --------- | -------- |
+  | Grand Palais | museum | 2.3127    | 48.8662  |
+- When the visitor searches for "grand palais"
+- Then the places found are "Grand Palais"
+
+### Scenario: A namesake far from the place the app knows is shown too
+
+- Given the online search knows these places
+  | name         | kind   | longitude | latitude |
+  | ------------ | ------ | --------- | -------- |
+  | Grand Palais | museum | 2.3300    | 48.8661  |
+- When the visitor searches for "grand palais"
+- Then the places found are "Grand Palais, Grand Palais"
+
+### Scenario: The places found online come after the places of the app that bear every word
+
+- Given the online search knows these places
+  | name             | kind       | longitude | latitude |
+  | ---------------- | ---------- | --------- | -------- |
+  | Galerie Vivienne | attraction | 2.3392    | 48.8665  |
+- When the visitor searches for "vivienne"
+- Then the places found are "Vivienne Fleurs, Galerie Vivianne, Galerie Vivienne"
+
+### Scenario: The places found online come first when the app finds the name only misspelt
+
+- Given the online search knows these places
+  | name             | kind       | longitude | latitude |
+  | ---------------- | ---------- | --------- | -------- |
+  | Galerie Vivienne | attraction | 2.3392    | 48.8665  |
+- When the visitor searches for "galerie vivienne"
+- Then the places found are "Galerie Vivienne, Galerie Vivianne"
+
+### Scenario: The visitor sees at most seven places
+
+- Given 5 places to search named "Pharmacie du Marché"
+- And the online search knows 4 places named "Pharmacie de la Gare"
+- When the visitor searches for "pharmacie"
+- Then 7 places are found
+
+### Scenario: A place found online very far away is left out when the app finds the name
+
+- Given the online search knows these places
+  | name         | kind   | longitude | latitude |
+  | ------------ | ------ | --------- | -------- |
+  | Grand Palais | museum | -71.2100  | 46.8100  |
+- When the visitor searches for "grand palais"
+- Then the places found are "Grand Palais"
+
+### Scenario: A place found online very far away is kept when the app has no data there
+
+- Given the app has no data around the centre of the map
+- And the online search knows these places
+  | name         | kind   | longitude | latitude |
+  | ------------ | ------ | --------- | -------- |
+  | Grand Palais | museum | -71.2100  | 46.8100  |
+- When the visitor searches for "grand palais"
+- Then the places found are "Grand Palais, Grand Palais"
+
+### Scenario: A place found online very far away is kept when the app does not find the name
+
+- Given the online search knows these places
+  | name            | kind       | longitude | latitude |
+  | --------------- | ---------- | --------- | -------- |
+  | Petit Champlain | attraction | -71.2030  | 46.8120  |
+- When the visitor searches for "petit champlain"
+- Then the places found are "Petit Champlain"
+
+## Rule: Nothing is asked online for a category or a zone
+
+### Background:
+
+- Given these places to search
+  | name                | kind     |
+  | ------------------- | -------- |
+  | Pharmacie du Marché | pharmacy |
+- And the online search knows these places
+  | name                 | kind     | longitude | latitude |
+  | -------------------- | -------- | --------- | -------- |
+  | Pharmacie de la Gare | pharmacy | 2.3700    | 48.8400  |
+
+### Scenario: The text names a category
+
+- Given the text "pharmacie" names the category "pharmacies"
+- When the visitor searches for "pharmacie"
+- Then the places found are "Pharmacie du Marché"
+
+### Scenario: The text names a zone
+
+- Given the zone search reads "pharmacie" in a zone centred at longitude 2.40 and latitude 48.87
+- When the visitor searches for "pharmacie 11e"
+- Then the visitor is told that no place is named "pharmacie 11e"
+
+## Rule: The visitor waits only while no place is shown
+
+### Background:
+
+- Given these places to search
+  | name         |
+  | ------------ |
+  | Grand Palais |
+
+### Scenario: The app finds the name before the online search answers
+
+- Given the online search answers in 2 seconds
+- When the visitor searches for "grand palais"
+- Then until the online answer, the places found are "Grand Palais"
+
+### Scenario: The app does not find the name
+
+- Given the online search answers in 2 seconds
+- When the visitor searches for "petit palais"
+- Then until the online answer, the visitor is told that the search is on its way
+
+## Rule: The online search is given up after 4 seconds where the app has data, 10 seconds elsewhere
+
+### Background:
+
+- Given these places to search
+  | name         |
+  | ------------ |
+  | Grand Palais |
+- And the online search knows these places
+  | name         | kind   | longitude | latitude |
+  | ------------ | ------ | --------- | -------- |
+  | Petit Palais | museum | 2.3140    | 48.8660  |
+
+### Scenario: The online search does not answer in 4 seconds
+
+- Given the online search answers in 5 seconds
+- When the visitor searches for "palais"
+- Then the places found are "Grand Palais"
+- And the visitor is told that the online search is unavailable
+
+### Scenario: The online search refuses the search
+
+- Given the online search refuses every search
+- When the visitor searches for "palais"
+- Then the places found are "Grand Palais"
+- And the visitor is told that the online search is unavailable
+
+### Scenario: The online search fails and the app finds nothing
+
+- Given the online search refuses every search
+- When the visitor searches for "louvre"
+- Then the visitor is told that no place is named "louvre", and that the online search is unavailable
+
+### Scenario: Where the app has no data, the online search is given 10 seconds
+
+- Given the app has no data around the centre of the map
+- And the online search answers in 5 seconds
+- When the visitor searches for "palais"
+- Then the places found are "Grand Palais, Petit Palais"
+
+### Scenario: Where the app has no data, the online search is given up after 10 seconds
+
+- Given the app has no data around the centre of the map
+- And the online search answers in 11 seconds
+- When the visitor searches for "palais"
+- Then the visitor is told that the online search is unavailable
+
+### Scenario: The next search asks online again
+
+- Given the online search refuses "palais"
+- When the visitor searches for "palais" then for "petit palais"
+- Then the places found are "Petit Palais"
+
+## Rule: Enter lists the places found online too
+
+### Scenario: A namesake found online is listed
+
+- Given these places to search
+  | name               | longitude | latitude |
+  | ------------------ | --------- | -------- |
+  | Boulangerie Garcia | 2.3500    | 48.8600  |
+  | Boulangerie Garcia | 2.3600    | 48.8700  |
+- And the online search knows these places
+  | name               | kind   | longitude | latitude |
+  | ------------------ | ------ | --------- | -------- |
+  | Boulangerie Garcia | bakery | 2.3000    | 48.8400  |
+- When the visitor enters "boulangerie garcia"
+- Then 3 places named "Boulangerie Garcia" are listed under "boulangerie garcia"
+
 ## Rule: The map is told where an address chosen stands, the sheet of a place or of a district telling it for the others
 
 ### Scenario: An address is chosen
@@ -494,3 +691,8 @@
 
 - When the visitor picks the result of kind "museum" from the kind list
 - Then the sheet of the place "chosen" opens, chosen from the "kind list"
+
+### Scenario: A place chosen tells its sheet what the search knows of it
+
+- When the visitor picks the result of kind "museum" from the search
+- Then the sheet is told the place is "Saint-Germain", of kind "museum"

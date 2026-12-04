@@ -4,7 +4,9 @@ import { firstValueFrom, NEVER, type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import type { CategoryKey } from '../../domain/categories';
 import { PLACE_KINDS, type Place } from '../../domain/place';
+import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
+import { onlineAnswers, type SearchOnline } from './domain/online-answers';
 import { searchPlaces } from './domain/search-places';
 import type { FindPlaces, SearchState } from './domain/search-state';
 import { miniSearchIndex } from './implementation/minisearch/minisearch-index';
@@ -16,6 +18,10 @@ type SearchPlacesWorld = World & {
   mapView: Observable<{ readonly center: Place['coordinates'] }>;
   state: SearchState;
   category?: CategoryKey;
+  where?: Where;
+  searchOnline?: SearchOnline;
+  covered?: boolean;
+  told: readonly SearchState[];
 };
 
 const placesFound = (state: SearchState): readonly string[] =>
@@ -90,23 +96,40 @@ Given(
   }
 );
 
-When('the visitor searches for {string}', function theVisitorSearchesFor(this: SearchPlacesWorld, query: string) {
+const searched = (world: SearchPlacesWorld, typed: string, texts: Readonly<Record<string, string>>): void => {
+  const { searchOnline, covered = true } = world;
+  const told: SearchState[] = [];
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
     searchPlaces({
-      loadPlaces: this.loadPlaces,
-      indexPlaces: () => of(this.findPlaces),
-      loadBearing: () => of(bearsEveryWord)
+      loadPlaces: world.loadPlaces,
+      indexPlaces: () => of(world.findPlaces),
+      loadBearing: () => of(bearsEveryWord),
+      ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => covered })) })
     })({
       wake: of(undefined),
-      query: cold('-q', { q: query }),
-      mapView: this.mapView,
-      category: of(this.category)
+      query: cold(typed, texts),
+      mapView: world.mapView,
+      category: of(world.category),
+      where: of(world.where)
     }).states.subscribe((state) => {
-      this.state = state;
+      told.push(state);
     });
     flush();
   });
+  world.told = told;
+  world.state = told.at(-1) ?? { kind: 'idle' };
+};
+
+When('the visitor searches for {string}', function theVisitorSearchesFor(this: SearchPlacesWorld, query: string) {
+  searched(this, '-q', { q: query });
 });
+
+When(
+  'the visitor searches for {string} then for {string}',
+  function theVisitorSearchesTwice(this: SearchPlacesWorld, first: string, second: string) {
+    searched(this, '-f 20s s', { f: first, s: second });
+  }
+);
 
 Then('the first place found is {string}', function theFirstPlaceFoundIs(this: SearchPlacesWorld, name: string) {
   assert.equal(placesFound(this.state)[0], name);

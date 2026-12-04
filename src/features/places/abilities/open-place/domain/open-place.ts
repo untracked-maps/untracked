@@ -53,6 +53,7 @@ type Opening = {
   readonly id: string;
   readonly from: Origin;
   readonly at?: Coordinates;
+  readonly known?: SheetPlace;
 };
 
 type PlaceSheet =
@@ -111,7 +112,7 @@ const sheetOfPlace =
 const sheetOf =
   (areas: readonly Area[], opening: Opening) =>
   (places: readonly SheetPlace[]): PlaceSheet => {
-    const place = places.find((known) => known.id === opening.id);
+    const place = places.find(({ id }) => id === opening.id) ?? opening.known;
     return place === undefined ? notFound(opening) : sheetOfPlace(areas, opening.from)(place);
   };
 

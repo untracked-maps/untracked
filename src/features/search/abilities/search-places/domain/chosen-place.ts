@@ -24,7 +24,7 @@ type ChosenOpeners = {
     readonly addressLocality: string;
     readonly coordinates: Coordinates;
   }) => void;
-  readonly place: (opening: { readonly id: string; readonly from: ChoiceOrigin }) => void;
+  readonly place: (opening: { readonly id: string; readonly from: ChoiceOrigin; readonly known: ChosenResult }) => void;
 };
 
 const STREET_KINDS: ReadonlySet<string> = new Set(['address', 'street']);
@@ -37,7 +37,7 @@ const chosenOpened =
     } else if (kind === 'district') {
       openers.district({ name, postalCode: address.postalCode, addressLocality: address.addressLocality, coordinates });
     } else {
-      openers.place({ id, from });
+      openers.place({ id, from, known: { id, name, kind, address, coordinates } });
     }
   };
 

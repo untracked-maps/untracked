@@ -43,4 +43,4 @@ const enteredOf = ({ query, category, suggestions, candidates, bears }: EnteredS
   return listed.length < FEWEST_LISTED ? openedOf(first ?? listed[0]) : { kind: 'listed', query, places: listed };
 };
 
-export { type Entered, enteredOf, MOST_CANDIDATES };
+export { type Entered, enteredOf, isPlace, MOST_CANDIDATES };

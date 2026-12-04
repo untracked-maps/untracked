@@ -7,6 +7,7 @@ import { addressesChosenAt, type ChoiceOrigin, chosenOpened } from './domain/cho
 
 type ChosenWorld = World & {
   opened: string;
+  known: string;
   addressesShown: readonly Coordinates[];
 };
 
@@ -34,8 +35,9 @@ const pick = (world: ChosenWorld, kind: string, from: ChoiceOrigin): void => {
     district: ({ name, postalCode, addressLocality }) => {
       world.opened = `district ${name} ${postalCode} ${addressLocality}`;
     },
-    place: ({ id, from: origin }) => {
+    place: ({ id, from: origin, known }) => {
       world.opened = `place ${id} ${origin}`;
+      world.known = `${known.name} ${known.kind}`;
     }
   })({ ...CHOSEN_RESULT, kind }, from);
 };
@@ -100,3 +102,10 @@ Then(
 Then('the map is told nothing by the search', function theMapIsToldNothing(this: ChosenWorld) {
   assert.deepEqual(this.addressesShown, []);
 });
+
+Then(
+  'the sheet is told the place is {string}, of kind {string}',
+  function theSheetIsToldThePlace(this: ChosenWorld, name: string, kind: string) {
+    assert.equal(this.known, `${name} ${kind}`);
+  }
+);

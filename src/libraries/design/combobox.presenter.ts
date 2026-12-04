@@ -35,6 +35,7 @@ type ComboboxProps<Option> = {
   readonly textOf: (option: Option) => string;
   readonly option: Snippet<[Option, boolean]>;
   readonly statusOf: (open: boolean) => string;
+  readonly noteOf?: (open: boolean) => string;
   readonly onWake: () => void;
   readonly onQuery: (query: string) => void;
   readonly onChoose: (option: Option) => void;

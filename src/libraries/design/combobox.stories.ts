@@ -341,6 +341,21 @@ export const TheStatusIsSilentWhileItsParentSaysNothing: Story = {
   }
 };
 
+export const TheNoteShowsUnderTheOptionsWhatItsParentSays: Story = {
+  args: { noteOf: toldWhileOpen('Some fruits are missing') },
+  play: async () => {
+    await typed();
+    await expect(screen.getByText('Some fruits are missing')).toBeVisible();
+  }
+};
+
+export const TheNoteIsAbsentWhileItsParentSaysNothing: Story = {
+  args: { noteOf: toldWhileOpen('Some fruits are missing') },
+  play: async () => {
+    await expect(screen.queryByText('Some fruits are missing')).not.toBeInTheDocument();
+  }
+};
+
 export const TheStatusIsOnlyAnnouncedWhileTheOptionsAreShown: Story = {
   args: { statusOf: toldWhileOpen('Three fruits') },
   play: async () => {

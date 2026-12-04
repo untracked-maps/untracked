@@ -20,4 +20,7 @@ const messageOf = (state: SearchState): string => {
 const statusOf = (open: boolean, state: SearchState | undefined, answered = false): string =>
   open && state !== undefined && !(answered && state.kind === 'not-found') ? messageOf(state) : '';
 
-export { statusOf };
+const noteOf = (open: boolean, state: SearchState | undefined): string =>
+  open && state !== undefined && 'online' in state ? m.search_places_online_unavailable() : '';
+
+export { noteOf, statusOf };

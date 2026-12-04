@@ -67,7 +67,7 @@ import { prerenderedStation } from '#features/places/abilities/show-station/impl
 import { linesServed } from '#features/places/abilities/show-station/ui/components/station.presenter';
 import { type StreetView, showStreetView } from '#features/places/abilities/show-street-view/domain/show-street-view';
 import { prerenderedPicture } from '#features/places/abilities/show-street-view/implementation/prerendered/prerendered-picture';
-import { type Area, coveredOnly } from '#features/places/domain/coverage';
+import { type Area, coveredOnly, isCovered } from '#features/places/domain/coverage';
 import { findAddress } from '#features/search/abilities/find-address/domain/find-address';
 import { lazyAddressBook } from '#features/search/abilities/find-address/implementation/lazy/lazy-address-book';
 import { prerenderedAddressBook } from '#features/search/abilities/find-address/implementation/prerendered/prerendered-address-book';
@@ -88,13 +88,15 @@ import type { KindSearch, OpeningsAt } from '#features/search/abilities/search-b
 import { prerenderedPlaceTags } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-place-tags';
 import { prerenderedPlacesIn } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-places-in-area';
 import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
-import type { IndexPlaces, LoadBearing } from '#features/search/abilities/search-places/domain/search-places';
+import type { IndexPlaces, LoadBearing, LoadOnline } from '#features/search/abilities/search-places/domain/search-places';
 import { lazyBearing } from '#features/search/abilities/search-places/implementation/lazy/lazy-bearing';
+import { lazyOnline } from '#features/search/abilities/search-places/implementation/lazy/lazy-online';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
 import type { KnownOutline } from '#features/search/domain/outline';
 import type { LoadPlaces, Place } from '#features/search/domain/place';
 import { prerenderedOutlines } from '#features/search/implementation/prerendered/prerendered-outlines';
 import { prerenderedPlaces } from '#features/search/implementation/prerendered/prerendered-places';
+import { getLocale } from '#i18n/runtime';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
 import { browser } from '$app/env';
@@ -122,6 +124,7 @@ type SearchSources = {
   readonly loadPlacesIn: LoadPlacesIn;
   readonly indexPlaces: IndexPlaces;
   readonly loadBearing: LoadBearing;
+  readonly loadOnline: LoadOnline;
   readonly loadWhereFinder: LoadWhereFinder;
 };
 
@@ -354,6 +357,7 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
     ),
     indexPlaces: (places) => withAddresses(miniSearchIndex(places)),
     loadBearing: lazyBearing,
+    loadOnline: lazyOnline(loadPlaces, isCovered(areas), getLocale()),
     loadWhereFinder: lazyWhereFinder(loadPlaces, prerenderedOutlines(fetchFile, resolve('/data/districts.json')))
   };
 };

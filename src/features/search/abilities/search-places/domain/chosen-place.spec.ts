@@ -82,7 +82,9 @@ describe('what a result chosen opens', () => {
     ]);
   });
 
-  it('is the sheet of a place, telling where it was chosen', () => {
-    expect(openedBy('museum', 'kind list')).toEqual([{ place: { id: 'result', from: 'kind list' } }]);
+  it('is the sheet of a place, telling where it was chosen and what the search knows of it', () => {
+    expect(openedBy('museum', 'kind list')).toEqual([
+      { place: { id: 'result', from: 'kind list', known: { ...RESULT, kind: 'museum' } } }
+    ]);
   });
 });
