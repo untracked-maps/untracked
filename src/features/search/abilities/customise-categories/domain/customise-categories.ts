@@ -92,22 +92,13 @@ const without = (choice: CategoryChoice, categories: readonly CategoryKey[]): Ca
 const picked = (choice: CategoryChoice, categories: readonly CategoryKey[]): CategoryChoice =>
   categories.flatMap((category) => choice.filter((customised) => customised.category === category));
 
-const shownInRow = (choice: CategoryChoice, categories: readonly CategoryKey[]): CategoryChoice => {
-  const moving = picked(choice, categories).filter(isHidden);
+const switchedIn = (choice: CategoryChoice, categories: readonly CategoryKey[], shown: boolean): CategoryChoice => {
+  const moving = picked(choice, categories).filter((customised) => isShown(customised) !== shown);
   const rest = without(
     choice,
     moving.map(({ category }) => category)
   );
-  return [...rest.filter(isShown), ...moving.map((customised) => shownAs(customised, true)), ...rest.filter(isHidden)];
-};
-
-const hiddenFromRow = (choice: CategoryChoice, categories: readonly CategoryKey[]): CategoryChoice => {
-  const moving = picked(choice, categories).filter(isShown);
-  const rest = without(
-    choice,
-    moving.map(({ category }) => category)
-  );
-  return [...rest.filter(isShown), ...moving.map((customised) => shownAs(customised, false)), ...rest.filter(isHidden)];
+  return [...rest.filter(isShown), ...moving.map((customised) => shownAs(customised, shown)), ...rest.filter(isHidden)];
 };
 
 const movedBy = (choice: CategoryChoice, category: CategoryKey, by: -1 | 1): CategoryChoice => {
@@ -135,13 +126,13 @@ const namedAs = (choice: CategoryChoice, category: CategoryKey, name: string): C
 const changed = (choice: CategoryChoice, edit: CategoryEdit): CategoryChoice => {
   switch (edit.kind) {
     case 'shown':
-      return edit.shown ? shownInRow(choice, [edit.category]) : hiddenFromRow(choice, [edit.category]);
+      return switchedIn(choice, [edit.category], edit.shown);
     case 'moved':
       return movedBy(choice, edit.category, edit.by);
     case 'named':
       return namedAs(choice, edit.category, edit.name);
     case 'group':
-      return edit.shown ? shownInRow(choice, categoriesOf(edit.group)) : hiddenFromRow(choice, categoriesOf(edit.group));
+      return switchedIn(choice, categoriesOf(edit.group), edit.shown);
     default:
       return ORIGINAL_CHOICE;
   }
