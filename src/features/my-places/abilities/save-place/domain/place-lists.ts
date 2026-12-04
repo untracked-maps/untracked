@@ -68,7 +68,7 @@ const listsHolding = (lists: PlaceLists, place: SavedPlace): PlaceLists => lists
 const isNamed =
   (name: string, favouritesName: string) =>
   (list: PlaceList): boolean =>
-    (list.name ?? favouritesName).toLocaleLowerCase() === name.trim().toLocaleLowerCase();
+    (list.name ?? favouritesName).toLocaleLowerCase() === name.toLocaleLowerCase();
 
 export {
   type Coordinates,

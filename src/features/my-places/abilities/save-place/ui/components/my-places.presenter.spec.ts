@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ListInUse } from '../../domain/lists-in-use';
 import type { PlaceList } from '../../domain/place-lists';
-import { addedText, foldedOf, isFoldable } from './my-places.presenter';
+import { addedText, foldedOf, isFoldable, isNewName } from './my-places.presenter';
 
 const listNumbered = (number: number): ListInUse => ({
   list: { id: `list-${number}`, name: String(number), icon: 'star', colour: '#E0862F', places: [] }
@@ -50,5 +50,15 @@ describe('the day a place was added to a list', () => {
 
   it('is not told when unknown', () => {
     expect(addedText({ list: FAVOURITES })).toBeUndefined();
+  });
+});
+
+describe('a name typed for a new list', () => {
+  it('is new when no list bears it', () => {
+    expect(isNewName([{ list: FAVOURITES }], 'Musées', 'Favoris')).toBe(true);
+  });
+
+  it('is taken when a list bears it, whatever the case and the spaces around', () => {
+    expect(isNewName([listNumbered(1), { list: FAVOURITES }], ' FAVORIS ', 'Favoris')).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { m } from '#i18n/messages';
 import type { ListInUse } from '../../domain/lists-in-use';
+import { isNamed } from '../../domain/place-lists';
 
 type Folded = {
   readonly shown: readonly ListInUse[];
@@ -29,4 +30,7 @@ const addedText = ({ addedDaysAgo }: ListInUse): string | undefined => {
   return addedDaysAgo === YESTERDAY ? m.my_places_added_yesterday() : m.my_places_added_days_ago({ count: addedDaysAgo });
 };
 
-export { addedText, foldedOf, isFoldable };
+const isNewName = (lists: readonly ListInUse[], typed: string, favouritesName: string): boolean =>
+  !lists.some(({ list }) => isNamed(typed.trim(), favouritesName)(list));
+
+export { addedText, foldedOf, isFoldable, isNewName };
