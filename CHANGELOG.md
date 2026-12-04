@@ -1,3 +1,9 @@
+# [1.50.0](https://github.com/untracked-maps/untracked/compare/v1.49.0...v1.50.0) (2026-12-04)
+
+### Features
+
+* « Mes lieux » on the map, and a switch to hide them (step 37) ([#299](https://github.com/untracked-maps/untracked/issues/299)) ([e78ea3f](https://github.com/untracked-maps/untracked/commit/e78ea3fa531dcc4247164ab9ccfdc4b8f55af526)), closes [#294](https://github.com/untracked-maps/untracked/issues/294) [#294](https://github.com/untracked-maps/untracked/issues/294) [#294](https://github.com/untracked-maps/untracked/issues/294)
+
 # [1.49.0](https://github.com/untracked-maps/untracked/compare/v1.48.0...v1.49.0) (2026-12-04)
 
 ### Features
