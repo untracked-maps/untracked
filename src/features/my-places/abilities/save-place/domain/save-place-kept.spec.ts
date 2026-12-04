@@ -18,7 +18,9 @@ type Visit = {
 
 const shownIn = ({ stored = of([]), edits = NEVER, storeLists = storeNowhere }: Visit): readonly SavedLists[] => {
   const shown: SavedLists[] = [];
-  savePlace({ storedLists: () => stored, storeLists, favouritesName: 'Favoris' })({ edits }).subscribe((saved) => {
+  savePlace({ storedLists: () => stored, storeLists, favouritesName: 'Favoris', today: () => '2026-12-04' })({
+    edits
+  }).subscribe((saved) => {
     shown.push(saved);
   });
   return shown;
@@ -40,7 +42,7 @@ describe('the lists of a first visit', () => {
   });
 
   it('are read once from the device', () => {
-    expect(shownIn({ stored: of([], [SUNDAY]) })).toStrictEqual([{ lists: [FAVOURITES] }]);
+    expect(shownIn({ stored: of([], [SUNDAY]) }).map(({ lists }) => lists)).toStrictEqual([[FAVOURITES]]);
   });
 
   it('start with Favoris when the device cannot be read', () => {
@@ -58,18 +60,23 @@ describe('the lists kept on the device', () => {
         return of(undefined);
       }
     });
-    expect(kept).toStrictEqual([[{ ...FAVOURITES, places: [PALAIS] }]]);
+    expect(kept).toStrictEqual([[{ ...FAVOURITES, places: [PALAIS], used: 1, addedOn: '2026-12-04' }]]);
   });
 
   it('change on screen even when the device refuses them', () => {
     expect(listsIn({ edits: of(SAVE), storeLists: () => throwError(() => new Error('Full.')) })).toStrictEqual([
-      { ...FAVOURITES, places: [PALAIS] }
+      { ...FAVOURITES, places: [PALAIS], used: 1, addedOn: '2026-12-04' }
     ]);
   });
 
   it('are shared by every reader', () => {
     const edits = new Subject<ListEdit>();
-    const saved$ = savePlace({ storedLists: () => of([]), storeLists: storeNowhere, favouritesName: 'Favoris' })({ edits });
+    const saved$ = savePlace({
+      storedLists: () => of([]),
+      storeLists: storeNowhere,
+      favouritesName: 'Favoris',
+      today: () => '2026-12-04'
+    })({ edits });
     const first: SavedLists[] = [];
     const second: SavedLists[] = [];
     saved$.subscribe((saved) => {
@@ -94,7 +101,9 @@ describe('the lists read from the device', () => {
       reads.push('read');
       return of([]);
     };
-    const saved$ = savePlace({ storedLists, storeLists: storeNowhere, favouritesName: 'Favoris' })({ edits: NEVER });
+    const saved$ = savePlace({ storedLists, storeLists: storeNowhere, favouritesName: 'Favoris', today: () => '2026-12-04' })({
+      edits: NEVER
+    });
     saved$.subscribe().unsubscribe();
 
     saved$.subscribe();

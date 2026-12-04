@@ -17,6 +17,8 @@ type PlaceList = {
   readonly icon: ListIcon;
   readonly colour: string;
   readonly places: readonly SavedPlace[];
+  readonly used?: number;
+  readonly addedOn?: string;
 };
 
 type PlaceLists = readonly PlaceList[];

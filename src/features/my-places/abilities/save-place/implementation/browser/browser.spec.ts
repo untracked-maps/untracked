@@ -153,4 +153,12 @@ describe('the saved places kept by another version', () => {
       PALAIS
     ]);
   });
+
+  it('read the last use of a list and the day a place was added', async () => {
+    expect((await readFrom(storedWith([{ ...FAVOURITES, used: 1, addedOn: '2026-12-04' }])))[0]).toStrictEqual({
+      ...FAVOURITES,
+      used: 1,
+      addedOn: '2026-12-04'
+    });
+  });
 });

@@ -15,6 +15,8 @@ const LISTS_KEY = 'untracked-maps.my-places';
 
 const LIST_NUMBER = /^[1-9][0-9]*$/u;
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
 const ICONS: ReadonlySet<unknown> = new Set<ListIcon>(['heart', 'star']);
 
 const COLOURS: ReadonlySet<unknown> = new Set<string>(LIST_COLOURS);
@@ -55,10 +57,26 @@ const placeOf = (value: unknown): readonly SavedPlace[] => {
 
 const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value) ? value.flatMap(placeOf) : []);
 
+const usedOf = (used: unknown): Partial<Pick<PlaceList, 'used'>> =>
+  Number.isSafeInteger(used) && Number(used) > 0 ? { used: Number(used) } : {};
+
+const addedOnOf = (addedOn: unknown): Partial<Pick<PlaceList, 'addedOn'>> =>
+  typeof addedOn === 'string' && DAY.test(addedOn) ? { addedOn } : {};
+
 const listOf = (value: unknown): PlaceLists => {
-  const { id, name, icon, colour, places } = fieldsOf(value);
+  const { id, name, icon, colour, places, used, addedOn } = fieldsOf(value);
   return typeof id === 'string' && isListId(id) && isIcon(icon) && typeof colour === 'string' && COLOURS.has(colour)
-    ? [{ id, ...(typeof name === 'string' ? { name } : {}), icon, colour, places: placesOf(places) }]
+    ? [
+        {
+          id,
+          ...(typeof name === 'string' ? { name } : {}),
+          icon,
+          colour,
+          places: placesOf(places),
+          ...usedOf(used),
+          ...addedOnOf(addedOn)
+        }
+      ]
     : [];
 };
 

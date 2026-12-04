@@ -14,6 +14,7 @@ import {
   switchMap,
   take
 } from 'rxjs';
+import { type ListInUse, listsInUse, nextUseIn } from './lists-in-use';
 import {
   FAVOURITES,
   FIRST_LISTS,
@@ -28,14 +29,18 @@ import {
 
 type ListEdit =
   | { readonly kind: 'touched'; readonly list: string; readonly place: SavedPlace }
-  | { readonly kind: 'made'; readonly name: string; readonly place: SavedPlace }
+  | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' };
 
 type Told = { readonly kind: 'saved'; readonly list: PlaceList } | { readonly kind: 'left' };
 
-type SavedLists = {
+type Edited = {
   readonly lists: PlaceLists;
   readonly told?: Told;
+};
+
+type SavedLists = Edited & {
+  readonly inUse: readonly ListInUse[];
 };
 
 type StoredLists = () => Observable<PlaceLists>;
@@ -46,14 +51,20 @@ type SavePlacePorts = {
   readonly storedLists: StoredLists;
   readonly storeLists: StoreLists;
   readonly favouritesName: string;
+  readonly today: () => string;
 };
 
 type SavePlaceInputs = {
   readonly edits: Observable<ListEdit>;
 };
 
-type Kept = SavedLists & {
+type Kept = Edited & {
   readonly before: PlaceLists | undefined;
+};
+
+type Dated = {
+  readonly edit: ListEdit;
+  readonly today: string;
 };
 
 const LONGEST_NAME = 40;
@@ -79,10 +90,16 @@ const newList = (lists: PlaceLists, name: string): PlaceList => ({
   name,
   icon: 'star',
   colour: String(LIST_COLOURS[lists.length % LIST_COLOURS.length]),
-  places: []
+  places: [],
+  used: nextUseIn(lists)
 });
 
-const withPlace = (list: PlaceList, place: SavedPlace): PlaceList => ({ ...list, places: [savedOf(place), ...list.places] });
+const withPlace = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: string): PlaceList => ({
+  ...list,
+  places: [savedOf(place), ...list.places],
+  used: nextUseIn(lists),
+  addedOn: today
+});
 
 const withoutPlace = (list: PlaceList, place: SavedPlace): PlaceList => ({
   ...list,
@@ -92,9 +109,9 @@ const withoutPlace = (list: PlaceList, place: SavedPlace): PlaceList => ({
 const changedList = (lists: PlaceLists, changed: PlaceList): PlaceLists =>
   lists.map((list) => (list.id === changed.id ? changed : list));
 
-const touched = (lists: PlaceLists, list: PlaceList, place: SavedPlace): SavedLists => {
+const touched = (lists: PlaceLists, list: PlaceList, place: SavedPlace, today: string): Edited => {
   if (!holds(place)(list)) {
-    const saved = withPlace(list, place);
+    const saved = withPlace(lists, list, place, today);
     return { lists: changedList(lists, saved), told: { kind: 'saved', list: saved } };
   }
   const left = changedList(lists, withoutPlace(list, place));
@@ -104,30 +121,35 @@ const touched = (lists: PlaceLists, list: PlaceList, place: SavedPlace): SavedLi
 const listNamed = (lists: PlaceLists, name: string, favouritesName: string): PlaceList =>
   lists.find((list) => sameName(shownName(list, favouritesName), name)) ?? newList(lists, name);
 
-const made = (lists: PlaceLists, name: string, place: SavedPlace, favouritesName: string): SavedLists => {
+type Making = Extract<ListEdit, { readonly kind: 'made' }>;
+
+const made = (lists: PlaceLists, { name: typed, place }: Making, favouritesName: string, today: string): Edited => {
+  const name = nameOf(typed);
+  if (name === '') {
+    return { lists };
+  }
   const list = listNamed(lists, name, favouritesName);
   const all = lists.includes(list) ? lists : [...lists, list];
-  return holds(place)(list) ? { lists: all } : touched(all, list, place);
+  return place === undefined || holds(place)(list) ? { lists: all } : touched(all, list, place, today);
 };
 
 const editedWith =
-  (favouritesName: string) =>
-  (lists: PlaceLists, edit: Exclude<ListEdit, { readonly kind: 'undone' }>): SavedLists => {
+  (favouritesName: string, today: string) =>
+  (lists: PlaceLists, edit: Exclude<ListEdit, { readonly kind: 'undone' }>): Edited => {
     if (edit.kind === 'made') {
-      const name = nameOf(edit.name);
-      return name === '' ? { lists } : made(lists, name, edit.place, favouritesName);
+      return made(lists, edit, favouritesName, today);
     }
     const list = lists.find(({ id }) => id === edit.list);
-    return list === undefined ? { lists } : touched(lists, list, edit.place);
+    return list === undefined ? { lists } : touched(lists, list, edit.place, today);
   };
 
 const keptAfter =
   (favouritesName: string) =>
-  (kept: Kept, edit: ListEdit): Kept => {
+  (kept: Kept, { edit, today }: Dated): Kept => {
     if (edit.kind === 'undone') {
       return { lists: kept.before ?? kept.lists, before: undefined };
     }
-    return { ...editedWith(favouritesName)(kept.lists, edit), before: kept.lists };
+    return { ...editedWith(favouritesName, today)(kept.lists, edit), before: kept.lists };
   };
 
 const listsFrom = (stored: PlaceLists): PlaceLists =>
@@ -135,7 +157,7 @@ const listsFrom = (stored: PlaceLists): PlaceLists =>
 
 const storedWith =
   (storeLists: StoreLists) =>
-  (saved: SavedLists): Observable<SavedLists> =>
+  (saved: Edited): Observable<Edited> =>
     concat(
       storeLists(saved.lists).pipe(
         catchError(() => EMPTY),
@@ -151,20 +173,26 @@ const readFrom = (storedLists: StoredLists): Observable<PlaceLists> =>
     catchError(() => of(FIRST_LISTS))
   );
 
-const withoutBefore = ({ lists, told }: Kept): SavedLists => (told === undefined ? { lists } : { lists, told });
+const withoutBefore = ({ lists, told }: Kept): Edited => (told === undefined ? { lists } : { lists, told });
+
+const inUseFrom =
+  (today: () => string) =>
+  (edited: Edited): SavedLists => ({ ...edited, inUse: listsInUse(edited.lists, today()) });
 
 const savePlace =
-  ({ storedLists, storeLists, favouritesName }: SavePlacePorts) =>
+  ({ storedLists, storeLists, favouritesName, today }: SavePlacePorts) =>
   ({ edits }: SavePlaceInputs): Observable<SavedLists> =>
     readFrom(storedLists).pipe(
       switchMap((stored) =>
         edits.pipe(
+          map((edit): Dated => ({ edit, today: today() })),
           scan(keptAfter(favouritesName), { lists: stored, before: undefined }),
           map(withoutBefore),
           concatMap(storedWith(storeLists)),
           startWith({ lists: stored })
         )
       ),
+      map(inUseFrom(today)),
       shareReplay({ bufferSize: 1, refCount: true })
     );
 

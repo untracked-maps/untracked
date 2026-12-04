@@ -266,12 +266,14 @@
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
-        const [{ savePlace }, { localLists }, { favouritesName, toldText }] = await Promise.all([
+        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, toldText }] = await Promise.all([
           import('#features/my-places/abilities/save-place/domain/save-place'),
           import('#features/my-places/abilities/save-place/implementation/browser/local-lists'),
+          import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
           import('#features/my-places/abilities/save-place/ui/components/list-names.presenter')
         ]);
-        return savePlace({ ...localLists(localStorage), favouritesName: favouritesName() })({ edits: listEdits }).pipe(
+        const ports = { ...localLists(localStorage), favouritesName: favouritesName(), today: () => dayOf(new Date()) };
+        return savePlace(ports)({ edits: listEdits }).pipe(
           map(({ lists, told }): ShownLists => (told === undefined ? { lists } : { lists, told: toldText(told) }))
         );
       }).pipe(
