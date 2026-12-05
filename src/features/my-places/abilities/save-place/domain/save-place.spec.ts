@@ -31,6 +31,7 @@ const shownAfter = (stored: PlaceLists, edits: readonly ListEdit[], options: Opt
     storedLists: () => options.stored ?? of(stored),
     storeLists: options.storeLists ?? storeNowhere,
     favouritesName: 'Favoris',
+    sharedName: String,
     today: () => TODAY
   })({ edits: concat(of(...edits), NEVER) }).subscribe((saved) => {
     shown.push(saved);

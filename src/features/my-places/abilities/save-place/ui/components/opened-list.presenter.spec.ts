@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
-import { orderText } from './opened-list.presenter';
+import { listShared, orderText, receivedText } from './opened-list.presenter';
 
 const LOUVRE: SavedPlace = { id: 'louvre', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -17,5 +17,25 @@ describe('the order of an opened list', () => {
 
   it('only counts an empty list', () => {
     expect(orderText({ list: FAVOURITES, places: [], nearest: 'visitor' })).toBe('0 places');
+  });
+});
+
+describe('the count of a list received', () => {
+  it('says the list was shared and counts its places', () => {
+    expect(receivedText(MUSEUMS)).toBe('Shared list · 2 places');
+  });
+});
+
+describe('a list shared', () => {
+  it('sends its name, its look and its places, under a title that counts them', () => {
+    expect(listShared(MUSEUMS)).toStrictEqual({
+      list: { name: 'Musées', icon: 'star', colour: '#E0862F', places: [LOUVRE, LOUVRE] },
+      title: 'Musées · 2 places',
+      copied: 'List link copied'
+    });
+  });
+
+  it('sends Favoris under its name', () => {
+    expect(listShared(FAVOURITES).list.name).toBe('Favourites');
   });
 });

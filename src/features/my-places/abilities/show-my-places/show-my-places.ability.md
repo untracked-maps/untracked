@@ -3,7 +3,8 @@
 > The places the visitor saved stay on the map, each once, with the
 > pictogram and the colour of one of its lists. The visitor can hide them
 > all, or the places of one list. While a category is chosen, only those of
-> its list stay.
+> its list stay. While a list received in a link is open, its places show
+> too, even when the visitor hides theirs.
 
 ## Rule: Each saved place shows once, with one of its lists
 
@@ -172,6 +173,46 @@
   | Musées  | 1    | Louvre | yes    |
 - When the visitor chooses a category listing "Louvre"
 - Then the map shows none of my places
+
+## Rule: The places of a list received show while it is open
+
+### Scenario: A list received shows its places with my places
+
+- Given the lists on this device
+  | list    | used | places |
+  | ------- | ---- | ------ |
+  | Favoris |      | Louvre |
+- When the visitor opens a list "Cafés" received with "Flore, Procope"
+- Then the map shows my places "Flore in the list received Cafés, Procope in the list received Cafés, Louvre in Favoris"
+
+### Scenario: A place already saved shows once, with the list received
+
+- Given the lists on this device
+  | list    | used | places |
+  | ------- | ---- | ------ |
+  | Favoris |      | Louvre |
+- When the visitor opens a list "Musées" received with "Louvre 20 m away"
+- Then the map shows my places "Louvre in the list received Musées"
+
+### Scenario: A list received shows when my places are hidden
+
+- Given the lists on this device
+  | list    | used | places |
+  | ------- | ---- | ------ |
+  | Favoris |      | Louvre |
+- When the visitor hides their places on the map
+- And the visitor opens a list "Cafés" received with "Flore"
+- Then the map shows my places "Flore in the list received Cafés"
+
+### Scenario: The places of a list received leave the map with it
+
+- Given the lists on this device
+  | list    | used | places |
+  | ------- | ---- | ------ |
+  | Favoris |      | Louvre |
+- When the visitor opens a list "Cafés" received with "Flore"
+- And the visitor closes the list received
+- Then the map shows my places "Louvre in Favoris"
 
 ## Rule: The search knows every saved place, with one of its lists, even off the map
 

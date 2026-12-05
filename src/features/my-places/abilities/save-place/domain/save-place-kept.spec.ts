@@ -19,7 +19,13 @@ type Visit = {
 
 const shownIn = ({ stored = of([]), edits = NEVER, storeLists = storeNowhere }: Visit): readonly SavedLists[] => {
   const shown: SavedLists[] = [];
-  savePlace({ storedLists: () => stored, storeLists, favouritesName: 'Favoris', today: () => '2026-12-04' })({
+  savePlace({
+    storedLists: () => stored,
+    storeLists,
+    favouritesName: 'Favoris',
+    sharedName: String,
+    today: () => '2026-12-04'
+  })({
     edits
   }).subscribe((saved) => {
     shown.push(saved);
@@ -76,6 +82,7 @@ describe('the lists kept on the device', () => {
       storedLists: () => of([]),
       storeLists: storeNowhere,
       favouritesName: 'Favoris',
+      sharedName: String,
       today: () => '2026-12-04'
     })({ edits });
     const first: SavedLists[] = [];
@@ -102,7 +109,13 @@ describe('the lists read from the device', () => {
       reads.push('read');
       return of([]);
     };
-    const saved$ = savePlace({ storedLists, storeLists: storeNowhere, favouritesName: 'Favoris', today: () => '2026-12-04' })({
+    const saved$ = savePlace({
+      storedLists,
+      storeLists: storeNowhere,
+      favouritesName: 'Favoris',
+      sharedName: String,
+      today: () => '2026-12-04'
+    })({
       edits: NEVER
     });
     saved$.subscribe().unsubscribe();

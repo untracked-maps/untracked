@@ -17,6 +17,7 @@
     Subject,
     share,
     shareReplay,
+    skipWhile,
     startWith,
     switchMap,
     take,
@@ -72,17 +73,19 @@
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
   import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
   import type { ToldNotice } from '#features/my-places/abilities/save-place/ui/components/list-names.presenter';
+  import type { ListShared } from '#features/my-places/abilities/save-place/ui/components/opened-list.presenter';
   import ListMark from '#features/my-places/abilities/save-place/ui/slots/list-mark.slot.svelte';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
+  import { holdsList } from '#features/my-places/abilities/share-list/implementation/browser/list-in-fragment';
   import { apartFromMyPlaces, savedAs } from '#features/my-places/abilities/show-my-places/domain/apart-from-my-places';
   import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
   import { myPlaceAt } from '#features/my-places/abilities/show-my-places/ui/components/my-place-at';
   import { myPlacesOverlay } from '#features/my-places/abilities/show-my-places/ui/components/my-places-overlay';
   import type { SearchedPlace } from '#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter';
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
-  import type { Coordinates, PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
+  import type { Coordinates, PlaceLists, SavedPlace, SharedList } from '#features/my-places/domain/place-lists';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
@@ -293,13 +296,18 @@
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
-        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, toldNotice }] = await Promise.all([
+        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, sharedName, toldNotice }] = await Promise.all([
           import('#features/my-places/abilities/save-place/domain/save-place'),
           import('#features/my-places/abilities/save-place/implementation/browser/local-lists'),
           import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
           import('#features/my-places/abilities/save-place/ui/components/list-names.presenter')
         ]);
-        const ports = { ...localLists(localStorage), favouritesName: favouritesName(), today: () => dayOf(new Date()) };
+        const ports = {
+          ...localLists(localStorage),
+          favouritesName: favouritesName(),
+          sharedName,
+          today: () => dayOf(new Date())
+        };
         return savePlace(ports)({ edits: listEdits }).pipe(
           map(
             ({ lists, inUse, told }): ShownLists =>
@@ -393,14 +401,27 @@
 
   const listsAtStart = browser && listsKept(localStorage);
 
-  const myPlacesWanted: Observable<unknown> = listsAtStart ? of(true) : listEdits;
+  const listLinked = browser && holdsList(location.hash.slice(1));
+
+  const listsReceived = new BehaviorSubject<SharedList | undefined>(undefined);
+
+  const listLinkKept = new BehaviorSubject(listLinked);
+
+  const listOpenings = new Subject<string>();
+
+  const myPlacesWanted: Observable<unknown> = listsAtStart || listLinked ? of(true) : listEdits;
 
   const myPlacesOnMap: Observable<readonly MyPlace[]> = $derived(
     myPlacesWanted.pipe(
       take(1),
       switchMap(() => import('#features/my-places/abilities/show-my-places/domain/show-my-places')),
       switchMap(({ showMyPlaces }) =>
-        showMyPlaces({ lists: placeLists, shown: layers.myPlacesShown, listed: placesKept(kindSearch) })
+        showMyPlaces({
+          lists: placeLists,
+          shown: layers.myPlacesShown,
+          listed: placesKept(kindSearch),
+          received: listsReceived
+        })
       ),
       startWith([]),
       shareReplay({ bufferSize: 1, refCount: true })
@@ -439,6 +460,50 @@
 
   const closeMyPlaces = (): void => myPlacesOpen.next(false);
 
+  const listLeft = (): void => {
+    listsReceived.next(undefined);
+    listLinkKept.next(false);
+  };
+
+  const listLinks = defer(async () => {
+    const [{ shareList: listShared, receiveList }, { linkRead, writtenLink }, { incompleteText }] = await Promise.all([
+      import('#features/my-places/abilities/share-list/domain/share-list'),
+      import('#features/my-places/abilities/share-list/implementation/browser/list-link'),
+      import('#features/my-places/abilities/share-list/ui/components/list-link.presenter')
+    ]);
+    return {
+      sharedLink: (list: SharedList) =>
+        listShared({ knownPlaces: data.search.loadPlaces, writeLink: writtenLink(location.href) })(of(list)),
+      received: () => receiveList({ knownPlaces: data.search.loadPlaces, readLink: linkRead(location.hash.slice(1)) })(),
+      incompleteText
+    };
+  });
+
+  const shareList = ({ list, title, copied }: ListShared): void => {
+    listLinks
+      .pipe(switchMap(({ sharedLink }) => sharedLink(list)))
+      .subscribe((url) => data.links.shareList({ title, url }, copied));
+  };
+
+  const listReceptions: Observable<unknown> = listLinked
+    ? listLinks.pipe(
+        switchMap(({ received, incompleteText }) =>
+          received().pipe(map((reception) => ({ received: reception, incomplete: incompleteText() })))
+        ),
+        tap(({ received, incomplete }) => {
+          if (received.kind === 'received') {
+            listsReceived.next(received.list);
+            openMyPlaces();
+            return;
+          }
+          listLinkKept.next(false);
+          if (received.kind === 'incomplete') {
+            data.notices.tell({ text: incomplete });
+          }
+        })
+      )
+    : NEVER;
+
   const tellUndoable = (told: ToldNotice | undefined, undo: () => void): void => {
     if (told !== undefined) {
       data.notices.tell(
@@ -447,7 +512,13 @@
     }
   };
 
-  const tellSaved = ({ told }: ShownLists): void => tellUndoable(told, () => listEdits.next({ kind: 'undone' }));
+  const tellSaved = ({ told }: ShownLists): void => {
+    tellUndoable(told, () => listEdits.next({ kind: 'undone' }));
+    if (told?.opens !== undefined) {
+      listLeft();
+      listOpenings.next(told.opens);
+    }
+  };
 
   const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
 
@@ -612,7 +683,17 @@
         tap(tellShortcuts)
       ),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
-      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
+      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
+        views,
+        data.closing.steps,
+        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => place || list))
+      ),
+      listReceptions,
+      myPlacesOpen.pipe(
+        skipWhile((open) => !open),
+        filter((open) => !open),
+        tap(listLeft)
+      ),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
       placeSheetState.pipe(tap(({ status }) => data.closing.of('place').onToggle(status === 'open'))),
       kindSearch.pipe(tap(({ status }) => data.closing.of('kind list').onToggle(status !== 'closed'))),
@@ -771,6 +852,9 @@
       covered={listsCovered}
       onSheetHeight={data.sheetHeights.of('my places')}
       closings={data.closing.of('my places').closings}
+      onShare={shareList}
+      received={listsReceived}
+      openings={listOpenings}
     >
       {#snippet shortcuts()}
         <ShortcutRow

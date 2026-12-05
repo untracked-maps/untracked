@@ -37,6 +37,10 @@ type PlaceList = {
 
 type PlaceLists = readonly PlaceList[];
 
+type SharedList = Pick<PlaceList, 'icon' | 'colour' | 'places'> & {
+  readonly name: string;
+};
+
 const FAVOURITES = 'favourites';
 
 const LIST_PREFIX = 'list-';
@@ -117,5 +121,6 @@ export {
   type PlaceLists,
   type PostalAddress,
   type SavedPlace,
+  type SharedList,
   savedOf
 };

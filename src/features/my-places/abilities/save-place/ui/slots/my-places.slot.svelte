@@ -3,12 +3,13 @@
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
   import '#libraries/design/tokens.css';
-  import { BehaviorSubject, filter, NEVER, type Observable } from 'rxjs';
+  import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
-  import type { Coordinates, SavedPlace } from '../../../../domain/place-lists';
+  import type { Coordinates, SavedPlace, SharedList } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
+  import type { ListShared } from '../components/opened-list.presenter';
 
   type Framed = readonly [Coordinates, ...Coordinates[]];
 
@@ -26,6 +27,9 @@
     readonly closings?: Observable<unknown>;
     readonly customise?: Snippet;
     readonly shortcuts?: Snippet;
+    readonly onShare?: (shared: ListShared) => void;
+    readonly received?: Observable<SharedList | undefined>;
+    readonly openings?: Observable<string>;
   };
 
   const {
@@ -41,7 +45,10 @@
     onSheetHeight,
     closings = NEVER,
     customise,
-    shortcuts
+    shortcuts,
+    onShare,
+    received = NEVER,
+    openings = NEVER
   }: Props = $props();
 
   const uid = $props.id();
@@ -52,7 +59,9 @@
 
   const shownLists = $derived($lists ?? []);
 
-  const opened = $derived(shownLists.find(({ list }) => list.id === $openedId)?.list);
+  const shared = $derived($received === undefined ? undefined : { ...$received, id: 'received' });
+
+  const opened = $derived(shared ?? shownLists.find(({ list }) => list.id === $openedId)?.list);
 
   const openList = (id: string): void => {
     onEdit({ kind: 'opened', list: id });
@@ -60,9 +69,18 @@
   };
 
   $effect(() => {
-    const subscription = open.pipe(filter((isOpen) => !isOpen)).subscribe(() => openedId.next(undefined));
+    const subscription = merge(
+      open.pipe(
+        filter((isOpen) => !isOpen),
+        map(() => undefined)
+      ),
+      openings
+    ).subscribe((id) => (id === undefined ? openedId.next(undefined) : openList(id)));
     return (): void => subscription.unsubscribe();
   });
+
+  const adding = (list: SharedList | undefined): (() => void) | undefined =>
+    list === undefined ? undefined : (): void => onEdit({ kind: 'received', list });
 
   const closed = (): void => {
     openedId.next(undefined);
@@ -81,7 +99,7 @@
     subject={opened?.id}
   >
     <section class="my-places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closed)}>
-      <h2 id="{uid}-title">{m.my_places_title()}</h2>
+      <h2 id="{uid}-title">{shared === undefined ? m.my_places_title() : m.my_places_shared_list()}</h2>
       <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
       <div class="lists">
         {#if opened === undefined}
@@ -101,6 +119,8 @@
               {onFrame}
               onBack={(): void => openedId.next(undefined)}
               onRaised={(isRaised: boolean): void => listStop.next(isRaised ? 'full' : 'peek')}
+              {onShare}
+              onAdd={adding($received)}
             />
           {/await}
         {/if}

@@ -4,6 +4,8 @@ import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-li
 import type { ListInUse } from './lists-in-use';
 import { type ListEdit, savePlace } from './save-place';
 
+const NAMES = { favouritesName: 'Favoris', sharedName: String };
+
 const TODAY = '2026-12-04';
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -13,7 +15,7 @@ const PARKS: PlaceList = { ...MUSEUMS, id: 'list-3', name: 'Parcs' };
 
 const inUseAfter = (stored: PlaceLists, edits: readonly ListEdit[], today = TODAY): readonly ListInUse[] => {
   const shown: (readonly ListInUse[])[] = [];
-  savePlace({ storedLists: () => of(stored), storeLists: () => of(undefined), favouritesName: 'Favoris', today: () => today })({
+  savePlace({ storedLists: () => of(stored), storeLists: () => of(undefined), ...NAMES, today: () => today })({
     edits: concat(of(...edits), NEVER)
   }).subscribe(({ inUse }) => {
     shown.push(inUse);

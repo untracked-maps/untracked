@@ -1,4 +1,4 @@
-import { filter, of } from 'rxjs';
+import { concatMap, of } from 'rxjs';
 import { m } from '#i18n/messages';
 import { type SharedLink, type ShareLinkPorts, shareLink } from '../../domain/share-link';
 
@@ -6,10 +6,17 @@ type Tell = (notice: { readonly text: string }) => void;
 
 const linkSharing =
   (ports: ShareLinkPorts, tell: Tell) =>
-  (link: SharedLink): void => {
+  (link: SharedLink, copied?: string): void => {
     shareLink(ports)(of(link))
-      .pipe(filter((shared) => shared === 'not copied'))
-      .subscribe(() => tell({ text: m.share_link_not_copied() }));
+      .pipe(
+        concatMap((shared) => {
+          if (shared === 'not copied') {
+            return [m.share_link_not_copied()];
+          }
+          return shared === 'copied' && copied !== undefined ? [copied] : [];
+        })
+      )
+      .subscribe((text) => tell({ text }));
   };
 
 export { linkSharing };
