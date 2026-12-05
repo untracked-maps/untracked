@@ -1,6 +1,7 @@
+import type { Observable } from 'rxjs';
 import { m } from '#i18n/messages';
 import { getLocale } from '#i18n/runtime';
-import type { PlaceList, PlaceLists } from '../../../../domain/place-lists';
+import type { PlaceList, PlaceLists, SavedPlace } from '../../../../domain/place-lists';
 import type { Told } from '../../domain/save-place';
 
 const favouritesName = (): string => m.save_place_favourites();
@@ -16,6 +17,12 @@ const listsNamed = (lists: PlaceLists): string =>
   m.save_place_in_lists({
     lists: new Intl.ListFormat(getLocale(), { style: 'narrow', type: 'conjunction' }).format(lists.map(listName))
   });
+
+type SavedProps = {
+  readonly lists: Observable<PlaceLists>;
+  readonly place: SavedPlace;
+  readonly opens: string;
+};
 
 type ToldNotice = {
   readonly text: string;
@@ -46,4 +53,4 @@ const toldNotice = (told: Told): ToldNotice => ({
   undoable: told.kind !== 'hidden' && told.kind !== 'shown'
 });
 
-export { favouritesName, listName, listsNamed, placesCounted, type ToldNotice, toldNotice };
+export { favouritesName, listName, listsNamed, placesCounted, type SavedProps, type ToldNotice, toldNotice };

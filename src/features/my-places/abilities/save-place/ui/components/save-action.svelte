@@ -1,16 +1,10 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
-  import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
-  import { listsHolding, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
+  import { listsHolding } from '../../../../domain/place-lists';
+  import type { SavedProps } from './list-names.presenter';
 
-  type Props = {
-    readonly lists: Observable<PlaceLists>;
-    readonly place: SavedPlace;
-    readonly opens: string;
-  };
-
-  const { lists, place, opens }: Props = $props();
+  const { lists, place, opens }: SavedProps = $props();
 
   const saved = $derived(listsHolding($lists ?? [], place).length > 0);
 </script>
