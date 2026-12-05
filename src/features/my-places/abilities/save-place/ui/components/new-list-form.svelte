@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject } from 'rxjs';
   import { m } from '#i18n/messages';
@@ -35,6 +36,7 @@
 <form method={closesDialog ? 'dialog' : undefined} onsubmit={made}>
   <label for="{uid}-name" class="label">{renaming?.label ?? m.save_place_new_list_name()}</label>
   <input
+    class="text-field"
     id="{uid}-name"
     name="name"
     type="text"
@@ -46,7 +48,7 @@
     aria-describedby={$refusal === undefined ? undefined : `${uid}-refusal`}
     oninput={(): void => refusal.next(undefined)}
   />
-  <button type="submit" class="create">{renaming?.submit ?? m.save_place_create()}</button>
+  <button type="submit" class="main-action">{renaming?.submit ?? m.save_place_create()}</button>
   <p id="{uid}-refusal" class="refusal" aria-live="polite">{$refusal ?? ''}</p>
 </form>
 
@@ -65,32 +67,10 @@
     color: var(--text-muted);
   }
 
-  input {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-3);
-    font: inherit;
-    color: var(--text);
-    background: var(--surface-sunken);
-    border: 0;
-    border-radius: var(--radius-m);
-  }
-
   .refusal {
     grid-column: 1 / -1;
     margin: 0;
     font-size: var(--font-size-meta);
     color: var(--closed);
-  }
-
-  .create {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--text-on-accent);
-    cursor: pointer;
-    background: var(--accent-strong);
-    border: 0;
-    border-radius: var(--radius-full);
   }
 </style>
