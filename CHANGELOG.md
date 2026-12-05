@@ -1,3 +1,9 @@
+# [1.52.0](https://github.com/untracked-maps/untracked/compare/v1.51.0...v1.52.0) (2026-12-05)
+
+### Features
+
+* shortcuts in « Mes lieux » and the search (step 39) ([#315](https://github.com/untracked-maps/untracked/issues/315)) ([d973716](https://github.com/untracked-maps/untracked/commit/d973716014fcf2c8ad7956423078c90fa61812a1)), closes [#309](https://github.com/untracked-maps/untracked/issues/309)
+
 # [1.51.0](https://github.com/untracked-maps/untracked/compare/v1.50.1...v1.51.0) (2026-12-04)
 
 ### Features
