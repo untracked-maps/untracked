@@ -784,3 +784,35 @@ export const TheFieldTakesTheFocusWhenAsked: Story = {
     expect(document.activeElement).toBe(searchField);
   }
 };
+
+const RESTOS = { name: 'Restos', icon: 'utensils', colour: '#E0862F' };
+
+const SAVED: SearchState = { ...FOUND, saved: new Map([[LOUVRE.id, RESTOS]]) };
+
+const mark = createRawSnippet((list: () => { readonly name: string }) => ({
+  render: (): string => `<i aria-hidden="true">${list().name}</i>`
+}));
+
+export const SavedPlaceTellsItsList: Story = {
+  args: { state: of(SAVED) },
+  play: async () => {
+    await typed();
+    await waitFor(() => expect(screen.getByRole('option', { name: MUSEUM })).toHaveTextContent('Musée du Louvre In Restos'));
+  }
+};
+
+export const SavedPlaceShowsTheMarkOfItsList: Story = {
+  args: { state: of(SAVED), mark },
+  play: async () => {
+    await typed();
+    expect((await screen.findByRole('option', { name: MUSEUM })).querySelector('i')?.textContent).toBe('Restos');
+  }
+};
+
+export const SavedPlaceKeepsThePinWithoutMark: Story = {
+  args: { state: of(SAVED) },
+  play: async () => {
+    await typed();
+    expect((await screen.findByRole('option', { name: MUSEUM })).querySelector('circle')).not.toBeNull();
+  }
+};
