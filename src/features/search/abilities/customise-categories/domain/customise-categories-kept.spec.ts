@@ -108,10 +108,9 @@ describe('« Mes lieux » kept on the device', () => {
     ]);
   });
 
-  it('shows Mes lieux kept hidden', async () => {
+  it('keeps Mes lieux hidden', async () => {
     expect(await rowRead([{ category: 'metro' }, { category: 'my-places', hidden: true }, ...hiddenBut(['metro'])])).toEqual([
-      'metro',
-      'my-places'
+      'metro'
     ]);
   });
 });

@@ -3,13 +3,14 @@ import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumbe
 import { BehaviorSubject, of } from 'rxjs';
 import { FAVOURITES, type PlaceList, type PlaceLists, type SavedPlace } from '../../domain/place-lists';
 import { apartFromMyPlaces } from './domain/apart-from-my-places';
-import { type MyPlace, showMyPlaces } from './domain/show-my-places';
+import { findMyPlaces, type MyPlace, showMyPlaces } from './domain/show-my-places';
 
 type ShowMyPlacesWorld = World & {
   shown: BehaviorSubject<boolean>;
   listed: BehaviorSubject<readonly SavedPlace[] | undefined>;
   lists: PlaceLists;
   onMap: readonly MyPlace[];
+  searched: readonly MyPlace[];
   others: readonly SavedPlace[];
 };
 
@@ -50,8 +51,8 @@ const listOf = (
 const listNamed = (lists: PlaceLists, { listId }: MyPlace): string =>
   lists.find(({ id }) => id === listId)?.name ?? FAVOURITES_NAME;
 
-const shownOn = (world: ShowMyPlacesWorld, lists: PlaceLists): string =>
-  world.onMap.map((place) => `${place.name} in ${listNamed(lists, place)}`).join(', ');
+const namedIn = (lists: PlaceLists, places: readonly MyPlace[]): string =>
+  places.map((place) => `${place.name} in ${listNamed(lists, place)}`).join(', ');
 
 Given('the lists on this device', function theListsOnThisDevice(this: ShowMyPlacesWorld, table: DataTable) {
   const lists = table.hashes().map(listOf);
@@ -65,6 +66,9 @@ Given('the lists on this device', function theListsOnThisDevice(this: ShowMyPlac
     listed: this.listed
   }).subscribe((onMap) => {
     this.onMap = onMap;
+  });
+  findMyPlaces(of(lists)).subscribe((searched) => {
+    this.searched = searched;
   });
 });
 
@@ -85,7 +89,7 @@ When('the visitor closes the category', function theVisitorCloses(this: ShowMyPl
 });
 
 Then('the map shows my places {string}', function theMapShows(this: ShowMyPlacesWorld, shown: string) {
-  assert.equal(shownOn(this, this.lists), shown);
+  assert.equal(namedIn(this.lists, this.onMap), shown);
 });
 
 Then('the map shows none of my places', function theMapShowsNone(this: ShowMyPlacesWorld) {
@@ -100,4 +104,8 @@ When('the map shows the places {string}', function theMapShowsThePlaces(this: Sh
 
 Then('the other places shown are {string}', function theOtherPlacesShownAre(this: ShowMyPlacesWorld, names: string) {
   assert.equal(this.others.map(({ name }) => name).join(', '), names);
+});
+
+Then('the search knows my places {string}', function theSearchKnows(this: ShowMyPlacesWorld, known: string) {
+  assert.equal(namedIn(this.lists, this.searched), known);
 });

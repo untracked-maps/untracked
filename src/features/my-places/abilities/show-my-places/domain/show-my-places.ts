@@ -34,8 +34,10 @@ const isFirstOf = (place: MyPlace, index: number, all: readonly MyPlace[]): bool
 
 const isOnMap = ({ hidden }: PlaceList): boolean => hidden !== true;
 
-const myPlacesIn = (lists: PlaceLists): readonly MyPlace[] =>
-  lists.filter(isOnMap).toSorted(byPrecedence).flatMap(placesIn).filter(isFirstOf);
+const everyPlaceIn = (lists: PlaceLists): readonly MyPlace[] =>
+  lists.toSorted(byPrecedence).flatMap(placesIn).filter(isFirstOf);
+
+const myPlacesIn = (lists: PlaceLists): readonly MyPlace[] => everyPlaceIn(lists.filter(isOnMap));
 
 const isListed =
   (listed: readonly SavedPlace[] | undefined) =>
@@ -47,4 +49,6 @@ const showMyPlaces = ({ lists, shown, listed }: ShowMyPlacesInputs): Observable<
     map(([all, isShown, inCategory]) => (isShown ? myPlacesIn(all).filter(isListed(inCategory)) : []))
   );
 
-export { type MyPlace, showMyPlaces };
+const findMyPlaces = (lists: Observable<PlaceLists>): Observable<readonly MyPlace[]> => lists.pipe(map(everyPlaceIn));
+
+export { findMyPlaces, type MyPlace, showMyPlaces };

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
+import { type CategoryKey, MY_PLACES, ROW_KEYS } from '../../domain/categories';
 import { PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
 import type { Opening, TableFilter } from './domain/list-filters';
 import type { MapArea } from './domain/places-in-area';
@@ -31,7 +31,7 @@ const KINDS: ReadonlySet<string> = new Set(PLACE_KINDS);
 
 const isKind = (kind: string): kind is PlaceKind => KINDS.has(kind);
 
-const CATEGORIES: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+const CATEGORIES: ReadonlySet<string> = new Set(ROW_KEYS.filter((key) => key !== MY_PLACES));
 
 const isCategory = (key: string): key is CategoryKey => CATEGORIES.has(key);
 

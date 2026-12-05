@@ -59,18 +59,16 @@ const nameOf = (name: string | undefined): string | undefined => {
   return trimmed === '' ? undefined : trimmed;
 };
 
-const isHideable = (category: RowKey): boolean => category !== MY_PLACES;
-
 const customisedOf = (category: RowKey, name: string | undefined, shown: boolean): CustomisedCategory => {
   const given = nameOf(name);
-  const hidden = shown || !isHideable(category) ? {} : ({ hidden: true } as const);
+  const hidden = shown ? {} : ({ hidden: true } as const);
   return { category, ...(given === undefined ? {} : { name: given }), ...hidden };
 };
 
 const shownAs = (customised: CustomisedCategory, shown: boolean): CustomisedCategory =>
   customisedOf(customised.category, customised.name, shown);
 
-const isEditable = ({ category }: CustomisedCategory): boolean => category === MY_PLACES || EDITABLE.includes(category);
+const isEditable = ({ category }: CustomisedCategory): boolean => EDITABLE.includes(category);
 
 const isFirstOf = (customised: CustomisedCategory, index: number, all: CategoryChoice): boolean =>
   all.findIndex(({ category }) => category === customised.category) === index;
@@ -105,7 +103,7 @@ const picked = (choice: CategoryChoice, categories: readonly RowKey[]): Category
   categories.flatMap((category) => choice.filter((customised) => customised.category === category));
 
 const switchedIn = (choice: CategoryChoice, categories: readonly RowKey[], shown: boolean): CategoryChoice => {
-  const moving = picked(choice, categories.filter(isHideable)).filter((customised) => isShown(customised) !== shown);
+  const moving = picked(choice, categories).filter((customised) => isShown(customised) !== shown);
   const rest = without(
     choice,
     moving.map(({ category }) => category)

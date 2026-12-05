@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, type Subscription, throwError } from 'rxjs';
-import { CATEGORY_KEYS, type CategoryChoice, isShown, ROW_KEYS, type RowKey, rowOf } from '../../domain/categories';
+import { type CategoryChoice, isShown, MY_PLACES, ROW_KEYS, type RowKey, rowOf } from '../../domain/categories';
 import { GROUP_KEYS, type GroupKey } from './domain/category-groups';
 import { type CategoryEdit, customiseCategories } from './domain/customise-categories';
 
@@ -84,7 +84,7 @@ Given('no choice of categories on this device', function noChoice(this: Customis
 Given(
   'the categories {string} shown on this device',
   function theCategoriesShown(this: CustomiseCategoriesWorld, names: string) {
-    const others = CATEGORY_KEYS.filter((category) => !listed(names).includes(category));
+    const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
     keptOn(this, [
       ...listed(names).map((category) => ({ category })),
       ...others.map((category) => ({ category, hidden: true }))
@@ -105,7 +105,7 @@ Given(
 Given(
   'the categories {string} shown on this device, and {string} hidden',
   function theCategoriesShownAndHidden(this: CustomiseCategoriesWorld, names: string, hidden: string) {
-    const others = CATEGORY_KEYS.filter((category) => !listed(names).includes(category));
+    const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
     keptOn(this, [
       ...listed(names).map((category) => ({ category: categoryOf(category) })),
       ...[categoryOf(hidden), ...others].map((category) => ({ category, hidden: true }))

@@ -52,9 +52,8 @@ describe('a whole group', () => {
     ]);
   });
 
-  it('leaves Mes lieux in the row once hidden', async () => {
+  it('hides Mes lieux with the means of getting around', async () => {
     expect(await rowWith([{ kind: 'group', group: 'getting-around', shown: false }])).toEqual([
-      'my-places',
       'restaurants',
       'cafes',
       'pharmacies'

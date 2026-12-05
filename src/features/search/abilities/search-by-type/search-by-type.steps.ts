@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../domain/categories';
+import { type CategoryChoice, type CategoryKey, MY_PLACES, ROW_KEYS, type RowKey } from '../../domain/categories';
 import { type Coordinates, type LoadPlaces, PLACE_KINDS, type Place, type PlaceKind } from '../../domain/place';
 import { placesFoundAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
@@ -17,7 +17,7 @@ type SearchByTypeWorld = World & {
   choices: string;
   category: CategoryKey;
   stopArea: MapArea | undefined;
-  named: CategoryKey | undefined;
+  named: RowKey | undefined;
   search: KindSearch;
   choice: CategoryChoice | undefined;
 };
@@ -56,7 +56,7 @@ const KNOWN_KINDS: ReadonlySet<string> = new Set(PLACE_KINDS);
 
 const isPlaceKind = (kind: string): kind is PlaceKind => KNOWN_KINDS.has(kind);
 
-const KNOWN_CATEGORIES: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+const KNOWN_CATEGORIES: ReadonlySet<string> = new Set(ROW_KEYS.filter((key) => key !== MY_PLACES));
 
 const isCategory = (category: string): category is CategoryKey => KNOWN_CATEGORIES.has(category);
 
@@ -148,7 +148,7 @@ When(
 );
 
 Then('the search field offers the category {string}', function theSearchFieldOffers(this: SearchByTypeWorld, category: string) {
-  assert.equal(this.named, categoryOf(category));
+  assert.equal(this.named, category);
 });
 
 Then('the search field offers no category', function theSearchFieldOffersNoCategory(this: SearchByTypeWorld) {

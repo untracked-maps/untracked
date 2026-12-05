@@ -2,13 +2,13 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import type { CategoryChoice } from '../../../../domain/categories';
-import type { NamedCategory } from '../../domain/named-category';
+import type { Named, NamedCategory } from '../../domain/named-category';
 import KindNamed from './kind-named.slot.svelte';
 
 const meta: Meta<typeof KindNamed> = {
   component: KindNamed,
   args: {
-    named: of<NamedCategory | undefined>({ category: 'bakeries' }),
+    named: of<Named | undefined>({ category: 'bakeries' }),
     onChoose: (): void => undefined,
     onClear: (): void => undefined
   }
@@ -49,7 +49,7 @@ export const OffersNothingWhileNoKindIsNamed: Story = {
 
 export const ClearsTheFieldThenChoosesTheKind: Story = {
   args: {
-    onChoose: ({ category }: NamedCategory): void => {
+    onChoose: ({ category }: Named): void => {
       seen.push(category);
     },
     onClear: (): void => {
@@ -122,17 +122,52 @@ export const SaysWhatTheVisitorAsked: Story = {
   }
 };
 
-const askedChosen: NamedCategory[] = [];
+const askedChosen: Named[] = [];
 
 export const ChoosesWhatTheVisitorAsked: Story = {
   args: {
     named: of(ASKED),
-    onChoose: (named: NamedCategory): void => {
+    onChoose: (named: Named): void => {
       askedChosen.push(named);
     }
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole('button', { name: BAKERIES_OPEN }));
     await waitFor(() => expect(askedChosen).toEqual([ASKED]));
+  }
+};
+
+const MY_PLACES_ROW = /^My places/u;
+
+const MES_COINS_ROW = /^Mes coins/u;
+
+const MY_PLACES_NAMED: Named = { category: 'my-places' };
+
+export const OffersMyPlacesForTheirWords: Story = {
+  args: { named: of(MY_PLACES_NAMED) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: MY_PLACES_ROW })).toHaveAccessibleName('My places Your saved places');
+  }
+};
+
+export const NamesMyPlacesAsTheVisitorDid: Story = {
+  args: { named: of(MY_PLACES_NAMED), choice: of<CategoryChoice>([{ category: 'my-places', name: 'Mes coins' }]) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: MES_COINS_ROW })).toBeVisible();
+  }
+};
+
+const myPlacesChosen: Named[] = [];
+
+export const ChoosesMyPlaces: Story = {
+  args: {
+    named: of(MY_PLACES_NAMED),
+    onChoose: (named: Named): void => {
+      myPlacesChosen.push(named);
+    }
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: MY_PLACES_ROW }));
+    await waitFor(() => expect(myPlacesChosen).toEqual([MY_PLACES_NAMED]));
   }
 };

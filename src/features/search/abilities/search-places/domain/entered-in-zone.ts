@@ -1,4 +1,4 @@
-import type { CategoryKey } from '../../../domain/categories';
+import type { RowKey } from '../../../domain/categories';
 import type { FindFound, Found } from '../../../domain/found';
 import type { Place } from '../../../domain/place';
 import type { Where, Zone } from '../../../domain/zone';
@@ -11,7 +11,7 @@ const isInside =
 
 type ZonedWhere = Extract<Where, { readonly zone: Zone }>;
 
-const zonedWhereOf = (category: CategoryKey | undefined, where: Where | undefined): ZonedWhere | undefined =>
+const zonedWhereOf = (category: RowKey | undefined, where: Where | undefined): ZonedWhere | undefined =>
   category === undefined && where !== undefined && 'zone' in where ? where : undefined;
 
 const enteredInZone =

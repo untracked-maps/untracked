@@ -2,7 +2,7 @@ import { lastValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../../domain/zone';
 import { categoryNamedIn, type FindCategory, type Request } from './category-words';
-import { type NamedCategory, namedCategory } from './named-category';
+import { type Named, namedCategory } from './named-category';
 
 const REQUESTS: Readonly<Record<string, Request>> = {
   'pharmacie ouverte': { category: 'pharmacies', when: { kind: 'now' } },
@@ -19,7 +19,7 @@ const ZONE: Zone = {
   bounds: { west: 2.36, south: 48.84, east: 2.38, north: 48.86 }
 };
 
-const askedIn = (query: string, withClock: boolean, findCategory = findRequest): Promise<NamedCategory | undefined> =>
+const askedIn = (query: string, withClock: boolean, findCategory = findRequest): Promise<Named | undefined> =>
   lastValueFrom(
     namedCategory({ loadCategoryFinder: () => of(findCategory) })({
       wake: of(undefined),

@@ -17,7 +17,7 @@ import {
   timer,
   withLatestFrom
 } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { RowKey } from '../../../domain/categories';
 import type { Found } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
@@ -27,7 +27,8 @@ import { zonedWhereOf } from './entered-in-zone';
 import { enteredOn } from './entered-on';
 import { type Entered, isPlace } from './entered-search';
 import type { AskOnline } from './online-answers';
-import type { FindPlaces, Index, SearchState, Told } from './search-state';
+import { type Ready, readyOf } from './ready-with-mine';
+import type { FindPlaces, Index, IndexMine, Mine, SavedPlace, SearchState, Told } from './search-state';
 
 type IndexPlaces = (places: readonly Place[]) => Observable<FindPlaces>;
 
@@ -40,6 +41,7 @@ type SearchPlacesPorts = {
   readonly indexPlaces: IndexPlaces;
   readonly loadBearing: LoadBearing;
   readonly loadOnline?: LoadOnline;
+  readonly indexMine?: IndexMine;
 };
 
 type SearchPlacesInputs = {
@@ -47,8 +49,9 @@ type SearchPlacesInputs = {
   readonly query: Observable<string>;
   readonly mapView: Observable<{ readonly center: Coordinates }>;
   readonly entered?: Observable<string>;
-  readonly category?: Observable<CategoryKey | undefined>;
+  readonly category?: Observable<RowKey | undefined>;
   readonly where?: Observable<Where | undefined>;
+  readonly saved?: Observable<readonly SavedPlace[]>;
 };
 
 type SearchPlaces = {
@@ -68,44 +71,56 @@ const NO_INDEX: Index = { kind: 'unavailable' };
 
 const UNAVAILABLE: SearchState = { kind: 'unavailable' };
 
-const readyIndex = ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEveryWord]): Index => ({
-  kind: 'ready',
-  findPlaces,
-  bearsEveryWord
-});
+const readyIndex =
+  (places: readonly Place[]) =>
+  ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEveryWord]): Index => ({
+    kind: 'ready',
+    findPlaces,
+    bearsEveryWord,
+    known: new Map(places.map((place) => [place.id, place]))
+  });
 
 const FAILED: Told = { online: 'failed' };
 
-const stateOf = (
-  query: string,
-  places: readonly Found[],
-  [reference, category]: readonly [Coordinates, CategoryKey | undefined],
-  told: Told = {}
-): SearchState =>
-  places.length > 0
-    ? { kind: 'found', query, places, from: reference, brand: category === undefined ? brandOf(places) : undefined, ...told }
-    : { kind: 'not-found', query, ...told };
+type Seen = readonly [Coordinates, RowKey | undefined, Where | undefined];
 
-type Seen = readonly [Coordinates, CategoryKey | undefined, Where | undefined];
+const stateWith =
+  (query: string, mine: Mine, [reference, category]: Seen) =>
+  (found: readonly Found[], told: Told = {}): SearchState => {
+    const { places, saved } = mine.lead(query, reference)(found);
+    return places.length > 0
+      ? {
+          kind: 'found',
+          query,
+          places,
+          from: reference,
+          brand: category === undefined ? brandOf(places) : undefined,
+          ...(saved === undefined ? {} : { saved }),
+          ...told
+        }
+      : { kind: 'not-found', query, ...told };
+  };
 
 const answeredWith =
   (query: string, online$: Observable<AskOnline> | undefined) =>
-  ([index, reference, category, where]: readonly [Index, ...Seen]): Observable<SearchState> => {
+  ([[index, mine], ...seen]: readonly [Ready, ...Seen]): Observable<SearchState> => {
     if (index.kind === 'unavailable') {
       return of(UNAVAILABLE);
     }
+    const [reference, category, where] = seen;
+    const stateOf = stateWith(query, mine, seen);
     const local = index.findPlaces(query, reference);
-    const state = stateOf(query, local, [reference, category]);
+    const state = stateOf(local);
     if (online$ === undefined || category !== undefined || zonedWhereOf(category, where) !== undefined) {
       return of(state);
     }
     const asked = { query, near: reference, local, strong: local.filter(isPlace).some(index.bearsEveryWord(query)) };
     return concat(
-      local.length > 0 ? of(state) : EMPTY,
+      state.kind === 'found' ? of(state) : EMPTY,
       online$.pipe(
         switchMap((ask) => ask(asked)),
-        map((places) => stateOf(query, places, [reference, category])),
-        catchError(() => of(stateOf(query, local, [reference, category], FAILED)))
+        map((places) => stateOf(places)),
+        catchError(() => of(stateOf(local, FAILED)))
       )
     );
   };
@@ -115,8 +130,7 @@ const indexOnWake = ({ loadPlaces, indexPlaces, loadBearing }: SearchPlacesPorts
     take(1),
     switchMap(() =>
       loadPlaces().pipe(
-        switchMap((places) => combineLatest([indexPlaces(places), loadBearing()])),
-        map(readyIndex)
+        switchMap((places) => combineLatest([indexPlaces(places), loadBearing()]).pipe(map(readyIndex(places))))
       )
     ),
     catchError(() => of(NO_INDEX)),
@@ -129,10 +143,10 @@ const referenceOf = (mapView: Observable<{ readonly center: Coordinates }>): Obs
     startWith(CENTRE_OF_PARIS)
   );
 
-type Sources = readonly [Observable<Coordinates>, Observable<CategoryKey | undefined>, Observable<Where | undefined>];
+type Sources = readonly [Observable<Coordinates>, Observable<RowKey | undefined>, Observable<Where | undefined>];
 
 const answerWith =
-  (index$: Observable<Index>, sources: Sources, online$: Observable<AskOnline> | undefined) =>
+  (index$: Observable<Ready>, sources: Sources, online$: Observable<AskOnline> | undefined) =>
   (typed: string): Observable<SearchState> =>
     concat(
       of<SearchState>({ kind: 'searching', query: typed }),
@@ -152,12 +166,13 @@ const onlineOf = (loadOnline: LoadOnline | undefined): Observable<AskOnline> | u
 const searchPlaces =
   (ports: SearchPlacesPorts) =>
   (inputs: SearchPlacesInputs): SearchPlaces => {
-    const { wake, query, mapView, entered = of(), category = of(undefined), where = of(undefined) } = inputs;
+    const { wake, query, mapView, entered = of(), category = of(undefined), where = of(undefined), saved = of([]) } = inputs;
     const index$ = indexOnWake(ports, wake);
+    const ready$ = readyOf(index$, saved, ports.indexMine).pipe(shareReplay(1));
     const reference$ = referenceOf(mapView);
     const category$ = category.pipe(startWith(undefined));
     const where$ = where.pipe(startWith(undefined));
-    const answerTo = answerWith(index$, [reference$, category$, where$], onlineOf(ports.loadOnline));
+    const answerTo = answerWith(ready$, [reference$, category$, where$], onlineOf(ports.loadOnline));
     const states$ = query.pipe(
       map((typed) => typed.trim()),
       distinctUntilChanged(),

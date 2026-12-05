@@ -648,6 +648,95 @@
 - When the visitor enters "boulangerie garcia"
 - Then 3 places named "Boulangerie Garcia" are listed under "boulangerie garcia"
 
+## Rule: My places that bear the name come first, three at most, each telling one of its lists
+
+### Background:
+
+- Given these places to search
+  | name             | kind       | fame | longitude | latitude |
+  | ---------------- | ---------- | ---- | --------- | -------- |
+  | Le Comptoir      | restaurant | 50   | 2.3400    | 48.8600  |
+  | Comptoir Général | bar        | 10   | 2.3650    | 48.8710  |
+  | Café de Flore    | cafe       | 60   | 2.3326    | 48.8540  |
+  | Café Kitsuné     | cafe       | 10   | 2.3370    | 48.8630  |
+
+### Scenario: A saved place comes before a better-known one, and only once
+
+- Given the visitor saved "Comptoir Général" in "Favoris"
+- When the visitor searches for "comptoir"
+- Then the places found are "Comptoir Général, Le Comptoir"
+
+### Scenario: A saved place is found misspelt
+
+- Given the visitor saved "Comptoir Général" in "Favoris"
+- When the visitor searches for "comptoir general"
+- Then the first place found is "Comptoir Général"
+
+### Scenario: A saved place tells the list it is in
+
+- Given the visitor saved "Café Kitsuné" in "Restos"
+- When the visitor searches for "café"
+- Then "Café Kitsuné" is said to be in "Restos"
+
+### Scenario: A place that is not saved tells no list
+
+- Given the visitor saved "Café Kitsuné" in "Restos"
+- When the visitor searches for "café"
+- Then "Café de Flore" is said to be in no list
+
+### Scenario: A saved place that does not bear the name is not shown
+
+- Given the visitor saved "Café Kitsuné" in "Restos"
+- When the visitor searches for "comptoir"
+- Then the places found are "Le Comptoir, Comptoir Général"
+
+### Scenario: Three saved places at most come first, the nearest first
+
+- Given the visitor saved these places found online
+  | name       | kind | list    | longitude | latitude |
+  | ---------- | ---- | ------- | --------- | -------- |
+  | Café Rouge | cafe | Favoris | 2.3530    | 48.8570  |
+  | Café Bleu  | cafe | Favoris | 2.3540    | 48.8580  |
+  | Café Vert  | cafe | Favoris | 2.3550    | 48.8590  |
+  | Café Jaune | cafe | Favoris | 2.4500    | 48.9000  |
+- When the visitor searches for "café"
+- Then the places found are "Café Rouge, Café Bleu, Café Vert, Café de Flore, Café Kitsuné"
+
+### Scenario: A fourth saved place keeps its rank and tells its list
+
+- Given the visitor saved these places found online
+  | name       | kind | list    | longitude | latitude |
+  | ---------- | ---- | ------- | --------- | -------- |
+  | Café Rouge | cafe | Favoris | 2.3530    | 48.8570  |
+  | Café Bleu  | cafe | Favoris | 2.3540    | 48.8580  |
+  | Café Vert  | cafe | Favoris | 2.3550    | 48.8590  |
+- And the visitor saved "Café de Flore" in "Restos"
+- When the visitor searches for "café"
+- Then "Café de Flore" is said to be in "Restos"
+
+### Scenario: A place saved from the online search is found when the online search fails
+
+- Given the visitor saved these places found online
+  | name             | kind       | list    | longitude | latitude |
+  | ---------------- | ---------- | ------- | --------- | -------- |
+  | Galerie Vivienne | attraction | Favoris | 2.3392    | 48.8665  |
+- And the online search refuses every search
+- When the visitor searches for "galerie vivienne"
+- Then the places found are "Galerie Vivienne"
+
+### Scenario: A saved place found online again is shown once
+
+- Given the visitor saved these places found online
+  | name             | kind       | list    | longitude | latitude |
+  | ---------------- | ---------- | ------- | --------- | -------- |
+  | Galerie Vivienne | attraction | Favoris | 2.3392    | 48.8665  |
+- And the online search knows these places
+  | name             | kind       | longitude | latitude |
+  | ---------------- | ---------- | --------- | -------- |
+  | Galerie Vivienne | attraction | 2.3394    | 48.8666  |
+- When the visitor searches for "galerie vivienne"
+- Then the places found are "Galerie Vivienne"
+
 ## Rule: The map is told where an address chosen stands, the sheet of a place or of a district telling it for the others
 
 ### Scenario: An address is chosen

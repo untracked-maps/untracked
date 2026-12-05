@@ -2,6 +2,7 @@
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
   import {
     BehaviorSubject,
+    catchError,
     combineLatest,
     defer,
     delay,
@@ -71,6 +72,7 @@
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
   import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
   import type { ToldNotice } from '#features/my-places/abilities/save-place/ui/components/list-names.presenter';
+  import ListMark from '#features/my-places/abilities/save-place/ui/slots/list-mark.slot.svelte';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
@@ -78,6 +80,7 @@
   import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
   import { myPlaceAt } from '#features/my-places/abilities/show-my-places/ui/components/my-place-at';
   import { myPlacesOverlay } from '#features/my-places/abilities/show-my-places/ui/components/my-places-overlay';
+  import type { SearchedPlace } from '#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter';
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
   import type { Coordinates, PlaceLists, SavedPlace } from '#features/my-places/domain/place-lists';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
@@ -131,7 +134,7 @@
   import type { ListChoice } from '#features/search/abilities/search-by-type/domain/list-choice';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
-  import { type NamedCategory, namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
+  import { type Named, namedCategory } from '#features/search/abilities/search-by-type/domain/named-category';
   import { placesFoundAt, zoneFramedAt } from '#features/search/abilities/search-by-type/domain/places-found';
   import { searchByType } from '#features/search/abilities/search-by-type/domain/search-by-type';
   import { searchExamples } from '#features/search/abilities/search-by-type/domain/search-examples';
@@ -146,7 +149,7 @@
   import type { Entered } from '#features/search/abilities/search-places/domain/entered-search';
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
-  import type { CategoryKey } from '#features/search/domain/categories';
+  import { type CategoryKey, MY_PLACES } from '#features/search/domain/categories';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import '#libraries/design/tokens.css';
@@ -388,7 +391,9 @@
     data.places.sheet.pipe(map((sheet) => openedPlaceOf(sheet)?.id))
   );
 
-  const myPlacesWanted: Observable<unknown> = browser && listsKept(localStorage) ? of(true) : listEdits;
+  const listsAtStart = browser && listsKept(localStorage);
+
+  const myPlacesWanted: Observable<unknown> = listsAtStart ? of(true) : listEdits;
 
   const myPlacesOnMap: Observable<readonly MyPlace[]> = $derived(
     myPlacesWanted.pipe(
@@ -402,6 +407,17 @@
     )
   );
 
+  const myPlacesLoaded: Observable<readonly SearchedPlace[]> = myPlacesWanted.pipe(
+    take(1),
+    switchMap(() => import('#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter')),
+    switchMap(({ searchedPlaces }) => searchedPlaces(placeLists)),
+    catchError(() => of([]))
+  );
+
+  const myPlacesSearched: Observable<readonly SearchedPlace[]> = listsAtStart
+    ? myPlacesLoaded
+    : myPlacesLoaded.pipe(startWith([]));
+
   const myPlacesOpen = new BehaviorSubject(false);
 
   const myPlacesLists: Observable<readonly ListInUse[]> = myPlacesOpen.pipe(
@@ -414,6 +430,11 @@
   const toggleMyPlaces = (): void => {
     kindChoices.next(undefined);
     myPlacesOpen.next(!myPlacesOpen.getValue());
+  };
+
+  const openMyPlaces = (): void => {
+    kindChoices.next(undefined);
+    myPlacesOpen.next(true);
   };
 
   const closeMyPlaces = (): void => myPlacesOpen.next(false);
@@ -449,7 +470,8 @@
       mapView: views,
       entered: entries,
       category: kindNamed.pipe(map((named) => named?.category)),
-      where: zoneNamed
+      where: zoneNamed,
+      saved: myPlacesSearched
     })
   );
 
@@ -457,7 +479,11 @@
 
   const chooseKind = (category?: CategoryKey): void => kindChoices.next(category);
 
-  const chooseNamed = (named: NamedCategory | undefined): void => {
+  const chooseNamed = (named: Named | undefined): void => {
+    if (named?.category === MY_PLACES) {
+      openMyPlaces();
+      return;
+    }
     if (named !== undefined && ('zone' in named || isAsked(named))) {
       kindChoices.next(named);
       return;
@@ -670,6 +696,9 @@
       focusings={searchFocused}
       {typedHints}
     >
+      {#snippet mark(list)}
+        <ListMark icon={list.icon} colour={list.colour} />
+      {/snippet}
       {#snippet lead(panel)}
         <MapLink link={mapLink.link} onChoose={chooseLink(panel)} />
         <KindNamed

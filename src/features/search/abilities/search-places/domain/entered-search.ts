@@ -1,9 +1,9 @@
-import type { CategoryKey } from '../../../domain/categories';
+import type { RowKey } from '../../../domain/categories';
 import { type Found, isAddress } from '../../../domain/found';
 import type { Coordinates, Place } from '../../../domain/place';
 
 type Entered =
-  | { readonly kind: 'category'; readonly category: CategoryKey }
+  | { readonly kind: 'category'; readonly category: RowKey }
   | { readonly kind: 'opened'; readonly found: Found }
   | {
       readonly kind: 'listed';
@@ -14,7 +14,7 @@ type Entered =
 
 type EnteredSearch = {
   readonly query: string;
-  readonly category: CategoryKey | undefined;
+  readonly category: RowKey | undefined;
   readonly suggestions: readonly Found[];
   readonly candidates: readonly Found[];
   readonly bears: (place: Place) => boolean;

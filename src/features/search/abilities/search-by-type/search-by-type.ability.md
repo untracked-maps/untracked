@@ -77,6 +77,50 @@
 - When the visitor types "café"
 - Then the search field offers the category "cafes"
 
+## Rule: Mes lieux is offered for its words alone
+
+### Scenario: The visitor types « favoris »
+
+- When the visitor types "favoris"
+- Then the search field offers the category "my-places"
+
+### Scenario: The visitor types « mes lieux »
+
+- When the visitor types "mes lieux"
+- Then the search field offers the category "my-places"
+
+### Scenario: Mes lieux comes before the places of worship, being first in the row
+
+- When the visitor types "lieux"
+- Then the search field offers the category "my-places"
+
+### Scenario: The places of worship keep their own words
+
+- When the visitor types "lieux de culte"
+- Then the search field offers the category "places-of-worship"
+
+### Scenario: Mes lieux is not offered with a moment
+
+- When the visitor types "favoris ouverts ce soir"
+- Then the search field offers no category
+
+### Scenario: Mes lieux is not offered with a criterion
+
+- When the visitor types "favoris avec terrasse"
+- Then the search field offers no category
+
+### Scenario: Mes lieux is not offered in a zone
+
+- Given the zone search reads "favoris" in the zone "Paris 11e Arrondissement"
+- When the visitor types "favoris 11e"
+- Then the search field offers no category
+
+### Scenario: Mes lieux is named by the name the visitor gave it
+
+- Given the visitor named the category "my-places" "Mes coins"
+- When the visitor types "coins"
+- Then the search field offers the category "my-places"
+
 ## Rule: The search field offers as examples the requests that name a category, while no place is recent
 
 ### Scenario: The visitor opens the search field with no recent place

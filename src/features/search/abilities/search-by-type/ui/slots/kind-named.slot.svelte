@@ -2,24 +2,24 @@
   import { combineLatest, from, map, type Observable, of, switchMap } from 'rxjs';
   import { m } from '#i18n/messages';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
-  import type { CategoryChoice } from '../../../../domain/categories';
+  import { type CategoryChoice, MY_PLACES } from '../../../../domain/categories';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
   import { zoneNameOf } from '../../../../ui/components/zone-names.presenter';
   import type { WallClock } from '../../domain/moments';
-  import type { NamedCategory } from '../../domain/named-category';
+  import type { Named, NamedCategory } from '../../domain/named-category';
   import { isAsked } from '../components/asked.presenter';
 
   type Props = {
-    readonly named: Observable<NamedCategory | undefined>;
-    readonly onChoose: (named: NamedCategory) => void;
+    readonly named: Observable<Named | undefined>;
+    readonly onChoose: (named: Named) => void;
     readonly onClear: () => void;
     readonly choice?: Observable<CategoryChoice>;
     readonly clock?: Observable<WallClock>;
   };
 
   type Row = {
-    readonly chosen: NamedCategory;
+    readonly chosen: Named;
     readonly name: string;
     readonly details: string;
   };
@@ -30,7 +30,7 @@
 
   const { named, onChoose, onClear, choice = of(NO_NAME_GIVEN), clock = of(SUNDAY_MIDNIGHT) }: Props = $props();
 
-  const choose = (chosen: NamedCategory) => (): void => {
+  const choose = (chosen: Named) => (): void => {
     onClear();
     onChoose(chosen);
   };
@@ -51,11 +51,14 @@
       }))
     );
 
-  const rowOf = (chosen: NamedCategory | undefined, given: CategoryChoice, now: WallClock): Observable<Row | undefined> => {
+  const rowOf = (chosen: Named | undefined, given: CategoryChoice, now: WallClock): Observable<Row | undefined> => {
     if (chosen === undefined) {
       return of(undefined);
     }
     const name = nameIn(given)(chosen.category);
+    if (chosen.category === MY_PLACES) {
+      return of({ chosen, name, details: m.search_by_type_my_places() });
+    }
     if (isAsked(chosen)) {
       return askedRowOf(chosen, name, now);
     }

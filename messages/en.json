@@ -496,6 +496,7 @@
   "search_by_type_moment_tomorrow": "Tomorrow {heure}",
   "search_by_type_moment_tonight": "Tonight {heure}",
   "search_by_type_moments": "Choose a moment",
+  "search_by_type_my_places": "Your saved places",
   "search_by_type_named_by_distance": "By distance",
   "search_by_type_named_near_you": "The nearest to you first",
   "search_by_type_named_open": [
@@ -628,6 +629,7 @@
   "search_places_not_found": "No result for “{query}”. Try a place name or an address.",
   "search_places_online_unavailable": "Online search unavailable: results limited to the places the app knows.",
   "search_places_places": "Places and addresses found",
+  "search_places_saved_in": "In {liste}",
   "search_places_searching": "Searching…",
   "search_places_show_places": "Show the places",
   "search_places_unavailable": "Search is not available right now. Try again later.",

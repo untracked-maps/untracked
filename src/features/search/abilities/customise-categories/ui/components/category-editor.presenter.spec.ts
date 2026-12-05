@@ -32,13 +32,12 @@ describe('the rows shown in the editor', () => {
     expect(shownRowsOf(CHOICE).map(({ last }) => last)).toEqual([false, false, true]);
   });
 
-  it('let every category but Mes lieux be hidden', () => {
-    expect(shownRowsOf([{ category: 'my-places' }, ...CHOICE]).map(({ hideable }) => hideable)).toEqual([
-      false,
-      true,
-      true,
-      true
-    ]);
+  it('put Mes lieux hidden among the means of getting around', () => {
+    expect(
+      groupsOf([{ category: 'metro' }, { category: 'my-places', hidden: true }])
+        .find(({ group }) => group === 'getting-around')
+        ?.hidden.map(({ category }) => category)
+    ).toEqual(['my-places']);
   });
 });
 

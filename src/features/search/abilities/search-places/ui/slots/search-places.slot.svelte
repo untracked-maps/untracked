@@ -12,8 +12,8 @@
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { type Found, isAddress } from '../../../../domain/found';
-  import type { SearchState } from '../../domain/search-state';
-  import { detailsAwayOf } from '../components/details-away.presenter';
+  import type { SavedList, SearchState } from '../../domain/search-state';
+  import { detailsAwayOf, savedListOf } from '../components/details-away.presenter';
   import { brandOf, offersSuggestions, placesOf } from '../components/search-options.presenter';
   import { noteOf, statusOf } from '../components/search-status.presenter';
 
@@ -33,6 +33,7 @@
     readonly focusings?: Observable<unknown>;
     readonly locale?: string;
     readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
+    readonly mark?: Snippet<[SavedList]>;
   };
 
   const {
@@ -50,7 +51,8 @@
     closings = NEVER,
     focusings = NEVER,
     locale = getLocale(),
-    typedHints = (): Observable<string> => NEVER
+    typedHints = (): Observable<string> => NEVER,
+    mark
   }: Props = $props();
 
   const labels = {
@@ -88,6 +90,16 @@
   {@render lead?.(panel)}
 {/snippet}
 
+{#snippet iconOf(place: Found, list: SavedList | undefined)}
+  {#if list !== undefined && mark !== undefined}
+    {@render mark(list)}
+  {:else if isAddress(place)}
+    <SignpostIcon />
+  {:else}
+    <PinIcon />
+  {/if}
+{/snippet}
+
 <search>
   <Combobox
     {labels}
@@ -114,11 +126,7 @@
     {#snippet option(place: Found, active: boolean)}
       <Suggestion name={place.name} details={detailsAwayOf($addressLine, $search, locale)(place)} {active}>
         {#snippet icon()}
-          {#if isAddress(place)}
-            <SignpostIcon />
-          {:else}
-            <PinIcon />
-          {/if}
+          {@render iconOf(place, savedListOf($search, place))}
         {/snippet}
       </Suggestion>
     {/snippet}

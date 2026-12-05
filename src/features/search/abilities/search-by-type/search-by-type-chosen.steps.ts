@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { Given, type World } from '@cucumber/cucumber';
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey } from '../../domain/categories';
+import { type CategoryChoice, ROW_KEYS, type RowKey } from '../../domain/categories';
 
 type ChosenWorld = World & {
   choice: CategoryChoice | undefined;
 };
 
-const CATEGORIES: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+const CATEGORIES: ReadonlySet<string> = new Set(ROW_KEYS);
 
-const isKey = (value: string): value is CategoryKey => CATEGORIES.has(value);
+const isKey = (value: string): value is RowKey => CATEGORIES.has(value);
 
-const keyOf = (value: string): CategoryKey => {
+const keyOf = (value: string): RowKey => {
   assert.ok(isKey(value), `${value} is no category`);
   return value;
 };

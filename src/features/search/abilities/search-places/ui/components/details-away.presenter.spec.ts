@@ -39,4 +39,24 @@ describe('the details of a place found', () => {
   it('separate the thousands of the distance as the language does', () => {
     expect(detailsAwayOf(lineOf, FROM, 'fr')(away(1200))).toBe('Bakery · Rue du Four, 75006 Paris · 1 200 km away');
   });
+
+  it('tell the list of a saved place instead of its kind and address', () => {
+    expect(
+      detailsAwayOf(
+        lineOf,
+        { ...FROM, saved: new Map([['fournil', { name: 'Favoris', icon: 'heart', colour: '#D63A7A' }]]) },
+        'en'
+      )(away(1))
+    ).toBe('In Favoris');
+  });
+
+  it('tell the list of a saved place far away, then its distance', () => {
+    expect(
+      detailsAwayOf(
+        lineOf,
+        { ...FROM, saved: new Map([['fournil', { name: 'Favoris', icon: 'heart', colour: '#D63A7A' }]]) },
+        'en'
+      )(away(590))
+    ).toBe('In Favoris · 590 km away');
+  });
 });
