@@ -81,7 +81,7 @@
     "@inlang/plugin-message-format": "4.6.0",
     "@j178/prek": "0.5.11",
     "@lhci/cli": "0.16.1",
-    "@maplibre/maplibre-gl-style-spec": "26.8.0",
+    "@maplibre/maplibre-gl-style-spec": "27.0.0",
     "@playwright/test": "1.65.1",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/exec": "7.1.0",
