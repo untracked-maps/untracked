@@ -339,15 +339,15 @@
 
   const closeMyPlaces = (): void => myPlacesOpen.next(false);
 
-  const tellSaved = ({ told }: ShownLists): void => {
+  const tellUndoable = (told: ToldNotice | undefined, undo: () => void): void => {
     if (told !== undefined) {
       data.notices.tell(
-        told.undoable
-          ? { text: told.text, action: { label: m.notice_undo(), run: () => listEdits.next({ kind: 'undone' }) } }
-          : { text: told.text }
+        told.undoable ? { text: told.text, action: { label: m.notice_undo(), run: undo } } : { text: told.text }
       );
     }
   };
+
+  const tellSaved = ({ told }: ShownLists): void => tellUndoable(told, () => listEdits.next({ kind: 'undone' }));
 
   const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
 
