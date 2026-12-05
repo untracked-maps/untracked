@@ -773,3 +773,14 @@ const meta: Meta<typeof SearchPlaces> = {
 };
 
 export default meta;
+
+const searchFocusings = new Subject<void>();
+
+export const TheFieldTakesTheFocusWhenAsked: Story = {
+  args: { focusings: searchFocusings },
+  play: async () => {
+    const searchField = await screen.findByRole('combobox', { name: 'Search a place, an address' });
+    searchFocusings.next();
+    expect(document.activeElement).toBe(searchField);
+  }
+};

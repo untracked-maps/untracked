@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BehaviorSubject, type Observable } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
@@ -12,9 +13,10 @@
     readonly place: SavedPlace | undefined;
     readonly onEdit: (edit: ListEdit) => void;
     readonly closable?: Closable | undefined;
+    readonly also?: Snippet<[SavedPlace]> | undefined;
   };
 
-  const { id, lists, place, onEdit, closable = NEVER_ASKED }: Props = $props();
+  const { id, lists, place, onEdit, closable = NEVER_ASKED, also }: Props = $props();
 
   const open = new BehaviorSubject(false);
 
@@ -32,5 +34,6 @@
     {#await import('../components/save-choices.svelte') then { default: SaveChoices }}
       <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />
     {/await}
+    {@render also?.(place)}
   {/if}
 </DialogButton>

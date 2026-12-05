@@ -3,6 +3,7 @@ import { concat, concatMap, EMPTY, ignoreElements, map, merge, type Observable, 
 const CLOSING_ORDER = [
   'about',
   'photo viewer',
+  'shortcut window',
   'save window',
   'map menu',
   'categories editor',
@@ -11,6 +12,7 @@ const CLOSING_ORDER = [
   'place',
   'district',
   'moment menu',
+  'shortcut menu',
   'my places',
   'kind list',
   'search'

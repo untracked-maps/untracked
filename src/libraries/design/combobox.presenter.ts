@@ -47,6 +47,7 @@ type ComboboxProps<Option> = {
   readonly ready?: boolean;
   readonly onOpen?: (open: boolean) => void;
   readonly closings?: Observable<unknown>;
+  readonly focusings?: Observable<unknown>;
   readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
 };
 

@@ -25,6 +25,7 @@
     readonly onSheetHeight?: ((height: number) => void) | undefined;
     readonly closings?: Observable<unknown>;
     readonly customise?: Snippet;
+    readonly shortcuts?: Snippet;
   };
 
   const {
@@ -39,7 +40,8 @@
     covered = false,
     onSheetHeight,
     closings = NEVER,
-    customise
+    customise,
+    shortcuts
   }: Props = $props();
 
   const uid = $props.id();
@@ -83,6 +85,7 @@
       <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
       <div class="lists">
         {#if opened === undefined}
+          {@render shortcuts?.()}
           {#await import('../components/my-places-lists.svelte') then { default: MyPlacesLists }}
             <MyPlacesLists lists={shownLists} {onEdit} onOpen={openList} {customise} />
           {/await}

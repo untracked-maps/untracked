@@ -2,19 +2,21 @@
   import '#libraries/design/tokens.css';
   import { listsHolding } from '../../../../domain/place-lists';
   import ListDot from './list-dot.svelte';
-  import { listsNamed, type SavedProps } from './list-names.presenter';
+  import { type SavedProps, savedNamed } from './list-names.presenter';
 
-  const { lists, place, opens }: SavedProps = $props();
+  const { lists, place, opens, shortcuts }: SavedProps = $props();
 
   const holding = $derived(listsHolding($lists ?? [], place));
+
+  const named = $derived(savedNamed(holding, $shortcuts?.(place) ?? []));
 </script>
 
-{#if holding.length > 0}
+{#if named !== ''}
   <button type="button" aria-haspopup="dialog" commandfor={opens} command="show-modal">
     {#each holding as list (list.id)}
       <ListDot {list} small />
     {/each}
-    <span class="names">{listsNamed(holding)}</span>
+    <span class="names">{named}</span>
   </button>
 {/if}
 

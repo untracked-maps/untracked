@@ -22,7 +22,13 @@ type SavedProps = {
   readonly lists: Observable<PlaceLists>;
   readonly place: SavedPlace;
   readonly opens: string;
+  readonly shortcuts: Observable<(place: SavedPlace) => readonly string[]>;
 };
+
+const SAVED_SEPARATOR = ' · ';
+
+const savedNamed = (lists: PlaceLists, shortcuts: readonly string[]): string =>
+  [...(lists.length > 0 ? [listsNamed(lists)] : []), ...shortcuts].join(SAVED_SEPARATOR);
 
 type ToldNotice = {
   readonly text: string;
@@ -53,4 +59,4 @@ const toldNotice = (told: Told): ToldNotice => ({
   undoable: told.kind !== 'hidden' && told.kind !== 'shown'
 });
 
-export { favouritesName, listName, listsNamed, placesCounted, type SavedProps, type ToldNotice, toldNotice };
+export { favouritesName, listName, listsNamed, placesCounted, type SavedProps, savedNamed, type ToldNotice, toldNotice };

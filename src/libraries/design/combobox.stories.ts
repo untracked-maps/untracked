@@ -688,3 +688,14 @@ const meta: Meta<FruitCombobox> = {
 };
 
 export default meta;
+
+const focusings = new Subject<void>();
+
+export const AskedToFocusItFocusesTheField: Story = {
+  args: { focusings },
+  play: async () => {
+    await waitFor(() => expect(field()).toBeVisible());
+    focusings.next();
+    await expect(field()).toHaveFocus();
+  }
+};

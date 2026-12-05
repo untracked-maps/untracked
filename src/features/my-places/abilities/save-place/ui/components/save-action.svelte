@@ -4,9 +4,9 @@
   import { listsHolding } from '../../../../domain/place-lists';
   import type { SavedProps } from './list-names.presenter';
 
-  const { lists, place, opens }: SavedProps = $props();
+  const { lists, place, opens, shortcuts }: SavedProps = $props();
 
-  const saved = $derived(listsHolding($lists ?? [], place).length > 0);
+  const saved = $derived(listsHolding($lists ?? [], place).length > 0 || ($shortcuts?.(place) ?? []).length > 0);
 </script>
 
 <button

@@ -30,6 +30,7 @@
     readonly ready?: boolean;
     readonly onOpen?: (open: boolean) => void;
     readonly closings?: Observable<unknown>;
+    readonly focusings?: Observable<unknown>;
     readonly locale?: string;
     readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
   };
@@ -47,6 +48,7 @@
     ready = true,
     onOpen = (): void => undefined,
     closings = NEVER,
+    focusings = NEVER,
     locale = getLocale(),
     typedHints = (): Observable<string> => NEVER
   }: Props = $props();
@@ -106,6 +108,7 @@
     {ready}
     {onOpen}
     {closings}
+    {focusings}
     {typedHints}
   >
     {#snippet option(place: Found, active: boolean)}
