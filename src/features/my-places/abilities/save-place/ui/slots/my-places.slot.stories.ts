@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
-import type { Coordinates, PlaceList, SavedPlace } from '../../../../domain/place-lists';
+import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
 import type { ListEdit } from '../../domain/save-place';
+import type { ListShared } from '../components/opened-list.presenter';
 import MyPlaces from './my-places.slot.svelte';
 
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -577,5 +578,63 @@ export const EndsTheEditingOfFavourites: Story = {
     await userEvent.click(await editButton());
     await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
     await expect(await editButton()).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+const shared: ListShared[] = [];
+
+const RECEIVED: SharedList = { name: 'Restos de Paul', icon: 'book', colour: '#2A5BD7', places: SUNDAY.places };
+
+const openings = new Subject<string>();
+
+export const SharesTheListOpened: Story = {
+  args: {
+    onShare: (list: ListShared): void => {
+      shared.push(list);
+    }
+  },
+  play: async () => {
+    await openSunday();
+    await userEvent.click(await screen.findByRole('button', { name: 'Share' }));
+    expect(shared.at(-1)?.title).toBe('Restos du dimanche · 2 places');
+  }
+};
+
+export const TitlesTheListReceived: Story = {
+  args: { received: of(RECEIVED) },
+  play: async () => {
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Shared list' })).toBeVisible();
+  }
+};
+
+export const CountsThePlacesOfTheListReceived: Story = {
+  args: { received: of(RECEIVED) },
+  play: async () => {
+    await expect(await screen.findByText('Shared list · 2 places')).toBeVisible();
+  }
+};
+
+export const AddsTheListReceived: Story = {
+  args: { received: of(RECEIVED) },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to My places' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'received', list: RECEIVED });
+  }
+};
+
+export const OffersNoWayBackFromTheListReceived: Story = {
+  args: { received: of(RECEIVED) },
+  play: async () => {
+    await screen.findByRole('button', { name: 'Add to My places' });
+    expect(screen.queryByRole('button', { name: 'Back to My places' })).toBeNull();
+  }
+};
+
+export const OpensTheListAsked: Story = {
+  args: { openings },
+  play: async () => {
+    await screen.findByRole('region', { name: 'Lists' });
+    openings.next('list-1');
+    await expect(await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' })).toBeVisible();
   }
 };

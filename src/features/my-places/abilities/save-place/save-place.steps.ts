@@ -73,6 +73,7 @@ const visitOf = (world: SavePlaceWorld): Visit => {
     storedLists: () => of(world.stored),
     storeLists: storeOn(world),
     favouritesName: FAVOURITES_NAME,
+    sharedName: (name) => `${name} (partagée)`,
     today: () => dayAfter(world.daysGone)
   })({ edits }).subscribe((saved) => {
     world.shown = [...world.shown, saved];

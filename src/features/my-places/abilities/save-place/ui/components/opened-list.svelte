@@ -9,7 +9,7 @@
   import type { ListEdit } from '../../domain/save-place';
   import ListDot from './list-dot.svelte';
   import { listName } from './list-names.presenter';
-  import { orderText } from './opened-list.presenter';
+  import { type ListShared, listShared, orderText, receivedText } from './opened-list.presenter';
 
   type Props = {
     readonly list: PlaceList;
@@ -21,9 +21,11 @@
     readonly onFrame: (places: readonly [Coordinates, ...Coordinates[]]) => void;
     readonly onBack: () => void;
     readonly onRaised: (raised: boolean) => void;
+    readonly onShare?: ((shared: ListShared) => void) | undefined;
+    readonly onAdd?: (() => void) | undefined;
   };
 
-  const { list, lists, position, views, onEdit, onOpenPlace, onFrame, onBack, onRaised }: Props = $props();
+  const { list, lists, position, views, onEdit, onOpenPlace, onFrame, onBack, onRaised, onShare, onAdd }: Props = $props();
 
   const uid = $props.id();
 
@@ -51,21 +53,30 @@
 </script>
 
 <section class="opened" aria-labelledby="{uid}-name">
-  <button type="button" class="back" onclick={onBack}>{m.my_places_back()}</button>
+  {#if onAdd === undefined}
+    <button type="button" class="back" onclick={onBack}>{m.my_places_back()}</button>
+  {/if}
   <div class="title">
     <ListDot {list} />
     <h3 id="{uid}-name">{listName(list)}</h3>
-    {#if opened !== undefined}
+    {#if onAdd !== undefined}
+      <p class="order">{receivedText(list)}</p>
+    {:else if opened !== undefined}
       <p class="order">{orderText(opened)}</p>
     {/if}
   </div>
   <div class="actions">
-    <button type="button" aria-expanded={$editing} onclick={(): void => editing.next(!editing.getValue())}>
-      {m.my_places_edit()}
-    </button>
-    <button type="button" onclick={(): void => onEdit({ kind: 'hidden', list: list.id, hidden: list.hidden !== true })}>
-      {list.hidden === true ? m.my_places_show_on_map() : m.my_places_hide_on_map()}
-    </button>
+    {#if onAdd === undefined}
+      <button type="button" aria-expanded={$editing} onclick={(): void => editing.next(!editing.getValue())}>
+        {m.my_places_edit()}
+      </button>
+      <button type="button" onclick={(): void => onShare?.(listShared(list))}>{m.my_places_share()}</button>
+      <button type="button" onclick={(): void => onEdit({ kind: 'hidden', list: list.id, hidden: list.hidden !== true })}>
+        {list.hidden === true ? m.my_places_show_on_map() : m.my_places_hide_on_map()}
+      </button>
+    {:else}
+      <button type="button" onclick={onAdd}>{m.my_places_add_shared()}</button>
+    {/if}
   </div>
   {#if $editing}
     {#await import('./list-editor.svelte') then { default: ListEditor }}
@@ -73,7 +84,7 @@
         <ListEditor {list} {lists} {onEdit} onDone={(): void => editing.next(false)} />
       </div>
     {/await}
-  {:else if list.places.length === 0}
+  {:else if list.places.length === 0 && onAdd === undefined}
     <p class="empty">{m.my_places_list_empty()}</p>
   {:else if opened !== undefined}
     <ul>

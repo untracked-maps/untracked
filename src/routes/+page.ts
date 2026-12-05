@@ -337,6 +337,7 @@ type Links = {
   readonly followed: Observable<unknown>;
   readonly kept: Observable<boolean>;
   readonly share: (shared: LinkTarget & { readonly title: string }) => void;
+  readonly shareList: (shared: { readonly title: string; readonly url: string }, copied: string) => void;
 };
 
 const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links => {
@@ -346,7 +347,8 @@ const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links
   return {
     followed: merge(placesLinked(link$).pipe(tap(places.open)), pointsLinked(link$).pipe(tap(spots.inspect))),
     kept: linkKept(link$, spots.sheetOpen),
-    share: ({ title, ...target }) => share({ title, url: linkTo(location.href, target) })
+    share: ({ title, ...target }) => share({ title, url: linkTo(location.href, target) }),
+    shareList: share
   };
 };
 

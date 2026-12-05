@@ -1,6 +1,6 @@
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
+import type { PlaceList, PlaceLists, SavedPlace, SharedList } from '../../../domain/place-lists';
 import { findMyPlaces, type MyPlace, showMyPlaces } from './show-my-places';
 
 const placeAt = (id: string, name: string, latitude = 48.8661): SavedPlace => ({
@@ -17,8 +17,13 @@ const RESTAURANTS: PlaceList = { id: 'list-2', name: 'Restos', icon: 'star', col
 
 const inList = (place: SavedPlace, { id, icon, colour }: PlaceList): MyPlace => ({ ...place, listId: id, icon, colour });
 
-const shownOf = (lists: PlaceLists, shown = true, listed?: readonly SavedPlace[]): Promise<readonly MyPlace[]> =>
-  firstValueFrom(showMyPlaces({ lists: of(lists), shown: of(shown), listed: of(listed) }));
+const shownOf = (
+  lists: PlaceLists,
+  shown = true,
+  listed?: readonly SavedPlace[],
+  received?: SharedList
+): Promise<readonly MyPlace[]> =>
+  firstValueFrom(showMyPlaces({ lists: of(lists), shown: of(shown), listed: of(listed), received: of(received) }));
 
 describe('my places on the map', () => {
   it('are the places of every list, with the pictogram and colour of their list', async () => {
@@ -97,7 +102,12 @@ describe('my places on the map', () => {
   it('follow the visitor hiding and showing them', () => {
     const shown = new BehaviorSubject(true);
     const seen: (readonly MyPlace[])[] = [];
-    showMyPlaces({ lists: of([{ ...FAVOURITES, places: [PALAIS] }]), shown, listed: of(undefined) }).subscribe((places) => {
+    showMyPlaces({
+      lists: of([{ ...FAVOURITES, places: [PALAIS] }]),
+      shown,
+      listed: of(undefined),
+      received: of(undefined)
+    }).subscribe((places) => {
       seen.push(places);
     });
     shown.next(false);
@@ -138,5 +148,42 @@ describe('my places for the search', () => {
         )
       )
     ).toStrictEqual([inList(PALAIS, FAVOURITES), inList(LOUVRE, MUSEUMS)]);
+  });
+
+  it('hold a place saved in two lists once, with the list first', async () => {
+    expect(
+      await firstValueFrom(
+        findMyPlaces(
+          of([
+            { ...FAVOURITES, places: [LOUVRE] },
+            { ...MUSEUMS, places: [LOUVRE] }
+          ])
+        )
+      )
+    ).toStrictEqual([inList(LOUVRE, FAVOURITES)]);
+  });
+});
+
+describe('a list received', () => {
+  const Cafes: SharedList = { name: 'Cafés', icon: 'cup', colour: '#7A4FC4', places: [LOUVRE] };
+  const Received = { listId: 'received', icon: 'cup', colour: '#7A4FC4' } as const;
+
+  it('shows its places first, with its look', async () => {
+    expect(await shownOf([{ ...FAVOURITES, places: [PALAIS] }], true, undefined, Cafes)).toStrictEqual([
+      { ...LOUVRE, ...Received },
+      inList(PALAIS, FAVOURITES)
+    ]);
+  });
+
+  it('shows a place once when it is saved too', async () => {
+    expect(await shownOf([{ ...FAVOURITES, places: [LOUVRE] }], true, undefined, Cafes)).toStrictEqual([
+      { ...LOUVRE, ...Received }
+    ]);
+  });
+
+  it('shows its places when my places are hidden', async () => {
+    expect(await shownOf([{ ...FAVOURITES, places: [PALAIS] }], false, undefined, Cafes)).toStrictEqual([
+      { ...LOUVRE, ...Received }
+    ]);
   });
 });

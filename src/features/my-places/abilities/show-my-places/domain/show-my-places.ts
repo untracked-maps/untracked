@@ -5,7 +5,8 @@ import {
   type ListIcon,
   type PlaceList,
   type PlaceLists,
-  type SavedPlace
+  type SavedPlace,
+  type SharedList
 } from '../../../domain/place-lists';
 
 type MyPlace = SavedPlace & {
@@ -18,7 +19,10 @@ type ShowMyPlacesInputs = {
   readonly lists: Observable<PlaceLists>;
   readonly shown: Observable<boolean>;
   readonly listed: Observable<readonly SavedPlace[] | undefined>;
+  readonly received: Observable<SharedList | undefined>;
 };
+
+const RECEIVED = 'received';
 
 const NEVER_USED = 0;
 
@@ -44,9 +48,14 @@ const isListed =
   (place: MyPlace): boolean =>
     listed === undefined || listed.some(isSamePlace(place));
 
-const showMyPlaces = ({ lists, shown, listed }: ShowMyPlacesInputs): Observable<readonly MyPlace[]> =>
-  combineLatest([lists, shown, listed]).pipe(
-    map(([all, isShown, inCategory]) => (isShown ? myPlacesIn(all).filter(isListed(inCategory)) : []))
+const receivedIn = (list: SharedList | undefined): readonly MyPlace[] =>
+  list === undefined ? [] : placesIn({ ...list, id: RECEIVED });
+
+const showMyPlaces = ({ lists, shown, listed, received }: ShowMyPlacesInputs): Observable<readonly MyPlace[]> =>
+  combineLatest([lists, shown, listed, received]).pipe(
+    map(([all, isShown, inCategory, list]) =>
+      [...receivedIn(list), ...(isShown ? myPlacesIn(all).filter(isListed(inCategory)) : [])].filter(isFirstOf)
+    )
   );
 
 const findMyPlaces = (lists: Observable<PlaceLists>): Observable<readonly MyPlace[]> => lists.pipe(map(everyPlaceIn));

@@ -1,6 +1,7 @@
 import { m } from '#i18n/messages';
+import type { PlaceList, SharedList } from '../../../../domain/place-lists';
 import type { OpenedList } from '../../domain/opened-list';
-import { placesCounted } from './list-names.presenter';
+import { listName, placesCounted } from './list-names.presenter';
 
 const orderText = ({ list, nearest }: OpenedList): string => {
   const places = placesCounted(list);
@@ -10,4 +11,22 @@ const orderText = ({ list, nearest }: OpenedList): string => {
   return nearest === 'visitor' ? m.my_places_nearest_you({ places }) : m.my_places_by_distance({ places });
 };
 
-export { orderText };
+const receivedText = (list: PlaceList): string => m.my_places_shared_count({ places: placesCounted(list) });
+
+type ListShared = {
+  readonly list: SharedList;
+  readonly title: string;
+  readonly copied: string;
+};
+
+const listShared = (list: PlaceList): ListShared => {
+  const { icon, colour, places } = list;
+  const name = listName(list);
+  return {
+    list: { name, icon, colour, places },
+    title: m.my_places_share_title({ list: name, places: placesCounted(list) }),
+    copied: m.my_places_list_link_copied()
+  };
+};
+
+export { type ListShared, listShared, orderText, receivedText };

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject, of } from 'rxjs';
-import { FAVOURITES, type PlaceList, type PlaceLists, type SavedPlace } from '../../domain/place-lists';
+import { FAVOURITES, type PlaceList, type PlaceLists, type SavedPlace, type SharedList } from '../../domain/place-lists';
 import { apartFromMyPlaces } from './domain/apart-from-my-places';
 import { findMyPlaces, type MyPlace, showMyPlaces } from './domain/show-my-places';
 
 type ShowMyPlacesWorld = World & {
   shown: BehaviorSubject<boolean>;
   listed: BehaviorSubject<readonly SavedPlace[] | undefined>;
+  received: BehaviorSubject<SharedList | undefined>;
   lists: PlaceLists;
   onMap: readonly MyPlace[];
   searched: readonly MyPlace[];
@@ -48,22 +49,26 @@ const listOf = (
   ...(hidden === 'yes' ? { hidden: true } : {})
 });
 
-const listNamed = (lists: PlaceLists, { listId }: MyPlace): string =>
-  lists.find(({ id }) => id === listId)?.name ?? FAVOURITES_NAME;
+const listNamed = (world: ShowMyPlacesWorld, { listId }: MyPlace): string =>
+  listId === 'received'
+    ? `the list received ${world.received.getValue()?.name ?? ''}`
+    : (world.lists.find(({ id }) => id === listId)?.name ?? FAVOURITES_NAME);
 
-const namedIn = (lists: PlaceLists, places: readonly MyPlace[]): string =>
-  places.map((place) => `${place.name} in ${listNamed(lists, place)}`).join(', ');
+const namedIn = (world: ShowMyPlacesWorld, places: readonly MyPlace[]): string =>
+  places.map((place) => `${place.name} in ${listNamed(world, place)}`).join(', ');
 
 Given('the lists on this device', function theListsOnThisDevice(this: ShowMyPlacesWorld, table: DataTable) {
   const lists = table.hashes().map(listOf);
   this.lists = lists;
   this.shown = new BehaviorSubject(true);
   this.listed = new BehaviorSubject<readonly SavedPlace[] | undefined>(undefined);
+  this.received = new BehaviorSubject<SharedList | undefined>(undefined);
   this.onMap = [];
   showMyPlaces({
     lists: new BehaviorSubject(lists),
     shown: this.shown,
-    listed: this.listed
+    listed: this.listed,
+    received: this.received
   }).subscribe((onMap) => {
     this.onMap = onMap;
   });
@@ -84,12 +89,23 @@ When('the visitor chooses a category listing {string}', function theVisitorChoos
   this.listed.next(placesOf(places));
 });
 
+When(
+  'the visitor opens a list {string} received with {string}',
+  function theVisitorOpensReceived(this: ShowMyPlacesWorld, name: string, places: string) {
+    this.received.next({ name, icon: 'cup', colour: '#7A4FC4', places: placesOf(places) });
+  }
+);
+
+When('the visitor closes the list received', function theVisitorClosesReceived(this: ShowMyPlacesWorld) {
+  this.received.next(undefined);
+});
+
 When('the visitor closes the category', function theVisitorCloses(this: ShowMyPlacesWorld) {
   this.listed.next(undefined);
 });
 
 Then('the map shows my places {string}', function theMapShows(this: ShowMyPlacesWorld, shown: string) {
-  assert.equal(namedIn(this.lists, this.onMap), shown);
+  assert.equal(namedIn(this, this.onMap), shown);
 });
 
 Then('the map shows none of my places', function theMapShowsNone(this: ShowMyPlacesWorld) {
@@ -107,5 +123,5 @@ Then('the other places shown are {string}', function theOtherPlacesShownAre(this
 });
 
 Then('the search knows my places {string}', function theSearchKnows(this: ShowMyPlacesWorld, known: string) {
-  assert.equal(namedIn(this.lists, this.searched), known);
+  assert.equal(namedIn(this, this.searched), known);
 });

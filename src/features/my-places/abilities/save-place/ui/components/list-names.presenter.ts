@@ -6,6 +6,8 @@ import type { Told } from '../../domain/save-place';
 
 const favouritesName = (): string => m.save_place_favourites();
 
+const sharedName = (list: string): string => m.my_places_shared_name({ list });
+
 const listName = (list: PlaceList): string => list.name ?? favouritesName();
 
 const placesCounted = ({ places: { length } }: PlaceList): string =>
@@ -33,6 +35,7 @@ const savedNamed = (lists: PlaceLists, shortcuts: readonly string[]): string =>
 type ToldNotice = {
   readonly text: string;
   readonly undoable: boolean;
+  readonly opens?: string;
 };
 
 const toldText = (told: Told): string => {
@@ -49,14 +52,26 @@ const toldText = (told: Told): string => {
       return m.my_places_list_deleted({ list: listName(told.list) });
     case 'hidden':
       return m.my_places_hidden_on_map({ list: listName(told.list) });
+    case 'received':
+      return m.my_places_list_received({ list: listName(told.list) });
     default:
       return m.my_places_shown_on_map({ list: listName(told.list) });
   }
 };
 
-const toldNotice = (told: Told): ToldNotice => ({
-  text: toldText(told),
-  undoable: told.kind !== 'hidden' && told.kind !== 'shown'
-});
+const toldNotice = (told: Told): ToldNotice =>
+  told.kind === 'received'
+    ? { text: toldText(told), undoable: false, opens: told.list.id }
+    : { text: toldText(told), undoable: told.kind !== 'hidden' && told.kind !== 'shown' };
 
-export { favouritesName, listName, listsNamed, placesCounted, type SavedProps, savedNamed, type ToldNotice, toldNotice };
+export {
+  favouritesName,
+  listName,
+  listsNamed,
+  placesCounted,
+  type SavedProps,
+  savedNamed,
+  sharedName,
+  type ToldNotice,
+  toldNotice
+};

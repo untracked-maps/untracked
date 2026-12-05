@@ -67,4 +67,4 @@ const made = (lists: PlaceLists, { name: typed, place }: Making, favouritesName:
   return holds(place)(list) ? { lists: all } : touched(all, list, place, today);
 };
 
-export { made, type SavingTold, touched };
+export { made, newList, type SavingTold, touched };

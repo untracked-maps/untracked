@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
-import { listName, listsNamed, placesCounted, savedNamed, toldNotice } from './list-names.presenter';
+import { listName, listsNamed, placesCounted, savedNamed, sharedName, toldNotice } from './list-names.presenter';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -93,5 +93,19 @@ describe('what the visitor is told', () => {
       text: '“Restos du dimanche” shows on the map.',
       undoable: false
     });
+  });
+
+  it('names the list received, with nothing to undo, and opens it', () => {
+    expect(toldNotice({ kind: 'received', list: SUNDAY })).toStrictEqual({
+      text: 'List “Restos du dimanche” added to My places',
+      undoable: false,
+      opens: 'list-1'
+    });
+  });
+});
+
+describe('the name of a list received under a name already taken', () => {
+  it('tells it was shared', () => {
+    expect(sharedName('Restos du dimanche')).toBe('Restos du dimanche (shared)');
   });
 });

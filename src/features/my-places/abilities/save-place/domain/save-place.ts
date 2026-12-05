@@ -14,8 +14,9 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace } from '../../../domain/place-lists';
+import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace, type SharedList } from '../../../domain/place-lists';
 import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
+import { type ReceivingTold, received } from './list-receivings';
 import { made, type SavingTold, touched } from './list-savings';
 import { type ListInUse, listsInUse } from './lists-in-use';
 
@@ -23,10 +24,11 @@ type ListEdit =
   | { readonly kind: 'touched'; readonly list: string; readonly place: SavedPlace }
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' }
+  | { readonly kind: 'received'; readonly list: SharedList }
   | ListChange
   | ListRemoval;
 
-type Told = SavingTold | RemovalTold | ChangeTold;
+type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold;
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -45,8 +47,11 @@ type SavePlacePorts = {
   readonly storedLists: StoredLists;
   readonly storeLists: StoreLists;
   readonly favouritesName: string;
+  readonly sharedName: (name: string) => string;
   readonly today: () => string;
 };
+
+type Naming = Pick<SavePlacePorts, 'favouritesName' | 'sharedName'>;
 
 type SavePlaceInputs = {
   readonly edits: Observable<ListEdit>;
@@ -64,8 +69,11 @@ type Dated = {
 type Undoable = Exclude<ListEdit, ListChange | { readonly kind: 'undone' }>;
 
 const editedWith =
-  (favouritesName: string, today: string) =>
+  ({ favouritesName, sharedName }: Naming, today: string) =>
   (lists: PlaceLists, edit: Undoable): Edited => {
+    if (edit.kind === 'received') {
+      return received(lists, edit.list, { favouritesName, sharedName, today });
+    }
     if (edit.kind === 'made') {
       return made(lists, edit, favouritesName, today);
     }
@@ -81,8 +89,9 @@ const CHANGES: ReadonlySet<ListEdit['kind']> = new Set<ListChange['kind']>(['ope
 const isChange = (edit: ListEdit): edit is ListChange => CHANGES.has(edit.kind);
 
 const keptAfter =
-  (favouritesName: string) =>
+  (naming: Naming) =>
   (kept: Kept, { edit, today }: Dated): Kept => {
+    const { favouritesName } = naming;
     if (edit.kind === 'undone') {
       return { lists: kept.before ?? kept.lists, before: undefined };
     }
@@ -90,7 +99,7 @@ const keptAfter =
       const change = changed(edit, { favouritesName, today });
       return { ...change(kept.lists), before: kept.before === undefined ? undefined : change(kept.before).lists };
     }
-    return { ...editedWith(favouritesName, today)(kept.lists, edit), before: kept.lists };
+    return { ...editedWith(naming, today)(kept.lists, edit), before: kept.lists };
   };
 
 const listsFrom = (stored: PlaceLists): PlaceLists =>
@@ -121,13 +130,13 @@ const inUseFrom =
   (edited: Edited): SavedLists => ({ ...edited, inUse: listsInUse(edited.lists, today()) });
 
 const savePlace =
-  ({ storedLists, storeLists, favouritesName, today }: SavePlacePorts) =>
+  ({ storedLists, storeLists, favouritesName, sharedName, today }: SavePlacePorts) =>
   ({ edits }: SavePlaceInputs): Observable<SavedLists> =>
     readFrom(storedLists).pipe(
       switchMap((stored) =>
         edits.pipe(
           map((edit): Dated => ({ edit, today: today() })),
-          scan(keptAfter(favouritesName), { lists: stored, before: undefined }),
+          scan(keptAfter({ favouritesName, sharedName }), { lists: stored, before: undefined }),
           map(withoutBefore),
           concatMap(storedWith(storeLists)),
           startWith({ lists: stored })

@@ -5,7 +5,9 @@
 > the way or from their places. Their places show Favoris first, then the
 > lists by their last use. An opened list shows its places nearest first; the
 > visitor renames it, changes its look, takes places out of it, deletes it or
-> hides it on the map. The lists are kept on this device and never leave it.
+> hides it on the map. A list received in a link is added to their places,
+> apart from a list of the same name. The lists are kept on this device and
+> never leave it, but in a link the visitor shares.
 
 ## Rule: At first, Favoris is the only list
 
@@ -430,3 +432,76 @@
 - And the visitor undoes the last change
 - Then the list "Favoris" holds no place
 - And the list "Favoris" is hidden on the map
+
+## Rule: A list received is added to their places
+
+### Scenario: The visitor adds a list received
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- When the visitor adds the list "Musées" received with "Louvre, Orsay"
+- Then the lists are "Favoris, Musées"
+- And the list "Musées" holds "Louvre, Orsay"
+- And the visitor is told the list "Musées" was added
+
+### Scenario: A list received keeps its look
+
+- Given no saved place on this device
+- When the visitor adds the list "Lectures" received as "book" in "#2A5BD7"
+- Then the list "Lectures" has the pictogram "book" and the colour "#2A5BD7"
+
+### Scenario: A list received comes right after Favoris
+
+- Given "Louvre" saved in "Favoris, Musées, Parcs" on this device
+- When the visitor adds the list "Cafés" received with "Flore"
+- Then their places show "Favoris, Cafés, Musées, Parcs"
+
+### Scenario: An empty list received is added
+
+- Given no saved place on this device
+- When the visitor adds the list "Musées" received with no place
+- Then the list "Musées" holds no place
+- And the visitor is told the list "Musées" was added
+
+### Scenario: A place already saved joins the list received
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor adds the list "Musées" received with "Louvre"
+- Then "Louvre" 0 m away is in "Favoris, Musées"
+
+### Scenario: A list received under a name already taken is added apart
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds the list " musées " received with "Orsay"
+- Then the lists are "Favoris, Musées, musées (partagée)"
+- And the list "Musées" holds "Louvre"
+- And the list "musées (partagée)" holds "Orsay"
+- And the visitor is told the list "musées (partagée)" was added
+
+### Scenario: Favoris received is added apart
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor adds the list "Favoris" received with "Orsay"
+- Then the lists are "Favoris, Favoris (partagée)"
+- And the list "Favoris" holds "Louvre"
+
+### Scenario: A long name received is cut to keep 40 characters
+
+- Given "Louvre" saved in "Musées et jardins de la rive gauche" on this device
+- When the visitor adds the list "Musées et jardins de la rive gauche" received with "Orsay"
+- Then the lists are "Favoris, Musées et jardins de la rive gauche, Musées et jardins de la rive (partagée)"
+
+### Scenario: A list received again adds the places it lacks
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds the list "Musées" received with "Orsay"
+- And the visitor adds the list "Musées" received with "Orsay, Rodin"
+- Then the lists are "Favoris, Musées, Musées (partagée)"
+- And the list "Musées (partagée)" holds "Rodin, Orsay"
+- And the visitor is told the list "Musées (partagée)" was added
+
+### Scenario: A list received is kept on this device
+
+- Given no saved place on this device
+- When the visitor adds the list "Musées" received with "Louvre"
+- And the visitor comes back to their places later
+- Then the list "Musées" holds "Louvre"
