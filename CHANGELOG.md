@@ -1,3 +1,9 @@
+# [1.54.0](https://github.com/untracked-maps/untracked/compare/v1.53.0...v1.54.0) (2026-12-05)
+
+### Features
+
+* share a list (step 41) ([#323](https://github.com/untracked-maps/untracked/issues/323)) ([015704c](https://github.com/untracked-maps/untracked/commit/015704c793b2407ba51237ffb8ed0c0e1f3ea5c2))
+
 # [1.53.0](https://github.com/untracked-maps/untracked/compare/v1.52.0...v1.53.0) (2026-12-05)
 
 ### Features
