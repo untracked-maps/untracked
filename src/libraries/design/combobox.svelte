@@ -1,7 +1,7 @@
 <script lang="ts" generics="Option">
   import { NEVER, type Observable, Subject } from 'rxjs';
   import { on } from 'svelte/events';
-  import { closedWhenAsked } from './closable';
+  import { closedWhenAsked, followed } from './closable';
   import CloseIcon from './close-icon.svelte';
   import {
     activeOptionIdOf,
@@ -43,6 +43,7 @@
     ready = true,
     onOpen = (): void => undefined,
     closings = NEVER,
+    focusings = NEVER,
     typedHints = (): Observable<string> => NEVER
   }: Props = $props();
 
@@ -185,7 +186,12 @@
     };
 </script>
 
-<div class="combobox" onfocusout={leave} {@attach closedWhenAsked(closings, closeNow)}>
+<div
+  class="combobox"
+  onfocusout={leave}
+  {@attach closedWhenAsked(closings, closeNow)}
+  {@attach followed(focusings, focusField)}
+>
   <label for={fieldId}>{labels.field}</label>
   <span class="field">
     <SearchIcon />

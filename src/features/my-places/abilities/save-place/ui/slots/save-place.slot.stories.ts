@@ -100,3 +100,40 @@ export const ShowsNothingUntilTheListsAreRead: Story = {
     await waitFor(() => expect(canvasElement.querySelector('button')).toBeNull());
   }
 };
+
+const AS_HOME = of((): readonly string[] => ['Shortcut “Home”']);
+
+export const SaysThePlaceIsSavedOnceOneShortcutHoldsIt: Story = {
+  args: { shortcuts: AS_HOME },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Saved: change the lists' })).toHaveTextContent('Saved');
+  }
+};
+
+export const NamesTheListsThenTheShortcutsThatHoldThePlace: Story = {
+  args: { look: 'pill', lists: of([SAVED]), shortcuts: AS_HOME },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'In Favourites · Shortcut “Home”' })).toBeVisible();
+  }
+};
+
+export const NamesTheShortcutsAloneWhenNoListHoldsThePlace: Story = {
+  args: { look: 'pill', shortcuts: AS_HOME },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Shortcut “Home”' })).toBeVisible();
+  }
+};
+
+export const OffersToSaveUntilTheShortcutsAreRead: Story = {
+  args: { shortcuts: NEVER },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Save to a list' })).toBeEnabled();
+  }
+};
+
+export const NamesTheListsUntilTheShortcutsAreRead: Story = {
+  args: { look: 'pill', lists: of([SAVED]), shortcuts: NEVER },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'In Favourites' })).toBeVisible();
+  }
+};

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
-import { listName, listsNamed, placesCounted, toldNotice } from './list-names.presenter';
+import { listName, listsNamed, placesCounted, savedNamed, toldNotice } from './list-names.presenter';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -45,6 +45,16 @@ describe('the count of the places of a list', () => {
 describe('the lists that hold a place', () => {
   it('are named one after the other', () => {
     expect(listsNamed([FAVOURITES, SUNDAY])).toBe('In Favourites, Restos du dimanche');
+  });
+
+  it('come before the shortcuts that hold it', () => {
+    expect(savedNamed([FAVOURITES], ['Shortcut “Home”', 'Shortcut “Foot”'])).toBe(
+      'In Favourites · Shortcut “Home” · Shortcut “Foot”'
+    );
+  });
+
+  it('are left out when none holds it', () => {
+    expect(savedNamed([], ['Shortcut “Home”'])).toBe('Shortcut “Home”');
   });
 });
 

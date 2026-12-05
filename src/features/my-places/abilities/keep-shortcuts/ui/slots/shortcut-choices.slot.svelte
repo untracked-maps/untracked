@@ -1,0 +1,22 @@
+<script lang="ts">
+  import type { Observable } from 'rxjs';
+  import type { SavedPlace } from '../../../../domain/place-lists';
+  import type { ShortcutEdit } from '../../domain/keep-shortcuts';
+  import type { Shortcuts } from '../../domain/shortcuts';
+
+  type Props = {
+    readonly place: SavedPlace;
+    readonly shortcuts: Observable<Shortcuts>;
+    readonly dialog: string;
+    readonly onEdit: (edit: ShortcutEdit) => void;
+    readonly onOther: (place: SavedPlace) => void;
+  };
+
+  const { place, shortcuts, dialog, onEdit, onOther }: Props = $props();
+</script>
+
+{#if $shortcuts !== undefined}
+  {#await import('../components/shortcut-choices.svelte') then { default: ShortcutChoices }}
+    <ShortcutChoices {place} shortcuts={$shortcuts} {dialog} {onEdit} {onOther} />
+  {/await}
+{/if}

@@ -1,0 +1,90 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { Closable } from './closable';
+  import type { menuPlace } from './menu-place';
+  import './tokens.css';
+
+  type Chosen = (choice: () => void) => (event: MouseEvent & { readonly currentTarget: HTMLButtonElement }) => void;
+
+  type Props = {
+    readonly anchor: HTMLElement;
+    readonly place: typeof menuPlace;
+    readonly label: string;
+    readonly onClose: () => void;
+    readonly closable: Closable;
+    readonly children: Snippet<[Chosen]>;
+  };
+
+  const { anchor, place, label, onClose, closable, children }: Props = $props();
+
+  const placed = (menu: HTMLDialogElement): void => {
+    const { top, left, maxHeight } = place({
+      button: anchor.getBoundingClientRect(),
+      menu: { width: menu.offsetWidth, height: menu.scrollHeight },
+      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
+    });
+    menu.style.setProperty('inset-block-start', `${top}px`);
+    menu.style.setProperty('inset-inline-start', `${left}px`);
+    menu.style.setProperty('max-block-size', `${maxHeight}px`);
+  };
+
+  const shown = (menu: HTMLDialogElement): (() => void) => {
+    menu.showPopover();
+    placed(menu);
+    menu.querySelector('button')?.focus();
+    const subscription = closable.closings.subscribe(() => menu.hidePopover());
+    return (): void => subscription.unsubscribe();
+  };
+
+  const toggled = (event: ToggleEvent): void => {
+    closable.onToggle(event.newState === 'open');
+    if (event.newState === 'closed') {
+      anchor.focus();
+      onClose();
+    }
+  };
+
+  const chosen: Chosen = (choice) => (event) => {
+    choice();
+    event.currentTarget.closest('dialog')?.hidePopover();
+  };
+</script>
+
+<dialog popover="auto" aria-label={label} ontoggle={toggled} {@attach shown}>
+  {@render children(chosen)}
+</dialog>
+
+<style>
+  dialog {
+    position: fixed;
+    inset: auto;
+    display: grid;
+    inline-size: 13.75rem;
+    padding: var(--space-1) 0;
+    margin: 0;
+    overflow: auto;
+    background: var(--surface);
+    border: 0;
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-float);
+  }
+
+  dialog:not(:popover-open) {
+    display: none;
+  }
+
+  dialog :global(button) {
+    min-block-size: 3rem;
+    padding: 0 var(--space-4);
+    font: inherit;
+    color: var(--text);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  dialog :global(button:hover) {
+    background: var(--surface-pressed);
+  }
+</style>

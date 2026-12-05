@@ -41,6 +41,8 @@ const closed: string[] = [];
 
 const closings = new Subject<void>();
 
+const SHORTCUT_ROW = `<ul aria-label="Shortcuts"></ul>`;
+
 const meta: Meta<typeof MyPlaces> = {
   component: MyPlaces,
   args: {
@@ -64,7 +66,8 @@ const meta: Meta<typeof MyPlaces> = {
       closed.push('closed');
     },
     closings,
-    customise: createRawSnippet(() => ({ render: () => '<button type="button">Customise the categories</button>' }))
+    customise: createRawSnippet(() => ({ render: () => '<button type="button">Customise the categories</button>' })),
+    shortcuts: createRawSnippet(() => ({ render: () => SHORTCUT_ROW }))
   }
 };
 
@@ -215,6 +218,15 @@ export const ForgetsRefusalOnceNameChanges: Story = {
 export const TellsThePlacesStayOnTheDevice: Story = {
   play: async () => {
     await expect(await screen.findByText('Your places stay on this device: no account, no server.')).toBeVisible();
+  }
+};
+
+export const ShowsTheShortcutsAboveTheLists: Story = {
+  play: async () => {
+    const lists = await screen.findByRole('region', { name: 'Lists' });
+    expect(screen.getByRole('list', { name: 'Shortcuts' }).compareDocumentPosition(lists)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
   }
 };
 
@@ -374,7 +386,7 @@ export const ShowsNoPlaceBeforeTheMapIsKnown: Story = {
 export const FramesTheMapOnThePlacesOfTheList: Story = {
   play: async () => {
     await openSunday();
-    expect(framings.at(-1)).toStrictEqual(SUNDAY.places.map(({ coordinates }) => coordinates));
+    await waitFor(() => expect(framings.at(-1)).toStrictEqual(SUNDAY.places.map(({ coordinates }) => coordinates)));
   }
 };
 

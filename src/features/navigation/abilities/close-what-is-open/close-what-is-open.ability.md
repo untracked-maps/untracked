@@ -171,6 +171,27 @@
 - When the visitor presses Escape
 - Then the "map menu" is still open
 
+### Scenario: The window of a shortcut closes before « Mes lieux »
+
+- Given the visitor has opened the "my places"
+- And the visitor has opened the "shortcut window"
+- When the visitor presses Escape
+- Then the "my places" is still open
+
+### Scenario: The menu of a shortcut closes before the search
+
+- Given the visitor has opened the "search"
+- And the visitor has opened the "shortcut menu"
+- When the visitor presses Escape
+- Then the "search" is still open
+
+### Scenario: The window of a shortcut closes before the menu it was opened from
+
+- Given the visitor has opened the "shortcut menu"
+- And the visitor has opened the "shortcut window"
+- When the visitor presses Escape
+- Then the "shortcut menu" is still open
+
 ### Scenario: The photos in full screen close before the window to save a place
 
 - Given the visitor has opened the "save window"

@@ -1,7 +1,7 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
 import { NEVER, of, Subject } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import type { ComponentProps } from 'svelte';
+import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Closable } from '#libraries/design/closable';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import type { ListEdit } from '../../domain/save-place';
@@ -218,5 +218,14 @@ export const OpensWhenNothingAsksItToClose: Story = {
   args: { closable: undefined },
   play: async (context) => {
     await expect(await opened(context)).toHaveAttribute('open');
+  }
+};
+
+export const AddsWhatElseCanHoldThePlace: Story = {
+  args: {
+    also: createRawSnippet((place: () => SavedPlace) => ({ render: (): string => `<p>Also for ${place().name}</p>` }))
+  },
+  play: async (context) => {
+    await expect(within(await opened(context)).getByText('Also for Grand Palais')).toBeVisible();
   }
 };

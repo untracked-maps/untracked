@@ -20,6 +20,7 @@ type Visit = {
 const ELEMENTS: Readonly<Record<string, Closable>> = {
   about: 'about',
   'photo viewer': 'photo viewer',
+  'shortcut window': 'shortcut window',
   'save window': 'save window',
   'map menu': 'map menu',
   'categories editor': 'categories editor',
@@ -28,6 +29,7 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   place: 'place',
   district: 'district',
   'moment menu': 'moment menu',
+  'shortcut menu': 'shortcut menu',
   'my places': 'my places',
   'kind list': 'kind list',
   search: 'search'

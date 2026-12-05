@@ -4,6 +4,7 @@
     BehaviorSubject,
     combineLatest,
     defer,
+    delay,
     filter,
     first,
     map,
@@ -57,6 +58,15 @@
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
+  import type { ShortcutEdit } from '#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts';
+  import type { Shortcuts } from '#features/my-places/abilities/keep-shortcuts/domain/shortcuts';
+  import type {
+    ShownShortcuts,
+    WindowMode
+  } from '#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter';
+  import ShortcutChoices from '#features/my-places/abilities/keep-shortcuts/ui/slots/shortcut-choices.slot.svelte';
+  import ShortcutRow from '#features/my-places/abilities/keep-shortcuts/ui/slots/shortcut-row.slot.svelte';
+  import ShortcutWindow from '#features/my-places/abilities/keep-shortcuts/ui/slots/shortcut-window.slot.svelte';
   import type { ListInUse } from '#features/my-places/abilities/save-place/domain/lists-in-use';
   import type { ListEdit } from '#features/my-places/abilities/save-place/domain/save-place';
   import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
@@ -305,6 +315,75 @@
 
   const listsFramed = new Subject<readonly [Coordinates, ...Coordinates[]]>();
 
+  const SHORTCUT_WINDOW = 'shortcut-window';
+
+  const shortcutEdits = new Subject<ShortcutEdit>();
+
+  const shortcutWindows = new Subject<WindowMode>();
+
+  const searchFocusings = new Subject<void>();
+
+  const NO_SHORTCUTS: ShownShortcuts = { shortcuts: { own: [] }, waiting: false, named: () => [] };
+
+  const shownShortcuts: Observable<ShownShortcuts> = browser
+    ? defer(async () => {
+        const [{ keepShortcuts }, { localShortcuts }, { shownShortcuts: shownOf }] = await Promise.all([
+          import('#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts'),
+          import('#features/my-places/abilities/keep-shortcuts/implementation/browser/local-shortcuts'),
+          import('#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter')
+        ]);
+        return keepShortcuts(localShortcuts(localStorage))({ edits: shortcutEdits }).pipe(map(shownOf));
+      }).pipe(
+        switchMap((shortcuts) => shortcuts),
+        shareReplay({ bufferSize: 1, refCount: true })
+      )
+    : of(NO_SHORTCUTS);
+
+  const keptShortcuts: Observable<Shortcuts> = shownShortcuts.pipe(map(({ shortcuts }) => shortcuts));
+
+  const shortcutsNamedFor: Observable<(place: SavedPlace) => readonly string[]> = shownShortcuts.pipe(
+    map(({ named }) => named)
+  );
+
+  const shortcutWaiting = new BehaviorSubject(false);
+
+  const shortcutChosen = new Subject<void>();
+
+  const editShortcuts = (edit: ShortcutEdit): void => {
+    shortcutEdits.next(edit);
+    if (edit.kind === 'asked') {
+      closeMyPlaces();
+      searchFocusings.next();
+    }
+  };
+
+  const tellShortcuts = ({ waiting, told }: ShownShortcuts): void => {
+    shortcutWaiting.next(waiting);
+    tellUndoable(told, () => shortcutEdits.next({ kind: 'undone' }));
+  };
+
+  const openShortcut = (place: SavedPlace): void => {
+    const { id, name, kind, address, coordinates } = place;
+    if (kind !== undefined && address !== undefined && (kind === 'address' || kind === 'street')) {
+      data.openChosen({ id, name, kind, address, coordinates }, 'search');
+    } else {
+      data.places.open({ id, from: 'map', known: place });
+    }
+  };
+
+  const searchOpened = (open: boolean): void => {
+    data.closing.of('search').onToggle(open);
+    if (!open) {
+      shortcutEdits.next({ kind: 'abandoned' });
+    }
+  };
+
+  const searchFocused: Observable<void> = searchFocusings.pipe(delay(0));
+
+  const windowRequests: Observable<WindowMode> = shortcutWindows.pipe(delay(0));
+
+  const openShortcutWindow = (mode: WindowMode): void => shortcutWindows.next(mode);
+
   const openPlaceId: Observable<string | undefined> = $derived(
     data.places.sheet.pipe(map((sheet) => openedPlaceOf(sheet)?.id))
   );
@@ -339,15 +418,15 @@
 
   const closeMyPlaces = (): void => myPlacesOpen.next(false);
 
-  const tellSaved = ({ told }: ShownLists): void => {
+  const tellUndoable = (told: ToldNotice | undefined, undo: () => void): void => {
     if (told !== undefined) {
       data.notices.tell(
-        told.undoable
-          ? { text: told.text, action: { label: m.notice_undo(), run: () => listEdits.next({ kind: 'undone' }) } }
-          : { text: told.text }
+        told.undoable ? { text: told.text, action: { label: m.notice_undo(), run: undo } } : { text: told.text }
       );
     }
   };
+
+  const tellSaved = ({ told }: ShownLists): void => tellUndoable(told, () => listEdits.next({ kind: 'undone' }));
 
   const whereFinder = defer(() => data.search.loadWhereFinder()).pipe(shareReplay(1));
 
@@ -399,6 +478,11 @@
   const choosePlace =
     (from: 'search' | 'kind list') =>
     (place: RecentPlace): void => {
+      if (from === 'search' && shortcutWaiting.getValue()) {
+        shortcutEdits.next({ kind: 'chosen', place });
+        shortcutChosen.next();
+        return;
+      }
       chosenPlaces.next(place);
       data.openChosen(place, from);
       if (from === 'search') {
@@ -492,6 +576,15 @@
         switchMap(() => shownLists),
         tap(tellSaved)
       ),
+      merge(
+        placeSheetState.pipe(filter(({ status }) => status === 'open')),
+        myPlacesOpen.pipe(filter(Boolean)),
+        searchWakes
+      ).pipe(
+        take(1),
+        switchMap(() => shownShortcuts),
+        tap(tellShortcuts)
+      ),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(views, data.closing.steps, data.links.kept),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
@@ -566,14 +659,15 @@
     <SearchPlaces
       state={placeSearch.states}
       onEnter={enter}
-      leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')))}
+      leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')), shortcutChosen)}
       onWake={wakeSearch}
       onQuery={searchFor}
       onChoose={choosePlace('search')}
       answered={categoryNamed}
       ready={browser}
-      onOpen={data.closing.of('search').onToggle}
+      onOpen={searchOpened}
       closings={data.closing.of('search').closings}
+      focusings={searchFocused}
       {typedHints}
     >
       {#snippet lead(panel)}
@@ -587,6 +681,14 @@
         />
       {/snippet}
       {#snippet suggestions(panel)}
+        <ShortcutRow
+          shortcuts={keptShortcuts}
+          onEdit={editShortcuts}
+          onOpen={openShortcut}
+          onWindow={openShortcutWindow}
+          vibrate={data.places.vibrate}
+          menu={data.closing.of('shortcut menu')}
+        />
         <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
         <SearchExamples {examples} onChoose={panel.type} />
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
@@ -641,10 +743,26 @@
       onSheetHeight={data.sheetHeights.of('my places')}
       closings={data.closing.of('my places').closings}
     >
+      {#snippet shortcuts()}
+        <ShortcutRow
+          shortcuts={keptShortcuts}
+          onEdit={editShortcuts}
+          onOpen={openShortcut}
+          onWindow={openShortcutWindow}
+          vibrate={data.places.vibrate}
+          menu={data.closing.of('shortcut menu')}
+        />
+      {/snippet}
       {#snippet customise()}
         <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
       {/snippet}
     </MyPlaces>
+    <ShortcutWindow
+      id={SHORTCUT_WINDOW}
+      requests={windowRequests}
+      onEdit={editShortcuts}
+      closable={data.closing.of('shortcut window')}
+    />
     <CategoriesEditor
       id={CATEGORIES_EDITOR}
       choice={categoryChoice}
@@ -688,10 +806,10 @@
         <PhotoStrip photos={data.photos} {name} source={photoSource} closable={data.closing.of('photo viewer')} />
       {/snippet}
       {#snippet save(place: SavedPlace)}
-        <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} />
+        <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
       {#snippet saved(place: SavedPlace)}
-        <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} />
+        <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
     </PlaceSheetCard>
     <SaveWindow
@@ -700,7 +818,17 @@
       place={$placeSheetState.status === 'open' ? $placeSheetState.place : undefined}
       onEdit={editLists}
       closable={data.closing.of('save window')}
-    />
+    >
+      {#snippet also(place: SavedPlace)}
+        <ShortcutChoices
+          {place}
+          shortcuts={keptShortcuts}
+          dialog={SAVE_WINDOW}
+          onEdit={editShortcuts}
+          onOther={(chosen): void => openShortcutWindow({ kind: 'add', place: chosen })}
+        />
+      {/snippet}
+    </SaveWindow>
   {/snippet}
   {#snippet spotSheet()}
     <SpotCard
