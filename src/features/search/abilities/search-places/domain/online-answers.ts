@@ -1,8 +1,7 @@
 import { first, map, type Observable, takeUntil, timer } from 'rxjs';
-import { kilometresBetween } from '../../../domain/distance';
 import type { Found } from '../../../domain/found';
 import type { Coordinates } from '../../../domain/place';
-import { normalised } from '../../../domain/text';
+import { isDouble } from './doubles';
 
 type SearchOnline = (query: string, near: Coordinates) => Observable<readonly Found[]>;
 
@@ -28,21 +27,7 @@ const PATIENCE_WITH_DATA = 4000;
 
 const PATIENCE_ELSEWHERE = 10_000;
 
-const SAME_SPOT_IN_METRES = 250;
-
-const METRES_PER_KILOMETRE = 1000;
-
 const FARTHEST_IN_DEGREES = 25;
-
-const isDouble =
-  (local: readonly Found[]) =>
-  (online: Found): boolean =>
-    local.some(
-      (known) =>
-        known.id === online.id ||
-        (normalised(known.name) === normalised(online.name) &&
-          Math.round(kilometresBetween(known.coordinates, online.coordinates) * METRES_PER_KILOMETRE) < SAME_SPOT_IN_METRES)
-    );
 
 const isNear =
   (near: Coordinates) =>
