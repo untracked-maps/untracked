@@ -1,3 +1,9 @@
+# [1.53.0](https://github.com/untracked-maps/untracked/compare/v1.52.0...v1.53.0) (2026-12-05)
+
+### Features
+
+* my places in the search (step 40) ([#320](https://github.com/untracked-maps/untracked/issues/320)) ([fa6f47c](https://github.com/untracked-maps/untracked/commit/fa6f47c67f4fd99a8a8470de266745925bbb3879)), closes [#319](https://github.com/untracked-maps/untracked/issues/319)
+
 # [1.52.0](https://github.com/untracked-maps/untracked/compare/v1.51.0...v1.52.0) (2026-12-05)
 
 ### Features
