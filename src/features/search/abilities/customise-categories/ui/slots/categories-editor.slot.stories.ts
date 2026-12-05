@@ -54,10 +54,11 @@ const recording: Partial<ComponentProps<typeof CategoriesEditor>> = {
 
 const lastEdit = (): CategoryEdit | undefined => edits.at(-1);
 
-export const KeepsMyPlacesInTheRowWithoutSwitch: Story = {
-  args: { choice: of([{ category: 'my-places' }, ...CHOICE]) },
+export const HidesMyPlacesSwitchedOff: Story = {
+  args: { ...recording, choice: of([{ category: 'my-places' }, ...CHOICE]) },
   play: async (context) => {
-    expect(within(await opened(context)).queryByRole('switch', { name: 'Show My places' })).toBeNull();
+    await context.userEvent.click(within(await opened(context)).getByRole('switch', { name: 'Show My places' }));
+    await waitFor(() => expect(lastEdit()).toEqual({ kind: 'shown', category: 'my-places', shown: false }));
   }
 };
 

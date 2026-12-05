@@ -10,9 +10,9 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import type { CategoryChoice, CategoryKey } from '../../../domain/categories';
+import { type CategoryChoice, type CategoryKey, MY_PLACES } from '../../../domain/categories';
 import type { Where, Zone } from '../../../domain/zone';
-import type { FindCategory, Request } from './category-words';
+import type { CategoryRequest, FindCategory, Request } from './category-words';
 import type { TableFilter } from './list-filters';
 import type { WallClock, When } from './moments';
 
@@ -43,6 +43,8 @@ type NamedCategory = (
 ) &
   Asked;
 
+type Named = NamedCategory | (Asked & { readonly category: typeof MY_PLACES });
+
 const UNTIMED: readonly CategoryKey[] = ['metro'];
 
 const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
@@ -60,7 +62,7 @@ const loadedOnWake = <Finder>(load: () => Observable<Finder>, wake: Observable<v
 const finderOnWake = (loadCategoryFinder: LoadCategoryFinder, wake: Observable<void>): Observable<FindCategory> =>
   loadedOnWake(loadCategoryFinder, wake, FINDS_NOTHING);
 
-const askedOf = ({ category, when, criteria, dish }: Request): NamedCategory =>
+const askedOf = ({ category, when, criteria, dish }: CategoryRequest): NamedCategory =>
   UNTIMED.includes(category)
     ? { category }
     : {
@@ -70,25 +72,27 @@ const askedOf = ({ category, when, criteria, dish }: Request): NamedCategory =>
         ...(dish === undefined ? {} : { dish })
       };
 
+const namedBy = (request: Request): Named => (request.category === MY_PLACES ? { category: MY_PLACES } : askedOf(request));
+
 const namedOf = (
   findCategory: FindCategory,
   [typed, chosen, where, clock]: readonly [string, CategoryChoice, Where | undefined, WallClock]
-): NamedCategory | undefined => {
+): Named | undefined => {
   const request = findCategory(typed, chosen, clock);
   if (request !== undefined || where === undefined) {
-    return request === undefined ? undefined : askedOf(request);
+    return request === undefined ? undefined : namedBy(request);
   }
   const zoned = findCategory(where.what, chosen, clock);
-  if (zoned === undefined) {
+  if (zoned === undefined || zoned.category === MY_PLACES) {
     return undefined;
   }
   const asked = askedOf(zoned);
   return 'zone' in where ? { ...asked, zone: where.zone } : { ...asked, unknown: where.unknown };
 };
 
-const keyOf = (named: NamedCategory | undefined): string => JSON.stringify([named]);
+const keyOf = (named: Named | undefined): string => JSON.stringify([named]);
 
-const isSame = (first: NamedCategory | undefined, second: NamedCategory | undefined): boolean => keyOf(first) === keyOf(second);
+const isSame = (first: Named | undefined, second: Named | undefined): boolean => keyOf(first) === keyOf(second);
 
 const namedCategory =
   ({ loadCategoryFinder }: NamedCategoryPorts) =>
@@ -98,7 +102,7 @@ const namedCategory =
     choice,
     where = of(undefined),
     clock = of(SUNDAY_MIDNIGHT)
-  }: NamedCategoryInputs): Observable<NamedCategory | undefined> =>
+  }: NamedCategoryInputs): Observable<Named | undefined> =>
     combineLatest([finderOnWake(loadCategoryFinder, wake), query, choice, where.pipe(startWith(undefined)), clock]).pipe(
       map(([findCategory, ...asked]) => namedOf(findCategory, asked)),
       startWith(undefined),
@@ -106,4 +110,4 @@ const namedCategory =
       shareReplay({ bufferSize: 1, refCount: true })
     );
 
-export { finderOnWake, type LoadCategoryFinder, loadedOnWake, type NamedCategory, namedCategory };
+export { finderOnWake, type LoadCategoryFinder, loadedOnWake, type Named, type NamedCategory, namedCategory };

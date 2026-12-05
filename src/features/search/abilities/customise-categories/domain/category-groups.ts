@@ -1,4 +1,4 @@
-import type { CategoryKey } from '../../../domain/categories';
+import { MY_PLACES, type RowKey } from '../../../domain/categories';
 
 const GROUP_KEYS = [
   'food-and-drink',
@@ -13,7 +13,7 @@ const GROUP_KEYS = [
 
 type GroupKey = (typeof GROUP_KEYS)[number];
 
-const CATEGORY_GROUPS: Readonly<Record<GroupKey, readonly [CategoryKey, ...CategoryKey[]]>> = {
+const CATEGORY_GROUPS: Readonly<Record<GroupKey, readonly [RowKey, ...RowKey[]]>> = {
   'food-and-drink': ['restaurants', 'cafes', 'bars', 'fast-food', 'bakeries', 'ice-cream', 'chocolate', 'delis', 'nightclubs'],
   groceries: ['groceries', 'markets', 'greengrocers', 'cheese', 'butchers', 'wine'],
   shops: ['clothes', 'bookshops', 'newsagents', 'florists', 'diy', 'phones', 'toys', 'stationery', 'music'],
@@ -32,11 +32,11 @@ const CATEGORY_GROUPS: Readonly<Record<GroupKey, readonly [CategoryKey, ...Categ
   'health-and-animals': ['pharmacies', 'doctors', 'hospitals', 'vets', 'pet-shops'],
   'culture-and-outings': ['museums', 'monuments', 'cinemas', 'theatres', 'libraries', 'places-of-worship', 'escape-games'],
   'sport-and-outdoors': ['parks', 'playgrounds', 'gyms', 'swimming-pools', 'cemeteries'],
-  'getting-around': ['metro', 'bikes', 'fuel', 'charging', 'car-parks', 'toilets', 'drinking-water', 'hotels']
+  'getting-around': [MY_PLACES, 'metro', 'bikes', 'fuel', 'charging', 'car-parks', 'toilets', 'drinking-water', 'hotels']
 };
 
-const categoriesOf = (group: GroupKey): readonly CategoryKey[] => CATEGORY_GROUPS[group];
+const categoriesOf = (group: GroupKey): readonly RowKey[] => CATEGORY_GROUPS[group];
 
-const EDITABLE: readonly CategoryKey[] = GROUP_KEYS.flatMap(categoriesOf);
+const EDITABLE: readonly RowKey[] = GROUP_KEYS.flatMap(categoriesOf);
 
 export { categoriesOf, EDITABLE, GROUP_KEYS, type GroupKey };

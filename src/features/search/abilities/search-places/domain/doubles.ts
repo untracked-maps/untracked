@@ -20,4 +20,4 @@ const isDouble =
   (other: Spotted): boolean =>
     known.some((one) => isSameAs(one)(other));
 
-export { isDouble };
+export { isDouble, isSameAs };

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { firstValueFrom, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import type { CategoryChoice, CategoryKey } from '../../domain/categories';
+import type { CategoryChoice, CategoryKey, RowKey } from '../../domain/categories';
 import type { Coordinates, LoadPlaces, Place } from '../../domain/place';
 import type { Where, Zone } from '../../domain/zone';
 import { categoryNamedIn } from './domain/category-words';
 import type { ListChoice } from './domain/list-choice';
 import type { WallClock } from './domain/moments';
-import { type NamedCategory, namedCategory } from './domain/named-category';
+import { type Named, namedCategory } from './domain/named-category';
 import { zoneFramedAt } from './domain/places-found';
 import type { MapArea } from './domain/places-in-area';
 import { type KindSearch, searchByType } from './domain/search-by-type';
@@ -17,8 +17,8 @@ import { prerenderedPlacesIn } from './implementation/prerendered/prerendered-pl
 type ZoneWorld = World & {
   loadPlaces: LoadPlaces;
   where: Where | undefined;
-  namedInZone: NamedCategory | undefined;
-  named: CategoryKey | undefined;
+  namedInZone: Named | undefined;
+  named: RowKey | undefined;
   choice: CategoryChoice | undefined;
   clock: WallClock | undefined;
   search: KindSearch;

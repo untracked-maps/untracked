@@ -1,17 +1,19 @@
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, rowOf } from '../../../domain/categories';
+import { type CategoryChoice, type CategoryKey, MY_PLACES, ROW_KEYS, type RowKey, rowOf } from '../../../domain/categories';
 import { normalised, wordsIn } from '../../../domain/text';
 import CATEGORY_WORDS from './category-words.json' with { type: 'json' };
 import type { TableFilter } from './list-filters';
 import type { WallClock, When } from './moments';
 import { whenTyped } from './typed-moment';
-import { typedOf } from './typed-request';
+import { type Typed, typedOf } from './typed-request';
 
-type Request = {
+type CategoryRequest = {
   readonly category: CategoryKey;
   readonly when?: When;
   readonly criteria?: readonly TableFilter[];
   readonly dish?: string;
 };
+
+type Request = CategoryRequest | (Omit<CategoryRequest, 'category'> & { readonly category: typeof MY_PLACES });
 
 type FindCategory = (query: string, choice: CategoryChoice, clock?: WallClock) => Request | undefined;
 
@@ -20,11 +22,11 @@ const DISH_CATEGORY: CategoryKey = 'restaurants';
 const SUNDAY_MIDNIGHT: WallClock = { weekday: 0, minutes: 0 };
 
 type Vocabulary = {
-  readonly category: CategoryKey;
+  readonly category: RowKey;
   readonly words: ReadonlySet<string>;
 };
 
-const PHRASES: Readonly<Record<CategoryKey, readonly string[]>> = CATEGORY_WORDS.categories;
+const PHRASES: Readonly<Record<RowKey, readonly string[]>> = CATEGORY_WORDS.categories;
 
 const FILLERS: ReadonlySet<string> = new Set(CATEGORY_WORDS.fillers.map(normalised));
 
@@ -34,7 +36,7 @@ const isMeaningful = (word: string): boolean => !isFiller(word);
 
 const wordsOf = (text: string): readonly string[] => wordsIn(normalised(text));
 
-const VOCABULARIES: readonly Vocabulary[] = CATEGORY_KEYS.map((category) => ({
+const VOCABULARIES: readonly Vocabulary[] = ROW_KEYS.map((category) => ({
   category,
   words: new Set(PHRASES[category].flatMap(wordsOf).filter(isMeaningful))
 }));
@@ -59,7 +61,7 @@ const isNamedIn =
   ({ words }: Vocabulary): boolean =>
     typed.some((word) => words.has(word)) && typed.every((word) => words.has(word) || FILLERS.has(word));
 
-const categoryOf = (words: readonly string[], choice: CategoryChoice, dish: string | undefined): CategoryKey | undefined => {
+const categoryOf = (words: readonly string[], choice: CategoryChoice, dish: string | undefined): RowKey | undefined => {
   const named = inOrderOf(choice).find(isNamedIn(words))?.category;
   if (dish === undefined) {
     return named;
@@ -73,21 +75,25 @@ const isCategoryWord = (word: string): boolean => CATEGORY_WORDS_ALL.has(word);
 
 const isNothing = (): boolean => false;
 
+const requestOf = (category: RowKey, { moment, criteria, dish }: Typed, clock: WallClock): Request | undefined => {
+  if (category === MY_PLACES) {
+    return moment === undefined && criteria.length === 0 ? { category } : undefined;
+  }
+  return {
+    category,
+    ...(moment === undefined ? {} : { when: whenTyped(moment, clock) }),
+    ...(criteria.length === 0 ? {} : { criteria }),
+    ...(dish === undefined ? {} : { dish })
+  };
+};
+
 const categoryNamedIn: FindCategory = (query, choice, clock = SUNDAY_MIDNIGHT) => {
   const words = wordsOf(query);
   const kept = typedOf(words, isCategoryWord);
   const keptCategory = categoryOf(kept.rest, choice, kept.dish);
   const typed = keptCategory === undefined ? typedOf(words, isNothing) : kept;
-  const { rest, moment, criteria, dish } = typed;
-  const category = keptCategory ?? categoryOf(rest, choice, dish);
-  return category === undefined
-    ? undefined
-    : {
-        category,
-        ...(moment === undefined ? {} : { when: whenTyped(moment, clock) }),
-        ...(criteria.length === 0 ? {} : { criteria }),
-        ...(dish === undefined ? {} : { dish })
-      };
+  const category = keptCategory ?? categoryOf(typed.rest, choice, typed.dish);
+  return category === undefined ? undefined : requestOf(category, typed, clock);
 };
 
-export { categoryNamedIn, type FindCategory, type Request };
+export { type CategoryRequest, categoryNamedIn, type FindCategory, type Request };

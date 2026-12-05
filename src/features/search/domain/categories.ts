@@ -154,7 +154,6 @@ const nameGivenIn = (choice: CategoryChoice, category: RowKey): string | undefin
   choice.find((customised) => customised.category === category)?.name;
 
 export {
-  CATEGORY_KEYS,
   type CategoryChoice,
   type CategoryKey,
   CHIPS,

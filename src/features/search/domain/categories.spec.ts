@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORY_KEYS, type CategoryChoice, type CategoryKey, CHIPS, kindsOf, nameGivenIn, rowOf } from './categories';
+import { type CategoryChoice, type CategoryKey, CHIPS, kindsOf, nameGivenIn, ROW_KEYS, rowOf } from './categories';
 import type { PlaceKind } from './place';
 
 const KINDS: readonly (readonly [CategoryKey, readonly PlaceKind[]])[] = [
@@ -65,16 +65,16 @@ const KINDS: readonly (readonly [CategoryKey, readonly PlaceKind[]])[] = [
 ];
 
 describe('categories', () => {
-  it('are fifty-nine, besides « Mes lieux », which gathers no kind of place', () => {
-    expect(CATEGORY_KEYS).toHaveLength(59);
+  it('are sixty with « Mes lieux », which gathers no kind of place', () => {
+    expect(ROW_KEYS).toHaveLength(60);
   });
 
-  it('start with restaurants, in the order of the former app', () => {
-    expect(CATEGORY_KEYS[0]).toBe('restaurants');
+  it('start with restaurants after « Mes lieux », in the order of the former app', () => {
+    expect(ROW_KEYS[1]).toBe('restaurants');
   });
 
   it('end with hotels, in the order of the former app', () => {
-    expect(CATEGORY_KEYS.at(-1)).toBe('hotels');
+    expect(ROW_KEYS.at(-1)).toBe('hotels');
   });
 
   it.each(KINDS)('gather the places of %s of kinds %j', (category, kinds) => {

@@ -134,3 +134,31 @@ describe('category named in a query, with the choice of the visitor', () => {
     expect(categoryNamedIn('repairs bar', [{ category: 'cafes', name: 'Mes repairs' }])).toBeUndefined();
   });
 });
+
+describe('my places named in a query', () => {
+  it('are named by their words alone', () => {
+    expect(categoryNamedIn('mes favoris', [])).toStrictEqual({ category: 'my-places' });
+  });
+
+  it('are named by the name the visitor gave them', () => {
+    expect(categoryNamedIn('Mes coins', [{ category: 'my-places', name: 'Mes coins' }])).toStrictEqual({
+      category: 'my-places'
+    });
+  });
+
+  it('are not named with a moment', () => {
+    expect(categoryNamedIn('favoris ouverts', [])).toBeUndefined();
+  });
+
+  it('are not named with a criterion', () => {
+    expect(categoryNamedIn('favoris avec terrasse', [])).toBeUndefined();
+  });
+
+  it('come before the other places named by the same word', () => {
+    expect(categoryNamedIn('lieux', [])?.category).toBe('my-places');
+  });
+
+  it('leave a category named by more words', () => {
+    expect(categoryNamedIn('lieux de culte', [])?.category).toBe('places-of-worship');
+  });
+});

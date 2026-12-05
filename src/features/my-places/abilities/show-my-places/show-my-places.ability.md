@@ -172,3 +172,32 @@
   | Musées  | 1    | Louvre | yes    |
 - When the visitor chooses a category listing "Louvre"
 - Then the map shows none of my places
+
+## Rule: The search knows every saved place, with one of its lists, even off the map
+
+### Scenario: The search tells the list of each saved place
+
+- Given the lists on this device
+  | list    | used | places               |
+  | ------- | ---- | -------------------- |
+  | Favoris |      | Grand Palais, Louvre |
+  | Musées  | 1    | Louvre, Orsay        |
+- Then the search knows my places "Grand Palais in Favoris, Louvre in Favoris, Orsay in Musées"
+
+### Scenario: The search knows the places of a hidden list
+
+- Given the lists on this device
+  | list    | used | places       | hidden |
+  | ------- | ---- | ------------ | ------ |
+  | Favoris |      | Grand Palais |        |
+  | Musées  | 1    | Louvre       | yes    |
+- Then the search knows my places "Grand Palais in Favoris, Louvre in Musées"
+
+### Scenario: The search knows my places hidden on the map
+
+- Given the lists on this device
+  | list    | used | places       |
+  | ------- | ---- | ------------ |
+  | Favoris |      | Grand Palais |
+- When the visitor hides their places on the map
+- Then the search knows my places "Grand Palais in Favoris"

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { NEVER, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
-import { CATEGORY_KEYS, type CategoryKey } from '../../domain/categories';
+import { type CategoryKey, MY_PLACES, ROW_KEYS } from '../../domain/categories';
 import type { Found } from '../../domain/found';
 import type { Place } from '../../domain/place';
 import type { Where } from '../../domain/zone';
@@ -24,7 +24,7 @@ type EnteredWorld = World & {
 
 const ZONE_HALF_SIDE = 0.05;
 
-const KEYS: ReadonlySet<string> = new Set(CATEGORY_KEYS);
+const KEYS: ReadonlySet<string> = new Set(ROW_KEYS.filter((key) => key !== MY_PLACES));
 
 const isCategoryKey = (key: string): key is CategoryKey => KEYS.has(key);
 

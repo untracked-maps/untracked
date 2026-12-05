@@ -1,5 +1,5 @@
 import { filter, map, type Observable, share, switchMap, take, withLatestFrom } from 'rxjs';
-import type { CategoryKey } from '../../../domain/categories';
+import type { RowKey } from '../../../domain/categories';
 import type { Found } from '../../../domain/found';
 import type { Coordinates } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
@@ -17,7 +17,7 @@ const unitedWith =
     ...shown.filter((found) => !candidates.some(({ id }) => id === found.id))
   ];
 
-type EnteredSeen = readonly [string, CategoryKey | undefined, Coordinates, Where | undefined, SearchState];
+type EnteredSeen = readonly [string, RowKey | undefined, Coordinates, Where | undefined, SearchState];
 
 const enteredWith =
   (index$: Observable<Index>) =>
@@ -42,7 +42,7 @@ const enteredWith =
     );
 
 type EnteredSources = readonly [
-  Observable<CategoryKey | undefined>,
+  Observable<RowKey | undefined>,
   Observable<Coordinates>,
   Observable<Where | undefined>,
   Observable<SearchState>

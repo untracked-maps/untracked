@@ -37,7 +37,7 @@ const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => e
 
 const kindsOf =
   ({ hot, cold }: Helpers) =>
-  ({ wake = 'w', query, loadCategoryFinder, choice = [] }: Inputs): Observable<CategoryKey | undefined> =>
+  ({ wake = 'w', query, loadCategoryFinder, choice = [] }: Inputs): Observable<RowKey | undefined> =>
     namedCategory({
       loadCategoryFinder: loadCategoryFinder ?? ((): Observable<FindCategory> => cold('f', { f: findCategory }))
     })({

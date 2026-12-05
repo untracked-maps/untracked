@@ -7,9 +7,11 @@ import { PLACE_KINDS, type Place } from '../../domain/place';
 import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
 import { onlineAnswers, type SearchOnline } from './domain/online-answers';
+import { mineOf } from './domain/saved-places';
 import { searchPlaces } from './domain/search-places';
-import type { FindPlaces, SearchState } from './domain/search-state';
+import type { FindPlaces, SavedPlace, SearchState } from './domain/search-state';
 import { miniSearchIndex } from './implementation/minisearch/minisearch-index';
+import { searchableIndexOf } from './implementation/minisearch/searchable-index';
 
 type SearchPlacesWorld = World & {
   places: readonly Place[];
@@ -21,6 +23,7 @@ type SearchPlacesWorld = World & {
   where?: Where;
   searchOnline?: SearchOnline;
   covered?: boolean;
+  saved?: readonly SavedPlace[];
   told: readonly SearchState[];
 };
 
@@ -104,13 +107,15 @@ const searched = (world: SearchPlacesWorld, typed: string, texts: Readonly<Recor
       loadPlaces: world.loadPlaces,
       indexPlaces: () => of(world.findPlaces),
       loadBearing: () => of(bearsEveryWord),
-      ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => covered })) })
+      ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => covered })) }),
+      indexMine: mineOf((places) => of(searchableIndexOf(places)))
     })({
       wake: of(undefined),
       query: cold(typed, texts),
       mapView: world.mapView,
       category: of(world.category),
-      where: of(world.where)
+      where: of(world.where),
+      saved: of(world.saved ?? [])
     }).states.subscribe((state) => {
       told.push(state);
     });

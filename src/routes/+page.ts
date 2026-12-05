@@ -89,7 +89,9 @@ import { prerenderedPlaceTags } from '#features/search/abilities/search-by-type/
 import { prerenderedPlacesIn } from '#features/search/abilities/search-by-type/implementation/prerendered/prerendered-places-in-area';
 import { type ChoiceOrigin, chosenOpened } from '#features/search/abilities/search-places/domain/chosen-place';
 import type { IndexPlaces, LoadBearing, LoadOnline } from '#features/search/abilities/search-places/domain/search-places';
+import type { IndexMine } from '#features/search/abilities/search-places/domain/search-state';
 import { lazyBearing } from '#features/search/abilities/search-places/implementation/lazy/lazy-bearing';
+import { lazyMine } from '#features/search/abilities/search-places/implementation/lazy/lazy-mine';
 import { lazyOnline } from '#features/search/abilities/search-places/implementation/lazy/lazy-online';
 import { miniSearchIndex } from '#features/search/abilities/search-places/implementation/minisearch/minisearch-index';
 import type { KnownOutline } from '#features/search/domain/outline';
@@ -128,6 +130,7 @@ type SearchSources = {
   readonly loadBearing: LoadBearing;
   readonly loadOnline: LoadOnline;
   readonly loadWhereFinder: LoadWhereFinder;
+  readonly indexMine: IndexMine;
 };
 
 type PlaceSheets = {
@@ -362,7 +365,8 @@ const searchSources = ({ fetchPlaces, areas }: CoveredPlaces): SearchSources => 
     indexPlaces: (places) => withAddresses(miniSearchIndex(places)),
     loadBearing: lazyBearing,
     loadOnline: lazyOnline(loadPlaces, isCovered(areas), getLocale()),
-    loadWhereFinder: lazyWhereFinder(loadPlaces, prerenderedOutlines(fetchFile, resolve('/data/districts.json')))
+    loadWhereFinder: lazyWhereFinder(loadPlaces, prerenderedOutlines(fetchFile, resolve('/data/districts.json'))),
+    indexMine: lazyMine(miniSearchIndex)
   };
 };
 

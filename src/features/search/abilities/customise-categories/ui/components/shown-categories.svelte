@@ -28,11 +28,7 @@
 <ul>
   {#each rows as row (row.category)}
     <li>
-      {#if row.hideable}
-        <CategorySwitch category={row.category} label={m.customise_categories_show({ nom: row.name })} on onSwitch={switched} />
-      {:else}
-        <span></span>
-      {/if}
+      <CategorySwitch category={row.category} label={m.customise_categories_show({ nom: row.name })} on onSwitch={switched} />
       <input
         type="text"
         value={row.name}

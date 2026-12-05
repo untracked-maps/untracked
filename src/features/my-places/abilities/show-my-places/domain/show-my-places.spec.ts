@@ -1,7 +1,7 @@
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
-import { type MyPlace, showMyPlaces } from './show-my-places';
+import { findMyPlaces, type MyPlace, showMyPlaces } from './show-my-places';
 
 const placeAt = (id: string, name: string, latitude = 48.8661): SavedPlace => ({
   id,
@@ -123,5 +123,20 @@ describe('a list hidden on the map', () => {
         { ...RESTAURANTS, used: 1, places: [LOUVRE] }
       ])
     ).toStrictEqual([inList(LOUVRE, RESTAURANTS)]);
+  });
+});
+
+describe('my places for the search', () => {
+  it('are the places of every list, hidden lists included', async () => {
+    expect(
+      await firstValueFrom(
+        findMyPlaces(
+          of([
+            { ...FAVOURITES, places: [PALAIS] },
+            { ...MUSEUMS, places: [LOUVRE], hidden: true }
+          ])
+        )
+      )
+    ).toStrictEqual([inList(PALAIS, FAVOURITES), inList(LOUVRE, MUSEUMS)]);
   });
 });

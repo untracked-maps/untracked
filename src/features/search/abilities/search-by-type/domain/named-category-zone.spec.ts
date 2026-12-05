@@ -1,17 +1,9 @@
 import { lastValueFrom, type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import type { CategoryKey } from '../../../domain/categories';
 import type { Where, Zone } from '../../../domain/zone';
-import type { FindCategory } from './category-words';
-import { type NamedCategory, namedCategory } from './named-category';
-
-const CATEGORIES: Readonly<Record<string, CategoryKey>> = { boulangerie: 'bakeries' };
-
-const findCategory: FindCategory = (query) => {
-  const category = CATEGORIES[query];
-  return category === undefined ? undefined : { category };
-};
+import type { FindCategory, Request } from './category-words';
+import { type Named, namedCategory } from './named-category';
 
 const ZONE: Zone = {
   name: 'Bastille',
@@ -19,7 +11,14 @@ const ZONE: Zone = {
   bounds: { west: 2.36, south: 48.84, east: 2.38, north: 48.86 }
 };
 
-const namedOf = (query: string, where: Where | undefined): Promise<NamedCategory | undefined> =>
+const REQUESTS: Readonly<Record<string, Request>> = {
+  boulangerie: { category: 'bakeries' },
+  favoris: { category: 'my-places' }
+};
+
+const findCategory: FindCategory = (query) => REQUESTS[query];
+
+const namedOf = (query: string, where: Where | undefined): Promise<Named | undefined> =>
   lastValueFrom(
     namedCategory({ loadCategoryFinder: () => of(findCategory) })({
       wake: of(undefined),
@@ -28,6 +27,16 @@ const namedOf = (query: string, where: Where | undefined): Promise<NamedCategory
       where: of(where)
     })
   );
+
+describe('my places named', () => {
+  it('are my places alone', async () => {
+    expect(await namedOf('favoris', undefined)).toStrictEqual({ category: 'my-places' });
+  });
+
+  it('are not named with a zone', async () => {
+    expect(await namedOf('favoris bastille', { what: 'favoris', zone: ZONE })).toBeUndefined();
+  });
+});
 
 describe('category named with a zone', () => {
   it('is the category of what the visitor looks for, in the zone', async () => {
@@ -73,7 +82,7 @@ const WHERE: Readonly<Record<string, Where>> = {
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
-const namedAlong = (where: Observable<Where | undefined>): Observable<NamedCategory | undefined> =>
+const namedAlong = (where: Observable<Where | undefined>): Observable<Named | undefined> =>
   namedCategory({ loadCategoryFinder: () => of(findCategory) })({
     wake: of(undefined),
     query: of('boulangerie dans la zone'),

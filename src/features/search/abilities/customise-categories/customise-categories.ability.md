@@ -22,19 +22,25 @@
 - When the visitor hides the category "metro"
 - Then the hidden categories start with "metro, bars, fast-food"
 
-## Rule: Mes lieux stays in the row, first unless the visitor moves it
+## Rule: Mes lieux comes first, unless the visitor moves it or hides it
 
-### Scenario: Mes lieux cannot be hidden
+### Scenario: The visitor hides Mes lieux
 
 - Given no choice of categories on this device
 - When the visitor hides the category "my-places"
-- Then the row of categories is "my-places, restaurants, cafes, metro, pharmacies"
+- Then the row of categories is "restaurants, cafes, metro, pharmacies"
 
-### Scenario: Hiding a whole group leaves Mes lieux
+### Scenario: Mes lieux hidden goes to the top of the hidden ones
+
+- Given no choice of categories on this device
+- When the visitor hides the category "my-places"
+- Then the hidden categories start with "my-places, bars, fast-food"
+
+### Scenario: Hiding a whole group hides Mes lieux with it
 
 - Given no choice of categories on this device
 - When the visitor hides every category of "getting-around"
-- Then the row of categories is "my-places, restaurants, cafes, pharmacies"
+- Then the row of categories is "restaurants, cafes, pharmacies"
 
 ### Scenario: The visitor moves Mes lieux
 
@@ -47,10 +53,10 @@
 - Given the categories "pharmacies, bakeries" shown on this device
 - Then the row of categories is "my-places, pharmacies, bakeries"
 
-### Scenario: Mes lieux kept hidden is shown
+### Scenario: Mes lieux kept hidden stays hidden
 
 - Given the categories "pharmacies" shown on this device, and "my-places" hidden
-- Then the row of categories is "pharmacies, my-places"
+- Then the row of categories is "pharmacies"
 
 ## Rule: A category shown joins the end of the row
 

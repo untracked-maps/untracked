@@ -50,6 +50,7 @@
     "à"
   ],
   "categories": {
+    "my-places": ["favoris", "favori", "enregistrés", "enregistré", "mes lieux", "liste", "listes"],
     "restaurants": [
       "restaurant",
       "restaurants",

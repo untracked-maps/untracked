@@ -76,8 +76,8 @@ describe('a category shown or hidden', () => {
     expect(await rowAfter([hide('cafes')])).toEqual(['my-places', 'restaurants', 'metro', 'pharmacies']);
   });
 
-  it('never leaves the row for Mes lieux', async () => {
-    expect(await rowAfter([hide('my-places')])).toEqual(DEFAULT_ROW);
+  it('leaves the row for Mes lieux once hidden', async () => {
+    expect(await rowAfter([hide('my-places')])).toEqual(['restaurants', 'cafes', 'metro', 'pharmacies']);
   });
 
   it('goes to the top of the hidden ones once hidden', async () => {

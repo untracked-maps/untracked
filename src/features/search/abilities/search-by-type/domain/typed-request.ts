@@ -115,4 +115,4 @@ const typedOf = (words: readonly string[], kept: (word: string) => boolean, type
     : typedOf(words.slice(match.size), kept, withPiece(typed, match.piece));
 };
 
-export { typedOf };
+export { type Typed, typedOf };

@@ -1,10 +1,9 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
   import { pictogramPath } from '#libraries/place-dots/place-dot';
-  import type { PlaceList } from '../../../../domain/place-lists';
 
   type Props = {
-    readonly list: PlaceList;
+    readonly list: { readonly icon: string; readonly colour: string };
     readonly small?: boolean;
   };
 
