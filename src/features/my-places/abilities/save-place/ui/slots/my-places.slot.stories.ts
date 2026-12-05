@@ -374,7 +374,7 @@ export const ShowsNoPlaceBeforeTheMapIsKnown: Story = {
 export const FramesTheMapOnThePlacesOfTheList: Story = {
   play: async () => {
     await openSunday();
-    expect(framings.at(-1)).toStrictEqual(SUNDAY.places.map(({ coordinates }) => coordinates));
+    await waitFor(() => expect(framings.at(-1)).toStrictEqual(SUNDAY.places.map(({ coordinates }) => coordinates)));
   }
 };
 
