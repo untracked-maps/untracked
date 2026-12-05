@@ -81,6 +81,12 @@ describe('reading the link of a list', () => {
   });
 });
 
+describe('a link of a list with padding', () => {
+  it('is read', async () => {
+    expect((await read(await linkOfJson({ ...LIST, name: 'Musées ????>>>>' })))?.name).toBe('Musées ????>>>>');
+  });
+});
+
 describe('a page', () => {
   it('reads nothing without a list', async () => {
     expect(await read('map=13/48.8566/2.3522')).toBeUndefined();
@@ -103,10 +109,6 @@ describe('a link of a list cut or garbled', () => {
 
   it('is refused when it is not written in base 64', async () => {
     await expect(read('list=%%%')).rejects.toThrow();
-  });
-
-  it('is read with padding', async () => {
-    expect((await read(await linkOfJson({ ...LIST, name: 'Musées ????>>>>' })))?.name).toBe('Musées ????>>>>');
   });
 });
 

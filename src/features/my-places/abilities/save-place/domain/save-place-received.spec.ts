@@ -87,7 +87,9 @@ describe('the name of a list received', () => {
       'Musées et jardins de la rive ga (shared)'
     );
   });
+});
 
+describe('a list received again', () => {
   it('adds the places it lacks to the list received before, keeping its look', async () => {
     const again = receiving({ ...RECEIVED, icon: 'cup', colour: '#1E8E3E', places: [ORSAY, LOUVRE] });
     expect((await listsAfter([FAVOURITES, MUSEUMS], [receiving(), again]))[2]).toStrictEqual({
@@ -98,8 +100,10 @@ describe('the name of a list received', () => {
       used: 3
     });
   });
+});
 
-  it('can be undone', async () => {
+describe('a list received then undone', () => {
+  it('leaves the lists as they were', async () => {
     expect(await listsAfter([FAVOURITES], [receiving(), { kind: 'undone' }])).toStrictEqual([FAVOURITES]);
   });
 });

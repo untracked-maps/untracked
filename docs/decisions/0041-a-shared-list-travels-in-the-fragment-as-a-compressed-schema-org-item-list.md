@@ -38,6 +38,8 @@ Chosen option: « A schema.org `ItemList` of `Place`, compressed with the browse
 - Good, because a cut or garbled link fails as a whole, never as a partial list.
 - Bad, because a long list gives a long link: no cap is set, and a messaging app may refuse or cut a very long one, which the receiver then refuses.
 - Bad, because the pictogram and the colour are not schema.org properties: they are written beside them, under names of the app.
+- Bad, because the address is written in the domain's postal address, whose street and house number stay apart where schema.org joins them in one street address.
+- Neutral, because base64url is written over the browser's base 64 by hand: the typed arrays' own base64url encoding is not yet widely available in browsers, and can replace it once it is.
 - Neutral, because the fragment holds either a view of the map or a list: the list replaces the view once shared, and leaves the address once added or closed.
 
 ### Confirmation
