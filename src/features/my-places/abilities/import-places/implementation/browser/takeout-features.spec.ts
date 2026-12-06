@@ -110,7 +110,11 @@ describe('reading the other files of an export', () => {
   });
 
   it('leaves out a JSON file that is no collection of features', () => {
-    expect(json('{"type":"Feature","features":[]}')).toStrictEqual({ lists: [], starred: [], labelled: [] });
+    expect(json('{"type":"Feature","features":[{"properties":{"name":"Domicile"}}]}')).toStrictEqual({
+      lists: [],
+      starred: [],
+      labelled: []
+    });
   });
 
   it('leaves out a collection without its features', () => {

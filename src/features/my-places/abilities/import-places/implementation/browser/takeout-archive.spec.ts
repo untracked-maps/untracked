@@ -89,6 +89,11 @@ describe('the limits of an archive', () => {
     expect(() => read(archive(declared))).toThrow('Not an export of Google Maps.');
   });
 
+  it('counts only the files of the export against the limit', async () => {
+    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'Takeout/Photos/photo.jpg': 'JPEG' }), 100_000_000);
+    expect(read(archive(declared))).toStrictEqual(NOTHING);
+  });
+
   it('refuses an archive of more than 10,000 files', async () => {
     const entries = Object.fromEntries(Array.from({ length: 10_001 }, (_, index) => [`${index}.json`, '{}']));
     const files = archive(await zipped(entries));

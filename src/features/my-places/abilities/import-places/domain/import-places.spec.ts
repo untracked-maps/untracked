@@ -93,6 +93,16 @@ describe('the places of an export', () => {
     ).toMatchObject({ notFound: ['Louvre'] });
   });
 
+  it('keeps once a place met twice in a list', async () => {
+    expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [BAUX, BAUX] }] } })).toMatchObject({
+      transfer: { lists: [{ places: [BAUX_SAVED] }] }
+    });
+  });
+
+  it('tells no place not found when every place is found', async () => {
+    expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [BAUX] }] } })).toMatchObject({ notFound: [] });
+  });
+
   it('tells a name not found once, however many lists hold it', async () => {
     const places: readonly GooglePlace[] = [{ name: 'Chez Janou' }];
     expect(await listed({ takeout: { lists: [{ name: 'Paris', places }], starred: places } })).toMatchObject({
@@ -160,6 +170,10 @@ describe('the exports refused', () => {
 
   it('tells a file that could not be opened unreadable', async () => {
     expect(await imported({ files: () => throwError(() => new Error('Unreadable.')) })).toStrictEqual({ kind: 'unreadable' });
+  });
+
+  it('reads a file of 100 MB', async () => {
+    expect(await imported({ size: 100_000_000 })).toStrictEqual({ kind: 'empty' });
   });
 
   it('reads no file over 100 MB', async () => {

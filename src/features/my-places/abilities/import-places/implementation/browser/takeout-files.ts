@@ -45,8 +45,8 @@ const placeOf = (name: string | undefined, coordinates: Coordinates | undefined,
   return name === undefined ? [] : [{ name, ...noted }];
 };
 
-const rowPlace = ([title, note, link = '']: readonly string[]): readonly GooglePlace[] =>
-  placeOf(textOf(title), linked(link).coordinates, notedOf(note));
+const rowPlace = ([title, note, link]: readonly string[]): readonly GooglePlace[] =>
+  placeOf(textOf(title), linked(String(link)).coordinates, notedOf(note));
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1, -CSV.length);
 
@@ -63,7 +63,7 @@ const listRead = (entry: TakeoutEntry, parseRows: ParseRows): Takeout => {
 
 const geometryOf = (geometry: unknown): Coordinates | undefined => {
   const pair: unknown = fieldsOf(geometry)['coordinates'];
-  const [longitude, latitude]: readonly unknown[] = Array.isArray(pair) ? pair : [];
+  const [longitude, latitude]: readonly unknown[] = [pair].flat();
   return typeof longitude === 'number' && typeof latitude === 'number' && (longitude !== 0 || latitude !== 0)
     ? { longitude, latitude }
     : undefined;

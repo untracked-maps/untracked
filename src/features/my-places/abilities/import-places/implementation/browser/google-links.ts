@@ -16,7 +16,7 @@ const isWithin = ({ latitude, longitude }: Coordinates): boolean =>
   Math.abs(latitude) <= LONGEST_LATITUDE && Math.abs(longitude) <= LONGEST_LONGITUDE;
 
 const positionIn = (text: string): Coordinates | undefined => {
-  const groups = POSITION.exec(text.trim())?.groups;
+  const groups = POSITION.exec(text)?.groups;
   const coordinates =
     groups === undefined ? undefined : { latitude: Number(groups['latitude']), longitude: Number(groups['longitude']) };
   return coordinates !== undefined && isWithin(coordinates) ? coordinates : undefined;

@@ -96,6 +96,20 @@ describe('the links of an export read as nothing', () => {
     expect(linked('Les Baux')).toStrictEqual({});
   });
 
+  it('reads a position written between spaces', () => {
+    expect(linked('http://maps.google.com/?q=+43,4+')).toStrictEqual({ coordinates: { latitude: 43, longitude: 4 } });
+  });
+
+  it('reads a link of Google without a subdomain', () => {
+    expect(linked('https://google.fr/maps/search/43,4')).toStrictEqual({ coordinates: { latitude: 43, longitude: 4 } });
+  });
+});
+
+describe('the searches of a link read as nothing', () => {
+  it('reads nothing of a search under another path', () => {
+    expect(linked('https://www.google.com/x/maps/search/43,4')).toStrictEqual({});
+  });
+
   it('reads nothing of a search deeper in the path', () => {
     expect(linked('https://www.google.com/maps/search/43.7,4.6/data=x')).toStrictEqual({});
   });

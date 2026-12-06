@@ -48,7 +48,7 @@ Both libraries are imported only when the visitor chooses a file to import, each
 - Good, because the map page loads none of it at start-up, and a visitor who never imports never loads it.
 - Good, because a ZIP bomb, an archive of countless entries or a damaged archive is refused before it costs the device memory.
 - Good, because the Content Security Policy is unchanged.
-- Bad, because the code loaded on demand grows by the libraries, 2.73 kB and 1.08 kB once bundled.
+- Bad, because the code loaded on demand grows by the libraries, 2,734 B and 1,080 B in the app's build.
 - Bad, because a synchronous read holds the page while it runs: an archive near 100 MB could freeze it for a moment, where workers would not.
 - Neutral, because d3-dsv holds a reader of rows into objects compiled with the Function constructor, which the Content Security Policy would refuse: the app reads rows as arrays, which never call it.
 - Neutral, because an encrypted archive, which fflate does not read, is refused as unreadable; Takeout does not encrypt its archives.
@@ -59,7 +59,7 @@ A size cap on each library's chunk fails the build if it grows. The unit tests r
 
 ## Pros and Cons of the Options
 
-Measured on 2026-12-06: what the app imports, bundled, minified and compressed with gzip.
+Measured on 2026-12-06: what the app imports, bundled alone by esbuild, minified and compressed with gzip. In the app's build, fflate's chunk weighs 2,734 B and d3-dsv's 1,080 B.
 
 | Option | Standard | Compressed | Maintenance |
 | --- | --- | --- | --- |
