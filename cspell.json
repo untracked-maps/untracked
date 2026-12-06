@@ -4,7 +4,12 @@
   "language": "fr",
   "import": ["@cspell/dict-fr-fr/cspell-ext.json"],
   "files": ["messages/fr.json"],
-  "ignoreRegExpList": ["^\\s*\"[$a-z_]+(?:=[*a-z-]+)?\":", "https?://\\S+", "\\bopening_hours\\b"],
+  "ignoreRegExpList": [
+    "^\\s*\"[$a-z_]+(?:=[*a-z-]+)?\":",
+    "https?://\\S+",
+    "\\bopening_hours\\b",
+    "\\buntracked-maps-[a-z-]+-\\{date\\}\\.json"
+  ],
   "words": [
     "coworking",
     "Coworking",

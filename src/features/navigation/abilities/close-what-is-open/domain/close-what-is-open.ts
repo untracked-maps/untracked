@@ -6,6 +6,8 @@ const CLOSING_ORDER = [
   'shortcut window',
   'save window',
   'transfer window',
+  'backup window',
+  'restore window',
   'map menu',
   'categories editor',
   'place window',

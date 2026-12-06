@@ -5,7 +5,8 @@
 > a place found online whole. Whoever opens the link receives the list, or is
 > told the link is incomplete when any part of it is missing. To move to
 > another device, the visitor transfers all their lists and shortcuts in one
-> link.
+> link. To keep them safe, the visitor backs them up in a file, locked by a
+> password if they wish, and restores it on any device.
 
 ## Rule: A list travels in its link
 
@@ -111,3 +112,82 @@
 - Given the app knows "Louvre"
 - When someone opens a link of a transfer cut on the way
 - Then they are told the transfer link is incomplete
+
+## Rule: A backup keeps what a transfer carries
+
+### Scenario: The visitor restores a backup of their lists
+
+- Given the app knows "Louvre, Orsay"
+- And their list "Musées" holds "Louvre"
+- And their list "Sorties" holds "Orsay, Musée Rodin"
+- When the visitor backs up their places on "2026-12-06"
+- And they restore the backup on another device
+- Then they receive the lists "Musées, Sorties"
+- And the list "Sorties" they receive holds "Orsay, Musée Rodin"
+- And they are told the backup was made on "2026-12-06"
+
+### Scenario: The shortcuts are kept in the backup
+
+- Given the app knows "Louvre, Orsay"
+- And their home is "Louvre"
+- And their shortcut "Foot" leads to "Orsay"
+- When the visitor backs up their places on "2026-12-06"
+- And they restore the backup on another device
+- Then they receive the home "Louvre" and the shortcut "Foot" to "Orsay"
+
+### Scenario: A visitor with nothing saved has nothing to back up
+
+- Given the app knows "Louvre"
+- And their Favoris hold no place
+- When the visitor backs up their places on "2026-12-06"
+- Then there is no backup
+
+## Rule: A password locks the backup
+
+### Scenario: The password opens the backup
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- When the visitor backs up their places with the password "rue des Martyrs"
+- And they restore the backup with the password "rue des Martyrs"
+- Then they receive Favoris with "Louvre"
+
+### Scenario: A locked backup asks for its password
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- When the visitor backs up their places with the password "rue des Martyrs"
+- And they restore the backup on another device
+- Then they are asked for the password of the backup
+
+### Scenario: A wrong password opens nothing
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- When the visitor backs up their places with the password "rue des Martyrs"
+- And they restore the backup with the password "rue de Rivoli"
+- Then they are told the password is wrong
+
+## Rule: Only a backup of 10 MB at most is restored
+
+### Scenario: A file that is not a backup is refused
+
+- Given the app knows "Louvre"
+- When the visitor restores a file that is not a backup
+- Then they are told the file is not a backup
+
+### Scenario: A backup of 10 MB is restored
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- When the visitor backs up their places on "2026-12-06"
+- And they restore the backup as a file of 10000000 bytes
+- Then they receive Favoris with "Louvre"
+
+### Scenario: A backup over 10 MB is refused
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- When the visitor backs up their places on "2026-12-06"
+- And they restore the backup as a file of 10000001 bytes
+- Then they are told the file is not a backup

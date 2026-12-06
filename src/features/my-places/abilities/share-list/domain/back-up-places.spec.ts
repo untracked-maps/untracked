@@ -1,0 +1,119 @@
+import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
+import { describe, expect, it } from 'vitest';
+import type { PlaceList, SavedPlace } from '../../../domain/place-lists';
+import { type Backup, backUpPlaces, type Opened, type Restored, restoreBackup } from './back-up-places';
+
+const ORSAY: SavedPlace = { id: 'paris-0003', name: 'Orsay', coordinates: { longitude: 2.3265, latitude: 48.86 } };
+const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [ORSAY] };
+const BACKUP: Backup = {
+  link: {
+    lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [{ id: 'paris-0003' }], favourites: true }],
+    own: []
+  },
+  date: '2026-12-06'
+};
+const RESTORED: Restored = {
+  kind: 'restored',
+  transfer: {
+    lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [ORSAY], favourites: true }],
+    shortcuts: { own: [] }
+  },
+  date: '2026-12-06'
+};
+const PLAIN: Opened = { kind: 'plain', backup: BACKUP };
+const LOCKED: Opened = { kind: 'locked' };
+
+const written = (lists: readonly PlaceList[], password: string | undefined): Promise<string | undefined> =>
+  firstValueFrom(
+    backUpPlaces({
+      knownPlaces: () => of([ORSAY]),
+      writeBackup: (backup) => of(JSON.stringify(backup)),
+      lock: (content, locking) => of(`${locking}:${content}`),
+      favouritesName: 'Favoris'
+    })(of({ kept: { lists, shortcuts: { own: [] } }, date: '2026-12-06', password }))
+  );
+
+type Read = {
+  readonly size?: number;
+  readonly content?: () => Observable<string>;
+  readonly password?: string;
+  readonly opened?: ReadonlyMap<string, Opened>;
+  readonly unlocked?: string;
+};
+
+const restored = ({
+  size = 1,
+  content = (): Observable<string> => of('file'),
+  password,
+  opened = new Map([['file', PLAIN]]),
+  unlocked
+}: Read): Promise<Restored> =>
+  firstValueFrom(
+    restoreBackup({
+      knownPlaces: () => of([ORSAY]),
+      readBackup: (read) => of(opened.get(read) ?? LOCKED),
+      unlock: () => of(unlocked)
+    })(of({ size, content, password }))
+  );
+
+describe('backing up their places', () => {
+  it('writes every list with the day of the backup', async () => {
+    expect(await written([FAVOURITES], undefined)).toBe(JSON.stringify(BACKUP));
+  });
+
+  it('locks the file with the password', async () => {
+    expect(await written([FAVOURITES], 'rue des Martyrs')).toBe(`rue des Martyrs:${JSON.stringify(BACKUP)}`);
+  });
+
+  it('writes nothing when nothing is saved', async () => {
+    expect(await written([{ ...FAVOURITES, places: [] }], undefined)).toBeUndefined();
+  });
+});
+
+describe('restoring a backup', () => {
+  it('gives back the lists and the day of a plain backup', async () => {
+    expect(await restored({})).toStrictEqual(RESTORED);
+  });
+
+  it('asks for the password of a locked backup', async () => {
+    expect(await restored({ opened: new Map() })).toStrictEqual({ kind: 'protected' });
+  });
+
+  it('gives back the lists of a backup unlocked by its password', async () => {
+    expect(
+      await restored({ password: 'rue des Martyrs', opened: new Map([['plain', PLAIN]]), unlocked: 'plain' })
+    ).toStrictEqual(RESTORED);
+  });
+
+  it('tells a wrong password', async () => {
+    expect(await restored({ password: 'rue de Rivoli', opened: new Map() })).toStrictEqual({ kind: 'wrong password' });
+  });
+
+  it('refuses a locked file that holds another locked file', async () => {
+    expect(await restored({ password: 'rue des Martyrs', opened: new Map(), unlocked: 'locked' })).toStrictEqual({
+      kind: 'not a backup'
+    });
+  });
+
+  it('refuses a file that cannot be read', async () => {
+    expect(await restored({ content: () => throwError(() => new Error('Not a backup.')) })).toStrictEqual({
+      kind: 'not a backup'
+    });
+  });
+
+  it('refuses a backup naming a place the app does not know', async () => {
+    expect(
+      await restored({
+        opened: new Map([['file', { kind: 'plain', backup: { ...BACKUP, link: { lists: [], home: { id: 'W1' }, own: [] } } }]])
+      })
+    ).toStrictEqual({ kind: 'not a backup' });
+  });
+
+  it('reads a file of 10 MB', async () => {
+    expect(await restored({ size: 10_000_000 })).toStrictEqual(RESTORED);
+  });
+
+  it('refuses a file over 10 MB', async () => {
+    expect(await restored({ size: 10_000_001 })).toStrictEqual({ kind: 'not a backup' });
+  });
+});

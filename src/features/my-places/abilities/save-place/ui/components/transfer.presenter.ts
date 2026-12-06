@@ -12,6 +12,7 @@ type TransferSent = {
 type TransferShown = {
   readonly transfer: Transfer;
   readonly shortcuts: string | undefined;
+  readonly from?: string;
 };
 
 const LONGEST_CODED_LINK = 1500;

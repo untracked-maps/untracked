@@ -77,4 +77,4 @@ const transferRead =
   (): Observable<TransferLink | undefined> =>
     fragmentRead(fragment, TRANSFER_KEY, transferLinkOf);
 
-export { transferRead, writtenTransfer };
+export { transferItemOf, transferLinkOf, transferRead, writtenTransfer };

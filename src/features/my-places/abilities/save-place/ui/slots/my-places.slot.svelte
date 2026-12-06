@@ -4,7 +4,7 @@
   import CloseButton from '#libraries/design/close-button.svelte';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import '#libraries/design/tokens.css';
-  import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
+  import { BehaviorSubject, filter, map, merge, NEVER, type Observable, Subject, tap } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import type { Coordinates, SavedPlace, SharedList } from '../../../../domain/place-lists';
@@ -15,6 +15,19 @@
   import type { TransferSent, TransferShown } from '../components/transfer.presenter';
 
   type Framed = readonly [Coordinates, ...Coordinates[]];
+
+  type Backup = {
+    readonly last: Observable<string>;
+    readonly holdsPlaces: () => Observable<boolean>;
+    readonly backUp: (password: string | undefined) => Observable<File | undefined>;
+    readonly share: (file: File) => Observable<'shared' | 'cancelled' | 'refused'>;
+    readonly onSaved: () => void;
+    readonly restore: (chosen: {
+      readonly size: number;
+      readonly content: () => Observable<string>;
+      readonly password: string | undefined;
+    }) => Observable<'restored' | 'protected' | 'wrong password' | 'not a backup'>;
+  };
 
   type Props = {
     readonly open: Observable<boolean>;
@@ -42,6 +55,9 @@
         }
       | undefined;
     readonly transferClosable?: Closable;
+    readonly backup?: Backup | undefined;
+    readonly backupClosable?: Closable;
+    readonly restoreClosable?: Closable;
   };
 
   const {
@@ -64,7 +80,10 @@
     transferred = NEVER,
     onTransferred = (): void => undefined,
     transfer,
-    transferClosable = NEVER_ASKED
+    transferClosable = NEVER_ASKED,
+    backup,
+    backupClosable = NEVER_ASKED,
+    restoreClosable = NEVER_ASKED
   }: Props = $props();
 
   const uid = $props.id();
@@ -104,6 +123,46 @@
     },
     closings: transferClosable.closings
   });
+
+  const backupOpen = new BehaviorSubject(false);
+
+  const restoreOpen = new BehaviorSubject(false);
+
+  const backupDone = new Subject<void>();
+
+  const restoreDone = new Subject<void>();
+
+  const toldWith = (closable: Closable, shownNow: BehaviorSubject<boolean>, done: Observable<void>): Closable => ({
+    onToggle: (shown: boolean): void => {
+      closable.onToggle(shown);
+      shownNow.next(shown);
+    },
+    closings: merge(closable.closings, done)
+  });
+
+  const backupTold: Closable = $derived(toldWith(backupClosable, backupOpen, backupDone));
+
+  const restoreTold: Closable = $derived(toldWith(restoreClosable, restoreOpen, restoreDone));
+
+  const saved = (): void => {
+    backupDone.next();
+    backup?.onSaved();
+  };
+
+  type Restore = Backup['restore'];
+
+  const restoredBy =
+    (restore: Restore): Restore =>
+    (chosen): ReturnType<Restore> =>
+      restore(chosen).pipe(
+        tap((answer) => {
+          if (answer === 'restored') {
+            restoreDone.next();
+          }
+        })
+      );
+
+  const lastBackup: Observable<string | undefined> = $derived(backup?.last ?? NEVER);
 
   const adding = (list: SharedList | undefined): (() => void) | undefined =>
     list === undefined ? undefined : (): void => onEdit({ kind: 'received', list });
@@ -147,6 +206,8 @@
               onOpen={openList}
               {customise}
               transfer={transfer === undefined ? undefined : `${uid}-transfer`}
+              backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup ?? '' }}
+              restore={backup === undefined ? undefined : `${uid}-restore`}
             />
           {/await}
         {:else}
@@ -181,6 +242,34 @@
     {#if $transferOpen}
       {#await import('../components/transfer-window.svelte') then { default: TransferWindow }}
         <TransferWindow link={transfer.link} onSend={transfer.onSend} />
+      {/await}
+    {/if}
+  </DialogButton>
+{/if}
+{#if backup !== undefined}
+  <DialogButton
+    id="{uid}-backup"
+    trigger="none"
+    title={m.my_places_backup()}
+    closeLabel={m.my_places_transfer_close()}
+    closable={backupTold}
+  >
+    {#if $backupOpen}
+      {#await import('../components/backup-window.svelte') then { default: BackupWindow }}
+        <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={saved} />
+      {/await}
+    {/if}
+  </DialogButton>
+  <DialogButton
+    id="{uid}-restore"
+    trigger="none"
+    title={m.my_places_restore_title()}
+    closeLabel={m.my_places_transfer_close()}
+    closable={restoreTold}
+  >
+    {#if $restoreOpen}
+      {#await import('../components/restore-window.svelte') then { default: RestoreWindow }}
+        <RestoreWindow restore={restoredBy(backup.restore)} />
       {/await}
     {/if}
   </DialogButton>
