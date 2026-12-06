@@ -1,3 +1,9 @@
+# [1.57.0](https://github.com/untracked-maps/untracked/compare/v1.56.0...v1.57.0) (2026-12-06)
+
+### Features
+
+* import the places saved in Google Maps ([#335](https://github.com/untracked-maps/untracked/issues/335)) ([b92a637](https://github.com/untracked-maps/untracked/commit/b92a63708c4389ed06b4d74e6b79d414693d3633)), closes [#332](https://github.com/untracked-maps/untracked/issues/332)
+
 # [1.56.0](https://github.com/untracked-maps/untracked/compare/v1.55.0...v1.56.0) (2026-12-06)
 
 ### Features
