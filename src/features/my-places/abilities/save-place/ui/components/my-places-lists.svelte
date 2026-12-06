@@ -18,9 +18,10 @@
     readonly transfer?: string | undefined;
     readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
     readonly restore?: string | undefined;
+    readonly importing?: string | undefined;
   };
 
-  const { lists, onEdit, onOpen, customise, transfer, backup, restore }: Props = $props();
+  const { lists, onEdit, onOpen, customise, transfer, backup, restore, importing }: Props = $props();
 
   const uid = $props.id();
 
@@ -65,6 +66,11 @@
 <section aria-labelledby="{uid}-data">
   <h3 id="{uid}-data">{m.my_places_your_data()}</h3>
   <p>{m.my_places_on_device()}</p>
+  {#if importing !== undefined}
+    <button type="button" class="data" aria-haspopup="dialog" commandfor={importing} command="show-modal">
+      {m.my_places_import()}
+    </button>
+  {/if}
   {#if transfer !== undefined}
     <button type="button" class="data" aria-haspopup="dialog" commandfor={transfer} command="show-modal">
       {m.my_places_transfer()}

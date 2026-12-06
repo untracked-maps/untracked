@@ -8,6 +8,7 @@ const CLOSING_ORDER = [
   'transfer window',
   'backup window',
   'restore window',
+  'import window',
   'map menu',
   'categories editor',
   'place window',

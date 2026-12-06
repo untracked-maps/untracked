@@ -108,6 +108,7 @@ export {
   type Coordinates,
   FAVOURITES,
   FIRST_LISTS,
+  folded,
   holds,
   isNamed,
   isSamePlace,

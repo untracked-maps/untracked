@@ -1,0 +1,68 @@
+import { defer, type Observable } from 'rxjs';
+import type { Takeout, TakeoutFile } from '../../domain/import-places';
+import { isTakeoutEntry, type ParseRows, type TakeoutEntry, takeoutOf } from './takeout-files';
+
+type EntryInfo = { readonly name: string; readonly originalSize: number };
+
+type Unzip = (
+  data: Uint8Array,
+  options: { readonly filter: (entry: EntryInfo) => boolean }
+) => Readonly<Record<string, Uint8Array>>;
+
+type Readers = { readonly unzip: Unzip; readonly parseRows: ParseRows };
+
+const ZIP_SIGNATURE = 'PK';
+
+const MOST_ENTRIES = 10_000;
+
+const LARGEST_CONTENT_IN_BYTES = 100_000_000;
+
+const NOT_AN_EXPORT = 'Not an export of Google Maps.';
+
+const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
+
+const isZip = (bytes: Uint8Array): boolean => decoded(bytes.subarray(0, ZIP_SIGNATURE.length)) === ZIP_SIGNATURE;
+
+const sum = (total: number, size: number): number => total + size;
+
+const refused = (): never => {
+  throw new Error(NOT_AN_EXPORT);
+};
+
+const keptIn =
+  (sizes: number[]) =>
+  ({ name, originalSize }: EntryInfo): boolean => {
+    if (!isTakeoutEntry(name)) {
+      return false;
+    }
+    sizes.push(originalSize);
+    return sizes.length <= MOST_ENTRIES && sizes.reduce(sum, 0) <= LARGEST_CONTENT_IN_BYTES ? true : refused();
+  };
+
+const unzipped = (bytes: Uint8Array, unzip: Unzip): readonly TakeoutEntry[] =>
+  Object.entries(unzip(bytes, { filter: keptIn([]) })).map(([name, content]) => ({ name, text: decoded(content) }));
+
+const entriesOf =
+  (unzip: Unzip) =>
+  ({ name, bytes }: TakeoutFile): readonly TakeoutEntry[] => {
+    if (isZip(bytes)) {
+      return unzipped(bytes, unzip);
+    }
+    return isTakeoutEntry(name) ? [{ name, text: decoded(bytes) }] : refused();
+  };
+
+const takeoutIn = (files: readonly TakeoutFile[], { unzip, parseRows }: Readers): Takeout =>
+  takeoutOf(files.flatMap(entriesOf(unzip)), parseRows);
+
+const readers = async (): Promise<Readers> => {
+  const [{ unzipSync }, { csvParseRows }] = await Promise.all([import('fflate'), import('d3-dsv')]);
+  return { unzip: unzipSync, parseRows: csvParseRows };
+};
+
+const takeoutRead = (files: readonly TakeoutFile[]): Observable<Takeout> =>
+  defer(async () => takeoutIn(files, await readers()));
+
+const takeoutFiles = (files: readonly File[]): Observable<readonly TakeoutFile[]> =>
+  defer(() => Promise.all(files.map(async (file) => ({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }))));
+
+export { takeoutFiles, takeoutIn, takeoutRead };

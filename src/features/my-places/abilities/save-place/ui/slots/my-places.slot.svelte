@@ -27,6 +27,7 @@
       readonly content: () => Observable<string>;
       readonly password: string | undefined;
     }) => Observable<'restored' | 'protected' | 'wrong password' | 'not a backup'>;
+    readonly importPlaces: (files: readonly File[]) => Observable<'imported' | 'unreadable' | 'empty' | 'too large'>;
   };
 
   type Props = {
@@ -58,6 +59,7 @@
     readonly backup?: Backup | undefined;
     readonly backupClosable?: Closable;
     readonly restoreClosable?: Closable;
+    readonly importClosable?: Closable;
   };
 
   const {
@@ -83,7 +85,8 @@
     transferClosable = NEVER_ASKED,
     backup,
     backupClosable = NEVER_ASKED,
-    restoreClosable = NEVER_ASKED
+    restoreClosable = NEVER_ASKED,
+    importClosable = NEVER_ASKED
   }: Props = $props();
 
   const uid = $props.id();
@@ -128,11 +131,15 @@
 
   const restoreOpen = new BehaviorSubject(false);
 
+  const importOpen = new BehaviorSubject(false);
+
   const transferTold: Closable = $derived(toldTo(transferClosable, transferOpen));
 
   const backupTold: Closable = $derived(toldTo(backupClosable, backupOpen));
 
   const restoreTold: Closable = $derived(toldTo(restoreClosable, restoreOpen));
+
+  const importTold: Closable = $derived(toldTo(importClosable, importOpen));
 
   const lastBackup: Observable<string> | undefined = $derived(backup?.last);
 
@@ -180,6 +187,7 @@
               transfer={transfer === undefined ? undefined : `${uid}-transfer`}
               backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup }}
               restore={backup === undefined ? undefined : `${uid}-restore`}
+              importing={backup === undefined ? undefined : `${uid}-import`}
             />
           {/await}
         {:else}
@@ -242,6 +250,19 @@
     {#if $restoreOpen}
       {#await import('../components/restore-window.svelte') then { default: RestoreWindow }}
         <RestoreWindow restore={backup.restore} />
+      {/await}
+    {/if}
+  </DialogButton>
+  <DialogButton
+    id="{uid}-import"
+    trigger="none"
+    title={m.my_places_import_title()}
+    closeLabel={m.my_places_transfer_close()}
+    closable={importTold}
+  >
+    {#if $importOpen}
+      {#await import('../components/import-window.svelte') then { default: ImportWindow }}
+        <ImportWindow importPlaces={backup.importPlaces} />
       {/await}
     {/if}
   </DialogButton>

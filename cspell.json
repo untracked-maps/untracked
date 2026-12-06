@@ -7,6 +7,7 @@
   "ignoreRegExpList": [
     "^\\s*\"[$a-z_]+(?:=[*a-z-]+)?\":",
     "https?://\\S+",
+    "\\btakeout\\.google\\.com\\b",
     "\\bopening_hours\\b",
     "\\buntracked-maps-[a-z-]+-\\{date\\}\\.json"
   ],
@@ -20,6 +21,7 @@
     "OpenMapTiles",
     "OpenStreetMap",
     "ORTHO",
+    "Takeout",
     "Untracked"
   ]
 }

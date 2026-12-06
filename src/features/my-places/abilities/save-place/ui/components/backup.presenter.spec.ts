@@ -4,6 +4,7 @@ import {
   backupMadeText,
   backupTitle,
   fileChosen,
+  filesChosen,
   lastBackupText,
   passwordChecked,
   restoredFromText
@@ -103,5 +104,15 @@ describe('the file chosen to restore', () => {
 
   it('is none without a list of files', () => {
     expect(fileChosen(null)).toBeUndefined();
+  });
+});
+
+describe('the files chosen to import', () => {
+  it('are every file chosen', () => {
+    expect(filesChosen([CHOSEN, CHOSEN])).toStrictEqual([CHOSEN, CHOSEN]);
+  });
+
+  it('are none without a list of files', () => {
+    expect(filesChosen(null)).toStrictEqual([]);
   });
 });
