@@ -38,4 +38,4 @@ type QrDrawing = {
 
 const qrDrawing = (modules: Modules): QrDrawing => ({ side: modules.size + 2 * QUIET_ZONE, path: qrPath(modules) });
 
-export { type Modules, type QrDrawing, qrDrawing };
+export { type QrDrawing, qrDrawing };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type Modules, qrDrawing } from './qr-code.presenter';
+import { qrDrawing } from './qr-code.presenter';
+
+type Modules = Parameters<typeof qrDrawing>[0];
 
 const modulesOf = (rows: readonly string[]): Modules => ({
   size: rows.length,
