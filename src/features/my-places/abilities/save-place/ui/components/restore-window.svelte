@@ -37,11 +37,12 @@
   const reading = new BehaviorSubject<Reading | undefined>(undefined);
 
   const read = (file: File, password: string | undefined, within: Element): void => {
+    const dialog = within.closest('dialog');
     reading.next({ file, answer: 'reading' });
     restore({ size: file.size, content: () => from(file.text()), password }).subscribe((answer) => {
       reading.next({ file, answer });
       if (answer === 'restored') {
-        within.closest('dialog')?.close();
+        dialog?.close();
       }
     });
   };

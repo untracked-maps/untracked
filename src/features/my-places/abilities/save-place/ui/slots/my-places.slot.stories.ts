@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, map, NEVER, type Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, delay, map, NEVER, type Observable, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
@@ -878,7 +878,7 @@ const backupWith = (changed: Partial<Backup> = {}): Backup => ({
 const answering =
   (answers: ReadonlyMap<string | undefined, Answer>): Backup['restore'] =>
   ({ password }): Observable<Answer> =>
-    of(answers.get(password) ?? 'not a backup');
+    of(answers.get(password) ?? 'not a backup').pipe(delay(1));
 
 const LOCKED: Backup['restore'] = answering(
   new Map<string | undefined, Answer>([
