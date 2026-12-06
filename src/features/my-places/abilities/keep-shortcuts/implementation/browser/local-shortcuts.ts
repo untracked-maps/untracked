@@ -1,15 +1,9 @@
 import { defer, type Observable, of } from 'rxjs';
 import type { SavedPlace } from '../../../../domain/place-lists';
+import { type OwnShortcut, SHORTCUT_ICONS, type ShortcutIcon, type Shortcuts } from '../../../../domain/shortcuts';
 import { fieldsOf, type PlaceStorage, parsed, placeOf } from '../../../../implementation/browser/stored-places';
 import type { StoredShortcuts, StoreShortcuts } from '../../domain/keep-shortcuts';
-import {
-  type FixedShortcut,
-  type OwnShortcut,
-  SHORTCUT_ICONS,
-  type ShortcutIcon,
-  type Shortcuts,
-  shortcutName
-} from '../../domain/shortcuts';
+import { type FixedShortcut, shortcutName } from '../../domain/shortcuts';
 
 const SHORTCUTS_KEY = 'untracked-maps.shortcuts';
 

@@ -4,8 +4,8 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { ComponentProps } from 'svelte';
 import type { Closable } from '#libraries/design/closable';
 import type { SavedPlace } from '../../../../domain/place-lists';
+import type { OwnShortcut } from '../../../../domain/shortcuts';
 import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-import type { OwnShortcut } from '../../domain/shortcuts';
 import type { WindowMode } from '../components/shortcuts.presenter';
 import ShortcutWindow from './shortcut-window.slot.svelte';
 

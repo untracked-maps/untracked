@@ -5,8 +5,9 @@
   import { m } from '#i18n/messages';
   import IconChoice from '#libraries/design/icon-choice.svelte';
   import type { AddressLine } from '#libraries/postal-address/address-line.presenter';
+  import type { ShortcutIcon } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-  import { iconFor, LONGEST_NAME, type ShortcutIcon } from '../../domain/shortcuts';
+  import { iconFor, LONGEST_NAME } from '../../domain/shortcuts';
   import IconDrawing from './shortcut-icon.svelte';
   import { iconChoices, type WindowMode } from './shortcuts.presenter';
 

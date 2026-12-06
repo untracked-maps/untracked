@@ -1,8 +1,8 @@
 import { firstValueFrom, from, NEVER, type Observable, of, take, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
+import type { Shortcuts } from '../../../domain/shortcuts';
 import { type KeptShortcuts, keepShortcuts, type ShortcutEdit, type StoreShortcuts } from './keep-shortcuts';
-import type { Shortcuts } from './shortcuts';
 
 const ORSAY: SavedPlace = { id: 'orsay', name: 'Musée d’Orsay', coordinates: { longitude: 2.3266, latitude: 48.86 } };
 const EMPTY_DEVICE: Shortcuts = { own: [] };

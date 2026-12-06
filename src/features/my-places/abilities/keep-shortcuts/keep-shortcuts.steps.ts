@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, type Subscription, throwError } from 'rxjs';
 import type { SavedPlace } from '../../domain/place-lists';
+import type { OwnShortcut, ShortcutIcon, Shortcuts } from '../../domain/shortcuts';
 import { type KeptShortcuts, keepShortcuts, type ShortcutEdit } from './domain/keep-shortcuts';
-import type { FixedShortcut, OwnShortcut, ShortcutIcon, Shortcuts } from './domain/shortcuts';
+import type { FixedShortcut } from './domain/shortcuts';
 
 type KeepShortcutsWorld = World & {
   storedShortcuts: Shortcuts;

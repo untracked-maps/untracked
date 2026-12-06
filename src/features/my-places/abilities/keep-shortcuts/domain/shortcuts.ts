@@ -1,38 +1,9 @@
 import { isSamePlace, type SavedPlace, savedOf } from '../../../domain/place-lists';
-
-const SHORTCUT_ICONS = [
-  'sport',
-  'nature',
-  'leisure',
-  'family',
-  'studies',
-  'shopping',
-  'food',
-  'health',
-  'transport',
-  'travel',
-  'paperwork',
-  'other'
-] as const;
-
-type ShortcutIcon = (typeof SHORTCUT_ICONS)[number];
+import type { OwnShortcut, ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 
 const FIXED_SHORTCUTS = ['home', 'work'] as const;
 
 type FixedShortcut = (typeof FIXED_SHORTCUTS)[number];
-
-type OwnShortcut = {
-  readonly id: string;
-  readonly name: string;
-  readonly icon: ShortcutIcon;
-  readonly place: SavedPlace;
-};
-
-type Shortcuts = {
-  readonly home?: SavedPlace;
-  readonly work?: SavedPlace;
-  readonly own: readonly OwnShortcut[];
-};
 
 type Named = { readonly name: string };
 
@@ -110,12 +81,8 @@ export {
   isFull,
   LONGEST_NAME,
   NO_SHORTCUT,
-  type OwnShortcut,
   ownShortcut,
-  SHORTCUT_ICONS,
-  type ShortcutIcon,
   type ShortcutNamed,
-  type Shortcuts,
   shortcutName,
   shortcutsHolding,
   withFixed,

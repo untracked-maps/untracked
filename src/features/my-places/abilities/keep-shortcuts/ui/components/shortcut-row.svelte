@@ -5,8 +5,9 @@
   import type { longPress, Vibrate } from '#libraries/design/long-press';
   import type { menuPlace } from '#libraries/design/menu-place';
   import type { SavedPlace } from '../../../../domain/place-lists';
+  import type { OwnShortcut, Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-  import { isFull, type OwnShortcut, type Shortcuts } from '../../domain/shortcuts';
+  import { isFull } from '../../domain/shortcuts';
   import ShortcutIcon from './shortcut-icon.svelte';
   import ShortcutMenu from './shortcut-menu.svelte';
   import { type RowItem, rowOf, type WindowMode } from './shortcuts.presenter';

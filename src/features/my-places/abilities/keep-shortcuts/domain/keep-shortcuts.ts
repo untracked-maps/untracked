@@ -15,6 +15,7 @@ import {
   take
 } from 'rxjs';
 import type { SavedPlace } from '../../../domain/place-lists';
+import type { ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 import {
   type Asked,
   abandoned,
@@ -29,7 +30,7 @@ import {
   undone,
   type Waiting
 } from './shortcut-changes';
-import { type FixedShortcut, NO_SHORTCUT, type ShortcutIcon, type Shortcuts } from './shortcuts';
+import { type FixedShortcut, NO_SHORTCUT } from './shortcuts';
 
 type ShortcutEdit =
   | { readonly kind: 'asked'; readonly waiting: Asked }

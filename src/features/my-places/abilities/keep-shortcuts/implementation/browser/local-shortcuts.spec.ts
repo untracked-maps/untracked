@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { Shortcuts } from '../../../../domain/shortcuts';
 import type { PlaceStorage } from '../../../../implementation/browser/stored-places';
-import type { Shortcuts } from '../../domain/shortcuts';
 import { localShortcuts } from './local-shortcuts';
 
 const KEY = 'untracked-maps.shortcuts';

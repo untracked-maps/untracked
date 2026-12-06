@@ -61,7 +61,6 @@
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
   import type { ShortcutEdit } from '#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts';
-  import type { Shortcuts } from '#features/my-places/abilities/keep-shortcuts/domain/shortcuts';
   import type {
     ShownShortcuts,
     WindowMode
@@ -86,6 +85,7 @@
   import type { SearchedPlace } from '#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter';
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
   import type { Coordinates, PlaceLists, SavedPlace, SharedList } from '#features/my-places/domain/place-lists';
+  import type { Shortcuts } from '#features/my-places/domain/shortcuts';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';

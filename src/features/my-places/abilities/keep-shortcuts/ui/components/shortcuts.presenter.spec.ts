@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../../domain/place-lists';
-import type { OwnShortcut } from '../../domain/shortcuts';
+import type { OwnShortcut } from '../../../../domain/shortcuts';
 import { iconChoices, rowOf, shortcutNotice, shortcutsNamed, shownShortcuts } from './shortcuts.presenter';
 
 const LOUVRE: SavedPlace = { id: 'louvre', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };

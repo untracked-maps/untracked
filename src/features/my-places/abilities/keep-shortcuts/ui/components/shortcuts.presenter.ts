@@ -1,17 +1,9 @@
 import { m } from '#i18n/messages';
 import type { SavedPlace } from '../../../../domain/place-lists';
+import { type OwnShortcut, SHORTCUT_ICONS, type ShortcutIcon, type Shortcuts } from '../../../../domain/shortcuts';
 import type { KeptShortcuts } from '../../domain/keep-shortcuts';
 import type { ShortcutTold } from '../../domain/shortcut-changes';
-import {
-  FIXED_SHORTCUTS,
-  type FixedShortcut,
-  type OwnShortcut,
-  SHORTCUT_ICONS,
-  type ShortcutIcon,
-  type ShortcutNamed,
-  type Shortcuts,
-  shortcutsHolding
-} from '../../domain/shortcuts';
+import { FIXED_SHORTCUTS, type FixedShortcut, type ShortcutNamed, shortcutsHolding } from '../../domain/shortcuts';
 
 type Drawn = ShortcutIcon | FixedShortcut;
 
