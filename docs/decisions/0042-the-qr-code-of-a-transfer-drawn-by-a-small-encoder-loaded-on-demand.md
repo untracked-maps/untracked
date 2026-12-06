@@ -39,12 +39,12 @@ The library is imported only when the transfer window opens, in a chunk of its o
 
 ### The lowest error correction
 
-The link is shown on a screen, not printed, so the code uses the lowest level of error correction, which keeps the grid smallest for a given link; the encoder raises the level when the grid has room left. A link longer than 1,500 characters is not drawn: its grid would be too dense to scan on a phone, and the visitor sends the link instead.
+The link is shown on a screen, not printed, so the code uses the lowest level of error correction, which keeps the grid smallest for a given link; the encoder raises the level when the grid has room left.
 
 ### Consequences
 
 - Good, because the start-up of the map page carries no part of the encoder.
-- Good, because the drawing is a single SVG path whose size follows the window, with a white quiet zone around it, legible in the dark theme.
+- Good, because the drawing is a single SVG path built from the grid of modules, with no canvas and no image to load.
 - Bad, because the nano build has no options beyond the defaults: a later need, such as another mode or a mask chosen by hand, means the full build, about 1.6 kB heavier.
 - Neutral, because the code was checked by decoding it with another library's decoder when it was chosen; the tests check the drawing of the modules, not the encoder.
 
