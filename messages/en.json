@@ -164,6 +164,7 @@
   "my_places_backup_password": "Password (optional, to encrypt the file)",
   "my_places_backup_phrase": "A phrase of several words is safer.",
   "my_places_backup_shared": "Backup of My places",
+  "my_places_backup_title": "Back up",
   "my_places_backup_today": "Last backup today",
   "my_places_backup_too_short": "8 characters at least",
   "my_places_backup_warning": "Without this password, nobody can read the file, you neither: write it down.",

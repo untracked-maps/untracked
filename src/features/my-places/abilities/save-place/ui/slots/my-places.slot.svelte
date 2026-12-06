@@ -222,7 +222,7 @@
   <DialogButton
     id="{uid}-backup"
     trigger="none"
-    title={m.my_places_backup()}
+    title={m.my_places_backup_title()}
     closeLabel={m.my_places_transfer_close()}
     closable={backupTold}
   >
