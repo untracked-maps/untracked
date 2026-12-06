@@ -1,9 +1,7 @@
 import { EMPTY, filter, map, type Observable, switchMap, take, takeUntil } from 'rxjs';
 import type { Locate, Located, LocateResult } from './locate-me';
 
-type Permission = 'granted' | 'prompt' | 'denied';
-
-type ReadPermission = () => Observable<Permission>;
+type ReadPermission = () => Observable<PermissionState>;
 
 type OpeningNotice = 'position-stays-on-device' | 'tap-to-locate';
 
@@ -46,7 +44,7 @@ const toldOnce =
 
 const openingWith =
   ({ locate, toldBefore }: LocateAtOpeningPorts) =>
-  (permission: Permission): Observable<Opening> =>
+  (permission: PermissionState): Observable<Opening> =>
     permission === 'granted'
       ? locate().pipe(filter(isLocated), take(1), map(openingOn), switchMap(toldOnce(toldBefore, 'position-stays-on-device')))
       : toldOnce(toldBefore, 'tap-to-locate')({});
@@ -56,4 +54,4 @@ const locateAtOpening =
   ({ addressShown, moves }: LocateAtOpeningInputs): Observable<Opening> =>
     addressShown ? EMPTY : ports.readPermission().pipe(take(1), switchMap(openingWith(ports)), takeUntil(moves));
 
-export { locateAtOpening, type Opening, type OpeningNotice, type Permission, type ReadPermission };
+export { locateAtOpening, type Opening, type OpeningNotice, type ReadPermission };

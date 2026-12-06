@@ -1,6 +1,6 @@
 import { type Observable, of } from 'rxjs';
-import type { Permission, ReadPermission } from '../../domain/locate-at-opening';
+import type { ReadPermission } from '../../domain/locate-at-opening';
 
-const allowedPermission: ReadPermission = (): Observable<Permission> => of('granted');
+const allowedPermission: ReadPermission = (): Observable<PermissionState> => of('granted');
 
 export { allowedPermission };

@@ -12,7 +12,7 @@ decision-makers:
 
 A visitor who opens the app wants to see what is around them (#337). The former app asked for their position as soon as it opened; its decision ADR-024 left open when the permission should be asked, and was not carried into these decisions. Browsers discourage a prompt that comes before any gesture, and Lighthouse's best-practices audit `geolocation-on-start` fails a page that asks for the position at load, where CI requires a score of 1. The position stays fake until the end of lot G of the rebuild plan (#46), but the choice decides how the real service will be plugged in.
 
-When is the visitor asked for their position, and what does the map do at opening?
+When is the visitor asked for their position, and how does the app know, at opening, whether it may read it?
 
 ## Decision Drivers
 
@@ -31,18 +31,18 @@ When is the visitor asked for their position, and what does the map do at openin
 
 Chosen option: « Never ask at opening; read the permission's state without a prompt and centre only when it is already allowed », because the visitor who allowed the position once sees it at once, and no visitor is ever prompted before a gesture of theirs, which keeps the audit and the browsers' advice.
 
-The domain reads the permission through a port, whose browser adapter will be the Permissions API's `query({ name: 'geolocation' })`, which answers without a prompt. Until the real position comes, its adapter is fake and always allowed, as the position is. When the permission is allowed and the address shows nothing, the map jumps to the position at zoom 15.5, without a flight, unless the visitor moves it first. Otherwise nothing is asked, and the arrow of the locate button asks when the visitor touches it. A short notice says once on the device that the position stays on it, or, without the position, that the arrow locates the visitor.
+The domain reads the permission's state through a port, whose browser adapter will be the Permissions API's `query({ name: 'geolocation' })`, which answers without a prompt, in the standard's `PermissionState`. Until the real position comes, its adapter is fake and always allowed, as the position is. The position is looked for at opening only when the state is `granted`; otherwise nothing is asked until the visitor's gesture on the locate button. What the map shows then is told by the scenarios of the ability, not by this decision.
 
 ### Consequences
 
 - Good, because no prompt comes before a gesture, and the audit `geolocation-on-start` passes with the real service.
 - Good, because a reloaded page, whose address holds its view, stays where it was.
-- Bad, because a visitor who never allowed the position opens on Paris, and must touch the arrow once.
+- Bad, because a visitor who never allowed the position is located only after a gesture of theirs.
 - Neutral, because the Permissions API is not in every browser: where it is missing, the adapter will answer « not allowed », and the arrow still locates.
 
 ### Confirmation
 
-The scenarios of the ability that locates the visitor prove that the position is never looked for without the permission, that the address and a move of the visitor keep the map where it is, and that each notice is told once. The best-practices audit of Lighthouse runs in CI.
+The scenarios and unit tests of the ability that locates the visitor prove that the position is never looked for at opening without the permission. The best-practices audit of Lighthouse runs in CI.
 
 ## Pros and Cons of the Options
 

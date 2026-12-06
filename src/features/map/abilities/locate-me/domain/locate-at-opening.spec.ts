@@ -1,7 +1,7 @@
 import { NEVER, type Observable } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { locateAtOpening, type Opening, type OpeningNotice, type Permission } from './locate-at-opening';
+import { locateAtOpening, type Opening, type OpeningNotice } from './locate-at-opening';
 import type { LocateResult } from './locate-me';
 
 const NOTRE_DAME = { longitude: 2.3499, latitude: 48.853 };
@@ -13,7 +13,7 @@ const RESULTS: Readonly<Record<string, LocateResult>> = {
   u: { kind: 'position-unavailable' }
 };
 
-const PERMISSIONS: Readonly<Record<string, Permission>> = { g: 'granted', p: 'prompt', d: 'denied' };
+const PERMISSIONS: Readonly<Record<string, PermissionState>> = { g: 'granted', p: 'prompt', d: 'denied' };
 
 const OPENINGS: Readonly<Record<string, Opening>> = {
   f: { view: { center: NOTRE_DAME, zoom: 15.5 }, notice: 'position-stays-on-device' },
@@ -91,7 +91,9 @@ describe('the map at opening when the position is late or missing', () => {
   it('stays where the visitor put it when they move before the position arrives', () => {
     openingsOf({ permission: 'g|', position: '--n|', moves: '-m' }, '-|');
   });
+});
 
+describe('the map at opening without the position', () => {
   it('tells the visitor once to tap the arrow when their position is not allowed yet', () => {
     openingsOf({ permission: 'p|' }, '(t|)');
   });
@@ -99,9 +101,10 @@ describe('the map at opening when the position is late or missing', () => {
   it('tells the visitor once to tap the arrow when they refused their position', () => {
     openingsOf({ permission: 'd|' }, '(t|)');
   });
-});
+  it('never looks for the position of a visitor who did not allow it', () => {
+    expect(subscriptionsOf({ permission: 'p|' })).toBe(1);
+  });
 
-describe('the map at opening without the position', () => {
   it('says nothing more to a visitor told to tap the arrow before', () => {
     openingsOf({ permission: 'p|', told: ['tap-to-locate'] }, '(q|)');
   });
@@ -110,10 +113,6 @@ describe('the map at opening without the position', () => {
 describe('the map at opening on an address that shows something', () => {
   it('keeps what the address shows', () => {
     openingsOf({ permission: 'g|', addressShown: true }, '|');
-  });
-
-  it('never looks for the position of a visitor who did not allow it', () => {
-    expect(subscriptionsOf({ permission: 'p|' })).toBe(1);
   });
 
   it('reads nothing when the address shows something', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject } from 'rxjs';
-import { locateAtOpening, type Opening, type OpeningNotice, type Permission } from './domain/locate-at-opening';
+import { locateAtOpening, type Opening, type OpeningNotice } from './domain/locate-at-opening';
 import { type LocateMeStatus, type LocateResult, locateMe } from './domain/locate-me';
 
 type LocateMeWorld = World & {
@@ -9,12 +9,12 @@ type LocateMeWorld = World & {
   arrival: Subject<LocateResult>;
   status: LocateMeStatus;
   moves: Subject<void>;
-  permission: Permission;
+  permission: PermissionState;
   toldBefore?: readonly OpeningNotice[];
   opening: Opening | undefined;
 };
 
-const notAskedYet = (world: LocateMeWorld, permission: Permission): void => {
+const notAskedYet = (world: LocateMeWorld, permission: PermissionState): void => {
   world.permission = permission;
   world.arrival = new Subject<LocateResult>();
   world.position = world.arrival;
