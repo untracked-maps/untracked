@@ -1,3 +1,9 @@
+# [1.59.0](https://github.com/untracked-maps/untracked/compare/v1.58.0...v1.59.0) (2026-12-06)
+
+### Features
+
+* follow the visitor and turn the map to their heading ([#342](https://github.com/untracked-maps/untracked/issues/342)) ([dfd2924](https://github.com/untracked-maps/untracked/commit/dfd29243474511c54b16d9ad726c6ef281ebf230)), closes [#340](https://github.com/untracked-maps/untracked/issues/340)
+
 # [1.58.0](https://github.com/untracked-maps/untracked/compare/v1.57.0...v1.58.0) (2026-12-06)
 
 ### Features
