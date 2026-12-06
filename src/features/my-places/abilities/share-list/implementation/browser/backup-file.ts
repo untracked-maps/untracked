@@ -2,6 +2,7 @@ import { catchError, defer, map, type Observable, of } from 'rxjs';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { Lock, Opened, ReadBackup, Unlock, WriteBackup } from '../../domain/back-up-places';
 import { isIncomplete } from './list-link';
+import { CIPHER, KEY_DERIVATION, sealingKey } from './sealing-key';
 import { transferItemOf, transferLinkOf } from './transfer-link';
 
 const CONTEXT = 'https://schema.org';
@@ -27,15 +28,9 @@ const writtenBackup: WriteBackup = ({ link, date }): Observable<string> =>
 
 const backupRead: ReadBackup = (content): Observable<Opened> => defer(() => of(openedOf(JSON.parse(content))));
 
-const KEY_DERIVATION = { name: 'Argon2id', memory: 19_456, passes: 2, parallelism: 1 } as const;
-
-const CIPHER = 'AES-GCM';
-
 const SALT_BYTES = 16;
 
 const IV_BYTES = 12;
-
-const KEY_BYTES = 32;
 
 type Sealed = {
   readonly salt: Uint8Array<ArrayBuffer>;
@@ -51,17 +46,6 @@ const bytesOf = (text: unknown, length?: number): Uint8Array<ArrayBuffer> => {
 };
 
 const randomBytes = (length: number): Uint8Array<ArrayBuffer> => crypto.getRandomValues(new Uint8Array(length));
-
-const keyOf = async (password: string, salt: Uint8Array, usage: KeyUsage): Promise<CryptoKey> => {
-  const { argon2idAsync } = await import('@noble/hashes/argon2.js');
-  const derived = await argon2idAsync(password, salt, {
-    m: KEY_DERIVATION.memory,
-    t: KEY_DERIVATION.passes,
-    p: KEY_DERIVATION.parallelism,
-    dkLen: KEY_BYTES
-  });
-  return crypto.subtle.importKey('raw', new Uint8Array(derived), CIPHER, false, [usage]);
-};
 
 const isKnownDerivation = (value: unknown): boolean => {
   const fields = fieldsOf(value);
@@ -79,7 +63,7 @@ const sealedOf = (content: string): Sealed => {
 const locked = async (content: string, password: string): Promise<string> => {
   const salt = randomBytes(SALT_BYTES);
   const iv = randomBytes(IV_BYTES);
-  const key = await keyOf(password, salt, 'encrypt');
+  const key = await sealingKey(password, salt, 'encrypt');
   const data = await crypto.subtle.encrypt({ name: CIPHER, iv }, key, new TextEncoder().encode(content));
   return JSON.stringify(
     {
@@ -95,7 +79,7 @@ const locked = async (content: string, password: string): Promise<string> => {
 
 const unlocked = async (content: string, password: string): Promise<string | undefined> => {
   const { salt, iv, data } = sealedOf(content);
-  const key = await keyOf(password, salt, 'decrypt');
+  const key = await sealingKey(password, salt, 'decrypt');
   return crypto.subtle.decrypt({ name: CIPHER, iv }, key, data).then(
     (opened) => new TextDecoder().decode(opened),
     () => undefined

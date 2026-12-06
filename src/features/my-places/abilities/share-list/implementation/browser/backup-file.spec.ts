@@ -53,6 +53,10 @@ describe('the file of a backup', () => {
     await expect(read({ ...FILE, dateCreated: 'le 2026-12-06 !' })).rejects.toThrow('incomplete');
   });
 
+  it('refuses a day followed by an hour', async () => {
+    await expect(read({ ...FILE, dateCreated: '2026-12-06T10:00' })).rejects.toThrow('incomplete');
+  });
+
   it('refuses a text that is not JSON', async () => {
     await expect(firstValueFrom(backupRead('holiday.jpg'))).rejects.toThrow(SyntaxError);
   });
