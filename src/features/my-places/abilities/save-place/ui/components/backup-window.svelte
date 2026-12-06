@@ -44,8 +44,9 @@
       ? of('cancelled')
       : share(file).pipe(map((answer): Saved => (answer === 'refused' ? downloaded(file) : answer)));
 
-  const created = (event: SubmitEvent): void => {
+  const created = (event: SubmitEvent & { readonly currentTarget: HTMLFormElement }): void => {
     event.preventDefault();
+    const dialog = event.currentTarget.closest('dialog');
     if (checked.ready) {
       preparing.next(true);
       backUp(checked.password)
@@ -53,6 +54,7 @@
         .subscribe((answer) => {
           preparing.next(false);
           if (answer === 'shared') {
+            dialog?.close();
             onSaved();
           }
         });

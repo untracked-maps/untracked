@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
-import { passwordLock, passwordUnlock } from './password-lock';
+import { passwordLock, passwordUnlock } from './backup-file';
 
 const PASSWORD = 'rue des Martyrs';
 

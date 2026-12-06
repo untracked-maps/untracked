@@ -1,7 +1,7 @@
 import { catchError, concatMap, map, type Observable, of } from 'rxjs';
 import type { Transfer } from '../../../domain/transfer';
 import type { KnownPlaces } from './linked-places';
-import { type Kept, type TransferLink, transferPlaces, transferRead } from './transfer-places';
+import { isEmpty, type Kept, type TransferLink, transferPlaces, transferRead } from './transfer-places';
 
 type Backup = {
   readonly link: TransferLink;
@@ -52,6 +52,8 @@ type RestoreBackupPorts = {
 const LARGEST_BACKUP_IN_BYTES = 10_000_000;
 
 const NOT_A_BACKUP: Restored = { kind: 'not a backup' };
+
+const holdsPlaces = (kept: Kept): boolean => !isEmpty(kept);
 
 const backUpPlaces =
   ({ knownPlaces, writeBackup, lock, favouritesName }: BackUpPlacesPorts) =>
@@ -118,6 +120,7 @@ export {
   type BackupAsked,
   type BackupChosen,
   backUpPlaces,
+  holdsPlaces,
   type Lock,
   type Opened,
   type ReadBackup,

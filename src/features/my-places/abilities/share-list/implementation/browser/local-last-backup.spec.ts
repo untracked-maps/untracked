@@ -1,6 +1,6 @@
 import { firstValueFrom, ReplaySubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { lastBackupKept, lastBackupRead } from './local-last-backup';
+import { lastBackupKept, lastBackupRead } from './backup-file';
 
 const storageHolding = (day: string | null): Pick<Storage, 'getItem'> => ({
   getItem: (key) => (key === 'untracked-maps.last-backup' ? day : null)

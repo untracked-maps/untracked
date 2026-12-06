@@ -1,7 +1,7 @@
 import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../domain/place-lists';
-import { type Backup, backUpPlaces, type Opened, type Restored, restoreBackup } from './back-up-places';
+import { type Backup, backUpPlaces, holdsPlaces, type Opened, type Restored, restoreBackup } from './back-up-places';
 
 const ORSAY: SavedPlace = { id: 'paris-0003', name: 'Orsay', coordinates: { longitude: 2.3265, latitude: 48.86 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [ORSAY] };
@@ -63,6 +63,14 @@ describe('backing up their places', () => {
 
   it('locks the file with the password', async () => {
     expect(await written([FAVOURITES], 'rue des Martyrs')).toBe(`rue des Martyrs:${JSON.stringify(BACKUP)}`);
+  });
+
+  it('is offered once a place is saved', () => {
+    expect(holdsPlaces({ lists: [FAVOURITES], shortcuts: { own: [] } })).toBe(true);
+  });
+
+  it('is not offered when nothing is saved', () => {
+    expect(holdsPlaces({ lists: [{ ...FAVOURITES, places: [] }], shortcuts: { own: [] } })).toBe(false);
   });
 
   it('writes nothing when nothing is saved', async () => {

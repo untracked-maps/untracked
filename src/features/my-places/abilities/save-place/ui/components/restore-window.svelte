@@ -33,9 +33,14 @@
 
   const asked = $derived($answer === 'protected' || $answer === 'wrong password');
 
-  const read = (file: File, password: string | undefined): void => {
+  const read = (file: File, password: string | undefined, within: Element): void => {
     answer.next('reading');
-    restore({ size: file.size, content: () => from(file.text()), password }).subscribe((given) => answer.next(given));
+    restore({ size: file.size, content: () => from(file.text()), password }).subscribe((given) => {
+      answer.next(given);
+      if (given === 'restored') {
+        within.closest('dialog')?.close();
+      }
+    });
   };
 
   const picked = (event: Event & { readonly currentTarget: HTMLInputElement }): void => {
@@ -43,7 +48,7 @@
     event.currentTarget.value = '';
     chosen.next(file);
     if (file !== undefined) {
-      read(file, undefined);
+      read(file, undefined, event.currentTarget);
     }
   };
 
@@ -51,7 +56,7 @@
     event.preventDefault();
     const file = chosen.getValue();
     if (file !== undefined) {
-      read(file, String(new FormData(event.currentTarget).get('password')));
+      read(file, String(new FormData(event.currentTarget).get('password')), event.currentTarget);
     }
   };
 </script>

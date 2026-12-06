@@ -528,98 +528,70 @@
   };
 
   const backups = defer(async () => {
-    const [
-      { backUpPlaces, restoreBackup },
-      { isEmpty },
-      { backupRead, writtenBackup },
-      { passwordLock, passwordUnlock },
-      { fileSharing },
-      { dayOf },
-      { favouritesName },
-      { backupFileName, restoredFromText },
-      { takenText }
-    ] = await Promise.all([
-      import('#features/my-places/abilities/share-list/domain/back-up-places'),
-      import('#features/my-places/abilities/share-list/domain/transfer-places'),
-      import('#features/my-places/abilities/share-list/implementation/browser/backup-file'),
-      import('#features/my-places/abilities/share-list/implementation/browser/password-lock'),
-      import('#features/my-places/abilities/share-list/implementation/browser/file-sharing'),
-      import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
-      import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
-      import('#features/my-places/abilities/save-place/ui/components/backup.presenter'),
-      import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
-    ]);
+    const [{ backUpPlaces, holdsPlaces, restoreBackup }, adapters, { dayOf }, { favouritesName }, presenters, { takenText }] =
+      await Promise.all([
+        import('#features/my-places/abilities/share-list/domain/back-up-places'),
+        import('#features/my-places/abilities/share-list/implementation/browser/backup-file'),
+        import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
+        import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
+        import('#features/my-places/abilities/save-place/ui/components/backup.presenter'),
+        import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+      ]);
     return {
-      isEmpty,
-      today: () => dayOf(new Date()),
+      ...adapters,
+      ...presenters,
+      holdsPlaces,
+      takenText,
+      today: (): string => dayOf(new Date()),
       backedUp: backUpPlaces({
         knownPlaces: data.search.loadPlaces,
-        writeBackup: writtenBackup,
-        lock: passwordLock,
+        writeBackup: adapters.writtenBackup,
+        lock: adapters.passwordLock,
         favouritesName: favouritesName()
       }),
-      restored: restoreBackup({ knownPlaces: data.search.loadPlaces, readBackup: backupRead, unlock: passwordUnlock }),
-      shareFile: fileSharing(navigator),
-      backupFileName,
-      restoredFromText,
-      takenText
+      restored: restoreBackup({
+        knownPlaces: data.search.loadPlaces,
+        readBackup: adapters.backupRead,
+        unlock: adapters.passwordUnlock
+      })
     };
-  });
+  }).pipe(shareReplay(1));
 
   const keptNow = combineLatest({ lists: placeLists, shortcuts: keptShortcuts }).pipe(take(1));
 
-  const backupDays = new Subject<string>();
-
-  const lastBackup: Observable<string> = defer(() =>
-    Promise.all([
-      import('#features/my-places/abilities/share-list/implementation/browser/local-last-backup'),
-      import('#features/my-places/abilities/save-place/ui/components/backup.presenter'),
-      import('#features/my-places/abilities/save-place/implementation/browser/device-day')
-    ])
-  ).pipe(
-    switchMap(([{ lastBackupRead }, { lastBackupText }, { dayOf }]) =>
-      backupDays.pipe(
-        startWith(lastBackupRead(localStorage)),
-        map((day) => lastBackupText(day, dayOf(new Date())))
-      )
-    )
-  );
-
-  const backUp = (password: string | undefined): Observable<File | undefined> =>
-    keptNow.pipe(
-      switchMap((kept) =>
-        backups.pipe(
-          switchMap(({ backedUp, today, backupFileName }) => {
-            const date = today();
-            return backedUp(of({ kept, date, password })).pipe(
-              map((content) =>
-                content === undefined ? undefined : new File([content], backupFileName(date), { type: 'application/json' })
-              )
-            );
-          })
-        )
-      )
-    );
-
-  const backupSaved = (): void => {
-    combineLatest([
-      backups,
-      import('#features/my-places/abilities/share-list/implementation/browser/local-last-backup')
-    ]).subscribe(([{ today }, { lastBackupKept }]) => {
-      lastBackupKept(localStorage, today());
-      backupDays.next(today());
-      data.notices.tell({ text: m.my_places_backup_made() });
-    });
-  };
+  const backupDays = new Subject<string | undefined>();
 
   const backup = {
-    last: lastBackup,
+    last: backups.pipe(
+      switchMap(({ lastBackupRead, lastBackupText, today }) =>
+        backupDays.pipe(
+          startWith(lastBackupRead(localStorage)),
+          map((day) => lastBackupText(day, today()))
+        )
+      )
+    ),
     holdsPlaces: (): Observable<boolean> =>
-      keptNow.pipe(switchMap((kept) => backups.pipe(map(({ isEmpty }) => !isEmpty(kept))))),
-    backUp,
+      keptNow.pipe(switchMap((kept) => backups.pipe(map(({ holdsPlaces }) => holdsPlaces(kept))))),
+    backUp: (password: string | undefined): Observable<File | undefined> =>
+      combineLatest([keptNow, backups]).pipe(
+        switchMap(([kept, { backedUp, today, backupFileName }]) => {
+          const date = today();
+          return backedUp(of({ kept, date, password })).pipe(
+            map((content) =>
+              content === undefined ? undefined : new File([content], backupFileName(date), { type: 'application/json' })
+            )
+          );
+        })
+      ),
     share: (file: File): Observable<'shared' | 'cancelled' | 'refused'> =>
-      backups.pipe(switchMap(({ shareFile }) => shareFile(file, m.my_places_backup_shared()))),
-    onSaved: backupSaved,
+      backups.pipe(switchMap(({ fileSharing, backupTitle }) => fileSharing(navigator)(file, backupTitle()))),
+    onSaved: (): void => {
+      backups.subscribe(({ lastBackupKept, today, backupMadeText }) => {
+        lastBackupKept(localStorage, today());
+        backupDays.next(today());
+        data.notices.tell({ text: backupMadeText() });
+      });
+    },
     restore: (chosen: BackupChosen): Observable<Restored['kind']> =>
       combineLatest([backups, keptShortcuts.pipe(take(1))]).pipe(
         switchMap(([{ restored, restoredFromText, takenText }, shortcuts]) =>

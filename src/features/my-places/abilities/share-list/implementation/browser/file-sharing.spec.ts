@@ -1,6 +1,6 @@
 import { firstValueFrom, ReplaySubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type FileShared, fileSharing } from './file-sharing';
+import { type FileShared, fileSharing } from './backup-file';
 
 const FILE = new File(['{}'], 'untracked-maps-mes-lieux-2026-12-06.json', { type: 'application/json' });
 

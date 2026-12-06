@@ -4,7 +4,7 @@
   import CloseButton from '#libraries/design/close-button.svelte';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import '#libraries/design/tokens.css';
-  import { BehaviorSubject, filter, map, merge, NEVER, type Observable, Subject, tap } from 'rxjs';
+  import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import type { Coordinates, SavedPlace, SharedList } from '../../../../domain/place-lists';
@@ -114,53 +114,25 @@
     return (): void => subscription.unsubscribe();
   });
 
-  const transferOpen = new BehaviorSubject(false);
-
-  const transferTold: Closable = $derived({
+  const toldTo = (closable: Closable, visible: BehaviorSubject<boolean>): Closable => ({
     onToggle: (shown: boolean): void => {
-      transferClosable.onToggle(shown);
-      transferOpen.next(shown);
+      closable.onToggle(shown);
+      visible.next(shown);
     },
-    closings: transferClosable.closings
+    closings: closable.closings
   });
+
+  const transferOpen = new BehaviorSubject(false);
 
   const backupOpen = new BehaviorSubject(false);
 
   const restoreOpen = new BehaviorSubject(false);
 
-  const backupDone = new Subject<void>();
+  const transferTold: Closable = $derived(toldTo(transferClosable, transferOpen));
 
-  const restoreDone = new Subject<void>();
+  const backupTold: Closable = $derived(toldTo(backupClosable, backupOpen));
 
-  const toldWith = (closable: Closable, shownNow: BehaviorSubject<boolean>, done: Observable<void>): Closable => ({
-    onToggle: (shown: boolean): void => {
-      closable.onToggle(shown);
-      shownNow.next(shown);
-    },
-    closings: merge(closable.closings, done)
-  });
-
-  const backupTold: Closable = $derived(toldWith(backupClosable, backupOpen, backupDone));
-
-  const restoreTold: Closable = $derived(toldWith(restoreClosable, restoreOpen, restoreDone));
-
-  const saved = (): void => {
-    backupDone.next();
-    backup?.onSaved();
-  };
-
-  type Restore = Backup['restore'];
-
-  const restoredBy =
-    (restore: Restore): Restore =>
-    (chosen): ReturnType<Restore> =>
-      restore(chosen).pipe(
-        tap((answer) => {
-          if (answer === 'restored') {
-            restoreDone.next();
-          }
-        })
-      );
+  const restoreTold: Closable = $derived(toldTo(restoreClosable, restoreOpen));
 
   const lastBackup: Observable<string | undefined> = $derived(backup?.last ?? NEVER);
 
@@ -256,7 +228,7 @@
   >
     {#if $backupOpen}
       {#await import('../components/backup-window.svelte') then { default: BackupWindow }}
-        <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={saved} />
+        <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={backup.onSaved} />
       {/await}
     {/if}
   </DialogButton>
@@ -269,7 +241,7 @@
   >
     {#if $restoreOpen}
       {#await import('../components/restore-window.svelte') then { default: RestoreWindow }}
-        <RestoreWindow restore={restoredBy(backup.restore)} />
+        <RestoreWindow restore={backup.restore} />
       {/await}
     {/if}
   </DialogButton>

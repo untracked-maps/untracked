@@ -47,9 +47,13 @@ const lastBackupText = (day: string | undefined, today: string): string => {
 
 const backupFileName = (date: string): string => m.my_places_backup_file({ date });
 
+const backupMadeText = (): string => m.my_places_backup_made();
+
+const backupTitle = (): string => m.my_places_backup_shared();
+
 const restoredFromText = (date: string): string =>
   m.my_places_restore_from({
     date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(Date.parse(date))
   });
 
-export { backupFileName, lastBackupText, type PasswordChecked, passwordChecked, restoredFromText };
+export { backupFileName, backupMadeText, backupTitle, lastBackupText, type PasswordChecked, passwordChecked, restoredFromText };

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { backupFileName, lastBackupText, passwordChecked, restoredFromText } from './backup.presenter';
+import {
+  backupFileName,
+  backupMadeText,
+  backupTitle,
+  lastBackupText,
+  passwordChecked,
+  restoredFromText
+} from './backup.presenter';
 
 describe('the password of a backup', () => {
   it('may be left out', () => {
@@ -67,6 +74,14 @@ describe('the day of the last backup', () => {
 describe('a backup', () => {
   it('is a file named after its day', () => {
     expect(backupFileName('2026-12-06')).toBe('untracked-maps-my-places-2026-12-06.json');
+  });
+
+  it('is shared under its title', () => {
+    expect(backupTitle()).toBe('Backup of My places');
+  });
+
+  it('tells where to keep it once made', () => {
+    expect(backupMadeText()).toBe('Backup created: keep it in your iCloud, Proton Drive…');
   });
 
   it('tells its day once restored', () => {
