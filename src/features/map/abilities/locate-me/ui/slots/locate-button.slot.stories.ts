@@ -44,6 +44,13 @@ const OPENED: LocateMeStatus = { ...LOCATED, kind: 'following', move: 'jump' };
 
 const TURNED: LocateMeStatus = { ...LOCATED, move: 'glide', turn: 'heading' };
 
+const telling = (now: LocateMeStatus, text: string): Story => ({
+  args: { status: of(now) },
+  play: async ({ canvas }): Promise<void> => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(text);
+  }
+});
+
 export const OffersToShowThePositionOfTheVisitor: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Show my position' })).toBeVisible();
@@ -104,30 +111,17 @@ export const SaysNothingMoreOnceTheVisitorMovesTheMap: Story = {
   }
 };
 
-export const TellsTheVisitorTheirPositionIsOnItsWay: Story = {
-  args: { status: of({ kind: 'locating' } as const) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent('Looking for your position…');
-  }
-};
+export const TellsTheVisitorTheirPositionIsOnItsWay: Story = telling({ kind: 'locating' }, 'Looking for your position…');
 
-export const TellsTheVisitorHowToAllowTheSiteToSeeTheirPosition: Story = {
-  args: { status: of({ kind: 'permission-denied' } as const) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'You have not allowed this site to see your position. Allow it in your browser’s settings, then try again.'
-    );
-  }
-};
+export const TellsTheVisitorHowToAllowTheSiteToSeeTheirPosition: Story = telling(
+  { kind: 'permission-denied' },
+  'You have not allowed this site to see your position. Allow it in your browser’s settings, then try again.'
+);
 
-export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = {
-  args: { status: of({ kind: 'position-unavailable' } as const) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Your position cannot be found right now. Try again in a moment.'
-    );
-  }
-};
+export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = telling(
+  { kind: 'position-unavailable' },
+  'Your position cannot be found right now. Try again in a moment.'
+);
 
 export const OffersToTurnTheMapOnceItFollowsTheVisitor: Story = {
   args: { status: of(LOCATED) },
