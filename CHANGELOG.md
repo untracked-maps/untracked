@@ -1,3 +1,9 @@
+# [1.55.0](https://github.com/untracked-maps/untracked/compare/v1.54.0...v1.55.0) (2026-12-06)
+
+### Features
+
+* transfer the places to another device (step 42) ([#327](https://github.com/untracked-maps/untracked/issues/327)) ([700e5fb](https://github.com/untracked-maps/untracked/commit/700e5fb1212f22f3f0f4253b16a215024e17b402))
+
 # [1.54.0](https://github.com/untracked-maps/untracked/compare/v1.53.0...v1.54.0) (2026-12-05)
 
 ### Features
