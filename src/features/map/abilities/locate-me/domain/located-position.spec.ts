@@ -5,7 +5,8 @@ import { locatedPosition } from './located-position';
 
 const NOTRE_DAME = { longitude: 2.3499, latitude: 48.853 };
 const LOCATING: LocateMeStatus = { kind: 'locating' };
-const LOCATED: LocateMeStatus = { kind: 'located', view: { center: NOTRE_DAME, zoom: 16 } };
+const LOCATED: LocateMeStatus = { kind: 'located', move: 'flight', turn: 'kept', view: { center: NOTRE_DAME, zoom: 16 } };
+const OPENED: LocateMeStatus = { kind: 'following', move: 'jump', turn: 'kept', view: { center: NOTRE_DAME, zoom: 15.5 } };
 const DENIED: LocateMeStatus = { kind: 'permission-denied' };
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
@@ -32,6 +33,12 @@ describe('located position', () => {
         u: undefined,
         p: NOTRE_DAME
       });
+    });
+  });
+
+  it('is the centre of the view the map opened on', () => {
+    scheduler().run(({ hot, expectObservable }) => {
+      expectObservable(locatedPosition(hot('-o', { o: OPENED }))).toBe('uo', { u: undefined, o: NOTRE_DAME });
     });
   });
 });

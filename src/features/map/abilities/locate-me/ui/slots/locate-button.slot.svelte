@@ -4,7 +4,8 @@
   import IconButton from '#libraries/design/icon-button.svelte';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
   import '#libraries/design/tokens.css';
-  import type { LocateMeStatus } from '../../domain/locate-me';
+  import type { Followed } from '../../domain/follow-visitor';
+  import { isFollowed, type LocateMeStatus } from '../../domain/locate-me';
 
   type Props = {
     readonly status: Observable<LocateMeStatus>;
@@ -14,23 +15,32 @@
 
   const { status, onLocate, ready = true }: Props = $props();
 
-  type Told = Exclude<LocateMeStatus, { readonly kind: 'quiet' }>;
+  type Told = 'locating' | 'located' | 'permission-denied' | 'position-unavailable';
 
-  const MESSAGES: Readonly<Record<Told['kind'], () => string>> = {
+  const MESSAGES: Readonly<Record<Told, () => string>> = {
     locating: m.locate_me_locating,
     located: m.locate_me_located,
     'permission-denied': m.locate_me_permission_denied,
     'position-unavailable': m.locate_me_position_unavailable
   };
+
+  const isTold = (kind: LocateMeStatus['kind'] | undefined): kind is Told =>
+    kind !== undefined && kind !== 'quiet' && kind !== 'following';
+
+  const followedIcon = (turn: Followed['turn']): 'following' | 'turned' => (turn === 'heading' ? 'turned' : 'following');
+
+  const icon = $derived($status !== undefined && isFollowed($status) ? followedIcon($status.turn) : 'still');
+
+  const LABELS = { still: m.locate_me, following: m.locate_me_turn, turned: m.locate_me_north } as const;
 </script>
 
 <div>
   <p role="status" class={{ unseen: $status?.kind === 'located' }}>
-    {#if $status && $status.kind !== 'quiet'}
+    {#if isTold($status?.kind)}
       {MESSAGES[$status.kind]()}
     {/if}
   </p>
-  <IconButton label={m.locate_me()} onclick={onLocate} disabled={!ready}><LocateIcon /></IconButton>
+  <IconButton label={LABELS[icon]()} onclick={onLocate} disabled={!ready}><LocateIcon state={icon} /></IconButton>
 </div>
 
 <style>

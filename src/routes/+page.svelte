@@ -8,11 +8,13 @@
     delay,
     filter,
     first,
+    fromEvent,
     map,
     merge,
     NEVER,
     type Observable,
     of,
+    pairwise,
     ReplaySubject,
     Subject,
     share,
@@ -21,7 +23,8 @@
     startWith,
     switchMap,
     take,
-    tap
+    tap,
+    withLatestFrom
   } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
@@ -35,9 +38,10 @@
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
   import { locateAtOpening, type Opening } from '#features/map/abilities/locate-me/domain/locate-at-opening';
-  import { type Located, locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
+  import { locateMe, type OpeningView } from '#features/map/abilities/locate-me/domain/locate-me';
   import { locatedPosition } from '#features/map/abilities/locate-me/domain/located-position';
   import { allowedPermission } from '#features/map/abilities/locate-me/implementation/in-memory/allowed-permission';
+  import { fakeHeading } from '#features/map/abilities/locate-me/implementation/in-memory/fake-heading';
   import { inMemoryLocate } from '#features/map/abilities/locate-me/implementation/in-memory/in-memory-locate';
   import { positionOverlay } from '#features/map/abilities/locate-me/ui/components/position-overlay';
   import LocateButton from '#features/map/abilities/locate-me/ui/slots/locate-button.slot.svelte';
@@ -203,9 +207,29 @@
 
   const views = new ReplaySubject<MapMove>(1);
 
-  const located = locateMe({ locate: () => inMemoryLocate(data.position)() })({
-    requests: locateRequests,
-    moves: stopsByVisitor(views)
+  const openings = new ReplaySubject<OpeningView>(1);
+
+  const sheetOpened = (): Observable<unknown> =>
+    data.spots.sheetOpen.pipe(
+      pairwise(),
+      filter(([before, after]) => !before && after)
+    );
+
+  const pageLeft = (): Observable<unknown> =>
+    browser ? fromEvent(document, 'visibilitychange').pipe(filter(() => document.hidden)) : NEVER;
+
+  const located = locateMe({ locate: () => inMemoryLocate(data.position)(), heading: fakeHeading })({
+    requests: locateRequests.pipe(
+      withLatestFrom(
+        views.pipe(
+          map(({ zoom }) => zoom),
+          startWith(0)
+        )
+      ),
+      map(([, zoom]) => zoom)
+    ),
+    interruptions: defer(() => merge(stopsByVisitor(views), sheetOpened(), entries, kindChoices, pageLeft())),
+    openings
   });
 
   const locateMeNow = (): void => locateRequests.next();
@@ -222,8 +246,6 @@
     }
   };
 
-  const openedOn = new ReplaySubject<Located['position']>(1);
-
   const openingView = browser
     ? locateAtOpening({
         readPermission: allowedPermission,
@@ -233,11 +255,11 @@
         tap(toldAtOpening),
         map(({ view }) => view),
         filter((view) => view !== undefined),
-        tap(({ center }) => openedOn.next(center))
+        tap((view) => openings.next(view))
       )
     : NEVER;
 
-  const position = merge(locatedPosition(located), openedOn).pipe(shareReplay(1));
+  const position = locatedPosition(located);
 
   const zooms = new Subject<ZoomStep>();
 
@@ -1206,7 +1228,8 @@
           (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)).pipe(apartFromMyPlaces(myPlacesOnMap)),
           data.theme.colourScheme
         ),
-        positionOverlay(located, openingView),
+        positionOverlay(located, fakeHeading()),
+        (): Observable<unknown> => openingView,
         kindPlacesOverlay(kindSearch, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
           places: myPlacesOnMap,
