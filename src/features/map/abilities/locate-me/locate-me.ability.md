@@ -34,6 +34,12 @@
 - When the visitor asks to be located
 - Then the visitor is told that their position cannot be found
 
+### Scenario: The position does not arrive in time
+
+- Given the position of the visitor does not arrive in time
+- When the visitor asks to be located
+- Then the visitor is told that their position was not found in time
+
 ## Rule: The map stops telling the visitor about their last request once they move it
 
 ### Scenario: The visitor moves the map after being located
@@ -234,3 +240,57 @@
 - And the visitor moves the map
 - And the visitor walks to longitude 2.35 and latitude 48.8535
 - Then the map does not follow the visitor
+
+## Rule: The map tells the visitor it lost them, and follows them again once it finds them
+
+### Scenario: The position of the visitor stops arriving while the map follows them
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the position of the visitor stops arriving in time
+- Then the visitor is told that their position was not found in time
+- And the map follows the visitor to longitude 2.3499 and latitude 48.853
+
+### Scenario: The position of the visitor comes back
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the position of the visitor stops arriving in time
+- And the visitor walks to longitude 2.35 and latitude 48.8535
+- Then the map follows the visitor to longitude 2.35 and latitude 48.8535
+- And the visitor is told of no problem
+
+## Rule: The map says when it cannot turn to the heading of the visitor yet
+
+### Scenario: The visitor turns the map while their heading is unknown
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- Then the visitor is told that their heading is not known yet
+- And the map keeps its orientation
+
+### Scenario: The heading of the visitor arrives
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the heading of the visitor arrives at 60 degrees
+- Then the map turns to 60 degrees
+- And the visitor is told of no problem
+
+### Scenario: The visitor puts north back up before their heading arrives
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the visitor asks to be located again
+- Then the visitor is told of no problem
+
+### Scenario: The visitor moves the map before their heading arrives
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the visitor moves the map
+- Then the visitor is told nothing about their position

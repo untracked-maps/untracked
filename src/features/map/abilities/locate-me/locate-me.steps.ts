@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject, filter, map, type Observable, of, Subject } from 'rxjs';
 import { locateAtOpening, type Opening, type OpeningNotice } from './domain/locate-at-opening';
-import { type LocateMeStatus, type LocateResult, locateMe } from './domain/locate-me';
+import { isFollowed, type LocateMeStatus, type LocateResult, locateMe } from './domain/locate-me';
 
 type LocateMeWorld = World & {
   position: Observable<LocateResult>;
   arrival: Subject<LocateResult>;
   walk: BehaviorSubject<LocateResult>;
   heading?: number;
+  facing?: BehaviorSubject<number | undefined>;
   asked?: number;
   requests?: Subject<number>;
   status: LocateMeStatus;
@@ -34,7 +35,9 @@ const asked = (world: LocateMeWorld): Observable<LocateResult> => {
 const watched = (world: LocateMeWorld, openings: Observable<Opening>): Subject<number> => {
   world.moves ??= new Subject<void>();
   const requests = new Subject<number>();
-  locateMe({ locate: () => asked(world), heading: () => of(world.heading) })({
+  const facing = new BehaviorSubject(world.heading);
+  world.facing = facing;
+  locateMe({ locate: () => asked(world), heading: () => facing })({
     requests,
     interruptions: world.moves,
     openings: openings.pipe(
@@ -113,6 +116,10 @@ Given('the device cannot find the position of the visitor', function theDeviceCa
   this.position = of({ kind: 'position-unavailable' });
 });
 
+Given('the position of the visitor does not arrive in time', function thePositionDoesNotArriveInTime(this: LocateMeWorld) {
+  this.position = of({ kind: 'timeout' });
+});
+
 When('the visitor asks to be located', function theVisitorAsksToBeLocated(this: LocateMeWorld) {
   pressed(this, ZOOM_BEFORE);
 });
@@ -164,6 +171,13 @@ Then('the visitor is told that they did not allow it', function theVisitorIsTold
 Then('the visitor is told that their position cannot be found', function theVisitorIsToldItCannotBeFound(this: LocateMeWorld) {
   assert.equal(this.status.kind, 'position-unavailable');
 });
+
+Then(
+  'the visitor is told that their position was not found in time',
+  function theVisitorIsToldItWasNotFoundInTime(this: LocateMeWorld) {
+    assert.equal(isFollowed(this.status) ? this.status.told : this.status.kind, 'timeout');
+  }
+);
 
 Then(
   'the visitor is told nothing about their position',

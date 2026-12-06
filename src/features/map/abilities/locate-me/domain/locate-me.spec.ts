@@ -13,6 +13,7 @@ const flownToNotreDame = (zoom: number): LocateMeStatus => ({
 });
 const DENIED: LocateResult = { kind: 'permission-denied' };
 const UNAVAILABLE: LocateResult = { kind: 'position-unavailable' };
+const TIMEOUT: LocateResult = { kind: 'timeout' };
 const QUIET: LocateMeStatus = { kind: 'quiet' };
 const C = flownToNotreDame(16);
 
@@ -90,6 +91,18 @@ describe('locate me', () => {
       });
 
       expectObservable(status$).toBe('-lu', { l: LOCATING, u: UNAVAILABLE });
+    });
+  });
+
+  it('tells the visitor their position did not arrive in time', () => {
+    scheduler().run(({ cold, hot, expectObservable }) => {
+      const status$ = locateMe({ locate: () => cold('-t|', { t: TIMEOUT }), heading: noHeading })({
+        requests: hot('-r', { r: 13 }),
+        interruptions: NEVER,
+        openings: NEVER
+      });
+
+      expectObservable(status$).toBe('-lt', { l: LOCATING, t: TIMEOUT });
     });
   });
 

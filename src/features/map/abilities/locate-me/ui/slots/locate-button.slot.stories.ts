@@ -44,6 +44,13 @@ const OPENED: LocateMeStatus = { ...LOCATED, kind: 'following', move: 'jump' };
 
 const TURNED: LocateMeStatus = { ...LOCATED, move: 'glide', turn: 'heading' };
 
+const telling = (now: LocateMeStatus, text: string): Story => ({
+  args: { status: of(now) },
+  play: async ({ canvas }): Promise<void> => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(text);
+  }
+});
+
 export const OffersToShowThePositionOfTheVisitor: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Show my position' })).toBeVisible();
@@ -104,30 +111,39 @@ export const SaysNothingMoreOnceTheVisitorMovesTheMap: Story = {
   }
 };
 
-export const TellsTheVisitorTheirPositionIsOnItsWay: Story = {
-  args: { status: of({ kind: 'locating' } as const) },
+export const TellsTheVisitorTheirPositionIsOnItsWay: Story = telling({ kind: 'locating' }, 'Looking for your position…');
+
+export const TellsTheVisitorHowToAllowTheSiteToSeeTheirPosition: Story = telling(
+  { kind: 'permission-denied' },
+  'You have not allowed this site to see your position. Allow it in your browser’s settings, then try again.'
+);
+
+export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = telling(
+  { kind: 'position-unavailable' },
+  'Position not found: check that location is turned on on your device.'
+);
+
+export const TellsTheVisitorWhenTheirPositionTakesTooLong: Story = telling(
+  { kind: 'timeout' },
+  'Position not found yet (it took too long). Try again, ideally near a window.'
+);
+
+export const TellsTheVisitorTheMapLostThemWhileFollowing: Story = telling(
+  { ...LOCATED, told: 'timeout' },
+  'Position not found yet (it took too long). Try again, ideally near a window.'
+);
+
+export const LeavesInSightThatTheMapLostTheVisitor: Story = {
+  args: { status: of({ ...LOCATED, told: 'timeout' } as const) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent('Looking for your position…');
+    await expect(canvas.getByRole('status')).toHaveStyle({ clipPath: 'none' });
   }
 };
 
-export const TellsTheVisitorHowToAllowTheSiteToSeeTheirPosition: Story = {
-  args: { status: of({ kind: 'permission-denied' } as const) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'You have not allowed this site to see your position. Allow it in your browser’s settings, then try again.'
-    );
-  }
-};
-
-export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = {
-  args: { status: of({ kind: 'position-unavailable' } as const) },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(
-      'Your position cannot be found right now. Try again in a moment.'
-    );
-  }
-};
+export const TellsTheVisitorTheirHeadingIsNotKnownYet: Story = telling(
+  { ...TURNED, told: 'heading-unavailable' },
+  'Direction not available yet: turn around a little or walk a few steps.'
+);
 
 export const OffersToTurnTheMapOnceItFollowsTheVisitor: Story = {
   args: { status: of(LOCATED) },
