@@ -35,7 +35,7 @@
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
   import { locateAtOpening, type Opening } from '#features/map/abilities/locate-me/domain/locate-at-opening';
-  import { locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
+  import { type Located, locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
   import { locatedPosition } from '#features/map/abilities/locate-me/domain/located-position';
   import { allowedPermission } from '#features/map/abilities/locate-me/implementation/in-memory/allowed-permission';
   import { inMemoryLocate } from '#features/map/abilities/locate-me/implementation/in-memory/in-memory-locate';
@@ -222,20 +222,22 @@
     }
   };
 
-  const opening = browser
+  const openedOn = new ReplaySubject<Located['position']>(1);
+
+  const openingView = browser
     ? locateAtOpening({
         readPermission: allowedPermission,
-        locate: inMemoryLocate(data.position),
+        locate: () => inMemoryLocate(data.position)(),
         toldBefore: (notice) => data.openingNotices[notice].kept()
-      })({ addressShown: location.hash.slice(1) !== '', moves: stopsByVisitor(views) }).pipe(tap(toldAtOpening), shareReplay(1))
+      })({ addressShown: location.hash.slice(1) !== '', moves: stopsByVisitor(views) }).pipe(
+        tap(toldAtOpening),
+        map(({ view }) => view),
+        filter((view) => view !== undefined),
+        tap(({ center }) => openedOn.next(center))
+      )
     : NEVER;
 
-  const openingView = opening.pipe(
-    map(({ view }) => view),
-    filter((view) => view !== undefined)
-  );
-
-  const position = merge(locatedPosition(located), openingView.pipe(map(({ center }) => center))).pipe(shareReplay(1));
+  const position = merge(locatedPosition(located), openedOn).pipe(shareReplay(1));
 
   const zooms = new Subject<ZoomStep>();
 
