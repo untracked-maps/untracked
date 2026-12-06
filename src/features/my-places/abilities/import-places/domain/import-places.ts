@@ -49,7 +49,7 @@ type ImportPlacesPorts = {
 
 const LARGEST_EXPORT_IN_BYTES = 100_000_000;
 
-const FAVOURITES_NAMES: readonly string[] = ['addresses favorites', 'favorite places', 'favourite places'];
+const FAVOURITES_NAMES: readonly string[] = ['adresses favorites', 'favorite places', 'favourite places'];
 
 const HOME_LABELS: readonly string[] = ['domicile', 'home', 'maison'];
 

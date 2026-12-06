@@ -33,7 +33,7 @@
 
 ### Scenario: Google's favourites join Favoris
 
-- Given the export holds the list "Addresses favorites" with:
+- Given the export holds the list "Adresses favorites" with:
   | place | position |
   | Les Baux | 43.7442,4.7953 |
 - When the visitor imports the export
