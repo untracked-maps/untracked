@@ -100,7 +100,7 @@ describe('reading the archive of a Google Maps export', () => {
   });
 
   it('refuses a file that is neither an archive nor a file of the export', () => {
-    expect(() => read([{ name: 'photo.png', bytes: strToU8('picture') }])).toThrow('Not an export of Google Maps.');
+    expect(() => read([{ name: 'photo.png', bytes: strToU8('picture') }])).toThrow('Not an export.');
   });
 
   it('leaves out the other files of the archive', async () => {
@@ -125,7 +125,7 @@ describe('the limits of an archive', () => {
 
   it('refuses an archive whose files would hold more than 100 MB', async () => {
     const declared = declaring(await zipped({ 'a.csv': 'Titre', 'b.csv': 'Titre' }), 50_000_001);
-    expect(() => read(archive(declared))).toThrow('Not an export of Google Maps.');
+    expect(() => read(archive(declared))).toThrow('Not an export.');
   });
 
   it('counts only the files of the export against the limit', async () => {
@@ -136,7 +136,7 @@ describe('the limits of an archive', () => {
   it('refuses an archive of more than 10,000 files', async () => {
     const entries = Object.fromEntries(Array.from({ length: 10_001 }, (_, index) => [`${index}.json`, '{}']));
     const files = archive(await zipped(entries, STORED));
-    expect(() => read(files)).toThrow('Not an export of Google Maps.');
+    expect(() => read(files)).toThrow('Not an export.');
   });
 
   it('reads an archive of 10,000 files', async () => {

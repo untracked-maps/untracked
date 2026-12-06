@@ -17,7 +17,7 @@ const MOST_ENTRIES = 10_000;
 
 const LARGEST_CONTENT_IN_BYTES = 100_000_000;
 
-const NOT_AN_EXPORT = 'Not an export of Google Maps.';
+const NOT_AN_EXPORT = 'Not an export.';
 
 const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
@@ -35,7 +35,7 @@ const keptIn =
     }
     const total = (totals.at(-1) ?? 0) + originalSize;
     totals.push(total);
-    return totals.length <= MOST_ENTRIES && total <= LARGEST_CONTENT_IN_BYTES ? true : refused();
+    return (totals.length <= MOST_ENTRIES && total <= LARGEST_CONTENT_IN_BYTES) || refused();
   };
 
 const unzipped = (bytes: Uint8Array, unzip: Unzip): readonly TakeoutEntry[] =>
