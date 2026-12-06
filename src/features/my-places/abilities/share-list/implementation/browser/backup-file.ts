@@ -2,20 +2,18 @@ import { catchError, defer, map, type Observable, of } from 'rxjs';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { Lock, Opened, ReadBackup, Unlock, WriteBackup } from '../../domain/back-up-places';
 import { isIncomplete } from './list-link';
-import { CIPHER, KEY_DERIVATION, sealingKey } from './sealing-key';
+import { ARGON2ID, sealingKey } from './sealing-key';
 import { transferItemOf, transferLinkOf } from './transfer-link';
 
 const CONTEXT = 'https://schema.org';
-
-const LOCKED_FORMAT = 'untracked-maps.locked-backup';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
 const INDENT = 2;
 
 const openedOf = (value: unknown): Opened => {
-  const { '@context': context, dateCreated: date, format } = fieldsOf(value);
-  if (format === LOCKED_FORMAT) {
+  const { '@context': context, dateCreated: date, ciphertext } = fieldsOf(value);
+  if (ciphertext !== undefined) {
     return { kind: 'locked' };
   }
   return context === CONTEXT && typeof date === 'string' && DAY.test(date)
@@ -30,60 +28,54 @@ const backupRead: ReadBackup = (content): Observable<Opened> => defer(() => of(o
 
 const SALT_BYTES = 16;
 
-const IV_BYTES = 12;
+const ENCRYPTION = { alg: 'dir', enc: 'A256GCM' } as const;
+
+const DECRYPTION_FAILED = 'ERR_JWE_DECRYPTION_FAILED';
 
 type Sealed = {
-  readonly salt: Uint8Array<ArrayBuffer>;
-  readonly iv: Uint8Array<ArrayBuffer>;
-  readonly data: Uint8Array<ArrayBuffer>;
+  readonly protected: string;
+  readonly iv: string;
+  readonly ciphertext: string;
+  readonly tag: string;
 };
 
-const base64Of = (bytes: Uint8Array): string => btoa(Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(''));
-
-const bytesOf = (text: unknown, length?: number): Uint8Array<ArrayBuffer> => {
-  const bytes = typeof text === 'string' ? Uint8Array.from(atob(text), (sign) => sign.charCodeAt(0)) : isIncomplete();
-  return length === undefined || bytes.length === length ? bytes : isIncomplete();
-};
-
-const randomBytes = (length: number): Uint8Array<ArrayBuffer> => crypto.getRandomValues(new Uint8Array(length));
-
-const isKnownDerivation = (value: unknown): boolean => {
-  const fields = fieldsOf(value);
-  return Object.entries(KEY_DERIVATION).every(([name, expected]) => fields[name] === expected);
-};
+type Decode = (text: string) => Uint8Array;
 
 const sealedOf = (content: string): Sealed => {
-  const { format, keyDerivation, encryption, data } = fieldsOf(JSON.parse(content));
-  const { name, iv } = fieldsOf(encryption);
-  return format === LOCKED_FORMAT && isKnownDerivation(keyDerivation) && name === CIPHER
-    ? { salt: bytesOf(fieldsOf(keyDerivation)['salt'], SALT_BYTES), iv: bytesOf(iv, IV_BYTES), data: bytesOf(data) }
+  const { protected: header, iv, ciphertext, tag } = fieldsOf(JSON.parse(content));
+  return typeof header === 'string' && typeof iv === 'string' && typeof ciphertext === 'string' && typeof tag === 'string'
+    ? { protected: header, iv, ciphertext, tag }
     : isIncomplete();
 };
 
+const isKnownDerivation = (fields: Readonly<Record<string, unknown>>): boolean =>
+  Object.entries(ARGON2ID).every(([name, expected]) => fields[name] === expected);
+
+const saltOf = (header: Readonly<Record<string, unknown>>, decode: Decode): Uint8Array => {
+  const derivation = fieldsOf(header['argon2id']);
+  const { salt } = derivation;
+  const bytes = isKnownDerivation(derivation) && typeof salt === 'string' ? decode(salt) : isIncomplete();
+  return bytes.length === SALT_BYTES ? bytes : isIncomplete();
+};
+
+const wrongPassword = (error: unknown): undefined =>
+  fieldsOf(error)['code'] === DECRYPTION_FAILED ? undefined : isIncomplete();
+
 const locked = async (content: string, password: string): Promise<string> => {
-  const salt = randomBytes(SALT_BYTES);
-  const iv = randomBytes(IV_BYTES);
+  const { FlattenedEncrypt, base64url } = await import('jose');
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const key = await sealingKey(password, salt, 'encrypt');
-  const data = await crypto.subtle.encrypt({ name: CIPHER, iv }, key, new TextEncoder().encode(content));
-  return JSON.stringify(
-    {
-      format: LOCKED_FORMAT,
-      keyDerivation: { ...KEY_DERIVATION, salt: base64Of(salt) },
-      encryption: { name: CIPHER, iv: base64Of(iv) },
-      data: base64Of(new Uint8Array(data))
-    },
-    undefined,
-    INDENT
-  );
+  const sealed = await new FlattenedEncrypt(new TextEncoder().encode(content))
+    .setProtectedHeader({ ...ENCRYPTION, argon2id: { ...ARGON2ID, salt: base64url.encode(salt) } })
+    .encrypt(key);
+  return JSON.stringify(sealed, undefined, INDENT);
 };
 
 const unlocked = async (content: string, password: string): Promise<string | undefined> => {
-  const { salt, iv, data } = sealedOf(content);
-  const key = await sealingKey(password, salt, 'decrypt');
-  return crypto.subtle.decrypt({ name: CIPHER, iv }, key, data).then(
-    (opened) => new TextDecoder().decode(opened),
-    () => undefined
-  );
+  const { base64url, decodeProtectedHeader, flattenedDecrypt } = await import('jose');
+  const sealed = sealedOf(content);
+  const key = await sealingKey(password, saltOf(decodeProtectedHeader(sealed), base64url.decode), 'decrypt');
+  return flattenedDecrypt(sealed, key).then(({ plaintext }) => new TextDecoder().decode(plaintext), wrongPassword);
 };
 
 const passwordLock: Lock = (content, password): Observable<string> => defer(() => locked(content, password));

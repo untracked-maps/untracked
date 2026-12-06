@@ -34,7 +34,7 @@ describe('the file of a backup', () => {
   });
 
   it('tells a locked backup', async () => {
-    expect(await read({ format: 'untracked-maps.locked-backup' })).toStrictEqual({ kind: 'locked' });
+    expect(await read({ protected: 'e30', ciphertext: 'AA' })).toStrictEqual({ kind: 'locked' });
   });
 
   it('refuses a list without the schema.org context', async () => {
