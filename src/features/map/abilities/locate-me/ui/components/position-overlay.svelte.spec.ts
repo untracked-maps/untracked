@@ -1,6 +1,6 @@
 import { LngLat, Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { BehaviorSubject, type Observable, Subject, type Subscription } from 'rxjs';
+import { BehaviorSubject, NEVER, type Observable, of, Subject, type Subscription } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page } from 'vitest/browser';
 import type { LocateMeStatus } from '../../domain/locate-me';
@@ -9,6 +9,7 @@ import { positionOverlay } from './position-overlay';
 const NOTRE_DAME = { longitude: 2.3499, latitude: 48.853 };
 const CENTRED_ON_NOTRE_DAME: LocateMeStatus = { kind: 'located', view: { center: NOTRE_DAME, zoom: 16 } };
 const LOCATING: LocateMeStatus = { kind: 'locating' };
+const OPENING_ON_NOTRE_DAME = { center: NOTRE_DAME, zoom: 15.5 };
 
 const parisMap = (): MapLibreMap => {
   setWorkerUrl(workerUrl);
@@ -85,5 +86,27 @@ describe('position overlay', () => {
     status$.next(CENTRED_ON_NOTRE_DAME);
 
     expect(map.isMoving()).toBe(false);
+  });
+
+  it('marks the position the map opens on', async () => {
+    showing(positionOverlay(NEVER, of(OPENING_ON_NOTRE_DAME))(parisMap()));
+
+    await expect.element(page.getByRole('img', { name: 'Your position' })).toBeVisible();
+  });
+
+  it('opens on the position of the visitor at once, without flying', () => {
+    const map = parisMap();
+
+    showing(positionOverlay(NEVER, of(OPENING_ON_NOTRE_DAME))(map));
+
+    expect(map.getCenter().distanceTo(new LngLat(NOTRE_DAME.longitude, NOTRE_DAME.latitude))).toBeLessThan(1);
+  });
+
+  it('opens at the zoom level of the opening', () => {
+    const map = parisMap();
+
+    showing(positionOverlay(NEVER, of(OPENING_ON_NOTRE_DAME))(map));
+
+    expect(map.getZoom()).toBe(15.5);
   });
 });

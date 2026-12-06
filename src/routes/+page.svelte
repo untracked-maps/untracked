@@ -34,8 +34,10 @@
     locationFragment,
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
-  import { locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
+  import { locateAtOpening, type Opening } from '#features/map/abilities/locate-me/domain/locate-at-opening';
+  import { type Located, locateMe } from '#features/map/abilities/locate-me/domain/locate-me';
   import { locatedPosition } from '#features/map/abilities/locate-me/domain/located-position';
+  import { allowedPermission } from '#features/map/abilities/locate-me/implementation/in-memory/allowed-permission';
   import { inMemoryLocate } from '#features/map/abilities/locate-me/implementation/in-memory/in-memory-locate';
   import { positionOverlay } from '#features/map/abilities/locate-me/ui/components/position-overlay';
   import LocateButton from '#features/map/abilities/locate-me/ui/slots/locate-button.slot.svelte';
@@ -208,7 +210,34 @@
 
   const locateMeNow = (): void => locateRequests.next();
 
-  const position = locatedPosition(located);
+  const openingNoticeTexts = {
+    'position-stays-on-device': m.locate_me_position_stays_on_device,
+    'tap-to-locate': m.locate_me_tap_to_locate
+  } as const;
+
+  const toldAtOpening = ({ notice }: Opening): void => {
+    if (notice !== undefined) {
+      data.notices.tell({ text: openingNoticeTexts[notice]() });
+      data.openingNotices[notice].keep(true);
+    }
+  };
+
+  const openedOn = new ReplaySubject<Located['position']>(1);
+
+  const openingView = browser
+    ? locateAtOpening({
+        readPermission: allowedPermission,
+        locate: () => inMemoryLocate(data.position)(),
+        toldBefore: (notice) => data.openingNotices[notice].kept()
+      })({ addressShown: location.hash.slice(1) !== '', moves: stopsByVisitor(views) }).pipe(
+        tap(toldAtOpening),
+        map(({ view }) => view),
+        filter((view) => view !== undefined),
+        tap(({ center }) => openedOn.next(center))
+      )
+    : NEVER;
+
+  const position = merge(locatedPosition(located), openedOn).pipe(shareReplay(1));
 
   const zooms = new Subject<ZoomStep>();
 
@@ -1177,7 +1206,7 @@
           (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)).pipe(apartFromMyPlaces(myPlacesOnMap)),
           data.theme.colourScheme
         ),
-        positionOverlay(located),
+        positionOverlay(located, openingView),
         kindPlacesOverlay(kindSearch, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
           places: myPlacesOnMap,

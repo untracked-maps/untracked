@@ -5,6 +5,7 @@ import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implement
 import { linkInUrl, linkKept, placesLinked, pointsLinked } from '#features/map/abilities/keep-view-in-url/domain/followed-link';
 import { type LinkTarget, linkTo } from '#features/map/abilities/keep-view-in-url/domain/link-fragment';
 import { locationFragment } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
+import type { OpeningNotice } from '#features/map/abilities/locate-me/domain/locate-at-opening';
 import type { Located } from '#features/map/abilities/locate-me/domain/locate-me';
 import { showBikeLanes } from '#features/map/abilities/show-bike-lanes/domain/show-bike-lanes';
 import type { BasemapImagery } from '#features/map/abilities/show-map/implementation/openfreemap/basemap-style';
@@ -224,6 +225,8 @@ const SHOWN_OR_HIDDEN = [false, true] as const;
 
 const SHOWN_FIRST = [true, false] as const;
 
+const NOT_TOLD_YET = [false, true] as const;
+
 const keptChoice = <Value>(key: string, values: readonly [Value, ...Value[]]): KeptOnDevice<Value> =>
   browser ? keptOnDevice(localStorage, key, values) : keptInMemory(values);
 
@@ -376,6 +379,7 @@ type Loaded = SheetSections & {
   readonly position: Located;
   readonly zone: Zone;
   readonly layers: MapLayers;
+  readonly openingNotices: Readonly<Record<OpeningNotice, KeptOnDevice<boolean>>>;
   readonly search: SearchSources;
   readonly notices: Notices;
   readonly sheetHeights: TallestSheet;
@@ -408,6 +412,11 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
     bikeLanesOnMap: showBikeLanes({ shownBikeLanes: bikeLanes.kept })(colourScheme)
   };
 };
+
+const openingNotices = (): Loaded['openingNotices'] => ({
+  'position-stays-on-device': keptChoice('untracked-maps.position-stays-on-device-told', NOT_TOLD_YET),
+  'tap-to-locate': keptChoice('untracked-maps.tap-to-locate-told', NOT_TOLD_YET)
+});
 
 const placesShownBeside = ({ fetchPlaces, areas }: CoveredPlaces, places: PlaceSheets): Loaded['placesShown'] => {
   const openId = places.sheet.pipe(map((sheet) => (sheet.status === 'open' ? sheet.place.id : undefined)));
@@ -442,6 +451,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     openChosen: chosenOpened({ spot: spots.locate, district: alone.opening('district', districts.open), place: places.open }),
     links: sharedLinks(places, spots, notices),
     placesShown: placesShownBeside(covered, places),
-    layers: mapLayers(theme.colourScheme)
+    layers: mapLayers(theme.colourScheme),
+    openingNotices: openingNotices()
   };
 };
