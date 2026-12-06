@@ -2,6 +2,7 @@ import type { Observable } from 'rxjs';
 import { m } from '#i18n/messages';
 import { getLocale } from '#i18n/runtime';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../../domain/place-lists';
+import type { TransferTold } from '../../domain/list-transfers';
 import type { Told } from '../../domain/save-place';
 
 const favouritesName = (): string => m.save_place_favourites();
@@ -32,10 +33,21 @@ const SAVED_SEPARATOR = ' · ';
 const savedNamed = (lists: PlaceLists, shortcuts: readonly string[]): string =>
   [...(lists.length > 0 ? [listsNamed(lists)] : []), ...shortcuts].join(SAVED_SEPARATOR);
 
+const UNDONE_NEVER: ReadonlySet<Told['kind']> = new Set(['hidden', 'shown', 'transferred']);
+
 type ToldNotice = {
   readonly text: string;
   readonly undoable: boolean;
   readonly opens?: string;
+};
+
+const transferredText = ({ places, updated }: TransferTold): string => {
+  if (places > 0) {
+    return new Intl.PluralRules(getLocale()).select(places) === 'one'
+      ? m.my_places_transfer_added_one()
+      : m.my_places_transfer_added_many({ count: places });
+  }
+  return updated ? m.my_places_transfer_updated() : m.my_places_transfer_already();
 };
 
 const toldText = (told: Told): string => {
@@ -54,6 +66,8 @@ const toldText = (told: Told): string => {
       return m.my_places_hidden_on_map({ list: listName(told.list) });
     case 'received':
       return m.my_places_list_received({ list: listName(told.list) });
+    case 'transferred':
+      return transferredText(told);
     default:
       return m.my_places_shown_on_map({ list: listName(told.list) });
   }
@@ -62,7 +76,7 @@ const toldText = (told: Told): string => {
 const toldNotice = (told: Told): ToldNotice =>
   told.kind === 'received'
     ? { text: toldText(told), undoable: false, opens: told.list.id }
-    : { text: toldText(told), undoable: told.kind !== 'hidden' && told.kind !== 'shown' };
+    : { text: toldText(told), undoable: !UNDONE_NEVER.has(told.kind) };
 
 export {
   favouritesName,

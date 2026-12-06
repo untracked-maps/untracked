@@ -1,7 +1,7 @@
 import { firstValueFrom, NEVER, type Observable, of, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace, SharedList } from '../../../domain/place-lists';
-import { type ListLink, type ReadLink, type Received, receiveList, shareList } from './share-list';
+import { type ListLink, type ReadLink, type Received, receiveLink, shareList } from './share-list';
 
 const LOUVRE: SavedPlace = { id: 'paris-0001', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
 const RODIN: SavedPlace = {
@@ -30,7 +30,7 @@ const linkWritten = async (list: SharedList, known: readonly SavedPlace[]): Prom
 const receivedFrom = (
   readLink: ReadLink,
   known: () => Observable<readonly SavedPlace[]> = () => of([LOUVRE])
-): Promise<Received> => firstValueFrom(receiveList({ knownPlaces: known, readLink })());
+): Promise<Received> => firstValueFrom(receiveLink({ knownPlaces: known, readLink, readTransfer: () => of(undefined) })());
 
 describe('sharing a list', () => {
   it('sends a place of the app by its identifier and a place found online whole', async () => {
@@ -84,13 +84,16 @@ describe('receiving a list', () => {
   });
 
   it('refuses a link that cannot be read', async () => {
-    expect(await receivedFrom(() => throwError(() => new Error('Cut.')))).toStrictEqual<Received>({ kind: 'incomplete' });
+    expect(await receivedFrom(() => throwError(() => new Error('Cut.')))).toStrictEqual<Received>({
+      kind: 'incomplete',
+      link: 'list'
+    });
   });
 
   it('refuses a link with a place the app does not know', async () => {
     expect(
       await receivedFrom(() => of({ ...MUSEUMS, places: [{ id: 'paris-0001' }, { id: 'paris-0002' }] }))
-    ).toStrictEqual<Received>({ kind: 'incomplete' });
+    ).toStrictEqual<Received>({ kind: 'incomplete', link: 'list' });
   });
 
   it('refuses a link when the places of the app cannot be loaded', async () => {
@@ -99,6 +102,6 @@ describe('receiving a list', () => {
         () => of({ ...MUSEUMS, places: [{ id: 'paris-0001' }] }),
         () => throwError(() => new Error('Offline.'))
       )
-    ).toStrictEqual<Received>({ kind: 'incomplete' });
+    ).toStrictEqual<Received>({ kind: 'incomplete', link: 'list' });
   });
 });

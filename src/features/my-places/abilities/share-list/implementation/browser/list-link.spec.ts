@@ -2,7 +2,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../../domain/place-lists';
 import type { ListLink } from '../../domain/share-list';
-import { holdsList } from './list-in-fragment';
+import { holdsLink } from './list-in-fragment';
 import { linkRead, writtenLink } from './list-link';
 
 const RODIN: SavedPlace = {
@@ -93,11 +93,15 @@ describe('a page', () => {
   });
 
   it('tells it holds a list', () => {
-    expect(holdsList('list=')).toBe(true);
+    expect(holdsLink('list=')).toBe(true);
   });
 
-  it('tells it holds no list', () => {
-    expect(holdsList('map=13/48.8566/2.3522')).toBe(false);
+  it('tells it holds a transfer', () => {
+    expect(holdsLink('transfer=')).toBe(true);
+  });
+
+  it('tells it holds neither a list nor a transfer', () => {
+    expect(holdsLink('map=13/48.8566/2.3522')).toBe(false);
   });
 });
 
@@ -126,7 +130,7 @@ describe('a link of a list', () => {
     ['a place without a position', { ...LIST, itemListElement: [{ ...PLACE, name: 'Louvre' }] }],
     ['a place without a name', { ...LIST, itemListElement: [{ ...PLACE, geo: { latitude: 48.8, longitude: 2.3 } }] }]
   ])('is refused with %s', async (_, json) => {
-    await expect(read(await linkOfJson(json))).rejects.toThrow('The link of the list is incomplete.');
+    await expect(read(await linkOfJson(json))).rejects.toThrow('The link is incomplete.');
   });
 
   it('is refused when it is not written in UTF-8', async () => {

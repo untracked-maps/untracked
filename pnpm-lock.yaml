@@ -191,6 +191,9 @@ importers:
       colorjs.io:
         specifier: 0.7.1
         version: 0.7.1
+      lean-qr:
+        specifier: 2.7.4
+        version: 2.7.4
       maplibre-gl:
         specifier: 6.19.0
         version: 6.19.0(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -4773,6 +4776,10 @@ packages:
   kysely@0.28.19:
     resolution: {integrity: sha512-sXoKWuQjtorwxDLiws0ZSPGGne/hs+fGHIII7vXquSBFgHwLXgFIHN9tTv3kNdVkJ5d3xtXC84GjjWMYLqdFWg==}
     engines: {node: '>=20.0.0'}
+
+  lean-qr@2.7.4:
+    resolution: {integrity: sha512-tlMPFfqhAAZN7+j/djRSvl/2+AYT2+7RRuyq8bvcbV8gMiENiscquQ9WTfCSyeEdxsVaEB+tU7e9nFZC63BFnQ==}
+    hasBin: true
 
   levenshtein-edit-distance@1.0.0:
     resolution: {integrity: sha512-gpgBvPn7IFIAL32f0o6Nsh2g+5uOvkt4eK9epTfgE4YVxBxwVhJ/p1888lMm/u8mXdu1ETLSi6zeEmkBI+0F3w==}
@@ -11089,6 +11096,8 @@ snapshots:
       seed-random: 2.2.0
 
   kysely@0.28.19: {}
+
+  lean-qr@2.7.4: {}
 
   levenshtein-edit-distance@1.0.0: {}
 

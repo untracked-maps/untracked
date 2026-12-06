@@ -73,11 +73,12 @@
   import { listsKept } from '#features/my-places/abilities/save-place/implementation/browser/kept-lists';
   import type { ToldNotice } from '#features/my-places/abilities/save-place/ui/components/list-names.presenter';
   import type { ListShared } from '#features/my-places/abilities/save-place/ui/components/opened-list.presenter';
+  import type { TransferSent, TransferShown } from '#features/my-places/abilities/save-place/ui/components/transfer.presenter';
   import ListMark from '#features/my-places/abilities/save-place/ui/slots/list-mark.slot.svelte';
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
-  import { holdsList } from '#features/my-places/abilities/share-list/implementation/browser/list-in-fragment';
+  import { holdsLink } from '#features/my-places/abilities/share-list/implementation/browser/list-in-fragment';
   import { apartFromMyPlaces, savedAs } from '#features/my-places/abilities/show-my-places/domain/apart-from-my-places';
   import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
   import { myPlaceAt } from '#features/my-places/abilities/show-my-places/ui/components/my-place-at';
@@ -86,6 +87,7 @@
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
   import type { Coordinates, PlaceLists, SavedPlace, SharedList } from '#features/my-places/domain/place-lists';
   import type { Shortcuts } from '#features/my-places/domain/shortcuts';
+  import type { Transfer } from '#features/my-places/domain/transfer';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
@@ -401,9 +403,11 @@
 
   const listsAtStart = browser && listsKept(localStorage);
 
-  const listLinked = browser && holdsList(location.hash.slice(1));
+  const listLinked = browser && holdsLink(location.hash.slice(1));
 
   const listsReceived = new BehaviorSubject<SharedList | undefined>(undefined);
+
+  const transferReceived = new BehaviorSubject<TransferShown | undefined>(undefined);
 
   const listLinkKept = new BehaviorSubject(listLinked);
 
@@ -462,20 +466,44 @@
 
   const listLeft = (): void => {
     listsReceived.next(undefined);
+    transferReceived.next(undefined);
     listLinkKept.next(false);
   };
 
   const listLinks = defer(async () => {
-    const [{ shareList: listShared, receiveList }, { linkRead, writtenLink }, { incompleteText }] = await Promise.all([
+    const [
+      { shareList: listShared, receiveLink },
+      { transferPlaces },
+      { linkRead, writtenLink },
+      { transferRead, writtenTransfer },
+      { incompleteText, favouritesName },
+      { takenText }
+    ] = await Promise.all([
       import('#features/my-places/abilities/share-list/domain/share-list'),
+      import('#features/my-places/abilities/share-list/domain/transfer-places'),
       import('#features/my-places/abilities/share-list/implementation/browser/list-link'),
-      import('#features/my-places/abilities/share-list/ui/components/list-link.presenter')
+      import('#features/my-places/abilities/share-list/implementation/browser/transfer-link'),
+      import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
+      import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
     ]);
+    const fragment = location.hash.slice(1);
     return {
       sharedLink: (list: SharedList) =>
         listShared({ knownPlaces: data.search.loadPlaces, writeLink: writtenLink(location.href) })(of(list)),
-      received: () => receiveList({ knownPlaces: data.search.loadPlaces, readLink: linkRead(location.hash.slice(1)) })(),
-      incompleteText
+      transferLink: (kept: Observable<{ readonly lists: PlaceLists; readonly shortcuts: Shortcuts }>) =>
+        transferPlaces({
+          knownPlaces: data.search.loadPlaces,
+          writeTransfer: writtenTransfer(location.href),
+          favouritesName: favouritesName()
+        })(kept),
+      received: () =>
+        receiveLink({
+          knownPlaces: data.search.loadPlaces,
+          readLink: linkRead(fragment),
+          readTransfer: transferRead(fragment)
+        })(),
+      incompleteText,
+      takenText
     };
   });
 
@@ -485,20 +513,56 @@
       .subscribe((url) => data.links.shareList({ title, url }, copied));
   };
 
+  const transferLink = (): Observable<string | undefined> =>
+    combineLatest({ lists: placeLists, shortcuts: keptShortcuts }).pipe(
+      take(1),
+      switchMap((kept) => listLinks.pipe(switchMap(({ transferLink: linked }) => linked(of(kept)))))
+    );
+
+  const sendTransfer = ({ title, url, copied }: TransferSent): void => data.links.shareList({ title, url }, copied);
+
+  const transferDone = (transfer: Transfer): void => {
+    shortcutEdits.next({ kind: 'transferred', shortcuts: transfer.shortcuts });
+    listLeft();
+  };
+
+  const shownReceived = (shown: SharedList | TransferShown): void => {
+    if ('transfer' in shown) {
+      transferReceived.next(shown);
+    } else {
+      listsReceived.next(shown);
+    }
+    openMyPlaces();
+  };
+
   const listReceptions: Observable<unknown> = listLinked
     ? listLinks.pipe(
-        switchMap(({ received, incompleteText }) =>
-          received().pipe(map((reception) => ({ received: reception, incomplete: incompleteText() })))
+        switchMap(({ received, incompleteText, takenText }) =>
+          received().pipe(
+            switchMap((reception) =>
+              keptShortcuts.pipe(
+                take(1),
+                map((shortcuts) => ({
+                  reception,
+                  incompleteText,
+                  taken: (sent: Transfer) => takenText(shortcuts, sent.shortcuts)
+                }))
+              )
+            )
+          )
         ),
-        tap(({ received, incomplete }) => {
-          if (received.kind === 'received') {
-            listsReceived.next(received.list);
-            openMyPlaces();
+        tap(({ reception, incompleteText, taken }) => {
+          if (reception.kind === 'received' || reception.kind === 'transferred') {
+            shownReceived(
+              reception.kind === 'received'
+                ? reception.list
+                : { transfer: reception.transfer, shortcuts: taken(reception.transfer) }
+            );
             return;
           }
           listLinkKept.next(false);
-          if (received.kind === 'incomplete') {
-            data.notices.tell({ text: incomplete });
+          if (reception.kind === 'incomplete') {
+            data.notices.tell({ text: incompleteText(reception.link) });
           }
         })
       )
@@ -855,6 +919,11 @@
       onShare={shareList}
       received={listsReceived}
       openings={listOpenings}
+      transferred={transferReceived}
+      onTransferred={transferDone}
+      {transferLink}
+      onSendTransfer={sendTransfer}
+      transferClosable={data.closing.of('transfer window')}
     >
       {#snippet shortcuts()}
         <ShortcutRow

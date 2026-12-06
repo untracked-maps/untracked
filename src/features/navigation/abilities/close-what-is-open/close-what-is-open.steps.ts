@@ -22,6 +22,7 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   'photo viewer': 'photo viewer',
   'shortcut window': 'shortcut window',
   'save window': 'save window',
+  'transfer window': 'transfer window',
   'map menu': 'map menu',
   'categories editor': 'categories editor',
   'place window': 'place window',

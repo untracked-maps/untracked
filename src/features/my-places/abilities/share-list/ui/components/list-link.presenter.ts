@@ -1,5 +1,8 @@
 import { m } from '#i18n/messages';
 
-const incompleteText = (): string => m.my_places_link_incomplete();
+const incompleteText = (link: 'list' | 'transfer'): string =>
+  link === 'list' ? m.my_places_link_incomplete() : m.my_places_transfer_incomplete();
 
-export { incompleteText };
+const favouritesName = (): string => m.save_place_favourites();
+
+export { favouritesName, incompleteText };

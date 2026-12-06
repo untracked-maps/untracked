@@ -1,0 +1,29 @@
+import { type Observable, of } from 'rxjs';
+import { type SavedPlace, savedOf } from '../../../domain/place-lists';
+
+type PlaceByIdentifier = { readonly id: string };
+
+type LinkedPlace = SavedPlace | PlaceByIdentifier;
+
+type KnownPlaces = () => Observable<readonly SavedPlace[]>;
+
+const isWhole = (place: LinkedPlace): place is SavedPlace => 'coordinates' in place;
+
+const linkedOf =
+  (known: readonly SavedPlace[]) =>
+  (place: SavedPlace): LinkedPlace =>
+    known.some(({ id }) => id === place.id) ? { id: place.id } : savedOf(place);
+
+const unknown = (): never => {
+  throw new Error('A place of the link is unknown to the app.');
+};
+
+const resolvedIn =
+  (known: readonly SavedPlace[]) =>
+  (place: LinkedPlace): SavedPlace =>
+    savedOf(isWhole(place) ? place : (known.find(({ id }) => id === place.id) ?? unknown()));
+
+const knownFor = (places: readonly LinkedPlace[], knownPlaces: KnownPlaces): Observable<readonly SavedPlace[]> =>
+  places.every(isWhole) ? of([]) : knownPlaces();
+
+export { type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn };

@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { firstValueFrom, of, throwError } from 'rxjs';
-import type { ListIcon, SavedPlace, SharedList } from '../../domain/place-lists';
-import { type ListLink, type ReadLink, type Received, receiveList, shareList } from './domain/share-list';
+import type { ListIcon, PlaceList, SavedPlace, SharedList } from '../../domain/place-lists';
+import { type ListLink, type ReadLink, type Received, receiveLink, shareList } from './domain/share-list';
 
 type ShareWorld = World & {
   known: readonly SavedPlace[];
   list: SharedList | undefined;
   sent: ListLink | undefined;
   received: Received | undefined;
+  kept: readonly PlaceList[] | undefined;
 };
 
 const ORIGIN = { longitude: 2.3376, latitude: 48.8606 };
@@ -23,7 +24,9 @@ const placeNamed = (name: string): SavedPlace =>
 const placesIn = (names: string): readonly SavedPlace[] => names.split(', ').map(placeNamed);
 
 const opened = async (world: ShareWorld, link: ReadLink): Promise<void> => {
-  world.received = await firstValueFrom(receiveList({ knownPlaces: () => of(world.known), readLink: link })());
+  world.received = await firstValueFrom(
+    receiveLink({ knownPlaces: () => of(world.known), readLink: link, readTransfer: () => of(undefined) })()
+  );
 };
 
 const linkOf = (world: ShareWorld): ListLink => {
@@ -43,6 +46,7 @@ Given('the app knows {string}', function theAppKnows(this: ShareWorld, names: st
 
 Given('their list {string} holds {string}', function theListHolds(this: ShareWorld, name: string, names: string) {
   this.list = { name, icon: 'star', colour: '#E0862F', places: placesIn(names) };
+  this.kept = [...(this.kept ?? []), { ...this.list, id: `list-${this.kept?.length ?? 0}` }];
 });
 
 Given('their list {string} holds no place', function theListHoldsNoPlace(this: ShareWorld, name: string) {
@@ -118,7 +122,7 @@ Then('they receive nothing', function theyReceiveNothing(this: ShareWorld) {
 });
 
 Then('they are told the link is incomplete', function theyAreToldIncomplete(this: ShareWorld) {
-  assert.equal(this.received?.kind, 'incomplete');
+  assert.deepEqual(this.received, { kind: 'incomplete', link: 'list' });
 });
 
 Then('its link sends {string} by its identifier alone', function itsLinkSendsId(this: ShareWorld, name: string) {

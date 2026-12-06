@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, type Observable, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
 import type { ListEdit } from '../../domain/save-place';
 import type { ListShared } from '../components/opened-list.presenter';
+import type { TransferSent, TransferShown } from '../components/transfer.presenter';
 import MyPlaces from './my-places.slot.svelte';
+
+type Transfer = TransferShown['transfer'];
 
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
 
@@ -636,5 +639,181 @@ export const OpensTheListAsked: Story = {
     await screen.findByRole('region', { name: 'Lists' });
     openings.next('list-1');
     await expect(await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' })).toBeVisible();
+  }
+};
+
+const TRANSFER_LINK = 'https://example.org/#transfer=abc';
+
+const LONG_TRANSFER_LINK = `https://example.org/#transfer=${'a'.repeat(1500)}`;
+
+const linkOf = (link: string | undefined) => (): Observable<string | undefined> => of(link);
+
+const TOO_LONG = /^Too many places for a QR code/u;
+
+const WARNING = /^This link holds all your places/u;
+
+const transfersSent: TransferSent[] = [];
+
+const transferToggles: boolean[] = [];
+
+const transfersDone: Transfer[] = [];
+
+const TRANSFER: Transfer = { lists: [{ ...RECEIVED, favourites: true }], shortcuts: { own: [] } };
+
+const TRANSFER_SHOWN: TransferShown = { transfer: TRANSFER, shortcuts: 'Home and 1 shortcut' };
+
+const openTransfer = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Transfer to another device' }));
+};
+
+export const OpensTheTransferWindowFromItsRow: Story = {
+  args: { transferLink: linkOf(TRANSFER_LINK) },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByRole('dialog', { name: 'Transfer' })).toBeVisible();
+  }
+};
+
+export const TellsTheWindowOfTransferIsOpen: Story = {
+  args: {
+    transferLink: linkOf(TRANSFER_LINK),
+    transferClosable: {
+      onToggle: (open: boolean): void => {
+        transferToggles.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await openTransfer();
+    await waitFor(() => expect(transferToggles.at(-1)).toBe(true));
+  }
+};
+
+export const DrawsTheCodeOfTheTransferLink: Story = {
+  args: { transferLink: linkOf(TRANSFER_LINK) },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByRole('img', { name: 'Transfer QR code' })).toBeVisible();
+  }
+};
+
+export const TellsTheTransferLinkIsTooLongForItsCode: Story = {
+  args: { transferLink: linkOf(LONG_TRANSFER_LINK) },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByText(TOO_LONG)).toBeVisible();
+  }
+};
+
+export const SendsTheTransferLink: Story = {
+  args: {
+    transferLink: linkOf(TRANSFER_LINK),
+    onSendTransfer: (sent: TransferSent): void => {
+      transfersSent.push(sent);
+    }
+  },
+  play: async () => {
+    await openTransfer();
+    await userEvent.click(await screen.findByRole('button', { name: 'Send the link' }));
+    expect(transfersSent.at(-1)).toStrictEqual({ title: 'My places', url: TRANSFER_LINK, copied: 'Link copied' });
+  }
+};
+
+export const WarnsTheTransferLinkHoldsEveryPlace: Story = {
+  args: { transferLink: linkOf(TRANSFER_LINK) },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByText(WARNING)).toBeVisible();
+  }
+};
+
+export const TellsThereIsNoPlaceToTransfer: Story = {
+  args: { transferLink: linkOf(undefined) },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByText('No place to transfer yet.')).toBeVisible();
+  }
+};
+
+export const TellsTheTransferLinkIsBeingPrepared: Story = {
+  args: { transferLink: (): Observable<string | undefined> => NEVER },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByText('Preparing…')).toBeVisible();
+  }
+};
+
+export const OffersNoTransferWithoutItsLink: Story = {
+  play: async () => {
+    await screen.findByRole('region', { name: 'Lists' });
+    expect(screen.queryByRole('button', { name: 'Transfer to another device' })).toBeNull();
+  }
+};
+
+export const TitlesTheTransferReceived: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Get your places back' })).toBeVisible();
+  }
+};
+
+export const CountsThePlacesTransferred: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    await expect(await screen.findByText('2 places in 1 list')).toBeVisible();
+  }
+};
+
+export const NamesTheShortcutsTransferred: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    await expect(await screen.findByText('Home and 1 shortcut')).toBeVisible();
+  }
+};
+
+export const NamesNoShortcutWhenNoneIsTransferred: Story = {
+  args: { transferred: of({ ...TRANSFER_SHOWN, shortcuts: undefined }) },
+  play: async () => {
+    await screen.findByText('2 places in 1 list');
+    expect(screen.queryByText('Home and 1 shortcut')).toBeNull();
+  }
+};
+
+export const AddsTheListsTransferred: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, shortcuts: true });
+  }
+};
+
+export const AddsNoShortcutWhenNoneIsTransferred: Story = {
+  args: { transferred: of({ ...TRANSFER_SHOWN, shortcuts: undefined }) },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
+    expect(edits.at(-1)).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, shortcuts: false });
+  }
+};
+
+export const TellsTheTransferWasAdded: Story = {
+  args: {
+    transferred: of(TRANSFER_SHOWN),
+    onTransferred: (transfer: Transfer): void => {
+      transfersDone.push(transfer);
+    }
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
+    expect(transfersDone.at(-1)).toStrictEqual(TRANSFER);
+  }
+};
+
+export const ClosesWhenTheTransferIsIgnored: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    const before = closed.length;
+    await userEvent.click(await screen.findByRole('button', { name: 'Ignore' }));
+    expect(closed.length).toBe(before + 1);
   }
 };

@@ -104,6 +104,27 @@ describe('what the visitor is told', () => {
   });
 });
 
+describe('what the visitor is told after a transfer', () => {
+  it('counts the places a transfer added, with nothing to undo', () => {
+    expect(toldNotice({ kind: 'transferred', places: 12, updated: true })).toStrictEqual({
+      text: '12 places added to My places',
+      undoable: false
+    });
+  });
+
+  it('says one place a transfer added', () => {
+    expect(toldNotice({ kind: 'transferred', places: 1, updated: true }).text).toBe('1 place added to My places');
+  });
+
+  it('says a transfer updated their places without a new place', () => {
+    expect(toldNotice({ kind: 'transferred', places: 0, updated: true }).text).toBe('My places updated');
+  });
+
+  it('says a transfer found everything already there', () => {
+    expect(toldNotice({ kind: 'transferred', places: 0, updated: false }).text).toBe('Everything was already there');
+  });
+});
+
 describe('the name of a list received under a name already taken', () => {
   it('tells it was shared', () => {
     expect(sharedName('Restos du dimanche')).toBe('Restos du dimanche (shared)');

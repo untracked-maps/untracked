@@ -1,17 +1,18 @@
-import { catchError, concatMap, map, type Observable, of } from 'rxjs';
-import { type SavedPlace, type SharedList, savedOf } from '../../../domain/place-lists';
-
-type PlaceByIdentifier = { readonly id: string };
-
-type LinkedPlace = SavedPlace | PlaceByIdentifier;
+import { catchError, concat, concatMap, first, map, type Observable, of } from 'rxjs';
+import type { SavedPlace, SharedList } from '../../../domain/place-lists';
+import type { Transfer } from '../../../domain/transfer';
+import { type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn } from './linked-places';
+import { type ReadTransfer, transferRead } from './transfer-places';
 
 type ListLink = Omit<SharedList, 'places'> & {
   readonly places: readonly LinkedPlace[];
 };
 
-type Received = { readonly kind: 'none' | 'incomplete' } | { readonly kind: 'received'; readonly list: SharedList };
-
-type KnownPlaces = () => Observable<readonly SavedPlace[]>;
+type Received =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'incomplete'; readonly link: 'list' | 'transfer' }
+  | { readonly kind: 'received'; readonly list: SharedList }
+  | { readonly kind: 'transferred'; readonly transfer: Transfer };
 
 type WriteLink = (link: ListLink) => Observable<string>;
 
@@ -22,17 +23,13 @@ type ShareListPorts = {
   readonly writeLink: WriteLink;
 };
 
-type ReceiveListPorts = {
+type ReceiveLinkPorts = {
   readonly knownPlaces: KnownPlaces;
   readonly readLink: ReadLink;
+  readonly readTransfer: ReadTransfer;
 };
 
-const isWhole = (place: LinkedPlace): place is SavedPlace => 'coordinates' in place;
-
-const linkedOf =
-  (known: readonly SavedPlace[]) =>
-  (place: SavedPlace): LinkedPlace =>
-    known.some(({ id }) => id === place.id) ? { id: place.id } : savedOf(place);
+const NONE: Received = { kind: 'none' };
 
 const linkOf =
   ({ name, icon, colour, places }: SharedList) =>
@@ -43,31 +40,34 @@ const shareList =
   (lists: Observable<SharedList>): Observable<string> =>
     lists.pipe(concatMap((list) => knownPlaces().pipe(map(linkOf(list)), concatMap(writeLink))));
 
-const INCOMPLETE: Received = { kind: 'incomplete' };
+const listOf =
+  ({ places, ...list }: ListLink) =>
+  (known: readonly SavedPlace[]): Received => ({
+    kind: 'received',
+    list: { ...list, places: places.map(resolvedIn(known)) }
+  });
 
-const placesOf = (linked: readonly LinkedPlace[], known: readonly SavedPlace[]): readonly SavedPlace[] | undefined => {
-  const places = linked.map((place) => (isWhole(place) ? place : known.find(({ id }) => id === place.id)));
-  return places.every((place) => place !== undefined) ? places.map(savedOf) : undefined;
-};
+const listReceived = (readLink: ReadLink, knownPlaces: KnownPlaces): Observable<Received> =>
+  readLink().pipe(
+    concatMap((link) => (link === undefined ? of(NONE) : knownFor(link.places, knownPlaces).pipe(map(listOf(link))))),
+    catchError(() => of<Received>({ kind: 'incomplete', link: 'list' }))
+  );
 
-const receivedOf =
-  ({ places: linked, ...list }: ListLink) =>
-  (known: readonly SavedPlace[]): Received => {
-    const places = placesOf(linked, known);
-    return places === undefined ? INCOMPLETE : { kind: 'received', list: { ...list, places } };
-  };
+const transferReceived = (readTransfer: ReadTransfer, knownPlaces: KnownPlaces): Observable<Received> =>
+  readTransfer().pipe(
+    concatMap((link) =>
+      link === undefined
+        ? of(NONE)
+        : transferRead(link, knownPlaces).pipe(map((transfer): Received => ({ kind: 'transferred', transfer })))
+    ),
+    catchError(() => of<Received>({ kind: 'incomplete', link: 'transfer' }))
+  );
 
-const knownFor = (link: ListLink, knownPlaces: KnownPlaces): Observable<readonly SavedPlace[]> =>
-  link.places.every(isWhole) ? of([]) : knownPlaces();
-
-const receiveList =
-  ({ knownPlaces, readLink }: ReceiveListPorts) =>
+const receiveLink =
+  ({ knownPlaces, readLink, readTransfer }: ReceiveLinkPorts) =>
   (): Observable<Received> =>
-    readLink().pipe(
-      concatMap((link) =>
-        link === undefined ? of<Received>({ kind: 'none' }) : knownFor(link, knownPlaces).pipe(map(receivedOf(link)))
-      ),
-      catchError(() => of(INCOMPLETE))
+    concat(listReceived(readLink, knownPlaces), transferReceived(readTransfer, knownPlaces)).pipe(
+      first(({ kind }) => kind !== 'none', NONE)
     );
 
-export { type LinkedPlace, type ListLink, type ReadLink, type Received, receiveList, shareList, type WriteLink };
+export { type ListLink, type ReadLink, type Received, receiveLink, shareList, type WriteLink };

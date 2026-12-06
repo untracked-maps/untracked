@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, type Subscription, throwError } from 'rxjs';
 import type { SavedPlace } from '../../domain/place-lists';
-import type { OwnShortcut, ShortcutIcon, Shortcuts } from '../../domain/shortcuts';
+import { SHORTCUT_ICONS, type ShortcutIcon, type Shortcuts } from '../../domain/shortcuts';
+import type { SentShortcut, SentShortcuts } from '../../domain/transfer';
 import { type KeptShortcuts, keepShortcuts, type ShortcutEdit } from './domain/keep-shortcuts';
+import { shortcutsTaken } from './domain/shortcut-transfers';
 import type { FixedShortcut } from './domain/shortcuts';
 
 type KeepShortcutsWorld = World & {
@@ -26,16 +28,7 @@ const CENTRE = { longitude: 2.3125, latitude: 48.8661 };
 
 const placeNamed = (name: string): SavedPlace => ({ id: name, name, coordinates: CENTRE });
 
-const iconOf = (written: string): ShortcutIcon => {
-  const icons: Readonly<Record<string, ShortcutIcon>> = {
-    sport: 'sport',
-    nature: 'nature',
-    leisure: 'leisure',
-    family: 'family',
-    other: 'other'
-  };
-  return icons[written] ?? 'other';
-};
+const iconOf = (written: string): ShortcutIcon => SHORTCUT_ICONS.find((icon) => icon === written) ?? 'other';
 
 type WrittenShortcut = { readonly name: string; readonly icon: string; readonly place: string };
 
@@ -64,9 +57,9 @@ const shortcutsOf = (written: string): Shortcuts => {
   };
 };
 
-const ownWritten = ({ name, icon, place }: OwnShortcut): string => `${name} (${icon}): ${place.name}`;
+const ownWritten = ({ name, icon, place }: SentShortcut): string => `${name} (${icon}): ${place.name}`;
 
-const writtenOf = (shortcuts: Shortcuts): string =>
+const writtenOf = (shortcuts: SentShortcuts): string =>
   [
     `Maison: ${shortcuts.home?.name ?? 'none'}`,
     `Travail: ${shortcuts.work?.name ?? 'none'}`,
@@ -194,3 +187,14 @@ Then('the shortcuts kept on this device are {string}', function theShortcutsKept
 Then('the visitor has {int} shortcuts of their own', function hasShortcuts(this: KeepShortcutsWorld, count: number) {
   assert.equal(latest(this).shortcuts.own.length, count);
 });
+
+When('the visitor adds the shortcuts {string} received', function addsReceived(this: KeepShortcutsWorld, written: string) {
+  visiting(this).next({ kind: 'transferred', shortcuts: shortcutsOf(written) });
+});
+
+Then(
+  'the shortcuts {string} received would add {string}',
+  function theShortcutsWouldAdd(this: KeepShortcutsWorld, received: string, written: string) {
+    assert.equal(writtenOf(shortcutsTaken(latest(this).shortcuts, shortcutsOf(received))), written);
+  }
+);

@@ -5,6 +5,7 @@ const CLOSING_ORDER = [
   'photo viewer',
   'shortcut window',
   'save window',
+  'transfer window',
   'map menu',
   'categories editor',
   'place window',

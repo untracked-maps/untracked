@@ -16,6 +16,7 @@ import {
 } from 'rxjs';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
+import type { SentShortcuts } from '../../../domain/transfer';
 import {
   type Asked,
   abandoned,
@@ -30,6 +31,7 @@ import {
   undone,
   type Waiting
 } from './shortcut-changes';
+import { transferredInto } from './shortcut-transfers';
 import { type FixedShortcut, NO_SHORTCUT } from './shortcuts';
 
 type ShortcutEdit =
@@ -40,7 +42,8 @@ type ShortcutEdit =
   | { readonly kind: 'added'; readonly name: string; readonly icon: ShortcutIcon; readonly place: SavedPlace }
   | { readonly kind: 'changed'; readonly id: string; readonly name: string; readonly icon: ShortcutIcon }
   | { readonly kind: 'deleted'; readonly shortcut: string }
-  | { readonly kind: 'undone' };
+  | { readonly kind: 'undone' }
+  | { readonly kind: 'transferred'; readonly shortcuts: SentShortcuts };
 
 type KeptShortcuts = {
   readonly shortcuts: Shortcuts;
@@ -77,6 +80,8 @@ const after = (step: Step, edit: ShortcutEdit): Step => {
       return changed(step, edit.id, edit.name, edit.icon);
     case 'deleted':
       return deleted(step, edit.shortcut);
+    case 'transferred':
+      return { shortcuts: transferredInto(step.shortcuts, edit.shortcuts) };
     default:
       return undone(step);
   }
