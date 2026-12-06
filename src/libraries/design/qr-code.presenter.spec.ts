@@ -18,6 +18,6 @@ describe('a QR code drawn', () => {
   });
 
   it('is as wide as its modules and its quiet zone', () => {
-    expect(qrDrawing(modulesOf(['#'])).side).toBe(9);
+    expect(qrDrawing(modulesOf(['#'])).viewBox).toBe('0 0 9 9');
   });
 });

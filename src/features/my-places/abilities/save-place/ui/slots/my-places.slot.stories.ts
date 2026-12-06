@@ -654,6 +654,10 @@ const WARNING = /^This link holds all your places/u;
 
 const transfersSent: TransferSent[] = [];
 
+const sendTransfer = (sent: TransferSent): void => {
+  transfersSent.push(sent);
+};
+
 const transferToggles: boolean[] = [];
 
 const transfersDone: Transfer[] = [];
@@ -667,7 +671,7 @@ const openTransfer = async (): Promise<void> => {
 };
 
 export const OpensTheTransferWindowFromItsRow: Story = {
-  args: { transferLink: linkOf(TRANSFER_LINK) },
+  args: { transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByRole('dialog', { name: 'Transfer' })).toBeVisible();
@@ -676,7 +680,7 @@ export const OpensTheTransferWindowFromItsRow: Story = {
 
 export const TellsTheWindowOfTransferIsOpen: Story = {
   args: {
-    transferLink: linkOf(TRANSFER_LINK),
+    transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer },
     transferClosable: {
       onToggle: (open: boolean): void => {
         transferToggles.push(open);
@@ -691,7 +695,7 @@ export const TellsTheWindowOfTransferIsOpen: Story = {
 };
 
 export const DrawsTheCodeOfTheTransferLink: Story = {
-  args: { transferLink: linkOf(TRANSFER_LINK) },
+  args: { transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByRole('img', { name: 'Transfer QR code' })).toBeVisible();
@@ -699,7 +703,7 @@ export const DrawsTheCodeOfTheTransferLink: Story = {
 };
 
 export const TellsTheTransferLinkIsTooLongForItsCode: Story = {
-  args: { transferLink: linkOf(LONG_TRANSFER_LINK) },
+  args: { transfer: { link: linkOf(LONG_TRANSFER_LINK), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByText(TOO_LONG)).toBeVisible();
@@ -708,10 +712,7 @@ export const TellsTheTransferLinkIsTooLongForItsCode: Story = {
 
 export const SendsTheTransferLink: Story = {
   args: {
-    transferLink: linkOf(TRANSFER_LINK),
-    onSendTransfer: (sent: TransferSent): void => {
-      transfersSent.push(sent);
-    }
+    transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer }
   },
   play: async () => {
     await openTransfer();
@@ -721,7 +722,7 @@ export const SendsTheTransferLink: Story = {
 };
 
 export const WarnsTheTransferLinkHoldsEveryPlace: Story = {
-  args: { transferLink: linkOf(TRANSFER_LINK) },
+  args: { transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByText(WARNING)).toBeVisible();
@@ -729,7 +730,7 @@ export const WarnsTheTransferLinkHoldsEveryPlace: Story = {
 };
 
 export const TellsThereIsNoPlaceToTransfer: Story = {
-  args: { transferLink: linkOf(undefined) },
+  args: { transfer: { link: linkOf(undefined), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByText('No place to transfer yet.')).toBeVisible();
@@ -737,7 +738,7 @@ export const TellsThereIsNoPlaceToTransfer: Story = {
 };
 
 export const TellsTheTransferLinkIsBeingPrepared: Story = {
-  args: { transferLink: (): Observable<string | undefined> => NEVER },
+  args: { transfer: { link: (): Observable<string | undefined> => NEVER, onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
     await expect(await screen.findByText('Preparing…')).toBeVisible();
@@ -796,7 +797,7 @@ export const AddsNoShortcutWhenNoneIsTransferred: Story = {
   }
 };
 
-export const TellsTheTransferWasAdded: Story = {
+export const HandsOverTheTransferAdded: Story = {
   args: {
     transferred: of(TRANSFER_SHOWN),
     onTransferred: (transfer: Transfer): void => {

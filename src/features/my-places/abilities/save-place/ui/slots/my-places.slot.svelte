@@ -35,8 +35,12 @@
     readonly openings?: Observable<string>;
     readonly transferred?: Observable<TransferShown | undefined>;
     readonly onTransferred?: (transfer: Transfer) => void;
-    readonly transferLink?: (() => Observable<string | undefined>) | undefined;
-    readonly onSendTransfer?: (sent: TransferSent) => void;
+    readonly transfer?:
+      | {
+          readonly link: () => Observable<string | undefined>;
+          readonly onSend: (sent: TransferSent) => void;
+        }
+      | undefined;
     readonly transferClosable?: Closable;
   };
 
@@ -59,8 +63,7 @@
     openings = NEVER,
     transferred = NEVER,
     onTransferred = (): void => undefined,
-    transferLink,
-    onSendTransfer = (): void => undefined,
+    transfer,
     transferClosable = NEVER_ASKED
   }: Props = $props();
 
@@ -143,7 +146,7 @@
               {onEdit}
               onOpen={openList}
               {customise}
-              transfer={transferLink === undefined ? undefined : `${uid}-transfer`}
+              transfer={transfer === undefined ? undefined : `${uid}-transfer`}
             />
           {/await}
         {:else}
@@ -167,7 +170,7 @@
     </section>
   </BottomSheet>
 {/if}
-{#if transferLink !== undefined}
+{#if transfer !== undefined}
   <DialogButton
     id="{uid}-transfer"
     trigger="none"
@@ -177,7 +180,7 @@
   >
     {#if $transferOpen}
       {#await import('../components/transfer-window.svelte') then { default: TransferWindow }}
-        <TransferWindow link={transferLink} onSend={onSendTransfer} />
+        <TransferWindow link={transfer.link} onSend={transfer.onSend} />
       {/await}
     {/if}
   </DialogButton>

@@ -921,8 +921,7 @@
       openings={listOpenings}
       transferred={transferReceived}
       onTransferred={transferDone}
-      {transferLink}
-      onSendTransfer={sendTransfer}
+      transfer={{ link: transferLink, onSend: sendTransfer }}
       transferClosable={data.closing.of('transfer window')}
     >
       {#snippet shortcuts()}

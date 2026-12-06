@@ -16,7 +16,7 @@
 </script>
 
 {#if $drawing !== undefined}
-  <svg class="qr-code" role="img" aria-label={label} viewBox="0 0 {$drawing.side} {$drawing.side}">
+  <svg class="qr-code" role="img" aria-label={label} viewBox={$drawing.viewBox}>
     <path d={$drawing.path} />
   </svg>
 {/if}

@@ -32,10 +32,13 @@ const qrPath = (modules: Modules): string =>
     .join('');
 
 type QrDrawing = {
-  readonly side: number;
+  readonly viewBox: string;
   readonly path: string;
 };
 
-const qrDrawing = (modules: Modules): QrDrawing => ({ side: modules.size + 2 * QUIET_ZONE, path: qrPath(modules) });
+const qrDrawing = (modules: Modules): QrDrawing => {
+  const side = modules.size + 2 * QUIET_ZONE;
+  return { viewBox: `0 0 ${side} ${side}`, path: qrPath(modules) };
+};
 
 export { type QrDrawing, qrDrawing };
