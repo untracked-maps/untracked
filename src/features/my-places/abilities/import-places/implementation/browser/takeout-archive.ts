@@ -23,20 +23,19 @@ const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
 const isZip = (bytes: Uint8Array): boolean => decoded(bytes.subarray(0, ZIP_SIGNATURE.length)) === ZIP_SIGNATURE;
 
-const sum = (total: number, size: number): number => total + size;
-
 const refused = (): never => {
   throw new Error(NOT_AN_EXPORT);
 };
 
 const keptIn =
-  (sizes: number[]) =>
+  (totals: number[]) =>
   ({ name, originalSize }: EntryInfo): boolean => {
     if (!isTakeoutEntry(name)) {
       return false;
     }
-    sizes.push(originalSize);
-    return sizes.length <= MOST_ENTRIES && sizes.reduce(sum, 0) <= LARGEST_CONTENT_IN_BYTES ? true : refused();
+    const total = (totals.at(-1) ?? 0) + originalSize;
+    totals.push(total);
+    return totals.length <= MOST_ENTRIES && total <= LARGEST_CONTENT_IN_BYTES ? true : refused();
   };
 
 const unzipped = (bytes: Uint8Array, unzip: Unzip): readonly TakeoutEntry[] =>

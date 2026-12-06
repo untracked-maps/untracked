@@ -21,10 +21,19 @@ const UNCOMPRESSED_SIZE_AT = 24;
 
 const UINT32_BYTES = 4;
 
-const zipped = (entries: Readonly<Record<string, string>>): Promise<Uint8Array> =>
+const DEFLATED = 6;
+
+const STORED = 0;
+
+const zipped = (
+  entries: Readonly<Record<string, string>>,
+  level: typeof DEFLATED | typeof STORED = DEFLATED
+): Promise<Uint8Array> =>
   new Promise((resolve, reject) => {
-    zip(Object.fromEntries(Object.entries(entries).map(([name, text]) => [name, strToU8(text)])), (error, archived) =>
-      error === null ? resolve(archived) : reject(error)
+    zip(
+      Object.fromEntries(Object.entries(entries).map(([name, text]) => [name, strToU8(text)])),
+      { level },
+      (error, archived) => (error === null ? resolve(archived) : reject(error))
     );
   });
 
@@ -126,13 +135,13 @@ describe('the limits of an archive', () => {
 
   it('refuses an archive of more than 10,000 files', async () => {
     const entries = Object.fromEntries(Array.from({ length: 10_001 }, (_, index) => [`${index}.json`, '{}']));
-    const files = archive(await zipped(entries));
+    const files = archive(await zipped(entries, STORED));
     expect(() => read(files)).toThrow('Not an export of Google Maps.');
   });
 
   it('reads an archive of 10,000 files', async () => {
     const entries = Object.fromEntries(Array.from({ length: 10_000 }, (_, index) => [`${index}.json`, '{}']));
-    expect(read(archive(await zipped(entries)))).toStrictEqual(NOTHING);
+    expect(read(archive(await zipped(entries, STORED)))).toStrictEqual(NOTHING);
   });
 
   it('reads no more of a file than its archive declares', async () => {
