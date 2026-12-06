@@ -120,7 +120,29 @@ export const TellsTheVisitorHowToAllowTheSiteToSeeTheirPosition: Story = telling
 
 export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = telling(
   { kind: 'position-unavailable' },
-  'Your position cannot be found right now. Try again in a moment.'
+  'Position not found: check that location is turned on on your device.'
+);
+
+export const TellsTheVisitorWhenTheirPositionTakesTooLong: Story = telling(
+  { kind: 'timeout' },
+  'Position not found yet (it took too long). Try again, ideally near a window.'
+);
+
+export const TellsTheVisitorTheMapLostThemWhileFollowing: Story = telling(
+  { ...LOCATED, told: 'timeout' },
+  'Position not found yet (it took too long). Try again, ideally near a window.'
+);
+
+export const LeavesInSightThatTheMapLostTheVisitor: Story = {
+  args: { status: of({ ...LOCATED, told: 'timeout' } as const) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveStyle({ clipPath: 'none' });
+  }
+};
+
+export const TellsTheVisitorTheirHeadingIsNotKnownYet: Story = telling(
+  { ...TURNED, told: 'heading-unavailable' },
+  'Direction not available yet: turn around a little or walk a few steps.'
 );
 
 export const OffersToTurnTheMapOnceItFollowsTheVisitor: Story = {
