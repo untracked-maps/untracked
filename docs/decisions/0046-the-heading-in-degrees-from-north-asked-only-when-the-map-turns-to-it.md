@@ -41,7 +41,7 @@ The port answers a stream of headings, `undefined` while the heading is unknown.
 
 ### Confirmation
 
-The scenarios and unit tests of the ability that locates the visitor prove that the heading is read only once the visitor turns the map, and that an unknown heading leaves the map's orientation as it is.
+The unit tests of the ability that locates the visitor prove that the heading is read only once the visitor turns the map; its scenarios, that an unknown heading leaves the map's orientation as it is.
 
 ## Pros and Cons of the Options
 

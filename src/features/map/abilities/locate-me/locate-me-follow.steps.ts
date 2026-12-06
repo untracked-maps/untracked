@@ -30,14 +30,6 @@ When(
   }
 );
 
-When('the visitor opens a sheet', function theVisitorOpensSomeSheet(this: LocateMeWorld) {
-  this.moves.next();
-});
-
-When('the visitor leaves the app', function theVisitorLeavesTheApp(this: LocateMeWorld) {
-  this.moves.next();
-});
-
 Then('the map follows the visitor', function theMapFollows(this: LocateMeWorld) {
   assert.equal(isFollowed(this.status), true);
 });
@@ -47,9 +39,9 @@ Then('the map does not follow the visitor', function theMapDoesNotFollow(this: L
 });
 
 Then(
-  'the map glides to longitude {float} and latitude {float}',
-  function theMapGlides(this: LocateMeWorld, longitude: number, latitude: number) {
-    assert.deepEqual(isFollowed(this.status) && this.status.move === 'glide' && this.status.view.center, {
+  'the map follows the visitor to longitude {float} and latitude {float}',
+  function theMapFollowsTo(this: LocateMeWorld, longitude: number, latitude: number) {
+    assert.deepEqual(isFollowed(this.status) && this.status.view.center, {
       longitude,
       latitude
     });

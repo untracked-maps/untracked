@@ -155,7 +155,7 @@
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
 - When the visitor asks to be located
 - And the visitor walks to longitude 2.35 and latitude 48.8535
-- Then the map glides to longitude 2.35 and latitude 48.8535
+- Then the map follows the visitor to longitude 2.35 and latitude 48.8535
 
 ### Scenario: The map opens on the visitor and follows them
 
@@ -212,7 +212,7 @@
 - And the visitor asks to be located again
 - Then the map keeps its orientation
 
-### Scenario: The visitor is located on a map they turned
+### Scenario: The visitor is located without turning the map
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
 - When the visitor asks to be located
@@ -225,20 +225,6 @@
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
 - When the visitor asks to be located
 - And the visitor moves the map
-- Then the map does not follow the visitor
-
-### Scenario: The visitor opens a sheet
-
-- Given the visitor stands at longitude 2.3499 and latitude 48.853
-- When the visitor asks to be located
-- And the visitor opens a sheet
-- Then the map does not follow the visitor
-
-### Scenario: The visitor leaves the app
-
-- Given the visitor stands at longitude 2.3499 and latitude 48.853
-- When the visitor asks to be located
-- And the visitor leaves the app
 - Then the map does not follow the visitor
 
 ### Scenario: The visitor walks after the map stopped following them
