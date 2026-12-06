@@ -47,18 +47,16 @@
   const created = (event: SubmitEvent & { readonly currentTarget: HTMLFormElement }): void => {
     event.preventDefault();
     const dialog = event.currentTarget.closest('dialog');
-    if (checked.ready) {
-      preparing.next(true);
-      backUp(checked.password)
-        .pipe(switchMap(saved))
-        .subscribe((answer) => {
-          preparing.next(false);
-          if (answer === 'shared') {
-            dialog?.close();
-            onSaved();
-          }
-        });
-    }
+    preparing.next(true);
+    backUp(checked.password)
+      .pipe(switchMap(saved))
+      .subscribe((answer) => {
+        preparing.next(false);
+        if (answer === 'shared') {
+          dialog?.close();
+          onSaved();
+        }
+      });
   };
 
   const typed =

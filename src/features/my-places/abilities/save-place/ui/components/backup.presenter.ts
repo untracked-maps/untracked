@@ -3,7 +3,7 @@ import { getLocale } from '#i18n/runtime';
 
 type PasswordChecked =
   | { readonly ready: true; readonly password: string | undefined }
-  | { readonly ready: false; readonly refusal: string | undefined };
+  | { readonly ready: false; readonly refusal: string | undefined; readonly password?: undefined };
 
 const SHORTEST_PASSWORD = 8;
 
@@ -47,6 +47,8 @@ const lastBackupText = (day: string | undefined, today: string): string => {
 
 const backupFileName = (date: string): string => m.my_places_backup_file({ date });
 
+const fileChosen = (files: ArrayLike<File> | null): File | undefined => files?.[0];
+
 const backupMadeText = (): string => m.my_places_backup_made();
 
 const backupTitle = (): string => m.my_places_backup_shared();
@@ -56,4 +58,13 @@ const restoredFromText = (date: string): string =>
     date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(Date.parse(date))
   });
 
-export { backupFileName, backupMadeText, backupTitle, lastBackupText, type PasswordChecked, passwordChecked, restoredFromText };
+export {
+  backupFileName,
+  backupMadeText,
+  backupTitle,
+  fileChosen,
+  lastBackupText,
+  type PasswordChecked,
+  passwordChecked,
+  restoredFromText
+};

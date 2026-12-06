@@ -3,10 +3,13 @@ import {
   backupFileName,
   backupMadeText,
   backupTitle,
+  fileChosen,
   lastBackupText,
   passwordChecked,
   restoredFromText
 } from './backup.presenter';
+
+const CHOSEN = new File(['{}'], 'untracked-maps-my-places-2026-12-06.json');
 
 describe('the password of a backup', () => {
   it('may be left out', () => {
@@ -86,5 +89,19 @@ describe('a backup', () => {
 
   it('tells its day once restored', () => {
     expect(restoredFromText('2026-12-06')).toBe('From a backup of December 6, 2026');
+  });
+});
+
+describe('the file chosen to restore', () => {
+  it('is the first one chosen', () => {
+    expect(fileChosen([CHOSEN])).toBe(CHOSEN);
+  });
+
+  it('is none when the choice is closed', () => {
+    expect(fileChosen([])).toBeUndefined();
+  });
+
+  it('is none without a list of files', () => {
+    expect(fileChosen(null)).toBeUndefined();
   });
 });

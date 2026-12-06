@@ -16,7 +16,7 @@
     readonly onOpen: (id: string) => void;
     readonly customise?: Snippet | undefined;
     readonly transfer?: string | undefined;
-    readonly backup?: { readonly id: string; readonly last: string } | undefined;
+    readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
     readonly restore?: string | undefined;
   };
 

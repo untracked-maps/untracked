@@ -134,7 +134,7 @@
 
   const restoreTold: Closable = $derived(toldTo(restoreClosable, restoreOpen));
 
-  const lastBackup: Observable<string | undefined> = $derived(backup?.last ?? NEVER);
+  const lastBackup: Observable<string> | undefined = $derived(backup?.last);
 
   const adding = (list: SharedList | undefined): (() => void) | undefined =>
     list === undefined ? undefined : (): void => onEdit({ kind: 'received', list });
@@ -178,7 +178,7 @@
               onOpen={openList}
               {customise}
               transfer={transfer === undefined ? undefined : `${uid}-transfer`}
-              backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup ?? '' }}
+              backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup }}
               restore={backup === undefined ? undefined : `${uid}-restore`}
             />
           {/await}
