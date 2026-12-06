@@ -1,43 +1,58 @@
-import { type Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { defer, EMPTY, filter, finalize, merge, type Observable, tap } from 'rxjs';
+import { type CameraOptions, type Map as MapLibreMap, Marker } from 'maplibre-gl';
+import { defer, filter, finalize, merge, type Observable, tap } from 'rxjs';
 import { m } from '#i18n/messages';
-import type { LocateMeStatus } from '../../domain/locate-me';
+import type { Followed } from '../../domain/follow-visitor';
+import { isFollowed, type LocateMeStatus } from '../../domain/locate-me';
 import './position-overlay.css';
 
-type Centred = Extract<LocateMeStatus, { readonly kind: 'located' }>;
+type FollowedView = Followed['view'];
 
-type PositionView = Centred['view'];
+const MOVES: Readonly<Record<Followed['move'], (map: MapLibreMap, camera: CameraOptions) => unknown>> = {
+  flight: (map, camera) => map.flyTo(camera),
+  jump: (map, camera) => map.jumpTo(camera),
+  glide: (map, camera) => map.easeTo(camera)
+};
 
-const isCentred = (status: LocateMeStatus): status is Centred => status.kind === 'located';
+const cameraOf = ({ center, zoom, bearing }: FollowedView): CameraOptions => ({
+  center: [center.longitude, center.latitude],
+  ...(zoom === undefined ? {} : { zoom }),
+  ...(bearing === undefined ? {} : { bearing })
+});
 
-const positionMark = (): HTMLElement => {
+const span = (className: string): HTMLElement => {
   const element = document.createElement('span');
-  element.className = 'locate-me-position';
-  element.setAttribute('role', 'img');
-  element.setAttribute('aria-label', m.locate_me_position());
+  element.className = className;
   return element;
 };
 
+const positionMark = (fan: HTMLElement): HTMLElement => {
+  const dot = span('locate-me-position');
+  dot.setAttribute('role', 'img');
+  dot.setAttribute('aria-label', m.locate_me_position());
+  const mark = span('locate-me-mark');
+  mark.append(fan, dot);
+  return mark;
+};
+
 const positionOverlay =
-  (status$: Observable<LocateMeStatus>, opening$: Observable<PositionView> = EMPTY) =>
+  (status$: Observable<LocateMeStatus>, heading$: Observable<number | undefined>) =>
   (map: MapLibreMap): Observable<unknown> =>
     defer(() => {
-      const marker = new Marker({ element: positionMark() });
-      const marked = ({ center }: PositionView): void => {
-        marker.setLngLat([center.longitude, center.latitude]).addTo(map);
-      };
+      const fan = span('locate-me-heading');
+      fan.hidden = true;
+      const marker = new Marker({ element: positionMark(fan), rotationAlignment: 'map' });
       return merge(
-        opening$.pipe(
-          tap((view) => {
-            marked(view);
-            map.jumpTo({ center: [view.center.longitude, view.center.latitude], zoom: view.zoom });
+        status$.pipe(
+          filter(isFollowed),
+          tap(({ move, view }) => {
+            marker.setLngLat([view.center.longitude, view.center.latitude]).addTo(map);
+            MOVES[move](map, cameraOf(view));
           })
         ),
-        status$.pipe(
-          filter(isCentred),
-          tap(({ view }) => {
-            marked(view);
-            map.flyTo({ center: [view.center.longitude, view.center.latitude], zoom: view.zoom });
+        heading$.pipe(
+          tap((heading) => {
+            fan.hidden = heading === undefined;
+            marker.setRotation(heading ?? 0);
           })
         )
       ).pipe(finalize(() => marker.remove()));

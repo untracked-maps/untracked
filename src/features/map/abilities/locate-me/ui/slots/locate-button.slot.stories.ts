@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { NEVER, of, Subject } from 'rxjs';
+import { NEVER, type Observable, of, Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
-import { locateMe } from '../../domain/locate-me';
+import { type LocateMeStatus, type LocateResult, locateMe } from '../../domain/locate-me';
 import LocateButton from './locate-button.slot.svelte';
 
 const meta: Meta<typeof LocateButton> = {
@@ -17,9 +17,32 @@ const NOTRE_DAME = { kind: 'located', position: { longitude: 2.3499, latitude: 4
 
 const REFUSED = /You have not allowed this site/u;
 
-const requests = new Subject<void>();
+const requests = new Subject<number>();
 
 const moves = new Subject<void>();
+
+const facing60 = (): Observable<number | undefined> => of(60);
+
+const pressed = (): void => requests.next(13);
+
+const locatedBy = (result: LocateResult, interruptions: Observable<unknown> = NEVER): Observable<LocateMeStatus> =>
+  locateMe({ locate: () => of(result), heading: facing60 })({ requests, interruptions, openings: NEVER });
+
+const pressableAtNotreDame = (): { status: Observable<LocateMeStatus>; onLocate: () => void } => ({
+  status: locatedBy(NOTRE_DAME),
+  onLocate: pressed
+});
+
+const LOCATED: LocateMeStatus = {
+  kind: 'located',
+  move: 'flight',
+  turn: 'kept',
+  view: { center: NOTRE_DAME.position, zoom: 16 }
+};
+
+const OPENED: LocateMeStatus = { ...LOCATED, kind: 'following', move: 'jump' };
+
+const TURNED: LocateMeStatus = { ...LOCATED, move: 'glide', turn: 'heading' };
 
 export const OffersToShowThePositionOfTheVisitor: Story = {
   play: async ({ canvas }) => {
@@ -47,10 +70,7 @@ export const SaysNothingBeforeTheVisitorAsks: Story = {
 };
 
 export const TellsScreenReadersTheMapIsCentredOnTheVisitorOncePressed: Story = {
-  args: {
-    status: locateMe({ locate: () => of(NOTRE_DAME) })({ requests, moves: NEVER }),
-    onLocate: (): void => requests.next()
-  },
+  args: pressableAtNotreDame(),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show my position' }));
     await expect(await canvas.findByRole('status')).toHaveTextContent('The map is centred on your position.');
@@ -58,7 +78,7 @@ export const TellsScreenReadersTheMapIsCentredOnTheVisitorOncePressed: Story = {
 };
 
 export const ShowsNoMessageOnceTheMapIsCentredOnTheVisitor: Story = {
-  args: { status: of({ kind: 'located', view: { center: NOTRE_DAME.position, zoom: 16 } } as const) },
+  args: { status: of(LOCATED) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('status')).toHaveStyle({ clipPath: 'inset(50%)' });
   }
@@ -73,8 +93,8 @@ export const LeavesInSightWhyThePositionCannotBeFound: Story = {
 
 export const SaysNothingMoreOnceTheVisitorMovesTheMap: Story = {
   args: {
-    status: locateMe({ locate: () => of({ kind: 'permission-denied' } as const) })({ requests, moves }),
-    onLocate: (): void => requests.next()
+    status: locatedBy({ kind: 'permission-denied' }, moves),
+    onLocate: pressed
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Show my position' }));
@@ -106,5 +126,56 @@ export const TellsTheVisitorWhenTheirPositionCannotBeFound: Story = {
     await expect(canvas.getByRole('status')).toHaveTextContent(
       'Your position cannot be found right now. Try again in a moment.'
     );
+  }
+};
+
+export const OffersToTurnTheMapOnceItFollowsTheVisitor: Story = {
+  args: { status: of(LOCATED) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Turn the map to your heading' })).toBeVisible();
+  }
+};
+
+export const OffersToPutNorthBackUpOnceTheMapIsTurned: Story = {
+  args: { status: of(TURNED) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Put north back up' })).toBeVisible();
+  }
+};
+
+export const SaysNothingWhenTheMapOpensOnTheVisitor: Story = {
+  args: { status: of(OPENED) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  }
+};
+
+export const OffersToTurnTheMapItOpenedOn: Story = {
+  args: { status: of(OPENED) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Turn the map to your heading' })).toBeVisible();
+  }
+};
+
+export const TurnsTheMapThenPutsNorthBackUpAsTheVisitorPresses: Story = {
+  args: pressableAtNotreDame(),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show my position' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Turn the map to your heading' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Put north back up' }));
+    await expect(await canvas.findByRole('button', { name: 'Turn the map to your heading' })).toBeVisible();
+  }
+};
+
+export const OffersToLocateTheVisitorAgainOnceTheMapMoves: Story = {
+  args: {
+    status: locatedBy(NOTRE_DAME, moves),
+    onLocate: pressed
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show my position' }));
+    await canvas.findByRole('button', { name: 'Turn the map to your heading' });
+    moves.next();
+    await expect(await canvas.findByRole('button', { name: 'Show my position' })).toBeVisible();
   }
 };

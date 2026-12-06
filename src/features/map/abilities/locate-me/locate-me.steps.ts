@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
-import { type Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, filter, map, type Observable, of, Subject } from 'rxjs';
 import { locateAtOpening, type Opening, type OpeningNotice } from './domain/locate-at-opening';
 import { type LocateMeStatus, type LocateResult, locateMe } from './domain/locate-me';
 
 type LocateMeWorld = World & {
   position: Observable<LocateResult>;
   arrival: Subject<LocateResult>;
+  walk: BehaviorSubject<LocateResult>;
+  heading?: number;
+  asked?: number;
+  requests?: Subject<number>;
   status: LocateMeStatus;
   moves: Subject<void>;
   permission: PermissionState;
@@ -14,27 +18,59 @@ type LocateMeWorld = World & {
   opening: Opening | undefined;
 };
 
+const ZOOM_BEFORE = 13;
+
 const notAskedYet = (world: LocateMeWorld, permission: PermissionState): void => {
   world.permission = permission;
   world.arrival = new Subject<LocateResult>();
   world.position = world.arrival;
 };
 
+const asked = (world: LocateMeWorld): Observable<LocateResult> => {
+  world.asked = (world.asked ?? 0) + 1;
+  return world.position;
+};
+
+const watched = (world: LocateMeWorld, openings: Observable<Opening>): Subject<number> => {
+  world.moves ??= new Subject<void>();
+  const requests = new Subject<number>();
+  locateMe({ locate: () => asked(world), heading: () => of(world.heading) })({
+    requests,
+    interruptions: world.moves,
+    openings: openings.pipe(
+      map(({ view }) => view),
+      filter((view) => view !== undefined)
+    )
+  }).subscribe((status) => {
+    world.status = status;
+  });
+  return requests;
+};
+
 const opened = (world: LocateMeWorld, addressShown: boolean): void => {
   world.moves = new Subject<void>();
+  const openings = new Subject<Opening>();
+  world.requests = watched(world, openings);
   locateAtOpening({
     readPermission: () => of(world.permission),
     locate: () => world.position,
     toldBefore: (notice) => of((world.toldBefore ?? []).includes(notice))
   })({ addressShown, moves: world.moves }).subscribe((opening) => {
     world.opening = opening;
+    openings.next(opening);
   });
+};
+
+const pressed = (world: LocateMeWorld, zoom: number): void => {
+  world.requests ??= watched(world, of());
+  world.requests.next(zoom);
 };
 
 Given(
   'the visitor stands at longitude {float} and latitude {float}',
   function theVisitorStandsAt(this: LocateMeWorld, longitude: number, latitude: number) {
-    this.position = of({ kind: 'located', position: { longitude, latitude } });
+    this.walk = new BehaviorSubject<LocateResult>({ kind: 'located', position: { longitude, latitude } });
+    this.position = this.walk;
   }
 );
 
@@ -78,10 +114,7 @@ Given('the device cannot find the position of the visitor', function theDeviceCa
 });
 
 When('the visitor asks to be located', function theVisitorAsksToBeLocated(this: LocateMeWorld) {
-  this.moves = new Subject<void>();
-  locateMe({ locate: () => this.position })({ requests: of(undefined), moves: this.moves }).subscribe((status) => {
-    this.status = status;
-  });
+  pressed(this, ZOOM_BEFORE);
 });
 
 When('the visitor opens the app', function theVisitorOpensTheMap(this: LocateMeWorld) {
@@ -139,41 +172,4 @@ Then(
   }
 );
 
-Then(
-  'the map opens on longitude {float} and latitude {float}',
-  function theMapOpensOn(this: LocateMeWorld, longitude: number, latitude: number) {
-    assert.deepEqual(this.opening?.view?.center, { longitude, latitude });
-  }
-);
-
-Then('the map opens at zoom level {float}', function theMapOpensAtZoomLevel(this: LocateMeWorld, zoom: number) {
-  assert.equal(this.opening?.view?.zoom, zoom);
-});
-
-Then('the map opens where the address says', function theMapOpensWhereTheAddressSays(this: LocateMeWorld) {
-  assert.equal(this.opening, undefined);
-});
-
-Then('the map stays where the visitor put it', function theMapStaysWhereThePut(this: LocateMeWorld) {
-  assert.equal(this.opening, undefined);
-});
-
-Then('the map stays where it opened', function theMapStaysWhereItOpened(this: LocateMeWorld) {
-  assert.equal(this.opening?.view, undefined);
-});
-
-Then('the visitor is not asked for their position', function theVisitorIsNotAsked(this: LocateMeWorld) {
-  assert.equal(this.arrival.observed, false);
-});
-
-Then('the visitor is told that their position stays on their phone', function theVisitorIsToldItStays(this: LocateMeWorld) {
-  assert.equal(this.opening?.notice, 'position-stays-on-device');
-});
-
-Then('the visitor is told to tap the arrow to be located', function theVisitorIsToldToTap(this: LocateMeWorld) {
-  assert.equal(this.opening?.notice, 'tap-to-locate');
-});
-
-Then('the visitor is told nothing at opening', function theVisitorIsToldNothingAtOpening(this: LocateMeWorld) {
-  assert.equal(this.opening?.notice, undefined);
-});
+export { type LocateMeWorld, pressed };

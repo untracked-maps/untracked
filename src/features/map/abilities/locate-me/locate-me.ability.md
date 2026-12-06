@@ -135,3 +135,116 @@
 - And the visitor has already been told to tap the arrow to be located
 - When the visitor opens the app
 - Then the visitor is told nothing at opening
+
+## Rule: Once located, the map follows the visitor
+
+### Scenario: The map follows the visitor it found
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- Then the map follows the visitor
+
+### Scenario: The map keeps a closer zoom level
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located at zoom level 18
+- Then the map shows the street at zoom level 18
+
+### Scenario: The visitor walks while the map follows them
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor walks to longitude 2.35 and latitude 48.8535
+- Then the map glides to longitude 2.35 and latitude 48.8535
+
+### Scenario: The map opens on the visitor and follows them
+
+- Given the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor opens the app
+- Then the map follows the visitor
+
+### Scenario: The visitor asks again while their position is on its way
+
+- Given the position of the visitor has not arrived yet
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- Then the position is asked once
+
+### Scenario: The visitor cannot be located
+
+- Given the visitor refuses to share their position
+- When the visitor asks to be located
+- Then the map does not follow the visitor
+
+## Rule: The button turns the map to the heading of the visitor, then north up
+
+### Scenario: The visitor turns the map to their heading
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- Then the map turns to 60 degrees
+- And the map follows the visitor
+
+### Scenario: The visitor puts north back up
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the visitor asks to be located again
+- Then the map turns to 0 degrees
+- And the map follows the visitor
+
+### Scenario: The visitor turns the map to their heading once more
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the visitor asks to be located again
+- And the visitor asks to be located again
+- Then the map turns to 60 degrees
+
+### Scenario: The heading of the visitor is unknown
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- Then the map keeps its orientation
+
+### Scenario: The visitor is located on a map they turned
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
+- When the visitor asks to be located
+- Then the map keeps its orientation
+
+## Rule: The map stops following the visitor as soon as something else moves or covers it
+
+### Scenario: The visitor moves the map they follow
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor moves the map
+- Then the map does not follow the visitor
+
+### Scenario: The visitor opens a sheet
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor opens a sheet
+- Then the map does not follow the visitor
+
+### Scenario: The visitor leaves the app
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor leaves the app
+- Then the map does not follow the visitor
+
+### Scenario: The visitor walks after the map stopped following them
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks to be located
+- And the visitor moves the map
+- And the visitor walks to longitude 2.35 and latitude 48.8535
+- Then the map does not follow the visitor

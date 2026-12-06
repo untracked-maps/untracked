@@ -1,7 +1,16 @@
-<script lang="ts"></script>
+<script lang="ts">
+  type Props = {
+    readonly state?: 'still' | 'following' | 'turned';
+  };
 
-<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path d="M20 4 4 11l7 2 2 7z" />
+  const { state = 'still' }: Props = $props();
+</script>
+
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class={state}>
+  <path class="arrow" d="M20 4 4 11l7 2 2 7z" />
+  {#if state === 'turned'}
+    <path class="north" d="M2.5 8.5v-6l4 6v-6" />
+  {/if}
 </svg>
 
 <style>
@@ -9,5 +18,14 @@
     inline-size: 1.375rem;
     block-size: 1.375rem;
     fill: currentcolor;
+    stroke: currentcolor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .still .arrow,
+  .north {
+    fill: none;
   }
 </style>

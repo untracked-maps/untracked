@@ -1,3 +1,13 @@
+.locate-me-mark {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.locate-me-mark > * {
+  grid-area: 1 / 1;
+}
+
 .locate-me-position {
   box-sizing: border-box;
   display: block;
@@ -9,4 +19,16 @@
   box-shadow:
     0 0 0 7px rgb(42 91 215 / 14%),
     0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.locate-me-heading {
+  display: block;
+  inline-size: 80px;
+  block-size: 80px;
+  background: radial-gradient(closest-side, rgb(42 91 215 / 45%), rgb(42 91 215 / 0%));
+  mask-image: conic-gradient(from -30deg, black 60deg, transparent 0);
+}
+
+.locate-me-heading[hidden] {
+  display: none;
 }
