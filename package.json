@@ -60,7 +60,9 @@
   },
   "dependencies": {
     "@fragaria/address-formatter": "7.1.2",
+    "@noble/hashes": "2.4.0",
     "colorjs.io": "0.7.1",
+    "jose": "6.2.18",
     "lean-qr": "2.7.4",
     "maplibre-gl": "6.19.0",
     "minisearch": "7.2.0",

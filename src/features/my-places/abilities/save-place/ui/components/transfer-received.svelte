@@ -22,7 +22,7 @@
 </script>
 
 <div class="received">
-  <p class="from">{m.my_places_transfer_from()}</p>
+  <p class="from">{shown.from ?? m.my_places_transfer_from()}</p>
   <p>{transferHolds(shown.transfer.lists)}</p>
   {#if shown.shortcuts !== undefined}
     <p>{shown.shortcuts}</p>

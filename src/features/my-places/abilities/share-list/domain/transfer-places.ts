@@ -102,6 +102,8 @@ const transferRead = (link: TransferLink, knownPlaces: KnownPlaces): Observable<
   knownFor(placesLinkedIn(link), knownPlaces).pipe(map(transferOf(link)));
 
 export {
+  isEmpty,
+  type Kept,
   type LinkedList,
   type LinkedShortcut,
   type ReadTransfer,

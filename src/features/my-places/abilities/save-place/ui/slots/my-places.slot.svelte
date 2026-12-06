@@ -16,6 +16,19 @@
 
   type Framed = readonly [Coordinates, ...Coordinates[]];
 
+  type Backup = {
+    readonly last: Observable<string>;
+    readonly holdsPlaces: () => Observable<boolean>;
+    readonly backUp: (password: string | undefined) => Observable<File | undefined>;
+    readonly share: (file: File) => Observable<'shared' | 'cancelled' | 'refused'>;
+    readonly onSaved: () => void;
+    readonly restore: (chosen: {
+      readonly size: number;
+      readonly content: () => Observable<string>;
+      readonly password: string | undefined;
+    }) => Observable<'restored' | 'protected' | 'wrong password' | 'not a backup'>;
+  };
+
   type Props = {
     readonly open: Observable<boolean>;
     readonly lists: Observable<readonly ListInUse[]>;
@@ -42,6 +55,9 @@
         }
       | undefined;
     readonly transferClosable?: Closable;
+    readonly backup?: Backup | undefined;
+    readonly backupClosable?: Closable;
+    readonly restoreClosable?: Closable;
   };
 
   const {
@@ -64,7 +80,10 @@
     transferred = NEVER,
     onTransferred = (): void => undefined,
     transfer,
-    transferClosable = NEVER_ASKED
+    transferClosable = NEVER_ASKED,
+    backup,
+    backupClosable = NEVER_ASKED,
+    restoreClosable = NEVER_ASKED
   }: Props = $props();
 
   const uid = $props.id();
@@ -95,15 +114,27 @@
     return (): void => subscription.unsubscribe();
   });
 
+  const toldTo = (closable: Closable, visible: BehaviorSubject<boolean>): Closable => ({
+    onToggle: (shown: boolean): void => {
+      closable.onToggle(shown);
+      visible.next(shown);
+    },
+    closings: closable.closings
+  });
+
   const transferOpen = new BehaviorSubject(false);
 
-  const transferTold: Closable = $derived({
-    onToggle: (shown: boolean): void => {
-      transferClosable.onToggle(shown);
-      transferOpen.next(shown);
-    },
-    closings: transferClosable.closings
-  });
+  const backupOpen = new BehaviorSubject(false);
+
+  const restoreOpen = new BehaviorSubject(false);
+
+  const transferTold: Closable = $derived(toldTo(transferClosable, transferOpen));
+
+  const backupTold: Closable = $derived(toldTo(backupClosable, backupOpen));
+
+  const restoreTold: Closable = $derived(toldTo(restoreClosable, restoreOpen));
+
+  const lastBackup: Observable<string> | undefined = $derived(backup?.last);
 
   const adding = (list: SharedList | undefined): (() => void) | undefined =>
     list === undefined ? undefined : (): void => onEdit({ kind: 'received', list });
@@ -147,6 +178,8 @@
               onOpen={openList}
               {customise}
               transfer={transfer === undefined ? undefined : `${uid}-transfer`}
+              backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup }}
+              restore={backup === undefined ? undefined : `${uid}-restore`}
             />
           {/await}
         {:else}
@@ -181,6 +214,34 @@
     {#if $transferOpen}
       {#await import('../components/transfer-window.svelte') then { default: TransferWindow }}
         <TransferWindow link={transfer.link} onSend={transfer.onSend} />
+      {/await}
+    {/if}
+  </DialogButton>
+{/if}
+{#if backup !== undefined}
+  <DialogButton
+    id="{uid}-backup"
+    trigger="none"
+    title={m.my_places_backup_title()}
+    closeLabel={m.my_places_transfer_close()}
+    closable={backupTold}
+  >
+    {#if $backupOpen}
+      {#await import('../components/backup-window.svelte') then { default: BackupWindow }}
+        <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={backup.onSaved} />
+      {/await}
+    {/if}
+  </DialogButton>
+  <DialogButton
+    id="{uid}-restore"
+    trigger="none"
+    title={m.my_places_restore_title()}
+    closeLabel={m.my_places_transfer_close()}
+    closable={restoreTold}
+  >
+    {#if $restoreOpen}
+      {#await import('../components/restore-window.svelte') then { default: RestoreWindow }}
+        <RestoreWindow restore={backup.restore} />
       {/await}
     {/if}
   </DialogButton>

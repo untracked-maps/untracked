@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, NEVER, type Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, delay, map, NEVER, type Observable, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
-import { createRawSnippet } from 'svelte';
+import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
 import type { ListEdit } from '../../domain/save-place';
@@ -816,5 +816,456 @@ export const ClosesWhenTheTransferIsIgnored: Story = {
     const before = closed.length;
     await userEvent.click(await screen.findByRole('button', { name: 'Ignore' }));
     expect(closed.length).toBe(before + 1);
+  }
+};
+
+type Backup = NonNullable<ComponentProps<typeof MyPlaces>['backup']>;
+
+type Answer = ReturnType<Backup['restore']> extends Observable<infer A> ? A : never;
+
+const BACKUP_FILE = new File(['{}'], 'untracked-maps-my-places-2026-12-06.json', { type: 'application/json' });
+
+const PASSWORD = 'rue des Martyrs';
+
+const WRONG = 'rue de Rivoli';
+
+const FILE_FIELD = 'input[type=file]';
+
+const BACK_UP = /^Back up/u;
+
+const HOLDS = /^A file with your lists, Home, Work and your shortcuts/u;
+
+const NOBODY_READS = /^Without this password, nobody can read the file/u;
+
+const WHAT_IS_RESTORED = /^Choose an Untracked Maps backup file/u;
+
+const passwordsUsed: (string | undefined)[] = [];
+
+const filesShared: File[] = [];
+
+const backupsSaved: string[] = [];
+
+const passwordsTried: (string | undefined)[] = [];
+
+const backupToggles: boolean[] = [];
+
+const restoreToggles: boolean[] = [];
+
+const backupWith = (changed: Partial<Backup> = {}): Backup => ({
+  last: of('Last backup 12 days ago'),
+  holdsPlaces: () => of(true),
+  backUp: (password): Observable<File> => {
+    passwordsUsed.push(password);
+    return of(BACKUP_FILE);
+  },
+  share: (file): Observable<'shared'> => {
+    filesShared.push(file);
+    return of('shared');
+  },
+  onSaved: (): void => {
+    backupsSaved.push('saved');
+  },
+  restore: ({ content, password }): Observable<Answer> =>
+    content().pipe(
+      map((): Answer => {
+        passwordsTried.push(password);
+        return 'restored';
+      })
+    ),
+  ...changed
+});
+
+const answering =
+  (answers: ReadonlyMap<string | undefined, Answer>): Backup['restore'] =>
+  ({ password }): Observable<Answer> =>
+    of(answers.get(password) ?? 'not a backup').pipe(delay(1));
+
+const LOCKED: Backup['restore'] = answering(
+  new Map<string | undefined, Answer>([
+    [undefined, 'protected'],
+    [PASSWORD, 'restored'],
+    [WRONG, 'wrong password']
+  ])
+);
+
+const openBackup = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: BACK_UP }));
+};
+
+const typePassword = async (password: string, confirmation: string): Promise<void> => {
+  await userEvent.type(await screen.findByLabelText('Password (optional, to encrypt the file)'), password);
+  await userEvent.type(screen.getByLabelText('Confirm the password'), confirmation);
+};
+
+const createBackup = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Create the backup' }));
+};
+
+const openRestore = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Restore a backup' }));
+};
+
+const fileInput = async (): Promise<HTMLInputElement> => {
+  const dialog = await screen.findByRole('dialog', { name: 'Restore' });
+  return waitFor(() => {
+    const input = dialog.querySelector(FILE_FIELD);
+    return input instanceof HTMLInputElement ? input : Promise.reject(new Error('No file to choose'));
+  });
+};
+
+const choose = async (files: readonly File[]): Promise<void> => {
+  const input = await fileInput();
+  const chosen = new DataTransfer();
+  files.map((file) => chosen.items.add(file));
+  input.files = chosen.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+const unlockWith = async (password: string): Promise<void> => {
+  await userEvent.type(await screen.findByLabelText('This file is protected: password'), password);
+  await userEvent.click(screen.getByRole('button', { name: 'Restore' }));
+};
+
+export const TellsTheDayOfTheLastBackup: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await expect(await screen.findByText('Last backup 12 days ago')).toBeVisible();
+  }
+};
+
+export const OpensTheBackupWindowFromItsRow: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByRole('dialog', { name: 'Back up' })).toBeVisible();
+  }
+};
+
+export const TellsTheWindowOfBackupIsOpen: Story = {
+  args: {
+    backup: backupWith(),
+    backupClosable: {
+      onToggle: (open: boolean): void => {
+        backupToggles.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await openBackup();
+    await waitFor(() => expect(backupToggles.at(-1)).toBe(true));
+  }
+};
+
+export const TellsWhatTheBackupHolds: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByText(HOLDS)).toBeVisible();
+  }
+};
+
+export const TellsThereIsNoPlaceToBackUp: Story = {
+  args: { backup: backupWith({ holdsPlaces: () => of(false) }) },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByText('No place to back up yet.')).toBeVisible();
+  }
+};
+
+export const TellsTheBackupIsBeingChecked: Story = {
+  args: { backup: backupWith({ holdsPlaces: () => NEVER }) },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByText('Preparing…')).toBeVisible();
+  }
+};
+
+export const WarnsNobodyReadsTheBackupWithoutItsPassword: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByText(NOBODY_READS)).toBeVisible();
+  }
+};
+
+export const AdvisesSeveralWordsAsPassword: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await expect(await screen.findByText('A phrase of several words is safer.')).toBeVisible();
+  }
+};
+
+export const CreatesTheBackupWithoutPassword: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await createBackup();
+    expect(passwordsUsed.at(-1)).toBeUndefined();
+  }
+};
+
+export const LocksTheBackupWithThePasswordTypedTwice: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await typePassword(PASSWORD, PASSWORD);
+    await createBackup();
+    expect(passwordsUsed.at(-1)).toBe(PASSWORD);
+  }
+};
+
+export const TellsThePasswordIsTooShort: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await typePassword('Martyrs', 'Martyrs');
+    await expect(await screen.findByText('8 characters at least')).toBeVisible();
+  }
+};
+
+export const WaitsForEightCharacters: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await typePassword('Martyrs', 'Martyrs');
+    await expect(screen.getByRole('button', { name: 'Create the backup' })).toBeDisabled();
+  }
+};
+
+export const TellsTheConfirmationDiffers: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await typePassword(PASSWORD, WRONG);
+    await expect(await screen.findByText('The two passwords differ.')).toBeVisible();
+  }
+};
+
+export const MarksTheConfirmationThatDiffersAsInvalid: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await typePassword(PASSWORD, WRONG);
+    await expect(screen.getByLabelText('Confirm the password')).toBeInvalid();
+  }
+};
+
+export const TellsTheBackupIsBeingMade: Story = {
+  args: { backup: backupWith({ backUp: () => NEVER }) },
+  play: async () => {
+    await openBackup();
+    await createBackup();
+    await expect(await screen.findByText('Preparing…')).toBeVisible();
+  }
+};
+
+export const SharesTheFileOfTheBackup: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await createBackup();
+    expect(filesShared.at(-1)).toBe(BACKUP_FILE);
+  }
+};
+
+export const HandsOverTheBackupSaved: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    const before = backupsSaved.length;
+    await openBackup();
+    await createBackup();
+    expect(backupsSaved.length).toBe(before + 1);
+  }
+};
+
+export const ClosesTheWindowOnceTheBackupIsSaved: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openBackup();
+    await createBackup();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Back up' })).toBeNull());
+  }
+};
+
+export const KeepsTheWindowWhenTheShareIsClosed: Story = {
+  args: { backup: backupWith({ share: () => of('cancelled') }) },
+  play: async () => {
+    await openBackup();
+    await createBackup();
+    await expect(await screen.findByRole('button', { name: 'Create the backup' })).toBeVisible();
+  }
+};
+
+export const DownloadsTheFileWhenItCannotBeShared: Story = {
+  args: { backup: backupWith({ share: () => of('refused') }) },
+  play: async () => {
+    const before = backupsSaved.length;
+    await openBackup();
+    await createBackup();
+    expect(backupsSaved.length).toBe(before + 1);
+  }
+};
+
+export const SavesNothingWhenNothingIsLeftToBackUp: Story = {
+  args: { backup: backupWith({ backUp: () => of(undefined) }) },
+  play: async () => {
+    const before = backupsSaved.length;
+    await openBackup();
+    await createBackup();
+    expect(backupsSaved.length).toBe(before);
+  }
+};
+
+export const OffersNoBackupWithoutIt: Story = {
+  play: async () => {
+    await screen.findByRole('region', { name: 'Lists' });
+    expect(screen.queryByRole('button', { name: 'Restore a backup' })).toBeNull();
+  }
+};
+
+export const OpensTheRestoreWindowFromItsRow: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openRestore();
+    await expect(await screen.findByRole('dialog', { name: 'Restore' })).toBeVisible();
+  }
+};
+
+export const TellsTheWindowOfRestoreIsOpen: Story = {
+  args: {
+    backup: backupWith(),
+    restoreClosable: {
+      onToggle: (open: boolean): void => {
+        restoreToggles.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await openRestore();
+    await waitFor(() => expect(restoreToggles.at(-1)).toBe(true));
+  }
+};
+
+export const TellsWhatIsRestored: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openRestore();
+    await expect(await screen.findByText(WHAT_IS_RESTORED)).toBeVisible();
+  }
+};
+
+export const OpensTheChoiceOfFileFromItsButton: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openRestore();
+    const input = await fileInput();
+    const clicks = new Promise((resolve) => {
+      input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Choose the file' }));
+    await expect(clicks).resolves.toBeUndefined();
+  }
+};
+
+export const RestoresTheFileChosen: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    const before = passwordsTried.length;
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await waitFor(() => expect(passwordsTried.length).toBe(before + 1));
+  }
+};
+
+export const ClosesTheWindowOnceRestored: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Restore' })).toBeNull());
+  }
+};
+
+export const ReadsNothingWhenTheChoiceIsClosed: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    const before = passwordsTried.length;
+    await openRestore();
+    await choose([]);
+    expect(passwordsTried.length).toBe(before);
+  }
+};
+
+export const TellsTheFileIsBeingRead: Story = {
+  args: { backup: backupWith({ restore: () => NEVER }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await expect(await screen.findByText('Preparing…')).toBeVisible();
+  }
+};
+
+export const AsksForThePasswordOfTheProtectedFile: Story = {
+  args: { backup: backupWith({ restore: LOCKED }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await expect(await screen.findByLabelText('This file is protected: password')).toBeVisible();
+  }
+};
+
+export const RestoresTheFileWithItsPassword: Story = {
+  args: { backup: backupWith({ restore: LOCKED }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await unlockWith(PASSWORD);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Restore' })).toBeNull());
+  }
+};
+
+export const TellsThePasswordIsWrong: Story = {
+  args: { backup: backupWith({ restore: LOCKED }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await unlockWith(WRONG);
+    await expect(await screen.findByText('Wrong password')).toBeVisible();
+  }
+};
+
+export const MarksTheWrongPasswordAsInvalid: Story = {
+  args: { backup: backupWith({ restore: LOCKED }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await unlockWith(WRONG);
+    await waitFor(() => expect(screen.getByLabelText('This file is protected: password')).toBeInvalid());
+  }
+};
+
+export const RefusesAnotherFile: Story = {
+  args: { backup: backupWith({ restore: () => of('not a backup') }) },
+  play: async () => {
+    await openRestore();
+    await choose([BACKUP_FILE]);
+    await expect(await screen.findByText('This file is not an Untracked Maps backup')).toBeVisible();
+  }
+};
+
+export const TellsTheDayOfTheBackupRestored: Story = {
+  args: { transferred: of({ ...TRANSFER_SHOWN, from: 'From a backup of December 6, 2026' }) },
+  play: async () => {
+    await expect(await screen.findByText('From a backup of December 6, 2026')).toBeVisible();
+  }
+};
+
+export const TellsTheTransferComesFromAnotherDevice: Story = {
+  args: { transferred: of(TRANSFER_SHOWN) },
+  play: async () => {
+    await expect(await screen.findByText('From another device')).toBeVisible();
   }
 };

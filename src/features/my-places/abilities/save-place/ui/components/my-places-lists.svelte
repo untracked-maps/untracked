@@ -16,9 +16,11 @@
     readonly onOpen: (id: string) => void;
     readonly customise?: Snippet | undefined;
     readonly transfer?: string | undefined;
+    readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
+    readonly restore?: string | undefined;
   };
 
-  const { lists, onEdit, onOpen, customise, transfer }: Props = $props();
+  const { lists, onEdit, onOpen, customise, transfer, backup, restore }: Props = $props();
 
   const uid = $props.id();
 
@@ -66,6 +68,17 @@
   {#if transfer !== undefined}
     <button type="button" class="data" aria-haspopup="dialog" commandfor={transfer} command="show-modal">
       {m.my_places_transfer()}
+    </button>
+  {/if}
+  {#if backup !== undefined}
+    <button type="button" class="data" aria-haspopup="dialog" commandfor={backup.id} command="show-modal">
+      {m.my_places_backup()}
+      <span class="last">{backup.last}</span>
+    </button>
+  {/if}
+  {#if restore !== undefined}
+    <button type="button" class="data" aria-haspopup="dialog" commandfor={restore} command="show-modal">
+      {m.my_places_restore()}
     </button>
   {/if}
   {@render customise?.()}
@@ -139,6 +152,8 @@
   }
 
   .data {
+    display: grid;
+    align-content: center;
     min-block-size: 3rem;
     padding: 0;
     font: inherit;
@@ -148,6 +163,12 @@
     cursor: pointer;
     background: none;
     border: 0;
+  }
+
+  .last {
+    font-size: var(--font-size-meta);
+    font-weight: normal;
+    color: var(--text-muted);
   }
 
   p {

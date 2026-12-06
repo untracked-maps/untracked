@@ -78,6 +78,7 @@
   import MyPlaces from '#features/my-places/abilities/save-place/ui/slots/my-places.slot.svelte';
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
+  import type { BackupChosen, Restored } from '#features/my-places/abilities/share-list/domain/back-up-places';
   import { holdsLink } from '#features/my-places/abilities/share-list/implementation/browser/list-in-fragment';
   import { apartFromMyPlaces, savedAs } from '#features/my-places/abilities/show-my-places/domain/apart-from-my-places';
   import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
@@ -526,6 +527,90 @@
     listLeft();
   };
 
+  const backups = defer(async () => {
+    const [{ backUpPlaces, holdsPlaces, restoreBackup }, adapters, { dayOf }, { favouritesName }, presenters, { takenText }] =
+      await Promise.all([
+        import('#features/my-places/abilities/share-list/domain/back-up-places'),
+        import('#features/my-places/abilities/share-list/implementation/browser/backup-file'),
+        import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
+        import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
+        import('#features/my-places/abilities/save-place/ui/components/backup.presenter'),
+        import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+      ]);
+    return {
+      ...adapters,
+      ...presenters,
+      holdsPlaces,
+      takenText,
+      today: (): string => dayOf(new Date()),
+      backedUp: backUpPlaces({
+        knownPlaces: data.search.loadPlaces,
+        writeBackup: adapters.writtenBackup,
+        lock: adapters.passwordLock,
+        favouritesName: favouritesName()
+      }),
+      restored: restoreBackup({
+        knownPlaces: data.search.loadPlaces,
+        readBackup: adapters.backupRead,
+        unlock: adapters.passwordUnlock
+      })
+    };
+  }).pipe(shareReplay(1));
+
+  const keptNow = combineLatest({ lists: placeLists, shortcuts: keptShortcuts }).pipe(take(1));
+
+  const backupDays = new Subject<string | undefined>();
+
+  const backup = {
+    last: backups.pipe(
+      switchMap(({ lastBackupRead, lastBackupText, today }) =>
+        backupDays.pipe(
+          startWith(lastBackupRead(localStorage)),
+          map((day) => lastBackupText(day, today()))
+        )
+      )
+    ),
+    holdsPlaces: (): Observable<boolean> =>
+      keptNow.pipe(switchMap((kept) => backups.pipe(map(({ holdsPlaces }) => holdsPlaces(kept))))),
+    backUp: (password: string | undefined): Observable<File | undefined> =>
+      combineLatest([keptNow, backups]).pipe(
+        switchMap(([kept, { backedUp, today, backupFileName }]) => {
+          const date = today();
+          return backedUp(of({ kept, date, password })).pipe(
+            map((content) =>
+              content === undefined ? undefined : new File([content], backupFileName(date), { type: 'application/json' })
+            )
+          );
+        })
+      ),
+    share: (file: File): Observable<'shared' | 'cancelled' | 'refused'> =>
+      backups.pipe(switchMap(({ fileSharing, backupTitle }) => fileSharing(navigator)(file, backupTitle()))),
+    onSaved: (): void => {
+      backups.subscribe(({ lastBackupKept, today, backupMadeText }) => {
+        lastBackupKept(localStorage, today());
+        backupDays.next(today());
+        data.notices.tell({ text: backupMadeText() });
+      });
+    },
+    restore: (chosen: BackupChosen): Observable<Restored['kind']> =>
+      combineLatest([backups, keptShortcuts.pipe(take(1))]).pipe(
+        switchMap(([{ restored, restoredFromText, takenText }, shortcuts]) =>
+          restored(of(chosen)).pipe(
+            tap((answer) => {
+              if (answer.kind === 'restored') {
+                shownReceived({
+                  transfer: answer.transfer,
+                  shortcuts: takenText(shortcuts, answer.transfer.shortcuts),
+                  from: restoredFromText(answer.date)
+                });
+              }
+            })
+          )
+        ),
+        map(({ kind }) => kind)
+      )
+  };
+
   const shownReceived = (shown: SharedList | TransferShown): void => {
     if ('transfer' in shown) {
       transferReceived.next(shown);
@@ -923,6 +1008,9 @@
       onTransferred={transferDone}
       transfer={{ link: transferLink, onSend: sendTransfer }}
       transferClosable={data.closing.of('transfer window')}
+      backup={browser ? backup : undefined}
+      backupClosable={data.closing.of('backup window')}
+      restoreClosable={data.closing.of('restore window')}
     >
       {#snippet shortcuts()}
         <ShortcutRow
