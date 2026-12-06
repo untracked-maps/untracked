@@ -16,7 +16,7 @@ const takenText = (shortcuts: Shortcuts, sent: SentShortcuts): string | undefine
     ...(work === undefined ? [] : [m.shortcuts_work()]),
     ...(own.length === 0 ? [] : [ownCounted(own.length)])
   ];
-  return names.length === 0 ? undefined : new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(names);
+  return names.length === 0 ? undefined : new Intl.ListFormat(getLocale()).format(names);
 };
 
 export { takenText };

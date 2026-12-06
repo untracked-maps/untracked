@@ -82,6 +82,10 @@ describe('the shortcuts a transfer would add', () => {
     expect(shortcutsTaken({ work: PANTHEON, own: [] }, { home: PALAIS, own: [] })).toStrictEqual({ home: PALAIS, own: [] });
   });
 
+  it('are none when neither device has Maison or Travail', () => {
+    expect(shortcutsTaken({ own: [] }, { own: [] })).toStrictEqual({ own: [] });
+  });
+
   it('are none when the transfer holds what this device has', () => {
     expect(shortcutsTaken({ home: PANTHEON, work: PALAIS, own: [FOOT] }, { home: PALAIS, own: [FOOT] })).toStrictEqual({
       own: []

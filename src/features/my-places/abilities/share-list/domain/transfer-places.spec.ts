@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../domain/place-lists';
 import type { Shortcuts } from '../../../domain/shortcuts';
 import { type Received, receiveLink } from './share-list';
-import { type TransferLink, transferPlaces } from './transfer-places';
+import { type TransferLink, transferPlaces, transferRead } from './transfer-places';
 
 const ORSAY: SavedPlace = { id: 'paris-0003', name: 'Orsay', coordinates: { longitude: 2.3265, latitude: 48.86 } };
 const PICASSO: SavedPlace = { id: 'W9', name: 'Musée Picasso', coordinates: { longitude: 2.3624, latitude: 48.8598 } };
@@ -96,6 +96,19 @@ describe('receiving a transfer', () => {
       kind: 'incomplete',
       link: 'transfer'
     });
+  });
+
+  it('finds Maison sent by its identifier alone', async () => {
+    expect(await receivedFrom(of({ lists: [], own: [], home: { id: 'paris-0003' } }))).toStrictEqual<Received>({
+      kind: 'transferred',
+      transfer: { lists: [], shortcuts: { home: ORSAY, own: [] } }
+    });
+  });
+
+  it('fails on a place the app does not know', async () => {
+    await expect(
+      firstValueFrom(transferRead({ lists: [], own: [], work: { id: 'paris-0009' } }, () => of([ORSAY])))
+    ).rejects.toThrow('A place of the link is unknown to the app.');
   });
 
   it('refuses a transfer that cannot be read', async () => {

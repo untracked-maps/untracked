@@ -71,12 +71,21 @@ describe('the link of a transfer', () => {
     ]);
   });
 
+  it('reads the favourites by their identifier', async () => {
+    expect(
+      (await read(await linkOfJson({ ...TRANSFER_JSON, itemListElement: [{ ...LIST, identifier: 'favourites' }] })))?.lists
+    ).toStrictEqual([{ name: 'Musées', icon: 'book', colour: '#2A5BD7', places: [{ id: 'paris-0001' }], favourites: true }]);
+  });
+
   it.each([
     ['another type', { ...TRANSFER_JSON, '@type': 'Place' }],
     ['no lists', { ...TRANSFER_JSON, itemListElement: {} }],
     ['a list refused', { ...TRANSFER_JSON, itemListElement: [{ ...LIST, icon: 'rocket' }] }],
     ['no shortcuts', { '@type': 'ItemList', itemListElement: [] }],
-    ['a shortcut of another type', { ...TRANSFER_JSON, shortcuts: { '@type': 'ItemList', itemListElement: [PLACE] } }],
+    [
+      'a shortcut of another type',
+      { ...TRANSFER_JSON, shortcuts: { '@type': 'ItemList', itemListElement: [{ ...SHORTCUT, '@type': 'Thing' }] } }
+    ],
     [
       'a shortcut without a name',
       { ...TRANSFER_JSON, shortcuts: { '@type': 'ItemList', itemListElement: [{ ...SHORTCUT, name: 7 }] } }

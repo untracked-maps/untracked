@@ -58,6 +58,12 @@ describe('the lists of a transfer', () => {
     ]);
   });
 
+  it('fill Favoris wherever it stands among the lists', async () => {
+    expect(
+      (await lastAfter([MUSEUMS, FAVOURITES], [{ ...SENT, name: 'Favourites', favourites: true }])).lists[0]
+    ).toStrictEqual(MUSEUMS);
+  });
+
   it('change nothing when every place is already in its list', async () => {
     expect((await lastAfter([FAVOURITES, MUSEUMS], [{ ...SENT, name: 'Musées', places: [CARNAVALET] }])).lists).toStrictEqual([
       FAVOURITES,
@@ -67,6 +73,20 @@ describe('the lists of a transfer', () => {
 });
 
 describe('the visitor is told of a transfer', () => {
+  it('counts once a new place sent in several lists', async () => {
+    expect(
+      (
+        await lastAfter(
+          [{ ...FAVOURITES, places: [] }],
+          [
+            { ...SENT, places: [PICASSO, CARNAVALET] },
+            { ...SENT, name: 'Sorties', places: [PICASSO] }
+          ]
+        )
+      ).told
+    ).toStrictEqual({ kind: 'transferred', places: 2, updated: true });
+  });
+
   it('the number of places new to this device, each counted once', async () => {
     expect(
       (await lastAfter([FAVOURITES], [SENT, { ...SENT, name: 'Sorties', places: [PICASSO, CARNAVALET] }])).told
