@@ -15,11 +15,21 @@ type Heading = () => Observable<number | undefined>;
 
 type Turn = 'kept' | 'heading' | 'north';
 
+type Lost = 'permission-denied' | 'position-unavailable' | 'timeout';
+
+type FollowedTold = Lost | 'heading-unavailable';
+
 type Followed = {
   readonly kind: 'located' | 'following';
   readonly move: 'flight' | 'jump' | 'glide';
   readonly turn: Turn;
   readonly view: FollowedView;
+  readonly told?: FollowedTold | undefined;
+};
+
+type Sighting = {
+  readonly center: Coordinates;
+  readonly lost?: Lost | undefined;
 };
 
 type Turned = { readonly turn: Turn; readonly bearing: number | undefined };
@@ -29,7 +39,7 @@ type FollowInputs = {
   readonly interruptions: Observable<unknown>;
 };
 
-type Follow = (first: Followed, positions: Observable<Coordinates>) => Observable<Followed>;
+type Follow = (first: Followed, sightings: Observable<Sighting>) => Observable<Followed>;
 
 const NORTH = 0;
 const KEPT: Turn = 'kept';
@@ -44,18 +54,29 @@ const turnedBy =
       ? heading().pipe(map((bearing) => ({ turn, bearing })))
       : of({ turn, bearing: turn === 'north' ? NORTH : undefined });
 
+const toldOf = ({ lost }: Sighting, { turn, bearing }: Turned): FollowedTold | undefined =>
+  lost ?? (turn === 'heading' && bearing === undefined ? 'heading-unavailable' : undefined);
+
 const followVisitor =
   (heading: Heading, { presses, interruptions }: FollowInputs): Follow =>
-  (first: Followed, positions: Observable<Coordinates>): Observable<Followed> =>
+  (first: Followed, sightings: Observable<Sighting>): Observable<Followed> =>
     combineLatest([
-      positions.pipe(startWith(first.view.center)),
+      sightings.pipe(startWith({ center: first.view.center })),
       presses.pipe(scan(nextTurn, KEPT), startWith(KEPT), switchMap(turnedBy(heading)))
     ]).pipe(
       map(
-        ([center, { turn, bearing }], index): Followed =>
-          index === 0 ? first : { kind: first.kind, move: 'glide', turn, view: { center, bearing } }
+        ([sighting, turned], index): Followed =>
+          index === 0
+            ? first
+            : {
+                kind: first.kind,
+                move: 'glide',
+                turn: turned.turn,
+                view: { center: sighting.center, bearing: turned.bearing },
+                told: toldOf(sighting, turned)
+              }
       ),
       takeUntil(interruptions)
     );
 
-export { type Coordinates, type Follow, type Followed, followVisitor, type Heading, KEPT };
+export { type Coordinates, type Follow, type Followed, followVisitor, type Heading, KEPT, type Lost, type Sighting };

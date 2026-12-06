@@ -13,14 +13,23 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import { type Coordinates, type Follow, type Followed, followVisitor, type Heading, KEPT } from './follow-visitor';
+import {
+  type Coordinates,
+  type Follow,
+  type Followed,
+  followVisitor,
+  type Heading,
+  KEPT,
+  type Lost,
+  type Sighting
+} from './follow-visitor';
 
 type Located = {
   readonly kind: 'located';
   readonly position: Coordinates;
 };
 
-type LocateFailure = { readonly kind: 'permission-denied' } | { readonly kind: 'position-unavailable' };
+type LocateFailure = { readonly kind: Lost };
 
 type LocateResult = Located | LocateFailure;
 
@@ -51,7 +60,14 @@ const QUIET: LocateMeStatus = { kind: 'quiet' };
 const MOVED: Moved = { kind: 'moved' };
 
 const isLocated = (result: LocateResult): result is Located => result.kind === 'located';
-const positionOf = ({ position }: Located): Coordinates => position;
+
+const sightingAfter = (last: Sighting, result: LocateResult): Sighting =>
+  isLocated(result) ? { center: result.position } : { center: last.center, lost: result.kind };
+
+const sighted =
+  (center: Coordinates) =>
+  (results: Observable<LocateResult>): Observable<Sighting> =>
+    results.pipe(scan(sightingAfter, { center }));
 const isFollowed = (status: LocateMeStatus): status is Followed => status.kind === 'located' || status.kind === 'following';
 
 const locating = (): LocateMeStatus => ({ kind: 'locating' });
@@ -72,7 +88,7 @@ const located =
                     turn: KEPT,
                     view: { center: first.position, zoom: Math.max(STREET_LEVEL, zoom) }
                   },
-                  results.pipe(filter(isLocated), map(positionOf))
+                  sighted(first.position)(results)
                 )
               : of(first)
           )
@@ -84,7 +100,7 @@ const located =
 const opened =
   (ports: LocateMePorts, follow: Follow) =>
   (view: OpeningView): Observable<LocateMeStatus> =>
-    follow({ kind: 'following', move: 'jump', turn: KEPT, view }, ports.locate().pipe(filter(isLocated), map(positionOf)));
+    follow({ kind: 'following', move: 'jump', turn: KEPT, view }, sighted(view.center)(ports.locate()));
 
 const quietened = (status: LocateMeStatus): LocateMeStatus => (status.kind === 'locating' ? status : QUIET);
 

@@ -30,6 +30,14 @@ When(
   }
 );
 
+When('the position of the visitor stops arriving in time', function thePositionStopsArriving(this: LocateMeWorld) {
+  this.walk.next({ kind: 'timeout' });
+});
+
+When('the heading of the visitor arrives at {int} degrees', function theHeadingArrives(this: LocateMeWorld, heading: number) {
+  this.facing?.next(heading);
+});
+
 Then('the map follows the visitor', function theMapFollows(this: LocateMeWorld) {
   assert.equal(isFollowed(this.status), true);
 });
@@ -59,3 +67,14 @@ Then('the map keeps its orientation', function theMapKeepsItsOrientation(this: L
 Then('the position is asked once', function thePositionIsAskedOnce(this: LocateMeWorld) {
   assert.equal(this.asked, 1);
 });
+
+Then('the visitor is told of no problem', function theVisitorIsToldOfNoProblem(this: LocateMeWorld) {
+  assert.equal(isFollowed(this.status) && this.status.told, undefined);
+});
+
+Then(
+  'the visitor is told that their heading is not known yet',
+  function theVisitorIsToldTheHeadingIsUnknown(this: LocateMeWorld) {
+    assert.equal(isFollowed(this.status) && this.status.told, 'heading-unavailable');
+  }
+);

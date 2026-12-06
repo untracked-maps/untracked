@@ -72,14 +72,6 @@ describe('follow the visitor', () => {
     });
   });
 
-  it('keeps the orientation of the map while the heading of the visitor is unknown', () => {
-    scheduler().run((helpers) => {
-      const status$ = pressedAtNotreDame(helpers, '-r-r', facing(undefined));
-
-      helpers.expectObservable(status$).toBe('-lfh', { l: LOCATING, f: FLOWN, h: glide('heading') });
-    });
-  });
-
   it('turns the map as the heading of the visitor changes', () => {
     scheduler().run((helpers) => {
       const heading$ = helpers.cold('a-b', { a: 60, b: 90 });
