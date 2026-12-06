@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, delay, map, NEVER, type Observable, of, Subject } from 'rxjs';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
@@ -1180,16 +1180,22 @@ export const TellsWhatIsRestored: Story = {
   }
 };
 
+const choiceOfFileOpened = async (window: string): Promise<unknown> => {
+  const input = await fileInput(window);
+  const clicks = new Promise((resolve) => {
+    input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
+  });
+  await userEvent.click(
+    within(await screen.findByRole('dialog', { name: window })).getByRole('button', { name: 'Choose the file' })
+  );
+  return clicks;
+};
+
 export const OpensTheChoiceOfFileFromItsButton: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await openRestore();
-    const input = await fileInput();
-    const clicks = new Promise((resolve) => {
-      input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Choose the file' }));
-    await expect(clicks).resolves.toBeUndefined();
+    await expect(choiceOfFileOpened('Restore')).resolves.toBeUndefined();
   }
 };
 
@@ -1333,6 +1339,14 @@ export const TellsTheFileIsReadOnTheDevice: Story = {
   play: async () => {
     await openImport();
     await expect(await screen.findByText('The file is read on your phone: it is sent nowhere.')).toBeVisible();
+  }
+};
+
+export const OpensTheChoiceOfFilesToImportFromItsButton: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect(choiceOfFileOpened(IMPORT_WINDOW)).resolves.toBeUndefined();
   }
 };
 
