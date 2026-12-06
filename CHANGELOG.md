@@ -1,3 +1,9 @@
+# [1.58.0](https://github.com/untracked-maps/untracked/compare/v1.57.0...v1.58.0) (2026-12-06)
+
+### Features
+
+* centre the map on the visitor at opening, without asking ([#338](https://github.com/untracked-maps/untracked/issues/338)) ([69389a8](https://github.com/untracked-maps/untracked/commit/69389a857f6809d13281377366ec22b88a756dc4)), closes [#337](https://github.com/untracked-maps/untracked/issues/337)
+
 # [1.57.0](https://github.com/untracked-maps/untracked/compare/v1.56.0...v1.57.0) (2026-12-06)
 
 ### Features
