@@ -7,7 +7,7 @@ const NOEL = /^Boulangerie Noel/u;
 
 const ZOOMED_OUT = /#map=12[./]/u;
 
-const ZOOM_OUTS = 4;
+const ZOOM_OUTS = 5;
 
 const zoomedOut = (page: Page, times: number): Promise<void> =>
   Array.from({ length: times }).reduce<Promise<void>>(
