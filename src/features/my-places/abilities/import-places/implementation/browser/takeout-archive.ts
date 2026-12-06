@@ -55,8 +55,11 @@ const takeoutIn = (files: readonly TakeoutFile[], { unzip, parseRows }: Readers)
   takeoutOf(files.flatMap(entriesOf(unzip)), parseRows);
 
 const readers = async (): Promise<Readers> => {
-  const [{ unzipSync }, { csvParseRows }] = await Promise.all([import('fflate'), import('d3-dsv')]);
-  return { unzip: unzipSync, parseRows: csvParseRows };
+  const [unzip, parseRows] = await Promise.all([
+    import('fflate').then(({ unzipSync }) => unzipSync),
+    import('d3-dsv').then(({ csvParseRows }) => csvParseRows)
+  ]);
+  return { unzip, parseRows };
 };
 
 const takeoutRead = (files: readonly TakeoutFile[]): Observable<Takeout> =>

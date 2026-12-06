@@ -20,6 +20,10 @@ const ARGON2_MARKER = 'must be at least 8*p bytes';
 
 const JOSE_MARKER = 'JWE Protected Header';
 
+const FFLATE_MARKER = 'invalid zip data';
+
+const D3_DSV_MARKER = '] || ""';
+
 type Measured = { readonly path: string; readonly size: number };
 
 const chunksHolding = (marker: string): readonly string[] => {
@@ -71,12 +75,18 @@ const argon2Chunks: readonly string[] = chunksHolding(ARGON2_MARKER);
 
 const joseChunks: readonly string[] = chunksHolding(JOSE_MARKER);
 
+const fflateChunks: readonly string[] = chunksHolding(FFLATE_MARKER);
+
+const d3DsvChunks: readonly string[] = chunksHolding(D3_DSV_MARKER);
+
 const libraryChunks: readonly string[] = [
   ...mapLibreChunks,
   ...openingHoursChunks,
   ...leanQrChunks,
   ...argon2Chunks,
-  ...joseChunks
+  ...joseChunks,
+  ...fflateChunks,
+  ...d3DsvChunks
 ];
 
 const appChunks = (files: readonly string[]): string[] => files.map(inBuild).filter((path) => !libraryChunks.includes(path));
@@ -88,6 +98,8 @@ const config: SizeLimitConfig = [
   { name: 'The QR code library, loaded on demand', path: [...leanQrChunks], limit: '2.1 kB', gzip: true },
   { name: 'The key derivation library, loaded on demand', path: [...argon2Chunks], limit: '5.7 kB', gzip: true },
   { name: 'The JSON Web Encryption library, loaded on demand', path: [...joseChunks], limit: '9.2 kB', gzip: true },
+  { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.8 kB', gzip: true },
+  { name: 'The CSV library, loaded on demand', path: [...d3DsvChunks], limit: '1.1 kB', gzip: true },
   { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '121.45 kB', gzip: true },
   { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
   { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '59 kB', gzip: true },
