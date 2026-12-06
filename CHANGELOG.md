@@ -1,3 +1,9 @@
+# [1.56.0](https://github.com/untracked-maps/untracked/compare/v1.55.0...v1.56.0) (2026-12-06)
+
+### Features
+
+* back up the places in a file and restore them ([#330](https://github.com/untracked-maps/untracked/issues/330)) ([3c0acb8](https://github.com/untracked-maps/untracked/commit/3c0acb8f4a078e7db7a9b6449f9a07da63568f0a)), closes [#329](https://github.com/untracked-maps/untracked/issues/329) [#46](https://github.com/untracked-maps/untracked/issues/46)
+
 # [1.55.0](https://github.com/untracked-maps/untracked/compare/v1.54.0...v1.55.0) (2026-12-06)
 
 ### Features
