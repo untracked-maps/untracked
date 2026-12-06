@@ -2,7 +2,7 @@ import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { GooglePlace } from './google-places';
-import { type Imported, importPlaces, type Takeout, type TakeoutFile } from './import-places';
+import { type GoogleLabel, type Imported, importPlaces, type Takeout, type TakeoutFile } from './import-places';
 
 const LOUVRE: SavedPlace = { id: 'paris-0001', name: 'Le Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
 const BAUX: GooglePlace = { name: 'Les Baux', coordinates: { longitude: 4.7953, latitude: 43.7442 } };
@@ -51,6 +51,16 @@ describe('the lists of an export', () => {
     expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [] }] } })).toMatchObject({
       transfer: { lists: [{ name: 'Provence', icon: 'star', colour: '#D63A7A', places: [] }] }
     });
+  });
+
+  it('gives a list that is not the favourites no mark of favourites', async () => {
+    const answer = await imported({ takeout: { lists: [{ name: 'Provence', places: [] }] } });
+    expect(answer.kind === 'imported' ? Object.keys(answer.transfer.lists[0] ?? {}) : []).toStrictEqual([
+      'name',
+      'icon',
+      'colour',
+      'places'
+    ]);
   });
 
   it('joins the favourites of the export to Favoris', async () => {
@@ -125,29 +135,34 @@ describe('what an import tells', () => {
   });
 });
 
+const GORDES: GooglePlace = { name: 'Gordes', coordinates: { longitude: 5.2, latitude: 43.91 } };
+
+const shortcutsOf = (...labelled: readonly GoogleLabel[]): Promise<unknown> => listed({ takeout: { labelled } });
+
 describe('the home and the work of an export', () => {
   it('takes the work of the export', async () => {
-    expect(await listed({ takeout: { labelled: [{ shortcut: 'work', place: BAUX }] } })).toMatchObject({
+    expect(await shortcutsOf({ shortcut: 'work', place: BAUX })).toMatchObject({
       transfer: { lists: [], shortcuts: { work: BAUX_SAVED, own: [] } }
     });
   });
 
   it('takes the first home of the export', async () => {
-    const second: GooglePlace = { name: 'Gordes', coordinates: { longitude: 5.2, latitude: 43.91 } };
-    const answer = await listed({
-      takeout: {
-        labelled: [
-          { shortcut: 'home', place: BAUX },
-          { shortcut: 'home', place: second }
-        ]
-      }
-    });
+    const answer = await shortcutsOf({ shortcut: 'home', place: BAUX }, { shortcut: 'home', place: GORDES });
     expect(answer).toMatchObject({ transfer: { shortcuts: { home: BAUX_SAVED } } });
   });
 
+  it('takes the home apart from the work', async () => {
+    const answer = await shortcutsOf({ shortcut: 'work', place: BAUX }, { shortcut: 'home', place: GORDES });
+    expect(answer).toMatchObject({ transfer: { shortcuts: { home: { name: 'Gordes' }, work: BAUX_SAVED } } });
+  });
+
+  it('looks for no other home than the first', async () => {
+    const answer = await shortcutsOf({ shortcut: 'home', place: BAUX }, { shortcut: 'home', place: { name: 'Chez moi' } });
+    expect(answer).toMatchObject({ notFound: [] });
+  });
+
   it('gives no home when the place labelled home is not found', async () => {
-    const answer = await listed({ takeout: { labelled: [{ shortcut: 'home', place: { name: 'Chez moi' } }] } });
-    expect(answer).toStrictEqual({
+    expect(await shortcutsOf({ shortcut: 'home', place: { name: 'Chez moi' } })).toStrictEqual({
       kind: 'imported',
       transfer: { lists: [], shortcuts: { own: [] } },
       notFound: ['Chez moi'],
@@ -157,9 +172,7 @@ describe('the home and the work of an export', () => {
   });
 
   it('reads an export whose work alone is labelled', async () => {
-    expect(await imported({ takeout: { labelled: [{ shortcut: 'work', place: BAUX }] } })).toMatchObject({
-      kind: 'imported'
-    });
+    expect(await imported({ takeout: { labelled: [{ shortcut: 'work', place: BAUX }] } })).toMatchObject({ kind: 'imported' });
   });
 });
 

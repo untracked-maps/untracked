@@ -40,6 +40,31 @@ const declaring = (archived: Uint8Array, size: number): Uint8Array => {
   return new Uint8Array(written.buffer);
 };
 
+const LOCAL_ENTRY = 0x04_03_4b_50;
+
+const COMPRESSED_SIZE_AT = 18;
+
+const NAME_LENGTH_AT = 26;
+
+const LOCAL_HEADER_BYTES = 30;
+
+const damaging = (archived: Uint8Array, name: string): Uint8Array => {
+  const copy = archived.slice();
+  const view = new DataView(copy.buffer);
+  const named = Array.from({ length: copy.length - UINT32_BYTES }, (_, offset) => offset).filter(
+    (offset) =>
+      view.getUint32(offset, true) === LOCAL_ENTRY &&
+      new TextDecoder().decode(copy.subarray(offset + LOCAL_HEADER_BYTES, offset + LOCAL_HEADER_BYTES + name.length)) === name
+  );
+  return new Uint8Array(
+    named.reduce((damaged, offset) => {
+      const start = offset + LOCAL_HEADER_BYTES + view.getUint16(offset + NAME_LENGTH_AT, true);
+      damaged.fill(0xff, start, start + view.getUint32(offset + COMPRESSED_SIZE_AT, true));
+      return damaged;
+    }, copy)
+  );
+};
+
 const read = (files: readonly TakeoutFile[]): Takeout => takeoutIn(files, { unzip: unzipSync, parseRows: csvParseRows });
 
 const archive = (bytes: Uint8Array): readonly TakeoutFile[] => [{ name: 'takeout.zip', bytes }];
@@ -71,6 +96,11 @@ describe('reading the archive of a Google Maps export', () => {
 
   it('leaves out the other files of the archive', async () => {
     expect(read(archive(await zipped({ 'Takeout/Mail/All mail.mbox': 'From: someone' })))).toStrictEqual(NOTHING);
+  });
+
+  it('inflates none of the other files of the archive', async () => {
+    const photos = await zipped({ 'Provence.csv': PROVENCE, 'Takeout/Photos/photo.jpg': 'JPEG'.repeat(100) });
+    expect(read(archive(damaging(photos, 'Takeout/Photos/photo.jpg')))).toStrictEqual(PROVENCE_READ);
   });
 
   it('refuses a damaged archive', () => {
