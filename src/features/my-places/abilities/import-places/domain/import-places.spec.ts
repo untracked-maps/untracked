@@ -53,14 +53,8 @@ describe('the lists of an export', () => {
     });
   });
 
-  it('reads the favourites of an export in English', async () => {
-    expect(await listed({ takeout: { lists: [{ name: 'Favorite places', places: [] }] } })).toMatchObject({
-      transfer: { lists: [{ favourites: true }] }
-    });
-  });
-
-  it('reads the favourites of an export in British English', async () => {
-    expect(await listed({ takeout: { lists: [{ name: 'Favourite Places', places: [] }] } })).toMatchObject({
+  it('joins the favourites of the export to Favoris', async () => {
+    expect(await listed({ takeout: { lists: [{ name: 'Favorite places', places: [], favourites: true }] } })).toMatchObject({
       transfer: { lists: [{ favourites: true }] }
     });
   });
@@ -121,9 +115,9 @@ describe('what an import tells', () => {
   });
 });
 
-describe('the labelled places of an export', () => {
-  it('takes a work labelled « Bureau »', async () => {
-    expect(await listed({ takeout: { labelled: [{ label: 'Bureau', place: BAUX }] } })).toMatchObject({
+describe('the home and the work of an export', () => {
+  it('takes the work of the export', async () => {
+    expect(await listed({ takeout: { labelled: [{ shortcut: 'work', place: BAUX }] } })).toMatchObject({
       transfer: { lists: [], shortcuts: { work: BAUX_SAVED, own: [] } }
     });
   });
@@ -133,8 +127,8 @@ describe('the labelled places of an export', () => {
     const answer = await listed({
       takeout: {
         labelled: [
-          { label: 'Home', place: BAUX },
-          { label: 'Maison', place: second }
+          { shortcut: 'home', place: BAUX },
+          { shortcut: 'home', place: second }
         ]
       }
     });
@@ -142,7 +136,7 @@ describe('the labelled places of an export', () => {
   });
 
   it('gives no home when the place labelled home is not found', async () => {
-    const answer = await listed({ takeout: { labelled: [{ label: 'Maison', place: { name: 'Chez moi' } }] } });
+    const answer = await listed({ takeout: { labelled: [{ shortcut: 'home', place: { name: 'Chez moi' } }] } });
     expect(answer).toStrictEqual({
       kind: 'imported',
       transfer: { lists: [], shortcuts: { own: [] } },
@@ -153,7 +147,7 @@ describe('the labelled places of an export', () => {
   });
 
   it('reads an export whose work alone is labelled', async () => {
-    expect(await imported({ takeout: { labelled: [{ label: 'travail', place: BAUX }] } })).toMatchObject({
+    expect(await imported({ takeout: { labelled: [{ shortcut: 'work', place: BAUX }] } })).toMatchObject({
       kind: 'imported'
     });
   });
@@ -161,7 +155,7 @@ describe('the labelled places of an export', () => {
 
 describe('the exports refused', () => {
   it('finds nothing to import in an export without places', async () => {
-    expect(await imported({ takeout: { labelled: [{ label: 'Gym', place: BAUX }] } })).toStrictEqual({ kind: 'empty' });
+    expect(await imported({})).toStrictEqual({ kind: 'empty' });
   });
 
   it('tells a file that could not be opened unreadable', async () => {

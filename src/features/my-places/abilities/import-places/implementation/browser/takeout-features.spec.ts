@@ -96,12 +96,12 @@ describe('reading the other files of an export', () => {
       geometry: { coordinates: [4.7953, 43.7442] },
       properties: { name: 'Domicile', address: '13520' }
     });
-    expect(json(text).labelled).toStrictEqual([{ label: 'Domicile', place: { name: '13520', coordinates: BAUX } }]);
+    expect(json(text).labelled).toStrictEqual([{ shortcut: 'home', place: { name: '13520', coordinates: BAUX } }]);
   });
 
   it('names a labelled place without an address by its label', () => {
     expect(json(collection({ properties: { name: 'Domicile' } })).labelled).toStrictEqual([
-      { label: 'Domicile', place: { name: 'Domicile' } }
+      { shortcut: 'home', place: { name: 'Domicile' } }
     ]);
   });
 

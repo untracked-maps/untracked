@@ -222,6 +222,7 @@
   "my_places_import_saved_and": "(your lists) and",
   "my_places_import_starred": "Starred places",
   "my_places_import_takeout": "takeout.google.com",
+  "my_places_import_ticked": ".",
   "my_places_import_title": "Your Google Maps places",
   "my_places_import_too_large": "This file is too large: export only “Saved” and “Maps (your places)”.",
   "my_places_import_unreadable": "This file could not be read. Choose the .zip archive Google sent.",

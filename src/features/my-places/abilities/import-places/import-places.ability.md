@@ -33,7 +33,7 @@
 
 ### Scenario: Google's favourites join Favoris
 
-- Given the export holds the list "Adresses favorites" with:
+- Given the export holds the favourites "Adresses favorites" with:
   | place | position |
   | Les Baux | 43.7442,4.7953 |
 - When the visitor imports the export
@@ -105,20 +105,14 @@
 - When the visitor imports the export
 - Then they are told "Paul" was not found
 
-## Rule: The labelled places become home and work
+## Rule: The home and the work of the export become the shortcuts
 
 ### Scenario: The home and the work of the export are imported
 
-- Given the export labels "Domicile" the place "12 rue Bonaparte" at "48.8556,2.3335"
-- And the export labels "Work" the place "8 rue de Rivoli" at "48.8556,2.3585"
+- Given the export holds the home "12 rue Bonaparte" at "48.8556,2.3335"
+- And the export holds the work "8 rue de Rivoli" at "48.8556,2.3585"
 - When the visitor imports the export
 - Then they receive the home "12 rue Bonaparte" and the work "8 rue de Rivoli"
-
-### Scenario: Another label is not a shortcut
-
-- Given the export labels "Gym" the place "5 rue Monge" at "48.8466,2.3517"
-- When the visitor imports the export
-- Then they are told the export holds no place
 
 ## Rule: What the app does not keep is told
 

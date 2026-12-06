@@ -6,10 +6,13 @@ import { foundIn, type GooglePlace, notFoundIn, type Placed, placedIn } from './
 type GoogleList = {
   readonly name: string;
   readonly places: readonly GooglePlace[];
+  readonly favourites?: true;
 };
 
+type ShortcutKind = 'home' | 'work';
+
 type GoogleLabel = {
-  readonly label: string;
+  readonly shortcut: ShortcutKind;
   readonly place: GooglePlace;
 };
 
@@ -49,58 +52,42 @@ type ImportPlacesPorts = {
 
 const LARGEST_EXPORT_IN_BYTES = 100_000_000;
 
-const FAVOURITES_NAMES: readonly string[] = ['adresses favorites', 'favorite places', 'favourite places'];
-
-const HOME_LABELS: readonly string[] = ['domicile', 'home', 'maison'];
-
-const WORK_LABELS: readonly string[] = ['travail', 'work', 'bureau'];
-
 const STARRED_COLOUR = '#C7972B';
 
 const UNREADABLE: Imported = { kind: 'unreadable' };
-
-const isFavourites = (name: string): boolean => FAVOURITES_NAMES.includes(name.toLocaleLowerCase());
-
-const labelledAs =
-  (labels: readonly string[]) =>
-  ({ label }: GoogleLabel): boolean =>
-    labels.includes(label.toLocaleLowerCase());
 
 type Placing = (place: GooglePlace) => Placed;
 
 const listOf =
   (placing: Placing) =>
-  ({ name, places }: GoogleList, index: number): TransferredList => ({
+  ({ name, places, favourites }: GoogleList, index: number): TransferredList => ({
     name,
     icon: 'star',
     colour: String(LIST_COLOURS[index % LIST_COLOURS.length]),
     places: foundIn(places.map(placing)),
-    ...(isFavourites(name) ? { favourites: true } : {})
+    ...(favourites === undefined ? {} : { favourites })
   });
 
 const starredList = (placing: Placing, starred: readonly GooglePlace[], name: string): readonly TransferredList[] =>
   starred.length === 0 ? [] : [{ name, icon: 'star', colour: STARRED_COLOUR, places: foundIn(starred.map(placing)) }];
 
-const shortcut = (placing: Placing, labelled: readonly GoogleLabel[], labels: readonly string[]): readonly Placed[] =>
+const shortcut = (placing: Placing, labelled: readonly GoogleLabel[], kind: ShortcutKind): readonly Placed[] =>
   labelled
-    .filter(labelledAs(labels))
+    .filter(({ shortcut: labelledAs }) => labelledAs === kind)
     .slice(0, 1)
     .map(({ place }) => placing(place));
 
 const shortcutOf = (placed: readonly Placed[]): SavedPlace | undefined => foundIn(placed)[0];
 
 const isEmpty = ({ lists, starred, labelled }: Takeout): boolean =>
-  lists.length === 0 &&
-  starred.length === 0 &&
-  !labelled.some(labelledAs(HOME_LABELS)) &&
-  !labelled.some(labelledAs(WORK_LABELS));
+  lists.length === 0 && starred.length === 0 && labelled.length === 0;
 
 const importedOf =
   ({ lists, starred, labelled }: Takeout, starredName: string) =>
   (known: readonly SavedPlace[]): Imported => {
     const placing = placedIn(known);
-    const home = shortcut(placing, labelled, HOME_LABELS);
-    const work = shortcut(placing, labelled, WORK_LABELS);
+    const home = shortcut(placing, labelled, 'home');
+    const work = shortcut(placing, labelled, 'work');
     const homePlace = shortcutOf(home);
     const workPlace = shortcutOf(work);
     const places = [...lists.flatMap((list) => list.places), ...starred];
@@ -145,6 +132,7 @@ export {
   type Imported,
   type ImportPlacesPorts,
   importPlaces,
+  type ShortcutKind,
   type Takeout,
   type TakeoutFile
 };

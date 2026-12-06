@@ -1,7 +1,7 @@
 import type { Coordinates } from '../../../../domain/place-lists';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { GooglePlace } from '../../domain/google-places';
-import type { Takeout } from '../../domain/import-places';
+import type { GoogleList, ShortcutKind, Takeout } from '../../domain/import-places';
 import { linked } from './google-links';
 
 type TakeoutEntry = { readonly name: string; readonly text: string };
@@ -19,6 +19,17 @@ const MAPS_FOLDER = 'Maps';
 const JSON_EXTENSION = '.json';
 
 const REVIEW_FIELDS: readonly string[] = ['five_star_rating_published', 'review_text_published'];
+
+const FAVOURITES_NAMES: readonly string[] = ['adresses favorites', 'favorite places', 'favourite places'];
+
+const SHORTCUT_LABELS: ReadonlyMap<string, ShortcutKind> = new Map([
+  ['domicile', 'home'],
+  ['home', 'home'],
+  ['maison', 'home'],
+  ['travail', 'work'],
+  ['work', 'work'],
+  ['bureau', 'work']
+]);
 
 const NOTHING: Takeout = { lists: [], starred: [], labelled: [] };
 
@@ -39,14 +50,15 @@ const rowPlace = ([title, note, link = '']: readonly string[]): readonly GoogleP
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1, -CSV.length);
 
+const listNamed = (name: string, places: readonly GooglePlace[]): GoogleList =>
+  FAVOURITES_NAMES.includes(name.toLocaleLowerCase()) ? { name, places, favourites: true } : { name, places };
+
 const isList = ({ name }: TakeoutEntry, header: readonly string[] | undefined): boolean =>
   !name.split('/').includes(MAPS_FOLDER) && header?.[URL_COLUMN]?.trim().toUpperCase() === 'URL';
 
 const listRead = (entry: TakeoutEntry, parseRows: ParseRows): Takeout => {
   const [header, ...rows] = parseRows(entry.text);
-  return isList(entry, header)
-    ? { ...NOTHING, lists: [{ name: baseName(entry.name), places: rows.flatMap(rowPlace) }] }
-    : NOTHING;
+  return isList(entry, header) ? { ...NOTHING, lists: [listNamed(baseName(entry.name), rows.flatMap(rowPlace))] } : NOTHING;
 };
 
 const geometryOf = (geometry: unknown): Coordinates | undefined => {
@@ -65,10 +77,18 @@ const starredRead = (url: string, properties: Readonly<Record<string, unknown>>,
   return { ...NOTHING, starred: placeOf(name, coordinates, {}) };
 };
 
-const labelRead = (label: string, properties: Readonly<Record<string, unknown>>, geometry: unknown): Takeout => ({
-  ...NOTHING,
-  labelled: placeOf(textOf(properties['address']) ?? label, geometryOf(geometry), {}).map((place) => ({ label, place }))
-});
+const labelRead = (label: string, properties: Readonly<Record<string, unknown>>, geometry: unknown): Takeout => {
+  const shortcut = SHORTCUT_LABELS.get(label.toLocaleLowerCase());
+  return shortcut === undefined
+    ? NOTHING
+    : {
+        ...NOTHING,
+        labelled: placeOf(textOf(properties['address']) ?? label, geometryOf(geometry), {}).map((place) => ({
+          shortcut,
+          place
+        }))
+      };
+};
 
 const featureRead = (feature: unknown): Takeout => {
   const { properties: value, geometry } = fieldsOf(feature);

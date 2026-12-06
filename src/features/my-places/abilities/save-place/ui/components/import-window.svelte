@@ -54,7 +54,7 @@
       {m.my_places_import_untick()}
       <strong>{m.my_places_import_saved()}</strong>
       {m.my_places_import_saved_and()}
-      <strong>{m.my_places_import_maps()}</strong>.
+      <strong>{m.my_places_import_maps()}</strong>{m.my_places_import_ticked()}
     </li>
     <li>{m.my_places_import_export()}</li>
     <li>{m.my_places_import_download()}</li>

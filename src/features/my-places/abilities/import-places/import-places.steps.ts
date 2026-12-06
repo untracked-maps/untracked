@@ -4,7 +4,7 @@ import { firstValueFrom, of, throwError } from 'rxjs';
 import type { Coordinates, SavedPlace } from '../../domain/place-lists';
 import type { Transfer } from '../../domain/transfer';
 import type { GooglePlace } from './domain/google-places';
-import { type Imported, importPlaces, type Takeout } from './domain/import-places';
+import { type Imported, importPlaces, type ShortcutKind, type Takeout } from './domain/import-places';
 
 type ImportWorld = World & {
   known: readonly SavedPlace[] | undefined;
@@ -63,12 +63,21 @@ Given('the export holds the starred places:', function theExportHoldsStarred(thi
 });
 
 Given(
-  'the export labels {string} the place {string} at {string}',
-  function theExportLabels(this: ImportWorld, label: string, name: string, position: string) {
+  'the export holds the favourites {string} with:',
+  function theExportHoldsFavourites(this: ImportWorld, name: string, table: DataTable) {
     const takeout = takeoutOf(this);
+    this.takeout = { ...takeout, lists: [...takeout.lists, { name, places: placesOf(table), favourites: true }] };
+  }
+);
+
+Given(
+  'the export holds the {word} {string} at {string}',
+  function theExportHoldsShortcut(this: ImportWorld, kind: string, name: string, position: string) {
+    const takeout = takeoutOf(this);
+    const shortcut: ShortcutKind = kind === 'home' ? 'home' : 'work';
     this.takeout = {
       ...takeout,
-      labelled: [...takeout.labelled, { label, place: { name, coordinates: coordinatesOf(position) } }]
+      labelled: [...takeout.labelled, { shortcut, place: { name, coordinates: coordinatesOf(position) } }]
     };
   }
 );
