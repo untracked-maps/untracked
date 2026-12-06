@@ -1,3 +1,9 @@
+# [1.60.0](https://github.com/untracked-maps/untracked/compare/v1.59.0...v1.60.0) (2026-12-06)
+
+### Features
+
+* tell why the position is lost or the heading unknown ([#346](https://github.com/untracked-maps/untracked/issues/346)) ([ea1451d](https://github.com/untracked-maps/untracked/commit/ea1451d8466bb32e3bfbf327e4c1a0f1196a85ec)), closes [#345](https://github.com/untracked-maps/untracked/issues/345) [#344](https://github.com/untracked-maps/untracked/issues/344)
+
 # [1.59.0](https://github.com/untracked-maps/untracked/compare/v1.58.0...v1.59.0) (2026-12-06)
 
 ### Features
