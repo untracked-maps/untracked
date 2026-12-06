@@ -3,6 +3,7 @@ extend-exclude = ["LICENSE", "CHANGELOG.md", "pnpm-lock.yaml"]
 
 [default.extend-words]
 nd = "nd"
+adresses = "adresses"
 
 [type.localized]
 extend-glob = ["fr.json", "fr.md", "category-words.json", "street-words.json", "where.json", "typed-words.json", "abbreviations.json", "transit-stations.json"]

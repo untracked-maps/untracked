@@ -60,6 +60,7 @@
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
   import LayersMenu from '#features/map/ui/slots/layers-menu.slot.svelte';
+  import type { Imported } from '#features/my-places/abilities/import-places/domain/import-places';
   import type { ShortcutEdit } from '#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts';
   import type {
     ShownShortcuts,
@@ -611,6 +612,44 @@
       )
   };
 
+  const imports = defer(async () => {
+    const [{ importPlaces }, { takeoutFiles, takeoutRead }, presenters, { takenText }] = await Promise.all([
+      import('#features/my-places/abilities/import-places/domain/import-places'),
+      import('#features/my-places/abilities/import-places/implementation/browser/takeout-archive'),
+      import('#features/my-places/abilities/import-places/ui/components/google-import.presenter'),
+      import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+    ]);
+    return {
+      ...presenters,
+      takenText,
+      takeoutFiles,
+      imported: importPlaces({
+        knownPlaces: data.search.loadPlaces,
+        readTakeout: takeoutRead,
+        starredName: presenters.starredName()
+      })
+    };
+  }).pipe(shareReplay(1));
+
+  const importPlaces = (files: readonly File[]): Observable<Imported['kind']> =>
+    combineLatest([imports, keptShortcuts.pipe(take(1))]).pipe(
+      switchMap(([{ imported, importTold, importedFromText, takenText, takeoutFiles }, shortcuts]) =>
+        imported(of({ size: files.reduce((total, { size }) => total + size, 0), files: () => takeoutFiles(files) })).pipe(
+          tap((answer) => {
+            if (answer.kind === 'imported') {
+              shownReceived({
+                transfer: answer.transfer,
+                shortcuts: takenText(shortcuts, answer.transfer.shortcuts),
+                from: importedFromText(),
+                told: importTold(answer)
+              });
+            }
+          })
+        )
+      ),
+      map(({ kind }) => kind)
+    );
+
   const shownReceived = (shown: SharedList | TransferShown): void => {
     if ('transfer' in shown) {
       transferReceived.next(shown);
@@ -1008,9 +1047,10 @@
       onTransferred={transferDone}
       transfer={{ link: transferLink, onSend: sendTransfer }}
       transferClosable={data.closing.of('transfer window')}
-      backup={browser ? backup : undefined}
+      backup={browser ? { ...backup, importPlaces } : undefined}
       backupClosable={data.closing.of('backup window')}
       restoreClosable={data.closing.of('restore window')}
+      importClosable={data.closing.of('import window')}
     >
       {#snippet shortcuts()}
         <ShortcutRow

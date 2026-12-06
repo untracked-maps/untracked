@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, delay, map, NEVER, type Observable, of, Subject } from 'rxjs';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { Coordinates, PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { ListInUse } from '../../domain/lists-in-use';
@@ -823,6 +823,8 @@ type Backup = NonNullable<ComponentProps<typeof MyPlaces>['backup']>;
 
 type Answer = ReturnType<Backup['restore']> extends Observable<infer A> ? A : never;
 
+type Imported = ReturnType<Backup['importPlaces']> extends Observable<infer A> ? A : never;
+
 const BACKUP_FILE = new File(['{}'], 'untracked-maps-my-places-2026-12-06.json', { type: 'application/json' });
 
 const PASSWORD = 'rue des Martyrs';
@@ -851,6 +853,12 @@ const backupToggles: boolean[] = [];
 
 const restoreToggles: boolean[] = [];
 
+const importToggles: boolean[] = [];
+
+const filesImported: File[] = [];
+
+const TAKEOUT_FILE = new File(['PK'], 'takeout-20261031T192046Z-1-001.zip', { type: 'application/zip' });
+
 const backupWith = (changed: Partial<Backup> = {}): Backup => ({
   last: of('Last backup 12 days ago'),
   holdsPlaces: () => of(true),
@@ -872,6 +880,10 @@ const backupWith = (changed: Partial<Backup> = {}): Backup => ({
         return 'restored';
       })
     ),
+  importPlaces: (files): Observable<Imported> => {
+    filesImported.push(...files);
+    return of('imported');
+  },
   ...changed
 });
 
@@ -905,20 +917,31 @@ const openRestore = async (): Promise<void> => {
   await userEvent.click(await screen.findByRole('button', { name: 'Restore a backup' }));
 };
 
-const fileInput = async (): Promise<HTMLInputElement> => {
-  const dialog = await screen.findByRole('dialog', { name: 'Restore' });
+const fileInput = async (name = 'Restore'): Promise<HTMLInputElement> => {
+  const dialog = await screen.findByRole('dialog', { name });
   return waitFor(() => {
     const input = dialog.querySelector(FILE_FIELD);
     return input instanceof HTMLInputElement ? input : Promise.reject(new Error('No file to choose'));
   });
 };
 
-const choose = async (files: readonly File[]): Promise<void> => {
-  const input = await fileInput();
+const choose = async (files: readonly File[], window = 'Restore'): Promise<void> => {
+  const input = await fileInput(window);
   const chosen = new DataTransfer();
   files.map((file) => chosen.items.add(file));
   input.files = chosen.files;
   input.dispatchEvent(new Event('change', { bubbles: true }));
+};
+
+const IMPORT_WINDOW = 'Your Google Maps places';
+
+const openImport = async (): Promise<void> => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Import from Google Maps' }));
+};
+
+const imported = async (files: readonly File[]): Promise<void> => {
+  await openImport();
+  await choose(files, IMPORT_WINDOW);
 };
 
 const unlockWith = async (password: string): Promise<void> => {
@@ -1157,16 +1180,22 @@ export const TellsWhatIsRestored: Story = {
   }
 };
 
+const choiceOfFileOpened = async (window: string): Promise<unknown> => {
+  const input = await fileInput(window);
+  const clicks = new Promise((resolve) => {
+    input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
+  });
+  await userEvent.click(
+    within(await screen.findByRole('dialog', { name: window })).getByRole('button', { name: 'Choose the file' })
+  );
+  return clicks;
+};
+
 export const OpensTheChoiceOfFileFromItsButton: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await openRestore();
-    const input = await fileInput();
-    const clicks = new Promise((resolve) => {
-      input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
-    });
-    await userEvent.click(screen.getByRole('button', { name: 'Choose the file' }));
-    await expect(clicks).resolves.toBeUndefined();
+    await expect(choiceOfFileOpened('Restore')).resolves.toBeUndefined();
   }
 };
 
@@ -1267,5 +1296,133 @@ export const TellsTheTransferComesFromAnotherDevice: Story = {
   args: { transferred: of(TRANSFER_SHOWN) },
   play: async () => {
     await expect(await screen.findByText('From another device')).toBeVisible();
+  }
+};
+
+export const OpensTheImportWindowFromItsRow: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect(await screen.findByRole('dialog', { name: IMPORT_WINDOW })).toBeVisible();
+  }
+};
+
+export const TellsTheWindowOfImportIsOpen: Story = {
+  args: {
+    backup: backupWith(),
+    importClosable: {
+      onToggle: (open: boolean): void => {
+        importToggles.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await openImport();
+    await waitFor(() => expect(importToggles.at(-1)).toBe(true));
+  }
+};
+
+export const LinksToTheExportOfGoogle: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect(await screen.findByRole('link', { name: 'takeout.google.com' })).toHaveAttribute(
+      'href',
+      'https://takeout.google.com/'
+    );
+  }
+};
+
+export const TellsTheFileIsReadOnTheDevice: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect(await screen.findByText('The file is read on your phone: it is sent nowhere.')).toBeVisible();
+  }
+};
+
+export const OpensTheChoiceOfFilesToImportFromItsButton: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect(choiceOfFileOpened(IMPORT_WINDOW)).resolves.toBeUndefined();
+  }
+};
+
+export const ImportsEveryFileChosen: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    const before = filesImported.length;
+    await imported([TAKEOUT_FILE, TAKEOUT_FILE]);
+    await waitFor(() => expect(filesImported.length).toBe(before + 2));
+  }
+};
+
+export const ClosesTheImportWindowOnceImported: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: IMPORT_WINDOW })).toBeNull());
+  }
+};
+
+export const ImportsNothingWhenTheChoiceIsClosed: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    const before = filesImported.length;
+    await imported([]);
+    expect(filesImported.length).toBe(before);
+  }
+};
+
+export const TellsTheExportIsBeingRead: Story = {
+  args: { backup: backupWith({ importPlaces: () => NEVER }) },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await expect(await screen.findByText('Reading the file…')).toBeVisible();
+  }
+};
+
+export const WaitsForTheExportBeingRead: Story = {
+  args: { backup: backupWith({ importPlaces: () => NEVER }) },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Choose the file' })).toBeDisabled());
+  }
+};
+
+export const TellsTheFileCouldNotBeRead: Story = {
+  args: { backup: backupWith({ importPlaces: () => of('unreadable') }) },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await expect(await screen.findByText('This file could not be read. Choose the .zip archive Google sent.')).toBeVisible();
+  }
+};
+
+export const TellsTheExportHoldsNoPlace: Story = {
+  args: { backup: backupWith({ importPlaces: () => of('empty') }) },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await expect(await screen.findByText('No place found in this file. Choose the Google Maps Takeout archive.')).toBeVisible();
+  }
+};
+
+export const TellsTheExportIsTooLarge: Story = {
+  args: { backup: backupWith({ importPlaces: () => of('too large') }) },
+  play: async () => {
+    await imported([TAKEOUT_FILE]);
+    await expect(
+      await screen.findByText('This file is too large: export only “Saved” and “Maps (your places)”.')
+    ).toBeVisible();
+  }
+};
+
+export const TellsWhatTheImportLeftOut: Story = {
+  args: {
+    transferred: of({ ...TRANSFER_SHOWN, from: 'From Google Maps', told: ['1 place not found, not added: Chez Janou'] })
+  },
+  play: async () => {
+    await expect(await screen.findByText('1 place not found, not added: Chez Janou')).toBeVisible();
   }
 };

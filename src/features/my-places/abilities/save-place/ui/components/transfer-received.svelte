@@ -27,6 +27,9 @@
   {#if shown.shortcuts !== undefined}
     <p>{shown.shortcuts}</p>
   {/if}
+  {#each shown.told ?? [] as told (told)}
+    <p class="told">{told}</p>
+  {/each}
   <p class="adds">{m.my_places_transfer_adds()}</p>
   <div class="actions">
     <Button tone="strong" onclick={added}>{m.my_places_transfer_add()}</Button>
@@ -46,6 +49,7 @@
   }
 
   .from,
+  .told,
   .adds {
     font-size: var(--font-size-meta);
     color: var(--text-muted);

@@ -49,6 +49,8 @@ const backupFileName = (date: string): string => m.my_places_backup_file({ date 
 
 const fileChosen = (files: ArrayLike<File> | null): File | undefined => files?.[0];
 
+const filesChosen = (files: ArrayLike<File> | null): readonly File[] => Array.from(files ?? []);
+
 const backupMadeText = (): string => m.my_places_backup_made();
 
 const backupTitle = (): string => m.my_places_backup_shared();
@@ -63,6 +65,7 @@ export {
   backupMadeText,
   backupTitle,
   fileChosen,
+  filesChosen,
   lastBackupText,
   type PasswordChecked,
   passwordChecked,
