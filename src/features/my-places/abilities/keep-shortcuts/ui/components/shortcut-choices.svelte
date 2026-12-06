@@ -3,8 +3,9 @@
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
   import type { SavedPlace } from '../../../../domain/place-lists';
+  import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-  import { FIXED_SHORTCUTS, type Shortcuts, shortcutsHolding } from '../../domain/shortcuts';
+  import { FIXED_SHORTCUTS, shortcutsHolding } from '../../domain/shortcuts';
   import ShortcutIcon from './shortcut-icon.svelte';
   import { shortcutName } from './shortcuts.presenter';
 

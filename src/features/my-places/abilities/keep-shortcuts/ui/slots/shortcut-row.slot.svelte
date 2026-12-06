@@ -4,8 +4,8 @@
   import { longPress, type Vibrate } from '#libraries/design/long-press';
   import { menuPlace } from '#libraries/design/menu-place';
   import type { SavedPlace } from '../../../../domain/place-lists';
+  import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-  import type { Shortcuts } from '../../domain/shortcuts';
   import type { WindowMode } from '../components/shortcuts.presenter';
 
   type Props = {

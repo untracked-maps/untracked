@@ -227,3 +227,34 @@
 
 - Given a device that cannot read shortcuts
 - Then the shortcuts are "Maison: none, Travail: none"
+
+## Rule: A transfer adds shortcuts without replacing any
+
+### Scenario: Maison and Travail received fill the ones not set
+
+- Given the shortcuts "Maison: Grand Palais" on this device
+- When the visitor adds the shortcuts "Maison: Panthéon, Travail: Louvre" received
+- Then the shortcuts are "Maison: Grand Palais, Travail: Louvre"
+
+### Scenario: A shortcut of their own received is added
+
+- Given no shortcut on this device
+- When the visitor adds the shortcuts "Foot (sport): Stade Charléty" received
+- Then the shortcuts are "Maison: none, Travail: none, Foot (sport): Stade Charléty"
+
+### Scenario: A shortcut of the same name keeps the one of this device
+
+- Given the shortcuts "Foot (sport): Stade Charléty" on this device
+- When the visitor adds the shortcuts "FOOT (nature): Parc Monceau, Salle (other): Gymnase" received
+- Then the shortcuts are "Maison: none, Travail: none, Foot (sport): Stade Charléty, Salle (other): Gymnase"
+
+### Scenario: The shortcuts received stop at 30 of their own
+
+- Given 29 shortcuts of their own on this device
+- When the visitor adds the shortcuts "Foot (sport): Stade Charléty, Salle (other): Gymnase" received
+- Then the visitor has 30 shortcuts of their own
+
+### Scenario: The shortcuts a transfer will add are known before adding it
+
+- Given the shortcuts "Maison: Grand Palais, Foot (sport): Stade Charléty" on this device
+- Then the shortcuts "Maison: Panthéon, Travail: Louvre, Foot (sport): Parc Monceau, Salle (other): Gymnase" received would add "Maison: none, Travail: Louvre, Salle (other): Gymnase"

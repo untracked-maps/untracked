@@ -1,8 +1,8 @@
 import { concat, NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
+import type { OwnShortcut, Shortcuts } from '../../../domain/shortcuts';
 import { type KeptShortcuts, keepShortcuts, type ShortcutEdit } from './keep-shortcuts';
-import type { OwnShortcut, Shortcuts } from './shortcuts';
 
 const placeAt = (id: string, name: string, latitude = 48.8661): SavedPlace => ({
   id,

@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { NEVER, of, Subject } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { SavedPlace } from '../../../../domain/place-lists';
+import type { OwnShortcut, Shortcuts } from '../../../../domain/shortcuts';
 import type { ShortcutEdit } from '../../domain/keep-shortcuts';
-import type { OwnShortcut, Shortcuts } from '../../domain/shortcuts';
 import type { WindowMode } from '../components/shortcuts.presenter';
 import ShortcutRow from './shortcut-row.slot.svelte';
 

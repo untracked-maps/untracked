@@ -1,13 +1,12 @@
 import { isSamePlace, type SavedPlace } from '../../../domain/place-lists';
+import type { ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 import {
   changedOwn,
   type FixedShortcut,
   isFixed,
   isFull,
   ownShortcut,
-  type ShortcutIcon,
   type ShortcutNamed,
-  type Shortcuts,
   shortcutName,
   withFixed,
   withOwn,

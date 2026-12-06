@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-05
+date: 2026-12-06
 decision-makers:
   - oertio
   - marc-gavanier
@@ -41,6 +41,7 @@ Chosen option: « A schema.org `ItemList` of `Place`, compressed with the browse
 - Bad, because the address is written in the domain's postal address, whose street and house number stay apart where schema.org joins them in one street address.
 - Neutral, because base64url is written over the browser's base 64 by hand: the typed arrays' own base64url encoding is not yet widely available in browsers, and can replace it once it is.
 - Neutral, because the fragment holds either a view of the map or a list: the list replaces the view once shared, and leaves the address once added or closed.
+- Neutral, because a transfer of every list and shortcut to another device (#325) takes the same envelope under a key of its own: an `ItemList` of the lists, the favourites marked by their identifier, beside an `ItemList` of the shortcuts, each a `ListItem` whose item is a place; a transfer is refused as a whole as a list is.
 
 ### Confirmation
 

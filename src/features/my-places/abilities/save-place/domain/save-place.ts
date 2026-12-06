@@ -15,9 +15,11 @@ import {
   take
 } from 'rxjs';
 import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace, type SharedList } from '../../../domain/place-lists';
+import type { TransferredList } from '../../../domain/transfer';
 import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
 import { type ReceivingTold, received } from './list-receivings';
 import { made, type SavingTold, touched } from './list-savings';
+import { type TransferTold, transferred } from './list-transfers';
 import { type ListInUse, listsInUse } from './lists-in-use';
 
 type ListEdit =
@@ -25,10 +27,11 @@ type ListEdit =
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' }
   | { readonly kind: 'received'; readonly list: SharedList }
+  | { readonly kind: 'transferred'; readonly lists: readonly TransferredList[]; readonly shortcuts: boolean }
   | ListChange
   | ListRemoval;
 
-type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold;
+type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold | TransferTold;
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -71,6 +74,9 @@ type Undoable = Exclude<ListEdit, ListChange | { readonly kind: 'undone' }>;
 const editedWith =
   ({ favouritesName, sharedName }: Naming, today: string) =>
   (lists: PlaceLists, edit: Undoable): Edited => {
+    if (edit.kind === 'transferred') {
+      return transferred(lists, edit.lists, edit.shortcuts, { favouritesName, today });
+    }
     if (edit.kind === 'received') {
       return received(lists, edit.list, { favouritesName, sharedName, today });
     }

@@ -505,3 +505,61 @@
 - When the visitor adds the list "Musées" received with "Louvre"
 - And the visitor comes back to their places later
 - Then the list "Musées" holds "Louvre"
+
+## Rule: A transfer adds lists without erasing anything
+
+### Scenario: A list of a new name is added
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor adds a transfer where "Musées: Orsay, Rodin"
+- Then the lists are "Favoris, Musées"
+- And the list "Musées" holds "Orsay, Rodin"
+- And the visitor is told 2 places were added
+
+### Scenario: A list of a new name keeps its look
+
+- Given no saved place on this device
+- When the visitor adds a transfer of the list "Lectures" as "book" in "#2A5BD7"
+- Then the list "Lectures" has the pictogram "book" and the colour "#2A5BD7"
+
+### Scenario: A list of the same name receives the places it lacks
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds a transfer where "MUSÉES: Louvre, Orsay"
+- Then the lists are "Favoris, Musées"
+- And the list "Musées" holds "Orsay, Louvre"
+- And the visitor is told 1 place was added
+
+### Scenario: A list of the same name keeps its look on this device
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds a transfer of the list "Musées" as "book" in "#2A5BD7"
+- Then the list "Musées" has the pictogram "star" and the colour "#E0862F"
+
+### Scenario: Favoris received fills Favoris, whatever its name
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor adds a transfer whose Favoris, named "Favourites", hold "Orsay"
+- Then the lists are "Favoris"
+- And the list "Favoris" holds "Orsay, Louvre"
+
+### Scenario: A place already saved is not doubled
+
+- Given "Louvre" saved in "Favoris" on this device
+- When the visitor adds a transfer where "Musées: Louvre 20 m away"
+- Then "Louvre" 0 m away is in "Favoris, Musées"
+- And the list "Musées" holds "Louvre"
+- And the visitor is told their places were updated
+
+### Scenario: A transfer already on this device changes nothing
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds a transfer where "Musées: Louvre"
+- Then the list "Musées" holds "Louvre"
+- And the visitor is told everything was already there
+
+### Scenario: A transfer that brings only shortcuts updates their places
+
+- Given "Louvre" saved in "Musées" on this device
+- When the visitor adds a transfer where "Musées: Louvre", with shortcuts
+- Then the visitor is told their places were updated

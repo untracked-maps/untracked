@@ -15,9 +15,10 @@
     readonly onEdit: (edit: ListEdit) => void;
     readonly onOpen: (id: string) => void;
     readonly customise?: Snippet | undefined;
+    readonly transfer?: string | undefined;
   };
 
-  const { lists, onEdit, onOpen, customise }: Props = $props();
+  const { lists, onEdit, onOpen, customise, transfer }: Props = $props();
 
   const uid = $props.id();
 
@@ -62,6 +63,11 @@
 <section aria-labelledby="{uid}-data">
   <h3 id="{uid}-data">{m.my_places_your_data()}</h3>
   <p>{m.my_places_on_device()}</p>
+  {#if transfer !== undefined}
+    <button type="button" class="data" aria-haspopup="dialog" commandfor={transfer} command="show-modal">
+      {m.my_places_transfer()}
+    </button>
+  {/if}
   {@render customise?.()}
 </section>
 
@@ -127,6 +133,18 @@
     font: inherit;
     font-weight: 500;
     color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .data {
+    min-block-size: 3rem;
+    padding: 0;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    color: var(--accent);
+    text-align: start;
     cursor: pointer;
     background: none;
     border: 0;

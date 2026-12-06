@@ -1,8 +1,8 @@
 import { from, lastValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
+import type { OwnShortcut, Shortcuts } from '../../../domain/shortcuts';
 import { type KeptShortcuts, keepShortcuts, type ShortcutEdit } from './keep-shortcuts';
-import type { OwnShortcut, Shortcuts } from './shortcuts';
 
 const PALAIS: SavedPlace = { id: 'palais', name: 'Grand Palais', coordinates: { longitude: 2.3125, latitude: 48.8661 } };
 const PANTHEON: SavedPlace = { id: 'pantheon', name: 'Panthéon', coordinates: { longitude: 2.3464, latitude: 48.8462 } };

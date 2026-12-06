@@ -1,7 +1,8 @@
 import { defer, map, type Observable, of } from 'rxjs';
 import { LIST_COLOURS, LIST_ICONS, type ListIcon } from '../../../../domain/place-lists';
 import { fieldsOf, placeOf } from '../../../../implementation/browser/stored-places';
-import type { LinkedPlace, ListLink, ReadLink, WriteLink } from '../../domain/share-list';
+import type { LinkedPlace } from '../../domain/linked-places';
+import type { ListLink, ReadLink, WriteLink } from '../../domain/share-list';
 import { LIST_KEY } from './list-in-fragment';
 
 const FORMAT = 'deflate-raw';
@@ -58,7 +59,7 @@ const decompressed = async (value: string): Promise<string> =>
   );
 
 const isIncomplete = (): never => {
-  throw new Error('The link of the list is incomplete.');
+  throw new Error('The link is incomplete.');
 };
 
 const linkedOf = (value: unknown): LinkedPlace => {
@@ -73,7 +74,7 @@ const linkedOf = (value: unknown): LinkedPlace => {
   return place ?? isIncomplete();
 };
 
-const linkOf = (value: unknown): ListLink => {
+const listLinkOf = (value: unknown): ListLink => {
   const { '@type': type, name, icon, colour, itemListElement: items } = fieldsOf(value);
   return type === 'ItemList' &&
     typeof name === 'string' &&
@@ -86,20 +87,33 @@ const linkOf = (value: unknown): ListLink => {
     : isIncomplete();
 };
 
+const fragmentWritten = (page: string, key: string, value: Item): Observable<string> =>
+  defer(() => compressed(JSON.stringify(value))).pipe(map((written) => `${page.replace(FRAGMENT, '')}#${key}=${written}`));
+
+const fragmentRead = <Link>(fragment: string, key: string, linkOf: (value: unknown) => Link): Observable<Link | undefined> => {
+  const value = new URLSearchParams(fragment).get(key);
+  return value === null ? of(undefined) : defer(() => decompressed(value)).pipe(map((text) => linkOf(JSON.parse(text))));
+};
+
 const writtenLink =
   (page: string): WriteLink =>
   (link): Observable<string> =>
-    defer(() => compressed(JSON.stringify(itemListOf(link)))).pipe(
-      map((value) => `${page.replace(FRAGMENT, '')}#${LIST_KEY}=${value}`)
-    );
+    fragmentWritten(page, LIST_KEY, itemListOf(link));
 
 const linkRead =
   (fragment: string): ReadLink =>
-  (): Observable<ListLink | undefined> => {
-    const value = new URLSearchParams(fragment).get(LIST_KEY);
-    return value === null
-      ? of(undefined)
-      : defer(() => decompressed(value)).pipe(map((text): ListLink => linkOf(JSON.parse(text))));
-  };
+  (): Observable<ListLink | undefined> =>
+    fragmentRead(fragment, LIST_KEY, listLinkOf);
 
-export { linkRead, writtenLink };
+export {
+  fragmentRead,
+  fragmentWritten,
+  type Item,
+  isIncomplete,
+  itemListOf,
+  itemOf,
+  linkedOf,
+  linkRead,
+  listLinkOf,
+  writtenLink
+};

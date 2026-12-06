@@ -1,5 +1,10 @@
 const LIST_KEY = 'list';
 
-const holdsList = (fragment: string): boolean => new URLSearchParams(fragment).has(LIST_KEY);
+const TRANSFER_KEY = 'transfer';
 
-export { holdsList, LIST_KEY };
+const holdsLink = (fragment: string): boolean => {
+  const parameters = new URLSearchParams(fragment);
+  return parameters.has(LIST_KEY) || parameters.has(TRANSFER_KEY);
+};
+
+export { holdsLink, LIST_KEY, TRANSFER_KEY };

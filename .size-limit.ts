@@ -14,6 +14,8 @@ const MAPLIBRE_MARKER = 'maplibregl-canvas';
 
 const OPENING_HOURS_MARKER = 'opening-hours/opening_hours.js';
 
+const LEAN_QR_MARKER = 'lean-qr error';
+
 type Measured = { readonly path: string; readonly size: number };
 
 const chunksHolding = (marker: string): readonly string[] => {
@@ -59,15 +61,18 @@ const mapLibreChunks: readonly string[] = chunksHolding(MAPLIBRE_MARKER);
 
 const openingHoursChunks: readonly string[] = chunksHolding(OPENING_HOURS_MARKER);
 
-const libraryChunks: readonly string[] = [...mapLibreChunks, ...openingHoursChunks];
+const leanQrChunks: readonly string[] = chunksHolding(LEAN_QR_MARKER);
+
+const libraryChunks: readonly string[] = [...mapLibreChunks, ...openingHoursChunks, ...leanQrChunks];
 
 const appChunks = (files: readonly string[]): string[] => files.map(inBuild).filter((path) => !libraryChunks.includes(path));
 
 const config: SizeLimitConfig = [
   { name: 'MapLibre, at start-up', path: [...mapLibreChunks], limit: '292 kB', gzip: true },
   { name: 'The opening-hours library, preloaded at start-up', path: [...openingHoursChunks], limit: '115 kB', gzip: true },
-  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '155.61 kB', gzip: true },
-  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '108.99 kB', gzip: true },
+  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '156.92 kB', gzip: true },
+  { name: 'The QR code library, loaded on demand', path: [...leanQrChunks], limit: '2.1 kB', gzip: true },
+  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '115.00 kB', gzip: true },
   { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
   { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '59 kB', gzip: true },
   { name: 'The addresses', path: [`${BUILD}/data/addresses.json`], limit: '37 kB', gzip: true },

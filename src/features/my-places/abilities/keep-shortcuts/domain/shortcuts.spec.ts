@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
-import { iconFor, type Shortcuts, shortcutsHolding } from './shortcuts';
+import type { Shortcuts } from '../../../domain/shortcuts';
+import { iconFor, shortcutsHolding } from './shortcuts';
 
 const PALAIS: SavedPlace = { name: 'Grand Palais', id: 'palais', coordinates: { latitude: 48.8661, longitude: 2.3125 } };
 const PANTHEON: SavedPlace = { name: 'Panthéon', id: 'pantheon', coordinates: { latitude: 48.8462, longitude: 2.3464 } };
