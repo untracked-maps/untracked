@@ -9,13 +9,15 @@
   type Props = {
     readonly place: SheetPlace;
     readonly save?: Snippet<[place: SheetPlace]> | undefined;
+    readonly directions?: Snippet<[place: SheetPlace]> | undefined;
   };
 
-  const { place, save }: Props = $props();
+  const { place, save, directions }: Props = $props();
 </script>
 
-{#if quickActionsShown(place) || save !== undefined}
+{#if quickActionsShown(place) || save !== undefined || directions !== undefined}
   <div class="actions" data-sheet-actions>
+    {@render directions?.(place)}
     {#if place.phone !== undefined}
       <a href={callLink(place.phone)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

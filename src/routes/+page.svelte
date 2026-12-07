@@ -6,6 +6,7 @@
     combineLatest,
     defer,
     delay,
+    distinctUntilChanged,
     filter,
     first,
     fromEvent,
@@ -28,6 +29,18 @@
   } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
+  import type { Directions } from '#features/directions/abilities/find-route/domain/find-route';
+  import type { Mode } from '#features/directions/abilities/find-route/domain/itinerary';
+  import type { ChosenEnd, Field, Trip, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
+  import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
+  import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
+  import {
+    routePointsOf,
+    routeShownOf,
+    tripOf
+  } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
+  import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
+  import DirectionsButton from '#features/directions/abilities/find-route/ui/slots/directions-button.slot.svelte';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
   import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';
@@ -165,6 +178,8 @@
   import { type CategoryKey, MY_PLACES } from '#features/search/domain/categories';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
+  import LocateIcon from '#libraries/design/locate-icon.svelte';
+  import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import '#libraries/design/tokens.css';
   import { localizeHref } from '#i18n/runtime';
   import { browser } from '$app/env';
@@ -435,6 +450,7 @@
     } else {
       data.places.open({ id, from: 'map', known: place });
     }
+    goTo(name, coordinates);
   };
 
   const searchOpened = (open: boolean): void => {
@@ -901,6 +917,107 @@
       });
     };
 
+  const tripRequests = new BehaviorSubject<Trip | undefined>(browser ? tripOfFragment(location.hash.slice(1)) : undefined);
+
+  const endChoices = new Subject<ChosenEnd>();
+
+  const tripSwaps = new Subject<void>();
+
+  const modeChoices = new Subject<Mode>();
+
+  const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
+
+  const fieldOpenings = new Subject<boolean>();
+
+  const fieldWakes = new Subject<void>();
+
+  const fieldQueries = new Subject<string>();
+
+  const routing: Observable<Directions> = tripRequests.pipe(
+    first((trip) => trip !== undefined),
+    switchMap(() => import('#features/directions/abilities/find-route/domain/find-route')),
+    switchMap(({ findRoute }) =>
+      findRoute({
+        locate: () => inMemoryLocate(data.position)(),
+        plan: lazyPlan,
+        keptMode: () => data.directionsMode.kept(),
+        now: () => new Date()
+      })({ trips: tripRequests, ends: endChoices, swaps: tripSwaps, modes: modeChoices })
+    ),
+    startWith<Directions>({ kind: 'closed' }),
+    shareReplay(1)
+  );
+
+  const directing: Observable<boolean> = routing.pipe(
+    map(({ kind }) => kind !== 'closed'),
+    distinctUntilChanged()
+  );
+
+  const fieldSearch = $derived(
+    searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
+  );
+
+  const goTo = (name: string, at: TripPoint): void =>
+    tripRequests.next({ from: { kind: 'position' }, to: { kind: 'point', name, at } });
+
+  const openDirections = ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }): void =>
+    goTo(name, coordinates);
+
+  const closeDirections = (): void => {
+    fieldEdits.next(undefined);
+    tripRequests.next(undefined);
+  };
+
+  const chooseMode = (mode: Mode): void => {
+    modeChoices.next(mode);
+    data.directionsMode.keep(mode);
+  };
+
+  const chooseEnd =
+    (field: Field) =>
+    ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }): void => {
+      endChoices.next({ field, end: { kind: 'point', name, at: coordinates } });
+      fieldEdits.next(undefined);
+    };
+
+  const chooseOwnPosition = (field: Field) => (): void => {
+    endChoices.next({ field, end: { kind: 'position' } });
+    fieldEdits.next(undefined);
+  };
+
+  const fieldClosed: Observable<unknown> = fieldEdits.pipe(
+    switchMap((field) =>
+      field === undefined
+        ? NEVER
+        : fieldOpenings.pipe(
+            skipWhile((open) => !open),
+            first((open) => !open)
+          )
+    ),
+    tap(() => fieldEdits.next(undefined))
+  );
+
+  const startAsked: Observable<unknown> = routing.pipe(
+    map((shown) => (shown.kind === 'start-needed' ? shown.field : undefined)),
+    distinctUntilChanged(),
+    filter((field) => field !== undefined),
+    tap((field) => fieldEdits.next(field))
+  );
+
+  const fieldFocused: Observable<unknown> = fieldEdits.pipe(
+    filter((field) => field !== undefined),
+    delay(0)
+  );
+
+  const routeShown = routing.pipe(map(routeShownOf), distinctUntilChanged());
+
+  const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routeShown.pipe(
+    map(routePointsOf),
+    filter((points) => points !== undefined)
+  );
+
+  const tripInUrl: Observable<string> = routing.pipe(map((shown) => fragmentOfTrip(tripOf(shown))));
+
   $effect(() => {
     const subscription = merge(
       recents,
@@ -925,8 +1042,13 @@
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
         views,
         data.closing.steps,
-        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => place || list))
+        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => place || list)),
+        tripInUrl
       ),
+      fieldClosed,
+      startAsked,
+      directing.pipe(tap(data.closing.of('directions').onToggle)),
+      fieldEdits.pipe(tap((field) => data.closing.of('directions field').onToggle(field !== undefined))),
       listReceptions,
       myPlacesOpen.pipe(
         skipWhile((open) => !open),
@@ -1002,141 +1124,208 @@
 
 <MapPage>
   {#snippet search()}
-    <SearchPlaces
-      state={placeSearch.states}
-      onEnter={enter}
-      leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')), shortcutChosen)}
-      onWake={wakeSearch}
-      onQuery={searchFor}
-      onChoose={choosePlace('search')}
-      answered={categoryNamed}
-      ready={browser}
-      onOpen={searchOpened}
-      closings={data.closing.of('search').closings}
-      focusings={searchFocused}
-      {typedHints}
-    >
-      {#snippet mark(list)}
-        <ListMark icon={list.icon} colour={list.colour} />
-      {/snippet}
-      {#snippet lead(panel)}
-        <MapLink link={mapLink.link} onChoose={chooseLink(panel)} />
-        <KindNamed
-          named={kindNamed}
-          choice={categoryChoice}
-          clock={data.hours.list.clock}
-          onChoose={chooseNamed}
-          onClear={(): void => panel.settle('')}
-        />
-      {/snippet}
-      {#snippet suggestions(panel)}
-        <ShortcutRow
-          shortcuts={keptShortcuts}
-          onEdit={editShortcuts}
-          onOpen={openShortcut}
-          onWindow={openShortcutWindow}
-          vibrate={data.places.vibrate}
-          menu={data.closing.of('shortcut menu')}
-        />
-        <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
-        <SearchExamples {examples} onChoose={panel.type} />
-        <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
-      {/snippet}
-    </SearchPlaces>
+    {#if $directing}
+      {#await import(
+        '#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte'
+      ) then { default: DirectionsFields }}
+        <DirectionsFields
+          directions={routing}
+          editing={fieldEdits}
+          onEdit={(field): void => fieldEdits.next(field)}
+          onSwap={(): void => tripSwaps.next()}
+          onClose={closeDirections}
+        >
+          {#snippet editor(field)}
+            <SearchPlaces
+              state={fieldSearch.states}
+              label={field === 'from' ? m.directions_choose_start() : m.directions_choose_destination()}
+              onWake={(): void => fieldWakes.next()}
+              onQuery={(query): void => fieldQueries.next(query)}
+              onChoose={chooseEnd(field)}
+              ready={browser}
+              onOpen={(open): void => fieldOpenings.next(open)}
+              closings={data.closing.of('directions field').closings}
+              focusings={fieldFocused}
+            >
+              {#snippet mark(list)}
+                <ListMark icon={list.icon} colour={list.colour} />
+              {/snippet}
+              {#snippet suggestions()}
+                <SuggestionButton
+                  name={m.directions_your_position()}
+                  details={m.directions_your_position_details()}
+                  onclick={chooseOwnPosition(field)}
+                >
+                  {#snippet icon()}
+                    <LocateIcon />
+                  {/snippet}
+                </SuggestionButton>
+                <ShortcutRow
+                  shortcuts={keptShortcuts}
+                  onEdit={editShortcuts}
+                  onOpen={chooseEnd(field)}
+                  onWindow={openShortcutWindow}
+                  vibrate={data.places.vibrate}
+                  menu={data.closing.of('shortcut menu')}
+                />
+              {/snippet}
+            </SearchPlaces>
+          {/snippet}
+        </DirectionsFields>
+      {/await}
+    {:else}
+      <SearchPlaces
+        state={placeSearch.states}
+        onEnter={enter}
+        leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')), shortcutChosen)}
+        onWake={wakeSearch}
+        onQuery={searchFor}
+        onChoose={choosePlace('search')}
+        answered={categoryNamed}
+        ready={browser}
+        onOpen={searchOpened}
+        closings={data.closing.of('search').closings}
+        focusings={searchFocused}
+        {typedHints}
+      >
+        {#snippet mark(list)}
+          <ListMark icon={list.icon} colour={list.colour} />
+        {/snippet}
+        {#snippet lead(panel)}
+          <MapLink link={mapLink.link} onChoose={chooseLink(panel)} />
+          <KindNamed
+            named={kindNamed}
+            choice={categoryChoice}
+            clock={data.hours.list.clock}
+            onChoose={chooseNamed}
+            onClear={(): void => panel.settle('')}
+          />
+        {/snippet}
+        {#snippet suggestions(panel)}
+          <ShortcutRow
+            shortcuts={keptShortcuts}
+            onEdit={editShortcuts}
+            onOpen={openShortcut}
+            onWindow={openShortcutWindow}
+            vibrate={data.places.vibrate}
+            menu={data.closing.of('shortcut menu')}
+          />
+          <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
+          <SearchExamples {examples} onChoose={panel.type} />
+          <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+        {/snippet}
+      </SearchPlaces>
+    {/if}
   {/snippet}
   {#snippet kinds()}
-    <KindSearch
-      search={kindSearch}
-      onChoose={chooseKind}
-      onChoosePlace={choosePlace('kind list')}
-      ready={browser}
-      covered={listsCovered}
-      onSheetHeight={data.sheetHeights.of('list')}
-      closings={data.closing.of('kind list').closings}
-      clock={data.hours.list.clock}
-      onToggle={(filter): void => kindFilters.next(filter)}
-      onMoment={(choice): void => kindMoments.next(choice)}
-      onApart={(shown): void => kindApart.next(shown)}
-      momentMenu={data.closing.of('moment menu')}
-      choice={categoryChoice}
-      onAdd={addCategory}
-      myPlaces={myPlacesOpen}
-      onMyPlaces={toggleMyPlaces}
-    >
-      {#snippet state(place)}
-        <OpeningLine status={$listedStatuses.get(place.id)} />
-      {/snippet}
-      {#snippet passages(place, timetabled)}
-        <StationRow
-          id={place.id}
-          {timetabled}
-          viewOf={data.station.rowViewOf}
-          stationOf={data.station.rowStationOf}
-          timeZone={data.zone.timeZone}
-        />
-      {/snippet}
-      {#snippet customise()}
-        <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />
-      {/snippet}
-    </KindSearch>
-    <MyPlaces
-      open={myPlacesOpen}
-      lists={myPlacesLists}
-      onEdit={editLists}
-      onClose={closeMyPlaces}
-      {position}
-      {views}
-      onOpenPlace={(known): void => data.places.open({ id: known.id, from: 'map', known })}
-      onFrame={(places): void => listsFramed.next(places)}
-      covered={listsCovered}
-      onSheetHeight={data.sheetHeights.of('my places')}
-      closings={data.closing.of('my places').closings}
-      onShare={shareList}
-      received={listsReceived}
-      openings={listOpenings}
-      transferred={transferReceived}
-      onTransferred={transferDone}
-      transfer={{ link: transferLink, onSend: sendTransfer }}
-      transferClosable={data.closing.of('transfer window')}
-      backup={browser ? { ...backup, importPlaces } : undefined}
-      backupClosable={data.closing.of('backup window')}
-      restoreClosable={data.closing.of('restore window')}
-      importClosable={data.closing.of('import window')}
-    >
-      {#snippet shortcuts()}
-        <ShortcutRow
-          shortcuts={keptShortcuts}
-          onEdit={editShortcuts}
-          onOpen={openShortcut}
-          onWindow={openShortcutWindow}
-          vibrate={data.places.vibrate}
-          menu={data.closing.of('shortcut menu')}
-        />
-      {/snippet}
-      {#snippet customise()}
-        <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
-      {/snippet}
-    </MyPlaces>
-    <ShortcutWindow
-      id={SHORTCUT_WINDOW}
-      requests={windowRequests}
-      onEdit={editShortcuts}
-      closable={data.closing.of('shortcut window')}
-    />
-    <CategoriesEditor
-      id={CATEGORIES_EDITOR}
-      choice={categoryChoice}
-      onEdit={editCategories}
-      onTell={tellCategoriesChanged}
-      open={categoriesEditorOpen}
-      closable={categoriesEditor}
-    />
+    {#if !$directing}
+      <KindSearch
+        search={kindSearch}
+        onChoose={chooseKind}
+        onChoosePlace={choosePlace('kind list')}
+        ready={browser}
+        covered={listsCovered}
+        onSheetHeight={data.sheetHeights.of('list')}
+        closings={data.closing.of('kind list').closings}
+        clock={data.hours.list.clock}
+        onToggle={(filter): void => kindFilters.next(filter)}
+        onMoment={(choice): void => kindMoments.next(choice)}
+        onApart={(shown): void => kindApart.next(shown)}
+        momentMenu={data.closing.of('moment menu')}
+        choice={categoryChoice}
+        onAdd={addCategory}
+        myPlaces={myPlacesOpen}
+        onMyPlaces={toggleMyPlaces}
+      >
+        {#snippet state(place)}
+          <OpeningLine status={$listedStatuses.get(place.id)} />
+        {/snippet}
+        {#snippet passages(place, timetabled)}
+          <StationRow
+            id={place.id}
+            {timetabled}
+            viewOf={data.station.rowViewOf}
+            stationOf={data.station.rowStationOf}
+            timeZone={data.zone.timeZone}
+          />
+        {/snippet}
+        {#snippet customise()}
+          <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />
+        {/snippet}
+      </KindSearch>
+      <MyPlaces
+        open={myPlacesOpen}
+        lists={myPlacesLists}
+        onEdit={editLists}
+        onClose={closeMyPlaces}
+        {position}
+        {views}
+        onOpenPlace={(known): void => data.places.open({ id: known.id, from: 'map', known })}
+        onFrame={(places): void => listsFramed.next(places)}
+        covered={listsCovered}
+        onSheetHeight={data.sheetHeights.of('my places')}
+        closings={data.closing.of('my places').closings}
+        onShare={shareList}
+        received={listsReceived}
+        openings={listOpenings}
+        transferred={transferReceived}
+        onTransferred={transferDone}
+        transfer={{ link: transferLink, onSend: sendTransfer }}
+        transferClosable={data.closing.of('transfer window')}
+        backup={browser ? { ...backup, importPlaces } : undefined}
+        backupClosable={data.closing.of('backup window')}
+        restoreClosable={data.closing.of('restore window')}
+        importClosable={data.closing.of('import window')}
+      >
+        {#snippet shortcuts()}
+          <ShortcutRow
+            shortcuts={keptShortcuts}
+            onEdit={editShortcuts}
+            onOpen={openShortcut}
+            onWindow={openShortcutWindow}
+            vibrate={data.places.vibrate}
+            menu={data.closing.of('shortcut menu')}
+          />
+        {/snippet}
+        {#snippet customise()}
+          <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+        {/snippet}
+      </MyPlaces>
+      <ShortcutWindow
+        id={SHORTCUT_WINDOW}
+        requests={windowRequests}
+        onEdit={editShortcuts}
+        closable={data.closing.of('shortcut window')}
+      />
+      <CategoriesEditor
+        id={CATEGORIES_EDITOR}
+        choice={categoryChoice}
+        onEdit={editCategories}
+        onTell={tellCategoriesChanged}
+        open={categoriesEditorOpen}
+        closable={categoriesEditor}
+      />
+    {/if}
   {/snippet}
   {#snippet notice()}
     <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />
   {/snippet}
   {#snippet placeSheet()}
+    {#if $directing}
+      {#await import(
+        '#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte'
+      ) then { default: DirectionsSheet }}
+        <DirectionsSheet
+          directions={routing}
+          onMode={chooseMode}
+          onClose={closeDirections}
+          onSheetHeight={data.sheetHeights.of('directions')}
+          closings={data.closing.of('directions').closings}
+        />
+      {/await}
+    {/if}
     <PlaceSheetCard
+      covered={$directing}
       sheet={placeSheetState}
       typed={data.station.lines}
       onClose={data.places.close}
@@ -1167,6 +1356,9 @@
       {/snippet}
       {#snippet save(place: SavedPlace)}
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
+      {/snippet}
+      {#snippet directions(place: SavedPlace)}
+        <DirectionsButton onOpen={(): void => openDirections(place)} />
       {/snippet}
       {#snippet saved(place: SavedPlace)}
         <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
@@ -1243,12 +1435,13 @@
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
           viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: merge(placesFoundAt(kindSearch), listsFramed)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed)
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),
         layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
+        layersOverlay(routeShown, loadRouteLayers),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
           placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),

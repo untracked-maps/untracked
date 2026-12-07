@@ -10,6 +10,7 @@ import {
   type Observable,
   of,
   share,
+  shareReplay,
   withLatestFrom
 } from 'rxjs';
 import { fragmentOfView, type MapView, viewOfFragment } from './view-fragment';
@@ -35,7 +36,11 @@ const viewInUrl =
   (): Observable<MapView> =>
     readFragment().pipe(map(viewOfFragment), filter(isView));
 
-const unlessKept = ([, kept]: readonly [string, boolean]): boolean => !kept;
+type Written = readonly [fragment: string, kept: boolean, extra: string];
+
+const unlessKept = ([, kept, extra]: Written): boolean => !kept || extra !== '';
+
+const withExtra = ([fragment, , extra]: Written): string => (extra === '' ? fragment : `${fragment}&${extra}`);
 
 const settledFragments = (views$: Observable<MapView>): Observable<string> =>
   views$.pipe(debounceTime(SETTLING_TIME), map(fragmentOfView), distinctUntilChanged(), share());
@@ -45,20 +50,18 @@ const keepViewInUrl =
   (
     views$: Observable<MapView>,
     steps$: Observable<unknown> = EMPTY,
-    linkKept$: Observable<boolean> = of(false)
+    linkKept$: Observable<boolean> = of(false),
+    extras$: Observable<string> = of('')
   ): Observable<string> => {
     const fragments$ = settledFragments(views$);
+    const latestExtra$ = extras$.pipe(distinctUntilChanged(), shareReplay(1));
     return merge(
-      combineLatest([fragments$, linkKept$]).pipe(
-        filter(unlessKept),
-        map(([fragment]) => fragment),
-        distinctUntilChanged()
-      ),
+      combineLatest([fragments$, linkKept$, latestExtra$]).pipe(filter(unlessKept), map(withExtra), distinctUntilChanged()),
       steps$.pipe(
-        withLatestFrom(fragments$, linkKept$),
-        map(([, fragment, kept]): readonly [string, boolean] => [fragment, kept]),
+        withLatestFrom(fragments$, linkKept$, latestExtra$),
+        map(([, fragment, kept, extra]): Written => [fragment, kept, extra]),
         filter(unlessKept),
-        map(([fragment]) => fragment)
+        map(withExtra)
       )
     ).pipe(concatMap(writeFragment));
   };

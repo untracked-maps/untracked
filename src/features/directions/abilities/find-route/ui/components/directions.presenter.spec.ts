@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import type { Directions } from '../../domain/find-route';
+import type { Itinerary } from '../../domain/itinerary';
+import type { Trip } from '../../domain/trip';
+import { nameOf, routePointsOf, tabsOf, tripOf, type Words } from './directions.presenter';
+
+const WORDS: Words = {
+  minutes: (minutes) => `${minutes} min`,
+  hours: (hours, minutes) => `${hours} h ${minutes}`,
+  arrival: (time, distance) => `${time} ${distance}`
+};
+
+const START = { longitude: 2.33, latitude: 48.86 };
+const CORNER = { longitude: 2.34, latitude: 48.86 };
+const STATION = { longitude: 2.34, latitude: 48.87 };
+const END = { longitude: 2.35, latitude: 48.87 };
+
+const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Boulangerie Lune', at: END } };
+
+const DEPARTURE = new Date(2026, 11, 7, 14, 0);
+
+const TWELVE_MINUTES = new Date(2026, 11, 7, 14, 12);
+
+const WALK: Itinerary = {
+  departure: DEPARTURE,
+  arrival: TWELVE_MINUTES,
+  distance: 900,
+  legs: [{ mode: 'walk', path: [START, END] }]
+};
+
+const TRANSIT: Itinerary = {
+  ...WALK,
+  legs: [
+    { mode: 'walk', path: [START, CORNER] },
+    { mode: 'transit', path: [CORNER, STATION] }
+  ]
+};
+
+const ROUTED: Directions = { kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: WALK } };
+
+describe('the tabs of the directions', () => {
+  it('give the duration of each mode computed, in order', () => {
+    expect(tabsOf(ROUTED, WORDS)).toEqual([
+      { mode: 'walk', duration: '12 min' },
+      { mode: 'bike', duration: undefined },
+      { mode: 'transit', duration: undefined },
+      { mode: 'car', duration: undefined }
+    ]);
+  });
+
+  it('give no duration while the start is needed', () => {
+    expect(
+      tabsOf({ kind: 'start-needed', mode: 'walk', trip: TRIP, field: 'from' }, WORDS).map(({ duration }) => duration)
+    ).toEqual([undefined, undefined, undefined, undefined]);
+  });
+});
+
+describe('the name of an end', () => {
+  it('is the name of the point', () => {
+    expect(nameOf(TRIP.to, 'Votre position')).toBe('Boulangerie Lune');
+  });
+
+  it('is the words given for the position', () => {
+    expect(nameOf(TRIP.from, 'Votre position')).toBe('Votre position');
+  });
+});
+
+describe('the points of the route shown', () => {
+  it('follow every leg in order', () => {
+    expect(routePointsOf(TRANSIT)).toEqual([START, CORNER, CORNER, STATION]);
+  });
+
+  it('are absent without a route', () => {
+    expect(routePointsOf(undefined)).toBeUndefined();
+  });
+});
+
+describe('the trip of the directions', () => {
+  it('is the trip shown', () => {
+    expect(tripOf(ROUTED)).toBe(TRIP);
+  });
+
+  it('is absent once the directions are closed', () => {
+    expect(tripOf({ kind: 'closed' })).toBeUndefined();
+  });
+});
