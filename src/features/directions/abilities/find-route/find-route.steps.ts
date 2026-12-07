@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
-import { type Directions, findRoute } from './domain/find-route';
+import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
 import type { Itinerary } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Endpoint, Field, Trip } from './domain/trip';
 import { fragmentOfTrip, tripOfFragment } from './domain/trip-fragment';
@@ -13,11 +13,13 @@ type FindRouteWorld = World & {
   position: ReturnType<Locate>;
   minutes?: Partial<Record<Mode, number>>;
   lastMode?: Mode;
+  suggested?: Mode | undefined;
   fragment?: string;
-  trips?: BehaviorSubject<Trip | undefined>;
+  trips?: BehaviorSubject<TripAsked | undefined>;
   ends: Subject<ChosenEnd>;
   swaps: Subject<void>;
   modes: Subject<Mode>;
+  names: Subject<NamedPoint>;
   directions: Directions;
 };
 
@@ -35,17 +37,18 @@ const itinerary =
       legs: [{ mode, path: [from, to] }]
     });
 
-const opened = (world: FindRouteWorld, trips: BehaviorSubject<Trip | undefined>): void => {
+const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   world.trips = trips;
   world.ends = new Subject<ChosenEnd>();
   world.swaps = new Subject<void>();
   world.modes = new Subject<Mode>();
+  world.names = new Subject<NamedPoint>();
   findRoute({
     locate: () => world.position,
     plan: itinerary(world),
     keptMode: () => of(world.lastMode),
     now: () => DEPARTURE
-  })({ trips, ends: world.ends, swaps: world.swaps, modes: world.modes }).subscribe((directions) => {
+  })({ trips, ends: world.ends, swaps: world.swaps, modes: world.modes, names: world.names }).subscribe((directions) => {
     world.directions = directions;
   });
 };
@@ -78,20 +81,34 @@ Given('the page was opened at the address {string}', function thePageWasOpenedAt
   this.fragment = fragment;
 });
 
+const asked = (world: FindRouteWorld, request: TripAsked): void => {
+  if (world.trips === undefined) {
+    opened(world, new BehaviorSubject<TripAsked | undefined>(request));
+  } else {
+    world.trips.next(request);
+  }
+};
+
+const tripTo = (name: string, longitude: number, latitude: number): Trip => ({
+  from: { kind: 'position' },
+  to: { kind: 'point', name, at: { longitude, latitude } }
+});
+
 When(
   'the visitor asks for directions to {string} at longitude {float} and latitude {float}',
   function theVisitorAsksForDirections(this: FindRouteWorld, name: string, longitude: number, latitude: number) {
-    const trip: Trip = { from: { kind: 'position' }, to: { kind: 'point', name, at: { longitude, latitude } } };
-    if (this.trips === undefined) {
-      opened(this, new BehaviorSubject<Trip | undefined>(trip));
-    } else {
-      this.trips.next(trip);
-    }
+    asked(this, { trip: tripTo(name, longitude, latitude), mode: this.suggested });
+    this.suggested = undefined;
   }
 );
 
+Given('the mode suggested is the {string}', function theModeSuggestedIs(this: FindRouteWorld, mode: Mode) {
+  this.suggested = mode;
+});
+
 When('the visitor opens the page', function theVisitorOpensThePage(this: FindRouteWorld) {
-  opened(this, new BehaviorSubject(tripOfFragment(this.fragment ?? '')));
+  const trip = tripOfFragment(this.fragment ?? '');
+  opened(this, new BehaviorSubject<TripAsked | undefined>(trip === undefined ? undefined : { trip, mode: undefined }));
 });
 
 When(
@@ -105,6 +122,13 @@ When(
   'the visitor chooses to go to {string} at longitude {float} and latitude {float}',
   function theVisitorChoosesTheDestination(this: FindRouteWorld, name: string, longitude: number, latitude: number) {
     chose(this, 'to')(name, longitude, latitude);
+  }
+);
+
+When(
+  'the spot at longitude {float} and latitude {float} is named {string}',
+  function theSpotIsNamed(this: FindRouteWorld, longitude: number, latitude: number, name: string) {
+    this.names.next({ name, at: { longitude, latitude } });
   }
 );
 

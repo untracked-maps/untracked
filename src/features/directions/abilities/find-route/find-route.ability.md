@@ -93,6 +93,20 @@
 - And the start is "Boulangerie Lune"
 - And the destination is "the position of the visitor"
 
+### Scenario: A spot takes its address once it arrives
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Point sélectionné" at longitude 2.36 and latitude 48.86
+- And the spot at longitude 2.36 and latitude 48.86 is named "12 Rue de Tolbiac"
+- Then the destination is "12 Rue de Tolbiac"
+
+### Scenario: Another spot leaves the destination as it is
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Point sélectionné" at longitude 2.36 and latitude 48.86
+- And the spot at longitude 2.37 and latitude 48.84 is named "12 Rue de Tolbiac"
+- Then the destination is "Point sélectionné"
+
 ## Rule: The mode last chosen is kept
 
 ### Scenario: A first route is on foot
@@ -118,6 +132,44 @@
 ### Scenario: The next route keeps the car
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "car"
+- And the visitor closes the directions
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route shown is "car"
+
+## Rule: The directions open on the suggested mode
+
+### Scenario: The visitor asks for directions by the suggested mode
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "bike"
+- And the mode suggested is the "transit"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route shown is "transit"
+
+### Scenario: A suggestion leaves the mode chosen last
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "bike"
+- And the mode suggested is the "walk"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor closes the directions
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route shown is "bike"
+
+### Scenario: The visitor chooses another mode than the suggested one
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the mode suggested is the "walk"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "car"
+- Then the route shown is "car"
+
+### Scenario: The mode chosen after a suggestion is kept
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the mode suggested is the "walk"
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - And the visitor chooses the "car"
 - And the visitor closes the directions

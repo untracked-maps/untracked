@@ -66,6 +66,14 @@ export const GivesTheTimeOfEachMode: Story = {
   }
 };
 
+export const DrawsTheModeOfEachTab: Story = {
+  play: async () => {
+    await waitFor(() =>
+      expect(new Set(screen.getAllByRole('tab').map((tab) => tab.querySelector('path')?.getAttribute('d'))).size).toBe(4)
+    );
+  }
+};
+
 export const SelectsTheModeShown: Story = {
   args: { directions: of(routed('bike')) },
   play: async () => {

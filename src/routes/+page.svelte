@@ -29,8 +29,8 @@
   } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
-  import type { Directions } from '#features/directions/abilities/find-route/domain/find-route';
-  import type { ChosenEnd, Field, Trip, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
+  import type { Directions, NamedPoint, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
+  import type { ChosenEnd, Field, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import {
@@ -39,7 +39,8 @@
     tripOf
   } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
-  import DirectionsButton from '#features/directions/abilities/find-route/ui/slots/directions-button.slot.svelte';
+  import { type Suggestion, suggestMode } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
+  import DirectionsButton from '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte';
   import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
@@ -115,6 +116,7 @@
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
   import PlaceGlance from '#features/places/abilities/glance-at-place/ui/slots/place-glance.slot.svelte';
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
+  import { spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
   import { openedPlaceOf, placesOpenedAt } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
@@ -180,6 +182,7 @@
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
+  import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
   import { localizeHref } from '#i18n/runtime';
   import { browser } from '$app/env';
@@ -450,7 +453,7 @@
     } else {
       data.places.open({ id, from: 'map', known: place });
     }
-    goTo(name, coordinates);
+    goBySuggestion(name, coordinates);
   };
 
   const searchOpened = (open: boolean): void => {
@@ -917,7 +920,11 @@
       });
     };
 
-  const tripRequests = new BehaviorSubject<Trip | undefined>(browser ? tripOfFragment(location.hash.slice(1)) : undefined);
+  const tripInPage = browser ? tripOfFragment(location.hash.slice(1)) : undefined;
+
+  const tripRequests = new BehaviorSubject<TripAsked | undefined>(
+    tripInPage === undefined ? undefined : { trip: tripInPage, mode: undefined }
+  );
 
   const endChoices = new Subject<ChosenEnd>();
 
@@ -933,6 +940,19 @@
 
   const fieldQueries = new Subject<string>();
 
+  const keptMode = (): Observable<Mode | undefined> =>
+    data.directionsMode.kept().pipe(map((kept) => (kept === 'none' ? undefined : kept)));
+
+  const spotNames: Observable<NamedPoint> = defer(() => data.spots.spot).pipe(
+    switchMap((spot) =>
+      (spot.kind === 'address' ? addressLine.pipe(startWith(undefined)) : of(undefined)).pipe(
+        map((line) => spotCardOf(spot, () => line))
+      )
+    ),
+    filter((card) => card !== undefined),
+    map(({ title, at }) => ({ name: title, at }))
+  );
+
   const routing: Observable<Directions> = tripRequests.pipe(
     first((trip) => trip !== undefined),
     switchMap(() => import('#features/directions/abilities/find-route/domain/find-route')),
@@ -940,9 +960,9 @@
       findRoute({
         locate: () => inMemoryLocate(data.position)(),
         plan: lazyPlan,
-        keptMode: () => data.directionsMode.kept(),
+        keptMode,
         now: () => new Date()
-      })({ trips: tripRequests, ends: endChoices, swaps: tripSwaps, modes: modeChoices })
+      })({ trips: tripRequests, ends: endChoices, swaps: tripSwaps, modes: modeChoices, names: spotNames })
     ),
     startWith<Directions>({ kind: 'closed' }),
     shareReplay(1)
@@ -957,11 +977,25 @@
     searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
   );
 
-  const goTo = (name: string, at: TripPoint): void =>
-    tripRequests.next({ from: { kind: 'position' }, to: { kind: 'point', name, at } });
+  const goTo = (name: string, at: TripPoint, mode: Mode | undefined): void =>
+    tripRequests.next({ trip: { from: { kind: 'position' }, to: { kind: 'point', name, at } }, mode });
 
-  const openDirections = ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }): void =>
-    goTo(name, coordinates);
+  const suggestionTo = (destination: TripPoint): Observable<Suggestion> =>
+    suggestMode({ keptMode })({ positions: position, destination });
+
+  const modeSuggested = (suggestion: Suggestion): Mode | undefined =>
+    suggestion.kind === 'estimated' ? suggestion.mode : undefined;
+
+  const goBySuggestion = (name: string, at: TripPoint): void => {
+    suggestionTo(at)
+      .pipe(take(1))
+      .subscribe((suggestion) => goTo(name, at, modeSuggested(suggestion)));
+  };
+
+  const openDirections =
+    ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }) =>
+    (mode: Mode | undefined): void =>
+      goTo(name, coordinates, mode);
 
   const closeDirections = (): void => {
     fieldEdits.next(undefined);
@@ -1358,7 +1392,7 @@
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
       {#snippet directions(place: SavedPlace)}
-        <DirectionsButton onOpen={(): void => openDirections(place)} />
+        <DirectionsButton suggestion={suggestionTo(place.coordinates)} onOpen={openDirections(place)} />
       {/snippet}
       {#snippet saved(place: SavedPlace)}
         <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
@@ -1391,7 +1425,11 @@
       vibrate={data.places.vibrate}
       onSheetHeight={data.sheetHeights.of('spot')}
       closings={data.closing.of('spot').closings}
-    />
+    >
+      {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
+        <DirectionsButton suggestion={suggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+      {/snippet}
+    </SpotCard>
   {/snippet}
   {#snippet districtSheet()}
     <DistrictSheetCard

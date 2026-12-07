@@ -86,3 +86,14 @@ export const IgnoresOtherKeys: Story = {
     expect(selections).toEqual(['bike']);
   }
 };
+
+export const DrawsThePictogramOfEachTab: Story = {
+  args: {
+    pictogram: createRawSnippet((value: () => string) => ({ render: (): string => `<i data-pictogram="${value()}"></i>` }))
+  },
+  play: ({ canvasElement }) => {
+    expect(
+      [...canvasElement.querySelectorAll('[role="tab"] [data-pictogram]')].map((drawn) => drawn.getAttribute('data-pictogram'))
+    ).toEqual(['walk', 'bike', 'car']);
+  }
+};

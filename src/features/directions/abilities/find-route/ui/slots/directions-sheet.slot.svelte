@@ -7,6 +7,7 @@
   import Tabs from '#libraries/design/tabs.svelte';
   import '#libraries/design/tokens.css';
   import type { Mode } from '../../../../domain/mode';
+  import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
   import { summaryOf, tabsOf, type Words } from '../components/directions.presenter';
 
@@ -60,6 +61,9 @@
     >
       <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
         <Tabs label={m.directions_modes()} {tabs} selected={shown.mode} onSelect={onMode}>
+          {#snippet pictogram(mode: Mode)}
+            <ModePictogram {mode} />
+          {/snippet}
           {#if summary !== undefined}
             <p class="time">{summary.duration}</p>
             <p class="arrival">{summary.arrival}</p>
