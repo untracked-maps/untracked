@@ -39,8 +39,7 @@
     tripOf
   } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
-  import { type Suggestion, suggestMode } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
-  import DirectionsButton from '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte';
+  import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
@@ -981,7 +980,9 @@
     tripRequests.next({ trip: { from: { kind: 'position' }, to: { kind: 'point', name, at } }, mode });
 
   const suggestionTo = (destination: TripPoint): Observable<Suggestion> =>
-    suggestMode({ keptMode })({ positions: position, destination });
+    defer(() => import('#features/directions/abilities/suggest-mode/domain/suggest-mode')).pipe(
+      switchMap(({ suggestMode }) => suggestMode({ keptMode })({ positions: position, destination }))
+    );
 
   const modeSuggested = (suggestion: Suggestion): Mode | undefined =>
     suggestion.kind === 'estimated' ? suggestion.mode : undefined;
@@ -1392,7 +1393,11 @@
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
       {#snippet directions(place: SavedPlace)}
-        <DirectionsButton suggestion={suggestionTo(place.coordinates)} onOpen={openDirections(place)} />
+        {#await import(
+          '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
+        ) then { default: DirectionsButton }}
+          <DirectionsButton suggestion={suggestionTo(place.coordinates)} onOpen={openDirections(place)} />
+        {/await}
       {/snippet}
       {#snippet saved(place: SavedPlace)}
         <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
@@ -1427,7 +1432,11 @@
       closings={data.closing.of('spot').closings}
     >
       {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
-        <DirectionsButton suggestion={suggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+        {#await import(
+          '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
+        ) then { default: DirectionsButton }}
+          <DirectionsButton suggestion={suggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+        {/await}
       {/snippet}
     </SpotCard>
   {/snippet}
