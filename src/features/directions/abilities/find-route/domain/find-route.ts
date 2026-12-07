@@ -1,5 +1,19 @@
-import { combineLatest, defer, map, merge, type Observable, of, scan, shareReplay, startWith, switchMap, take } from 'rxjs';
-import { type Itinerary, MODES, type Mode, type Plan } from './itinerary';
+import {
+  combineLatest,
+  defer,
+  ignoreElements,
+  map,
+  merge,
+  type Observable,
+  of,
+  scan,
+  shareReplay,
+  startWith,
+  switchMap,
+  take
+} from 'rxjs';
+import { MODES, type Mode } from '../../../domain/mode';
+import type { Itinerary, Plan } from './itinerary';
 import { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, withEnd } from './trip';
 
 type Located = { readonly kind: 'located'; readonly position: Coordinates };
@@ -15,11 +29,22 @@ type FindRoutePorts = {
   readonly now: () => Date;
 };
 
+type TripAsked = {
+  readonly trip: Trip;
+  readonly mode: Mode | undefined;
+};
+
 type FindRouteInputs = {
-  readonly trips: Observable<Trip | undefined>;
+  readonly trips: Observable<TripAsked | undefined>;
   readonly ends: Observable<ChosenEnd>;
   readonly swaps: Observable<unknown>;
   readonly modes: Observable<Mode>;
+  readonly names: Observable<NamedPoint>;
+};
+
+type NamedPoint = {
+  readonly name: string;
+  readonly at: Coordinates;
 };
 
 type Routes = Partial<Record<Mode, Itinerary>>;
@@ -58,6 +83,17 @@ const endsOf = (trip: Trip, position: Position): Leg => {
   }
   return { trip, ends: 'locating' };
 };
+
+const samePoint = (one: Coordinates, other: Coordinates): boolean =>
+  one.longitude === other.longitude && one.latitude === other.latitude;
+
+const renamed = (end: Endpoint, named: NamedPoint | undefined): Endpoint =>
+  end.kind === 'point' && named !== undefined && samePoint(end.at, named.at) ? { ...end, name: named.name } : end;
+
+const withNames = (shown: Shown, named: NamedPoint | undefined): Shown => ({
+  ...shown,
+  trip: { from: renamed(shown.trip.from, named), to: renamed(shown.trip.to, named) }
+});
 
 const needsPosition = ({ from, to }: Trip): boolean => from.kind === 'position' || to.kind === 'position';
 
@@ -106,8 +142,9 @@ const directionsOf =
   };
 
 const openedWith =
-  (ports: FindRoutePorts, { ends, swaps }: FindRouteInputs, mode$: Observable<Mode>) =>
-  (opened: Trip): Observable<Directions> => {
+  (ports: FindRoutePorts, { ends, swaps, modes, names }: FindRouteInputs, chosen$: Observable<Mode>) =>
+  ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
+    const mode$ = mode === undefined ? chosen$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
     const shown$ = edited(opened, ends, swaps).pipe(
       switchMap((trip) =>
@@ -115,20 +152,25 @@ const openedWith =
       ),
       switchMap(directionsOf(ports))
     );
-    return combineLatest([shown$, mode$]).pipe(map(([shown, mode]): Directions => ({ ...shown, mode })));
+    return combineLatest([shown$, mode$, names.pipe(startWith(undefined))]).pipe(
+      map(([shown, shownMode, named]): Directions => ({ ...withNames(shown, named), mode: shownMode }))
+    );
   };
 
 const findRoute =
   (ports: FindRoutePorts) =>
   (inputs: FindRouteInputs): Observable<Directions> => {
-    const mode$ = merge(
+    const chosen$ = merge(
       ports.keptMode().pipe(
         take(1),
         map((kept) => kept ?? FIRST_MODE)
       ),
       inputs.modes
     ).pipe(shareReplay(1));
-    return inputs.trips.pipe(switchMap((trip) => (trip === undefined ? of(CLOSED) : openedWith(ports, inputs, mode$)(trip))));
+    return merge(
+      chosen$.pipe(ignoreElements()),
+      inputs.trips.pipe(switchMap((asked) => (asked === undefined ? of(CLOSED) : openedWith(ports, inputs, chosen$)(asked))))
+    );
   };
 
-export { type Directions, findRoute };
+export { type Directions, findRoute, type NamedPoint, type TripAsked };

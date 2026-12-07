@@ -1,6 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { Itinerary, Mode } from '../../domain/itinerary';
+import type { Mode } from '../../../../domain/mode';
+import type { Itinerary } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { staircaseEngine } from './staircase-engine';
 

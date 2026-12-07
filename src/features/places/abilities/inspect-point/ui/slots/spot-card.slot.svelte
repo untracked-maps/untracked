@@ -1,5 +1,6 @@
 <script lang="ts">
   import { NEVER, type Observable } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import ButtonLink from '#libraries/design/button-link.svelte';
@@ -23,9 +24,10 @@
     readonly onShare?: (shared: { readonly title: string; readonly at: Coordinates }) => void;
     readonly onCopy: (text: string) => void;
     readonly vibrate: Vibrate;
+    readonly directions?: Snippet<[destination: { readonly name: string; readonly coordinates: Coordinates }]>;
   };
 
-  const { spot, onClose, onSheetHeight, closings = NEVER, onShare, onCopy, vibrate }: Props = $props();
+  const { spot, onClose, onSheetHeight, closings = NEVER, onShare, onCopy, vibrate, directions }: Props = $props();
 
   const uid = $props.id();
 
@@ -57,7 +59,12 @@
             </hgroup>
             <CloseButton label={m.inspect_point_close()} onclick={onClose} />
           </div>
-          <div data-sheet-actions>
+          {#if directions !== undefined}
+            <div class="actions" data-sheet-actions>
+              {@render directions({ name: card.title, coordinates: card.at })}
+            </div>
+          {/if}
+          <div data-sheet-actions={directions === undefined ? '' : undefined}>
             <ButtonLink href={card.reportHref} external tone="soft"><WarningIcon />{m.inspect_point_report()}</ButtonLink>
           </div>
           {#if card.outside}
@@ -85,6 +92,10 @@
   .address {
     user-select: none;
     -webkit-touch-callout: none;
+  }
+
+  .actions {
+    display: grid;
   }
 
   .contribute {

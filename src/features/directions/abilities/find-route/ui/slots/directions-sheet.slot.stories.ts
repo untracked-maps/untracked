@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, Mode } from '../../domain/itinerary';
+import type { Itinerary } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
@@ -61,6 +62,14 @@ export const GivesTheTimeOfEachMode: Story = {
         'Transit 1 h 05',
         'Car 11 min'
       ])
+    );
+  }
+};
+
+export const DrawsTheModeOfEachTab: Story = {
+  play: async () => {
+    await waitFor(() =>
+      expect(new Set(screen.getAllByRole('tab').map((tab) => tab.querySelector('path')?.getAttribute('d'))).size).toBe(4)
     );
   }
 };

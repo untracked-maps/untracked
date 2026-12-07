@@ -1,0 +1,63 @@
+<script lang="ts">
+  import type { Observable } from 'rxjs';
+  import { m } from '#i18n/messages';
+  import '#libraries/design/sheet-action.css';
+  import '#libraries/design/tokens.css';
+  import type { Mode } from '../../../../domain/mode';
+  import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
+  import type { Suggestion } from '../../domain/suggest-mode';
+  import { type ButtonWords, buttonTextOf } from '../components/directions-button.presenter';
+
+  type Props = {
+    readonly suggestion: Observable<Suggestion>;
+    readonly onOpen: (mode: Mode | undefined) => void;
+  };
+
+  const { suggestion, onOpen }: Props = $props();
+
+  const byMode: Readonly<Record<Mode, () => string>> = {
+    walk: m.directions_by_walk,
+    bike: m.directions_by_bike,
+    transit: m.directions_by_transit,
+    car: m.directions_by_car
+  };
+
+  const words: ButtonWords = {
+    minutes: (minutes) => m.directions_minutes({ minutes }),
+    hours: (hours, minutes) => m.directions_hours({ heures: hours, minutes }),
+    open: m.directions_open,
+    about: (duration) => m.directions_about({ temps: duration }),
+    by: (mode) => byMode[mode](),
+    openBy: (by, duration) => m.directions_open_by({ mode: by, temps: duration })
+  };
+
+  const text = $derived(buttonTextOf($suggestion, words));
+</script>
+
+<button type="button" class="sheet-action" aria-label={text.name} onclick={(): void => onOpen(text.mode)}>
+  {#if text.mode === undefined}
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 2.8 21.2 12 12 21.2 2.8 12z" />
+      <path d="M9.5 14.5V11h5M12.5 8.5 15 11l-2.5 2.5" />
+    </svg>
+  {:else}
+    <ModePictogram mode={text.mode} />
+  {/if}
+  <span>{text.shown}</span>
+</button>
+
+<style>
+  button {
+    color: white;
+    background: var(--accent);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  svg {
+    stroke-linecap: round;
+  }
+</style>

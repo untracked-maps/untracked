@@ -1,8 +1,9 @@
 import { BehaviorSubject, from, NEVER, type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type Directions, findRoute } from './find-route';
-import type { Itinerary, Mode } from './itinerary';
-import type { Coordinates, Trip } from './trip';
+import type { Mode } from '../../../domain/mode';
+import { type Directions, findRoute, type TripAsked } from './find-route';
+import type { Itinerary } from './itinerary';
+import type { Coordinates } from './trip';
 
 type FindRoutePorts = Parameters<typeof findRoute>[0];
 
@@ -12,7 +13,7 @@ const BAKERY_AT = { longitude: 2.36, latitude: 48.86 };
 const STATION_AT = { longitude: 2.37, latitude: 48.84 };
 const BAKERY = { kind: 'point', name: 'Boulangerie Lune', at: BAKERY_AT } as const;
 const STATION = { kind: 'point', name: 'Gare de Lyon', at: STATION_AT } as const;
-const TO_BAKERY: Trip = { from: { kind: 'position' }, to: BAKERY };
+const ASKED: TripAsked = { trip: { from: { kind: 'position' }, to: BAKERY }, mode: undefined };
 const NOW = new Date('2026-12-07T14:00:00Z');
 
 const straight = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itinerary> =>
@@ -27,10 +28,11 @@ const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
 });
 
 const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({
-  trips: of(TO_BAKERY),
+  trips: of(ASKED),
   ends: NEVER,
   swaps: NEVER,
   modes: NEVER,
+  names: NEVER,
   ...overrides
 });
 
@@ -90,7 +92,7 @@ describe('find a route from the position of the visitor', () => {
   it('asks for the start when the position is refused', () => {
     expect(last(findRoute(ports({ locate: () => of({ kind: 'permission-denied' }) }))(inputs()))).toEqual({
       kind: 'start-needed',
-      trip: TO_BAKERY,
+      trip: ASKED.trip,
       field: 'from',
       mode: 'walk'
     });
@@ -99,7 +101,7 @@ describe('find a route from the position of the visitor', () => {
   it('asks for the destination when it is the position, refused', () => {
     const shown = last(
       findRoute(ports({ locate: () => of({ kind: 'timeout' }) }))(
-        inputs({ trips: of({ from: BAKERY, to: { kind: 'position' } }) })
+        inputs({ trips: of({ trip: { from: BAKERY, to: { kind: 'position' } }, mode: undefined }) })
       )
     );
     expect(shown?.kind === 'start-needed' ? shown.field : undefined).toBe('to');
@@ -120,7 +122,7 @@ describe('find a route from the position of the visitor', () => {
       asked.push('asked');
       return NEVER;
     };
-    last(findRoute(ports({ locate }))(inputs({ trips: of({ from: STATION, to: BAKERY }) })));
+    last(findRoute(ports({ locate }))(inputs({ trips: of({ trip: { from: STATION, to: BAKERY }, mode: undefined }) })));
     expect(asked).toEqual([]);
   });
 
@@ -151,7 +153,7 @@ describe('find a route between the points chosen', () => {
   });
 
   it('forgets the changes of a trip once another is asked', () => {
-    const trips = new BehaviorSubject<Trip | undefined>(TO_BAKERY);
+    const trips = new BehaviorSubject<TripAsked | undefined>(ASKED);
     const swaps = new Subject<void>();
     const directions = findRoute(ports())(inputs({ trips, swaps }));
     const seen: Directions[] = [];
@@ -159,7 +161,7 @@ describe('find a route between the points chosen', () => {
       seen.push(one);
     });
     swaps.next();
-    trips.next({ from: { kind: 'position' }, to: STATION });
+    trips.next({ trip: { from: { kind: 'position' }, to: STATION }, mode: undefined });
     expect(pathOf(seen.at(-1))).toEqual([HERE, STATION_AT]);
   });
 });
@@ -184,7 +186,7 @@ describe('find a route in the mode chosen', () => {
   });
 
   it('keeps the mode chosen for the next trip', () => {
-    const trips = new BehaviorSubject<Trip | undefined>(TO_BAKERY);
+    const trips = new BehaviorSubject<TripAsked | undefined>(ASKED);
     const modes = new Subject<Mode>();
     const seen: Directions[] = [];
     findRoute(ports())(inputs({ trips, modes })).subscribe((one) => {
@@ -192,7 +194,7 @@ describe('find a route in the mode chosen', () => {
     });
     modes.next('car');
     trips.next(undefined);
-    trips.next(TO_BAKERY);
+    trips.next(ASKED);
     expect(seen.at(-1)).toMatchObject({ mode: 'car' });
   });
 });

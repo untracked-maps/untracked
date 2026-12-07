@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
+import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
 import SpotCard from './spot-card.slot.svelte';
@@ -476,5 +477,17 @@ export const DoesNotSayInspectedSpotIsOutOfTheCitiesCovered: Story = {
   play: async ({ canvas }) => {
     await canvas.findByRole('heading', { name: 'Rue de Rivoli' });
     expect(canvas.queryByText(OUT_OF_AREA)).toBeNull();
+  }
+};
+
+export const OffersTheDirectionsToTheSpotByItsTitle: Story = {
+  args: {
+    spot: of(RIVOLI),
+    directions: createRawSnippet((destination: () => { readonly name: string; readonly coordinates: Coordinates }) => ({
+      render: (): string => `<button type="button">To ${destination().name} at ${destination().coordinates.latitude}</button>`
+    }))
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'To Rue de Rivoli at 48.86061' })).toBeVisible();
   }
 };

@@ -9,9 +9,10 @@
     readonly selected: T;
     readonly onSelect: (value: T) => void;
     readonly children: Snippet;
+    readonly pictogram?: Snippet<[value: T]>;
   };
 
-  const { label, tabs, selected, onSelect, children }: Props = $props();
+  const { label, tabs, selected, onSelect, children, pictogram }: Props = $props();
 
   const uid = $props.id();
 
@@ -43,7 +44,7 @@
       onclick={(): void => onSelect(tab.value)}
       onkeydown={moved(index)}
     >
-      <span class="label">{tab.label}</span>
+      <span class="label">{@render pictogram?.(tab.value)}{tab.label}</span>
       <span class="detail">{tab.detail}</span>
     </button>
   {/each}
@@ -85,6 +86,9 @@
   }
 
   .label {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
     font-weight: var(--font-weight-strong);
   }
 

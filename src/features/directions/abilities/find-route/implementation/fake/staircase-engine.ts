@@ -1,5 +1,6 @@
 import { type Observable, of } from 'rxjs';
-import type { Itinerary, Leg, Mode, Plan } from '../../domain/itinerary';
+import type { Mode } from '../../../../domain/mode';
+import type { Itinerary, Leg, Plan } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 
 type Corners = readonly [Coordinates, Coordinates, Coordinates, Coordinates, Coordinates];

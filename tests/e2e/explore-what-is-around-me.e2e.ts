@@ -21,6 +21,8 @@ const WALK_TIME = /^Walk \d+ min$/u;
 
 const TRIP_FROM_POSITION = /&from=position&to=/u;
 
+const DIRECTIONS_WITH_TIME = /^Directions (?:on foot|by bike|by transit|by car), (?:≈\s)?\d/u;
+
 const spotCardIn = (page: Page): Locator =>
   page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close the card' }) });
 
@@ -51,7 +53,7 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
   });
 
   await journey.step('asks for directions to the bakery, then closes them', async () => {
-    await page.getByRole('button', { name: 'Directions', exact: true }).click();
+    await page.getByRole('button', { name: DIRECTIONS_WITH_TIME }).click();
     await expect(page.getByRole('tab', { name: WALK_TIME })).toBeVisible();
     await expect(page).toHaveURL(TRIP_FROM_POSITION);
     await page.keyboard.press('Escape');
