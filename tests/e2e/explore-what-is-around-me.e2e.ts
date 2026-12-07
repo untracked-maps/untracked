@@ -17,6 +17,10 @@ const zoomedOut = (page: Page, times: number): Promise<void> =>
 
 const WITH_ITS_DISTANCE = /\d k?m$/u;
 
+const WALK_TIME = /^Walk \d+ min$/u;
+
+const TRIP_FROM_POSITION = /&from=position&to=/u;
+
 const spotCardIn = (page: Page): Locator =>
   page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close the card' }) });
 
@@ -43,6 +47,15 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
 
   await journey.step('opens a bakery of the list', async () => {
     await bakeries.getByRole('button', { name: NOEL }).click();
+    await expect(page.getByRole('heading', { name: NOEL })).toBeVisible();
+  });
+
+  await journey.step('asks for directions to the bakery, then closes them', async () => {
+    await page.getByRole('button', { name: 'Directions', exact: true }).click();
+    await expect(page.getByRole('tab', { name: WALK_TIME })).toBeVisible();
+    await expect(page).toHaveURL(TRIP_FROM_POSITION);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('tab', { name: WALK_TIME })).toBeHidden();
     await expect(page.getByRole('heading', { name: NOEL })).toBeVisible();
   });
 
