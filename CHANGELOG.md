@@ -1,3 +1,9 @@
+# [1.62.0](https://github.com/untracked-maps/untracked/compare/v1.61.0...v1.62.0) (2026-12-07)
+
+### Features
+
+* suggest a mode and its time on the directions button ([#353](https://github.com/untracked-maps/untracked/issues/353)) ([d51d7a7](https://github.com/untracked-maps/untracked/commit/d51d7a76779aa8d29efc37b06822bd40a61820a3)), closes [#46](https://github.com/untracked-maps/untracked/issues/46) [#351](https://github.com/untracked-maps/untracked/issues/351)
+
 # [1.61.0](https://github.com/untracked-maps/untracked/compare/v1.60.0...v1.61.0) (2026-12-07)
 
 ### Features
