@@ -1,7 +1,9 @@
 import { BehaviorSubject, type Observable, of, Subject, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Mode } from '../../../domain/mode';
-import { type Coordinates, type Suggestion, suggestMode } from './suggest-mode';
+import { type Suggestion, suggestMode } from './suggest-mode';
+
+type Coordinates = Parameters<ReturnType<typeof suggestMode>>[0]['destination'];
 
 const EARTH_RADIUS = 6_371_008.8;
 

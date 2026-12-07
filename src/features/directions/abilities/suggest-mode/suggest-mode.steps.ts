@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
-import { type Coordinates, type Suggestion, suggestMode } from './domain/suggest-mode';
+import { type Suggestion, suggestMode } from './domain/suggest-mode';
+
+type Coordinates = Parameters<ReturnType<typeof suggestMode>>[0]['destination'];
 
 type SuggestModeWorld = World & {
   lastMode?: Mode;

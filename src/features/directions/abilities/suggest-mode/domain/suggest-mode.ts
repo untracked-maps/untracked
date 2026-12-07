@@ -88,4 +88,4 @@ const suggestMode =
       distinctUntilChanged(sameSuggestion)
     );
 
-export { type Coordinates, type Suggestion, suggestMode };
+export { type Suggestion, suggestMode };
