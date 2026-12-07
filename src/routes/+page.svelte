@@ -984,6 +984,11 @@
       switchMap(({ suggestMode }) => suggestMode({ keptMode })({ positions: position, destination }))
     );
 
+  const UNKNOWN_SUGGESTION: Suggestion = { kind: 'unknown' };
+
+  const shownSuggestionTo = (destination: TripPoint): Observable<Suggestion> =>
+    suggestionTo(destination).pipe(startWith(UNKNOWN_SUGGESTION));
+
   const modeSuggested = (suggestion: Suggestion): Mode | undefined =>
     suggestion.kind === 'estimated' ? suggestion.mode : undefined;
 
@@ -1396,7 +1401,7 @@
         {#await import(
           '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={suggestionTo(place.coordinates)} onOpen={openDirections(place)} />
+          <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(place)} />
         {/await}
       {/snippet}
       {#snippet saved(place: SavedPlace)}
@@ -1435,7 +1440,7 @@
         {#await import(
           '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={suggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+          <DirectionsButton suggestion={shownSuggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
         {/await}
       {/snippet}
     </SpotCard>
