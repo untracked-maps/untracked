@@ -84,7 +84,7 @@ describe('find a route to a spot named later', () => {
     expect(lastOf({ names: of({ name: NAME, at: AT_HOME }) })).toMatchObject({ trip: { from: { kind: 'position' } } });
   });
 
-  it('keeps the routes computed', () => {
+  it('does not compute the routes again when the spot is named', () => {
     const computed: Mode[] = [];
     watched({
       plan: (from, to, mode, departure) => {

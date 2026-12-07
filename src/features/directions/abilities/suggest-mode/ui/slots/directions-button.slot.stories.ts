@@ -4,6 +4,8 @@ import { expect, screen, userEvent } from 'storybook/test';
 import type { Mode } from '../../../../domain/mode';
 import DirectionsButton from './directions-button.slot.svelte';
 
+const BIKE_DRAWING = /^M6 11a4 4 0 1 1 0 8/u;
+
 const ONLY_DIRECTIONS = /^\s*Directions\s*$/u;
 
 const meta: Meta<typeof DirectionsButton> = {
@@ -52,7 +54,7 @@ export const ShowsHoursByCar: Story = {
 export const DrawsTheModeSuggested: Story = {
   args: { suggestion: of({ kind: 'estimated', mode: 'bike', minutes: 16 }) },
   play: () => {
-    expect(screen.getByRole('button').querySelector('.pictogram')).not.toBeNull();
+    expect(screen.getByRole('button').querySelector('.pictogram path')?.getAttribute('d')).toMatch(BIKE_DRAWING);
   }
 };
 
