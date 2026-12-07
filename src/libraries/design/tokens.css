@@ -50,6 +50,7 @@
   --segment-height: 2rem;
   --control-height: 2.5rem;
   --control-size: 3rem;
+  --top-bar-size: var(--control-size);
   --reading-width: 40rem;
   --lift: 0;
   --floats: visible;

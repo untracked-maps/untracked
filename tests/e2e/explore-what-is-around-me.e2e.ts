@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { journey, openedByTheLouvre, searchField, sheetOf, theMap } from './journey';
 
 const BAKERIES_NEAR_YOU = /^Bakeries near you/u;
@@ -17,9 +17,11 @@ const zoomedOut = (page: Page, times: number): Promise<void> =>
 
 const WITH_ITS_DISTANCE = /\d k?m$/u;
 
+const spotCardIn = (page: Page): Locator =>
+  page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close the card' }) });
+
 journey('a visitor wants to explore what is around them', async ({ page }) => {
   const bakeries = sheetOf(page, 'Bakeries');
-  const spotCard = page.getByRole('region').filter({ has: page.getByRole('button', { name: 'Close the card' }) });
 
   await journey.step('opens the map', async () => {
     await openedByTheLouvre(page);
@@ -51,12 +53,12 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
 
   await journey.step('inspects a spot of the map', async () => {
     await theMap(page).press('Enter');
-    await expect(spotCard).toBeVisible();
+    await expect(spotCardIn(page)).toBeVisible();
   });
 
   await journey.step('closes the spot first with the back button', async () => {
     await page.goBack();
-    await expect(spotCard).toBeHidden();
+    await expect(spotCardIn(page)).toBeHidden();
     await expect(bakeries).toBeVisible();
   });
 
