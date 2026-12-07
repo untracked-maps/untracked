@@ -30,7 +30,6 @@
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import type { Directions } from '#features/directions/abilities/find-route/domain/find-route';
-  import type { Mode } from '#features/directions/abilities/find-route/domain/itinerary';
   import type { ChosenEnd, Field, Trip, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
@@ -41,6 +40,7 @@
   } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import DirectionsButton from '#features/directions/abilities/find-route/ui/slots/directions-button.slot.svelte';
+  import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
   import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';

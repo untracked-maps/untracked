@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
+import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute } from './domain/find-route';
-import type { Itinerary, Mode } from './domain/itinerary';
+import type { Itinerary } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Endpoint, Field, Trip } from './domain/trip';
 import { fragmentOfTrip, tripOfFragment } from './domain/trip-fragment';
 

@@ -1,7 +1,8 @@
 import { BehaviorSubject, from, NEVER, type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute } from './find-route';
-import type { Itinerary, Mode } from './itinerary';
+import type { Itinerary } from './itinerary';
 import type { Coordinates, Trip } from './trip';
 
 type FindRoutePorts = Parameters<typeof findRoute>[0];

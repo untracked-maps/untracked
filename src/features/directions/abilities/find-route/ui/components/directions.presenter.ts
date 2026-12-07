@@ -1,10 +1,10 @@
+import { MODES, type Mode } from '../../../../domain/mode';
+import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
-import { type Itinerary, MODES, type Mode } from '../../domain/itinerary';
+import type { Itinerary } from '../../domain/itinerary';
 import type { Coordinates, Endpoint, Trip } from '../../domain/trip';
 
-type Words = {
-  readonly minutes: (minutes: number) => string;
-  readonly hours: (hours: number, minutes: string) => string;
+type Words = DurationWords & {
   readonly arrival: (time: string, distance: string) => string;
 };
 
@@ -19,7 +19,6 @@ type Summary = {
 };
 
 const MILLISECONDS_PER_MINUTE = 60_000;
-const MINUTES_PER_HOUR = 60;
 const METRES_UP_TO = 950;
 const TENTHS_UP_TO = 9500;
 const METRES_PER_KILOMETRE = 1000;
@@ -28,12 +27,7 @@ const ROUNDED_METRES = 10;
 const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
-const durationText = (route: Itinerary, words: Words): string => {
-  const minutes = minutesOf(route);
-  return minutes < MINUTES_PER_HOUR
-    ? words.minutes(minutes)
-    : words.hours(Math.floor(minutes / MINUTES_PER_HOUR), String(minutes % MINUTES_PER_HOUR).padStart(2, '0'));
-};
+const durationText = (route: Itinerary, words: Words): string => durationIn(minutesOf(route), words);
 
 const lengthIn = (locale: string, unit: 'meter' | 'kilometer', value: number, digits: number): string =>
   value.toLocaleString(locale, { style: 'unit', unit, minimumFractionDigits: digits, maximumFractionDigits: digits });

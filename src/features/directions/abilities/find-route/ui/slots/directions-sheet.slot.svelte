@@ -6,8 +6,8 @@
   import { closedWhenAsked } from '#libraries/design/closable';
   import Tabs from '#libraries/design/tabs.svelte';
   import '#libraries/design/tokens.css';
+  import type { Mode } from '../../../../domain/mode';
   import type { Directions } from '../../domain/find-route';
-  import type { Mode } from '../../domain/itinerary';
   import { summaryOf, tabsOf, type Words } from '../components/directions.presenter';
 
   type Props = {

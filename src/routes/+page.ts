@@ -1,6 +1,6 @@
 import { EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
-import { MODES, type Mode } from '#features/directions/abilities/find-route/domain/itinerary';
+import { MODES, type Mode } from '#features/directions/domain/mode';
 import { BASEMAPS, type Basemap, chooseBasemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
 import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implementation/ign/ign-orthophotos';
 import { linkInUrl, linkKept, placesLinked, pointsLinked } from '#features/map/abilities/keep-view-in-url/domain/followed-link';

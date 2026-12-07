@@ -1,5 +1,6 @@
 import { combineLatest, defer, map, merge, type Observable, of, scan, shareReplay, startWith, switchMap, take } from 'rxjs';
-import { type Itinerary, MODES, type Mode, type Plan } from './itinerary';
+import { MODES, type Mode } from '../../../domain/mode';
+import type { Itinerary, Plan } from './itinerary';
 import { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, withEnd } from './trip';
 
 type Located = { readonly kind: 'located'; readonly position: Coordinates };
