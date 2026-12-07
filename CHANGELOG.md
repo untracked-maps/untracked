@@ -1,3 +1,9 @@
+# [1.61.0](https://github.com/untracked-maps/untracked/compare/v1.60.0...v1.61.0) (2026-12-07)
+
+### Features
+
+* ask for directions to a place, by four modes ([#349](https://github.com/untracked-maps/untracked/issues/349)) ([d38b549](https://github.com/untracked-maps/untracked/commit/d38b549cb58dc130368c3c6646dfb698a97c1b90)), closes [#46](https://github.com/untracked-maps/untracked/issues/46) [#348](https://github.com/untracked-maps/untracked/issues/348)
+
 # [1.60.0](https://github.com/untracked-maps/untracked/compare/v1.59.0...v1.60.0) (2026-12-06)
 
 ### Features
