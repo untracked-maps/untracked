@@ -125,3 +125,27 @@ describe('the suggestion over time', () => {
     expect(seen).toStrictEqual([]);
   });
 });
+
+describe('the time suggested in Paris', () => {
+  const lune: Coordinates = { longitude: 2.36, latitude: 48.86 };
+
+  const suggestedTo = (position: Coordinates): readonly Suggestion[] => {
+    const seen: Suggestion[] = [];
+    suggestMode({ keptMode: () => of(undefined) })({ positions: of(position), destination: lune }).subscribe((suggestion) => {
+      seen.push(suggestion);
+    });
+    return seen;
+  };
+
+  it('measures a kilometre to the north', () => {
+    expect(suggestedTo({ longitude: 2.36, latitude: 48.869 })).toStrictEqual([
+      { kind: 'estimated', mode: 'walk', minutes: 16 }
+    ]);
+  });
+
+  it('measures a kilometre to the east', () => {
+    expect(suggestedTo({ longitude: 2.3737, latitude: 48.86 })).toStrictEqual([
+      { kind: 'estimated', mode: 'walk', minutes: 16 }
+    ]);
+  });
+});
