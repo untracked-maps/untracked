@@ -1,0 +1,50 @@
+import type { Observable } from 'rxjs';
+import { type RunHelpers, TestScheduler } from 'rxjs/testing';
+import { describe, expect, it } from 'vitest';
+import { keepViewInUrl } from './keep-view-in-url';
+import type { MapView } from './view-fragment';
+
+const EIFFEL_TOWER: MapView = { center: { longitude: 2.294_48, latitude: 48.858_37 }, zoom: 17 };
+const VIEW = 'map=17/48.85837/2.29448';
+const TRIP = 'from=position';
+const BOTH = `${VIEW}&${TRIP}`;
+
+type Timeline = {
+  readonly steps: string;
+  readonly kept: boolean;
+  readonly extras: string;
+};
+
+const written = (expected: string, values: Readonly<Record<string, string>>, timeline: Timeline): void => {
+  new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, hot, expectObservable }: RunHelpers) => {
+    const kept$: Observable<string> = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
+      hot('v', { v: EIFFEL_TOWER }),
+      hot(timeline.steps),
+      hot('k', { k: timeline.kept }),
+      hot(timeline.extras, { e: TRIP, n: '' })
+    );
+    expectObservable(kept$).toBe(expected, values);
+  });
+};
+
+describe('keep view in URL, beside an extra part', () => {
+  it('writes the extra part after the view', () => {
+    written('300ms f', { f: BOTH }, { steps: '', kept: false, extras: 'e' });
+  });
+
+  it('writes the extra part even while a link is kept', () => {
+    written('300ms f', { f: BOTH }, { steps: '', kept: true, extras: 'e' });
+  });
+
+  it('writes the view alone once the extra part goes', () => {
+    written('300ms e 100ms f', { e: BOTH, f: VIEW }, { steps: '', kept: false, extras: 'e 400ms n' });
+  });
+
+  it('writes the extra part on the entry the history stepped to', () => {
+    written('300ms f 99ms f', { f: BOTH }, { steps: '400ms s', kept: true, extras: 'e' });
+  });
+
+  it('does not write the same extra part twice', () => {
+    written('300ms f', { f: BOTH }, { steps: '', kept: false, extras: 'e 400ms e' });
+  });
+});

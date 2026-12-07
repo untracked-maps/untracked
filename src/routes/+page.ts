@@ -1,5 +1,6 @@
 import { EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
+import { MODES, type Mode } from '#features/directions/abilities/find-route/domain/itinerary';
 import { BASEMAPS, type Basemap, chooseBasemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
 import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implementation/ign/ign-orthophotos';
 import { linkInUrl, linkKept, placesLinked, pointsLinked } from '#features/map/abilities/keep-view-in-url/domain/followed-link';
@@ -380,6 +381,7 @@ type Loaded = SheetSections & {
   readonly zone: Zone;
   readonly layers: MapLayers;
   readonly openingNotices: Readonly<Record<OpeningNotice, KeptOnDevice<boolean>>>;
+  readonly directionsMode: KeptOnDevice<Mode>;
   readonly search: SearchSources;
   readonly notices: Notices;
   readonly sheetHeights: TallestSheet;
@@ -452,6 +454,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     links: sharedLinks(places, spots, notices),
     placesShown: placesShownBeside(covered, places),
     layers: mapLayers(theme.colourScheme),
-    openingNotices: openingNotices()
+    openingNotices: openingNotices(),
+    directionsMode: keptChoice('untracked-maps.directions-mode', MODES)
   };
 };

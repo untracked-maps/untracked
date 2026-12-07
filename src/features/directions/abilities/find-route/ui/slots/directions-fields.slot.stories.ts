@@ -1,0 +1,133 @@
+import type { Meta, StoryObj } from '@storybook/sveltekit';
+import { of } from 'rxjs';
+import { expect, screen, userEvent } from 'storybook/test';
+import { createRawSnippet } from 'svelte';
+import type { Directions } from '../../domain/find-route';
+import type { Field } from '../../domain/trip';
+import DirectionsFields from './directions-fields.slot.svelte';
+
+const TO_BAKERY: Directions = {
+  kind: 'locating',
+  mode: 'walk',
+  trip: {
+    from: { kind: 'position' },
+    to: { kind: 'point', name: 'Boulangerie Lune', at: { longitude: 2.36, latitude: 48.86 } }
+  }
+};
+
+const EDITOR = createRawSnippet((field: () => Field) => ({
+  render: (): string => `<p>Typing the ${field()}</p>`
+}));
+
+const meta: Meta<typeof DirectionsFields> = {
+  component: DirectionsFields,
+  args: {
+    directions: of(TO_BAKERY),
+    editing: of(undefined),
+    editor: EDITOR,
+    onEdit: (): void => undefined,
+    onSwap: (): void => undefined,
+    onClose: (): void => undefined
+  }
+};
+
+export default meta;
+
+type Story = StoryObj<typeof DirectionsFields>;
+
+export const StartsFromThePositionOfTheVisitor: Story = {
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Start Your position' })).toBeVisible();
+  }
+};
+
+export const GoesToThePlace: Story = {
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Destination Boulangerie Lune' })).toBeVisible();
+  }
+};
+
+export const NamesThePointChosenAsTheStart: Story = {
+  args: {
+    directions: of<Directions>({
+      ...TO_BAKERY,
+      trip: {
+        from: { kind: 'point', name: 'Gare de Lyon', at: { longitude: 2.37, latitude: 48.84 } },
+        to: { kind: 'position' }
+      }
+    })
+  },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Start Gare de Lyon' })).toBeVisible();
+  }
+};
+
+export const ShowsNothingWhileClosed: Story = {
+  args: { directions: of<Directions>({ kind: 'closed' }) },
+  play: async () => {
+    await expect(screen.queryByRole('search')).not.toBeInTheDocument();
+  }
+};
+
+export const ShowsTheFieldBeingTypedIn: Story = {
+  args: { editing: of<Field | undefined>('to') },
+  play: async () => {
+    await expect(screen.getByText('Typing the to')).toBeVisible();
+  }
+};
+
+const edited: Field[] = [];
+
+export const TypesTheStart: Story = {
+  args: {
+    onEdit: (field: Field): void => {
+      edited.push(field);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Start Your position' }));
+    expect(edited).toEqual(['from']);
+  }
+};
+
+const editedDestination: Field[] = [];
+
+export const TypesTheDestination: Story = {
+  args: {
+    onEdit: (field: Field): void => {
+      editedDestination.push(field);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Destination Boulangerie Lune' }));
+    expect(editedDestination).toEqual(['to']);
+  }
+};
+
+const swapped: string[] = [];
+
+export const SwapsTheStartAndTheDestination: Story = {
+  args: {
+    onSwap: (): void => {
+      swapped.push('swapped');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Swap start and destination' }));
+    expect(swapped).toEqual(['swapped']);
+  }
+};
+
+const closed: string[] = [];
+
+export const GoesBackToThePlace: Story = {
+  args: {
+    onClose: (): void => {
+      closed.push('closed');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the place' }));
+    expect(closed).toEqual(['closed']);
+  }
+};

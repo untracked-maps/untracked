@@ -1,0 +1,149 @@
+# Feature: Find a route
+
+> The visitor wants to go to a place they found.
+> They get a route from where they are, on foot, by bike, by transit and by
+> car, with how long each takes, and can change the start or the destination.
+
+## Rule: A route starts from the position of the visitor
+
+### Scenario: The position of the visitor is known
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route starts at longitude 2.3499 and latitude 48.853
+- And the route ends at longitude 2.36 and latitude 48.86
+- And the start is "the position of the visitor"
+
+### Scenario: The position of the visitor is on its way
+
+- Given the position of the visitor has not arrived yet
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor is told that the route is being computed
+
+### Scenario: The position of the visitor arrives
+
+- Given the position of the visitor has not arrived yet
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the position of the visitor arrives at longitude 2.3499 and latitude 48.853
+- Then the route starts at longitude 2.3499 and latitude 48.853
+- And the route ends at longitude 2.36 and latitude 48.86
+
+## Rule: Without the position of the visitor, the visitor chooses where to start
+
+### Scenario: The visitor refuses to share their position
+
+- Given the visitor refuses to share their position
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor is asked to choose where to start
+
+### Scenario: The device cannot find the position
+
+- Given the device cannot find the position of the visitor
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor is asked to choose where to start
+
+### Scenario: The position does not arrive in time
+
+- Given the position of the visitor does not arrive in time
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor is asked to choose where to start
+
+### Scenario: The visitor chooses where to start
+
+- Given the visitor refuses to share their position
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to start from "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route starts at longitude 2.3734 and latitude 48.8443
+- And the route ends at longitude 2.36 and latitude 48.86
+
+## Rule: Every mode is computed at once
+
+### Scenario: The visitor gets a time for each mode
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 25 |
+  | bike | 9 |
+  | transit | 14 |
+  | car | 11 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "walk" takes 25 minutes
+- And the route "bike" takes 9 minutes
+- And the route "transit" takes 14 minutes
+- And the route "car" takes 11 minutes
+
+## Rule: The visitor changes the start or the destination
+
+### Scenario: The visitor chooses another destination
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to go to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route starts at longitude 2.3499 and latitude 48.853
+- And the route ends at longitude 2.3734 and latitude 48.8443
+
+### Scenario: The visitor swaps the start and the destination
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor swaps the start and the destination
+- Then the route starts at longitude 2.36 and latitude 48.86
+- And the route ends at longitude 2.3499 and latitude 48.853
+- And the start is "Boulangerie Lune"
+- And the destination is "the position of the visitor"
+
+## Rule: The mode last chosen is kept
+
+### Scenario: A first route is on foot
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route shown is "walk"
+
+### Scenario: The visitor chose the bike last time
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "bike"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route shown is "bike"
+
+### Scenario: The visitor chooses the car
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "car"
+- Then the route shown is "car"
+
+### Scenario: The next route keeps the car
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "car"
+- And the visitor closes the directions
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route shown is "car"
+
+## Rule: The page address holds the trip, never the position of the visitor
+
+### Scenario: The address names the position of the visitor as a word
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the address of the page holds "from=position"
+- And the address of the page does not hold "2.3499"
+
+### Scenario: Opening the address again gives the same trip
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the page was opened at the address "to=48.86,2.36,Boulangerie Lune&from=position"
+- When the visitor opens the page
+- Then the route starts at longitude 2.3499 and latitude 48.853
+- And the route ends at longitude 2.36 and latitude 48.86
+
+### Scenario: Closing the directions takes the trip out of the address
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor closes the directions
+- Then the address of the page holds no trip

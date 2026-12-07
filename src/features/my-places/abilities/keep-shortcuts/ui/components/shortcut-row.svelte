@@ -96,9 +96,7 @@
       >
         <span class={['round', item.place !== undefined && 'defined']}><ShortcutIcon drawn={item.drawn} /></span>
         <span class="name">{item.name}</span>
-        {#if item.place === undefined}
-          <span class="add">{m.shortcuts_add()}</span>
-        {/if}
+        <span class="add">{item.place === undefined ? m.shortcuts_add() : m.shortcuts_directions()}</span>
       </button>
     </li>
   {/each}

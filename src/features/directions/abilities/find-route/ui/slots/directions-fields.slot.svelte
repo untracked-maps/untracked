@@ -1,0 +1,147 @@
+<script lang="ts">
+  import type { Observable } from 'rxjs';
+  import type { Snippet } from 'svelte';
+  import { m } from '#i18n/messages';
+  import '#libraries/design/tokens.css';
+  import type { Directions } from '../../domain/find-route';
+  import type { Field } from '../../domain/trip';
+  import { nameOf } from '../components/directions.presenter';
+
+  type Props = {
+    readonly directions: Observable<Directions>;
+    readonly editing: Observable<Field | undefined>;
+    readonly editor: Snippet<[Field]>;
+    readonly onEdit: (field: Field) => void;
+    readonly onSwap: () => void;
+    readonly onClose: () => void;
+  };
+
+  const { directions, editing, editor, onEdit, onSwap, onClose }: Props = $props();
+
+  const trip = $derived($directions.kind === 'closed' ? undefined : $directions.trip);
+</script>
+
+{#if trip !== undefined}
+  {#if $editing === undefined}
+    <search class="fields" aria-label={m.directions_fields()}>
+      <button type="button" class="back" aria-label={m.directions_back()} onclick={onClose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <div class="ends">
+        <button type="button" class="end" onclick={(): void => onEdit('from')}>
+          <span class="mark start" aria-hidden="true"></span>
+          <span class="visually-hidden">{m.directions_from()}</span>
+          {nameOf(trip.from, m.directions_your_position())}
+        </button>
+        <button type="button" class="end" onclick={(): void => onEdit('to')}>
+          <span class="mark destination" aria-hidden="true"></span>
+          <span class="visually-hidden">{m.directions_to()}</span>
+          {nameOf(trip.to, m.directions_your_position())}
+        </button>
+      </div>
+      <button type="button" class="swap" aria-label={m.directions_swap()} onclick={onSwap}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5" />
+        </svg>
+      </button>
+    </search>
+  {:else}
+    {@render editor($editing)}
+  {/if}
+{/if}
+
+<style>
+  .fields {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    inline-size: min(27.5rem, 100%);
+    block-size: 5.5rem;
+    padding: var(--space-1);
+    pointer-events: auto;
+    background: var(--surface);
+    border-radius: 1.375rem;
+    box-shadow: var(--shadow-float);
+  }
+
+  .ends {
+    display: grid;
+  }
+
+  .ends > * + * {
+    box-shadow: inset 0 1px var(--line);
+  }
+
+  .end {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding-inline: var(--space-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: inherit;
+    color: var(--text);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .mark {
+    flex-shrink: 0;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+  }
+
+  .start {
+    border: 2.5px solid var(--text);
+  }
+
+  .destination {
+    background: var(--text);
+  }
+
+  .back,
+  .swap {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    color: var(--text);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+</style>

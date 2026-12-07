@@ -27,6 +27,8 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   'restore window': 'restore window',
   'import window': 'import window',
   'map menu': 'map menu',
+  'directions field': 'directions field',
+  directions: 'directions',
   'categories editor': 'categories editor',
   'place window': 'place window',
   spot: 'spot',

@@ -266,12 +266,12 @@
   @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
     .sheet {
       position: fixed;
-      inset-block-start: calc(var(--edge) + var(--control-size) + var(--space-4));
+      inset-block-start: calc(var(--edge) + var(--top-bar-size) + var(--space-4));
       inset-inline-start: var(--edge);
       z-index: 1;
       box-sizing: border-box;
       inline-size: min(25rem, 58vw - 1rem);
-      max-block-size: calc(100dvh - 2 * var(--edge) - var(--control-size) - var(--space-4));
+      max-block-size: calc(100dvh - 2 * var(--edge) - var(--top-bar-size) - var(--space-4));
       overflow-y: auto;
       overscroll-behavior: contain;
       color: var(--text);

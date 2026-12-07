@@ -5,7 +5,7 @@ const STORIES: readonly string[] = ['[.](?:stories|story)[.]ts$', '[.]story[.]sv
 const MAP_DRAWING: readonly string[] = [
   '^src/features/map/ui/(?:components|slots)/',
   '^src/features/map/abilities/[^/]+/ui/(?:components|slots)/',
-  '^src/features/(?:places|search|my-places)/abilities/[^/]+/ui/components/',
+  '^src/features/(?:places|search|my-places|directions)/abilities/[^/]+/ui/components/',
   '^src/features/map/abilities/[^/]+/implementation/(?:maplibre|ign|openfreemap)/',
   '^src/routes/[+]page[.]svelte$'
 ];

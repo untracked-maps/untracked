@@ -34,6 +34,7 @@
     readonly locale?: string;
     readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
     readonly mark?: Snippet<[SavedList]>;
+    readonly label?: string;
   };
 
   const {
@@ -52,16 +53,17 @@
     focusings = NEVER,
     locale = getLocale(),
     typedHints = (): Observable<string> => NEVER,
-    mark
+    mark,
+    label
   }: Props = $props();
 
-  const labels = {
-    field: m.search_places_label(),
+  const labels = $derived({
+    field: label ?? m.search_places_label(),
     clear: m.search_places_clear(),
     options: m.search_places_places()
-  };
+  });
 
-  const hints = { long: m.search_places_label(), short: m.search_places_hint_short() };
+  const hints = $derived({ long: label ?? m.search_places_label(), short: label ?? m.search_places_hint_short() });
 
   const places: Observable<readonly Found[]> = $derived(search.pipe(map(placesOf)));
 

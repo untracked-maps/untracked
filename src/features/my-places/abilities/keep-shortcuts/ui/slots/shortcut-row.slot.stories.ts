@@ -61,11 +61,11 @@ export default meta;
 
 type Story = StoryObj<typeof ShortcutRow>;
 
-const HOME = { name: 'Home, Grand Palais' };
+const HOME = { name: 'Home: directions to Grand Palais' };
 
 const SHIFT_F10 = ['{Shift>}', '{F10}', '{/Shift}'].join('');
 
-const FOOT_BUTTON = { name: 'Foot, Grand Palais' };
+const FOOT_BUTTON = { name: 'Foot: directions to Grand Palais' };
 
 const pause = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => {
@@ -94,13 +94,13 @@ export const NamesTheRowOfShortcuts: Story = {
   }
 };
 
-export const ShowsHomeWorkTheirOwnThenNew: Story = {
+export const ShowsHomeWorkTheirOwnThenNewWithWhatEachDoes: Story = {
   play: async ({ canvas }) => {
     await canvas.findByRole('list');
     expect(canvas.getAllByRole('button').map((shown) => shown.textContent?.trim())).toEqual([
-      'Home',
+      'Home Directions',
       'Work Add',
-      'Foot',
+      'Foot Directions',
       'New'
     ]);
   }

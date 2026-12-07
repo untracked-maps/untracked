@@ -23,6 +23,7 @@
     readonly vibrate: (milliseconds: number) => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
+    readonly covered?: boolean;
     readonly typed?: Observable<string | undefined>;
     readonly first?: Snippet;
     readonly hours?: Snippet;
@@ -30,6 +31,7 @@
     readonly glance?: Snippet;
     readonly photos?: Snippet<[name: string]>;
     readonly save?: Snippet<[place: SheetPlace]>;
+    readonly directions?: Snippet<[place: SheetPlace]>;
     readonly saved?: Snippet<[place: SheetPlace]>;
     readonly onShare?: (shared: {
       readonly title: string;
@@ -45,6 +47,7 @@
     vibrate,
     onSheetHeight,
     closings = NEVER,
+    covered = false,
     onShare,
     typed = NEVER,
     first,
@@ -53,6 +56,7 @@
     glance,
     photos,
     save,
+    directions,
     saved
   }: Props = $props();
 
@@ -76,6 +80,7 @@
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
+      {covered}
       {onClose}
       onHeight={onSheetHeight}
     >
@@ -101,7 +106,7 @@
               <CloseButton label={m.place_sheet_close()} onclick={onClose} />
             </div>
           </div>
-          <PlaceActions {place} {save} />
+          <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
           {@render first?.()}

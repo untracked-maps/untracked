@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import type { Directions } from '../../domain/find-route';
+import type { Itinerary } from '../../domain/itinerary';
+import type { Trip } from '../../domain/trip';
+import { summaryOf, type Words } from './directions.presenter';
+
+const WORDS: Words = {
+  minutes: (minutes) => `${minutes} min`,
+  hours: (hours, minutes) => `${hours} h ${minutes}`,
+  arrival: (time, distance) => `Arrivée ${time} · ${distance}`
+};
+
+const TRIP: Trip = {
+  from: { kind: 'position' },
+  to: { kind: 'point', name: 'Boulangerie Lune', at: { longitude: 2.36, latitude: 48.86 } }
+};
+
+const DEPARTURE = new Date(2026, 11, 7, 14, 14);
+
+const SECONDS = 1000;
+
+const routeOf = (seconds: number, distance: number): Itinerary => ({
+  departure: DEPARTURE,
+  arrival: new Date(DEPARTURE.getTime() + seconds * SECONDS),
+  distance,
+  legs: [
+    {
+      mode: 'walk',
+      path: [TRIP.to.kind === 'point' ? TRIP.to.at : { longitude: 0, latitude: 0 }, { longitude: 2.37, latitude: 48.87 }]
+    }
+  ]
+});
+
+const walking = (route: Itinerary): Directions => ({ kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: route } });
+
+const spaced = (text: string | undefined): string | undefined => text?.replaceAll(/\s/gu, ' ');
+
+const summary = (
+  seconds: number,
+  distance: number
+): { readonly duration: string | undefined; readonly arrival: string | undefined } => {
+  const shown = summaryOf(walking(routeOf(seconds, distance)), WORDS, 'fr');
+  return { duration: spaced(shown?.duration), arrival: spaced(shown?.arrival) };
+};
+
+const durationOf = (seconds: number): string | undefined => summary(seconds, 0).duration;
+
+const lengthOf = (distance: number): string | undefined => summary(0, distance).arrival?.split(' · ')[1];
+
+describe('the summary of the route shown', () => {
+  it('gives its duration, its arrival time and its length', () => {
+    expect(summary(18 * 60 + 20, 2400)).toEqual({ duration: '18 min', arrival: 'Arrivée 14:32 · 2,4 km' });
+  });
+
+  it('is absent while the route is not computed', () => {
+    expect(summaryOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr')).toBeUndefined();
+  });
+
+  it('is absent while the route of the mode chosen is not computed', () => {
+    expect(summaryOf({ kind: 'routed', mode: 'car', trip: TRIP, routes: {} }, WORDS, 'fr')).toBeUndefined();
+  });
+});
+
+describe('the duration of a route', () => {
+  it('rounds to the nearest minute', () => {
+    expect(durationOf(18 * 60 + 25)).toBe('18 min');
+  });
+
+  it('takes at least one minute', () => {
+    expect(durationOf(10)).toBe('1 min');
+  });
+
+  it('counts in hours from sixty minutes', () => {
+    expect(durationOf(60 * 60)).toBe('1 h 00');
+  });
+
+  it('writes the minutes beyond the hours with two digits', () => {
+    expect(durationOf(65 * 60)).toBe('1 h 05');
+  });
+
+  it('counts whole hours', () => {
+    expect(durationOf(119 * 60)).toBe('1 h 59');
+  });
+});
+
+describe('the length of a route', () => {
+  it('is in metres rounded to ten under 950 m', () => {
+    expect(lengthOf(344)).toBe('340 m');
+  });
+
+  it('is in kilometres with one decimal from 950 m', () => {
+    expect(lengthOf(950)).toBe('1,0 km');
+  });
+
+  it('rounds the kilometres to one decimal', () => {
+    expect(lengthOf(1180)).toBe('1,2 km');
+  });
+
+  it('is in whole kilometres from 9.5 km', () => {
+    expect(lengthOf(9500)).toBe('10 km');
+  });
+
+  it('rounds to the nearest kilometre', () => {
+    expect(lengthOf(12_400)).toBe('12 km');
+  });
+});

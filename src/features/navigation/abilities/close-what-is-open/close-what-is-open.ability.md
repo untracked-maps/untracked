@@ -1,8 +1,9 @@
 # Feature: Close what is open
 
 > The Escape key and the back button close what is open, one element at each
-> press, the one on top first: the "About" window, the map menu, the editor
-> of the categories, the window opened from a place, the sheet of a spot, the sheet of a place, the menu of
+> press, the one on top first: the "About" window, the map menu, the field
+> of directions being typed in, the editor of the categories, the window
+> opened from a place, the directions, the sheet of a spot, the sheet of a place, the menu of
 > the moments, the list of a kind of places, then the search. The
 > back button leaves the app only when nothing is open.
 
@@ -226,6 +227,20 @@
 - And the visitor has opened the "place"
 - When the visitor presses the back button
 - Then the "place" is still open
+
+### Scenario: The directions close before the sheet of a place
+
+- Given the visitor has opened the "place"
+- And the visitor has opened the "directions"
+- When the visitor presses Escape
+- Then the "place" is still open
+
+### Scenario: The field of directions being typed in closes before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "directions field"
+- When the visitor presses the back button
+- Then the "directions" is still open
 
 ### Scenario: The search closes last
 
