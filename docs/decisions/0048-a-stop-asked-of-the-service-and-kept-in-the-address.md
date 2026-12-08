@@ -9,7 +9,7 @@ decision-makers:
 
 ## Context and Problem Statement
 
-A visitor adds a stop on the way: the route goes from the start to the stop, then from the stop to the destination, with no time spent there (#358, step 56b of the rebuild plan, #46, as the former app did). Decision 0047 gave the route the shape of a MOTIS itinerary and asked the steps to come to extend that shape in the same way. The stop must also survive a reload and a shared link, as the rest of the trip does.
+A visitor adds a stop on the way: the route goes from the start to the stop, then from the stop to the destination (#358, step 56b of the rebuild plan, #46, as the former app did). Decision 0047 gave the route the shape of a MOTIS itinerary and asked the steps to come to extend that shape in the same way. The stop must also survive a reload and a shared link, as the rest of the trip does.
 
 Who chains the two legs, how does a route say where it stops, and how does the address hold the stop?
 
@@ -29,7 +29,7 @@ Who chains the two legs, how does a route say where it stops, and how does the a
 
 Chosen option: « The stop in the query of the port, as MOTIS and OpenTripPlanner take a `via`, chained by the fake engine », because the planners compute a route through a stop themselves, and a domain that joins two routes would decide in the service's place how long to wait and which way to go.
 
-The query of the port, renamed `PlanQuery`, takes the time, whether to arrive by it and an optional `via`, as the query of MOTIS's plan does. A route through a stop carries a `stop`: where it is, how many legs come before it, and when the route goes on. A real adapter will read it from the boundary between the legs of the itinerary answered. The fake engine joins two of its own routes: the second leaves when the first arrives, and a route that must arrive at a time plans its last leg first. With a stop the domain keeps the first route only, and offers no other.
+The query of the port, renamed `PlanQuery`, takes the time, whether to arrive by it and an optional `via`, as the query of MOTIS's plan does. A route through a stop carries a `stop`: where it is, how many legs come before it, and when the route goes on. A real adapter will read it from the boundary between the legs of the itinerary answered. The route says it itself rather than leave the domain to find it among the legs, because a route by transit has many boundaries between legs, and only the service knows which one is the stop. The fake engine joins two of its own routes: the second leaves when the first arrives, and a route that must arrive at a time plans its last leg first.
 
 The address writes the stop under its own key, between the two ends: `from=position&via=48.84434%2C2.37301%2CGare+de+Lyon&to=…`, in the shape of the ends. A stop it cannot read is left out, and the route goes straight.
 
