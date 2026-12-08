@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
-import { summaryOf, type Words } from './directions.presenter';
+import type { Words } from './directions.presenter';
+import { summaryOf } from './directions-summary.presenter';
 
 const WORDS: Words = {
   minutes: (minutes) => `${minutes} min`,

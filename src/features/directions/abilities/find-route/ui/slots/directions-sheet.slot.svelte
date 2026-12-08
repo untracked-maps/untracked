@@ -10,7 +10,8 @@
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
   import type { TripTime } from '../../domain/trip';
-  import { summaryOf, tabsOf } from '../components/directions.presenter';
+  import { tabsOf } from '../components/directions.presenter';
+  import { summaryOf } from '../components/directions-summary.presenter';
   import { othersOf, stepsOf } from '../components/route-choice.presenter';
   import { routeWords } from '../components/route-words.presenter';
   import TripTimePill from '../components/trip-time.svelte';
