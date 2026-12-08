@@ -1,3 +1,18 @@
+# [1.63.0](https://github.com/untracked-maps/untracked/compare/v1.62.0...v1.63.0) (2026-12-08)
+
+### Bug Fixes
+
+* frame the routes once the directions sheet is there ([f04baac](https://github.com/untracked-maps/untracked/commit/f04baacc6b2d930262ca81b789140cecaeaab88c))
+* put the bubble of a route as fast nearest its middle on a map ([abca090](https://github.com/untracked-maps/untracked/commit/abca090a2dc5dbad9a44979c7327485ba9210932))
+
+### Features
+
+* compare other routes, label them and list the steps ([87ff509](https://github.com/untracked-maps/untracked/commit/87ff5093579c8bd58bc3eff418b8c84c5a3d4659)), closes [#355](https://github.com/untracked-maps/untracked/issues/355)
+
+### Performance Improvements
+
+* load the choice of routes once a route is found ([ee0c244](https://github.com/untracked-maps/untracked/commit/ee0c244d343fb0aba29bc2e69f852ab29b7ed2a2))
+
 # [1.62.0](https://github.com/untracked-maps/untracked/compare/v1.61.0...v1.62.0) (2026-12-07)
 
 ### Features
