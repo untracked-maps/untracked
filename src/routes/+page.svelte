@@ -1066,9 +1066,17 @@
 
   const routesOnMap = routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap));
 
+  const directionsSheet = (): Promise<
+    typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
+  > => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte');
+
   const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routesOnMap.pipe(
     filter((routes) => routes !== undefined),
-    map(routePointsOf)
+    map(routePointsOf),
+    switchMap(async (points) => {
+      await directionsSheet();
+      return points;
+    })
   );
 
   const tripInUrl: Observable<string> = routing.pipe(map((shown) => fragmentOfTrip(tripOf(shown))));
@@ -1367,9 +1375,7 @@
   {/snippet}
   {#snippet placeSheet()}
     {#if $directing}
-      {#await import(
-        '#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte'
-      ) then { default: DirectionsSheet }}
+      {#await directionsSheet() then { default: DirectionsSheet }}
         <DirectionsSheet
           directions={routing}
           onMode={chooseMode}
