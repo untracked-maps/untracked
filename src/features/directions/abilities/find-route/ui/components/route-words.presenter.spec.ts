@@ -12,10 +12,6 @@ describe('the words of a route', () => {
     expect(routeWords.hours(1, '05')).toBe('1 h 05');
   });
 
-  it('give the arrival and the length', () => {
-    expect(routeWords.arrival('14:32', '2.4 km')).toBe('Arrives 14:32 · 2.4 km');
-  });
-
   it('say how much longer a route takes', () => {
     expect(routeWords.more(3)).toBe(`3${NO_BREAK}min longer`);
   });
@@ -42,6 +38,16 @@ describe('the words of a route', () => {
 
   it('write a route of the same time on the map', () => {
     expect(routeWords.bubbleSame()).toBe('Same time');
+  });
+});
+
+describe('the words of the times of a route', () => {
+  it('give the arrival and the length', () => {
+    expect(routeWords.arrival('14:32', '2.4 km')).toBe('Arrives 14:32 · 2.4 km');
+  });
+
+  it('give the departure and the length', () => {
+    expect(routeWords.departure('13:00', '2.4 km')).toBe('Leaves 13:00 · 2.4 km');
   });
 });
 
