@@ -10,47 +10,47 @@ const NOW = new Date('2026-12-08T09:00:00Z');
 const CLOCK = { now: NOW, locale: 'fr', timeZone: PARIS };
 
 const WORDS: TimeWords = {
-  leaveNow: () => 'Partir maintenance',
-  leaveOn: (day, time) => `Départ ${day} à ${time}`,
-  arriveOn: (day, time) => `Arrivée ${day} à ${time}`,
-  today: () => 'aujourd’hui',
-  tomorrow: () => 'demain'
+  leaveNow: () => 'Leave now',
+  leaveOn: (day, time) => `Leaves ${day} at ${time}`,
+  arriveOn: (day, time) => `Arrives ${day} at ${time}`,
+  today: () => 'today',
+  tomorrow: () => 'tomorrow'
 };
 
 describe('the label of the time of a trip', () => {
   it('says the trip leaves now', () => {
-    expect(timeLabelOf(undefined, CLOCK, WORDS)).toBe('Partir maintenance');
+    expect(timeLabelOf(undefined, CLOCK, WORDS)).toBe('Leave now');
   });
 
   it('says the trip leaves today at a time of Paris', () => {
-    expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-08T17:30:00Z') }, CLOCK, WORDS)).toBe(
-      'Départ aujourd’hui à 18:30'
-    );
+    expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-08T17:30:00Z') }, CLOCK, WORDS)).toBe('Leaves today at 18:30');
   });
 
   it('says the trip arrives tomorrow', () => {
-    expect(timeLabelOf({ kind: 'arrive', at: new Date('2026-12-09T07:05:00Z') }, CLOCK, WORDS)).toBe('Arrivée demain à 08:05');
+    expect(timeLabelOf({ kind: 'arrive', at: new Date('2026-12-09T07:05:00Z') }, CLOCK, WORDS)).toBe(
+      'Arrives tomorrow at 08:05'
+    );
   });
 
   it('counts the days in Paris, not in the time of the world', () => {
-    expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-08T23:30:00Z') }, CLOCK, WORDS)).toBe('Départ demain à 00:30');
+    expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-08T23:30:00Z') }, CLOCK, WORDS)).toBe('Leaves tomorrow at 00:30');
   });
 
   it('names another day by its weekday and its date', () => {
     expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-11T17:30:00Z') }, CLOCK, WORDS)).toBe(
-      'Départ ven. 11 déc. à 18:30'
+      'Leaves ven. 11 déc. at 18:30'
     );
   });
 
   it('names the day before by its date', () => {
     expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-07T17:30:00Z') }, CLOCK, WORDS)).toBe(
-      'Départ lun. 7 déc. à 18:30'
+      'Leaves lun. 7 déc. at 18:30'
     );
   });
 
   it('names the date in the language of the visitor', () => {
     expect(timeLabelOf({ kind: 'leave', at: new Date('2026-12-11T17:30:00Z') }, { ...CLOCK, locale: 'en' }, WORDS)).toBe(
-      'Départ Fri, Dec 11 à 06:30 PM'
+      'Leaves Fri, Dec 11 at 06:30 PM'
     );
   });
 });
