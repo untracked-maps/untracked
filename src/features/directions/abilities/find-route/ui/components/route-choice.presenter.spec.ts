@@ -3,7 +3,7 @@ import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Leg } from '../../domain/itinerary';
 import type { Compared } from '../../domain/route-choice';
 import type { Trip } from '../../domain/trip';
-import { type ChoiceWords, othersOf, routesOnMapOf, sameRoutesOnMap, stepsOf } from './route-choice.presenter';
+import { type ChoiceWords, othersOf, routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
 
 const WORDS: ChoiceWords = {
   minutes: (minutes) => `${minutes} min`,
@@ -82,42 +82,6 @@ describe('the other routes', () => {
 
   it('are absent without a route', () => {
     expect(othersOf({ kind: 'closed' }, WORDS, 'fr')).toEqual([]);
-  });
-});
-
-describe('the steps of the route chosen', () => {
-  it('give each turn of every leg with its length, then the arrival', () => {
-    expect(
-      stepsOf(withOther({ kind: 'slower', minutes: 3 }), WORDS, 'fr').map(({ text, distance }) => [
-        text,
-        distance?.replaceAll(/\s/gu, ' ')
-      ])
-    ).toEqual([
-      ['Partez', '340 m'],
-      ['Tournez à gauche', '1,2 km'],
-      ['Arrivée : Boulangerie Lune', undefined]
-    ]);
-  });
-
-  it('end at the position of the visitor when it is the destination', () => {
-    const trip: Trip = { from: TRIP.to, to: { kind: 'position' } };
-    expect(stepsOf(withOther({ kind: 'slower', minutes: 3 }, trip), WORDS, 'fr').at(-1)?.text).toBe('Arrivée : Votre position');
-  });
-
-  it('are absent from a route without steps', () => {
-    expect(stepsOf({ ...withOther({ kind: 'slower', minutes: 3 }), routes: { walk: OTHER } }, WORDS, 'fr')).toEqual([]);
-  });
-
-  it('are absent before the route of the mode shown', () => {
-    expect(stepsOf({ ...withOther({ kind: 'slower', minutes: 3 }), mode: 'car' }, WORDS, 'fr')).toEqual([]);
-  });
-
-  it('are absent while the route is computed', () => {
-    expect(stepsOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr')).toEqual([]);
-  });
-
-  it('are absent when the directions are closed', () => {
-    expect(stepsOf({ kind: 'closed' }, WORDS, 'fr')).toEqual([]);
   });
 });
 

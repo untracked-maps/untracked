@@ -12,7 +12,8 @@
   import type { TripTime } from '../../domain/trip';
   import { tabsOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
-  import { othersOf, stepsOf } from '../components/route-choice.presenter';
+  import { othersOf } from '../components/route-choice.presenter';
+  import { stepsOf } from '../components/route-steps.presenter';
   import { routeWords } from '../components/route-words.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
