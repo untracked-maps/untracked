@@ -1,3 +1,13 @@
+# [1.64.0](https://github.com/untracked-maps/untracked/compare/v1.63.0...v1.64.0) (2026-12-08)
+
+### Features
+
+* choose when to leave or to arrive ([c645188](https://github.com/untracked-maps/untracked/commit/c6451880daa4244529fe91ab77ab2b7939fd93c9)), closes [#358](https://github.com/untracked-maps/untracked/issues/358)
+
+### Performance Improvements
+
+* keep the summary of a route out of the start-up code ([28f376a](https://github.com/untracked-maps/untracked/commit/28f376af3a8f143346ccf9375a62bdda4d32ac0f)), closes [#358](https://github.com/untracked-maps/untracked/issues/358)
+
 # [1.63.0](https://github.com/untracked-maps/untracked/compare/v1.62.0...v1.63.0) (2026-12-08)
 
 ### Bug Fixes
