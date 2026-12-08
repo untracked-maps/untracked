@@ -24,15 +24,7 @@
     readonly locale?: string;
   };
 
-  const {
-    directions,
-    onMode,
-    onRoute = (): void => undefined,
-    onClose,
-    onSheetHeight,
-    closings = NEVER,
-    locale = getLocale()
-  }: Props = $props();
+  const { directions, onMode, onRoute, onClose, onSheetHeight, closings = NEVER, locale = getLocale() }: Props = $props();
 
   const words = routeWords;
 
@@ -80,7 +72,7 @@
             <div class="summary">
               <p class="time">{summary.duration}</p>
               <p class="arrival">
-                {summary.arrival}
+                <span>{summary.arrival}</span>
                 {#if summary.fastest}
                   <span class="fastest">{m.directions_fastest()}</span>
                 {/if}
