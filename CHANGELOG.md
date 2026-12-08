@@ -1,3 +1,13 @@
+# [1.65.0](https://github.com/untracked-maps/untracked/compare/v1.64.0...v1.65.0) (2026-12-08)
+
+### Bug Fixes
+
+* keep the tabs of the directions below the fields with a stop ([599d1f5](https://github.com/untracked-maps/untracked/commit/599d1f54552cd84d1615e68fb1a3c34c7ca03ef5))
+
+### Features
+
+* stop on the way ([d1ec24b](https://github.com/untracked-maps/untracked/commit/d1ec24ba6d3118de64955e7825687671f3ff0d40))
+
 # [1.64.0](https://github.com/untracked-maps/untracked/compare/v1.63.0...v1.64.0) (2026-12-08)
 
 ### Features
