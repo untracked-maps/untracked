@@ -69,7 +69,7 @@ const drawnWithDots = async (style: StyleSpecification): Promise<MapLibreMap> =>
 };
 
 const touchedAt = async (image: string, x: number, y: number, geometry?: Geometry): Promise<string | undefined> =>
-  placeDotAt(await drawnWithDots(dotsOf(image, geometry)), { x: MIDDLE.x + x, y: MIDDLE.y + y });
+  placeDotAt(await drawnWithDots(dotsOf(image, geometry)), { x: MIDDLE.x + x, y: MIDDLE.y + y })?.id;
 
 describe('the dot of a place touched', () => {
   it('is the dot under the finger', async () => {

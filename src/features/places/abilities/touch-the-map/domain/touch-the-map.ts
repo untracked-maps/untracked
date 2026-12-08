@@ -7,25 +7,41 @@ type Coordinates = {
 
 type Press = 'touch' | 'long press';
 
+type TouchedPlace = {
+  readonly id: string;
+  readonly name: string;
+  readonly at: Coordinates;
+};
+
 type Touch = {
   readonly press: Press;
   readonly spot: Coordinates;
-  readonly place?: string | undefined;
+  readonly place?: TouchedPlace | undefined;
+  readonly picking?: boolean;
 };
 
 type TouchOutcome =
   | { readonly kind: 'open place'; readonly id: string }
   | { readonly kind: 'inspect spot'; readonly spot: Coordinates }
-  | { readonly kind: 'close sheet' };
+  | { readonly kind: 'close sheet' }
+  | { readonly kind: 'take spot'; readonly spot: Coordinates }
+  | { readonly kind: 'take place'; readonly name: string; readonly at: Coordinates };
 
 type TouchTheMapInputs = {
   readonly touched: Observable<Touch>;
   readonly sheetOpen: Observable<boolean>;
 };
 
-const outcomeOf = ([{ press, spot, place }, sheetOpen]: readonly [Touch, boolean]): TouchOutcome => {
+const taken = ({ spot, place }: Touch): TouchOutcome =>
+  place === undefined ? { kind: 'take spot', spot } : { kind: 'take place', name: place.name, at: place.at };
+
+const outcomeOf = ([touch, sheetOpen]: readonly [Touch, boolean]): TouchOutcome => {
+  const { press, spot, place, picking } = touch;
+  if (picking === true) {
+    return taken(touch);
+  }
   if (place !== undefined) {
-    return { kind: 'open place', id: place };
+    return { kind: 'open place', id: place.id };
   }
   return press === 'touch' && sheetOpen ? { kind: 'close sheet' } : { kind: 'inspect spot', spot };
 };
@@ -33,4 +49,4 @@ const outcomeOf = ([{ press, spot, place }, sheetOpen]: readonly [Touch, boolean
 const touchTheMap = ({ touched, sheetOpen }: TouchTheMapInputs): Observable<TouchOutcome> =>
   touched.pipe(withLatestFrom(sheetOpen.pipe(startWith(false))), map(outcomeOf));
 
-export { type Coordinates, type Press, type Touch, type TouchOutcome, touchTheMap };
+export { type Coordinates, type Press, type Touch, type TouchedPlace, type TouchOutcome, touchTheMap };

@@ -33,7 +33,7 @@ const mapOfMine = async (id: string): Promise<MapLibreMap> => {
 
 describe('one of my places touched', () => {
   it('is the place under the finger', async () => {
-    expect(myPlaceAt(await mapOfMine('palais'), CENTRE)).toBe('palais');
+    expect(myPlaceAt(await mapOfMine('palais'), CENTRE)?.id).toBe('palais');
   });
 
   it('is none away from every place', async () => {

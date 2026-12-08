@@ -12,6 +12,7 @@
     fromEvent,
     map,
     merge,
+    mergeMap,
     NEVER,
     type Observable,
     of,
@@ -961,6 +962,28 @@
     map(({ title, at }) => ({ name: title, at }))
   );
 
+  const spotsTaken = new Subject<TripPoint>();
+
+  const placesTaken = new Subject<{ readonly name: string; readonly at: TripPoint }>();
+
+  const spotsToName = new Subject<TripPoint>();
+
+  const addressNameAt = (at: TripPoint): Observable<NamedPoint> =>
+    data.spots.addressAt(at).pipe(
+      take(1),
+      switchMap((found) =>
+        found.kind === 'address'
+          ? addressLine.pipe(
+              take(1),
+              map((line) => spotCardOf({ kind: 'address', spot: at, address: found.address }, () => line))
+            )
+          : of(undefined)
+      ),
+      filter((card) => card !== undefined),
+      map(({ title }) => ({ name: title, at })),
+      catchError(() => of<NamedPoint>())
+    );
+
   const routing: Observable<Directions> = tripRequests.pipe(
     first((trip) => trip !== undefined),
     switchMap(() => import('#features/directions/abilities/find-route/domain/find-route')),
@@ -975,7 +998,7 @@
         ends: endChoices,
         swaps: tripSwaps,
         modes: modeChoices,
-        names: spotNames,
+        names: merge(spotNames, spotsToName.pipe(mergeMap(addressNameAt))),
         ranks: routeRanks,
         times: tripTimes,
         stopRemovals
@@ -1053,6 +1076,23 @@
     fieldEdits.next(undefined);
   };
 
+  const fieldPicking: Observable<boolean> = fieldEdits.pipe(map((field) => field !== undefined));
+
+  const fieldsEdited: Observable<Field> = fieldEdits.pipe(filter((field) => field !== undefined));
+
+  const spotsChosen: Observable<unknown> = spotsTaken.pipe(
+    withLatestFrom(fieldsEdited),
+    tap(([at, field]) => {
+      chooseEnd(field)({ name: m.directions_point_on_map(), coordinates: at });
+      spotsToName.next(at);
+    })
+  );
+
+  const placesChosen: Observable<unknown> = placesTaken.pipe(
+    withLatestFrom(fieldsEdited),
+    tap(([{ name, at }, field]) => chooseEnd(field)({ name, coordinates: at }))
+  );
+
   const fieldClosed: Observable<unknown> = fieldEdits.pipe(
     switchMap((field) =>
       field === undefined
@@ -1126,6 +1166,8 @@
         tripInUrl
       ),
       fieldClosed,
+      spotsChosen,
+      placesChosen,
       startAsked,
       directing.pipe(tap(data.closing.of('directions').onToggle)),
       fieldEdits.pipe(tap((field) => data.closing.of('directions field').onToggle(field !== undefined))),
@@ -1546,9 +1588,12 @@
           claimedAt: (target, point) => otherRouteAt(target, point) !== undefined,
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
+          picking: fieldPicking,
           onOpenPlace: (id) => data.places.open({ id, from: 'map', ...savedAs($myPlacesOnMap, id) }),
           onInspect: data.spots.inspect,
-          onClose: data.spots.closeSheets
+          onClose: data.spots.closeSheets,
+          onTakeSpot: (spot): void => spotsTaken.next(spot),
+          onTakePlace: (place): void => placesTaken.next(place)
         })
       ]}
     />

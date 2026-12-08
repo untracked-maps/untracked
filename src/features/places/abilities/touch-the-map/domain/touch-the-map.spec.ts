@@ -3,18 +3,26 @@ import { describe, expect, it } from 'vitest';
 import { type Touch, type TouchOutcome, touchTheMap } from './touch-the-map';
 
 const LOUVRE = { longitude: 2.3377, latitude: 48.8606 };
+const FLORE_AT = { longitude: 2.3325, latitude: 48.8541 };
+const FLORE = { id: 'flore', name: 'Café de Flore', at: FLORE_AT };
 
 const TOUCHES: Readonly<Record<string, Touch>> = {
   t: { press: 'touch', spot: LOUVRE },
   l: { press: 'long press', spot: LOUVRE },
-  d: { press: 'touch', spot: LOUVRE, place: 'flore' },
-  p: { press: 'long press', spot: LOUVRE, place: 'flore' }
+  d: { press: 'touch', spot: LOUVRE, place: FLORE },
+  p: { press: 'long press', spot: LOUVRE, place: FLORE },
+  a: { press: 'touch', spot: LOUVRE, picking: true },
+  b: { press: 'long press', spot: LOUVRE, picking: true },
+  e: { press: 'touch', spot: LOUVRE, place: FLORE, picking: true },
+  n: { press: 'touch', spot: LOUVRE, picking: false }
 };
 
 const OUTCOMES: Readonly<Record<string, TouchOutcome>> = {
   o: { kind: 'open place', id: 'flore' },
   i: { kind: 'inspect spot', spot: LOUVRE },
-  c: { kind: 'close sheet' }
+  c: { kind: 'close sheet' },
+  s: { kind: 'take spot', spot: LOUVRE },
+  f: { kind: 'take place', name: 'Café de Flore', at: FLORE_AT }
 };
 
 const OPEN: Readonly<Record<string, boolean>> = { y: true, n: false };
@@ -50,5 +58,27 @@ describe('touchTheMap', () => {
 
   it('inspects an empty spot long-pressed while a sheet is open', () => {
     expectOutcomes('-l', 'y', '-i');
+  });
+});
+
+describe('touchTheMap while the visitor chooses a point of a trip', () => {
+  it('takes the spot touched', () => {
+    expectOutcomes('-a', '-', '-s');
+  });
+
+  it('takes the spot touched while a sheet is open', () => {
+    expectOutcomes('-a', 'y', '-s');
+  });
+
+  it('takes the spot long-pressed', () => {
+    expectOutcomes('-b', 'y', '-s');
+  });
+
+  it('takes the place of the dot touched, with its name', () => {
+    expectOutcomes('-e', 'y', '-f');
+  });
+
+  it('inspects the spot touched once the point is chosen', () => {
+    expectOutcomes('-n', '-', '-i');
   });
 });

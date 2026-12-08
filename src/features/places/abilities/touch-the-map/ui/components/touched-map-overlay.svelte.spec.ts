@@ -7,10 +7,7 @@ import { touchedMapOverlay } from './touched-map-overlay';
 
 type PlaceAt = Parameters<typeof touchedMapOverlay>[0]['placeAt'];
 
-type Told = {
-  readonly map: MapLibreMap;
-  readonly done: unknown[];
-};
+type Told = { readonly map: MapLibreMap; readonly done: unknown[] };
 
 type Listening = {
   readonly placeAt?: PlaceAt;
@@ -23,6 +20,7 @@ const CENTRE = { longitude: 2.352, latitude: 48.857 };
 const EMPTY_STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
 
 const NO_PLACE: PlaceAt = () => undefined;
+const FLORE = { id: 'flore', name: 'Café de Flore', at: { longitude: 2.3325, latitude: 48.8541 } };
 const NO_SHEET = new BehaviorSubject(false);
 
 const MIDDLE = { clientX: 200, clientY: 150, bubbles: true };
@@ -98,7 +96,9 @@ describe('touching the map', () => {
   });
 
   it('opens the place of the dot touched', async () => {
-    const { map, done } = listened({ placeAt: (touched) => (touched instanceof MapLibreMap ? 'flore' : 'other') });
+    const { map, done } = listened({
+      placeAt: (touched) => (touched instanceof MapLibreMap ? FLORE : { ...FLORE, id: 'other' })
+    });
 
     await userEvent.click(map.getCanvas());
 
@@ -141,7 +141,7 @@ describe('long-pressing the map', () => {
   });
 
   it('opens the place where the finger went down', async () => {
-    const { map, done } = listened({ placeAt: (_, { x }) => (x === 300 ? 'flore' : undefined) });
+    const { map, done } = listened({ placeAt: (_, { x }) => (x === 300 ? FLORE : undefined) });
 
     pressed(map, { ...MIDDLE, clientX: 300 });
     await pause(600);
