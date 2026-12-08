@@ -7,10 +7,9 @@ import type { Itinerary } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
-const TRIP: Trip = {
-  from: { kind: 'position' },
-  to: { kind: 'point', name: 'Boulangerie Lune', at: { longitude: 2.36, latitude: 48.86 } }
-};
+const LUNE = { longitude: 2.36, latitude: 48.86 };
+
+const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Boulangerie Lune', at: LUNE } };
 
 type Routes = Extract<Directions, { readonly kind: 'routed' }>['routes'];
 
@@ -20,12 +19,7 @@ const routeOf = (mode: Mode, minutes: number, distance: number): Itinerary => ({
   departure: DEPARTURE,
   arrival: new Date(DEPARTURE.getTime() + minutes * 60_000),
   distance,
-  legs: [
-    {
-      mode,
-      path: [{ longitude: 2.35, latitude: 48.85 }, TRIP.to.kind === 'point' ? TRIP.to.at : { longitude: 0, latitude: 0 }]
-    }
-  ]
+  legs: [{ mode, path: [{ longitude: 2.35, latitude: 48.85 }, LUNE] }]
 });
 
 const WALK = routeOf('walk', 25, 2400);
@@ -117,6 +111,17 @@ export const ListsTheOtherRoutes: Story = {
   args: { directions: of(routed('walk', ROUTES, true)) },
   play: async () => {
     await expect(screen.getByRole('button', { name: '30 min 5\u00a0min longer' })).toBeVisible();
+  }
+};
+
+export const ListsTheStepsOfTheOnlyRoute: Story = {
+  args: {
+    directions: of(
+      routed('walk', { walk: { ...WALK, legs: [{ ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120 }] }] } })
+    )
+  },
+  play: async () => {
+    await expect(screen.getByRole('heading', { name: 'Steps' })).toBeVisible();
   }
 };
 
