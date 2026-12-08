@@ -1390,6 +1390,7 @@
           onRoute={chooseRoute}
           onTime={(when): void => tripTimes.next(when)}
           timeZone={data.zone.timeZone}
+          now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}

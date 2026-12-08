@@ -23,7 +23,7 @@
     readonly onRoute: (rank: number) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly timeZone: string;
-    readonly now?: () => Date;
+    readonly now: () => Date;
     readonly timeClosable?: Closable;
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
@@ -37,7 +37,7 @@
     onRoute,
     onTime,
     timeZone,
-    now = (): Date => new Date(),
+    now,
     timeClosable,
     onClose,
     onSheetHeight,
