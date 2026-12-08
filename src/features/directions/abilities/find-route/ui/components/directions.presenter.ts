@@ -1,8 +1,9 @@
 import { MODES, type Mode } from '../../../../domain/mode';
 import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary } from '../../domain/itinerary';
+import { type Itinerary, minutesOf } from '../../domain/itinerary';
 import type { Coordinates, Endpoint, Trip } from '../../domain/trip';
+import type { RoutesOnMap } from './route-layers';
 
 type Words = DurationWords & {
   readonly arrival: (time: string, distance: string) => string;
@@ -16,16 +17,13 @@ type Tab = {
 type Summary = {
   readonly duration: string;
   readonly arrival: string;
+  readonly fastest: boolean;
 };
 
-const MILLISECONDS_PER_MINUTE = 60_000;
 const METRES_UP_TO = 950;
 const TENTHS_UP_TO = 9500;
 const METRES_PER_KILOMETRE = 1000;
 const ROUNDED_METRES = 10;
-
-const minutesOf = ({ departure, arrival }: Itinerary): number =>
-  Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
 const durationText = (route: Itinerary, words: Words): string => durationIn(minutesOf(route), words);
 
@@ -59,20 +57,23 @@ const summaryOf = (directions: Directions, words: Words, locale: string): Summar
     ? undefined
     : {
         duration: durationText(route, words),
-        arrival: words.arrival(timeText(route.arrival, locale), lengthText(route.distance, locale))
+        arrival: words.arrival(timeText(route.arrival, locale), lengthText(route.distance, locale)),
+        fastest: directions.kind === 'routed' && directions.fastest
       };
 };
 
 const nameOf = (end: Endpoint, position: string): string => (end.kind === 'point' ? end.name : position);
 
-const routePointsOf = (route: Itinerary | undefined): readonly [Coordinates, ...Coordinates[]] | undefined => {
-  if (route === undefined) {
-    return undefined;
-  }
-  const [{ path }, ...others] = route.legs;
-  return [...path, ...others.flatMap((leg) => leg.path)];
-};
+const pointsOf = ({ legs: [{ path }, ...others] }: Itinerary): readonly [Coordinates, ...Coordinates[]] => [
+  ...path,
+  ...others.flatMap((leg) => leg.path)
+];
+
+const routePointsOf = ({ chosen, others }: RoutesOnMap): readonly [Coordinates, ...Coordinates[]] => [
+  ...pointsOf(chosen),
+  ...others.flatMap(({ route }) => pointsOf(route))
+];
 
 const tripOf = (directions: Directions): Trip | undefined => (directions.kind === 'closed' ? undefined : directions.trip);
 
-export { nameOf, routePointsOf, routeShownOf, summaryOf, tabsOf, tripOf, type Words };
+export { durationText, lengthText, nameOf, pointsOf, routePointsOf, summaryOf, tabsOf, tripOf, type Words };

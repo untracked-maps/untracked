@@ -2,9 +2,17 @@ import type { Observable } from 'rxjs';
 import type { Mode } from '../../../domain/mode';
 import type { Coordinates } from './trip';
 
+type Turn = 'depart' | 'left' | 'right';
+
+type Step = {
+  readonly turn: Turn;
+  readonly distance: number;
+};
+
 type Leg = {
   readonly mode: Mode;
   readonly path: readonly [Coordinates, Coordinates, ...Coordinates[]];
+  readonly steps?: readonly Step[];
 };
 
 type Itinerary = {
@@ -14,6 +22,13 @@ type Itinerary = {
   readonly legs: readonly [Leg, ...Leg[]];
 };
 
-type Plan = (from: Coordinates, to: Coordinates, mode: Mode, departure: Date) => Observable<Itinerary>;
+type Itineraries = readonly [Itinerary, ...Itinerary[]];
 
-export type { Itinerary, Leg, Plan };
+type Plan = (from: Coordinates, to: Coordinates, mode: Mode, departure: Date) => Observable<Itineraries>;
+
+const MILLISECONDS_PER_MINUTE = 60_000;
+
+const minutesOf = ({ departure, arrival }: Itinerary): number =>
+  Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
+
+export { type Itineraries, type Itinerary, type Leg, minutesOf, type Plan, type Step, type Turn };

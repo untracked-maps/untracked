@@ -2,11 +2,10 @@ import { BehaviorSubject, from, NEVER, type Observable, of, Subject } from 'rxjs
 import { describe, expect, it } from 'vitest';
 import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute, type TripAsked } from './find-route';
-import type { Itinerary } from './itinerary';
+import type { Itineraries } from './itinerary';
 import type { Coordinates } from './trip';
 
 type FindRoutePorts = Parameters<typeof findRoute>[0];
-
 type FindRouteInputs = Parameters<ReturnType<typeof findRoute>>[0];
 const HERE = { longitude: 2.35, latitude: 48.85 };
 const BAKERY_AT = { longitude: 2.36, latitude: 48.86 };
@@ -16,8 +15,8 @@ const STATION = { kind: 'point', name: 'Gare de Lyon', at: STATION_AT } as const
 const ASKED: TripAsked = { trip: { from: { kind: 'position' }, to: BAKERY }, mode: undefined };
 const NOW = new Date('2026-12-07T14:00:00Z');
 
-const straight = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itinerary> =>
-  of({ departure, arrival: departure, distance: 0, legs: [{ mode, path: [start, end] }] });
+const straight = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
+  of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [start, end] }] }]);
 
 const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
   locate: () => of({ kind: 'located', position: HERE }),
@@ -33,6 +32,7 @@ const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({
   swaps: NEVER,
   modes: NEVER,
   names: NEVER,
+  ranks: NEVER,
   ...overrides
 });
 
@@ -62,17 +62,17 @@ describe('find a route', () => {
   });
 
   it('shows the modes computed so far', () => {
-    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itinerary> =>
+    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
       mode === 'car' ? NEVER : straight(start, end, mode, departure);
     const shown = last(findRoute(ports({ plan }))(inputs()));
     expect(shown?.kind === 'routed' ? Object.keys(shown.routes) : []).toEqual(['walk', 'bike', 'transit']);
   });
 
-  it('keeps the first route of a mode', () => {
-    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itinerary> =>
-      from<Itinerary[]>([
-        { departure, arrival: departure, distance: 1, legs: [{ mode, path: [start, end] }] },
-        { departure, arrival: departure, distance: 2, legs: [{ mode, path: [start, end] }] }
+  it('keeps the first answer of a mode', () => {
+    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
+      from<Itineraries[]>([
+        [{ departure, arrival: departure, distance: 1, legs: [{ mode, path: [start, end] }] }],
+        [{ departure, arrival: departure, distance: 2, legs: [{ mode, path: [start, end] }] }]
       ]);
     const shown = last(findRoute(ports({ plan }))(inputs()));
     expect(shown?.kind === 'routed' ? shown.routes.bike?.distance : undefined).toBe(1);

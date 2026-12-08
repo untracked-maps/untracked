@@ -9,24 +9,32 @@
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
-  import { summaryOf, tabsOf, type Words } from '../components/directions.presenter';
+  import { summaryOf, tabsOf } from '../components/directions.presenter';
+  import { othersOf, stepsOf } from '../components/route-choice.presenter';
+  import { routeWords } from '../components/route-words.presenter';
+  import RouteDetails from './route-details.slot.svelte';
 
   type Props = {
     readonly directions: Observable<Directions>;
     readonly onMode: (mode: Mode) => void;
+    readonly onRoute: (rank: number) => void;
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
     readonly locale?: string;
   };
 
-  const { directions, onMode, onClose, onSheetHeight, closings = NEVER, locale = getLocale() }: Props = $props();
+  const {
+    directions,
+    onMode,
+    onRoute = (): void => undefined,
+    onClose,
+    onSheetHeight,
+    closings = NEVER,
+    locale = getLocale()
+  }: Props = $props();
 
-  const words: Words = {
-    minutes: (minutes) => m.directions_minutes({ minutes }),
-    hours: (hours, minutes) => m.directions_hours({ heures: hours, minutes }),
-    arrival: (time, distance) => m.directions_arrival({ time, distance })
-  };
+  const words = routeWords;
 
   const modeNames: Readonly<Record<Mode, () => string>> = {
     walk: m.directions_walk,
@@ -46,6 +54,10 @@
   );
 
   const summary = $derived(summaryOf(shown, words, locale));
+
+  const others = $derived(othersOf(shown, words, locale));
+
+  const steps = $derived(stepsOf(shown, words, locale));
 </script>
 
 <div class="directions" aria-live="polite">
@@ -65,8 +77,19 @@
             <ModePictogram {mode} />
           {/snippet}
           {#if summary !== undefined}
-            <p class="time">{summary.duration}</p>
-            <p class="arrival">{summary.arrival}</p>
+            <div class="summary">
+              <p class="time">{summary.duration}</p>
+              <p class="arrival">
+                {summary.arrival}
+                {#if summary.fastest}
+                  <span class="fastest">{m.directions_fastest()}</span>
+                {/if}
+              </p>
+              {#if others.length > 0 || steps.length > 0}
+                <div class="peek-end" data-sheet-actions></div>
+              {/if}
+            </div>
+            <RouteDetails {others} {steps} {onRoute} />
           {:else if shown.kind === 'start-needed'}
             <p class="status">{m.directions_start_needed()}</p>
           {:else}
@@ -108,5 +131,19 @@
   .status {
     font-size: var(--font-size-body);
     color: var(--text-muted);
+  }
+
+  .summary {
+    position: relative;
+  }
+
+  .peek-end {
+    position: absolute;
+    inset-block-start: calc(100% + 4.625rem);
+  }
+
+  .fastest {
+    font-weight: 600;
+    color: var(--open);
   }
 </style>

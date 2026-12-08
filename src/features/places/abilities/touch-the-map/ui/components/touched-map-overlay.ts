@@ -1,5 +1,5 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
-import { EMPTY, fromEvent, map, merge, Observable, startWith, switchMap, take, tap } from 'rxjs';
+import { EMPTY, filter, fromEvent, map, merge, Observable, startWith, switchMap, take, tap } from 'rxjs';
 import { heldFrom, type Vibrate } from '#libraries/design/long-press';
 import { type Coordinates, type Press, type Touch, type TouchOutcome, touchTheMap } from '../../domain/touch-the-map';
 
@@ -10,9 +10,12 @@ type ScreenPoint = {
 
 type PlaceAt = (map: MapLibreMap, point: ScreenPoint) => string | undefined;
 
+type ClaimedAt = (map: MapLibreMap, point: ScreenPoint) => boolean;
+
 type MapTouchPorts = {
   readonly placeAt: PlaceAt;
   readonly vibrate: Vibrate;
+  readonly claimedAt?: ClaimedAt;
 };
 
 type MapTouchActions = MapTouchPorts & {
@@ -54,11 +57,14 @@ const longPressesOf = (target: MapLibreMap, vibrate: Vibrate, down: PointerEvent
   );
 
 const firstOfGesture =
-  (target: MapLibreMap, { placeAt, vibrate }: MapTouchPorts) =>
+  (target: MapLibreMap, { placeAt, vibrate, claimedAt }: MapTouchPorts) =>
   (down: PointerEvent | undefined): Observable<Touch> =>
     merge(
       longPressesOf(target, vibrate, down).pipe(map(touchAt(target, placeAt, 'long press'))),
-      mouseEvents(target)('click').pipe(map(touchAt(target, placeAt, 'touch')))
+      mouseEvents(target)('click').pipe(
+        filter((point) => claimedAt?.(target, point) !== true),
+        map(touchAt(target, placeAt, 'touch'))
+      )
     ).pipe(take(1));
 
 const touchesOf = (target: MapLibreMap, ports: MapTouchPorts): Observable<Touch> =>

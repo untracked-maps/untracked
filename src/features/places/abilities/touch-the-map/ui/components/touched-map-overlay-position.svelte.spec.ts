@@ -2,6 +2,7 @@ import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { of } from 'rxjs';
 import { expect, it, onTestFinished } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { touchedMapOverlay } from './touched-map-overlay';
 
 const shiftedMap = (): MapLibreMap => {
@@ -38,4 +39,25 @@ it('finds the place where the finger went down on a map away from the corner of 
   });
 
   expect(opened).toEqual(['flore']);
+});
+
+it('leaves a touch to what is drawn there when it claims it', async () => {
+  const map = shiftedMap();
+  const done: string[] = [];
+  const subscription = touchedMapOverlay({
+    placeAt: () => 'flore',
+    claimedAt: (touched) => touched === map,
+    vibrate: () => undefined,
+    sheetOpen: of(false),
+    onOpenPlace: (id) => {
+      done.push(id);
+    },
+    onInspect: () => undefined,
+    onClose: () => undefined
+  })(map).subscribe();
+  onTestFinished(() => subscription.unsubscribe());
+
+  await userEvent.click(map.getCanvas(), { position: { x: 200, y: 150 } });
+
+  expect(done).toEqual([]);
 });

@@ -20,6 +20,6 @@ const ROUTE: Itinerary = {
 
 describe('the layers of the route, loaded on demand', () => {
   it('are those of the route', async () => {
-    expect(await loadRouteLayers(ROUTE)).toEqual(await routeLayers(ROUTE));
+    expect(await loadRouteLayers({ chosen: ROUTE, others: [] })).toEqual(await routeLayers({ chosen: ROUTE, others: [] }));
   });
 });

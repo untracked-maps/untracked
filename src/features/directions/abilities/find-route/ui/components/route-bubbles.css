@@ -1,0 +1,33 @@
+.route-bubble {
+  z-index: 2;
+  display: block;
+  min-inline-size: 2.75rem;
+  min-block-size: 1.75rem;
+  padding: 0.25rem 0.625rem;
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+  translate: 0 -0.375rem;
+}
+
+.route-bubble:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.route-bubble-chosen {
+  z-index: 3;
+  color: rgb(255 255 255);
+  cursor: default;
+  background: rgb(31 102 229);
+  border-color: rgb(31 102 229);
+}

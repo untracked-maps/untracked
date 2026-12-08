@@ -13,7 +13,8 @@ import {
   take
 } from 'rxjs';
 import { MODES, type Mode } from '../../../domain/mode';
-import type { Itinerary, Plan } from './itinerary';
+import type { Plan } from './itinerary';
+import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
 import { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, withEnd } from './trip';
 
 type Located = { readonly kind: 'located'; readonly position: Coordinates };
@@ -40,6 +41,7 @@ type FindRouteInputs = {
   readonly swaps: Observable<unknown>;
   readonly modes: Observable<Mode>;
   readonly names: Observable<NamedPoint>;
+  readonly ranks: Observable<number>;
 };
 
 type NamedPoint = {
@@ -47,14 +49,15 @@ type NamedPoint = {
   readonly at: Coordinates;
 };
 
-type Routes = Partial<Record<Mode, Itinerary>>;
-
 type Shown =
   | { readonly kind: 'locating'; readonly trip: Trip }
   | { readonly kind: 'start-needed'; readonly trip: Trip; readonly field: Field }
-  | { readonly kind: 'routed'; readonly trip: Trip; readonly routes: Routes };
+  | { readonly kind: 'routed'; readonly trip: Trip; readonly routes: Found };
 
-type Directions = { readonly kind: 'closed' } | (Shown & { readonly mode: Mode });
+type Directions =
+  | { readonly kind: 'closed' }
+  | (Exclude<Shown, { readonly kind: 'routed' }> & { readonly mode: Mode })
+  | Routed;
 
 type Position = Coordinates | 'locating' | 'lost';
 
@@ -114,17 +117,17 @@ const edited = (opened: Trip, ends: Observable<ChosenEnd>, swaps: Observable<unk
 
 const routesBetween =
   ({ plan, now }: FindRoutePorts) =>
-  ({ from, to }: Ends): Observable<Routes> => {
+  ({ from, to }: Ends): Observable<Found> => {
     const departure = now();
     return merge(
       ...MODES.map((mode) =>
         plan(from, to, mode, departure).pipe(
           take(1),
-          map((itinerary): Routes => ({ [mode]: itinerary }))
+          map((itineraries): Found => ({ [mode]: itineraries }))
         )
       )
     ).pipe(
-      scan((routes: Routes, found: Routes): Routes => ({ ...routes, ...found }), {}),
+      scan((routes: Found, found: Found): Found => ({ ...routes, ...found }), {}),
       startWith({})
     );
   };
@@ -141,19 +144,33 @@ const directionsOf =
     return routesBetween(ports)(ends).pipe(map((routes) => ({ kind: 'routed', trip, routes })));
   };
 
+const directionsWith = (shown: Shown, chosen: Chosen): Directions =>
+  shown.kind === 'routed' ? chosenIn(shown.trip, shown.routes, chosen) : { ...shown, mode: chosen.mode };
+
+const choicesOf = (mode$: Observable<Mode>, trip$: Observable<Trip>, ranks: Observable<number>): Observable<Chosen> =>
+  combineLatest([mode$, trip$]).pipe(
+    switchMap(([mode]) =>
+      ranks.pipe(
+        startWith(0),
+        map((rank): Chosen => ({ mode, rank }))
+      )
+    )
+  );
+
 const openedWith =
-  (ports: FindRoutePorts, { ends, swaps, modes, names }: FindRouteInputs, chosen$: Observable<Mode>) =>
+  (ports: FindRoutePorts, { ends, swaps, modes, names, ranks }: FindRouteInputs, chosen$: Observable<Mode>) =>
   ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
     const mode$ = mode === undefined ? chosen$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
-    const shown$ = edited(opened, ends, swaps).pipe(
+    const trip$ = edited(opened, ends, swaps).pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    const shown$ = trip$.pipe(
       switchMap((trip) =>
         needsPosition(trip) ? position$.pipe(map((position) => endsOf(trip, position))) : of(endsOf(trip, 'lost'))
       ),
       switchMap(directionsOf(ports))
     );
-    return combineLatest([shown$, mode$, names.pipe(startWith(undefined))]).pipe(
-      map(([shown, shownMode, named]): Directions => ({ ...withNames(shown, named), mode: shownMode }))
+    return combineLatest([shown$, choicesOf(mode$, trip$, ranks), names.pipe(startWith(undefined))]).pipe(
+      map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen))
     );
   };
 

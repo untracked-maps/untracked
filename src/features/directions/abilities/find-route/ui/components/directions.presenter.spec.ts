@@ -36,7 +36,7 @@ const TRANSIT: Itinerary = {
   ]
 };
 
-const ROUTED: Directions = { kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: WALK } };
+const ROUTED: Directions = { kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: WALK }, fastest: false, others: [] };
 
 describe('the tabs of the directions', () => {
   it('give the duration of each mode computed, in order', () => {
@@ -65,13 +65,16 @@ describe('the name of an end', () => {
   });
 });
 
-describe('the points of the route shown', () => {
-  it('follow every leg in order', () => {
-    expect(routePointsOf(TRANSIT)).toEqual([START, CORNER, CORNER, STATION]);
-  });
-
-  it('are absent without a route', () => {
-    expect(routePointsOf(undefined)).toBeUndefined();
+describe('the points of the routes shown', () => {
+  it('follow every leg of the route chosen, then the other routes', () => {
+    expect(routePointsOf({ chosen: TRANSIT, others: [{ rank: 1, route: WALK }] })).toEqual([
+      START,
+      CORNER,
+      CORNER,
+      STATION,
+      START,
+      END
+    ]);
   });
 });
 
