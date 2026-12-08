@@ -3,12 +3,12 @@ import { apartFromRoute, middleOf } from './route-geometry';
 
 const ROUTE = [
   { longitude: 1, latitude: 60 },
-  { longitude: 3, latitude: 61 }
+  { longitude: 3, latitude: 62 }
 ] as const;
 
 describe('how far a point lies from a route', () => {
   it('measures across the route, eastward distances shrunk with the latitude', () => {
-    expect(apartFromRoute({ longitude: 2, latitude: 61 }, ROUTE)).toBeCloseTo(0.348_058_538, 9);
+    expect(apartFromRoute({ longitude: 2, latitude: 62 }, ROUTE)).toBeCloseTo(0.424_969_303, 9);
   });
 
   it('measures from the start before the route', () => {
@@ -16,7 +16,7 @@ describe('how far a point lies from a route', () => {
   });
 
   it('measures from the end beyond the route', () => {
-    expect(apartFromRoute({ longitude: 4, latitude: 62 }, ROUTE)).toBeCloseTo(1.104_718_764, 9);
+    expect(apartFromRoute({ longitude: 4, latitude: 63 }, ROUTE)).toBeCloseTo(1.098_229_199, 9);
   });
 
   it('measures from the single point of a route', () => {
