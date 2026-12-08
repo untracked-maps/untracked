@@ -1,8 +1,11 @@
-import type { Coordinates, Endpoint, Trip } from './trip';
+import type { Coordinates, Endpoint, Trip, TripTime } from './trip';
 
 const FROM_KEY = 'from';
 const TO_KEY = 'to';
 const POSITION_WORD = 'position';
+const TIME_KINDS = ['leave', 'arrive'] as const;
+const MINUTE_TEXT = 16;
+const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/u;
 const DECIMALS = 5;
 const MAX_LATITUDE = 90;
 const MAX_LONGITUDE = 180;
@@ -31,11 +34,22 @@ const endpointOf = (value: string | null): Endpoint | undefined => {
   return value === POSITION_WORD ? { kind: 'position' } : pointOf(value);
 };
 
+const timeOf = (keys: URLSearchParams): TripTime | undefined =>
+  TIME_KINDS.flatMap((kind) => {
+    const text = keys.get(kind) ?? '';
+    const at = new Date(text);
+    return TIME.test(text) && !Number.isNaN(at.getTime()) ? [{ kind, at }] : [];
+  }).at(0);
+
 const tripOfFragment = (fragment: string): Trip | undefined => {
   const keys = new URLSearchParams(fragment);
   const from = endpointOf(keys.get(FROM_KEY));
   const to = endpointOf(keys.get(TO_KEY));
-  return from === undefined || to === undefined ? undefined : { from, to };
+  const when = timeOf(keys);
+  if (from === undefined || to === undefined) {
+    return undefined;
+  }
+  return when === undefined ? { from, to } : { from, to, when };
 };
 
 const textOf = (end: Endpoint): string =>
@@ -46,7 +60,8 @@ const fragmentOfTrip = (trip: Trip | undefined): string =>
     ? ''
     : new URLSearchParams([
         [FROM_KEY, textOf(trip.from)],
-        [TO_KEY, textOf(trip.to)]
+        [TO_KEY, textOf(trip.to)],
+        ...(trip.when === undefined ? [] : [[trip.when.kind, `${trip.when.at.toISOString().slice(0, MINUTE_TEXT)}Z`]])
       ]).toString();
 
 export { fragmentOfTrip, tripOfFragment };

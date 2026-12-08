@@ -15,7 +15,7 @@ When('the visitor opens the page', function theVisitorOpensThePage(this: FindRou
 });
 
 Then('the address of the page holds {string}', function theAddressHoldsThen(this: FindRouteWorld, part: string) {
-  assert.ok(fragmentOfTrip(tripShown(this)).includes(part));
+  assert.ok(decodeURIComponent(fragmentOfTrip(tripShown(this))).includes(part));
 });
 
 Then('the address of the page does not hold {string}', function theAddressDoesNotHold(this: FindRouteWorld, part: string) {

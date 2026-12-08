@@ -18,16 +18,23 @@ const watched = (overrides: Overrides): readonly Directions[] => {
   const seen: Directions[] = [];
   findRoute({
     locate: () => of({ kind: 'located', position: AT_HOME }),
-    plan: (from, to, mode, departure) =>
+    plan: (from, to, mode, { at: departure }) =>
       of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [from, to] }] }]),
     keptMode: () => of(undefined),
     now: () => new Date(0),
     ...overrides
-  })({ trips: of(toLune()), ends: NEVER, swaps: NEVER, modes: NEVER, names: NEVER, ranks: NEVER, ...overrides }).subscribe(
-    (shown) => {
-      seen.push(shown);
-    }
-  );
+  })({
+    trips: of(toLune()),
+    ends: NEVER,
+    swaps: NEVER,
+    modes: NEVER,
+    names: NEVER,
+    ranks: NEVER,
+    times: NEVER,
+    ...overrides
+  }).subscribe((shown) => {
+    seen.push(shown);
+  });
   return seen;
 };
 
@@ -90,7 +97,7 @@ describe('find a route to a spot named later', () => {
   it('does not compute the routes again when the spot is named', () => {
     const computed: Mode[] = [];
     watched({
-      plan: (from, to, mode, departure) => {
+      plan: (from, to, mode, { at: departure }) => {
         computed.push(mode);
         return of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [from, to] }] }]);
       },

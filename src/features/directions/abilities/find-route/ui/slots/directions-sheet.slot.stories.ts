@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of } from 'rxjs';
-import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { of, Subject } from 'rxjs';
+import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
-import type { Trip } from '../../domain/trip';
+import type { Trip, TripTime } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
 const LUNE = { longitude: 2.36, latitude: 48.86 };
@@ -13,7 +13,9 @@ const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Bou
 
 type Routes = Extract<Directions, { readonly kind: 'routed' }>['routes'];
 
-const DEPARTURE = new Date('2026-12-07T13:00:00');
+const DEPARTURE = new Date('2026-12-07T12:00:00Z');
+
+const NOW = new Date('2026-12-07T09:00:00Z');
 
 const routeOf = (mode: Mode, minutes: number, distance: number): Itinerary => ({
   departure: DEPARTURE,
@@ -31,9 +33,9 @@ const ROUTES: Routes = {
   car: routeOf('car', 11, 2400)
 };
 
-const routed = (mode: Mode, routes: Routes = ROUTES, fastest = false): Directions => ({
+const routed = (mode: Mode, routes: Routes = ROUTES, fastest = false, trip: Trip = TRIP): Directions => ({
   kind: 'routed',
-  trip: TRIP,
+  trip,
   mode,
   routes,
   fastest,
@@ -47,6 +49,9 @@ const meta: Meta<typeof DirectionsSheet> = {
     onMode: (): void => undefined,
     onRoute: (): void => undefined,
     onClose: (): void => undefined,
+    onTime: (): void => undefined,
+    timeZone: 'Europe/Paris',
+    now: (): Date => NOW,
     locale: 'en'
   },
   parameters: {
@@ -200,5 +205,109 @@ export const TellsItsHeight: Story = {
   },
   play: async () => {
     await waitFor(() => expect(heights).not.toHaveLength(0));
+  }
+};
+
+const LATER: TripTime = { kind: 'leave', at: new Date('2026-12-07T17:30:00Z') };
+
+const timed = (when: TripTime): Directions => routed('walk', ROUTES, false, { ...TRIP, when });
+
+const PILL_NAME = /^(?:Leave now|Leaves|Arrives)/u;
+
+const pill = (): HTMLElement => screen.getByRole('button', { name: PILL_NAME });
+
+export const SaysTheTripLeavesNow: Story = {
+  play: async () => {
+    await expect(pill()).toHaveTextContent('Leave now');
+  }
+};
+
+export const SaysWhenTheTripLeaves: Story = {
+  args: { directions: of(timed(LATER)) },
+  play: async () => {
+    await expect(pill()).toHaveTextContent('Leaves today at 06:30 PM');
+  }
+};
+
+export const SaysWhenTheTripArrives: Story = {
+  args: { directions: of(timed({ kind: 'arrive', at: new Date('2026-12-08T07:05:00Z') })) },
+  play: async () => {
+    await expect(pill()).toHaveTextContent('Arrives tomorrow at 08:05 AM');
+  }
+};
+
+export const GivesTheTimeToLeaveWhenTheTripMustArrive: Story = {
+  args: { directions: of(timed({ kind: 'arrive', at: new Date('2026-12-08T07:05:00Z') })) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Leaves 01:00 PM · 2.4 km');
+  }
+};
+
+const times: (TripTime | undefined)[] = [];
+
+const timeTold = (when: TripTime | undefined): void => {
+  times.push(when);
+};
+
+const chooseTime = async (kind: string, wall?: string): Promise<void> => {
+  await userEvent.click(pill());
+  await userEvent.click(await screen.findByRole('radio', { name: kind }));
+  if (wall !== undefined) {
+    await fireEvent.input(screen.getByLabelText('Date and time'), { target: { value: wall } });
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+};
+
+export const ChoosesWhenToLeave: Story = {
+  args: { onTime: timeTold },
+  play: async () => {
+    times.length = 0;
+    await chooseTime('Leave at', '2026-12-07T18:30');
+    expect(times).toEqual([LATER]);
+  }
+};
+
+export const ChoosesWhenToArrive: Story = {
+  args: { onTime: timeTold },
+  play: async () => {
+    times.length = 0;
+    await chooseTime('Arrive by', '2026-12-08T08:05');
+    expect(times).toEqual([{ kind: 'arrive', at: new Date('2026-12-08T07:05:00Z') }]);
+  }
+};
+
+export const ChoosesToLeaveNowAgain: Story = {
+  args: { directions: of(timed(LATER)), onTime: timeTold },
+  play: async () => {
+    times.length = 0;
+    await chooseTime('Now');
+    expect(times).toEqual([undefined]);
+  }
+};
+
+export const OpensTheMenuOnTheTimeChosen: Story = {
+  args: { directions: of(timed(LATER)) },
+  play: async () => {
+    await userEvent.click(pill());
+    await expect(await screen.findByLabelText('Date and time')).toHaveValue('2026-12-07T18:30');
+  }
+};
+
+export const OpensTheMenuOnNow: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await expect(await screen.findByLabelText('Date and time')).toHaveValue('2026-12-07T10:00');
+  }
+};
+
+const menuClosings = new Subject<void>();
+
+export const ClosesTheMenuWhenThePageAsks: Story = {
+  args: { timeClosable: { onToggle: (): void => undefined, closings: menuClosings } },
+  play: async () => {
+    await userEvent.click(pill());
+    await screen.findByRole('dialog', { name: 'Time of the trip' });
+    menuClosings.next();
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Time of the trip' })).not.toBeInTheDocument());
   }
 };

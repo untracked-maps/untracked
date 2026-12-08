@@ -4,9 +4,11 @@ import type { Directions } from '../../domain/find-route';
 import { type Itinerary, minutesOf } from '../../domain/itinerary';
 import type { Coordinates, Endpoint, Trip } from '../../domain/trip';
 import type { RoutesOnMap } from './route-layers';
+import { clockText } from './trip-time.presenter';
 
 type Words = DurationWords & {
   readonly arrival: (time: string, distance: string) => string;
+  readonly departure: (time: string, distance: string) => string;
 };
 
 type Tab = {
@@ -39,26 +41,30 @@ const lengthText = (metres: number, locale: string): string => {
     : lengthIn(locale, 'kilometer', Math.round(metres / METRES_PER_KILOMETRE), 0);
 };
 
-const timeText = (time: Date, locale: string): string =>
-  time.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-
 const tabsOf = (directions: Directions, words: Words): readonly Tab[] =>
   MODES.map((mode) => {
     const route = directions.kind === 'routed' ? directions.routes[mode] : undefined;
     return { mode, duration: route === undefined ? undefined : durationText(route, words) };
   });
 
-const routeShownOf = (directions: Directions): Itinerary | undefined =>
-  directions.kind === 'routed' ? directions.routes[directions.mode] : undefined;
+type Place = { readonly locale: string; readonly timeZone: string };
 
-const summaryOf = (directions: Directions, words: Words, locale: string): Summary | undefined => {
-  const route = routeShownOf(directions);
+const timesOf = (trip: Trip, route: Itinerary, words: Words, { locale, timeZone }: Place): string =>
+  trip.when?.kind === 'arrive'
+    ? words.departure(clockText(route.departure, locale, timeZone), lengthText(route.distance, locale))
+    : words.arrival(clockText(route.arrival, locale, timeZone), lengthText(route.distance, locale));
+
+const summaryOf = (directions: Directions, words: Words, locale: string, timeZone: string): Summary | undefined => {
+  if (directions.kind !== 'routed') {
+    return undefined;
+  }
+  const route = directions.routes[directions.mode];
   return route === undefined
     ? undefined
     : {
         duration: durationText(route, words),
-        arrival: words.arrival(timeText(route.arrival, locale), lengthText(route.distance, locale)),
-        fastest: directions.kind === 'routed' && directions.fastest
+        arrival: timesOf(directions.trip, route, words, { locale, timeZone }),
+        fastest: directions.fastest
       };
 };
 

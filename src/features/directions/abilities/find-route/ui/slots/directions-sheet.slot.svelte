@@ -3,28 +3,46 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
-  import { closedWhenAsked } from '#libraries/design/closable';
+  import { type Closable, closedWhenAsked } from '#libraries/design/closable';
   import Tabs from '#libraries/design/tabs.svelte';
   import '#libraries/design/tokens.css';
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
+  import type { TripTime } from '../../domain/trip';
   import { summaryOf, tabsOf } from '../components/directions.presenter';
   import { othersOf, stepsOf } from '../components/route-choice.presenter';
   import { routeWords } from '../components/route-words.presenter';
+  import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
 
   type Props = {
     readonly directions: Observable<Directions>;
     readonly onMode: (mode: Mode) => void;
     readonly onRoute: (rank: number) => void;
+    readonly onTime: (when: TripTime | undefined) => void;
+    readonly timeZone: string;
+    readonly now?: () => Date;
+    readonly timeClosable?: Closable;
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
     readonly locale?: string;
   };
 
-  const { directions, onMode, onRoute, onClose, onSheetHeight, closings = NEVER, locale = getLocale() }: Props = $props();
+  const {
+    directions,
+    onMode,
+    onRoute,
+    onTime,
+    timeZone,
+    now = (): Date => new Date(),
+    timeClosable,
+    onClose,
+    onSheetHeight,
+    closings = NEVER,
+    locale = getLocale()
+  }: Props = $props();
 
   const words = routeWords;
 
@@ -45,7 +63,7 @@
     }))
   );
 
-  const summary = $derived(summaryOf(shown, words, locale));
+  const summary = $derived(summaryOf(shown, words, locale, timeZone));
 
   const others = $derived(othersOf(shown, words, locale));
 
@@ -68,6 +86,7 @@
           {#snippet pictogram(mode: Mode)}
             <ModePictogram {mode} />
           {/snippet}
+          <TripTimePill when={shown.trip.when} {now} {locale} {timeZone} {onTime} closable={timeClosable} />
           {#if summary !== undefined}
             <div class="summary">
               <p class="time">{summary.duration}</p>

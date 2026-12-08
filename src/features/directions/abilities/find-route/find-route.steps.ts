@@ -3,8 +3,8 @@ import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumbe
 import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
-import type { Itineraries, Itinerary } from './domain/itinerary';
-import type { ChosenEnd, Coordinates, Endpoint, Field, Trip } from './domain/trip';
+import type { Itineraries, Itinerary, PlanTime } from './domain/itinerary';
+import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
 
@@ -23,6 +23,8 @@ type FindRouteWorld = World & {
   modes: Subject<Mode>;
   names: Subject<NamedPoint>;
   ranks: Subject<number>;
+  times: Subject<TripTime | undefined>;
+  now?: Date;
   directions: Directions;
 };
 
@@ -32,13 +34,16 @@ const ANY_MINUTES = 10;
 
 const itinerary =
   (world: FindRouteWorld) =>
-  (from: Coordinates, to: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> => {
-    const timed = (minutes: number, distance: number): Itinerary => ({
-      departure,
-      arrival: new Date(departure.getTime() + minutes * MINUTE),
-      distance,
-      legs: [{ mode, path: [from, to] }]
-    });
+  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy }: PlanTime): Observable<Itineraries> => {
+    const timed = (minutes: number, distance: number): Itinerary => {
+      const departure = arriveBy ? at.getTime() - minutes * MINUTE : at.getTime();
+      return {
+        departure: new Date(departure),
+        arrival: new Date(departure + minutes * MINUTE),
+        distance,
+        legs: [{ mode, path: [from, to] }]
+      };
+    };
     const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
       { minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }
     ];
@@ -52,16 +57,23 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
   world.modes = new Subject<Mode>();
   world.names = new Subject<NamedPoint>();
   world.ranks = new Subject<number>();
+  world.times = new Subject<TripTime | undefined>();
   findRoute({
     locate: () => world.position,
     plan: itinerary(world),
     keptMode: () => of(world.lastMode),
-    now: () => DEPARTURE
-  })({ trips, ends: world.ends, swaps: world.swaps, modes: world.modes, names: world.names, ranks: world.ranks }).subscribe(
-    (directions) => {
-      world.directions = directions;
-    }
-  );
+    now: () => world.now ?? DEPARTURE
+  })({
+    trips,
+    ends: world.ends,
+    swaps: world.swaps,
+    modes: world.modes,
+    names: world.names,
+    ranks: world.ranks,
+    times: world.times
+  }).subscribe((directions) => {
+    world.directions = directions;
+  });
 };
 
 const routed = (world: FindRouteWorld): Directions & { kind: 'routed' } => {
@@ -146,31 +158,6 @@ When('the visitor closes the directions', function theVisitorClosesTheDirections
   this.trips?.next(undefined);
 });
 
-Then(
-  'the route starts at longitude {float} and latitude {float}',
-  function theRouteStarts(this: FindRouteWorld, longitude: number, latitude: number) {
-    assert.deepEqual(pathOf(this).at(0), { longitude, latitude });
-  }
-);
-
-Then(
-  'the route ends at longitude {float} and latitude {float}',
-  function theRouteEnds(this: FindRouteWorld, longitude: number, latitude: number) {
-    assert.deepEqual(pathOf(this).at(-1), { longitude, latitude });
-  }
-);
-
-const nameOfEnd = (end: Endpoint | undefined): string | undefined =>
-  end?.kind === 'position' ? 'the position of the visitor' : end?.name;
-
-Then('the start is {string}', function theStartIs(this: FindRouteWorld, end: string) {
-  assert.equal(nameOfEnd(tripShown(this)?.from), end);
-});
-
-Then('the destination is {string}', function theDestinationIs(this: FindRouteWorld, end: string) {
-  assert.equal(nameOfEnd(tripShown(this)?.to), end);
-});
-
 Then('the visitor is told that the route is being computed', function theVisitorIsToldItIsComputed(this: FindRouteWorld) {
   assert.equal(this.directions.kind, 'locating');
 });
@@ -188,4 +175,4 @@ Then('the route shown is {string}', function theRouteShownIs(this: FindRouteWorl
   assert.equal(this.directions.kind === 'closed' ? undefined : this.directions.mode, mode);
 });
 
-export { type FindRouteWorld, opened, routed, tripShown };
+export { type FindRouteWorld, opened, pathOf, routed, tripShown };

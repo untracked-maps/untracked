@@ -5,20 +5,26 @@ type Coordinates = {
 
 type Endpoint = { readonly kind: 'position' } | { readonly kind: 'point'; readonly name: string; readonly at: Coordinates };
 
+type TripTime = { readonly kind: 'leave' | 'arrive'; readonly at: Date };
+
 type Trip = {
   readonly from: Endpoint;
   readonly to: Endpoint;
+  readonly when?: TripTime;
 };
 
-type Field = keyof Trip;
+type Field = 'from' | 'to';
 
 type ChosenEnd = {
   readonly field: Field;
   readonly end: Endpoint;
 };
 
-const swapped = ({ from, to }: Trip): Trip => ({ from: to, to: from });
+const swapped = (trip: Trip): Trip => ({ ...trip, from: trip.to, to: trip.from });
+
+const timed = ({ when: _, ...trip }: Trip, when: TripTime | undefined, now: Date): Trip =>
+  when === undefined || when.at.getTime() <= now.getTime() ? trip : { ...trip, when };
 
 const withEnd = (trip: Trip, { field, end }: ChosenEnd): Trip => ({ ...trip, [field]: end });
 
-export { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, withEnd };
+export { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, type TripTime, timed, withEnd };

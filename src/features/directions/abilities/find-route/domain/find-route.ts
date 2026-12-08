@@ -15,7 +15,9 @@ import {
 import { MODES, type Mode } from '../../../domain/mode';
 import type { Plan } from './itinerary';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
-import { type ChosenEnd, type Coordinates, type Endpoint, type Field, swapped, type Trip, withEnd } from './trip';
+import type { Coordinates, Endpoint, Field, Trip, TripTime } from './trip';
+import { timed } from './trip';
+import { edited, planTimeOf, type TripEdits } from './trip-edits';
 
 type Located = { readonly kind: 'located'; readonly position: Coordinates };
 
@@ -35,10 +37,8 @@ type TripAsked = {
   readonly mode: Mode | undefined;
 };
 
-type FindRouteInputs = {
+type FindRouteInputs = TripEdits & {
   readonly trips: Observable<TripAsked | undefined>;
-  readonly ends: Observable<ChosenEnd>;
-  readonly swaps: Observable<unknown>;
   readonly modes: Observable<Mode>;
   readonly names: Observable<NamedPoint>;
   readonly ranks: Observable<number>;
@@ -95,33 +95,18 @@ const renamed = (end: Endpoint, named: NamedPoint | undefined): Endpoint =>
 
 const withNames = (shown: Shown, named: NamedPoint | undefined): Shown => ({
   ...shown,
-  trip: { from: renamed(shown.trip.from, named), to: renamed(shown.trip.to, named) }
+  trip: { ...shown.trip, from: renamed(shown.trip.from, named), to: renamed(shown.trip.to, named) }
 });
 
 const needsPosition = ({ from, to }: Trip): boolean => from.kind === 'position' || to.kind === 'position';
 
-const edited = (opened: Trip, ends: Observable<ChosenEnd>, swaps: Observable<unknown>): Observable<Trip> =>
-  merge(
-    ends.pipe(
-      map(
-        (end) =>
-          (trip: Trip): Trip =>
-            withEnd(trip, end)
-      )
-    ),
-    swaps.pipe(map(() => swapped))
-  ).pipe(
-    scan((trip, edit) => edit(trip), opened),
-    startWith(opened)
-  );
-
 const routesBetween =
   ({ plan, now }: FindRoutePorts) =>
-  ({ from, to }: Ends): Observable<Found> => {
-    const departure = now();
+  ({ from, to }: Ends, when: TripTime | undefined): Observable<Found> => {
+    const time = planTimeOf(when, now);
     return merge(
       ...MODES.map((mode) =>
-        plan(from, to, mode, departure).pipe(
+        plan(from, to, mode, time).pipe(
           take(1),
           map((itineraries): Found => ({ [mode]: itineraries }))
         )
@@ -141,7 +126,7 @@ const directionsOf =
     if (typeof ends === 'string') {
       return of({ kind: 'start-needed', trip, field: ends });
     }
-    return routesBetween(ports)(ends).pipe(map((routes) => ({ kind: 'routed', trip, routes })));
+    return routesBetween(ports)(ends, trip.when).pipe(map((routes) => ({ kind: 'routed', trip, routes })));
   };
 
 const directionsWith = (shown: Shown, chosen: Chosen): Directions =>
@@ -158,11 +143,12 @@ const choicesOf = (mode$: Observable<Mode>, trip$: Observable<Trip>, ranks: Obse
   );
 
 const openedWith =
-  (ports: FindRoutePorts, { ends, swaps, modes, names, ranks }: FindRouteInputs, chosen$: Observable<Mode>) =>
+  (ports: FindRoutePorts, inputs: FindRouteInputs, chosen$: Observable<Mode>) =>
   ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
+    const { modes, names, ranks } = inputs;
     const mode$ = mode === undefined ? chosen$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
-    const trip$ = edited(opened, ends, swaps).pipe(shareReplay(1));
+    const trip$ = edited(timed(opened, opened.when, ports.now()), inputs, ports.now).pipe(shareReplay(1));
     const shown$ = trip$.pipe(
       switchMap((trip) =>
         needsPosition(trip) ? position$.pipe(map((position) => endsOf(trip, position))) : of(endsOf(trip, 'lost'))

@@ -30,7 +30,12 @@
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import type { Directions, NamedPoint, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
-  import type { ChosenEnd, Field, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
+  import type {
+    ChosenEnd,
+    Field,
+    Coordinates as TripPoint,
+    TripTime
+  } from '#features/directions/abilities/find-route/domain/trip';
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
@@ -931,6 +936,8 @@
 
   const routeRanks = new Subject<number>();
 
+  const tripTimes = new Subject<TripTime | undefined>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -967,7 +974,8 @@
         swaps: tripSwaps,
         modes: modeChoices,
         names: spotNames,
-        ranks: routeRanks
+        ranks: routeRanks,
+        times: tripTimes
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1380,6 +1388,9 @@
           directions={routing}
           onMode={chooseMode}
           onRoute={chooseRoute}
+          onTime={(when): void => tripTimes.next(when)}
+          timeZone={data.zone.timeZone}
+          timeClosable={data.closing.of('trip time window')}
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}
           closings={data.closing.of('directions').closings}
