@@ -35,7 +35,8 @@ const northFirst = (from: Coordinates, to: Coordinates): Path => {
 
 const aroundTheBlock = (from: Coordinates, to: Coordinates): Path => {
   const { east, north } = shiftBetween(from, to);
-  const away = degreesNorthOf((Math.abs(east) + Math.abs(north)) * DETOUR_SHARE) * (north < 0 ? 1 : -1);
+  const detour = degreesNorthOf((Math.abs(east) + Math.abs(north)) * DETOUR_SHARE);
+  const away = north < 0 ? detour : -detour;
   return [
     from,
     { longitude: from.longitude, latitude: from.latitude + away },
@@ -75,7 +76,7 @@ const itineraryOf =
   };
 
 const pathsBetween = (from: Coordinates, to: Coordinates): readonly [Path, ...Path[]] =>
-  metresBetween(from, to) < SHORTEST_WITH_OTHERS
+  Math.round(metresBetween(from, to)) < SHORTEST_WITH_OTHERS
     ? [eastFirst(from, to)]
     : [eastFirst(from, to), northFirst(from, to), aroundTheBlock(from, to)];
 

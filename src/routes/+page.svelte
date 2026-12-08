@@ -35,11 +35,12 @@
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import { otherRouteAt } from '#features/directions/abilities/find-route/ui/components/other-route-at';
+  import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import {
     routesOnMapOf,
     sameRoutesOnMap
   } from '#features/directions/abilities/find-route/ui/components/route-choice.presenter';
-  import { loadRouteLayers, routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-overlay';
+  import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';

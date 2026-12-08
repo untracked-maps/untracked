@@ -120,6 +120,16 @@ describe('the bubbles of the routes', () => {
     expect(placesOf(routed(STAIRS, [[MIRROR, { kind: 'as long', longer: 0 }]]))[1]).toEqual(at(0.01, 0.02));
   });
 
+  it('put the bubble of another route alongside nearest its middle', () => {
+    expect(
+      placesOf(
+        routed(along(18, [at(0, 0), at(0.02, 0)]), [
+          [along(19, [at(0, 0.01), at(0.01, 0.01), at(0.02, 0.01)]), { kind: 'slower', minutes: 1 }]
+        ])
+      )[1]
+    ).toEqual(at(0.01, 0.01));
+  });
+
   it('are absent before the route of the mode shown', () => {
     expect(bubblesOf({ ...routed(STAIRS), mode: 'car' }, WORDS, 'fr')).toEqual([]);
   });
