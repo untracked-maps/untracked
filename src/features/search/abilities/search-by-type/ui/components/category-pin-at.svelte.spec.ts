@@ -50,11 +50,11 @@ const drawnMap = async (style: StyleSpecification): Promise<MapLibreMap> => {
 
 describe('the pin of a category touched', () => {
   it('is the pin under the finger', async () => {
-    expect(categoryPinAt(await drawnMap(pinsAt(['chez-camille'])), MIDDLE)).toBe('chez-camille');
+    expect(categoryPinAt(await drawnMap(pinsAt(['chez-camille'])), MIDDLE)?.id).toBe('chez-camille');
   });
 
   it('is the first of the list where pins overlap', async () => {
-    expect(categoryPinAt(await drawnMap(pinsAt(['chez-camille', 'chez-paul'])), MIDDLE)).toBe('chez-camille');
+    expect(categoryPinAt(await drawnMap(pinsAt(['chez-camille', 'chez-paul'])), MIDDLE)?.id).toBe('chez-camille');
   });
 
   it('is none away from every pin', async () => {

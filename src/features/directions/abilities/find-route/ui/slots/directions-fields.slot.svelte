@@ -60,6 +60,7 @@
     </search>
   {:else}
     {@render editor($editing)}
+    <p class="map-hint">{m.directions_map_hint()}</p>
   {/if}
 {/if}
 
@@ -82,6 +83,19 @@
 
   .ends {
     display: grid;
+  }
+
+  .map-hint {
+    inline-size: fit-content;
+    max-inline-size: min(27.5rem, 100%);
+    padding: var(--space-1) var(--space-3);
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-meta);
+    color: var(--text);
+    pointer-events: none;
+    background: var(--surface);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-float);
   }
 
   .ends > * + * {

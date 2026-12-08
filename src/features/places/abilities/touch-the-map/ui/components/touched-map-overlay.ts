@@ -1,14 +1,23 @@
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
-import { EMPTY, filter, fromEvent, map, merge, Observable, startWith, switchMap, take, tap } from 'rxjs';
+import { EMPTY, filter, fromEvent, map, merge, Observable, of, startWith, switchMap, take, tap, withLatestFrom } from 'rxjs';
 import { heldFrom, type Vibrate } from '#libraries/design/long-press';
-import { type Coordinates, type Press, type Touch, type TouchOutcome, touchTheMap } from '../../domain/touch-the-map';
+import {
+  type Coordinates,
+  type Press,
+  type Touch,
+  type TouchedPlace,
+  type TouchOutcome,
+  touchTheMap
+} from '../../domain/touch-the-map';
 
 type ScreenPoint = {
   readonly x: number;
   readonly y: number;
 };
 
-type PlaceAt = (map: MapLibreMap, point: ScreenPoint) => string | undefined;
+type PlaceAt = (map: MapLibreMap, point: ScreenPoint) => TouchedPlace | undefined;
+
+type TakenPlace = Pick<TouchedPlace, 'name' | 'at'>;
 
 type ClaimedAt = (map: MapLibreMap, point: ScreenPoint) => boolean;
 
@@ -20,9 +29,12 @@ type MapTouchPorts = {
 
 type MapTouchActions = MapTouchPorts & {
   readonly sheetOpen: Observable<boolean>;
+  readonly picking?: Observable<boolean>;
   readonly onOpenPlace: (id: string) => void;
   readonly onInspect: (spot: Coordinates) => void;
   readonly onClose: () => void;
+  readonly onTakeSpot?: (spot: Coordinates) => void;
+  readonly onTakePlace?: (place: TakenPlace) => void;
 };
 
 const mouseEvents =
@@ -67,16 +79,27 @@ const firstOfGesture =
       )
     ).pipe(take(1));
 
-const touchesOf = (target: MapLibreMap, ports: MapTouchPorts): Observable<Touch> =>
+const touchesOf = (target: MapLibreMap, ports: MapTouchPorts, picking: Observable<boolean>): Observable<Touch> =>
   fromEvent<PointerEvent>(target.getCanvasContainer(), 'pointerdown').pipe(
     startWith(undefined),
-    switchMap(firstOfGesture(target, ports))
+    withLatestFrom(picking.pipe(startWith(false))),
+    switchMap(([down, pickingNow]) =>
+      firstOfGesture(target, ports)(down).pipe(map((touch): Touch => ({ ...touch, picking: pickingNow })))
+    )
   );
 
+const IGNORED = (): void => undefined;
+
 const followed =
-  ({ onOpenPlace, onInspect, onClose }: MapTouchActions) =>
+  ({ onOpenPlace, onInspect, onClose, onTakeSpot = IGNORED, onTakePlace = IGNORED }: MapTouchActions) =>
   (outcome: TouchOutcome): void => {
     switch (outcome.kind) {
+      case 'take spot':
+        onTakeSpot(outcome.spot);
+        break;
+      case 'take place':
+        onTakePlace({ name: outcome.name, at: outcome.at });
+        break;
       case 'open place':
         onOpenPlace(outcome.id);
         break;
@@ -91,6 +114,9 @@ const followed =
 const touchedMapOverlay =
   (actions: MapTouchActions) =>
   (target: MapLibreMap): Observable<TouchOutcome> =>
-    touchTheMap({ touched: touchesOf(target, actions), sheetOpen: actions.sheetOpen }).pipe(tap(followed(actions)));
+    touchTheMap({
+      touched: touchesOf(target, actions, actions.picking ?? of(false)),
+      sheetOpen: actions.sheetOpen
+    }).pipe(tap(followed(actions)));
 
 export { touchedMapOverlay };

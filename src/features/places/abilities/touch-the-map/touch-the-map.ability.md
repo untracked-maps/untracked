@@ -4,6 +4,8 @@
 > place, it opens the place; on an empty spot, it closes the sheet open, or opens
 > the sheet of the spot when no sheet is open. A long press, or a right click,
 > opens the place under it, or the sheet of the spot even when a sheet is open.
+> While the visitor chooses a point of a trip, a touch or a long press takes
+> the place or the spot under it for the trip instead.
 
 ## Rule: A touch on the dot of a place opens the place
 
@@ -50,4 +52,38 @@
 
 - Given a sheet is open
 - When the visitor long-presses the map at longitude 2.3377 and latitude 48.8606
+- Then the sheet of the spot at longitude 2.3377 and latitude 48.8606 opens
+
+## Rule: While the visitor chooses a point of a trip, a touch takes the place or the spot under it
+
+### Scenario: The visitor touches the map while choosing a point
+
+- Given the visitor is choosing a point of a trip
+- When the visitor touches the map at longitude 2.3377 and latitude 48.8606
+- Then the spot at longitude 2.3377 and latitude 48.8606 is taken for the trip
+
+### Scenario: The visitor touches the dot of a place while choosing a point
+
+- Given the visitor is choosing a point of a trip
+- When the visitor touches the dot of "flore" at longitude 2.3325 and latitude 48.8541
+- Then the place "flore" at longitude 2.3325 and latitude 48.8541 is taken for the trip
+
+### Scenario: The visitor touches the map while choosing a point and a sheet is open
+
+- Given a sheet is open
+- And the visitor is choosing a point of a trip
+- When the visitor touches the map at longitude 2.3377 and latitude 48.8606
+- Then the spot at longitude 2.3377 and latitude 48.8606 is taken for the trip
+
+### Scenario: The visitor long-presses the map while choosing a point
+
+- Given the visitor is choosing a point of a trip
+- When the visitor long-presses the map at longitude 2.3377 and latitude 48.8606
+- Then the spot at longitude 2.3377 and latitude 48.8606 is taken for the trip
+
+### Scenario: The visitor touches the map once the point is chosen
+
+- Given the visitor is choosing a point of a trip
+- And the visitor no longer chooses a point
+- When the visitor touches the map at longitude 2.3377 and latitude 48.8606
 - Then the sheet of the spot at longitude 2.3377 and latitude 48.8606 opens

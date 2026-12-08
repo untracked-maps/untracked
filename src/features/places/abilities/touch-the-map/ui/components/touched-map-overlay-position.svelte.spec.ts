@@ -5,6 +5,8 @@ import { expect, it, onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { touchedMapOverlay } from './touched-map-overlay';
 
+const FLORE = { id: 'flore', name: 'Café de Flore', at: { longitude: 2.3325, latitude: 48.8541 } };
+
 const shiftedMap = (): MapLibreMap => {
   setWorkerUrl(workerUrl);
   const shifted = document.createElement('div');
@@ -22,7 +24,7 @@ it('finds the place where the finger went down on a map away from the corner of 
   const map = shiftedMap();
   const opened: string[] = [];
   const subscription = touchedMapOverlay({
-    placeAt: (_, { x, y }) => (x === 200 && y === 150 ? 'flore' : undefined),
+    placeAt: (_, { x, y }) => (x === 200 && y === 150 ? FLORE : undefined),
     vibrate: () => undefined,
     sheetOpen: of(false),
     onOpenPlace: (id) => {
@@ -45,7 +47,7 @@ it('leaves a touch to what is drawn there when it claims it', async () => {
   const map = shiftedMap();
   const done: string[] = [];
   const subscription = touchedMapOverlay({
-    placeAt: () => 'flore',
+    placeAt: () => FLORE,
     claimedAt: (touched) => touched === map,
     vibrate: () => undefined,
     sheetOpen: of(false),

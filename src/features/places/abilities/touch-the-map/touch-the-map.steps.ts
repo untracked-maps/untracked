@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { type Touch, type TouchOutcome, touchTheMap } from './domain/touch-the-map';
+import { type Touch, type TouchedPlace, type TouchOutcome, touchTheMap } from './domain/touch-the-map';
 
 type TouchTheMapWorld = World & {
+  picking?: boolean;
   sheetOpen: Subject<boolean>;
   touched: Subject<Touch>;
   outcome: TouchOutcome;
@@ -22,11 +23,25 @@ const touchesStarted = (world: TouchTheMapWorld): void => {
 
 const touch = (world: TouchTheMapWorld, touched: Touch): void => {
   touchesStarted(world);
-  world.touched.next(touched);
+  world.touched.next({ ...touched, picking: world.picking === true });
 };
 
 Given('a sheet is open', function aSheetIsOpen(this: TouchTheMapWorld) {
   this.sheetOpen = new BehaviorSubject(true);
+});
+
+Given('the visitor is choosing a point of a trip', function theVisitorIsChoosing(this: TouchTheMapWorld) {
+  this.picking = true;
+});
+
+Given('the visitor no longer chooses a point', function theVisitorNoLongerChooses(this: TouchTheMapWorld) {
+  this.picking = false;
+});
+
+const placeAt = (id: string, longitude: number, latitude: number): TouchedPlace => ({
+  id,
+  name: id,
+  at: { longitude, latitude }
 });
 
 Given('the sheet is closed', function theSheetIsClosed(this: TouchTheMapWorld) {
@@ -36,14 +51,14 @@ Given('the sheet is closed', function theSheetIsClosed(this: TouchTheMapWorld) {
 When(
   'the visitor touches the dot of {string} at longitude {float} and latitude {float}',
   function theVisitorTouchesTheDot(this: TouchTheMapWorld, place: string, longitude: number, latitude: number) {
-    touch(this, { press: 'touch', spot: { longitude, latitude }, place });
+    touch(this, { press: 'touch', spot: { longitude, latitude }, place: placeAt(place, longitude, latitude) });
   }
 );
 
 When(
   'the visitor long-presses the dot of {string} at longitude {float} and latitude {float}',
   function theVisitorLongPressesTheDot(this: TouchTheMapWorld, place: string, longitude: number, latitude: number) {
-    touch(this, { press: 'long press', spot: { longitude, latitude }, place });
+    touch(this, { press: 'long press', spot: { longitude, latitude }, place: placeAt(place, longitude, latitude) });
   }
 );
 
@@ -75,3 +90,17 @@ Then(
 Then('the sheet open closes', function theSheetOpenCloses(this: TouchTheMapWorld) {
   assert.deepEqual(this.outcome, { kind: 'close sheet' });
 });
+
+Then(
+  'the spot at longitude {float} and latitude {float} is taken for the trip',
+  function theSpotIsTaken(this: TouchTheMapWorld, longitude: number, latitude: number) {
+    assert.deepEqual(this.outcome, { kind: 'take spot', spot: { longitude, latitude } });
+  }
+);
+
+Then(
+  'the place {string} at longitude {float} and latitude {float} is taken for the trip',
+  function thePlaceIsTaken(this: TouchTheMapWorld, name: string, longitude: number, latitude: number) {
+    assert.deepEqual(this.outcome, { kind: 'take place', name, at: { longitude, latitude } });
+  }
+);

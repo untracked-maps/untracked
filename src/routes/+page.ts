@@ -18,6 +18,7 @@ import {
   type InspectedSpot,
   inspectPoint,
   type LocatedSpot,
+  type ReverseGeocode,
   type SharedSpot,
   type Coordinates as SpotCoordinates
 } from '#features/places/abilities/inspect-point/domain/inspect-point';
@@ -190,6 +191,7 @@ type Spots = {
   readonly share: (shared: SharedSpot) => void;
   readonly dismiss: () => void;
   readonly closeSheets: () => void;
+  readonly addressAt: ReverseGeocode;
 };
 
 type Sheets = {
@@ -216,7 +218,8 @@ const spotsInspected = (
     locate: alone.opening('spot', (at: LocatedSpot) => located.next(at)),
     share: alone.opening('spot', (at: SharedSpot) => shared.next(at)),
     dismiss: () => dismissed.next(),
-    closeSheets: alone.closeAll
+    closeSheets: alone.closeAll,
+    addressAt: reverseGeocode
   };
 };
 

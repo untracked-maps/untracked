@@ -77,6 +77,13 @@ export const ShowsTheFieldBeingTypedIn: Story = {
   }
 };
 
+export const OffersToTouchTheMapWhileTyping: Story = {
+  args: { editing: of<Field | undefined>('via') },
+  play: async () => {
+    await expect(screen.getByText('Or touch the map to choose a point.')).toBeVisible();
+  }
+};
+
 const edited: Field[] = [];
 
 export const TypesTheStart: Story = {

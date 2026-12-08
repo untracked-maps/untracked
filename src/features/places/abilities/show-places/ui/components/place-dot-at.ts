@@ -1,4 +1,5 @@
 import type { MapGeoJSONFeature, Map as MapLibreMap } from 'maplibre-gl';
+import { type TouchedPlace, touchedPlaceOf } from '#libraries/touched-place/touched-place';
 import { placeDotsLayers } from './place-dots-style';
 
 type ScreenPoint = {
@@ -22,7 +23,7 @@ const touchedAround =
     return centre !== undefined && Math.abs(centre.x - point.x) <= HALF_TOUCH && Math.abs(centre.y - point.y) <= HALF_TOUCH;
   };
 
-const placeDotAt = (map: MapLibreMap, point: ScreenPoint): string | undefined => {
+const placeDotAt = (map: MapLibreMap, point: ScreenPoint): TouchedPlace | undefined => {
   const layers = DOT_LAYERS.filter((id) => map.getLayer(id) !== undefined);
   const under = map.queryRenderedFeatures([point.x, point.y], { layers });
   const around = map
@@ -35,7 +36,7 @@ const placeDotAt = (map: MapLibreMap, point: ScreenPoint): string | undefined =>
     )
     .filter(touchedAround(map, point));
   const [dot] = [...under, ...around];
-  return dot === undefined ? undefined : String(dot.properties['id']);
+  return dot === undefined ? undefined : touchedPlaceOf(dot);
 };
 
 export { placeDotAt };
