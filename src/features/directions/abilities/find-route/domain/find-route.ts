@@ -62,7 +62,7 @@ type Directions =
 
 type Position = Coordinates | 'locating' | 'lost';
 
-type Ends = { readonly from: Coordinates; readonly via?: Coordinates; readonly to: Coordinates };
+type Ends = { readonly from: Coordinates; readonly via: Coordinates | undefined; readonly to: Coordinates };
 
 type Leg = { readonly trip: Trip; readonly ends: Ends | Field | 'locating' };
 
@@ -76,21 +76,19 @@ const coordinatesOf = (end: Endpoint, position: Position): Coordinates | Positio
 
 const isCoordinates = (value: Coordinates | Position): value is Coordinates => typeof value !== 'string';
 
-const isEnds = (found: Partial<Ends>): found is Ends => found.from !== undefined && found.to !== undefined;
-
 const FIELDS: readonly Field[] = ['from', 'via', 'to'];
 
 const endsOf = (trip: Trip, position: Position): Leg => {
-  const places = FIELDS.flatMap((field) => {
-    const end = trip[field];
-    return end === undefined ? [] : [{ field, at: coordinatesOf(end, position) }];
-  });
-  const lost = places.find(({ at }) => at === 'lost');
+  const from = coordinatesOf(trip.from, position);
+  const via = trip.via === undefined ? undefined : coordinatesOf(trip.via, position);
+  const to = coordinatesOf(trip.to, position);
+  const lost = FIELDS.find((field) => ({ from, via, to })[field] === 'lost');
   if (lost !== undefined) {
-    return { trip, ends: lost.field };
+    return { trip, ends: lost };
   }
-  const found = Object.fromEntries(places.flatMap(({ field, at }) => (isCoordinates(at) ? [[field, at]] : [])));
-  return isEnds(found) && places.every(({ at }) => isCoordinates(at)) ? { trip, ends: found } : { trip, ends: 'locating' };
+  return isCoordinates(from) && isCoordinates(to) && (via === undefined || isCoordinates(via))
+    ? { trip, ends: { from, via, to } }
+    : { trip, ends: 'locating' };
 };
 
 const samePoint = (one: Coordinates, other: Coordinates): boolean =>
