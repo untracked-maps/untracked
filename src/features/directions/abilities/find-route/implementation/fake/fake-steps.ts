@@ -4,13 +4,11 @@ import { lengthOfShift, type Shift, shiftBetween } from './fake-geometry';
 
 type Heading = Turn | 'ahead';
 
+const shiftsAlong = ([first, second, ...others]: readonly [Coordinates, ...Coordinates[]]): readonly Shift[] =>
+  second === undefined ? [] : [shiftBetween(first, second), ...shiftsAlong([second, ...others])];
+
 const stretchesOf = (path: readonly [Coordinates, ...Coordinates[]]): readonly Shift[] =>
-  path
-    .flatMap((point, index) => {
-      const next = path[index + 1];
-      return next === undefined ? [] : [shiftBetween(point, next)];
-    })
-    .filter((shift) => Math.round(lengthOfShift(shift)) !== 0);
+  shiftsAlong(path).filter((shift) => Math.round(lengthOfShift(shift)) !== 0);
 
 const headingOf = (previous: Shift | undefined, stretch: Shift): Heading => {
   if (previous === undefined) {
