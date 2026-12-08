@@ -9,11 +9,8 @@ type Drawn = {
   readonly geometry: { readonly type: string; readonly coordinates?: unknown };
 };
 
-const pointOf = ({ type, coordinates }: Drawn['geometry']): readonly unknown[] =>
-  type === 'Point' && Array.isArray(coordinates) ? coordinates : [];
-
 const touchedPlaceOf = ({ properties, geometry }: Drawn): TouchedPlace | undefined => {
-  const [longitude, latitude] = pointOf(geometry);
+  const [longitude, latitude]: readonly unknown[] = [geometry.coordinates].flat();
   return typeof longitude === 'number' && typeof latitude === 'number'
     ? { id: String(properties['id']), name: String(properties['name']), at: { longitude, latitude } }
     : undefined;
