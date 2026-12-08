@@ -1,7 +1,8 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
-  import type { OtherRow, StepLine } from '../components/route-choice.presenter';
+  import type { OtherRow } from '../components/route-choice.presenter';
+  import type { StepLine } from '../components/route-steps.presenter';
 
   type Props = {
     readonly others: readonly OtherRow[];
