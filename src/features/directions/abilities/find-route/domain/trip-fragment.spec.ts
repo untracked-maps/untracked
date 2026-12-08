@@ -165,3 +165,28 @@ describe('the time of a trip in a fragment', () => {
     );
   });
 });
+
+describe('the stop of a trip in a fragment', () => {
+  it('reads the stop', () => {
+    const fragment = new URLSearchParams({ from: 'position', via: '48.84,2.37,Gare', to: '48.86,2.36,Lune' });
+    expect(tripOfFragment(fragment.toString())?.via).toEqual({
+      kind: 'point',
+      name: 'Gare',
+      at: { longitude: 2.37, latitude: 48.84 }
+    });
+  });
+
+  it('goes straight for a stop it cannot read', () => {
+    const fragment = new URLSearchParams({ from: 'position', via: '48.84', to: '48.86,2.36,Lune' });
+    expect(tripOfFragment(fragment.toString())).not.toHaveProperty('via');
+  });
+
+  it('writes the stop between the start and the destination', () => {
+    const fragment = fragmentOfTrip({ from: { kind: 'position' }, via: { kind: 'position' }, to: BAKERY });
+    expect([...new URLSearchParams(fragment)]).toEqual([
+      ['from', 'position'],
+      ['via', 'position'],
+      ['to', '48.86,2.36,Boulangerie Lune']
+    ]);
+  });
+});

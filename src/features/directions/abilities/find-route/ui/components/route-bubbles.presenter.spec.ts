@@ -13,6 +13,8 @@ const WORDS: ChoiceWords = {
   choose: (duration, compared) => `${duration}, ${compared}`,
   position: () => 'Votre position',
   arrivalAt: (destination) => destination,
+  stopAt: (stop) => `Stop: ${stop}`,
+  resumesAt: (time) => `Resumes at ${time}`,
   turns: { depart: () => 'Partez', left: () => 'Gauche', right: () => 'Droite' },
   sameTime: () => 'Autre itinéraire',
   sameTimeLonger: (distance) => `${distance} de plus`,

@@ -26,16 +26,9 @@ const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
   ...overrides
 });
 
-const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({
-  trips: of(ASKED),
-  ends: NEVER,
-  swaps: NEVER,
-  modes: NEVER,
-  names: NEVER,
-  ranks: NEVER,
-  times: NEVER,
-  ...overrides
-});
+const NO_EDIT = { ends: NEVER, swaps: NEVER, modes: NEVER, names: NEVER, ranks: NEVER, times: NEVER, stopRemovals: NEVER };
+
+const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({ trips: of(ASKED), ...NO_EDIT, ...overrides });
 
 const last = (directions: Observable<Directions>): Directions | undefined => {
   const seen: Directions[] = [];

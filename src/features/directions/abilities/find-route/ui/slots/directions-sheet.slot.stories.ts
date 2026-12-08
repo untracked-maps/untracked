@@ -50,6 +50,7 @@ const meta: Meta<typeof DirectionsSheet> = {
     onRoute: (): void => undefined,
     onClose: (): void => undefined,
     onTime: (): void => undefined,
+    onStop: (): void => undefined,
     timeZone: 'Europe/Paris',
     now: (): Date => NOW,
     locale: 'en'
@@ -309,5 +310,49 @@ export const ClosesTheMenuWhenThePageAsks: Story = {
     await screen.findByRole('dialog', { name: 'Time of the trip' });
     menuClosings.next();
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Time of the trip' })).not.toBeInTheDocument());
+  }
+};
+
+const stops: string[] = [];
+
+export const AddsStop: Story = {
+  args: {
+    onStop: (): void => {
+      stops.push('stop');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Add a stop' }));
+    expect(stops).toEqual(['stop']);
+  }
+};
+
+const VIA_GARE: Trip = { ...TRIP, via: { kind: 'point', name: 'Gare de Lyon', at: { longitude: 2.37, latitude: 48.84 } } };
+
+export const AddsOneStopAtMost: Story = {
+  args: { directions: of(routed('walk', ROUTES, false, VIA_GARE)) },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Add a stop' })).not.toBeInTheDocument();
+  }
+};
+
+const THROUGH_GARE: Itinerary = {
+  ...WALK,
+  legs: [
+    { ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120 }] },
+    { ...WALK.legs[0], steps: [{ turn: 'left', distance: 300 }] }
+  ],
+  stop: { at: { longitude: 2.37, latitude: 48.84 }, after: 1, resumes: new Date('2026-12-07T12:10:00Z') }
+};
+
+export const SaysWhereTheRouteStopsAndWhenItGoesOn: Story = {
+  args: { directions: of(routed('walk', { walk: THROUGH_GARE }, false, VIA_GARE)) },
+  play: (): void => {
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .slice(1, 3)
+        .map(({ textContent }) => textContent?.trim())
+    ).toEqual(['Stop: Gare de Lyon', 'Resumes at 01:10 PM']);
   }
 };

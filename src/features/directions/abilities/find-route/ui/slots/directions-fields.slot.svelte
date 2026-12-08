@@ -13,10 +13,11 @@
     readonly editor: Snippet<[Field]>;
     readonly onEdit: (field: Field) => void;
     readonly onSwap: () => void;
+    readonly onRemoveStop: () => void;
     readonly onClose: () => void;
   };
 
-  const { directions, editing, editor, onEdit, onSwap, onClose }: Props = $props();
+  const { directions, editing, editor, onEdit, onSwap, onRemoveStop, onClose }: Props = $props();
 
   const trip = $derived($directions.kind === 'closed' ? undefined : $directions.trip);
 </script>
@@ -33,6 +34,18 @@
           <span class="visually-hidden">{m.directions_from()}</span>
           {nameOf(trip.from, m.directions_your_position())}
         </button>
+        {#if trip.via !== undefined}
+          <div class="stop">
+            <button type="button" class="end" onclick={(): void => onEdit('via')}>
+              <span class="mark stop-mark" aria-hidden="true"></span>
+              <span class="visually-hidden">{m.directions_stop()}</span>
+              {nameOf(trip.via, m.directions_your_position())}
+            </button>
+            <button type="button" class="remove" aria-label={m.directions_remove_stop()} onclick={onRemoveStop}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        {/if}
         <button type="button" class="end" onclick={(): void => onEdit('to')}>
           <span class="mark destination" aria-hidden="true"></span>
           <span class="visually-hidden">{m.directions_to()}</span>
@@ -59,7 +72,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     inline-size: min(27.5rem, 100%);
-    block-size: 5.5rem;
+    min-block-size: 5.5rem;
     padding: var(--space-1);
     pointer-events: auto;
     background: var(--surface);
@@ -107,8 +120,20 @@
     background: var(--text);
   }
 
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .stop-mark {
+    background: var(--text-muted);
+    border-radius: 2px;
+  }
+
   .back,
-  .swap {
+  .swap,
+  .remove {
     display: grid;
     place-items: center;
     inline-size: 2.75rem;

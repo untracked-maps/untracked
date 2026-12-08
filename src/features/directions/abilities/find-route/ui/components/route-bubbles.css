@@ -31,3 +31,14 @@
   background: rgb(31 102 229);
   border-color: rgb(31 102 229);
 }
+
+.route-stop {
+  box-sizing: border-box;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  pointer-events: none;
+  background: rgb(103 107 114);
+  border: 2px solid rgb(255 255 255);
+  border-radius: 2px;
+  box-shadow: var(--shadow-float);
+}

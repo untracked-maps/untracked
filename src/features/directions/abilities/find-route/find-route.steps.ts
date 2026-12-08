@@ -24,6 +24,7 @@ type FindRouteWorld = World & {
   names: Subject<NamedPoint>;
   ranks: Subject<number>;
   times: Subject<TripTime | undefined>;
+  stopRemovals: Subject<void>;
   now?: Date;
   directions: Directions;
 };
@@ -58,6 +59,11 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
   world.names = new Subject<NamedPoint>();
   world.ranks = new Subject<number>();
   world.times = new Subject<TripTime | undefined>();
+  world.stopRemovals = new Subject<void>();
+  watched(world, trips);
+};
+
+const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   findRoute({
     locate: () => world.position,
     plan: itinerary(world),
@@ -70,7 +76,8 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
     modes: world.modes,
     names: world.names,
     ranks: world.ranks,
-    times: world.times
+    times: world.times,
+    stopRemovals: world.stopRemovals
   }).subscribe((directions) => {
     world.directions = directions;
   });
@@ -90,7 +97,8 @@ const chose =
     world.ends.next({ field, end: { kind: 'point', name, at: { longitude, latitude } } });
   };
 
-const pathOf = (world: FindRouteWorld): readonly Coordinates[] => routed(world).routes.walk?.legs[0].path ?? [];
+const pathOf = (world: FindRouteWorld): readonly Coordinates[] =>
+  routed(world).routes.walk?.legs.flatMap(({ path }) => path) ?? [];
 
 Given('the routes take:', function theRoutesTake(this: FindRouteWorld, table: DataTable) {
   this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));

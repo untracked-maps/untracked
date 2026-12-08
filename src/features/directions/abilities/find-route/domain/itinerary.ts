@@ -17,11 +17,18 @@ type Leg = {
   readonly steps?: readonly Step[];
 };
 
+type Stop = {
+  readonly at: Coordinates;
+  readonly after: number;
+  readonly resumes: Date;
+};
+
 type Itinerary = {
   readonly departure: Date;
   readonly arrival: Date;
   readonly distance: number;
   readonly legs: readonly [Leg, ...Leg[]];
+  readonly stop?: Stop;
 };
 
 type Itineraries = readonly [Itinerary, ...Itinerary[]];

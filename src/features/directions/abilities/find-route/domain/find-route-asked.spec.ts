@@ -31,6 +31,7 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     names: NEVER,
     ranks: NEVER,
     times: NEVER,
+    stopRemovals: NEVER,
     ...overrides
   }).subscribe((shown) => {
     seen.push(shown);

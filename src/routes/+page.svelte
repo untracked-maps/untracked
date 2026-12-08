@@ -938,6 +938,8 @@
 
   const tripTimes = new Subject<TripTime | undefined>();
 
+  const stopRemovals = new Subject<void>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -975,7 +977,8 @@
         modes: modeChoices,
         names: spotNames,
         ranks: routeRanks,
-        times: tripTimes
+        times: tripTimes,
+        stopRemovals
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1030,6 +1033,12 @@
 
   const chooseRoute = (rank: number): void => {
     routeRanks.next(rank);
+  };
+
+  const fieldLabels: Readonly<Record<Field, () => string>> = {
+    from: m.directions_choose_start,
+    via: m.directions_choose_stop,
+    to: m.directions_choose_destination
   };
 
   const chooseEnd =
@@ -1204,12 +1213,13 @@
           editing={fieldEdits}
           onEdit={(field): void => fieldEdits.next(field)}
           onSwap={(): void => tripSwaps.next()}
+          onRemoveStop={(): void => stopRemovals.next()}
           onClose={closeDirections}
         >
           {#snippet editor(field)}
             <SearchPlaces
               state={fieldSearch.states}
-              label={field === 'from' ? m.directions_choose_start() : m.directions_choose_destination()}
+              label={fieldLabels[field]()}
               onWake={(): void => fieldWakes.next()}
               onQuery={(query): void => fieldQueries.next(query)}
               onChoose={chooseEnd(field)}
@@ -1389,6 +1399,7 @@
           onMode={chooseMode}
           onRoute={chooseRoute}
           onTime={(when): void => tripTimes.next(when)}
+          onStop={(): void => fieldEdits.next('via')}
           timeZone={data.zone.timeZone}
           now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}

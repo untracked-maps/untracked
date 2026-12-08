@@ -23,6 +23,7 @@
     readonly onMode: (mode: Mode) => void;
     readonly onRoute: (rank: number) => void;
     readonly onTime: (when: TripTime | undefined) => void;
+    readonly onStop: () => void;
     readonly timeZone: string;
     readonly now: () => Date;
     readonly timeClosable?: Closable;
@@ -37,6 +38,7 @@
     onMode,
     onRoute,
     onTime,
+    onStop,
     timeZone,
     now,
     timeClosable,
@@ -69,7 +71,7 @@
 
   const others = $derived(othersOf(shown, words, locale));
 
-  const steps = $derived(stepsOf(shown, words, locale));
+  const steps = $derived(stepsOf(shown, words, { locale, timeZone }));
 </script>
 
 <div class="directions" aria-live="polite">
@@ -98,6 +100,12 @@
                   <span class="fastest">{m.directions_fastest()}</span>
                 {/if}
               </p>
+              {#if shown.trip.via === undefined}
+                <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                  {m.directions_add_stop()}
+                </button>
+              {/if}
               {#if others.length > 0 || steps.length > 0}
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
@@ -158,5 +166,35 @@
   .fastest {
     font-weight: 600;
     color: var(--open);
+  }
+
+  .add-stop {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-3);
+    margin-block-start: var(--space-2);
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .add-stop:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .add-stop svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 </style>
