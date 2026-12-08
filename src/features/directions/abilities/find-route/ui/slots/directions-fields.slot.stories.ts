@@ -27,6 +27,7 @@ const meta: Meta<typeof DirectionsFields> = {
     editor: EDITOR,
     onEdit: (): void => undefined,
     onSwap: (): void => undefined,
+    onRemoveStop: (): void => undefined,
     onClose: (): void => undefined
   }
 };
@@ -129,5 +130,60 @@ export const GoesBackToThePlace: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to the place' }));
     expect(closed).toEqual(['closed']);
+  }
+};
+
+const VIA_GARE: Directions = {
+  ...TO_BAKERY,
+  trip: { ...TO_BAKERY.trip, via: { kind: 'point', name: 'Gare de Lyon', at: { longitude: 2.37, latitude: 48.84 } } }
+};
+
+export const ShowsTheStopBetweenTheStartAndTheDestination: Story = {
+  args: { directions: of(VIA_GARE) },
+  play: (): void => {
+    expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toEqual([
+      '',
+      'Start Your position',
+      'Stop Gare de Lyon',
+      '',
+      'Destination Boulangerie Lune',
+      ''
+    ]);
+  }
+};
+
+export const ShowsNoStopWithoutOne: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Remove the stop' })).not.toBeInTheDocument();
+  }
+};
+
+const editedStop: Field[] = [];
+
+export const TypesTheStop: Story = {
+  args: {
+    directions: of(VIA_GARE),
+    onEdit: (field: Field): void => {
+      editedStop.push(field);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Stop Gare de Lyon' }));
+    expect(editedStop).toEqual(['via']);
+  }
+};
+
+const removed: string[] = [];
+
+export const RemovesTheStop: Story = {
+  args: {
+    directions: of(VIA_GARE),
+    onRemoveStop: (): void => {
+      removed.push('removed');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the stop' }));
+    expect(removed).toEqual(['removed']);
   }
 };

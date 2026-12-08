@@ -20,7 +20,7 @@ const WITH_STEPS: Itinerary = {
   ]
 };
 
-const routedWith = (walk: Itinerary, trip: Trip = TRIP): Directions => ({
+const routedWith = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   mode: 'walk',
   trip,
@@ -30,7 +30,7 @@ const routedWith = (walk: Itinerary, trip: Trip = TRIP): Directions => ({
 });
 
 const linesOf = (directions: Directions): readonly (readonly [string, string | undefined])[] =>
-  stepsOf(directions, routeWords, 'en').map(({ text, distance }) => [text, distance]);
+  stepsOf(directions, routeWords, { locale: 'en', timeZone: 'Europe/Paris' }).map(({ text, distance }) => [text, distance]);
 
 describe('the steps of the route chosen', () => {
   it('give each turn of every leg with its length, then the arrival', () => {
@@ -62,5 +62,35 @@ describe('the steps of the route chosen', () => {
 
   it('are absent when the directions are closed', () => {
     expect(linesOf({ kind: 'closed' })).toEqual([]);
+  });
+});
+
+describe('the steps of a route through a stop', () => {
+  const Stop = { kind: 'point', name: 'Gare de Lyon', at: END } as const;
+  const Through: Itinerary = { ...WITH_STEPS, stop: { at: END, after: 1, resumes: new Date('2026-12-07T13:47:00Z') } };
+
+  it('say where the route stops and when it goes on, between the legs', () => {
+    expect(linesOf(routedWith(Through, { ...TRIP, via: Stop }))).toEqual([
+      ['Head off', '340 m'],
+      ['Stop: Gare de Lyon', undefined],
+      ['Resumes at 02:47 PM', undefined],
+      ['Turn left', '1.2 km'],
+      ['Arrive at Boulangerie Lune', undefined]
+    ]);
+  });
+
+  it('name a stop at the position of the visitor', () => {
+    expect(linesOf(routedWith(Through, { ...TRIP, via: { kind: 'position' } })).at(1)).toEqual([
+      'Stop: Your position',
+      undefined
+    ]);
+  });
+
+  it('say nothing of a stop the trip no longer has', () => {
+    expect(linesOf(routedWith(Through))).toHaveLength(3);
+  });
+
+  it('say nothing of a stop the route does not go through', () => {
+    expect(linesOf(routedWith(WITH_STEPS, { ...TRIP, via: Stop }))).toHaveLength(3);
   });
 });

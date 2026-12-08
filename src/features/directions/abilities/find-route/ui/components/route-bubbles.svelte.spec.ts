@@ -69,3 +69,13 @@ describe('the bubbles of the routes on the map', () => {
     expect(map.getContainer().querySelectorAll('.route-bubble')).toHaveLength(0);
   });
 });
+
+describe('the stop of the route on the map', () => {
+  it('is marked by a square', async () => {
+    const map = await shownMap();
+    const walk = { ...routeOf(18, 0.001), stop: { at: { longitude: 0.001, latitude: 0.002 }, after: 1, resumes: DEPARTURE } };
+    const shown = bubblesOnMap(map, { ...DIRECTIONS, routes: { walk }, others: [] }, () => undefined).subscribe();
+    onTestFinished(() => shown.unsubscribe());
+    expect(map.getContainer().querySelectorAll('.route-stop')).toHaveLength(1);
+  });
+});

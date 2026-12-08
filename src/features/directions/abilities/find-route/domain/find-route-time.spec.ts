@@ -28,11 +28,18 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
     },
     keptMode: () => of(undefined),
     now: () => NOW
-  })({ trips: of(asked), ends: NEVER, swaps: NEVER, modes: NEVER, names: NEVER, ranks: NEVER, times: of(...times) }).subscribe(
-    (shown) => {
-      seen.push(shown);
-    }
-  );
+  })({
+    trips: of(asked),
+    ends: NEVER,
+    swaps: NEVER,
+    modes: NEVER,
+    names: NEVER,
+    ranks: NEVER,
+    times: of(...times),
+    stopRemovals: NEVER
+  }).subscribe((shown) => {
+    seen.push(shown);
+  });
   return { planned, shown: seen.at(-1) };
 };
 

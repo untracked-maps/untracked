@@ -1,6 +1,7 @@
 import type { Coordinates, Endpoint, Trip, TripTime } from './trip';
 
 const FROM_KEY = 'from';
+const VIA_KEY = 'via';
 const TO_KEY = 'to';
 const POSITION_WORD = 'position';
 const TIME_KINDS = ['leave', 'arrive'] as const;
@@ -45,12 +46,13 @@ const timeOf = (keys: URLSearchParams): TripTime | undefined =>
 const tripOfFragment = (fragment: string): Trip | undefined => {
   const keys = new URLSearchParams(fragment);
   const from = endpointOf(keys.get(FROM_KEY));
+  const via = endpointOf(keys.get(VIA_KEY));
   const to = endpointOf(keys.get(TO_KEY));
   const when = timeOf(keys);
   if (from === undefined || to === undefined) {
     return undefined;
   }
-  return when === undefined ? { from, to } : { from, to, when };
+  return { from, ...(via === undefined ? {} : { via }), to, ...(when === undefined ? {} : { when }) };
 };
 
 const textOf = (end: Endpoint): string =>
@@ -61,6 +63,7 @@ const fragmentOfTrip = (trip: Trip | undefined): string =>
     ? ''
     : new URLSearchParams([
         [FROM_KEY, textOf(trip.from)],
+        ...(trip.via === undefined ? [] : [[VIA_KEY, textOf(trip.via)]]),
         [TO_KEY, textOf(trip.to)],
         ...(trip.when === undefined ? [] : [[trip.when.kind, minuteTextOf(trip.when.at)]])
       ]).toString();

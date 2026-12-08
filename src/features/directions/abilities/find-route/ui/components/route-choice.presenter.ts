@@ -15,6 +15,8 @@ type ChoiceWords = Words & {
   readonly choose: (duration: string, compared: string) => string;
   readonly turns: Readonly<Record<Turn, () => string>>;
   readonly arrivalAt: (destination: string) => string;
+  readonly stopAt: (stop: string) => string;
+  readonly resumesAt: (time: string) => string;
   readonly position: () => string;
 };
 

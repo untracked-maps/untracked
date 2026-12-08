@@ -56,7 +56,8 @@ const seenOf = (timing: Timing, { ranks = NEVER, modes = NEVER, silent }: Choosi
     modes,
     names: NEVER,
     ranks,
-    times: NEVER
+    times: NEVER,
+    stopRemovals: NEVER
   }).subscribe((one) => {
     seen.push(one);
   });

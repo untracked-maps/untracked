@@ -15,6 +15,7 @@ import {
 import { MODES, type Mode } from '../../../domain/mode';
 import type { Plan } from './itinerary';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
+import { throughStop } from './stop-route';
 import type { Coordinates, Endpoint, Field, Trip, TripTime } from './trip';
 import { timed } from './trip';
 import { edited, planTimeOf, type TripEdits } from './trip-edits';
@@ -61,7 +62,7 @@ type Directions =
 
 type Position = Coordinates | 'locating' | 'lost';
 
-type Ends = { readonly from: Coordinates; readonly to: Coordinates };
+type Ends = { readonly from: Coordinates; readonly via?: Coordinates; readonly to: Coordinates };
 
 type Leg = { readonly trip: Trip; readonly ends: Ends | Field | 'locating' };
 
@@ -75,16 +76,21 @@ const coordinatesOf = (end: Endpoint, position: Position): Coordinates | Positio
 
 const isCoordinates = (value: Coordinates | Position): value is Coordinates => typeof value !== 'string';
 
+const isEnds = (found: Partial<Ends>): found is Ends => found.from !== undefined && found.to !== undefined;
+
+const FIELDS: readonly Field[] = ['from', 'via', 'to'];
+
 const endsOf = (trip: Trip, position: Position): Leg => {
-  const from = coordinatesOf(trip.from, position);
-  const to = coordinatesOf(trip.to, position);
-  if (isCoordinates(from) && isCoordinates(to)) {
-    return { trip, ends: { from, to } };
+  const places = FIELDS.flatMap((field) => {
+    const end = trip[field];
+    return end === undefined ? [] : [{ field, at: coordinatesOf(end, position) }];
+  });
+  const lost = places.find(({ at }) => at === 'lost');
+  if (lost !== undefined) {
+    return { trip, ends: lost.field };
   }
-  if (from === 'lost' || to === 'lost') {
-    return { trip, ends: from === 'lost' ? 'from' : 'to' };
-  }
-  return { trip, ends: 'locating' };
+  const found = Object.fromEntries(places.flatMap(({ field, at }) => (isCoordinates(at) ? [[field, at]] : [])));
+  return isEnds(found) && places.every(({ at }) => isCoordinates(at)) ? { trip, ends: found } : { trip, ends: 'locating' };
 };
 
 const samePoint = (one: Coordinates, other: Coordinates): boolean =>
@@ -95,18 +101,23 @@ const renamed = (end: Endpoint, named: NamedPoint | undefined): Endpoint =>
 
 const withNames = (shown: Shown, named: NamedPoint | undefined): Shown => ({
   ...shown,
-  trip: { ...shown.trip, from: renamed(shown.trip.from, named), to: renamed(shown.trip.to, named) }
+  trip: {
+    ...shown.trip,
+    from: renamed(shown.trip.from, named),
+    ...(shown.trip.via === undefined ? {} : { via: renamed(shown.trip.via, named) }),
+    to: renamed(shown.trip.to, named)
+  }
 });
 
-const needsPosition = ({ from, to }: Trip): boolean => from.kind === 'position' || to.kind === 'position';
+const needsPosition = ({ from, via, to }: Trip): boolean => [from, via, to].some((end) => end?.kind === 'position');
 
 const routesBetween =
   ({ plan, now }: FindRoutePorts) =>
-  ({ from, to }: Ends, when: TripTime | undefined): Observable<Found> => {
+  ({ from, via, to }: Ends, when: TripTime | undefined): Observable<Found> => {
     const time = planTimeOf(when, now);
     return merge(
       ...MODES.map((mode) =>
-        plan(from, to, mode, time).pipe(
+        (via === undefined ? plan(from, to, mode, time) : throughStop(plan)({ from, via, to }, mode, time)).pipe(
           take(1),
           map((itineraries): Found => ({ [mode]: itineraries }))
         )

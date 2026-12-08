@@ -20,6 +20,8 @@ const routeWords: ChoiceWords = {
     right: () => m.directions_step_right()
   },
   arrivalAt: (destination) => m.directions_step_arrival({ destination }),
+  stopAt: (stop) => m.directions_step_stop({ stop }),
+  resumesAt: (time) => m.directions_step_resume({ time }),
   position: () => m.directions_your_position()
 };
 

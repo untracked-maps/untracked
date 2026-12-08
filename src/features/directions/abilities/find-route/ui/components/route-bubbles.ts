@@ -2,6 +2,7 @@ import { type Map as MapLibreMap, type MapMouseEvent, Marker } from 'maplibre-gl
 import { distinctUntilChanged, EMPTY, merge, Observable, switchMap } from 'rxjs';
 import { getLocale } from '#i18n/runtime';
 import type { Directions } from '../../domain/find-route';
+import type { Coordinates } from '../../domain/trip';
 import { otherRouteAt } from './other-route-at';
 import { type Bubble, bubblesOf } from './route-bubbles.presenter';
 import { routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
@@ -37,17 +38,35 @@ const otherBubble = (text: string, label: string, choose: () => void): HTMLEleme
 const elementOf = ({ rank, text, label }: Bubble, onChoose: (rank: number) => void): HTMLElement =>
   rank === undefined ? chosenBubble(text) : otherBubble(text, label, () => onChoose(rank));
 
+const stopSquare = (): HTMLElement => {
+  const square = document.createElement('div');
+  square.className = 'route-stop';
+  square.setAttribute('aria-hidden', 'true');
+  return square;
+};
+
+const markerOn = (
+  map: MapLibreMap,
+  element: HTMLElement,
+  { longitude, latitude }: Coordinates,
+  anchor: 'bottom' | 'center'
+): Observable<never> =>
+  new Observable<never>(() => {
+    const marker = new Marker({ element, anchor }).setLngLat([longitude, latitude]).addTo(map);
+    return (): void => {
+      marker.remove();
+    };
+  });
+
 const bubbleOnMap =
   (map: MapLibreMap, onChoose: (rank: number) => void) =>
   (bubble: Bubble): Observable<never> =>
-    new Observable<never>(() => {
-      const marker = new Marker({ element: elementOf(bubble, onChoose), anchor: 'bottom' })
-        .setLngLat([bubble.at.longitude, bubble.at.latitude])
-        .addTo(map);
-      return (): void => {
-        marker.remove();
-      };
-    });
+    markerOn(map, elementOf(bubble, onChoose), bubble.at, 'bottom');
+
+const stopsOf = (directions: Directions): readonly Coordinates[] => {
+  const stop = routesOnMapOf(directions)?.chosen.stop;
+  return stop === undefined ? [] : [stop.at];
+};
 
 const linesTouched = (map: MapLibreMap, onChoose: (rank: number) => void): Observable<never> =>
   new Observable<never>(() => {
@@ -64,7 +83,11 @@ const linesTouched = (map: MapLibreMap, onChoose: (rank: number) => void): Obser
   });
 
 const bubblesOnMap = (map: MapLibreMap, directions: Directions, onChoose: (rank: number) => void): Observable<never> =>
-  merge(linesTouched(map, onChoose), ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, onChoose)));
+  merge(
+    linesTouched(map, onChoose),
+    ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, onChoose)),
+    ...stopsOf(directions).map((at) => markerOn(map, stopSquare(), at, 'center'))
+  );
 
 const bubblesFollowing = (
   map: MapLibreMap,

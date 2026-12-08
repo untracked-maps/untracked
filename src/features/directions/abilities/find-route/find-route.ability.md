@@ -384,6 +384,116 @@
 - And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
 - Then the route "walk" leaves at "2026-12-07T14:00Z"
 
+## Rule: The visitor stops on the way
+
+### Scenario: The route goes through the stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route starts at longitude 2.3499 and latitude 48.853
+- And the route stops at longitude 2.3734 and latitude 48.8443
+- And the route ends at longitude 2.36 and latitude 48.86
+- And the stop is "Gare de Lyon"
+
+### Scenario: A route with a stop takes the time of both legs
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 10 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "walk" takes 20 minutes
+
+### Scenario: The route goes on as soon as it reaches the stop
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 10 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "walk" goes on at "2026-12-07T14:10Z"
+- And the route "walk" arrives at "2026-12-07T14:20Z"
+
+### Scenario: A route with a stop arrives at the time chosen
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 10 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor chooses to arrive at "2026-12-07T15:00Z"
+- Then the route "walk" leaves at "2026-12-07T14:40Z"
+- And the route "walk" goes on at "2026-12-07T14:50Z"
+
+### Scenario: A route with a stop has no other route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then there is no other route
+- And the route chosen is not called the fastest
+
+### Scenario: The visitor removes the stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor removes the stop
+- Then the trip has no stop
+- And the route goes straight to longitude 2.36 and latitude 48.86
+
+### Scenario: Swapping the start and the destination keeps the stop in the middle
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor swaps the start and the destination
+- Then the route starts at longitude 2.36 and latitude 48.86
+- And the route stops at longitude 2.3734 and latitude 48.8443
+- And the route ends at longitude 2.3499 and latitude 48.853
+
+### Scenario: Another mode keeps the stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor chooses the "bike"
+- Then the stop is "Gare de Lyon"
+
+### Scenario: A new trip has no stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the trip has no stop
+
+### Scenario: A stop at the position of the visitor is computed as it is
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at their position
+- Then the route stops at longitude 2.3499 and latitude 48.853
+- And the stop is "the position of the visitor"
+
+### Scenario: A stop takes its address once it arrives
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Point sélectionné" at longitude 2.37 and latitude 48.84
+- And the spot at longitude 2.37 and latitude 48.84 is named "12 Rue de Tolbiac"
+- Then the stop is "12 Rue de Tolbiac"
+
 ## Rule: The page address holds the trip, never the position of the visitor
 
 ### Scenario: The address names the position of the visitor as a word
@@ -432,3 +542,18 @@
 - When the visitor opens the page
 - Then the route "walk" leaves at "2026-12-07T14:00Z"
 - And the address of the page does not hold "leave"
+
+### Scenario: The address holds the stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the address of the page holds "via=48.8443,2.3734,Gare"
+
+### Scenario: Opening the address again keeps the stop
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the page was opened at the address "from=position&via=48.8443,2.3734,Gare de Lyon&to=48.86,2.36,Boulangerie Lune"
+- When the visitor opens the page
+- Then the route stops at longitude 2.3734 and latitude 48.8443
+- And the stop is "Gare de Lyon"
