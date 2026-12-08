@@ -93,10 +93,12 @@ const endsOf = (trip: Trip, position: Position): Leg => {
 const samePoint = (one: Coordinates, other: Coordinates): boolean =>
   one.longitude === other.longitude && one.latitude === other.latitude;
 
-const renamed = (end: Endpoint, named: NamedPoint | undefined): Endpoint =>
-  end.kind === 'point' && named !== undefined && samePoint(end.at, named.at) ? { ...end, name: named.name } : end;
+const renamed = (end: Endpoint, named: readonly NamedPoint[]): Endpoint => {
+  const name = end.kind === 'point' ? named.find(({ at }) => samePoint(end.at, at))?.name : undefined;
+  return end.kind === 'point' && name !== undefined ? { ...end, name } : end;
+};
 
-const withNames = (shown: Shown, named: NamedPoint | undefined): Shown => ({
+const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
   ...shown,
   trip: {
     ...shown.trip,
@@ -164,9 +166,14 @@ const openedWith =
       ),
       switchMap(directionsOf(ports))
     );
-    return combineLatest([shown$, choicesOf(mode$, trip$, ranks), names.pipe(startWith(undefined))]).pipe(
-      map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen))
-    );
+    return combineLatest([
+      shown$,
+      choicesOf(mode$, trip$, ranks),
+      names.pipe(
+        scan((all: readonly NamedPoint[], named: NamedPoint): readonly NamedPoint[] => [named, ...all], []),
+        startWith([])
+      )
+    ]).pipe(map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen)));
   };
 
 const findRoute =

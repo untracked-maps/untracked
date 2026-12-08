@@ -91,6 +91,16 @@ describe('find a route to a spot named later', () => {
     expect(lastOf({ names })).toMatchObject({ trip: { to: { name: 'Boulangerie Lune' } } });
   });
 
+  it('keeps the name of the destination when another spot is named', () => {
+    const names = of({ name: NAME, at: LUNE }, { name: 'Gare de Lyon', at: LYON });
+    expect(lastOf({ names })).toMatchObject({ trip: { to: { name: NAME } } });
+  });
+
+  it('names the destination with the latest name of its spot', () => {
+    const names = of({ name: 'Rue', at: LUNE }, { name: NAME, at: LUNE });
+    expect(lastOf({ names })).toMatchObject({ trip: { to: { name: NAME } } });
+  });
+
   it('leaves the position of the visitor', () => {
     expect(lastOf({ names: of({ name: NAME, at: AT_HOME }) })).toMatchObject({ trip: { from: { kind: 'position' } } });
   });
