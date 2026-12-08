@@ -59,8 +59,8 @@ describe('find a route at the time chosen', () => {
     expect(askedOf(toLune(), [{ kind: 'arrive', at: EARLIER }]).at(-1)).toEqual({ at: NOW, arriveBy: false });
   });
 
-  it('plans to leave now for the very time it is', () => {
-    expect(askedOf(toLune(), [{ kind: 'leave', at: NOW }]).at(-1)).toEqual({ at: NOW, arriveBy: false });
+  it('plans to leave now when asked to arrive at the very time it is', () => {
+    expect(askedOf(toLune(), [{ kind: 'arrive', at: NOW }]).at(-1)).toEqual({ at: NOW, arriveBy: false });
   });
 
   it('plans the time of a trip opened again', () => {
