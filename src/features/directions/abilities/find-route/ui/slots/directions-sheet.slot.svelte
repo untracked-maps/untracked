@@ -74,7 +74,7 @@
   const steps = $derived(stepsOf(shown, words, { locale, timeZone }));
 </script>
 
-<div class="directions" aria-live="polite">
+<div class={['directions', { 'with-stop': shown.kind !== 'closed' && shown.trip.via !== undefined }]} aria-live="polite">
   {#if shown.kind !== 'closed'}
     <BottomSheet
       subject={shown.trip}
@@ -127,6 +127,10 @@
     --top-bar-size: 5.5rem;
 
     position: absolute;
+  }
+
+  .with-stop {
+    --top-bar-size: 8.25rem;
   }
 
   .directions:empty {
