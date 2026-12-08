@@ -3,6 +3,7 @@
   import type { Closable } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import SegmentedControl from '#libraries/design/segmented-control.svelte';
+  import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
   import type { TripTime } from '../../domain/trip';
   import { chosenTime, type TimeChoice, timeLabelOf, wallTextOf } from './trip-time.presenter';
@@ -75,9 +76,9 @@
     />
     <label>
       <span>{m.directions_time_field()}</span>
-      <input type="datetime-local" bind:value={form.wall} disabled={form.choice === 'now'} required />
+      <input class="text-field" type="datetime-local" bind:value={form.wall} disabled={form.choice === 'now'} required />
     </label>
-    <button type="submit" class="confirm">{m.directions_time_confirm()}</button>
+    <button type="submit" class="main-action">{m.directions_time_confirm()}</button>
   </form>
 </DialogButton>
 
@@ -118,26 +119,5 @@
     gap: var(--space-1);
     font-size: var(--font-size-meta);
     color: var(--text-muted);
-  }
-
-  input {
-    min-block-size: var(--control-height);
-    padding: 0 var(--space-3);
-    font: inherit;
-    font-size: var(--font-size-body);
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-  }
-
-  .confirm {
-    min-block-size: var(--control-height);
-    font-weight: var(--font-weight-strong);
-    color: var(--text-on-accent);
-    cursor: pointer;
-    background: var(--accent-strong);
-    border: 0;
-    border-radius: var(--radius-full);
   }
 </style>

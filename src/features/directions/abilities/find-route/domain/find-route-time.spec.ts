@@ -81,7 +81,7 @@ describe('find a route at the time chosen', () => {
     expect(shown?.kind === 'closed' ? undefined : shown).not.toHaveProperty('trip.when');
   });
 
-  it('keeps the time of a trip whose destination is renamed', () => {
+  it('keeps the time of a trip opened with one', () => {
     const shown = shownOf(toLune({ kind: 'leave', at: LATER }), []);
     expect(shown?.kind === 'closed' ? undefined : shown?.trip.when).toEqual({ kind: 'leave', at: LATER });
   });
