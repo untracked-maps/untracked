@@ -1,6 +1,6 @@
 import { type Observable, of } from 'rxjs';
 import type { Mode } from '../../../../domain/mode';
-import type { Itineraries, Itinerary, Leg, Plan } from '../../domain/itinerary';
+import type { Itineraries, Itinerary, Leg, Plan, PlanTime } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { degreesNorthOf, lengthAlong, metresBetween, shiftBetween } from './fake-geometry';
 import { stepsAlong } from './fake-steps';
@@ -64,12 +64,13 @@ const minutesOf = (legs: readonly Leg[], mode: Mode): number =>
   (mode === 'transit' ? TRANSIT_WAIT_MINUTES : 0);
 
 const itineraryOf =
-  (mode: Mode, departure: Date) =>
+  (mode: Mode, { at, arriveBy }: PlanTime) =>
   (legs: readonly [Leg, ...Leg[]]): Itinerary => {
     const duration = Math.round(minutesOf(legs, mode) * MILLISECONDS_PER_MINUTE);
+    const departure = arriveBy ? at.getTime() - duration : at.getTime();
     return {
-      departure,
-      arrival: new Date(departure.getTime() + duration),
+      departure: new Date(departure),
+      arrival: new Date(departure + duration),
       distance: Math.round(legs.reduce((metres, leg) => metres + lengthAlong(leg.path), 0)),
       legs
     };
@@ -80,8 +81,8 @@ const pathsBetween = (from: Coordinates, to: Coordinates): readonly [Path, ...Pa
     ? [eastFirst(from, to)]
     : [eastFirst(from, to), northFirst(from, to), aroundTheBlock(from, to)];
 
-const staircaseEngine: Plan = (from, to, mode, departure): Observable<Itineraries> => {
-  const itinerary = itineraryOf(mode, departure);
+const staircaseEngine: Plan = (from, to, mode, time): Observable<Itineraries> => {
+  const itinerary = itineraryOf(mode, time);
   if (mode === 'transit') {
     return of([itinerary(transitBetween(from, to))]);
   }

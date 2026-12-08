@@ -5,6 +5,7 @@ const routeWords: ChoiceWords = {
   minutes: (minutes) => m.directions_minutes({ minutes }),
   hours: (hours, minutes) => m.directions_hours({ heures: hours, minutes }),
   arrival: (time, distance) => m.directions_arrival({ time, distance }),
+  departure: (time, distance) => m.directions_departure({ time, distance }),
   more: (minutes) => m.directions_more_minutes({ minutes }),
   fewer: (minutes) => m.directions_fewer_minutes({ minutes }),
   sameTimeLonger: (distance) => m.directions_same_time_longer({ distance }),

@@ -296,6 +296,94 @@
 - And the visitor swaps the start and the destination
 - Then the route "walk" takes 18 minutes
 
+## Rule: The visitor chooses when to leave or to arrive
+
+### Scenario: The routes leave now
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "walk" leaves at "2026-12-07T14:00Z"
+
+### Scenario: The visitor leaves later
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 18 |
+  | bike | 9 |
+  | transit | 14 |
+  | car | 11 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T17:30Z"
+- Then the route "walk" leaves at "2026-12-07T17:30Z"
+- And the route "walk" arrives at "2026-12-07T17:48Z"
+- And the route "car" arrives at "2026-12-07T17:41Z"
+
+### Scenario: The visitor chooses when to arrive
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 18 |
+  | bike | 9 |
+  | transit | 14 |
+  | car | 11 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-08T07:05Z"
+- Then the route "walk" leaves at "2026-12-08T06:47Z"
+- And the route "walk" arrives at "2026-12-08T07:05Z"
+- And the route "bike" leaves at "2026-12-08T06:56Z"
+
+### Scenario: A time already past means now
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T13:00Z"
+- Then the route "walk" leaves at "2026-12-07T14:00Z"
+- And the trip leaves now
+
+### Scenario: The visitor goes back to now
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T17:30Z"
+- And the visitor chooses to leave now
+- Then the route "walk" leaves at "2026-12-07T14:00Z"
+- And the trip leaves now
+
+### Scenario: Another destination keeps the time
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-08T07:05Z"
+- And the visitor chooses to go to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "walk" arrives at "2026-12-08T07:05Z"
+
+### Scenario: Swapping the start and the destination keeps the time
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T17:30Z"
+- And the visitor swaps the start and the destination
+- Then the route "walk" leaves at "2026-12-07T17:30Z"
+
+### Scenario: A new trip leaves now
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T17:30Z"
+- And the visitor closes the directions
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "walk" leaves at "2026-12-07T14:00Z"
+
 ## Rule: The page address holds the trip, never the position of the visitor
 
 ### Scenario: The address names the position of the visitor as a word
@@ -319,3 +407,28 @@
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - And the visitor closes the directions
 - Then the address of the page holds no trip
+
+### Scenario: The address holds the time chosen
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-08T07:05Z"
+- Then the address of the page holds "arrive=2026-12-08T07:05Z"
+
+### Scenario: Opening the address again keeps the time
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the page was opened at the address "to=48.86,2.36,Boulangerie Lune&from=position&leave=2026-12-07T17:30Z"
+- When the visitor opens the page
+- Then the route "walk" leaves at "2026-12-07T17:30Z"
+
+### Scenario: Opening an address whose time is past leaves now
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the page was opened at the address "to=48.86,2.36,Boulangerie Lune&from=position&leave=2026-12-07T13:00Z"
+- When the visitor opens the page
+- Then the route "walk" leaves at "2026-12-07T14:00Z"
+- And the address of the page does not hold "leave"

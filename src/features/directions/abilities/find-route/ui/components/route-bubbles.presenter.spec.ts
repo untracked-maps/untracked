@@ -19,6 +19,7 @@ const WORDS: ChoiceWords = {
   fewer: (minutes) => `${minutes} min de moins`,
   more: (minutes) => `${minutes} min de plus`,
   arrival: (time, distance) => `${time} ${distance}`,
+  departure: (time, distance) => `${time} ${distance}`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
   minutes: (minutes) => `${minutes} min`
 };

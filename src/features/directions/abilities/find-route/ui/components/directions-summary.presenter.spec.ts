@@ -7,7 +7,8 @@ import { summaryOf, type Words } from './directions.presenter';
 const WORDS: Words = {
   minutes: (minutes) => `${minutes} min`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
-  arrival: (time, distance) => `Arrivée ${time} · ${distance}`
+  arrival: (time, distance) => `Arrivée ${time} · ${distance}`,
+  departure: (time, distance) => `Départ ${time} · ${distance}`
 };
 
 const TRIP: Trip = {
@@ -15,7 +16,7 @@ const TRIP: Trip = {
   to: { kind: 'point', name: 'Boulangerie Lune', at: { longitude: 2.36, latitude: 48.86 } }
 };
 
-const DEPARTURE = new Date(2026, 11, 7, 14, 14);
+const DEPARTURE = new Date('2026-12-07T13:14:00Z');
 
 const SECONDS = 1000;
 
@@ -31,10 +32,10 @@ const routeOf = (seconds: number, distance: number): Itinerary => ({
   ]
 });
 
-const walking = (route: Itinerary, fastest = false): Directions => ({
+const walking = (route: Itinerary, fastest = false, trip: Trip = TRIP): Directions => ({
   kind: 'routed',
   mode: 'walk',
-  trip: TRIP,
+  trip,
   routes: { walk: route },
   fastest,
   others: []
@@ -46,7 +47,7 @@ const summary = (
   seconds: number,
   distance: number
 ): { readonly duration: string | undefined; readonly arrival: string | undefined } => {
-  const shown = summaryOf(walking(routeOf(seconds, distance)), WORDS, 'fr');
+  const shown = summaryOf(walking(routeOf(seconds, distance)), WORDS, 'fr', 'Europe/Paris');
   return { duration: spaced(shown?.duration), arrival: spaced(shown?.arrival) };
 };
 
@@ -60,20 +61,25 @@ describe('the summary of the route shown', () => {
   });
 
   it('says when the route shown is the fastest', () => {
-    expect(summaryOf(walking(routeOf(60, 100), true), WORDS, 'fr')?.fastest).toBe(true);
+    expect(summaryOf(walking(routeOf(60, 100), true), WORDS, 'fr', 'Europe/Paris')?.fastest).toBe(true);
   });
 
   it('does not say a route is the fastest when it is not', () => {
-    expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr')?.fastest).toBe(false);
+    expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'Europe/Paris')?.fastest).toBe(false);
   });
 
   it('is absent while the route is not computed', () => {
-    expect(summaryOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr')).toBeUndefined();
+    expect(summaryOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr', 'Europe/Paris')).toBeUndefined();
   });
 
   it('is absent while the route of the mode chosen is not computed', () => {
     expect(
-      summaryOf({ kind: 'routed', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] }, WORDS, 'fr')
+      summaryOf(
+        { kind: 'routed', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] },
+        WORDS,
+        'fr',
+        'Europe/Paris'
+      )
     ).toBeUndefined();
   });
 });
@@ -119,5 +125,16 @@ describe('the length of a route', () => {
 
   it('rounds to the nearest kilometre', () => {
     expect(lengthOf(12_400)).toBe('12 km');
+  });
+
+  it('gives the time to leave of a route asked to arrive at a time', () => {
+    const arriving = walking(routeOf(60, 100), false, { ...TRIP, when: { kind: 'arrive', at: DEPARTURE } });
+    expect(spaced(summaryOf(arriving, WORDS, 'fr', 'Europe/Paris')?.arrival)).toBe('Départ 14:14 · 100 m');
+  });
+
+  it('gives the times in the time zone of the city', () => {
+    expect(spaced(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'America/New_York')?.arrival)).toBe(
+      'Arrivée 08:15 · 100 m'
+    );
   });
 });

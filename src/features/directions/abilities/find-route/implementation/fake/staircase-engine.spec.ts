@@ -16,7 +16,7 @@ const rounded = ({ longitude, latitude }: Coordinates): Coordinates => ({
 });
 
 const routesBy = (mode: Mode, end: Coordinates = END): Promise<Itineraries> =>
-  firstValueFrom(staircaseEngine(START, end, mode, DEPARTURE));
+  firstValueFrom(staircaseEngine(START, end, mode, { at: DEPARTURE, arriveBy: false }));
 
 const routeBy = async (mode: Mode): Promise<Itinerary> => (await routesBy(mode))[0];
 
@@ -50,7 +50,17 @@ describe('a fake route in three stairs', () => {
   });
 
   it('leaves at the time asked', async () => {
-    expect((await routeBy('bike')).departure).toBe(DEPARTURE);
+    expect((await routeBy('bike')).departure).toEqual(DEPARTURE);
+  });
+
+  it('arrives at the time asked', async () => {
+    const [route] = await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: true }));
+    expect(route.arrival).toEqual(DEPARTURE);
+  });
+
+  it('leaves early enough to arrive at the time asked', async () => {
+    const [route] = await firstValueFrom(staircaseEngine(START, END, 'walk', { at: DEPARTURE, arriveBy: true }));
+    expect((DEPARTURE.getTime() - route.departure.getTime()) / MINUTE).toBeCloseTo(69.131, 3);
   });
 
   it('walks at 80 metres a minute', async () => {
@@ -138,7 +148,8 @@ describe('other fake routes', () => {
   });
 
   it('goes around the block northwards to a destination in the south', async () => {
-    const [, away] = (await firstValueFrom(staircaseEngine(END, START, 'walk', DEPARTURE)))[2]?.legs[0].path ?? [];
+    const [, away] =
+      (await firstValueFrom(staircaseEngine(END, START, 'walk', { at: DEPARTURE, arriveBy: false })))[2]?.legs[0].path ?? [];
     expect(away?.latitude).toBeCloseTo(48.885_968, 6);
   });
 });

@@ -120,3 +120,48 @@ describe('fragment of a trip', () => {
     expect(tripOfFragment(fragmentOfTrip(trip))).toEqual(trip);
   });
 });
+
+describe('the time of a trip in a fragment', () => {
+  const Later = new Date('2026-12-07T17:30:00Z');
+
+  it('reads a time to leave', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&leave=2026-12-07T17:30Z')?.when).toEqual({
+      kind: 'leave',
+      at: Later
+    });
+  });
+
+  it('reads a time to arrive', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&arrive=2026-12-07T17:30Z')?.when).toEqual({
+      kind: 'arrive',
+      at: Later
+    });
+  });
+
+  it('leaves now without a time', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune')).not.toHaveProperty('when');
+  });
+
+  it('leaves now for a time of another shape', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&leave=2026-12-07')).not.toHaveProperty('when');
+  });
+
+  it('leaves now for a time with more before it', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&leave=x2026-12-07T17:30Z')).not.toHaveProperty('when');
+  });
+
+  it('leaves now for a time with more after it', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&leave=2026-12-07T17:30Zx')).not.toHaveProperty('when');
+  });
+
+  it('leaves now for a time that does not exist', () => {
+    expect(tripOfFragment('from=position&to=48.86,2.36,Lune&leave=2026-13-07T17:30Z')).not.toHaveProperty('when');
+  });
+
+  it('writes the time to arrive to the minute', () => {
+    const when = { kind: 'arrive', at: new Date('2026-12-07T17:30:45Z') } as const;
+    expect(new URLSearchParams(fragmentOfTrip({ from: { kind: 'position' }, to: BAKERY, when })).get('arrive')).toBe(
+      '2026-12-07T17:30Z'
+    );
+  });
+});

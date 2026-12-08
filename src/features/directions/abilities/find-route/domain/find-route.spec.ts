@@ -2,7 +2,7 @@ import { BehaviorSubject, from, NEVER, type Observable, of, Subject } from 'rxjs
 import { describe, expect, it } from 'vitest';
 import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute, type TripAsked } from './find-route';
-import type { Itineraries } from './itinerary';
+import type { Itineraries, Plan } from './itinerary';
 import type { Coordinates } from './trip';
 
 type FindRoutePorts = Parameters<typeof findRoute>[0];
@@ -15,7 +15,7 @@ const STATION = { kind: 'point', name: 'Gare de Lyon', at: STATION_AT } as const
 const ASKED: TripAsked = { trip: { from: { kind: 'position' }, to: BAKERY }, mode: undefined };
 const NOW = new Date('2026-12-07T14:00:00Z');
 
-const straight = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
+const straight: Plan = (start, end, mode, { at: departure }) =>
   of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [start, end] }] }]);
 
 const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
@@ -33,6 +33,7 @@ const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({
   modes: NEVER,
   names: NEVER,
   ranks: NEVER,
+  times: NEVER,
   ...overrides
 });
 
@@ -62,14 +63,13 @@ describe('find a route', () => {
   });
 
   it('shows the modes computed so far', () => {
-    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
-      mode === 'car' ? NEVER : straight(start, end, mode, departure);
+    const plan: Plan = (start, end, mode, time) => (mode === 'car' ? NEVER : straight(start, end, mode, time));
     const shown = last(findRoute(ports({ plan }))(inputs()));
     expect(shown?.kind === 'routed' ? Object.keys(shown.routes) : []).toEqual(['walk', 'bike', 'transit']);
   });
 
   it('keeps the first answer of a mode', () => {
-    const plan = (start: Coordinates, end: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> =>
+    const plan: Plan = (start, end, mode, { at: departure }) =>
       from<Itineraries[]>([
         [{ departure, arrival: departure, distance: 1, legs: [{ mode, path: [start, end] }] }],
         [{ departure, arrival: departure, distance: 2, legs: [{ mode, path: [start, end] }] }]

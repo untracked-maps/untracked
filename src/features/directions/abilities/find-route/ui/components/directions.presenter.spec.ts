@@ -7,7 +7,8 @@ import { nameOf, routePointsOf, tabsOf, tripOf, type Words } from './directions.
 const WORDS: Words = {
   minutes: (minutes) => `${minutes} min`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
-  arrival: (time, distance) => `${time} ${distance}`
+  arrival: (time, distance) => `${time} ${distance}`,
+  departure: (time, distance) => `from ${time} ${distance}`
 };
 
 const START = { longitude: 2.33, latitude: 48.86 };

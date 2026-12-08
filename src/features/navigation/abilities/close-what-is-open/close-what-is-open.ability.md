@@ -242,6 +242,13 @@
 - When the visitor presses the back button
 - Then the "directions" is still open
 
+### Scenario: The window of the time of a trip closes before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "trip time window"
+- When the visitor presses the back button
+- Then the "directions" is still open
+
 ### Scenario: The search closes last
 
 - Given the visitor has opened the "search"
