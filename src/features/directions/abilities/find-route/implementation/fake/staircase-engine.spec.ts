@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Mode } from '../../../../domain/mode';
-import type { Itinerary } from '../../domain/itinerary';
+import type { Itineraries, Itinerary, Step } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { staircaseEngine } from './staircase-engine';
 
@@ -15,7 +15,13 @@ const rounded = ({ longitude, latitude }: Coordinates): Coordinates => ({
   latitude: Number(latitude.toFixed(9))
 });
 
-const routeBy = (mode: Mode): Promise<Itinerary> => firstValueFrom(staircaseEngine(START, END, mode, DEPARTURE));
+const routesBy = (mode: Mode, end: Coordinates = END): Promise<Itineraries> =>
+  firstValueFrom(staircaseEngine(START, end, mode, DEPARTURE));
+
+const routeBy = async (mode: Mode): Promise<Itinerary> => (await routesBy(mode))[0];
+
+const stepsOf = async (rank: number, end: Coordinates = END): Promise<readonly Step[] | undefined> =>
+  (await routesBy('walk', end))[rank]?.legs[0].steps;
 
 const minutesBy = async (mode: Mode): Promise<number> => {
   const { departure, arrival } = await routeBy(mode);
@@ -85,5 +91,74 @@ describe('a fake route by transit', () => {
 
   it('measures the length of its walks and its ride', async () => {
     expect((await routeBy('transit')).distance).toBe(5531);
+  });
+});
+
+describe('other fake routes', () => {
+  it('gives two other routes on foot, by bike and by car', async () => {
+    expect((await routesBy('bike')).map(({ distance }) => distance)).toEqual([5531, 5530, 6858]);
+  });
+
+  it('gives a single route by transit', async () => {
+    expect(await routesBy('transit')).toHaveLength(1);
+  });
+
+  it('gives a single route under 300 metres as the crow flies', async () => {
+    expect(await routesBy('walk', { longitude: 2.3539, latitude: 48.85 })).toHaveLength(1);
+  });
+
+  it('gives other routes from 300 metres as the crow flies', async () => {
+    expect(await routesBy('walk', { longitude: 2.3542, latitude: 48.85 })).toHaveLength(3);
+  });
+
+  it('goes north first, then east, three times', async () => {
+    expect((await routesBy('walk'))[1]?.legs[0].path.map(rounded)).toEqual([
+      START,
+      { longitude: 2.35, latitude: 48.86 },
+      { longitude: 2.36, latitude: 48.86 },
+      { longitude: 2.36, latitude: 48.87 },
+      { longitude: 2.37, latitude: 48.87 },
+      { longitude: 2.37, latitude: 48.88 },
+      END
+    ]);
+  });
+
+  it('goes around the block, away from the destination first', async () => {
+    expect((await routesBy('walk'))[2]?.legs[0].path.map(rounded)).toEqual([
+      START,
+      { longitude: 2.35, latitude: 48.844_031_792 },
+      { longitude: 2.38, latitude: 48.844_031_792 },
+      END
+    ]);
+  });
+
+  it('goes around the block northwards to a destination in the south', async () => {
+    const [, away] = (await firstValueFrom(staircaseEngine(END, START, 'walk', DEPARTURE)))[2]?.legs[0].path ?? [];
+    expect(away?.latitude).toBeCloseTo(48.885_968, 6);
+  });
+});
+
+describe('the steps of a fake route', () => {
+  it('departs, then turns left and right at each corner', async () => {
+    expect(await stepsOf(0)).toEqual([
+      { turn: 'depart', distance: 732 },
+      { turn: 'left', distance: 1112 },
+      { turn: 'right', distance: 732 },
+      { turn: 'left', distance: 1112 },
+      { turn: 'right', distance: 731 },
+      { turn: 'left', distance: 1112 }
+    ]);
+  });
+
+  it('turns right first when it goes north first', async () => {
+    expect((await stepsOf(1))?.[1]).toEqual({ turn: 'right', distance: 732 });
+  });
+
+  it('runs on along a straight street', async () => {
+    expect(await stepsOf(0, { longitude: 2.38, latitude: 48.85 })).toEqual([{ turn: 'depart', distance: 2195 }]);
+  });
+
+  it('has no step by transit', async () => {
+    expect((await routeBy('transit')).legs.map(({ steps }) => steps)).toEqual([undefined, undefined, undefined]);
   });
 });

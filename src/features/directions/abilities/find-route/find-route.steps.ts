@@ -3,15 +3,17 @@ import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumbe
 import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
-import type { Itinerary } from './domain/itinerary';
+import type { Itineraries, Itinerary } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Endpoint, Field, Trip } from './domain/trip';
-import { fragmentOfTrip, tripOfFragment } from './domain/trip-fragment';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
+
+type Timed = { readonly minutes: number; readonly metres: number };
 
 type FindRouteWorld = World & {
   position: ReturnType<Locate>;
   minutes?: Partial<Record<Mode, number>>;
+  onFoot?: readonly [Timed, ...Timed[]] | undefined;
   lastMode?: Mode;
   suggested?: Mode | undefined;
   fragment?: string;
@@ -20,6 +22,7 @@ type FindRouteWorld = World & {
   swaps: Subject<void>;
   modes: Subject<Mode>;
   names: Subject<NamedPoint>;
+  ranks: Subject<number>;
   directions: Directions;
 };
 
@@ -29,13 +32,18 @@ const ANY_MINUTES = 10;
 
 const itinerary =
   (world: FindRouteWorld) =>
-  (from: Coordinates, to: Coordinates, mode: Mode, departure: Date): Observable<Itinerary> =>
-    of({
+  (from: Coordinates, to: Coordinates, mode: Mode, departure: Date): Observable<Itineraries> => {
+    const timed = (minutes: number, distance: number): Itinerary => ({
       departure,
-      arrival: new Date(departure.getTime() + (world.minutes?.[mode] ?? ANY_MINUTES) * MINUTE),
-      distance: 1000,
+      arrival: new Date(departure.getTime() + minutes * MINUTE),
+      distance,
       legs: [{ mode, path: [from, to] }]
     });
+    const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
+      { minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }
+    ];
+    return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
+  };
 
 const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   world.trips = trips;
@@ -43,14 +51,17 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
   world.swaps = new Subject<void>();
   world.modes = new Subject<Mode>();
   world.names = new Subject<NamedPoint>();
+  world.ranks = new Subject<number>();
   findRoute({
     locate: () => world.position,
     plan: itinerary(world),
     keptMode: () => of(world.lastMode),
     now: () => DEPARTURE
-  })({ trips, ends: world.ends, swaps: world.swaps, modes: world.modes, names: world.names }).subscribe((directions) => {
-    world.directions = directions;
-  });
+  })({ trips, ends: world.ends, swaps: world.swaps, modes: world.modes, names: world.names, ranks: world.ranks }).subscribe(
+    (directions) => {
+      world.directions = directions;
+    }
+  );
 };
 
 const routed = (world: FindRouteWorld): Directions & { kind: 'routed' } => {
@@ -77,10 +88,6 @@ Given('the visitor last chose the {string}', function theVisitorLastChose(this: 
   this.lastMode = mode;
 });
 
-Given('the page was opened at the address {string}', function thePageWasOpenedAt(this: FindRouteWorld, fragment: string) {
-  this.fragment = fragment;
-});
-
 const asked = (world: FindRouteWorld, request: TripAsked): void => {
   if (world.trips === undefined) {
     opened(world, new BehaviorSubject<TripAsked | undefined>(request));
@@ -104,11 +111,6 @@ When(
 
 Given('the mode suggested is the {string}', function theModeSuggestedIs(this: FindRouteWorld, mode: Mode) {
   this.suggested = mode;
-});
-
-When('the visitor opens the page', function theVisitorOpensThePage(this: FindRouteWorld) {
-  const trip = tripOfFragment(this.fragment ?? '');
-  opened(this, new BehaviorSubject<TripAsked | undefined>(trip === undefined ? undefined : { trip, mode: undefined }));
 });
 
 When(
@@ -186,14 +188,4 @@ Then('the route shown is {string}', function theRouteShownIs(this: FindRouteWorl
   assert.equal(this.directions.kind === 'closed' ? undefined : this.directions.mode, mode);
 });
 
-Then('the address of the page holds {string}', function theAddressHoldsThen(this: FindRouteWorld, part: string) {
-  assert.ok(fragmentOfTrip(tripShown(this)).includes(part));
-});
-
-Then('the address of the page does not hold {string}', function theAddressDoesNotHold(this: FindRouteWorld, part: string) {
-  assert.ok(!fragmentOfTrip(tripShown(this)).includes(part));
-});
-
-Then('the address of the page holds no trip', function theAddressHoldsNoTrip(this: FindRouteWorld) {
-  assert.equal(fragmentOfTrip(tripShown(this)), '');
-});
+export { type FindRouteWorld, opened, routed, tripShown };

@@ -1,0 +1,87 @@
+import { MODES, type Mode } from '../../../domain/mode';
+import { type Itineraries, type Itinerary, minutesOf } from './itinerary';
+import type { Trip } from './trip';
+
+type Compared =
+  | { readonly kind: 'slower' | 'faster'; readonly minutes: number }
+  | { readonly kind: 'as long'; readonly longer: number };
+
+type OtherRoute = {
+  readonly rank: number;
+  readonly route: Itinerary;
+  readonly compared: Compared;
+};
+
+type RouteChoice = {
+  readonly route: Itinerary;
+  readonly fastest: boolean;
+  readonly others: readonly OtherRoute[];
+};
+
+type Found = Partial<Record<Mode, Itineraries>>;
+
+type Routes = Partial<Record<Mode, Itinerary>>;
+
+type Chosen = { readonly mode: Mode; readonly rank: number };
+
+type Routed = {
+  readonly kind: 'routed';
+  readonly trip: Trip;
+  readonly mode: Mode;
+  readonly routes: Routes;
+  readonly fastest: boolean;
+  readonly others: readonly OtherRoute[];
+};
+
+const OTHERS_AT_MOST = 2;
+
+const durationOf = ({ departure, arrival }: Itinerary): number => arrival.getTime() - departure.getTime();
+
+const byDuration = (one: Itinerary, other: Itinerary): number => durationOf(one) - durationOf(other);
+
+const comparedWith =
+  (chosen: Itinerary) =>
+  (other: Itinerary): Compared => {
+    const minutes = minutesOf(other) - minutesOf(chosen);
+    if (minutes === 0) {
+      return { kind: 'as long', longer: other.distance - chosen.distance };
+    }
+    return minutes > 0 ? { kind: 'slower', minutes } : { kind: 'faster', minutes: -minutes };
+  };
+
+const fastestOf = (routes: Itineraries): Itinerary =>
+  routes.reduce((fastest, route) => (durationOf(route) < durationOf(fastest) ? route : fastest));
+
+const choiceAmong = (routes: Itineraries, rank: number): RouteChoice => {
+  const shown = routes
+    .toSorted(byDuration)
+    .slice(0, OTHERS_AT_MOST + 1)
+    .map((route, shownRank) => ({ rank: shownRank, route }));
+  const chosen = shown.find((one) => one.rank === rank) ?? { rank: 0, route: fastestOf(routes) };
+  const others = shown
+    .filter((other) => other.rank !== chosen.rank)
+    .map(({ rank: otherRank, route }) => ({ rank: otherRank, route, compared: comparedWith(chosen.route)(route) }));
+  return {
+    route: chosen.route,
+    fastest: others.length > 0 && others.every(({ compared }) => compared.kind !== 'faster'),
+    others
+  };
+};
+
+const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => {
+  const entries = MODES.flatMap((each) => {
+    const found = routes[each];
+    return found === undefined ? [] : [{ mode: each, choice: choiceAmong(found, each === mode ? rank : 0) }];
+  });
+  const shown = entries.find((entry) => entry.mode === mode)?.choice;
+  return {
+    kind: 'routed',
+    trip,
+    mode,
+    routes: Object.fromEntries(entries.map((entry) => [entry.mode, entry.choice.route])),
+    fastest: shown?.fastest ?? false,
+    others: shown?.others ?? []
+  };
+};
+
+export { type Chosen, type Compared, chosenIn, type Found, type Routed };

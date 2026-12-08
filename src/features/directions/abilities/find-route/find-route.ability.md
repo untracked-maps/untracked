@@ -176,6 +176,126 @@
 - And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
 - Then the route shown is "car"
 
+## Rule: The fastest route is chosen, the others are compared with it
+
+### Scenario: The fastest route is chosen first
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 21 | 1700 |
+  | 18 | 1500 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "walk" takes 18 minutes
+- And the route chosen is the fastest
+- And the other routes are:
+  | minutes | compared |
+  | 21 | 3 minutes more |
+
+### Scenario: A single route is not called the fastest
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route chosen is not called the fastest
+- And there is no other route
+
+### Scenario: Two other routes at most
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 19 | 1550 |
+  | 20 | 1600 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the other routes are:
+  | minutes | compared |
+  | 19 | 1 minute more |
+  | 20 | 2 minutes more |
+
+### Scenario: A route as long in minutes but longer in metres
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 18.4 | 1800 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the other routes are:
+  | minutes | compared |
+  | 18 | the same time and 300 metres more |
+
+### Scenario: A route as long in minutes and not longer in metres
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 17.8 | 1500 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route chosen is the fastest
+- And the other routes are:
+  | minutes | compared |
+  | 18 | the same time |
+
+## Rule: The visitor chooses another route
+
+### Scenario: The visitor chooses a slower route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- Then the route "walk" takes 21 minutes
+- And the route chosen is not called the fastest
+- And the other routes are:
+  | minutes | compared |
+  | 18 | 3 minutes less |
+
+### Scenario: Another mode comes back to the fastest route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- And the visitor chooses the "bike"
+- And the visitor chooses the "walk"
+- Then the route "walk" takes 18 minutes
+
+### Scenario: Another destination comes back to the fastest route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- And the visitor chooses to go to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "walk" takes 18 minutes
+
+### Scenario: Swapping the start and the destination comes back to the fastest route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- And the visitor swaps the start and the destination
+- Then the route "walk" takes 18 minutes
+
 ## Rule: The page address holds the trip, never the position of the visitor
 
 ### Scenario: The address names the position of the visitor as a word

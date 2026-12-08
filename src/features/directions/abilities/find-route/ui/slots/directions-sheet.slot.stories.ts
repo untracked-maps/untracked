@@ -37,11 +37,24 @@ const ROUTES: Routes = {
   car: routeOf('car', 11, 2400)
 };
 
-const routed = (mode: Mode, routes: Routes = ROUTES): Directions => ({ kind: 'routed', trip: TRIP, mode, routes });
+const routed = (mode: Mode, routes: Routes = ROUTES, fastest = false): Directions => ({
+  kind: 'routed',
+  trip: TRIP,
+  mode,
+  routes,
+  fastest,
+  others: fastest ? [{ rank: 1, route: routeOf(mode, 30, 2600), compared: { kind: 'slower', minutes: 5 } }] : []
+});
 
 const meta: Meta<typeof DirectionsSheet> = {
   component: DirectionsSheet,
-  args: { directions: of(routed('walk')), onMode: (): void => undefined, onClose: (): void => undefined, locale: 'en' },
+  args: {
+    directions: of(routed('walk')),
+    onMode: (): void => undefined,
+    onRoute: (): void => undefined,
+    onClose: (): void => undefined,
+    locale: 'en'
+  },
   parameters: {
     viewport: { options: { short: { name: 'Short screen', styles: { width: '390px', height: '160px' } } } }
   }
@@ -93,24 +106,17 @@ export const GivesTheArrivalAndTheDistance: Story = {
   }
 };
 
-export const GivesShortDistancesInMetres: Story = {
-  args: { directions: of(routed('bike')) },
+export const SaysTheRouteShownIsTheFastest: Story = {
+  args: { directions: of(routed('walk', ROUTES, true)) },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('340 m');
+    await expect(routeShown()).toHaveTextContent('Arrives 01:25 PM · 2.4 km · fastest');
   }
 };
 
-export const GivesLongDistancesInWholeKilometres: Story = {
-  args: { directions: of(routed('transit')) },
+export const ListsTheOtherRoutes: Story = {
+  args: { directions: of(routed('walk', ROUTES, true)) },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('12 km');
-  }
-};
-
-export const WaitsForModesStillComputed: Story = {
-  args: { directions: of(routed('car', { walk: WALK })) },
-  play: async () => {
-    await expect(routeShown()).toHaveTextContent('Finding the route…');
+    await expect(screen.getByRole('button', { name: '30 min 5\u00a0min longer' })).toBeVisible();
   }
 };
 

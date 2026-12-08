@@ -33,12 +33,13 @@
   import type { ChosenEnd, Field, Coordinates as TripPoint } from '#features/directions/abilities/find-route/domain/trip';
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
+  import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
+  import { otherRouteAt } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import {
-    routePointsOf,
-    routeShownOf,
-    tripOf
-  } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
-  import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
+    routesOnMapOf,
+    sameRoutesOnMap
+  } from '#features/directions/abilities/find-route/ui/components/route-choice.presenter';
+  import { loadRouteLayers, routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
@@ -931,6 +932,8 @@
 
   const modeChoices = new Subject<Mode>();
 
+  const routeRanks = new Subject<number>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -961,7 +964,14 @@
         plan: lazyPlan,
         keptMode,
         now: () => new Date()
-      })({ trips: tripRequests, ends: endChoices, swaps: tripSwaps, modes: modeChoices, names: spotNames })
+      })({
+        trips: tripRequests,
+        ends: endChoices,
+        swaps: tripSwaps,
+        modes: modeChoices,
+        names: spotNames,
+        ranks: routeRanks
+      })
     ),
     startWith<Directions>({ kind: 'closed' }),
     shareReplay(1)
@@ -1013,6 +1023,10 @@
     data.directionsMode.keep(mode);
   };
 
+  const chooseRoute = (rank: number): void => {
+    routeRanks.next(rank);
+  };
+
   const chooseEnd =
     (field: Field) =>
     ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }): void => {
@@ -1049,11 +1063,11 @@
     delay(0)
   );
 
-  const routeShown = routing.pipe(map(routeShownOf), distinctUntilChanged());
+  const routesOnMap = routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap));
 
-  const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routeShown.pipe(
-    map(routePointsOf),
-    filter((points) => points !== undefined)
+  const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routesOnMap.pipe(
+    filter((routes) => routes !== undefined),
+    map(routePointsOf)
   );
 
   const tripInUrl: Observable<string> = routing.pipe(map((shown) => fragmentOfTrip(tripOf(shown))));
@@ -1358,6 +1372,7 @@
         <DirectionsSheet
           directions={routing}
           onMode={chooseMode}
+          onRoute={chooseRoute}
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}
           closings={data.closing.of('directions').closings}
@@ -1493,10 +1508,12 @@
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),
         layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
-        layersOverlay(routeShown, loadRouteLayers),
+        layersOverlay(routesOnMap, loadRouteLayers),
+        routeBubblesOverlay(routing, chooseRoute),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
           placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),
+          claimedAt: (target, point) => otherRouteAt(target, point) !== undefined,
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
           onOpenPlace: (id) => data.places.open({ id, from: 'map', ...savedAs($myPlacesOnMap, id) }),

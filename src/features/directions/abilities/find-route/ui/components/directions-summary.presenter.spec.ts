@@ -31,7 +31,14 @@ const routeOf = (seconds: number, distance: number): Itinerary => ({
   ]
 });
 
-const walking = (route: Itinerary): Directions => ({ kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: route } });
+const walking = (route: Itinerary, fastest = false): Directions => ({
+  kind: 'routed',
+  mode: 'walk',
+  trip: TRIP,
+  routes: { walk: route },
+  fastest,
+  others: []
+});
 
 const spaced = (text: string | undefined): string | undefined => text?.replaceAll(/\s/gu, ' ');
 
@@ -52,12 +59,22 @@ describe('the summary of the route shown', () => {
     expect(summary(18 * 60 + 20, 2400)).toEqual({ duration: '18 min', arrival: 'Arrivée 14:32 · 2,4 km' });
   });
 
+  it('says when the route shown is the fastest', () => {
+    expect(summaryOf(walking(routeOf(60, 100), true), WORDS, 'fr')?.fastest).toBe(true);
+  });
+
+  it('does not say a route is the fastest when it is not', () => {
+    expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr')?.fastest).toBe(false);
+  });
+
   it('is absent while the route is not computed', () => {
     expect(summaryOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr')).toBeUndefined();
   });
 
   it('is absent while the route of the mode chosen is not computed', () => {
-    expect(summaryOf({ kind: 'routed', mode: 'car', trip: TRIP, routes: {} }, WORDS, 'fr')).toBeUndefined();
+    expect(
+      summaryOf({ kind: 'routed', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] }, WORDS, 'fr')
+    ).toBeUndefined();
   });
 });
 
