@@ -36,10 +36,6 @@
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import { otherRouteAt } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
-  import {
-    routesOnMapOf,
-    sameRoutesOnMap
-  } from '#features/directions/abilities/find-route/ui/components/route-choice.presenter';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Mode } from '#features/directions/domain/mode';
@@ -1064,7 +1060,11 @@
     delay(0)
   );
 
-  const routesOnMap = routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap));
+  const routesOnMap = routing.pipe(
+    first(({ kind }) => kind === 'routed'),
+    switchMap(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter')),
+    switchMap(({ routesOnMapOf, sameRoutesOnMap }) => routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap)))
+  );
 
   const directionsSheet = (): Promise<
     typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')

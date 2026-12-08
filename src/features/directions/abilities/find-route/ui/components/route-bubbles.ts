@@ -1,9 +1,10 @@
 import { type Map as MapLibreMap, type MapMouseEvent, Marker } from 'maplibre-gl';
-import { merge, Observable } from 'rxjs';
+import { distinctUntilChanged, EMPTY, merge, Observable, switchMap } from 'rxjs';
 import { getLocale } from '#i18n/runtime';
 import type { Directions } from '../../domain/find-route';
 import { otherRouteAt } from './other-route-at';
 import { type Bubble, bubblesOf } from './route-bubbles.presenter';
+import { routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
 import { routeWords } from './route-words.presenter';
 import './route-bubbles.css';
 
@@ -65,4 +66,14 @@ const linesTouched = (map: MapLibreMap, onChoose: (rank: number) => void): Obser
 const bubblesOnMap = (map: MapLibreMap, directions: Directions, onChoose: (rank: number) => void): Observable<never> =>
   merge(linesTouched(map, onChoose), ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, onChoose)));
 
-export { bubblesOnMap };
+const bubblesFollowing = (
+  map: MapLibreMap,
+  directions$: Observable<Directions>,
+  onChoose: (rank: number) => void
+): Observable<never> =>
+  directions$.pipe(
+    distinctUntilChanged((before, after) => sameRoutesOnMap(routesOnMapOf(before), routesOnMapOf(after))),
+    switchMap((directions) => (routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, onChoose)))
+  );
+
+export { bubblesFollowing, bubblesOnMap };
