@@ -16,7 +16,7 @@ type Part = 'year' | 'month' | 'day' | 'hour' | 'minute';
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 const DATE_LENGTH = 10;
-const WALL = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/u;
+const WALL_LENGTH = 16;
 
 const partsOf = (at: Date, timeZone: string): Readonly<Record<Part, string>> => {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -46,7 +46,7 @@ const wallTextOf = (at: Date, timeZone: string): string => {
 const asUtc = (wall: string): number => Date.parse(`${wall}Z`);
 
 const instantOf = (wall: string, timeZone: string): Date | undefined => {
-  if (!WALL.test(wall) || Number.isNaN(asUtc(wall))) {
+  if (Number.isNaN(asUtc(wall)) || new Date(asUtc(wall)).toISOString().slice(0, WALL_LENGTH) !== wall) {
     return undefined;
   }
   const guess = asUtc(wall);
@@ -80,7 +80,7 @@ const timeLabelOf = (when: TripTime | undefined, clock: Clock, words: TimeWords)
 };
 
 const chosenTime = (choice: TimeChoice, wall: string, timeZone: string): TripTime | undefined => {
-  const at = choice === 'now' ? undefined : instantOf(wall, timeZone);
+  const at = instantOf(wall, timeZone);
   return choice === 'now' || at === undefined ? undefined : { kind: choice, at };
 };
 

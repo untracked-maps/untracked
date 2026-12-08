@@ -86,6 +86,10 @@ describe('the instant of a date and time typed', () => {
     expect(instantOf('2026-12-08T18:30x', PARIS)).toBeUndefined();
   });
 
+  it('reads nothing from a time with seconds', () => {
+    expect(instantOf('2026-12-08T18:30:15', PARIS)).toBeUndefined();
+  });
+
   it('reads nothing from a date that does not exist', () => {
     expect(instantOf('2026-13-08T18:30', PARIS)).toBeUndefined();
   });
