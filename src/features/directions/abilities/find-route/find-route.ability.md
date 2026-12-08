@@ -107,6 +107,14 @@
 - And the spot at longitude 2.37 and latitude 48.84 is named "12 Rue de Tolbiac"
 - Then the destination is "Point sélectionné"
 
+### Scenario: The destination keeps its name when another spot is named
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Point sélectionné" at longitude 2.36 and latitude 48.86
+- And the spot at longitude 2.36 and latitude 48.86 is named "12 Rue de Tolbiac"
+- And the spot at longitude 2.37 and latitude 48.84 is named "Gare de Lyon"
+- Then the destination is "12 Rue de Tolbiac"
+
 ## Rule: The mode last chosen is kept
 
 ### Scenario: A first route is on foot
