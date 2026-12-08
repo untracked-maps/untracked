@@ -178,3 +178,11 @@ describe('the steps of a fake route', () => {
     expect((await routeBy('transit')).legs.map(({ steps }) => steps)).toEqual([undefined, undefined, undefined]);
   });
 });
+
+describe('the fake engine with a stop', () => {
+  it('goes through the stop', async () => {
+    const via = { longitude: 2.36, latitude: 48.86 };
+    const [route] = await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: false, via }));
+    expect(route.stop?.at).toEqual(via);
+  });
+});

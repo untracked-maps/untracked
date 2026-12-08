@@ -1,7 +1,7 @@
 import { NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type Directions, findRoute, type TripAsked } from './find-route';
-import type { PlanTime } from './itinerary';
+import type { PlanQuery } from './itinerary';
 import type { Coordinates, Trip, TripTime } from './trip';
 
 const AT_HOME: Coordinates = { longitude: 2.3499, latitude: 48.853 };
@@ -15,10 +15,10 @@ const toLune = (when?: TripTime): TripAsked => {
   return { trip: when === undefined ? trip : { ...trip, when }, mode: undefined };
 };
 
-type Watched = { readonly planned: readonly PlanTime[]; readonly shown: Directions | undefined };
+type Watched = { readonly planned: readonly PlanQuery[]; readonly shown: Directions | undefined };
 
 const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []): Watched => {
-  const planned: PlanTime[] = [];
+  const planned: PlanQuery[] = [];
   const seen: Directions[] = [];
   findRoute({
     locate: () => of({ kind: 'located', position: AT_HOME }),
@@ -43,7 +43,7 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
   return { planned, shown: seen.at(-1) };
 };
 
-const askedOf = (asked: TripAsked, times?: readonly (TripTime | undefined)[]): readonly PlanTime[] =>
+const askedOf = (asked: TripAsked, times?: readonly (TripTime | undefined)[]): readonly PlanQuery[] =>
   watched(asked, times).planned;
 
 const shownOf = (asked: TripAsked, times: readonly (TripTime | undefined)[]): Directions | undefined =>
