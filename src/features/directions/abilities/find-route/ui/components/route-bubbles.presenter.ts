@@ -7,7 +7,7 @@ import { apartFromRoute, between, middleOf, type Points, pairsOf } from './route
 
 type Candidate = { readonly at: Coordinates; readonly apart: number; readonly fromMiddle: number };
 
-const APART_STEP = 1e-7;
+const APART_STEP = 1e-5;
 
 const apartRounded = ({ apart }: Candidate): number => Math.round(apart / APART_STEP);
 
