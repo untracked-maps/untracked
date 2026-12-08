@@ -84,4 +84,4 @@ const chosenTime = (choice: TimeChoice, wall: string, timeZone: string): TripTim
   return choice === 'now' || at === undefined ? undefined : { kind: choice, at };
 };
 
-export { type Clock, chosenTime, clockText, instantOf, type TimeChoice, type TimeWords, timeLabelOf, wallTextOf };
+export { chosenTime, clockText, type TimeChoice, timeLabelOf, wallTextOf };
