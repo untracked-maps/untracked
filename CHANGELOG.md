@@ -1,3 +1,13 @@
+# [1.66.0](https://github.com/untracked-maps/untracked/compare/v1.65.0...v1.66.0) (2026-12-08)
+
+### Bug Fixes
+
+* keep the name of each point of a trip when another spot is named ([78b0fb5](https://github.com/untracked-maps/untracked/commit/78b0fb5ce10b2be31afd7e9fcc89f2ba003c8bb2))
+
+### Features
+
+* choose a point of a trip by touching the map ([4a94f40](https://github.com/untracked-maps/untracked/commit/4a94f401fcce2eb5f94775771781e8587832dab9))
+
 # [1.65.0](https://github.com/untracked-maps/untracked/compare/v1.64.0...v1.65.0) (2026-12-08)
 
 ### Bug Fixes
