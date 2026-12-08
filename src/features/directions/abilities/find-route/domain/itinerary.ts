@@ -2,7 +2,7 @@ import type { Observable } from 'rxjs';
 import type { Mode } from '../../../domain/mode';
 import type { Coordinates } from './trip';
 
-type PlanTime = { readonly at: Date; readonly arriveBy: boolean };
+type PlanQuery = { readonly at: Date; readonly arriveBy: boolean; readonly via?: Coordinates };
 
 type Turn = 'depart' | 'left' | 'right';
 
@@ -33,11 +33,11 @@ type Itinerary = {
 
 type Itineraries = readonly [Itinerary, ...Itinerary[]];
 
-type Plan = (from: Coordinates, to: Coordinates, mode: Mode, time: PlanTime) => Observable<Itineraries>;
+type Plan = (from: Coordinates, to: Coordinates, mode: Mode, time: PlanQuery) => Observable<Itineraries>;
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
 const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
-export { type Itineraries, type Itinerary, type Leg, minutesOf, type Plan, type PlanTime, type Step, type Turn };
+export { type Itineraries, type Itinerary, type Leg, minutesOf, type Plan, type PlanQuery, type Step, type Turn };

@@ -1,37 +1,37 @@
-import { from, NEVER, type Observable, of } from 'rxjs';
+import { NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './find-route';
-import type { Itineraries, Itinerary, Plan, PlanTime } from './itinerary';
+import type { Itineraries, Itinerary, Plan, PlanQuery } from './itinerary';
 import type { Coordinates, Endpoint } from './trip';
 
 const AT_HOME: Coordinates = { longitude: 2.3499, latitude: 48.853 };
 const LUNE: Coordinates = { longitude: 2.36, latitude: 48.86 };
 const GARE: Coordinates = { longitude: 2.3734, latitude: 48.8443 };
 const NOW = new Date('2026-12-07T14:00:00Z');
-const LATER = new Date('2026-12-07T15:00:00Z');
-const MINUTE = 60_000;
 const LUNE_END: Endpoint = { kind: 'point', name: 'Lune', at: LUNE };
 const GARE_END: Endpoint = { kind: 'point', name: 'Gare', at: GARE };
 
-type Asked = { readonly from: Coordinates; readonly to: Coordinates; readonly time: PlanTime };
+const routeOf = (start: Coordinates, end: Coordinates, { at, via }: PlanQuery): Itinerary =>
+  via === undefined
+    ? { departure: at, arrival: at, distance: 100, legs: [{ mode: 'walk', path: [start, end] }] }
+    : {
+        departure: at,
+        arrival: at,
+        distance: 200,
+        legs: [
+          { mode: 'walk', path: [start, via] },
+          { mode: 'walk', path: [via, end] }
+        ],
+        stop: { at: via, after: 1, resumes: at }
+      };
 
-const tenMinutes = (start: Coordinates, end: Coordinates, { at, arriveBy }: PlanTime): Itinerary => {
-  const departure = arriveBy ? at.getTime() - 10 * MINUTE : at.getTime();
-  return {
-    departure: new Date(departure),
-    arrival: new Date(departure + 10 * MINUTE),
-    distance: 100,
-    legs: [{ mode: 'walk', path: [start, end] }]
-  };
-};
-
-const walking =
-  (asked: Asked[]): Plan =>
-  (start, end, mode, time): Observable<Itineraries> => {
+const answering =
+  (queries: PlanQuery[]): Plan =>
+  (start, end, mode, query): Observable<Itineraries> => {
     if (mode === 'walk') {
-      asked.push({ from: start, to: end, time });
+      queries.push(query);
     }
-    return of([tenMinutes(start, end, time)]);
+    return of([routeOf(start, end, query), { ...routeOf(start, end, query), distance: 1 }]);
   };
 
 type Options = {
@@ -46,7 +46,7 @@ const viaGare: TripAsked = { trip: { from: { kind: 'position' }, via: GARE_END, 
 
 const shownOf = ({
   asked = viaGare,
-  plan = walking([]),
+  plan = answering([]),
   position,
   stopRemovals = NEVER,
   names = NEVER
@@ -68,70 +68,35 @@ const shownOf = ({
 const walkOf = (shown: Directions | undefined): Itinerary | undefined =>
   shown?.kind === 'routed' ? shown.routes.walk : undefined;
 
-const askedFor = (options: Options = {}): readonly Asked[] => {
-  const asked: Asked[] = [];
-  shownOf({ ...options, plan: walking(asked) });
-  return asked;
+const queriesFor = (options: Options = {}): readonly PlanQuery[] => {
+  const queries: PlanQuery[] = [];
+  shownOf({ ...options, plan: answering(queries) });
+  return queries;
 };
 
 describe('find a route through a stop', () => {
-  it('goes to the stop, then from the stop to the destination', () => {
-    expect(walkOf(shownOf({}))?.legs.map(({ path }) => path)).toEqual([
-      [AT_HOME, GARE],
-      [GARE, LUNE]
-    ]);
+  it('asks the service for a route through the stop', () => {
+    expect(queriesFor()).toEqual([{ at: NOW, arriveBy: false, via: GARE }]);
   });
 
-  it('leaves the stop as soon as it reaches it', () => {
-    expect(askedFor().map(({ time }) => time)).toEqual([
-      { at: NOW, arriveBy: false },
-      { at: new Date(NOW.getTime() + 10 * MINUTE), arriveBy: false }
-    ]);
+  it('asks for a straight route without a stop', () => {
+    expect(queriesFor({ stopRemovals: of(1) }).at(-1)).toEqual({ at: NOW, arriveBy: false });
   });
 
-  it('plans the last leg first to arrive at the time chosen', () => {
-    const asked = { trip: { ...viaGare.trip, when: { kind: 'arrive', at: LATER } }, mode: undefined } as const;
-    expect(askedFor({ asked }).map(({ time }) => time)).toEqual([
-      { at: LATER, arriveBy: true },
-      { at: new Date(LATER.getTime() - 10 * MINUTE), arriveBy: true }
-    ]);
+  it('shows where the route stops', () => {
+    expect(walkOf(shownOf({}))?.stop?.at).toEqual(GARE);
   });
 
-  it('takes the time of both legs', () => {
-    const walk = walkOf(shownOf({}));
-    expect(walk === undefined ? undefined : walk.arrival.getTime() - walk.departure.getTime()).toBe(20 * MINUTE);
-  });
-
-  it('adds the lengths of both legs', () => {
+  it('keeps the first route only', () => {
     expect(walkOf(shownOf({}))?.distance).toBe(200);
   });
 
-  it('marks where and when the route goes on after the stop', () => {
-    expect(walkOf(shownOf({}))?.stop).toEqual({ at: GARE, after: 1, resumes: new Date(NOW.getTime() + 10 * MINUTE) });
-  });
-
-  it('counts every leg before the stop', () => {
-    const plan: Plan = (start, end, mode, time) => {
-      const one = tenMinutes(start, end, time);
-      return of([{ ...one, legs: [one.legs[0], { mode, path: [end, end] }] }]);
-    };
-    expect(walkOf(shownOf({ plan }))?.stop?.after).toBe(2);
-  });
-
-  it('keeps the first answer of each leg', () => {
-    const plan: Plan = (start, end, mode, time) => {
-      const one: Itinerary = { ...tenMinutes(start, end, time), legs: [{ mode, path: [start, end] }] };
-      return from([[one], [{ ...one, distance: 1 }]] as const);
-    };
-    expect(walkOf(shownOf({ plan }))?.distance).toBe(200);
-  });
-
   it('offers no other route', () => {
-    const plan: Plan = (start, end, mode, time) => {
-      const one: Itinerary = { ...tenMinutes(start, end, time), legs: [{ mode, path: [start, end] }] };
-      return of([one, one]);
-    };
-    expect(shownOf({ plan })).toMatchObject({ others: [], fastest: false });
+    expect(shownOf({})).toMatchObject({ others: [], fastest: false });
+  });
+
+  it('offers the other routes again once the stop is removed', () => {
+    expect(shownOf({ stopRemovals: of(1) })).toMatchObject({ others: [{ rank: 1 }] });
   });
 });
 

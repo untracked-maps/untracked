@@ -1,5 +1,5 @@
 import { map, merge, type Observable, scan, startWith } from 'rxjs';
-import type { PlanTime } from './itinerary';
+import type { PlanQuery } from './itinerary';
 import { type ChosenEnd, swapped, type Trip, type TripTime, timed, withEnd, withoutStop } from './trip';
 
 type TripEdits = {
@@ -33,7 +33,7 @@ const edited = (opened: Trip, { ends, swaps, times, stopRemovals }: TripEdits, n
     startWith(opened)
   );
 
-const planTimeOf = (when: TripTime | undefined, now: () => Date): PlanTime =>
+const planTimeOf = (when: TripTime | undefined, now: () => Date): PlanQuery =>
   when === undefined ? { at: now(), arriveBy: false } : { at: when.at, arriveBy: when.kind === 'arrive' };
 
 export { edited, planTimeOf, type TripEdits };

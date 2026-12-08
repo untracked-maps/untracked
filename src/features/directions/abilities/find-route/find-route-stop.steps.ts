@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { Then, When } from '@cucumber/cucumber';
-import type { Mode } from '../../domain/mode';
 import type { Endpoint } from './domain/trip';
 import { type FindRouteWorld, routed, tripShown } from './find-route.steps';
 
@@ -38,10 +37,6 @@ Then(
     );
   }
 );
-
-Then('the route {string} goes on at {string}', function theRouteGoesOnAt(this: FindRouteWorld, mode: Mode, time: string) {
-  assert.equal(routed(this).routes[mode]?.stop?.resumes.toISOString(), new Date(time).toISOString());
-});
 
 Then('the stop is {string}', function theStopIs(this: FindRouteWorld, stop: string) {
   assert.equal(nameOfStop(tripShown(this)?.via), stop);

@@ -13,9 +13,8 @@ import {
   take
 } from 'rxjs';
 import { MODES, type Mode } from '../../../domain/mode';
-import type { Plan } from './itinerary';
+import type { Itineraries, Plan } from './itinerary';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
-import { throughStop } from './stop-route';
 import type { Coordinates, Endpoint, Field, Trip, TripTime } from './trip';
 import { timed } from './trip';
 import { edited, planTimeOf, type TripEdits } from './trip-edits';
@@ -115,8 +114,9 @@ const routesBetween =
     const time = planTimeOf(when, now);
     return merge(
       ...MODES.map((mode) =>
-        (via === undefined ? plan(from, to, mode, time) : throughStop(plan)({ from, via, to }, mode, time)).pipe(
+        plan(from, to, mode, via === undefined ? time : { ...time, via }).pipe(
           take(1),
+          map((itineraries): Itineraries => (via === undefined ? itineraries : [itineraries[0]])),
           map((itineraries): Found => ({ [mode]: itineraries }))
         )
       )

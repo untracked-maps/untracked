@@ -3,7 +3,7 @@ import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumbe
 import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
-import type { Itineraries, Itinerary, PlanTime } from './domain/itinerary';
+import type { Itineraries, Itinerary, PlanQuery } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
@@ -33,16 +33,27 @@ const DEPARTURE = new Date('2026-12-07T14:00:00Z');
 const MINUTE = 60_000;
 const ANY_MINUTES = 10;
 
+const legsThrough = (mode: Mode, from: Coordinates, to: Coordinates, via?: Coordinates): Pick<Itinerary, 'legs' | 'stop'> =>
+  via === undefined
+    ? { legs: [{ mode, path: [from, to] }] }
+    : {
+        legs: [
+          { mode, path: [from, via] },
+          { mode, path: [via, to] }
+        ],
+        stop: { at: via, after: 1, resumes: DEPARTURE }
+      };
+
 const itinerary =
   (world: FindRouteWorld) =>
-  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy }: PlanTime): Observable<Itineraries> => {
+  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy, via }: PlanQuery): Observable<Itineraries> => {
     const timed = (minutes: number, distance: number): Itinerary => {
       const departure = arriveBy ? at.getTime() - minutes * MINUTE : at.getTime();
       return {
         departure: new Date(departure),
         arrival: new Date(departure + minutes * MINUTE),
         distance,
-        legs: [{ mode, path: [from, to] }]
+        ...legsThrough(mode, from, to, via)
       };
     };
     const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
