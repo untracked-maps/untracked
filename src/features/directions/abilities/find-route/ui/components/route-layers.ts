@@ -36,7 +36,7 @@ const NOT_CHOSEN = -1;
 const linesOf = ({ legs }: Itinerary, rank: number): readonly Line[] =>
   legs.map(({ mode, path }) => ({
     type: 'Feature',
-    properties: { rank, dotted: rank === NOT_CHOSEN && mode === 'walk' && legs.some((leg) => leg.mode === 'transit') },
+    properties: { rank, dotted: mode === 'walk' && legs.some((leg) => leg.mode === 'transit') },
     geometry: { type: 'LineString', coordinates: path.map(({ longitude, latitude }) => [longitude, latitude]) }
   }));
 

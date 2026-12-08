@@ -162,7 +162,7 @@ const openedWith =
   ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
     const mode$ = mode === undefined ? chosen$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
-    const trip$ = edited(opened, ends, swaps).pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    const trip$ = edited(opened, ends, swaps).pipe(shareReplay(1));
     const shown$ = trip$.pipe(
       switchMap((trip) =>
         needsPosition(trip) ? position$.pipe(map((position) => endsOf(trip, position))) : of(endsOf(trip, 'lost'))

@@ -5,7 +5,7 @@ import { type Directions, findRoute } from './find-route';
 import type { Itineraries, Itinerary } from './itinerary';
 import type { Coordinates } from './trip';
 
-type Timed = readonly [minutes: number, metres: number];
+type Timed = readonly [minutes: number, metres: number, later?: number];
 
 type Timing = readonly [Timed, ...Timed[]];
 
@@ -30,9 +30,9 @@ const FOUR: Timing = [
   [21, 4]
 ];
 
-const routeOf = (mode: Mode, [minutes, metres]: Timed, from: Coordinates, to: Coordinates): Itinerary => ({
-  departure: NOW,
-  arrival: new Date(NOW.getTime() + minutes * MINUTE),
+const routeOf = (mode: Mode, [minutes, metres, later = 0]: Timed, from: Coordinates, to: Coordinates): Itinerary => ({
+  departure: new Date(NOW.getTime() + later * MINUTE),
+  arrival: new Date(NOW.getTime() + (later + minutes) * MINUTE),
   distance: metres,
   legs: [{ mode, path: [from, to] }]
 });
@@ -83,6 +83,17 @@ describe('compare the routes of a mode', () => {
       [1, 1600, { kind: 'slower', minutes: 1 }],
       [2, 1700, { kind: 'slower', minutes: 3 }]
     ]);
+  });
+
+  it('ranks the routes by how long they take, whenever they leave', () => {
+    expect(
+      chosenDistance(
+        lastOf([
+          [30, 1000],
+          [25, 2000, 20]
+        ])
+      )
+    ).toBe(2000);
   });
 
   it('shows two other routes at most', () => {
@@ -150,6 +161,10 @@ describe('choose another route of a mode', () => {
 
   it('does not say a slower route is the fastest', () => {
     expect(fastestOf(lastOf(SLOWER_SECOND, { ranks: of(1) }))).toBe(false);
+  });
+
+  it('does not say a route between a faster and a slower one is the fastest', () => {
+    expect(fastestOf(lastOf(FOUR, { ranks: of(1) }))).toBe(false);
   });
 
   it('chooses only in the mode shown', () => {

@@ -43,10 +43,13 @@ const comparedWith =
   (chosen: Itinerary) =>
   (other: Itinerary): Compared => {
     const minutes = minutesOf(other) - minutesOf(chosen);
-    if (minutes === 0) {
-      return { kind: 'as long', longer: other.distance - chosen.distance };
+    if (minutes > 0) {
+      return { kind: 'slower', minutes };
     }
-    return minutes > 0 ? { kind: 'slower', minutes } : { kind: 'faster', minutes: -minutes };
+    if (minutes < 0) {
+      return { kind: 'faster', minutes: -minutes };
+    }
+    return { kind: 'as long', longer: other.distance - chosen.distance };
   };
 
 const fastestOf = (routes: Itineraries): Itinerary =>

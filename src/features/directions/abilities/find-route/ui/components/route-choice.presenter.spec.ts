@@ -148,8 +148,12 @@ describe('the same routes on the map', () => {
     expect(sameRoutesOnMap(routes, { ...routes, chosen: OTHER })).toBe(false);
   });
 
-  it('differ by the number of other routes', () => {
+  it('differ by fewer other routes', () => {
     expect(sameRoutesOnMap(routes, { ...routes, others: [] })).toBe(false);
+  });
+
+  it('differ by more other routes', () => {
+    expect(sameRoutesOnMap({ ...routes, others: [] }, routes)).toBe(false);
   });
 
   it('differ by another route', () => {

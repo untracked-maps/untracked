@@ -104,11 +104,11 @@ describe('other fake routes', () => {
   });
 
   it('gives a single route under 300 metres as the crow flies', async () => {
-    expect(await routesBy('walk', { longitude: 2.3539, latitude: 48.85 })).toHaveLength(1);
+    expect(await routesBy('walk', { longitude: 2.354_091_8, latitude: 48.85 })).toHaveLength(1);
   });
 
   it('gives other routes from 300 metres as the crow flies', async () => {
-    expect(await routesBy('walk', { longitude: 2.3542, latitude: 48.85 })).toHaveLength(3);
+    expect(await routesBy('walk', { longitude: 2.354_104_1, latitude: 48.85 })).toHaveLength(3);
   });
 
   it('goes north first, then east, three times', async () => {
@@ -130,6 +130,11 @@ describe('other fake routes', () => {
       { longitude: 2.38, latitude: 48.844_031_792 },
       END
     ]);
+  });
+
+  it('goes around the block southwards to a destination due east', async () => {
+    const [, away] = (await routesBy('walk', { longitude: 2.38, latitude: 48.85 }))[2]?.legs[0].path ?? [];
+    expect(away?.latitude).toBeLessThan(48.85);
   });
 
   it('goes around the block northwards to a destination in the south', async () => {
