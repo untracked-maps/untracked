@@ -31,4 +31,4 @@ const summaryOf = (directions: Directions, words: Words, locale: string, timeZon
       };
 };
 
-export { type Summary, summaryOf };
+export { summaryOf };

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { chosenTime, instantOf, type TimeWords, timeLabelOf, wallTextOf } from './trip-time.presenter';
+import { chosenTime, timeLabelOf, wallTextOf } from './trip-time.presenter';
+
+const instantOf = (wall: string, timeZone: string): Date | undefined => chosenTime('leave', wall, timeZone)?.at;
+
+type TimeWords = Parameters<typeof timeLabelOf>[2];
 
 const PARIS = 'Europe/Paris';
 const NOW = new Date('2026-12-08T09:00:00Z');
