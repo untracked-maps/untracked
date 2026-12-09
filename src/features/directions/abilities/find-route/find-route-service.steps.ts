@@ -8,7 +8,7 @@ type Timed = { readonly minutes: number; readonly metres: number };
 
 type ServiceWorld = World & {
   minutes?: Partial<Record<Mode, number>>;
-  onFoot?: readonly [Timed, ...Timed[]] | undefined;
+  several?: Partial<Record<Mode, readonly [Timed, ...Timed[]]>> | undefined;
   asked?: readonly { readonly mode: Mode; readonly query: PlanQuery }[];
 };
 
@@ -41,11 +41,19 @@ const itinerary =
         ...legsThrough(mode, from, to, via)
       };
     };
-    const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
-      { minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }
-    ];
+    const [first, ...others] = world.several?.[mode] ?? [{ minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }];
     return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
   };
+
+const routesTake = (mode: Mode) =>
+  function theRoutesTake(this: ServiceWorld, table: DataTable): void {
+    const [first, ...others] = table
+      .hashes()
+      .map(({ minutes, metres }) => ({ minutes: Number(minutes), metres: Number(metres) }));
+    this.several = first === undefined ? this.several : { ...this.several, [mode]: [first, ...others] };
+  };
+
+Given('the routes on foot take:', routesTake('walk'));
 
 Given('the routes take:', function theRoutesTake(this: ServiceWorld, table: DataTable) {
   this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));

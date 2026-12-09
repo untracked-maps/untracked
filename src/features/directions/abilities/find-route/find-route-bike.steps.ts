@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import type { Bike } from '../../domain/bike';
 import type { Mode } from '../../domain/mode';
+import type { PlanQuery } from './domain/itinerary';
 import { type FindRouteWorld, routed } from './find-route.steps';
 
 const SECONDS_PER_HOUR = 3600;
 const METRES_PER_KILOMETRE = 1000;
 
-const bikeSpeed = (world: FindRouteWorld): number | undefined =>
-  world.asked?.findLast(({ mode }) => mode === 'bike')?.query.cyclingSpeed;
+const lastBikeAsked = (asking: FindRouteWorld): { readonly query: PlanQuery } | undefined =>
+  asking.asked?.findLast(({ mode }) => mode === 'bike');
+
+const bikeSpeed = (asking: FindRouteWorld): number | undefined => lastBikeAsked(asking)?.query.cyclingSpeed;
 
 Given('the visitor last chose the {string} bike', function theVisitorLastChoseTheBike(this: FindRouteWorld, bike: Bike) {
   this.lastBike = bike;
