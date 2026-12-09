@@ -1,3 +1,14 @@
+# [1.67.0](https://github.com/untracked-maps/untracked/compare/v1.66.0...v1.67.0) (2026-12-09)
+
+### Bug Fixes
+
+* type the routed directions of the sheet stories ([ebd7af3](https://github.com/untracked-maps/untracked/commit/ebd7af39aa269165b46580816d8e0e509f504dae))
+
+### Features
+
+* choose a regular or an electric bike ([b69be70](https://github.com/untracked-maps/untracked/commit/b69be70209c412fbac10eb8a407dd63cac58a018)), closes [#364](https://github.com/untracked-maps/untracked/issues/364)
+* take a Vélib' on the bike tab ([85ad2b4](https://github.com/untracked-maps/untracked/commit/85ad2b4a481ca8a173de7bb38310d81917bc4c06)), closes [#364](https://github.com/untracked-maps/untracked/issues/364)
+
 # [1.66.0](https://github.com/untracked-maps/untracked/compare/v1.65.0...v1.66.0) (2026-12-08)
 
 ### Bug Fixes
