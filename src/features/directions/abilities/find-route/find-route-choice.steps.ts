@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { type DataTable, Given, Then, When } from '@cucumber/cucumber';
+import { type DataTable, Then, When } from '@cucumber/cucumber';
 import { minutesOf } from './domain/itinerary';
 import type { Compared } from './domain/route-choice';
 import { type FindRouteWorld, routed } from './find-route.steps';
@@ -12,13 +12,6 @@ const sayingOf = (compared: Compared): string => {
   }
   return `${unitsOf(compared.minutes, 'minute')} ${compared.kind === 'slower' ? 'more' : 'less'}`;
 };
-
-Given('the routes on foot take:', function theRoutesOnFootTake(this: FindRouteWorld, table: DataTable) {
-  const [first, ...others] = table
-    .hashes()
-    .map(({ minutes, metres }) => ({ minutes: Number(minutes), metres: Number(metres) }));
-  this.onFoot = first === undefined ? undefined : [first, ...others];
-});
 
 When(
   'the visitor chooses the other route of {int} minutes',
