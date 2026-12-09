@@ -71,6 +71,15 @@ describe('the fake stations around a point', () => {
     ]);
   });
 
+  it('names the stations around a third point from the same list', () => {
+    expect(stationsAround({ longitude: 2.3, latitude: 48.86 }).map(({ name }) => name)).toEqual([
+      'Rue Martin',
+      'Place des Lilas',
+      'Rue Lemoine',
+      'Quai Bernard'
+    ]);
+  });
+
   it('lets a station other than the farthest stop renting', () => {
     expect(stationsAround({ longitude: 2.3007, latitude: 48.86 }).map(({ renting }) => renting)).toEqual([
       true,
