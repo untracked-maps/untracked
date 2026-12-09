@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
+import { addressLine } from '#libraries/postal-address/address-line.presenter';
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
 import SpotCard from './spot-card.slot.svelte';
 
@@ -481,6 +482,7 @@ export const DoesNotSayInspectedSpotIsOutOfTheCitiesCovered: Story = {
 };
 
 export const OffersTheDirectionsToTheSpotByItsTitle: Story = {
+  loaders: [(): Promise<unknown> => firstValueFrom(addressLine)],
   args: {
     spot: of(RIVOLI),
     directions: createRawSnippet((destination: () => { readonly name: string; readonly coordinates: Coordinates }) => ({
