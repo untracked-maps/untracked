@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
-import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
-import { BehaviorSubject, type Observable, of, Subject } from 'rxjs';
+import { Given, Then, When } from '@cucumber/cucumber';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
-import type { Itineraries, Itinerary, PlanQuery } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
+import { DEPARTURE, itinerary, MINUTE, type ServiceWorld } from './find-route-service.steps';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
 
-type Timed = { readonly minutes: number; readonly metres: number };
-
-type FindRouteWorld = World & {
+type FindRouteWorld = ServiceWorld & {
   position: ReturnType<Locate>;
-  minutes?: Partial<Record<Mode, number>>;
-  onFoot?: readonly [Timed, ...Timed[]] | undefined;
   lastMode?: Mode;
   suggested?: Mode | undefined;
   fragment?: string;
@@ -28,39 +24,6 @@ type FindRouteWorld = World & {
   now?: Date;
   directions: Directions;
 };
-
-const DEPARTURE = new Date('2026-12-07T14:00:00Z');
-const MINUTE = 60_000;
-const ANY_MINUTES = 10;
-
-const legsThrough = (mode: Mode, from: Coordinates, to: Coordinates, via?: Coordinates): Pick<Itinerary, 'legs' | 'stop'> =>
-  via === undefined
-    ? { legs: [{ mode, path: [from, to] }] }
-    : {
-        legs: [
-          { mode, path: [from, via] },
-          { mode, path: [via, to] }
-        ],
-        stop: { at: via, after: 1, resumes: DEPARTURE }
-      };
-
-const itinerary =
-  (world: FindRouteWorld) =>
-  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy, via }: PlanQuery): Observable<Itineraries> => {
-    const timed = (minutes: number, distance: number): Itinerary => {
-      const departure = arriveBy ? at.getTime() - minutes * MINUTE : at.getTime();
-      return {
-        departure: new Date(departure),
-        arrival: new Date(departure + minutes * MINUTE),
-        distance,
-        ...legsThrough(mode, from, to, via)
-      };
-    };
-    const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
-      { minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }
-    ];
-    return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
-  };
 
 const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   world.trips = trips;
@@ -110,10 +73,6 @@ const chose =
 
 const pathOf = (world: FindRouteWorld): readonly Coordinates[] =>
   routed(world).routes.walk?.legs.flatMap(({ path }) => path) ?? [];
-
-Given('the routes take:', function theRoutesTake(this: FindRouteWorld, table: DataTable) {
-  this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));
-});
 
 Given('the visitor last chose the {string}', function theVisitorLastChose(this: FindRouteWorld, mode: Mode) {
   this.lastMode = mode;

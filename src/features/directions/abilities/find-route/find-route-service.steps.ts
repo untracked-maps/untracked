@@ -1,0 +1,51 @@
+import { type DataTable, Given, type World } from '@cucumber/cucumber';
+import { type Observable, of } from 'rxjs';
+import type { Mode } from '../../domain/mode';
+import type { Itineraries, Itinerary, PlanQuery } from './domain/itinerary';
+import type { Coordinates } from './domain/trip';
+
+type Timed = { readonly minutes: number; readonly metres: number };
+
+type ServiceWorld = World & {
+  minutes?: Partial<Record<Mode, number>>;
+  onFoot?: readonly [Timed, ...Timed[]] | undefined;
+};
+
+const DEPARTURE = new Date('2026-12-07T14:00:00Z');
+const MINUTE = 60_000;
+const ANY_MINUTES = 10;
+
+const legsThrough = (mode: Mode, from: Coordinates, to: Coordinates, via?: Coordinates): Pick<Itinerary, 'legs' | 'stop'> =>
+  via === undefined
+    ? { legs: [{ mode, path: [from, to] }] }
+    : {
+        legs: [
+          { mode, path: [from, via] },
+          { mode, path: [via, to] }
+        ],
+        stop: { at: via, after: 1, resumes: DEPARTURE }
+      };
+
+const itinerary =
+  (world: ServiceWorld) =>
+  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy, via }: PlanQuery): Observable<Itineraries> => {
+    const timed = (minutes: number, distance: number): Itinerary => {
+      const departure = arriveBy ? at.getTime() - minutes * MINUTE : at.getTime();
+      return {
+        departure: new Date(departure),
+        arrival: new Date(departure + minutes * MINUTE),
+        distance,
+        ...legsThrough(mode, from, to, via)
+      };
+    };
+    const [first, ...others] = (mode === 'walk' ? world.onFoot : undefined) ?? [
+      { minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }
+    ];
+    return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
+  };
+
+Given('the routes take:', function theRoutesTake(this: ServiceWorld, table: DataTable) {
+  this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));
+});
+
+export { DEPARTURE, itinerary, MINUTE, type ServiceWorld };

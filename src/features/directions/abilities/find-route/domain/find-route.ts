@@ -18,10 +18,16 @@ import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
 import type { Coordinates, Endpoint, Field, Trip, TripTime } from './trip';
 import { timed } from './trip';
 import { edited, planTimeOf, type TripEdits } from './trip-edits';
-
-type Located = { readonly kind: 'located'; readonly position: Coordinates };
-
-type NotLocated = { readonly kind: 'permission-denied' | 'position-unavailable' | 'timeout' };
+import {
+  type Ends,
+  endsOf,
+  type Located,
+  type NotLocated,
+  needsPosition,
+  type Position,
+  positionOf,
+  type TripEnds
+} from './trip-ends';
 
 type Locate = () => Observable<Located | NotLocated>;
 
@@ -59,36 +65,9 @@ type Directions =
   | (Exclude<Shown, { readonly kind: 'routed' }> & { readonly mode: Mode })
   | Routed;
 
-type Position = Coordinates | 'locating' | 'lost';
-
-type Ends = { readonly from: Coordinates; readonly via: Coordinates | undefined; readonly to: Coordinates };
-
-type Leg = { readonly trip: Trip; readonly ends: Ends | Field | 'locating' };
-
 const CLOSED: Directions = { kind: 'closed' };
 
 const FIRST_MODE: Mode = 'walk';
-
-const positionOf = (answer: Located | NotLocated): Position => (answer.kind === 'located' ? answer.position : 'lost');
-
-const coordinatesOf = (end: Endpoint, position: Position): Coordinates | Position => (end.kind === 'point' ? end.at : position);
-
-const isCoordinates = (value: Coordinates | Position): value is Coordinates => typeof value !== 'string';
-
-const FIELDS: readonly Field[] = ['from', 'via', 'to'];
-
-const endsOf = (trip: Trip, position: Position): Leg => {
-  const from = coordinatesOf(trip.from, position);
-  const via = trip.via === undefined ? undefined : coordinatesOf(trip.via, position);
-  const to = coordinatesOf(trip.to, position);
-  const lost = FIELDS.find((field) => ({ from, via, to })[field] === 'lost');
-  if (lost !== undefined) {
-    return { trip, ends: lost };
-  }
-  return isCoordinates(from) && isCoordinates(to) && (via === undefined || isCoordinates(via))
-    ? { trip, ends: { from, via, to } }
-    : { trip, ends: 'locating' };
-};
 
 const samePoint = (one: Coordinates, other: Coordinates): boolean =>
   one.longitude === other.longitude && one.latitude === other.latitude;
@@ -107,8 +86,6 @@ const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
     to: renamed(shown.trip.to, named)
   }
 });
-
-const needsPosition = ({ from, via, to }: Trip): boolean => [from, via, to].some((end) => end?.kind === 'position');
 
 const routesBetween =
   ({ plan, now }: FindRoutePorts) =>
@@ -130,7 +107,7 @@ const routesBetween =
 
 const directionsOf =
   (ports: FindRoutePorts) =>
-  ({ trip, ends }: Leg): Observable<Shown> => {
+  ({ trip, ends }: TripEnds): Observable<Shown> => {
     if (ends === 'locating') {
       return of({ kind: 'locating', trip });
     }
