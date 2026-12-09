@@ -14,9 +14,10 @@
   import BikeChoice from '../components/bike-choice.svelte';
   import { tabsOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
+  import { rentalOf } from '../components/rental-steps.presenter';
   import { othersOf } from '../components/route-choice.presenter';
   import { stepsOf } from '../components/route-steps.presenter';
-  import { routeWords } from '../components/route-words.presenter';
+  import { rentalWords, routeWords } from '../components/route-words.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
 
@@ -76,6 +77,8 @@
   const others = $derived(othersOf(shown, words, locale));
 
   const steps = $derived(stepsOf(shown, words, { locale, timeZone }));
+
+  const rental = $derived(rentalOf(shown, rentalWords));
 </script>
 
 <div class={['directions', { 'with-stop': shown.kind !== 'closed' && shown.trip.via !== undefined }]} aria-live="polite">
@@ -116,11 +119,11 @@
                   {m.directions_add_stop()}
                 </button>
               {/if}
-              {#if others.length > 0 || steps.length > 0}
+              {#if others.length > 0 || steps.length > 0 || rental !== undefined}
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
             </div>
-            <RouteDetails {others} {steps} {onRoute} />
+            <RouteDetails {others} {steps} {rental} {onRoute} />
           {:else if shown.kind === 'start-needed'}
             <p class="status">{m.directions_start_needed()}</p>
           {:else}

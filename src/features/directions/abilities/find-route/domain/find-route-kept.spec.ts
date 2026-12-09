@@ -155,3 +155,17 @@ describe('find a route by the type of bike chosen', () => {
     expect(shown?.kind === 'routed' ? shown.routes.bike?.distance : undefined).toBe(2000);
   });
 });
+
+describe('find a route on a Vélib’', () => {
+  it('asks a Vélib’ as a shared bike', () => {
+    expect(bikeQueries({ keptBike: () => of('shared') })[0]).toMatchObject({ rental: true });
+  });
+
+  it('asks the visitor’s own bike without a shared bike', () => {
+    expect(bikeQueries({ keptBike: () => of('electric') })[0]?.rental).toBeUndefined();
+  });
+
+  it('keeps a single route for a Vélib’', () => {
+    expect(lastShown({ keptMode: () => of('bike'), keptBike: () => of('shared') })).toMatchObject({ others: [] });
+  });
+});

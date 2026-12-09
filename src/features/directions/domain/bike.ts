@@ -1,4 +1,4 @@
-const BIKES = ['regular', 'electric'] as const;
+const BIKES = ['regular', 'electric', 'shared'] as const;
 
 type Bike = (typeof BIKES)[number];
 

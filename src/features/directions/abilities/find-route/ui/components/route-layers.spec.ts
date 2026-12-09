@@ -16,6 +16,31 @@ const WALK: Itinerary = {
 
 const TRANSIT: Itinerary = { ...WALK, legs: [...WALK.legs, { mode: 'transit', path: [CORNER, STATION] }] };
 
+const SHARED: Itinerary = {
+  ...WALK,
+  legs: [
+    ...WALK.legs,
+    {
+      mode: 'bike',
+      path: [CORNER, STATION],
+      rental: {
+        systemName: 'Vélib’',
+        url: 'https://www.velib-metropole.fr/',
+        from: { name: 'Quai', vehiclesAvailable: 3 },
+        to: { name: 'Rue', vehiclesAvailable: 1 }
+      }
+    }
+  ]
+};
+
+const OWN_BIKE: Itinerary = { ...WALK, legs: [...WALK.legs, { mode: 'bike', path: [CORNER, STATION] }] };
+
+type DottedLines = { readonly data: { readonly features: readonly { readonly properties: { readonly dotted: boolean } }[] } };
+
+const dottedLines = (...lines: readonly boolean[]): DottedLines => ({
+  data: { features: lines.map((line) => ({ properties: { dotted: line } })) }
+});
+
 const sourceOf = async (chosen: Itinerary, others: RoutesOnMap['others'] = []): Promise<SourceSpecification | undefined> =>
   (await routeLayers({ chosen, others })).sources['find-route'];
 
@@ -76,6 +101,14 @@ describe('the layers of the route', () => {
         ]
       }
     });
+  });
+
+  it('dot the walks of a route on a Vélib’', async () => {
+    expect(await sourceOf(SHARED)).toMatchObject(dottedLines(true, false));
+  });
+
+  it('draw the walk of a route on the visitor’s own bike as a plain line', async () => {
+    expect(await sourceOf(OWN_BIKE)).toMatchObject(dottedLines(false, false));
   });
 
   it('draw the other routes under the relief, the relief under the line, and the dotted walks on top', async () => {

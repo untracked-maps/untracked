@@ -30,4 +30,7 @@ const lengthAlong = ([first, ...others]: readonly [Coordinates, ...Coordinates[]
 
 const degreesNorthOf = (metres: number): number => metres / METRES_PER_DEGREE;
 
-export { degreesNorthOf, lengthAlong, lengthOfShift, metresBetween, type Shift, shiftBetween };
+const degreesEastOf = (metres: number, latitude: number): number =>
+  metres / (METRES_PER_DEGREE * Math.cos(latitude * RADIANS_PER_DEGREE));
+
+export { degreesEastOf, degreesNorthOf, lengthAlong, lengthOfShift, metresBetween, type Shift, shiftBetween };

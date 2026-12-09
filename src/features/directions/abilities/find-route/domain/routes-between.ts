@@ -11,8 +11,13 @@ type PlanPorts = { readonly plan: Plan; readonly now: () => Date };
 
 const withBike = (query: PlanQuery, bike: Bike): PlanQuery => {
   const cyclingSpeed = cyclingSpeedOf(bike);
+  if (bike === 'shared') {
+    return { ...query, rental: true };
+  }
   return cyclingSpeed === undefined ? query : { ...query, cyclingSpeed };
 };
+
+const alone = (query: PlanQuery): boolean => query.via !== undefined || query.rental === true;
 
 const routesBetween =
   ({ plan, now }: PlanPorts, bike$: Observable<Bike>) =>
@@ -24,7 +29,7 @@ const routesBetween =
       (modeQuery: PlanQuery): Observable<Found> =>
         plan(from, to, mode, modeQuery).pipe(
           take(1),
-          map((itineraries): Itineraries => (via === undefined ? itineraries : [itineraries[0]])),
+          map((itineraries): Itineraries => (alone(modeQuery) ? [itineraries[0]] : itineraries)),
           map((itineraries): Found => ({ [mode]: itineraries }))
         );
     const queryOf = (mode: Mode): Observable<PlanQuery> =>

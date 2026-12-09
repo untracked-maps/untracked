@@ -7,6 +7,7 @@ type PlanQuery = {
   readonly arriveBy: boolean;
   readonly via?: Coordinates;
   readonly cyclingSpeed?: number;
+  readonly rental?: boolean;
 };
 
 type Turn = 'depart' | 'left' | 'right';
@@ -16,10 +17,26 @@ type Step = {
   readonly distance: number;
 };
 
+type RentalStation = {
+  readonly name: string;
+  readonly vehiclesAvailable: number;
+  readonly electricAvailable?: number;
+  readonly docksAvailable?: number;
+};
+
+type Rental = {
+  readonly systemName: string;
+  readonly url: string;
+  readonly from: RentalStation;
+  readonly to: RentalStation;
+};
+
 type Leg = {
   readonly mode: Mode;
   readonly path: readonly [Coordinates, Coordinates, ...Coordinates[]];
   readonly steps?: readonly Step[];
+  readonly duration?: number;
+  readonly rental?: Rental;
 };
 
 type Stop = {
@@ -45,4 +62,15 @@ const MILLISECONDS_PER_MINUTE = 60_000;
 const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
-export { type Itineraries, type Itinerary, type Leg, minutesOf, type Plan, type PlanQuery, type Step, type Turn };
+export {
+  type Itineraries,
+  type Itinerary,
+  type Leg,
+  minutesOf,
+  type Plan,
+  type PlanQuery,
+  type Rental,
+  type RentalStation,
+  type Step,
+  type Turn
+};

@@ -1,4 +1,5 @@
 import { m } from '#i18n/messages';
+import type { RentalWords } from './rental-steps.presenter';
 import type { ChoiceWords } from './route-choice.presenter';
 
 const routeWords: ChoiceWords = {
@@ -25,4 +26,15 @@ const routeWords: ChoiceWords = {
   position: () => m.directions_your_position()
 };
 
-export { routeWords };
+const rentalWords: RentalWords = {
+  walkToStation: (station, minutes) => m.directions_rental_walk_start({ station, minutes }),
+  ride: (service, start, end, minutes) => m.directions_rental_ride({ service, start, end, minutes }),
+  walkToEnd: (minutes) => m.directions_rental_walk_end({ minutes }),
+  bikes: (count) => (count === 1 ? m.directions_rental_bikes_one({ count }) : m.directions_rental_bikes_many({ count })),
+  electric: (count) =>
+    count === 1 ? m.directions_rental_electric_one({ count }) : m.directions_rental_electric_many({ count }),
+  docks: (count) => (count === 1 ? m.directions_rental_docks_one({ count }) : m.directions_rental_docks_many({ count })),
+  open: (service) => m.directions_rental_open({ service })
+};
+
+export { rentalWords, routeWords };

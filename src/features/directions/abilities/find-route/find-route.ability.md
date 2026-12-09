@@ -195,6 +195,37 @@
 - And the visitor chooses the "electric" bike
 - Then the address of the page does not hold "electric"
 
+## Rule: The visitor takes a Vélib', a bike shared at stations
+
+### Scenario: A Vélib' is asked of the service as a shared bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the type of bike shown is "shared"
+- And the bike route is asked with a shared bike
+- And the bike route is asked at the usual speed of the service
+
+### Scenario: The visitor's own bike is not asked as a shared bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "electric" bike
+- Then the bike route is asked without a shared bike
+
+### Scenario: A Vélib' route has no other route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by bike take:
+  | minutes | metres |
+  | 24 | 5000 |
+  | 27 | 5200 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the route "bike" takes 24 minutes
+- And there is no other route
+- And the route chosen is not called the fastest
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode
