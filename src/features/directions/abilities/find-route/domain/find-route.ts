@@ -12,22 +12,14 @@ import {
   switchMap,
   take
 } from 'rxjs';
-import { MODES, type Mode } from '../../../domain/mode';
-import type { Itineraries, Plan } from './itinerary';
+import type { Mode } from '../../../domain/mode';
+import type { Plan } from './itinerary';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
-import type { Coordinates, Endpoint, Field, Trip, TripTime } from './trip';
+import { routesBetween } from './routes-between';
+import type { Coordinates, Endpoint, Field, Trip } from './trip';
 import { timed } from './trip';
-import { edited, planTimeOf, type TripEdits } from './trip-edits';
-import {
-  type Ends,
-  endsOf,
-  type Located,
-  type NotLocated,
-  needsPosition,
-  type Position,
-  positionOf,
-  type TripEnds
-} from './trip-ends';
+import { edited, type TripEdits } from './trip-edits';
+import { endsOf, type Located, type NotLocated, needsPosition, type Position, positionOf, type TripEnds } from './trip-ends';
 
 type Locate = () => Observable<Located | NotLocated>;
 
@@ -86,24 +78,6 @@ const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
     to: renamed(shown.trip.to, named)
   }
 });
-
-const routesBetween =
-  ({ plan, now }: FindRoutePorts) =>
-  ({ from, via, to }: Ends, when: TripTime | undefined): Observable<Found> => {
-    const time = planTimeOf(when, now);
-    return merge(
-      ...MODES.map((mode) =>
-        plan(from, to, mode, via === undefined ? time : { ...time, via }).pipe(
-          take(1),
-          map((itineraries): Itineraries => (via === undefined ? itineraries : [itineraries[0]])),
-          map((itineraries): Found => ({ [mode]: itineraries }))
-        )
-      )
-    ).pipe(
-      scan((routes: Found, found: Found): Found => ({ ...routes, ...found }), {}),
-      startWith({})
-    );
-  };
 
 const directionsOf =
   (ports: FindRoutePorts) =>

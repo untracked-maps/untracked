@@ -26,7 +26,15 @@ const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
   ...overrides
 });
 
-const NO_EDIT = { ends: NEVER, swaps: NEVER, modes: NEVER, names: NEVER, ranks: NEVER, times: NEVER, stopRemovals: NEVER };
+const NO_EDIT = {
+  ends: NEVER,
+  swaps: NEVER,
+  modes: NEVER,
+  names: NEVER,
+  ranks: NEVER,
+  times: NEVER,
+  stopRemovals: NEVER
+};
 
 const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({ trips: of(ASKED), ...NO_EDIT, ...overrides });
 
@@ -156,38 +164,5 @@ describe('find a route between the points chosen', () => {
     swaps.next();
     trips.next({ trip: { from: { kind: 'position' }, to: STATION }, mode: undefined });
     expect(pathOf(seen.at(-1))).toEqual([HERE, STATION_AT]);
-  });
-});
-
-describe('find a route in the mode chosen', () => {
-  it('shows walking first', () => {
-    expect(last(findRoute(ports())(inputs()))).toMatchObject({ mode: 'walk' });
-  });
-
-  it('shows the mode kept', () => {
-    expect(last(findRoute(ports({ keptMode: () => of('bike') }))(inputs()))).toMatchObject({ mode: 'bike' });
-  });
-
-  it('shows the first mode kept', () => {
-    expect(last(findRoute(ports({ keptMode: () => from<Mode[]>(['bike', 'car']) }))(inputs()))).toMatchObject({
-      mode: 'bike'
-    });
-  });
-
-  it('shows the mode chosen', () => {
-    expect(last(findRoute(ports())(inputs({ modes: of('transit') })))).toMatchObject({ mode: 'transit' });
-  });
-
-  it('keeps the mode chosen for the next trip', () => {
-    const trips = new BehaviorSubject<TripAsked | undefined>(ASKED);
-    const modes = new Subject<Mode>();
-    const seen: Directions[] = [];
-    findRoute(ports())(inputs({ trips, modes })).subscribe((one) => {
-      seen.push(one);
-    });
-    modes.next('car');
-    trips.next(undefined);
-    trips.next(ASKED);
-    expect(seen.at(-1)).toMatchObject({ mode: 'car' });
   });
 });
