@@ -34,7 +34,12 @@ const ROUTES: Routes = {
   car: routeOf('car', 11, 2400)
 };
 
-const routed = (mode: Mode, routes: Routes = ROUTES, fastest = false, trip: Trip = TRIP): Directions => ({
+const routed = (
+  mode: Mode,
+  routes: Routes = ROUTES,
+  fastest = false,
+  trip: Trip = TRIP
+): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
   trip,
