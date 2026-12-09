@@ -5,7 +5,8 @@
 > by the mode that suits the distance and their habits.
 > The time is an estimate made on the device: the distance as the crow
 > flies, lengthened by 1.3, at 80 metres a minute on foot, 250 by bike,
-> 300 by car and 330 by transit, plus a wait of 4 minutes for transit.
+> 22 km/h on an electric bike, 300 by car and 330 by transit, plus a wait
+> of 4 minutes for transit.
 
 ## Rule: Walking is suggested when it takes ten minutes at most
 
@@ -89,6 +90,24 @@
 - And the visitor is 8654 metres from the place
 - When the visitor looks at the place
 - Then the suggestion is "bike" in 45 minutes
+
+## Rule: The time by bike follows the type of bike chosen
+
+### Scenario: The electric bike rides at 22 km/h
+
+- Given the visitor last chose the "bike"
+- And the visitor last chose the "electric" bike
+- And the visitor is 3000 metres from the place
+- When the visitor looks at the place
+- Then the suggestion is "bike" in 11 minutes
+
+### Scenario: A ride too long on a regular bike is short enough on an electric bike
+
+- Given the visitor last chose the "bike"
+- And the visitor last chose the "electric" bike
+- And the visitor is 10000 metres from the place
+- When the visitor looks at the place
+- Then the suggestion is "bike" in 35 minutes
 
 ## Rule: Without a mode chosen yet, walking up to twenty minutes, transit beyond
 

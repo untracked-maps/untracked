@@ -68,6 +68,7 @@ const routed = (
   others: readonly [Itinerary, Compared][] = []
 ): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
+  bike: 'regular',
   mode: 'walk',
   trip: TRIP,
   routes: { walk: chosen },

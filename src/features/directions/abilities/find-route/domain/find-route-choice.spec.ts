@@ -1,5 +1,6 @@
 import { NEVER, type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute } from './find-route';
 import type { Itineraries, Itinerary } from './itinerary';
@@ -9,7 +10,12 @@ type Timed = readonly [minutes: number, metres: number, later?: number];
 
 type Timing = readonly [Timed, ...Timed[]];
 
-type Choosing = { readonly ranks?: Observable<number>; readonly modes?: Observable<Mode>; readonly silent?: Mode };
+type Choosing = {
+  readonly ranks?: Observable<number>;
+  readonly modes?: Observable<Mode>;
+  readonly bikes?: Observable<Bike>;
+  readonly silent?: Mode;
+};
 
 const HERE = { longitude: 2.35, latitude: 48.85 };
 const LUNE = { longitude: 2.36, latitude: 48.86 };
@@ -42,18 +48,23 @@ const planOf =
   (from: Coordinates, to: Coordinates, mode: Mode): Observable<Itineraries> =>
     of([routeOf(mode, first, from, to), ...others.map((timed) => routeOf(mode, timed, from, to))]);
 
-const seenOf = (timing: Timing, { ranks = NEVER, modes = NEVER, silent }: Choosing = {}): readonly Directions[] => {
+const seenOf = (
+  timing: Timing,
+  { ranks = NEVER, modes = NEVER, bikes = NEVER, silent }: Choosing = {}
+): readonly Directions[] => {
   const seen: Directions[] = [];
   findRoute({
     locate: () => of({ kind: 'located', position: HERE }),
     plan: (from, to, mode) => (mode === silent ? NEVER : planOf(timing)(from, to, mode)),
     keptMode: () => of(undefined),
+    keptBike: () => of(undefined),
     now: () => NOW
   })({
     trips: of({ trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } }, mode: undefined }),
     ends: NEVER,
     swaps: NEVER,
     modes,
+    bikes,
     names: NEVER,
     ranks,
     times: NEVER,

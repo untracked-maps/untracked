@@ -44,6 +44,7 @@
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
+  import type { Bike } from '#features/directions/domain/bike';
   import type { Mode } from '#features/directions/domain/mode';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
@@ -935,6 +936,8 @@
 
   const modeChoices = new Subject<Mode>();
 
+  const bikeChoices = new Subject<Bike>();
+
   const routeRanks = new Subject<number>();
 
   const tripTimes = new Subject<TripTime | undefined>();
@@ -951,6 +954,9 @@
 
   const keptMode = (): Observable<Mode | undefined> =>
     data.directionsMode.kept().pipe(map((kept) => (kept === 'none' ? undefined : kept)));
+
+  const keptBike = (): Observable<Bike | undefined> =>
+    data.directionsBike.kept().pipe(map((kept) => (kept === 'none' ? undefined : kept)));
 
   const spotNames: Observable<NamedPoint> = defer(() => data.spots.spot).pipe(
     switchMap((spot) =>
@@ -992,12 +998,14 @@
         locate: () => inMemoryLocate(data.position)(),
         plan: lazyPlan,
         keptMode,
+        keptBike,
         now: () => new Date()
       })({
         trips: tripRequests,
         ends: endChoices,
         swaps: tripSwaps,
         modes: modeChoices,
+        bikes: bikeChoices,
         names: merge(spotNames, spotsToName.pipe(mergeMap(addressNameAt))),
         ranks: routeRanks,
         times: tripTimes,
@@ -1022,7 +1030,7 @@
 
   const suggestionTo = (destination: TripPoint): Observable<Suggestion> =>
     defer(() => import('#features/directions/abilities/suggest-mode/domain/suggest-mode')).pipe(
-      switchMap(({ suggestMode }) => suggestMode({ keptMode })({ positions: position, destination }))
+      switchMap(({ suggestMode }) => suggestMode({ keptMode, keptBike })({ positions: position, destination }))
     );
 
   const UNKNOWN_SUGGESTION: Suggestion = { kind: 'unknown' };
@@ -1052,6 +1060,11 @@
   const chooseMode = (mode: Mode): void => {
     modeChoices.next(mode);
     data.directionsMode.keep(mode);
+  };
+
+  const chooseBike = (bike: Bike): void => {
+    bikeChoices.next(bike);
+    data.directionsBike.keep(bike);
   };
 
   const chooseRoute = (rank: number): void => {
@@ -1439,6 +1452,7 @@
         <DirectionsSheet
           directions={routing}
           onMode={chooseMode}
+          onBike={chooseBike}
           onRoute={chooseRoute}
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}

@@ -21,6 +21,7 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     plan: (from, to, mode, { at: departure }) =>
       of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [from, to] }] }]),
     keptMode: () => of(undefined),
+    keptBike: () => of(undefined),
     now: () => new Date(0),
     ...overrides
   })({
@@ -28,6 +29,7 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     ends: NEVER,
     swaps: NEVER,
     modes: NEVER,
+    bikes: NEVER,
     names: NEVER,
     ranks: NEVER,
     times: NEVER,

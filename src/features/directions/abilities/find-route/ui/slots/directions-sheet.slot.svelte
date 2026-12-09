@@ -6,10 +6,12 @@
   import { type Closable, closedWhenAsked } from '#libraries/design/closable';
   import Tabs from '#libraries/design/tabs.svelte';
   import '#libraries/design/tokens.css';
+  import type { Bike } from '../../../../domain/bike';
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
   import type { TripTime } from '../../domain/trip';
+  import BikeChoice from '../components/bike-choice.svelte';
   import { tabsOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
   import { othersOf } from '../components/route-choice.presenter';
@@ -21,6 +23,7 @@
   type Props = {
     readonly directions: Observable<Directions>;
     readonly onMode: (mode: Mode) => void;
+    readonly onBike: (bike: Bike) => void;
     readonly onRoute: (rank: number) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
@@ -36,6 +39,7 @@
   const {
     directions,
     onMode,
+    onBike,
     onRoute,
     onTime,
     onStop,
@@ -91,6 +95,9 @@
             <ModePictogram {mode} />
           {/snippet}
           <TripTimePill when={shown.trip.when} {now} {locale} {timeZone} {onTime} closable={timeClosable} />
+          {#if shown.kind === 'routed' && shown.mode === 'bike'}
+            <BikeChoice bike={shown.bike} {onBike} />
+          {/if}
           {#if summary !== undefined}
             <div class="summary">
               <p class="time">{summary.duration}</p>
@@ -100,6 +107,9 @@
                   <span class="fastest">{m.directions_fastest()}</span>
                 {/if}
               </p>
+              {#if shown.mode === 'bike'}
+                <p class="note">{m.directions_bike_note()}</p>
+              {/if}
               {#if shown.trip.via === undefined}
                 <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
@@ -153,13 +163,18 @@
   }
 
   .arrival,
-  .status {
+  .status,
+  .note {
     font-size: var(--font-size-body);
     color: var(--text-muted);
   }
 
   .summary {
     position: relative;
+  }
+
+  .note {
+    margin-block-start: var(--space-1);
   }
 
   .peek-end {

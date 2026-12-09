@@ -22,6 +22,7 @@ const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
   locate: () => of({ kind: 'located', position: HERE }),
   plan: straight,
   keptMode: () => of(undefined),
+  keptBike: () => of(undefined),
   now: () => NOW,
   ...overrides
 });
@@ -30,6 +31,7 @@ const NO_EDIT = {
   ends: NEVER,
   swaps: NEVER,
   modes: NEVER,
+  bikes: NEVER,
   names: NEVER,
   ranks: NEVER,
   times: NEVER,

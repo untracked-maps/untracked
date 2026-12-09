@@ -27,20 +27,16 @@ const firstOf = (itineraries: Observable<Itineraries>): Observable<Itinerary> =>
 
 const throughStop =
   (plan: Plan) =>
-  ({ from, via, to }: StopEnds, mode: Mode, time: PlanQuery): Observable<Itineraries> =>
+  ({ from, via, to }: StopEnds, mode: Mode, { via: _, ...time }: PlanQuery): Observable<Itineraries> =>
     time.arriveBy
-      ? firstOf(plan(via, to, mode, { at: time.at, arriveBy: true })).pipe(
+      ? firstOf(plan(via, to, mode, time)).pipe(
           switchMap((second) =>
-            firstOf(plan(from, via, mode, { at: second.departure, arriveBy: true })).pipe(
-              map((first) => joined(first, second, via))
-            )
+            firstOf(plan(from, via, mode, { ...time, at: second.departure })).pipe(map((first) => joined(first, second, via)))
           )
         )
-      : firstOf(plan(from, via, mode, { at: time.at, arriveBy: false })).pipe(
+      : firstOf(plan(from, via, mode, time)).pipe(
           switchMap((first) =>
-            firstOf(plan(via, to, mode, { at: first.arrival, arriveBy: false })).pipe(
-              map((second) => joined(first, second, via))
-            )
+            firstOf(plan(via, to, mode, { ...time, at: first.arrival })).pipe(map((second) => joined(first, second, via)))
           )
         );
 

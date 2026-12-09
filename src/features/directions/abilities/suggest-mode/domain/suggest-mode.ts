@@ -1,4 +1,5 @@
 import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
+import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 
 type Coordinates = {
@@ -13,6 +14,7 @@ type Suggestion =
 
 type SuggestModePorts = {
   readonly keptMode: () => Observable<Mode | undefined>;
+  readonly keptBike: () => Observable<Bike | undefined>;
 };
 
 type SuggestModeInputs = {
@@ -35,6 +37,8 @@ const LONGEST: Readonly<Record<Mode, number>> = {
   car: Number.POSITIVE_INFINITY
 };
 
+const FIRST_BIKE: Bike = 'regular';
+
 const UNKNOWN: Suggestion = { kind: 'unknown' };
 const NEAR: Suggestion = { kind: 'near' };
 
@@ -49,10 +53,17 @@ const crowMetres = (from: Coordinates, to: Coordinates): number => {
   return 2 * EARTH_RADIUS * Math.asin(Math.sqrt(across + along));
 };
 
+const SECONDS_PER_MINUTE = 60;
+
+const metresPerMinute = (mode: Mode, bike: Bike): number => {
+  const cyclingSpeed = mode === 'bike' ? cyclingSpeedOf(bike) : undefined;
+  return cyclingSpeed === undefined ? METRES_PER_MINUTE[mode] : cyclingSpeed * SECONDS_PER_MINUTE;
+};
+
 const minutesBy =
-  (metres: number) =>
+  (metres: number, bike: Bike) =>
   (mode: Mode): number =>
-    Math.round((metres * DETOUR) / METRES_PER_MINUTE[mode] + WAIT_MINUTES[mode]);
+    Math.round((metres * DETOUR) / metresPerMinute(mode, bike) + WAIT_MINUTES[mode]);
 
 const modeFor = (minutes: (mode: Mode) => number, kept: Mode | undefined): Mode => {
   const walking = minutes('walk');
@@ -65,7 +76,9 @@ const modeFor = (minutes: (mode: Mode) => number, kept: Mode | undefined): Mode 
   return minutes(kept) <= LONGEST[kept] ? kept : 'transit';
 };
 
-const suggestionOf = (position: Coordinates | undefined, destination: Coordinates, kept: Mode | undefined): Suggestion => {
+type Kept = { readonly mode: Mode | undefined; readonly bike: Bike };
+
+const suggestionOf = (position: Coordinates | undefined, destination: Coordinates, kept: Kept): Suggestion => {
   if (position === undefined) {
     return UNKNOWN;
   }
@@ -73,18 +86,18 @@ const suggestionOf = (position: Coordinates | undefined, destination: Coordinate
   if (metres < NEAR_METRES) {
     return NEAR;
   }
-  const minutes = minutesBy(metres);
-  const mode = modeFor(minutes, kept);
+  const minutes = minutesBy(metres, kept.bike);
+  const mode = modeFor(minutes, kept.mode);
   return { kind: 'estimated', mode, minutes: minutes(mode) };
 };
 
 const sameSuggestion = (before: Suggestion, after: Suggestion): boolean => JSON.stringify(before) === JSON.stringify(after);
 
 const suggestMode =
-  ({ keptMode }: SuggestModePorts) =>
+  ({ keptMode, keptBike }: SuggestModePorts) =>
   ({ positions, destination }: SuggestModeInputs): Observable<Suggestion> =>
-    combineLatest([keptMode(), positions]).pipe(
-      map(([kept, position]) => suggestionOf(position, destination, kept)),
+    combineLatest([keptMode(), keptBike(), positions]).pipe(
+      map(([mode, bike, position]) => suggestionOf(position, destination, { mode, bike: bike ?? FIRST_BIKE })),
       distinctUntilChanged(sameSuggestion)
     );
 
