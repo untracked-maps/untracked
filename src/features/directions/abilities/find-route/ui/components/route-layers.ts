@@ -1,5 +1,5 @@
 import type { FilterSpecification, LayerSpecification, SourceSpecification } from 'maplibre-gl';
-import type { Itinerary } from '../../domain/itinerary';
+import type { Itinerary, Leg } from '../../domain/itinerary';
 import { OTHER_ROUTE_LAYER } from './other-route-at';
 
 type RouteLayers = {
@@ -33,10 +33,12 @@ const DOT_LENGTH = 0.1;
 const DOT_GAP = 1.6;
 const NOT_CHOSEN = -1;
 
+const ridden = (leg: Leg): boolean => leg.mode === 'transit' || leg.rental !== undefined;
+
 const linesOf = ({ legs }: Itinerary, rank: number): readonly Line[] =>
   legs.map(({ mode, path }) => ({
     type: 'Feature',
-    properties: { rank, dotted: mode === 'walk' && legs.some((leg) => leg.mode === 'transit') },
+    properties: { rank, dotted: mode === 'walk' && legs.some(ridden) },
     geometry: { type: 'LineString', coordinates: path.map(({ longitude, latitude }) => [longitude, latitude]) }
   }));
 

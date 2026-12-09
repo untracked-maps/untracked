@@ -1,16 +1,18 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
+  import type { RentalView } from '../components/rental-steps.presenter';
   import type { OtherRow } from '../components/route-choice.presenter';
   import type { StepLine } from '../components/route-steps.presenter';
 
   type Props = {
     readonly others: readonly OtherRow[];
     readonly steps: readonly StepLine[];
+    readonly rental?: RentalView | undefined;
     readonly onRoute: (rank: number) => void;
   };
 
-  const { others, steps, onRoute }: Props = $props();
+  const { others, steps, rental, onRoute }: Props = $props();
 </script>
 
 {#if others.length > 0}
@@ -26,7 +28,16 @@
     {/each}
   </ul>
 {/if}
-{#if steps.length > 0}
+{#if rental !== undefined}
+  <h2>{m.directions_steps()}</h2>
+  <ol class="steps">
+    {#each rental.lines as line (line)}
+      <li>{line}</li>
+    {/each}
+  </ol>
+  <p class="rental-open"><a href={rental.url} target="_blank" rel="noopener noreferrer">{rental.open}</a></p>
+  <p class="note">{m.directions_rental_note()}</p>
+{:else if steps.length > 0}
   <h2>{m.directions_steps()}</h2>
   <ol class="steps">
     {#each steps as step, index (index)}
@@ -80,8 +91,22 @@
   }
 
   .compared,
-  .distance {
+  .distance,
+  .note {
     color: var(--text-muted);
+  }
+
+  p {
+    margin: var(--space-3) 0 0;
+  }
+
+  .note {
+    font-size: var(--font-size-body);
+  }
+
+  .rental-open a {
+    font-weight: 700;
+    color: var(--accent);
   }
 
   .steps li {

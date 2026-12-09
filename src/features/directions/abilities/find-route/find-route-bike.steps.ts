@@ -36,6 +36,14 @@ Then('the bike route is asked at {int} km\\/h', function theBikeRouteIsAskedAt(t
   assert.equal(Math.round(((bikeSpeed(this) ?? 0) * SECONDS_PER_HOUR) / METRES_PER_KILOMETRE), kilometres);
 });
 
+Then('the bike route is asked with a shared bike', function theBikeRouteIsAskedShared(this: FindRouteWorld) {
+  assert.equal(lastBikeAsked(this)?.query.rental, true);
+});
+
+Then('the bike route is asked without a shared bike', function theBikeRouteIsAskedOwn(this: FindRouteWorld) {
+  assert.equal(lastBikeAsked(this)?.query.rental, undefined);
+});
+
 Then('the route {string} was asked {int} time(s)', function theRouteWasAsked(this: FindRouteWorld, mode: Mode, times: number) {
   assert.equal(this.asked?.filter((asked) => asked.mode === mode).length, times);
 });

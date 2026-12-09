@@ -12,7 +12,8 @@
 
   const names: Readonly<Record<Bike, () => string>> = {
     regular: m.directions_bike_regular,
-    electric: m.directions_bike_electric
+    electric: m.directions_bike_electric,
+    shared: m.directions_bike_shared
   };
 
   const options = $derived(BIKES.map((value) => ({ value, label: names[value]() })));

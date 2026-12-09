@@ -210,6 +210,74 @@ export const SaysWhatBikeRoutesFavour: Story = {
   }
 };
 
+const STATION = { longitude: 2.351, latitude: 48.851 };
+const OTHER_STATION = { longitude: 2.359, latitude: 48.859 };
+
+const SHARED: Itinerary = {
+  departure: DEPARTURE,
+  arrival: new Date(DEPARTURE.getTime() + 24 * 60_000),
+  distance: 5000,
+  legs: [
+    { mode: 'walk', path: [{ longitude: 2.35, latitude: 48.85 }, STATION], duration: 240 },
+    {
+      mode: 'bike',
+      path: [STATION, OTHER_STATION],
+      duration: 1020,
+      rental: {
+        systemName: 'Vélib’',
+        url: 'https://www.velib-metropole.fr/',
+        from: { name: 'Square Durand', vehiclesAvailable: 6, electricAvailable: 2, docksAvailable: 3 },
+        to: { name: 'Rue Martin', vehiclesAvailable: 1, electricAvailable: 0, docksAvailable: 12 }
+      }
+    },
+    { mode: 'walk', path: [OTHER_STATION, LUNE], duration: 180 }
+  ]
+};
+
+const onVelib = (): Directions => ({ ...routed('bike', { ...ROUTES, bike: SHARED }), bike: 'shared' });
+
+export const OffersVelibs: Story = {
+  args: { directions: of(routed('bike')) },
+  play: async () => {
+    await expect(screen.getByRole('radio', { name: 'Vélib’' })).not.toBeChecked();
+  }
+};
+
+export const ListsTheStepsByVelib: Story = {
+  args: { directions: of(onVelib()) },
+  play: async () => {
+    const items = await screen.findAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Walk to the Square Durand station (4\u00a0min) · 6 bikes, 2 are electric',
+      'Take a Vélib’ at Square Durand, leave it at Rue Martin (17\u00a0min) · 12 free docks',
+      'Walk to the destination (3\u00a0min)'
+    ]);
+  }
+};
+
+export const OpensTheSiteOfTheVelib: Story = {
+  args: { directions: of(onVelib()) },
+  play: async () => {
+    await expect(screen.getByRole('link', { name: 'Open Vélib’' })).toHaveAttribute('href', 'https://www.velib-metropole.fr/');
+  }
+};
+
+export const OpensTheSiteOfTheVelibInNewTab: Story = {
+  args: { directions: of(onVelib()) },
+  play: async () => {
+    await expect(screen.getByRole('link', { name: 'Open Vélib’' })).toHaveAttribute('target', '_blank');
+  }
+};
+
+export const SaysTheVelibCountsAreThoseOfTheSearch: Story = {
+  args: { directions: of(onVelib()) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent(
+      'Bikes and free docks at the time of the search: check in the app before you go.'
+    );
+  }
+};
+
 export const OffersNoTypeOfBikeOnFoot: Story = {
   play: async () => {
     await expect(screen.queryByRole('group', { name: 'Type of bike' })).not.toBeInTheDocument();

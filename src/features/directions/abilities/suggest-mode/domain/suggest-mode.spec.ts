@@ -168,6 +168,10 @@ describe('the time suggested by the type of bike', () => {
     expect(suggested(away(3000), 'bike', 'electric')).toStrictEqual({ kind: 'estimated', mode: 'bike', minutes: 11 });
   });
 
+  it('rides a Vélib’ at the speed of a regular bike', () => {
+    expect(suggested(away(3000), 'bike', 'shared')).toStrictEqual(suggested(away(3000), 'bike', 'regular'));
+  });
+
   it('walks at its own speed whatever the type of bike', () => {
     expect(suggested(away(923), 'walk', 'electric')).toStrictEqual({ kind: 'estimated', mode: 'walk', minutes: 15 });
   });

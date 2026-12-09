@@ -55,6 +55,8 @@ const routesTake = (mode: Mode) =>
 
 Given('the routes on foot take:', routesTake('walk'));
 
+Given('the routes by bike take:', routesTake('bike'));
+
 Given('the routes take:', function theRoutesTake(this: ServiceWorld, table: DataTable) {
   this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));
 });
