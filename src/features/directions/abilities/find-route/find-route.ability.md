@@ -146,6 +146,55 @@
 - And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
 - Then the route shown is "car"
 
+## Rule: The visitor chooses the type of bike, kept on the device
+
+### Scenario: A first bike ride is on a regular bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the type of bike shown is "regular"
+- And the bike route is asked at the usual speed of the service
+
+### Scenario: The electric bike rides at 22 km/h
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "electric" bike
+- Then the type of bike shown is "electric"
+- And the bike route is asked at 22 km/h
+
+### Scenario: Another type of bike computes the bike route only
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "electric" bike
+- Then the route "bike" was asked 2 times
+- And the route "walk" was asked 1 time
+
+### Scenario: The visitor chose the electric bike last time
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "electric" bike
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the type of bike shown is "electric"
+- And the bike route is asked at 22 km/h
+
+### Scenario: The next route keeps the electric bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "electric" bike
+- And the visitor closes the directions
+- And the visitor asks for directions to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the type of bike shown is "electric"
+
+### Scenario: The address holds no type of bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "electric" bike
+- Then the address of the page does not hold "electric"
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

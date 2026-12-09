@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of, Subject } from 'rxjs';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
+import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
@@ -35,6 +36,7 @@ const ROUTES: Routes = {
 
 const routed = (mode: Mode, routes: Routes = ROUTES, fastest = false, trip: Trip = TRIP): Directions => ({
   kind: 'routed',
+  bike: 'regular',
   trip,
   mode,
   routes,
@@ -47,6 +49,7 @@ const meta: Meta<typeof DirectionsSheet> = {
   args: {
     directions: of(routed('walk')),
     onMode: (): void => undefined,
+    onBike: (): void => undefined,
     onRoute: (): void => undefined,
     onClose: (): void => undefined,
     onTime: (): void => undefined,
@@ -170,6 +173,41 @@ export const ChoosesTheMode: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Transit 1 h 05' }));
     expect(chosen).toEqual(['transit']);
+  }
+};
+
+const bikes: Bike[] = [];
+
+export const ChoosesTheTypeOfBike: Story = {
+  args: {
+    directions: of(routed('bike')),
+    onBike: (bike: Bike): void => {
+      bikes.push(bike);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('radio', { name: 'Electric bike' }));
+    expect(bikes).toEqual(['electric']);
+  }
+};
+
+export const ShowsTheTypeOfBikeChosen: Story = {
+  args: { directions: of<Directions>({ ...routed('bike'), bike: 'electric' }) },
+  play: async () => {
+    await expect(screen.getByRole('radio', { name: 'Electric bike' })).toBeChecked();
+  }
+};
+
+export const SaysWhatBikeRoutesFavour: Story = {
+  args: { directions: of(routed('bike')) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Route suited to bikes: cycle lanes and quiet streets first.');
+  }
+};
+
+export const OffersNoTypeOfBikeOnFoot: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('group', { name: 'Type of bike' })).not.toBeInTheDocument();
   }
 };
 

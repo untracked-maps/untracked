@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import type { Bike } from '../../domain/bike';
 import type { Mode } from '../../domain/mode';
 import { type Suggestion, suggestMode } from './domain/suggest-mode';
 
@@ -8,6 +9,7 @@ type Coordinates = Parameters<ReturnType<typeof suggestMode>>[0]['destination'];
 
 type SuggestModeWorld = World & {
   lastMode?: Mode;
+  lastBike?: Bike;
   standing?: BehaviorSubject<Coordinates | undefined>;
   kept?: BehaviorSubject<Mode | undefined>;
   suggestion?: Suggestion;
@@ -40,7 +42,10 @@ Given('the position of the visitor is not known', function thePositionIsNotKnown
 When('the visitor looks at the place', function theVisitorLooksAtThePlace(this: SuggestModeWorld) {
   const kept = new BehaviorSubject(this.lastMode);
   this.kept = kept;
-  suggestMode({ keptMode: () => kept })({ positions: standing(this), destination: PLACE }).subscribe((suggestion) => {
+  suggestMode({ keptMode: () => kept, keptBike: () => of(this.lastBike) })({
+    positions: standing(this),
+    destination: PLACE
+  }).subscribe((suggestion) => {
     this.suggestion = suggestion;
   });
 });

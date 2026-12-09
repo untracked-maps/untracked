@@ -9,10 +9,11 @@ type Timed = { readonly minutes: number; readonly metres: number };
 type ServiceWorld = World & {
   minutes?: Partial<Record<Mode, number>>;
   onFoot?: readonly [Timed, ...Timed[]] | undefined;
+  asked?: readonly { readonly mode: Mode; readonly query: PlanQuery }[];
 };
 
-const DEPARTURE = new Date('2026-12-07T14:00:00Z');
-const MINUTE = 60_000;
+const DEPARTURE: Date = new Date('2026-12-07T14:00:00Z');
+const MINUTE: number = 60_000;
 const ANY_MINUTES = 10;
 
 const legsThrough = (mode: Mode, from: Coordinates, to: Coordinates, via?: Coordinates): Pick<Itinerary, 'legs' | 'stop'> =>
@@ -28,7 +29,9 @@ const legsThrough = (mode: Mode, from: Coordinates, to: Coordinates, via?: Coord
 
 const itinerary =
   (world: ServiceWorld) =>
-  (from: Coordinates, to: Coordinates, mode: Mode, { at, arriveBy, via }: PlanQuery): Observable<Itineraries> => {
+  (from: Coordinates, to: Coordinates, mode: Mode, query: PlanQuery): Observable<Itineraries> => {
+    const { at, arriveBy, via } = query;
+    world.asked = [...(world.asked ?? []), { mode, query }];
     const timed = (minutes: number, distance: number): Itinerary => {
       const departure = arriveBy ? at.getTime() - minutes * MINUTE : at.getTime();
       return {

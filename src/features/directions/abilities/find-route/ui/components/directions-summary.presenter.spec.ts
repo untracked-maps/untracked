@@ -35,6 +35,7 @@ const routeOf = (seconds: number, distance: number): Itinerary => ({
 
 const walking = (route: Itinerary, fastest = false, trip: Trip = TRIP): Directions => ({
   kind: 'routed',
+  bike: 'regular',
   mode: 'walk',
   trip,
   routes: { walk: route },
@@ -76,7 +77,7 @@ describe('the summary of the route shown', () => {
   it('is absent while the route of the mode chosen is not computed', () => {
     expect(
       summaryOf(
-        { kind: 'routed', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] },
+        { kind: 'routed', bike: 'regular', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] },
         WORDS,
         'fr',
         'Europe/Paris'

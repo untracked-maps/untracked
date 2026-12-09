@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When } from '@cucumber/cucumber';
 import { BehaviorSubject, of, Subject } from 'rxjs';
+import type { Bike } from '../../domain/bike';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
@@ -11,12 +12,14 @@ type Locate = Parameters<typeof findRoute>[0]['locate'];
 type FindRouteWorld = ServiceWorld & {
   position: ReturnType<Locate>;
   lastMode?: Mode;
+  lastBike?: Bike;
   suggested?: Mode | undefined;
   fragment?: string;
   trips?: BehaviorSubject<TripAsked | undefined>;
   ends: Subject<ChosenEnd>;
   swaps: Subject<void>;
   modes: Subject<Mode>;
+  bikes: Subject<Bike>;
   names: Subject<NamedPoint>;
   ranks: Subject<number>;
   times: Subject<TripTime | undefined>;
@@ -30,6 +33,7 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
   world.ends = new Subject<ChosenEnd>();
   world.swaps = new Subject<void>();
   world.modes = new Subject<Mode>();
+  world.bikes = new Subject<Bike>();
   world.names = new Subject<NamedPoint>();
   world.ranks = new Subject<number>();
   world.times = new Subject<TripTime | undefined>();
@@ -42,12 +46,14 @@ const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undef
     locate: () => world.position,
     plan: itinerary(world),
     keptMode: () => of(world.lastMode),
+    keptBike: () => of(world.lastBike),
     now: () => world.now ?? DEPARTURE
   })({
     trips,
     ends: world.ends,
     swaps: world.swaps,
     modes: world.modes,
+    bikes: world.bikes,
     names: world.names,
     ranks: world.ranks,
     times: world.times,

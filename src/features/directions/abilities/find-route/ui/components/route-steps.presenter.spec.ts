@@ -22,6 +22,7 @@ const WITH_STEPS: Itinerary = {
 
 const routedWith = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
+  bike: 'regular',
   mode: 'walk',
   trip,
   routes: { walk },

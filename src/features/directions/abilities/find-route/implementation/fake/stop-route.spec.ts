@@ -88,6 +88,16 @@ describe('a fake route through a stop', () => {
     expect(routeOf(plan)?.stop?.after).toBe(2);
   });
 
+  it('asks both legs at the speed asked', () => {
+    const speeds = askedFor({ at: NOW, arriveBy: true, cyclingSpeed: 5 }).map(({ query }) => query.cyclingSpeed);
+    expect(speeds).toEqual([5, 5]);
+  });
+
+  it('asks neither leg through the stop again', () => {
+    const vias = askedFor({ at: NOW, arriveBy: false, via: GARE }).map(({ query }) => query.via);
+    expect(vias).toEqual([undefined, undefined]);
+  });
+
   it('keeps the first answer of each leg', () => {
     const plan: Plan = (start, end, mode, query) => {
       const one: Itinerary = { ...tenMinutes(start, end, query), legs: [{ mode, path: [start, end] }] };

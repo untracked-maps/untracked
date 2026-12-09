@@ -1,6 +1,7 @@
-import { map, merge, type Observable, scan, startWith, take } from 'rxjs';
-import { MODES } from '../../../domain/mode';
-import type { Itineraries, Plan } from './itinerary';
+import { map, merge, type Observable, of, scan, startWith, switchMap, take } from 'rxjs';
+import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
+import { MODES, type Mode } from '../../../domain/mode';
+import type { Itineraries, Plan, PlanQuery } from './itinerary';
 import type { Found } from './route-choice';
 import type { TripTime } from './trip';
 import { planTimeOf } from './trip-edits';
@@ -8,19 +9,27 @@ import type { Ends } from './trip-ends';
 
 type PlanPorts = { readonly plan: Plan; readonly now: () => Date };
 
+const withBike = (query: PlanQuery, bike: Bike): PlanQuery => {
+  const cyclingSpeed = cyclingSpeedOf(bike);
+  return cyclingSpeed === undefined ? query : { ...query, cyclingSpeed };
+};
+
 const routesBetween =
-  ({ plan, now }: PlanPorts) =>
+  ({ plan, now }: PlanPorts, bike$: Observable<Bike>) =>
   ({ from, via, to }: Ends, when: TripTime | undefined): Observable<Found> => {
     const time = planTimeOf(when, now);
-    return merge(
-      ...MODES.map((mode) =>
-        plan(from, to, mode, via === undefined ? time : { ...time, via }).pipe(
+    const query = via === undefined ? time : { ...time, via };
+    const asked =
+      (mode: Mode) =>
+      (modeQuery: PlanQuery): Observable<Found> =>
+        plan(from, to, mode, modeQuery).pipe(
           take(1),
           map((itineraries): Itineraries => (via === undefined ? itineraries : [itineraries[0]])),
           map((itineraries): Found => ({ [mode]: itineraries }))
-        )
-      )
-    ).pipe(
+        );
+    const queryOf = (mode: Mode): Observable<PlanQuery> =>
+      mode === 'bike' ? bike$.pipe(map((bike) => withBike(query, bike))) : of(query);
+    return merge(...MODES.map((mode) => queryOf(mode).pipe(switchMap(asked(mode))))).pipe(
       scan((routes: Found, found: Found): Found => ({ ...routes, ...found }), {}),
       startWith({})
     );

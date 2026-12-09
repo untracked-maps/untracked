@@ -27,12 +27,14 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
       return of([{ departure: time.at, arrival: time.at, distance: 0, legs: [{ mode, path: [from, to] }] }]);
     },
     keptMode: () => of(undefined),
+    keptBike: () => of(undefined),
     now: () => NOW
   })({
     trips: of(asked),
     ends: NEVER,
     swaps: NEVER,
     modes: NEVER,
+    bikes: NEVER,
     names: NEVER,
     ranks: NEVER,
     times: of(...times),

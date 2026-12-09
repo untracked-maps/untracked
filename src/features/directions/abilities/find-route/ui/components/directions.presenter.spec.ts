@@ -37,7 +37,15 @@ const TRANSIT: Itinerary = {
   ]
 };
 
-const ROUTED: Directions = { kind: 'routed', mode: 'walk', trip: TRIP, routes: { walk: WALK }, fastest: false, others: [] };
+const ROUTED: Directions = {
+  kind: 'routed',
+  bike: 'regular',
+  mode: 'walk',
+  trip: TRIP,
+  routes: { walk: WALK },
+  fastest: false,
+  others: []
+};
 
 describe('the tabs of the directions', () => {
   it('give the duration of each mode computed, in order', () => {

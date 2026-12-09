@@ -7,7 +7,7 @@ import type { Coordinates, Endpoint } from './trip';
 const AT_HOME: Coordinates = { longitude: 2.3499, latitude: 48.853 };
 const LUNE: Coordinates = { longitude: 2.36, latitude: 48.86 };
 const GARE: Coordinates = { longitude: 2.3734, latitude: 48.8443 };
-const NOTHING_CHOSEN = { ends: NEVER, swaps: NEVER, modes: NEVER, ranks: NEVER, times: NEVER } as const;
+const NOTHING_CHOSEN = { ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, ranks: NEVER, times: NEVER } as const;
 
 const NOW = new Date('2026-12-07T14:00:00Z');
 const LUNE_END: Endpoint = { kind: 'point', name: 'Lune', at: LUNE };
@@ -58,6 +58,7 @@ const shownOf = ({
     locate: () => position ?? of({ kind: 'located', position: AT_HOME }),
     plan,
     keptMode: () => of(undefined),
+    keptBike: () => of(undefined),
     now: () => NOW
   })({ trips: of(asked), ...NOTHING_CHOSEN, names, stopRemovals }).subscribe((one) => {
     seen.push(one);

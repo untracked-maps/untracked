@@ -1,5 +1,6 @@
 import { BehaviorSubject, type Observable, of, Subject, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import { type Suggestion, suggestMode } from './suggest-mode';
 
@@ -11,9 +12,12 @@ const PLACE: Coordinates = { longitude: 0, latitude: 0 };
 
 const away = (metres: number): Coordinates => ({ longitude: 0, latitude: (metres * 180) / (EARTH_RADIUS * Math.PI) });
 
-const suggested = (position: Coordinates | undefined, kept?: Mode): Suggestion | undefined => {
+const suggested = (position: Coordinates | undefined, kept?: Mode, bike?: Bike): Suggestion | undefined => {
   const seen: Suggestion[] = [];
-  suggestMode({ keptMode: () => of(kept) })({ positions: of(position), destination: PLACE }).subscribe((suggestion) => {
+  suggestMode({ keptMode: () => of(kept), keptBike: () => of(bike) })({
+    positions: of(position),
+    destination: PLACE
+  }).subscribe((suggestion) => {
     seen.push(suggestion);
   });
   return seen.at(-1);
@@ -21,7 +25,7 @@ const suggested = (position: Coordinates | undefined, kept?: Mode): Suggestion |
 
 const suggestionsWhile = (positions: Observable<Coordinates | undefined>): readonly Suggestion[] => {
   const seen: Suggestion[][] = [];
-  suggestMode({ keptMode: () => of(undefined) })({ positions, destination: PLACE })
+  suggestMode({ keptMode: () => of(undefined), keptBike: () => of(undefined) })({ positions, destination: PLACE })
     .pipe(toArray())
     .subscribe((all) => {
       seen.push(all);
@@ -110,7 +114,10 @@ describe('the suggestion over time', () => {
   it('follows the mode the visitor keeps', () => {
     const kept = new BehaviorSubject<Mode | undefined>(undefined);
     const seen: Suggestion[] = [];
-    suggestMode({ keptMode: () => kept })({ positions: of(away(3000)), destination: PLACE }).subscribe((suggestion) => {
+    suggestMode({ keptMode: () => kept, keptBike: () => of(undefined) })({
+      positions: of(away(3000)),
+      destination: PLACE
+    }).subscribe((suggestion) => {
       seen.push(suggestion);
     });
     kept.next('bike');
@@ -119,7 +126,10 @@ describe('the suggestion over time', () => {
 
   it('waits for the position before telling anything', () => {
     const seen: Suggestion[] = [];
-    suggestMode({ keptMode: () => of(undefined) })({ positions: new Subject(), destination: PLACE }).subscribe((suggestion) => {
+    suggestMode({ keptMode: () => of(undefined), keptBike: () => of(undefined) })({
+      positions: new Subject(),
+      destination: PLACE
+    }).subscribe((suggestion) => {
       seen.push(suggestion);
     });
     expect(seen).toStrictEqual([]);
@@ -131,7 +141,10 @@ describe('the time suggested in Paris', () => {
 
   const suggestedTo = (position: Coordinates): readonly Suggestion[] => {
     const seen: Suggestion[] = [];
-    suggestMode({ keptMode: () => of(undefined) })({ positions: of(position), destination: lune }).subscribe((suggestion) => {
+    suggestMode({ keptMode: () => of(undefined), keptBike: () => of(undefined) })({
+      positions: of(position),
+      destination: lune
+    }).subscribe((suggestion) => {
       seen.push(suggestion);
     });
     return seen;
@@ -147,5 +160,15 @@ describe('the time suggested in Paris', () => {
     expect(suggestedTo({ longitude: 2.3737, latitude: 48.86 })).toStrictEqual([
       { kind: 'estimated', mode: 'walk', minutes: 16 }
     ]);
+  });
+});
+
+describe('the time suggested by the type of bike', () => {
+  it('rides an electric bike at 22 km/h', () => {
+    expect(suggested(away(3000), 'bike', 'electric')).toStrictEqual({ kind: 'estimated', mode: 'bike', minutes: 11 });
+  });
+
+  it('walks at its own speed whatever the type of bike', () => {
+    expect(suggested(away(923), 'walk', 'electric')).toStrictEqual({ kind: 'estimated', mode: 'walk', minutes: 15 });
   });
 });

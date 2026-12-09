@@ -2,7 +2,12 @@ import type { Observable } from 'rxjs';
 import type { Mode } from '../../../domain/mode';
 import type { Coordinates } from './trip';
 
-type PlanQuery = { readonly at: Date; readonly arriveBy: boolean; readonly via?: Coordinates };
+type PlanQuery = {
+  readonly at: Date;
+  readonly arriveBy: boolean;
+  readonly via?: Coordinates;
+  readonly cyclingSpeed?: number;
+};
 
 type Turn = 'depart' | 'left' | 'right';
 

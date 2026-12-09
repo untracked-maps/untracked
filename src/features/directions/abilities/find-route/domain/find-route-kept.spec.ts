@@ -1,16 +1,19 @@
 import { BehaviorSubject, from, NEVER, type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute, type TripAsked } from './find-route';
 import type { Itineraries, PlanQuery } from './itinerary';
 
 type Kept = {
   readonly keptMode?: () => Observable<Mode | undefined>;
+  readonly keptBike?: () => Observable<Bike | undefined>;
 };
 
 type Chosen = {
   readonly trips?: Observable<TripAsked | undefined>;
   readonly modes?: Observable<Mode>;
+  readonly bikes?: Observable<Bike>;
   readonly ranks?: Observable<number>;
 };
 
@@ -42,12 +45,14 @@ const watched = (kept: Kept = {}, chosen: Chosen = {}): Watched => {
       return of(twoRoutes(mode, query));
     },
     keptMode: kept.keptMode ?? (() => of(undefined)),
+    keptBike: kept.keptBike ?? (() => of(undefined)),
     now: () => TODAY
   })({
     trips: chosen.trips ?? of(TO_MOON),
     ends: NEVER,
     swaps: NEVER,
     modes: chosen.modes ?? NEVER,
+    bikes: chosen.bikes ?? NEVER,
     names: NEVER,
     ranks: chosen.ranks ?? NEVER,
     times: NEVER,
@@ -59,6 +64,11 @@ const watched = (kept: Kept = {}, chosen: Chosen = {}): Watched => {
 };
 
 const lastShown = (kept?: Kept, chosen?: Chosen): Directions | undefined => watched(kept, chosen).seen.at(-1);
+
+const bikeQueries = (kept?: Kept, chosen?: Chosen): readonly PlanQuery[] =>
+  watched(kept, chosen)
+    .asked.filter(({ mode }) => mode === 'bike')
+    .map(({ query }) => query);
 
 describe('find a route in the mode chosen', () => {
   it('shows walking first', () => {
@@ -85,5 +95,63 @@ describe('find a route in the mode chosen', () => {
     trips.next(undefined);
     trips.next(TO_MOON);
     expect(seen.at(-1)).toMatchObject({ mode: 'car' });
+  });
+});
+
+describe('find a route by the type of bike chosen', () => {
+  it('rides a regular bike first', () => {
+    expect(lastShown()).toMatchObject({ bike: 'regular' });
+  });
+
+  it('rides the bike kept', () => {
+    expect(lastShown({ keptBike: () => of('electric') })).toMatchObject({ bike: 'electric' });
+  });
+
+  it('rides the first bike kept', () => {
+    expect(lastShown({ keptBike: () => from<Bike[]>(['electric', 'regular']) })).toMatchObject({ bike: 'electric' });
+  });
+
+  it('rides the bike chosen', () => {
+    expect(lastShown({}, { bikes: of('electric') })).toMatchObject({ bike: 'electric' });
+  });
+
+  it('asks a regular bike at the speed of the service', () => {
+    expect(bikeQueries()[0]?.cyclingSpeed).toBeUndefined();
+  });
+
+  it('asks an electric bike at 22 km/h', () => {
+    expect(bikeQueries({ keptBike: () => of('electric') })[0]?.cyclingSpeed).toBeCloseTo(22 / 3.6);
+  });
+
+  it('asks the other modes at their own speed', () => {
+    const { asked } = watched({ keptBike: () => of('electric') });
+    expect(asked.filter(({ query }) => query.cyclingSpeed !== undefined).map(({ mode }) => mode)).toEqual(['bike']);
+  });
+
+  it('asks the bike route alone again for another bike', () => {
+    const bikes = new Subject<Bike>();
+    const { asked } = watched({}, { bikes });
+    bikes.next('electric');
+    expect(asked.map(({ mode }) => mode)).toEqual(['walk', 'bike', 'transit', 'car', 'bike']);
+  });
+
+  it('keeps the bike chosen for the next trip', () => {
+    const trips = new BehaviorSubject<TripAsked | undefined>(TO_MOON);
+    const bikes = new Subject<Bike>();
+    const { seen } = watched({}, { trips, bikes });
+    bikes.next('electric');
+    trips.next(undefined);
+    trips.next(TO_MOON);
+    expect(seen.at(-1)).toMatchObject({ bike: 'electric' });
+  });
+
+  it('comes back to the fastest route for another bike', () => {
+    const bikes = new Subject<Bike>();
+    const ranks = new Subject<number>();
+    const { seen } = watched({ keptMode: () => of('bike') }, { bikes, ranks });
+    ranks.next(1);
+    bikes.next('electric');
+    const shown = seen.at(-1);
+    expect(shown?.kind === 'routed' ? shown.routes.bike?.distance : undefined).toBe(2000);
   });
 });
