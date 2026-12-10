@@ -1,5 +1,6 @@
 import { MODES, type Mode } from '../../../domain/mode';
 import { type Itineraries, type Itinerary, minutesOf } from './itinerary';
+import { type Proposal, proposalsAmong } from './transit-proposals';
 import type { Trip } from './trip';
 
 type Compared =
@@ -16,6 +17,7 @@ type RouteChoice = {
   readonly route: Itinerary;
   readonly fastest: boolean;
   readonly others: readonly OtherRoute[];
+  readonly proposals: readonly Proposal[];
 };
 
 type WithoutRental = 'useless' | 'down' | 'stop';
@@ -33,6 +35,7 @@ type Routed = {
   readonly routes: Routes;
   readonly fastest: boolean;
   readonly others: readonly OtherRoute[];
+  readonly proposals?: readonly Proposal[];
   readonly withoutRental?: WithoutRental;
 };
 
@@ -70,14 +73,28 @@ const choiceAmong = (routes: Itineraries, rank: number): RouteChoice => {
   return {
     route: chosen.route,
     fastest: others.length > 0 && others.every(({ compared }) => compared.kind !== 'faster'),
-    others
+    others,
+    proposals: []
   };
 };
+
+const proposalAmong = (routes: Itineraries, rank: number): RouteChoice => {
+  const proposals = proposalsAmong(routes);
+  return {
+    route: (proposals.find((proposal) => proposal.rank === rank) ?? proposals[0])?.route ?? routes[0],
+    fastest: false,
+    others: [],
+    proposals
+  };
+};
+
+const choiceOf = (mode: Mode, routes: Itineraries, rank: number): RouteChoice =>
+  mode === 'transit' ? proposalAmong(routes, rank) : choiceAmong(routes, rank);
 
 const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => {
   const entries = MODES.flatMap((each) => {
     const found = routes[each];
-    return found === undefined ? [] : [{ mode: each, choice: choiceAmong(found, each === mode ? rank : 0) }];
+    return found === undefined ? [] : [{ mode: each, choice: choiceOf(each, found, each === mode ? rank : 0) }];
   });
   const shown = entries.find((entry) => entry.mode === mode)?.choice;
   return {
@@ -87,6 +104,7 @@ const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => 
     routes: Object.fromEntries(entries.map((entry) => [entry.mode, entry.choice.route])),
     fastest: shown?.fastest ?? false,
     others: shown?.others ?? [],
+    ...(shown === undefined || shown.proposals.length === 0 ? {} : { proposals: shown.proposals }),
     ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental })
   };
 };

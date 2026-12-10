@@ -319,6 +319,113 @@
 - And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
 - Then the route "car" counts the usual traffic "moderate" at "2026-12-08T10:00Z"
 
+## Rule: Transit routes are proposals, one for each combination of lines
+
+### Scenario: Routes on the same lines make one proposal with its next departures
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 2 | 17 | M 21 > M 22 |
+  | 4 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+  | 7 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 1, 4, 7 |
+  | M 21 > M 22 | 2 |
+  | Bus 990 | 3 |
+
+### Scenario: A proposal keeps its next three departures
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 4 | 22 | M 21 |
+  | 7 | 22 | M 21 |
+  | 10 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 1, 4, 7 |
+
+### Scenario: A route on foot only is not a proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 30 | |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | Bus 990 | 3 |
+- And the route "transit" takes 25 minutes
+
+### Scenario: Four proposals at most
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 2 | 17 | M 21 > M 22 |
+  | 3 | 25 | Bus 990 |
+  | 4 | 24 | T 21 |
+  | 5 | 20 | RER F |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 1 |
+  | M 21 > M 22 | 2 |
+  | Bus 990 | 3 |
+  | T 21 | 4 |
+
+### Scenario: The first proposal is chosen
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "transit" takes 22 minutes
+- And the proposal chosen is "M 21"
+- And there is no other route
+
+### Scenario: The visitor chooses another proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the proposal "Bus 990"
+- Then the route "transit" takes 25 minutes
+- And the proposal chosen is "Bus 990"
+
+### Scenario: Another time comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the proposal "Bus 990"
+- And the visitor chooses to leave at "2026-12-07T18:30Z"
+- Then the proposal chosen is "M 21"
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode
