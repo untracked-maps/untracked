@@ -4,7 +4,7 @@ import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary } from '../../domain/itinerary';
+import type { Itinerary, RentalStation } from '../../domain/itinerary';
 import type { Trip, TripTime } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
@@ -213,7 +213,7 @@ export const SaysWhatBikeRoutesFavour: Story = {
 const STATION = { longitude: 2.351, latitude: 48.851 };
 const OTHER_STATION = { longitude: 2.359, latitude: 48.859 };
 
-const SHARED: Itinerary = {
+const sharedBetween = (from: RentalStation, to: RentalStation): Itinerary => ({
   departure: DEPARTURE,
   arrival: new Date(DEPARTURE.getTime() + 24 * 60_000),
   distance: 5000,
@@ -223,16 +223,16 @@ const SHARED: Itinerary = {
       mode: 'bike',
       path: [STATION, OTHER_STATION],
       duration: 1020,
-      rental: {
-        systemName: 'Vélib’',
-        url: 'https://www.velib-metropole.fr/',
-        from: { name: 'Square Durand', vehiclesAvailable: 6, electricAvailable: 2, docksAvailable: 3 },
-        to: { name: 'Rue Martin', vehiclesAvailable: 1, electricAvailable: 0, docksAvailable: 12 }
-      }
+      rental: { systemName: 'Vélib’', url: 'https://www.velib-metropole.fr/', from, to }
     },
     { mode: 'walk', path: [OTHER_STATION, LUNE], duration: 180 }
   ]
-};
+});
+
+const SHARED: Itinerary = sharedBetween(
+  { name: 'Square Durand', vehiclesAvailable: 6, electricAvailable: 2, docksAvailable: 3 },
+  { name: 'Rue Martin', vehiclesAvailable: 1, electricAvailable: 0, docksAvailable: 12 }
+);
 
 const onVelib = (): Directions => ({ ...routed('bike', { ...ROUTES, bike: SHARED }), bike: 'shared' });
 
