@@ -100,7 +100,10 @@ const directly: Plan = (from, to, mode, time): Observable<Itineraries> => {
     return of([itinerary(transitBetween(from, to))]);
   }
   const rented = mode === 'bike' && time.rental === true ? rentalLegs(from, to) : undefined;
-  if (rented !== undefined) {
+  if (
+    rented !== undefined &&
+    Math.round(minutesOf(rented, mode, time)) <= Math.round(minutesOf(legAlong('walk')(eastFirst(from, to)), 'walk', time))
+  ) {
     return of([itinerary(timedLegs(rented, time))]);
   }
   const along = (path: Path): Itinerary => itinerary(legAlong(mode)(path));

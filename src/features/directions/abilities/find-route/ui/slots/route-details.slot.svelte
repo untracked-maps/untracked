@@ -36,7 +36,9 @@
     {/each}
   </ol>
   <p class="rental-open"><a href={rental.url} target="_blank" rel="noopener noreferrer">{rental.open}</a></p>
-  <p class="note">{m.directions_rental_note()}</p>
+  {#each rental.notes as note (note)}
+    <p class="note">{note}</p>
+  {/each}
 {:else if steps.length > 0}
   <h2>{m.directions_steps()}</h2>
   <ol class="steps">

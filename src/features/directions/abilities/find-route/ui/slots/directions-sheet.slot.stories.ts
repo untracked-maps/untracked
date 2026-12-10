@@ -5,6 +5,7 @@ import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, RentalStation } from '../../domain/itinerary';
+import type { WithoutRental } from '../../domain/route-choice';
 import type { Trip, TripTime } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
@@ -275,6 +276,48 @@ export const SaysTheVelibCountsAreThoseOfTheSearch: Story = {
     await expect(routeShown()).toHaveTextContent(
       'Bikes and free docks at the time of the search: check in the app before you go.'
     );
+  }
+};
+
+const withoutDocks: Itinerary = sharedBetween(
+  { name: 'Square Durand', vehiclesAvailable: 6 },
+  { name: 'Rue Martin', vehiclesAvailable: 1 }
+);
+
+export const SaysTheFreeDocksAreUnknown: Story = {
+  args: { directions: of({ ...routed('bike', { ...ROUTES, bike: withoutDocks }), bike: 'shared' }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Free docks unavailable for now: number of bikes only.');
+  }
+};
+
+export const SaysOnlyTheBikesAreThoseOfTheSearch: Story = {
+  args: { directions: of({ ...routed('bike', { ...ROUTES, bike: withoutDocks }), bike: 'shared' }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Bikes at the time of the search: check in the app before you go.');
+  }
+};
+
+const givenWay = (withoutRental: WithoutRental): Directions => ({ ...routed('bike'), bike: 'shared', withoutRental });
+
+export const SaysNoVelibIsOfUse: Story = {
+  args: { directions: of(givenWay('useless')) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('No useful Vélib’ on this trip: route with your own bike.');
+  }
+};
+
+export const SaysTheVelibServiceDoesNotAnswer: Story = {
+  args: { directions: of(givenWay('down')) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Vélib’ is not answering for now: route with your own bike.');
+  }
+};
+
+export const SaysTripsWithStopsTakeNoVelib: Story = {
+  args: { directions: of(givenWay('stop')) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('No Vélib’ with a stop: route with your own bike.');
   }
 };
 

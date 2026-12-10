@@ -88,6 +88,29 @@ describe('a fake route without a Vélib’', () => {
   });
 });
 
+describe('a fake Vélib’ of use', () => {
+  it('is taken when it takes as many minutes as walking', async () => {
+    const asLong = { longitude: 2.3525, latitude: 48.851_75 };
+    expect((await firstValueFrom(staircaseEngine(START, asLong, 'bike', SHARED)))[0].legs).toHaveLength(3);
+  });
+});
+
+describe('a fake Vélib’ of no use', () => {
+  it('gives way to the visitor’s own bike when walking is quicker', async () => {
+    const near = { longitude: 2.352, latitude: 48.85 };
+    expect((await firstValueFrom(staircaseEngine(START, near, 'bike', SHARED)))[0].legs.map(({ mode }) => mode)).toEqual([
+      'bike'
+    ]);
+  });
+
+  it('gives way to the visitor’s own bike beyond the network', async () => {
+    const versailles = { longitude: 2.13, latitude: 48.8 };
+    expect((await firstValueFrom(staircaseEngine(versailles, END, 'bike', SHARED)))[0].legs.map(({ mode }) => mode)).toEqual([
+      'bike'
+    ]);
+  });
+});
+
 describe('the legs of a fake Vélib’', () => {
   it('are none without a station to take a bike', () => {
     expect(rentalLegs(START, END, emptyAround)).toBeUndefined();

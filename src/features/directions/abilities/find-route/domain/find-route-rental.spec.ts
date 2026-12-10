@@ -1,4 +1,4 @@
-import { NEVER, type Observable, of, throwError } from 'rxjs';
+import { from, NEVER, type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
@@ -11,10 +11,15 @@ type Asked = { readonly mode: Mode; readonly query: PlanQuery };
 
 type Watched = { readonly seen: readonly Directions[]; readonly asked: readonly Asked[] };
 
+const STOP = { longitude: 2.37, latitude: 48.84 };
 const HOME = { longitude: 2.35, latitude: 48.85 };
 const BAKERY = { longitude: 2.36, latitude: 48.86 };
 const TO_BAKERY: TripAsked = {
   trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Boulangerie', at: BAKERY } },
+  mode: 'bike'
+};
+const THROUGH_STOP: TripAsked = {
+  trip: { ...TO_BAKERY.trip, via: { kind: 'point', name: 'Gare', at: STOP } },
   mode: 'bike'
 };
 const TODAY = new Date('2026-12-09T10:00:00Z');
@@ -95,5 +100,51 @@ describe('find a route on a Vélib’', () => {
 
   it('keeps a single route for a Vélib’', () => {
     expect(lastShown('renting')).toMatchObject({ others: [] });
+  });
+
+  it('shows the route ridden on a Vélib’', () => {
+    expect(lastShown('renting')).toMatchObject({ routes: { bike: { legs: [{ mode: 'walk' }, { rental: RENTAL }] } } });
+  });
+
+  it('says nothing of a Vélib’ giving way when one is taken', () => {
+    expect(lastShown('renting')).not.toHaveProperty('withoutRental');
+  });
+});
+
+describe('find a route on the visitor’s own bike when no Vélib’ can be taken', () => {
+  it('asks the visitor’s own bike when the service finds no Vélib’ of use', () => {
+    expect(lastBikeQuery('useless')).not.toHaveProperty('rental');
+  });
+
+  it('says the Vélib’ was of no use', () => {
+    expect(lastShown('useless')).toMatchObject({ withoutRental: 'useless' });
+  });
+
+  it('keeps the other routes of the visitor’s own bike', () => {
+    expect(lastShown('useless')).toMatchObject({ others: [{ rank: 1 }] });
+  });
+
+  it('asks the visitor’s own bike at the usual speed', () => {
+    expect(lastBikeQuery('useless')).not.toHaveProperty('cyclingSpeed');
+  });
+
+  it('asks the visitor’s own bike when the Vélib’ service does not answer', () => {
+    expect(lastBikeQuery('down')).not.toHaveProperty('rental');
+  });
+
+  it('says the Vélib’ service did not answer', () => {
+    expect(lastShown('down')).toMatchObject({ withoutRental: 'down' });
+  });
+
+  it('asks no Vélib’ for a trip with a stop', () => {
+    expect(watched('renting', of('shared'), THROUGH_STOP).asked.some(({ query }) => query.rental === true)).toBe(false);
+  });
+
+  it('says a trip with a stop takes no Vélib’', () => {
+    expect(lastShown('renting', of('shared'), THROUGH_STOP)).toMatchObject({ withoutRental: 'stop' });
+  });
+
+  it('says nothing of a Vélib’ once the visitor chooses their own bike', () => {
+    expect(lastShown('useless', from<Bike[]>(['shared', 'regular']))).not.toHaveProperty('withoutRental');
   });
 });
