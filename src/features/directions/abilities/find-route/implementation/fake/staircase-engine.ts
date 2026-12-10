@@ -5,25 +5,18 @@ import type { Coordinates } from '../../domain/trip';
 import { degreesNorthOf, lengthAlong, metresBetween, shiftBetween } from './fake-geometry';
 import { rentalLegs } from './fake-rental';
 import { metresPerMinute } from './fake-speeds';
+import { STAIRS, stairsAt } from './fake-stairs';
 import { stepsAlong } from './fake-steps';
 import { slowedBy, trafficBetween } from './fake-traffic';
 import { throughStop } from './stop-route';
 
 type Path = readonly [Coordinates, Coordinates, ...Coordinates[]];
 
-const STAIRS = 3;
 const TRANSIT_WAIT_MINUTES = 4;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const SECONDS_PER_MINUTE = 60;
 const SHORTEST_WITH_OTHERS = 300;
 const DETOUR_SHARE = 0.12;
-
-const stairsAt =
-  (from: Coordinates, to: Coordinates) =>
-  (east: number, north: number): Coordinates => ({
-    longitude: from.longitude + ((to.longitude - from.longitude) * east) / STAIRS,
-    latitude: from.latitude + ((to.latitude - from.latitude) * north) / STAIRS
-  });
 
 const eastFirst = (from: Coordinates, to: Coordinates): Path => {
   const at = stairsAt(from, to);
