@@ -289,6 +289,36 @@
   | minutes | compared |
   | 27 | 3 minutes more |
 
+## Rule: The car route counts the usual traffic the service knows
+
+### Scenario: The car route tells the usual traffic of its departure
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service knows the usual traffic "heavy" at "2026-12-11T17:00Z" for the car
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "car" counts the usual traffic "heavy" at "2026-12-11T17:00Z"
+
+### Scenario: A car route estimated on free-flowing roads says so
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service estimates the car on free-flowing roads
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "car" is estimated on free-flowing roads
+
+### Scenario: A car route the service tells nothing of the traffic of says nothing of it
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "car" says nothing of the traffic
+
+### Scenario: The car route with a stop tells the traffic once
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service knows the usual traffic "moderate" at "2026-12-08T10:00Z" for the car
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then the route "car" counts the usual traffic "moderate" at "2026-12-08T10:00Z"
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

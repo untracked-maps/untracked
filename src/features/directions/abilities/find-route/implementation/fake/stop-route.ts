@@ -15,7 +15,8 @@ const joined = (first: Itinerary, second: Itinerary, at: Coordinates): Itinerari
     arrival: second.arrival,
     distance: first.distance + second.distance,
     legs: [first.legs[0], ...first.legs.slice(1), ...second.legs],
-    stop: { at, after: first.legs.length, resumes: second.departure }
+    stop: { at, after: first.legs.length, resumes: second.departure },
+    ...(first.traffic === undefined ? {} : { traffic: first.traffic })
   }
 ];
 

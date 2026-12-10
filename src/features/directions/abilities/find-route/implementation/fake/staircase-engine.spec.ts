@@ -9,6 +9,7 @@ const START = { longitude: 2.35, latitude: 48.85 };
 const END = { longitude: 2.38, latitude: 48.88 };
 const DEPARTURE = new Date('2026-12-07T14:00:00Z');
 const MINUTE = 60_000;
+const NIGHT = new Date('2026-12-13T02:00:00Z');
 
 const rounded = ({ longitude, latitude }: Coordinates): Coordinates => ({
   longitude: Number(longitude.toFixed(9)),
@@ -71,8 +72,9 @@ describe('a fake route in three stairs', () => {
     expect(await minutesBy('bike')).toBeCloseTo(22.122, 3);
   });
 
-  it('drives at 300 metres a minute', async () => {
-    expect(await minutesBy('car')).toBeCloseTo(18.435, 3);
+  it('drives at 300 metres a minute on free-flowing roads', async () => {
+    const [route] = await firstValueFrom(staircaseEngine(START, END, 'car', { at: NIGHT, arriveBy: false }));
+    expect((route.arrival.getTime() - route.departure.getTime()) / MINUTE).toBeCloseTo(18.435, 3);
   });
 });
 

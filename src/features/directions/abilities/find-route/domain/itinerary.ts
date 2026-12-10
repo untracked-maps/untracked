@@ -45,12 +45,17 @@ type Stop = {
   readonly resumes: Date;
 };
 
+type TrafficLevel = 'light' | 'moderate' | 'heavy' | 'severe';
+
+type Traffic = { readonly kind: 'usual'; readonly level: TrafficLevel; readonly hour: Date } | { readonly kind: 'free-flow' };
+
 type Itinerary = {
   readonly departure: Date;
   readonly arrival: Date;
   readonly distance: number;
   readonly legs: readonly [Leg, ...Leg[]];
   readonly stop?: Stop;
+  readonly traffic?: Traffic;
 };
 
 type Itineraries = readonly [Itinerary, ...Itinerary[]];
@@ -72,5 +77,7 @@ export {
   type Rental,
   type RentalStation,
   type Step,
+  type Traffic,
+  type TrafficLevel,
   type Turn
 };
