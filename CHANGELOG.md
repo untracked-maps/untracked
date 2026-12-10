@@ -1,3 +1,10 @@
+# [1.69.0](https://github.com/untracked-maps/untracked/compare/v1.68.0...v1.69.0) (2026-12-10)
+
+### Features
+
+* count the usual traffic in the car routes of the fake service ([c4d9ba1](https://github.com/untracked-maps/untracked/commit/c4d9ba1633950cf547e67bbc08b42e34281092ff)), closes [#371](https://github.com/untracked-maps/untracked/issues/371)
+* tell the usual traffic of the car route under its summary ([de22e8d](https://github.com/untracked-maps/untracked/commit/de22e8d4912df59d8216f4345c136ee693e431c4)), closes [#371](https://github.com/untracked-maps/untracked/issues/371)
+
 # [1.68.0](https://github.com/untracked-maps/untracked/compare/v1.67.0...v1.68.0) (2026-12-10)
 
 ### Features
