@@ -1,6 +1,7 @@
 import type { Coordinates } from '../../domain/trip';
 import { degreesEastOf, degreesNorthOf, metresBetween } from './fake-geometry';
 import { inParis } from './fake-paris';
+import { pickedAt, seedOf } from './fake-seed';
 
 type FakeStation = {
   readonly name: string;
@@ -31,10 +32,6 @@ const DIRECTIONS: readonly (readonly [east: number, north: number])[] = [
 
 const FARTHEST_METRES = 800;
 const RING_METRES = 110;
-const SEED_SCALE = 100_000;
-const LONGITUDE_WEIGHT = 7919;
-const LATITUDE_WEIGHT = 104_729;
-const SEED_PRIME = 1_000_003;
 const VEHICLE_STEP = 3;
 const DOCK_STEP = 5;
 const MOST_VEHICLES = 9;
@@ -43,15 +40,6 @@ const ONE_IN_SEVEN = 7;
 const ELECTRIC_SHARE = 3;
 const LAST = DIRECTIONS.length - 1;
 
-const seedOf = ({ longitude, latitude }: Coordinates): number =>
-  Math.abs(Math.round(longitude * SEED_SCALE) * LONGITUDE_WEIGHT + Math.round(latitude * SEED_SCALE) * LATITUDE_WEIGHT) %
-  SEED_PRIME;
-
-const nameAt = (rank: number): string => {
-  const at = rank % NAMES.length;
-  return String(NAMES.slice(at, at + 1));
-};
-
 const stationAt =
   (point: Coordinates, seed: number) =>
   ([east, north]: readonly [number, number], index: number): FakeStation => {
@@ -59,7 +47,7 @@ const stationAt =
     const ring = RING_METRES * (index + 1);
     const vehicles = Math.max(last ? 1 : 0, (seed + VEHICLE_STEP * index) % MOST_VEHICLES);
     return {
-      name: nameAt(seed + index),
+      name: pickedAt(NAMES, seed + index),
       at: {
         longitude: point.longitude + degreesEastOf(east * ring, point.latitude),
         latitude: point.latitude + degreesNorthOf(north * ring)
