@@ -1,5 +1,6 @@
 import type { Coordinates } from '../../domain/trip';
 import { degreesEastOf, degreesNorthOf, metresBetween } from './fake-geometry';
+import { inParis } from './fake-paris';
 
 type FakeStation = {
   readonly name: string;
@@ -27,8 +28,6 @@ const DIRECTIONS: readonly (readonly [east: number, north: number])[] = [
   [-1, -1],
   [1, -1]
 ];
-
-const NETWORK = { west: 2.22, south: 48.81, east: 2.47, north: 48.91 };
 
 const FARTHEST_METRES = 800;
 const RING_METRES = 110;
@@ -72,11 +71,8 @@ const stationAt =
     };
   };
 
-const inNetwork = ({ longitude, latitude }: Coordinates): boolean =>
-  longitude >= NETWORK.west && longitude <= NETWORK.east && latitude >= NETWORK.south && latitude <= NETWORK.north;
-
 const stationsAround = (point: Coordinates): readonly FakeStation[] =>
-  inNetwork(point) ? DIRECTIONS.map(stationAt(point, seedOf(point))) : [];
+  inParis(point) ? DIRECTIONS.map(stationAt(point, seedOf(point))) : [];
 
 type Nearest = (stations: readonly FakeStation[], point: Coordinates) => FakeStation | undefined;
 
