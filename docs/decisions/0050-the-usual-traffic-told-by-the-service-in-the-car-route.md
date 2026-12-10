@@ -19,6 +19,7 @@ Who knows the usual traffic, and where does a route say how its time was estimat
 - A figure the service does not give is never made up.
 - The fake service answers until lot J brings a real one; no new external service is called.
 - What the first view does not use loads on demand.
+- The shape of data comes from a standard, or from the most used open format when there is none (decision 0012).
 
 ## Considered Options
 
@@ -29,14 +30,16 @@ Who knows the usual traffic, and where does a route say how its time was estimat
 
 Chosen option: « The traffic in the car route, as the service tells it, and the time already counting it », because the traffic belongs to the computation of the time: a service that knows it routes differently when a road is busy, and a domain that slowed a time afterwards would not know which roads the route takes.
 
-A car route carries an optional `traffic`, beside its times: either the usual traffic, with a level among four (`light`, `moderate`, `heavy`, `severe`) and the hour it belongs to, or a statement that it was estimated on free-flowing roads. A route that carries neither says nothing of the traffic, rather than be called free-flowing. The departure and arrival of the route already count the traffic. The fake engine reads the level from a weekly profile of its own, in the time of Paris, loaded with it on demand; the estimate of the directions button, which the domain computes without the service, stays on free-flowing roads.
+A car route carries an optional `traffic`, beside its times: either the usual traffic, with a level among four (`light`, `moderate`, `heavy`, `severe`) and the hour it belongs to, or a statement that it was estimated on free-flowing roads. The departure and arrival of the route already count the traffic. What the visitor is told of each case is the scenarios of the ability that finds a route. The fake engine reads the level from a weekly profile of its own, in the time of Paris, loaded with it on demand; the domain computes no traffic of its own.
+
+The four levels are a vocabulary of our own, as decision 0012 allows when no standard fits. DATEX II, the European standard of traffic data (CEN/TS 16157), is set aside: its traffic status describes the state of a road section measured at a moment, while the route carries the usual level of a whole trip at an hour, and its most severe status means traffic at a standstill, not a heavy usual traffic. MOTIS and OpenTripPlanner, the planners of decision 0047, have no traffic in their itineraries to take it from. An adapter of a source that speaks DATEX II translates its statuses into these levels.
 
 ### Consequences
 
 - Good, because the domain shows what the route carries, and keeps one port.
 - Good, because a real service that knows the traffic fills the same field.
 - Bad, because MOTIS knows no traffic: the adapter of lot J needs another source for it, or carries no traffic and says nothing.
-- Bad, because the estimate of the directions button can be shorter than the route of the car tab at rush hour.
+- Bad, because the levels are no standard's: each adapter must translate its source into them.
 - Neutral, because the level is that of the hour the route was computed for, not of the moment it is driven.
 
 ### Confirmation
