@@ -1,3 +1,9 @@
+# [1.68.0](https://github.com/untracked-maps/untracked/compare/v1.67.0...v1.68.0) (2026-12-10)
+
+### Features
+
+* take the visitor's own bike when a Vélib' cannot be taken ([80d9f15](https://github.com/untracked-maps/untracked/commit/80d9f155fad745dc62f2a32b4b18764b97d00693)), closes [#364](https://github.com/untracked-maps/untracked/issues/364)
+
 # [1.67.0](https://github.com/untracked-maps/untracked/compare/v1.66.0...v1.67.0) (2026-12-09)
 
 ### Bug Fixes
