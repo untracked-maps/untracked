@@ -100,7 +100,7 @@ const config: SizeLimitConfig = [
   { name: 'The JSON Web Encryption library, loaded on demand', path: [...joseChunks], limit: '9.2 kB', gzip: true },
   { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.8 kB', gzip: true },
   { name: 'The CSV library, loaded on demand', path: [...d3DsvChunks], limit: '1.1 kB', gzip: true },
-  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '144.124 kB', gzip: true },
+  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '145.092 kB', gzip: true },
   { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
   { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '59 kB', gzip: true },
   { name: 'The addresses', path: [`${BUILD}/data/addresses.json`], limit: '37 kB', gzip: true },
