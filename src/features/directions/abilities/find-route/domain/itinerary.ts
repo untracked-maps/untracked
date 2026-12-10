@@ -31,12 +31,29 @@ type Rental = {
   readonly to: RentalStation;
 };
 
+type LineKind = 'subway' | 'rail' | 'tram' | 'bus';
+
+type Line = {
+  readonly kind: LineKind;
+  readonly name: string;
+  readonly color: string;
+  readonly textColor: string;
+};
+
+type Ride = {
+  readonly line: Line;
+  readonly from: string;
+  readonly headsign: string;
+  readonly departure: Date;
+};
+
 type Leg = {
   readonly mode: Mode;
   readonly path: readonly [Coordinates, Coordinates, ...Coordinates[]];
   readonly steps?: readonly Step[];
   readonly duration?: number;
   readonly rental?: Rental;
+  readonly ride?: Ride;
 };
 
 type Stop = {
@@ -71,11 +88,14 @@ export {
   type Itineraries,
   type Itinerary,
   type Leg,
+  type Line,
+  type LineKind,
   minutesOf,
   type Plan,
   type PlanQuery,
   type Rental,
   type RentalStation,
+  type Ride,
   type Step,
   type Traffic,
   type TrafficLevel,

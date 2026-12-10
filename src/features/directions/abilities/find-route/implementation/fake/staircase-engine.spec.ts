@@ -78,41 +78,13 @@ describe('a fake route in three stairs', () => {
   });
 });
 
-describe('a fake route by transit', () => {
-  it('walks to the first corner, rides to the last, then walks', async () => {
-    expect((await routeBy('transit')).legs.map(({ mode, path }) => [mode, path.length])).toEqual([
-      ['walk', 2],
-      ['transit', 5],
-      ['walk', 2]
-    ]);
-  });
-
-  it('starts its ride where the walk ends', async () => {
-    const [walk, ride] = (await routeBy('transit')).legs;
-    expect(ride?.path[0]).toEqual(walk.path[1]);
-  });
-
-  it('ends its ride where the last walk starts', async () => {
-    const [, ride, walk] = (await routeBy('transit')).legs;
-    expect(ride?.path.at(-1)).toEqual(walk?.path[0]);
-  });
-
-  it('rides at 330 metres a minute, walks at 80, and waits 4 minutes', async () => {
-    expect(await minutesBy('transit')).toBeCloseTo(38.218, 3);
-  });
-
-  it('measures the length of its walks and its ride', async () => {
-    expect((await routeBy('transit')).distance).toBe(5531);
-  });
-});
-
 describe('other fake routes', () => {
   it('gives two other routes on foot, by bike and by car', async () => {
     expect((await routesBy('bike')).map(({ distance }) => distance)).toEqual([5531, 5530, 6858]);
   });
 
-  it('gives a single route by transit', async () => {
-    expect(await routesBy('transit')).toHaveLength(1);
+  it('gives three departures on each of four combinations of lines by transit', async () => {
+    expect(await routesBy('transit')).toHaveLength(12);
   });
 
   it('gives a single route under 300 metres as the crow flies', async () => {
@@ -174,10 +146,6 @@ describe('the steps of a fake route', () => {
 
   it('runs on along a straight street', async () => {
     expect(await stepsOf(0, { longitude: 2.38, latitude: 48.85 })).toEqual([{ turn: 'depart', distance: 2195 }]);
-  });
-
-  it('has no step by transit', async () => {
-    expect((await routeBy('transit')).legs.map(({ steps }) => steps)).toEqual([undefined, undefined, undefined]);
   });
 });
 

@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { type DataTable, Then, When } from '@cucumber/cucumber';
+import type { Itinerary, LineKind } from './domain/itinerary';
+import { type FindRouteWorld, routed } from './find-route.steps';
+import { DEPARTURE, MINUTE } from './find-route-service.steps';
+
+const PREFIXES: Readonly<Record<LineKind, string>> = { subway: 'M', rail: 'RER', tram: 'T', bus: 'Bus' };
+
+const linesOf = ({ legs }: Itinerary): string =>
+  legs.flatMap(({ ride }) => (ride === undefined ? [] : [`${PREFIXES[ride.line.kind]} ${ride.line.name}`])).join(' > ');
+
+const proposalsOf = (world: FindRouteWorld): NonNullable<ReturnType<typeof routed>['proposals']> =>
+  routed(world).proposals ?? [];
+
+Then('the proposals are:', function theProposalsAre(this: FindRouteWorld, table: DataTable) {
+  const asked = (this.now ?? DEPARTURE).getTime();
+  assert.deepEqual(
+    proposalsOf(this).map(({ route, departures }) => ({
+      lines: linesOf(route),
+      leaves: departures.map(({ departure }) => String((departure.getTime() - asked) / MINUTE)).join(', ')
+    })),
+    table.hashes()
+  );
+});
+
+When('the visitor chooses the proposal {string}', function theVisitorChoosesTheProposal(this: FindRouteWorld, lines: string) {
+  this.ranks.next(proposalsOf(this).find(({ route }) => linesOf(route) === lines)?.rank ?? -1);
+});
+
+Then('the proposal chosen is {string}', function theProposalChosenIs(this: FindRouteWorld, lines: string) {
+  const chosen = routed(this).routes.transit;
+  assert.equal(chosen === undefined ? undefined : linesOf(chosen), lines);
+});
