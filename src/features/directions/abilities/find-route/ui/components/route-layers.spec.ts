@@ -1,7 +1,7 @@
 import type { LayerSpecification, SourceSpecification } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 import type { Itinerary } from '../../domain/itinerary';
-import { type RoutesOnMap, routeLayers } from './route-layers';
+import { type Line, type RoutesOnMap, routeLayers } from './route-layers';
 
 const START = { longitude: 2.33, latitude: 48.86 };
 const CORNER = { longitude: 2.34, latitude: 48.86 };
@@ -35,6 +35,23 @@ const SHARED: Itinerary = {
 
 const OWN_BIKE: Itinerary = { ...WALK, legs: [...WALK.legs, { mode: 'bike', path: [CORNER, STATION] }] };
 
+const RIDDEN: Itinerary = {
+  ...TRANSIT,
+  legs: [
+    TRANSIT.legs[0],
+    {
+      mode: 'transit',
+      path: [CORNER, STATION],
+      ride: {
+        line: { kind: 'subway', name: '21', color: '7B3FA0', textColor: 'FFFFFF' },
+        from: 'Quai',
+        headsign: 'Terminus',
+        departure: new Date('2026-12-07T14:00:00Z')
+      }
+    }
+  ]
+};
+
 type DottedLines = { readonly data: { readonly features: readonly { readonly properties: { readonly dotted: boolean } }[] } };
 
 const dottedLines = (...lines: readonly boolean[]): DottedLines => ({
@@ -47,15 +64,9 @@ const sourceOf = async (chosen: Itinerary, others: RoutesOnMap['others'] = []): 
 const layerOf = async (id: string): Promise<LayerSpecification | undefined> =>
   (await routeLayers({ chosen: WALK, others: [] })).layers.find((layer) => layer.id === id);
 
-type Line = {
-  readonly type: 'Feature';
-  readonly properties: { readonly rank: number; readonly dotted: boolean };
-  readonly geometry: { readonly type: 'LineString'; readonly coordinates: readonly (readonly number[])[] };
-};
-
-const lineOf = (dotted: boolean, coordinates: readonly (readonly number[])[], rank = -1): Line => ({
+const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], rank = -1): Line => ({
   type: 'Feature',
-  properties: { rank, dotted },
+  properties: { rank, dotted, color: '#1F66E5', casing: '#7FAEF2' },
   geometry: { type: 'LineString', coordinates }
 });
 
@@ -65,7 +76,7 @@ const solidLine = (id: string, color: string, width: number): LayerSpecification
   source: 'find-route',
   filter: ['all', ['==', ['get', 'rank'], -1], ['!', ['get', 'dotted']]],
   layout: { 'line-join': 'round', 'line-cap': 'round' },
-  paint: { 'line-color': color, 'line-width': width }
+  paint: { 'line-color': ['get', color], 'line-width': width }
 });
 
 describe('the layers of the route', () => {
@@ -110,7 +121,9 @@ describe('the layers of the route', () => {
   it('draw the walk of a route on the visitor’s own bike as a plain line', async () => {
     expect(await sourceOf(OWN_BIKE)).toMatchObject(dottedLines(false, false));
   });
+});
 
+describe('the order and the paint of the layers of the route', () => {
   it('draw the other routes under the relief, the relief under the line, and the dotted walks on top', async () => {
     expect((await routeLayers({ chosen: WALK, others: [] })).layers.map((layer) => layer.id)).toEqual([
       'find-route-other',
@@ -120,12 +133,18 @@ describe('the layers of the route', () => {
     ]);
   });
 
+  it('colour a ride by its line, with a white relief', async () => {
+    expect(await sourceOf(RIDDEN)).toMatchObject({
+      data: { features: [{}, { properties: { color: '#7B3FA0', casing: '#FFFFFF' } }] }
+    });
+  });
+
   it('draw the relief wider than the line, apart from the dotted walks', async () => {
-    expect(await layerOf('find-route-casing')).toEqual(solidLine('find-route-casing', '#7FAEF2', 9));
+    expect(await layerOf('find-route-casing')).toEqual(solidLine('find-route-casing', 'casing', 9));
   });
 
   it('draw the line in blue, apart from the dotted walks', async () => {
-    expect(await layerOf('find-route')).toEqual(solidLine('find-route', '#1F66E5', 6));
+    expect(await layerOf('find-route')).toEqual(solidLine('find-route', 'color', 6));
   });
 
   it('draw the dotted walks in grey dots', async () => {

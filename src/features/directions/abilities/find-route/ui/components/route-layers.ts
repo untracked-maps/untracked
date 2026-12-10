@@ -14,7 +14,7 @@ type RoutesOnMap = {
 
 type Line = {
   readonly type: 'Feature';
-  readonly properties: { readonly rank: number; readonly dotted: boolean };
+  readonly properties: { readonly rank: number; readonly dotted: boolean; readonly color: string; readonly casing: string };
   readonly geometry: { readonly type: 'LineString'; readonly coordinates: readonly (readonly [number, number])[] };
 };
 
@@ -23,6 +23,7 @@ const CASING_ID = 'find-route-casing';
 const WALK_ID = 'find-route-walk';
 const OTHER_ID = OTHER_ROUTE_LAYER;
 const ROUTE_BLUE = '#1F66E5';
+const LINE_CASING = '#FFFFFF';
 const RELIEF_BLUE = '#7FAEF2';
 const WALK_GREY = '#6F7A88';
 const OTHER_GREY = '#A3ADBA';
@@ -36,9 +37,14 @@ const NOT_CHOSEN = -1;
 const ridden = (leg: Leg): boolean => leg.mode === 'transit' || leg.rental !== undefined;
 
 const linesOf = ({ legs }: Itinerary, rank: number): readonly Line[] =>
-  legs.map(({ mode, path }) => ({
+  legs.map(({ mode, path, ride }) => ({
     type: 'Feature',
-    properties: { rank, dotted: mode === 'walk' && legs.some(ridden) },
+    properties: {
+      rank,
+      dotted: mode === 'walk' && legs.some(ridden),
+      color: ride === undefined ? ROUTE_BLUE : `#${ride.line.color}`,
+      casing: ride === undefined ? RELIEF_BLUE : LINE_CASING
+    },
     geometry: { type: 'LineString', coordinates: path.map(({ longitude, latitude }) => [longitude, latitude]) }
   }));
 
@@ -71,7 +77,7 @@ const LAYERS: readonly LayerSpecification[] = [
     source: ROUTE_ID,
     filter: PLAIN,
     layout: ROUND,
-    paint: { 'line-color': RELIEF_BLUE, 'line-width': CASING_WIDTH }
+    paint: { 'line-color': ['get', 'casing'], 'line-width': CASING_WIDTH }
   },
   {
     id: ROUTE_ID,
@@ -79,7 +85,7 @@ const LAYERS: readonly LayerSpecification[] = [
     source: ROUTE_ID,
     filter: PLAIN,
     layout: ROUND,
-    paint: { 'line-color': ROUTE_BLUE, 'line-width': LINE_WIDTH }
+    paint: { 'line-color': ['get', 'color'], 'line-width': LINE_WIDTH }
   },
   {
     id: WALK_ID,
@@ -94,4 +100,4 @@ const LAYERS: readonly LayerSpecification[] = [
 const routeLayers = (routes: RoutesOnMap): Promise<RouteLayers> =>
   Promise.resolve({ sources: { [ROUTE_ID]: sourceOf(routes) }, layers: LAYERS });
 
-export { type RouteLayers, type RoutesOnMap, routeLayers };
+export { type Line, type RouteLayers, type RoutesOnMap, routeLayers };
