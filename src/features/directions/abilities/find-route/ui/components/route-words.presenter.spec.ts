@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { routeWords } from './route-words.presenter';
+import { routeWords, trafficWords } from './route-words.presenter';
 
 const NO_BREAK = '\u00a0';
 
@@ -74,5 +74,26 @@ describe('the words of the steps and choices of a route', () => {
 
   it('name the position of the visitor', () => {
     expect(routeWords.position()).toBe('Your position');
+  });
+});
+
+describe('the words of the traffic', () => {
+  it('tell the usual traffic of the departure', () => {
+    expect(trafficWords.usual('heavy', 'Friday', '6 PM')).toBe(
+      'Estimate with the usual heavy traffic on Friday around 6 PM. No real-time traffic: we do not track phones.'
+    );
+  });
+
+  it('tell a route estimated on free-flowing roads', () => {
+    expect(trafficWords.freeFlow()).toBe('Estimate on free-flowing roads');
+  });
+
+  it.each([
+    ['light', 'light'],
+    ['moderate', 'moderate'],
+    ['heavy', 'heavy'],
+    ['severe', 'very heavy']
+  ] as const)('name the %s traffic', (level, word) => {
+    expect(trafficWords.levels[level]()).toBe(word);
   });
 });

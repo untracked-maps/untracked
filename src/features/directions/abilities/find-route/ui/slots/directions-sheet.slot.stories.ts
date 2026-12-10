@@ -298,6 +298,25 @@ export const SaysOnlyTheBikesAreThoseOfTheSearch: Story = {
   }
 };
 
+const drivenIn = (traffic: NonNullable<Itinerary['traffic']>): Directions =>
+  routed('car', { ...ROUTES, car: { ...routeOf('car', 15, 3000), traffic } });
+
+export const TellsTheUsualTrafficOfTheCar: Story = {
+  args: { directions: of(drivenIn({ kind: 'usual', level: 'heavy', hour: new Date('2026-12-11T17:00:00Z') })) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent(
+      'Estimate with the usual heavy traffic on Friday around 6 PM. No real-time traffic: we do not track phones.'
+    );
+  }
+};
+
+export const SaysTheCarWasEstimatedOnFreeFlowingRoads: Story = {
+  args: { directions: of(drivenIn({ kind: 'free-flow' })) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Estimate on free-flowing roads');
+  }
+};
+
 const givenWay = (withoutRental: WithoutRental): Directions => ({ ...routed('bike'), bike: 'shared', withoutRental });
 
 export const SaysNoVelibIsOfUse: Story = {

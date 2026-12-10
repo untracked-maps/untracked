@@ -18,7 +18,8 @@
   import { rentalOf } from '../components/rental-steps.presenter';
   import { othersOf } from '../components/route-choice.presenter';
   import { stepsOf } from '../components/route-steps.presenter';
-  import { rentalWords, routeWords } from '../components/route-words.presenter';
+  import { rentalWords, routeWords, trafficWords } from '../components/route-words.presenter';
+  import { trafficOf } from '../components/traffic.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
 
@@ -81,6 +82,8 @@
 
   const rental = $derived(rentalOf(shown, rentalWords));
 
+  const traffic = $derived(trafficOf(shown, trafficWords, { locale, timeZone }));
+
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -122,6 +125,9 @@
               {/if}
               {#if shown.kind === 'routed' && shown.mode === 'bike' && shown.withoutRental !== undefined}
                 <p class="note">{withoutRentalTexts[shown.withoutRental]()}</p>
+              {/if}
+              {#if traffic !== undefined}
+                <p class="note">{traffic}</p>
               {/if}
               {#if shown.trip.via === undefined}
                 <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>

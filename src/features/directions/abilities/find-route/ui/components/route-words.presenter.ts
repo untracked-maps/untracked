@@ -1,6 +1,7 @@
 import { m } from '#i18n/messages';
 import type { RentalWords } from './rental-steps.presenter';
 import type { ChoiceWords } from './route-choice.presenter';
+import type { TrafficWords } from './traffic.presenter';
 
 const routeWords: ChoiceWords = {
   minutes: (minutes) => m.directions_minutes({ minutes }),
@@ -40,4 +41,15 @@ const rentalWords: RentalWords = {
   docksUnknown: () => m.directions_rental_docks_unknown()
 };
 
-export { rentalWords, routeWords };
+const trafficWords: TrafficWords = {
+  usual: (level, day, hour) => m.directions_traffic_usual({ niveau: level, jour: day, heure: hour }),
+  freeFlow: () => m.directions_traffic_free_flow(),
+  levels: {
+    light: () => m.directions_traffic_light(),
+    moderate: () => m.directions_traffic_moderate(),
+    heavy: () => m.directions_traffic_heavy(),
+    severe: () => m.directions_traffic_severe()
+  }
+};
+
+export { rentalWords, routeWords, trafficWords };
