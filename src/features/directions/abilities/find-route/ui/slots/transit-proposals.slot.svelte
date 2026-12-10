@@ -1,0 +1,139 @@
+<script lang="ts">
+  import { m } from '#i18n/messages';
+  import '#libraries/design/tokens.css';
+  import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
+  import type { ProposalCard } from '../components/transit-proposals.presenter';
+
+  type Props = {
+    readonly proposals: readonly ProposalCard[];
+    readonly onRoute: (rank: number) => void;
+  };
+
+  const { proposals, onRoute }: Props = $props();
+</script>
+
+<ul class="proposals" aria-label={m.directions_proposals()}>
+  {#each proposals as proposal (proposal.rank)}
+    <li class={{ chosen: proposal.chosen }}>
+      <button
+        type="button"
+        aria-pressed={proposal.chosen}
+        aria-describedby="proposal-{proposal.rank}"
+        onclick={(): void => onRoute(proposal.rank)}
+      >
+        <span class="chain" aria-hidden="true">
+          {#each proposal.chain as link, index (index)}
+            {#if index > 0}
+              <span class="then">›</span>
+            {/if}
+            {#if link.kind === 'walk'}
+              <ModePictogram mode="walk" />
+            {:else}
+              <span class="line" style:background-color={link.background} style:color={link.color}>{link.text}</span>
+            {/if}
+          {/each}
+        </span>
+        <span class="visually-hidden">{proposal.lines}</span>
+        <span class="duration">{proposal.duration}</span>
+        <span class="times">{proposal.times}</span>
+      </button>
+      <p class="departures" id="proposal-{proposal.rank}">{proposal.departures}</p>
+    </li>
+  {/each}
+</ul>
+
+<style>
+  .proposals {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: var(--space-3) 0 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    padding: var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+  }
+
+  li.chosen {
+    border: 2px solid var(--accent);
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: center;
+    inline-size: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  button::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border-radius: inherit;
+  }
+
+  button:focus-visible {
+    outline: none;
+  }
+
+  li:has(button:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    align-items: center;
+    color: var(--text-muted);
+  }
+
+  .line {
+    padding: 0.125rem 0.375rem;
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    border-radius: 0.375rem;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .duration {
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .times {
+    grid-column: 2;
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
+    text-align: end;
+  }
+
+  .departures {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,122 @@
+import type { DurationWords } from '../../../../ui/components/duration.presenter';
+import type { Directions } from '../../domain/find-route';
+import type { Itinerary, LineKind, Ride } from '../../domain/itinerary';
+import type { Proposal } from '../../domain/transit-proposals';
+import { durationText } from './directions.presenter';
+import { clockText } from './trip-time.presenter';
+
+type ProposalWords = DurationWords & {
+  readonly arrival: (time: string, distance: string) => string;
+  readonly departure: (time: string, distance: string) => string;
+  readonly badges: Readonly<Record<LineKind, (name: string) => string>>;
+  readonly spoken: Readonly<Record<LineKind, (name: string) => string>>;
+  readonly followedBy: (first: string, next: string) => string;
+  readonly span: (start: string, end: string) => string;
+  readonly leavesIn: (station: string, minutes: string) => string;
+  readonly leavesNow: (station: string) => string;
+  readonly leavesNowThen: (station: string, minutes: string) => string;
+  readonly passes: (station: string, times: string) => string;
+  readonly train: (station: string, time: string, terminus: string) => string;
+};
+
+type Badge = {
+  readonly kind: 'line';
+  readonly text: string;
+  readonly spoken: string;
+  readonly background: string;
+  readonly color: string;
+};
+
+type Link = { readonly kind: 'walk' } | Badge;
+
+type ProposalCard = {
+  readonly rank: number;
+  readonly chosen: boolean;
+  readonly chain: readonly Link[];
+  readonly duration: string;
+  readonly times: string;
+  readonly departures: string;
+  readonly lines: string;
+};
+
+type Clock = { readonly locale: string; readonly timeZone: string; readonly now: Date; readonly timed?: boolean };
+
+const MINUTE = 60_000;
+
+const ridesOf = ({ legs }: Itinerary): readonly Ride[] => legs.flatMap(({ ride }) => (ride === undefined ? [] : [ride]));
+
+const badgeOf = ({ line: { kind, name, color, textColor } }: Ride, words: ProposalWords): Badge => ({
+  kind: 'line',
+  text: words.badges[kind](name),
+  spoken: words.spoken[kind](name),
+  background: `#${color}`,
+  color: `#${textColor}`
+});
+
+const chainOf = ({ legs }: Itinerary, words: ProposalWords): readonly Link[] =>
+  legs.flatMap(({ mode, ride }): readonly Link[] => {
+    if (ride !== undefined) {
+      return [badgeOf(ride, words)];
+    }
+    return mode === 'walk' ? [{ kind: 'walk' }] : [];
+  });
+
+const listOf = (items: readonly string[], locale: string): string =>
+  new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+
+const leavingText = (station: string, minutes: readonly number[], words: ProposalWords, locale: string): string => {
+  const [first = 0, ...later] = minutes;
+  if (first > 0) {
+    return words.leavesIn(station, listOf(minutes.map(String), locale));
+  }
+  return later.length === 0 ? words.leavesNow(station) : words.leavesNowThen(station, listOf(later.map(String), locale));
+};
+
+const busText = (ride: Ride, proposal: Proposal, words: ProposalWords, clock: Clock): string => {
+  if (clock.timed === true) {
+    const passing = proposal.departures.flatMap((route) =>
+      ridesOf(route)
+        .slice(0, 1)
+        .map(({ departure }) => clockText(departure, clock.locale, clock.timeZone))
+    );
+    return words.passes(ride.from, listOf(passing, clock.locale));
+  }
+  const minutes = proposal.departures.map(({ departure }) => Math.round((departure.getTime() - clock.now.getTime()) / MINUTE));
+  return leavingText(ride.from, minutes, words, clock.locale);
+};
+
+const departuresText = (proposal: Proposal, words: ProposalWords, clock: Clock): string => {
+  const [ride] = ridesOf(proposal.route);
+  if (ride === undefined) {
+    return '';
+  }
+  return ride.line.kind === 'rail'
+    ? words.train(ride.from, clockText(ride.departure, clock.locale, clock.timeZone), ride.headsign)
+    : busText(ride, proposal, words, clock);
+};
+
+const cardOf =
+  (chosen: Itinerary | undefined, timed: boolean, words: ProposalWords, clock: Clock) =>
+  (proposal: Proposal): ProposalCard => {
+    const { route } = proposal;
+    const spoken = ridesOf(route).map((ride) => badgeOf(ride, words).spoken);
+    return {
+      rank: proposal.rank,
+      chosen: route === chosen,
+      chain: chainOf(route, words),
+      duration: durationText(route, words),
+      times: words.span(
+        clockText(route.departure, clock.locale, clock.timeZone),
+        clockText(route.arrival, clock.locale, clock.timeZone)
+      ),
+      departures: departuresText(proposal, words, { ...clock, timed }),
+      lines: spoken.reduce((all, line) => (all === '' ? line : words.followedBy(all, line)), '')
+    };
+  };
+
+const proposalsOf = (directions: Directions, words: ProposalWords, clock: Clock): readonly ProposalCard[] =>
+  directions.kind === 'routed'
+    ? (directions.proposals ?? []).map(cardOf(directions.routes.transit, directions.trip.when !== undefined, words, clock))
+    : [];
+
+export { type ProposalCard, type ProposalWords, proposalsOf };

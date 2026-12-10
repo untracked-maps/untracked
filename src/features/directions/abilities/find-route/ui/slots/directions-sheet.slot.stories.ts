@@ -140,6 +140,34 @@ export const ListsTheStepsOfTheOnlyRoute: Story = {
   }
 };
 
+const BY_METRO: Itinerary = {
+  ...routeOf('transit', 22, 3000),
+  legs: [
+    {
+      mode: 'transit',
+      path: [{ longitude: 2.35, latitude: 48.85 }, LUNE],
+      ride: {
+        line: { kind: 'subway', name: '21', color: '7B3FA0', textColor: 'FFFFFF' },
+        from: 'Les Tilleuls',
+        headsign: 'Val-Fleuri',
+        departure: DEPARTURE
+      }
+    }
+  ]
+};
+
+export const ListsTheProposalsByTransit: Story = {
+  args: {
+    directions: of({
+      ...routed('transit', { ...ROUTES, transit: BY_METRO }),
+      proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO] }]
+    })
+  },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Metro 21 22 min 01:00 PM → 01:22 PM' })).toBeVisible();
+  }
+};
+
 export const MarksTheTimesStillComputed: Story = {
   args: { directions: of(routed('walk', { walk: WALK })) },
   play: async () => {
