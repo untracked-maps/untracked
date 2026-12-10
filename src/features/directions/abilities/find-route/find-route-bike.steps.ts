@@ -3,6 +3,7 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import type { Bike } from '../../domain/bike';
 import type { Mode } from '../../domain/mode';
 import type { PlanQuery } from './domain/itinerary';
+import type { WithoutRental } from './domain/route-choice';
 import { type FindRouteWorld, routed } from './find-route.steps';
 
 const SECONDS_PER_HOUR = 3600;
@@ -42,6 +43,31 @@ Then('the bike route is asked with a shared bike', function theBikeRouteIsAskedS
 
 Then('the bike route is asked without a shared bike', function theBikeRouteIsAskedOwn(this: FindRouteWorld) {
   assert.equal(lastBikeAsked(this)?.query.rental, undefined);
+});
+
+Then('no bike route is asked with a shared bike', function noBikeRouteIsAskedShared(this: FindRouteWorld) {
+  assert.equal(
+    this.asked?.some(({ mode, query }) => mode === 'bike' && query.rental === true),
+    false
+  );
+});
+
+Then("the route {string} is ridden on a Vélib'", function theRouteIsRiddenOnRental(this: FindRouteWorld, mode: Mode) {
+  assert.equal(
+    routed(this).routes[mode]?.legs.some(({ rental }) => rental !== undefined),
+    true
+  );
+});
+
+Then(
+  "the Vélib' gives way to the visitor's own bike, as {string}",
+  function theRentalGivesWay(this: FindRouteWorld, reason: WithoutRental) {
+    assert.equal(routed(this).withoutRental, reason);
+  }
+);
+
+Then("no Vélib' gives way to the visitor's own bike", function noRentalGivesWay(this: FindRouteWorld) {
+  assert.equal(routed(this).withoutRental, undefined);
 });
 
 Then('the route {string} was asked {int} time(s)', function theRouteWasAsked(this: FindRouteWorld, mode: Mode, times: number) {

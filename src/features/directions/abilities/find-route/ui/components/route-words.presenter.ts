@@ -34,7 +34,10 @@ const rentalWords: RentalWords = {
   electric: (count) =>
     count === 1 ? m.directions_rental_electric_one({ count }) : m.directions_rental_electric_many({ count }),
   docks: (count) => (count === 1 ? m.directions_rental_docks_one({ count }) : m.directions_rental_docks_many({ count })),
-  open: (service) => m.directions_rental_open({ service })
+  open: (service) => m.directions_rental_open({ service }),
+  note: () => m.directions_rental_note(),
+  bikesOnlyNote: () => m.directions_rental_note_bikes(),
+  docksUnknown: () => m.directions_rental_docks_unknown()
 };
 
 export { rentalWords, routeWords };

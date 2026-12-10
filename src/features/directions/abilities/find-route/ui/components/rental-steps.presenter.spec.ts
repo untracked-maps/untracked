@@ -74,6 +74,22 @@ describe('the steps of a route on a Vélib’', () => {
   });
 });
 
+describe('the notes under the steps of a Vélib’', () => {
+  it('say the bikes and the free docks are those of the search', () => {
+    expect(rentalOf(withRide(RIDE), rentalWords)?.notes).toEqual([
+      'Bikes and free docks at the time of the search: check in the app before you go.'
+    ]);
+  });
+
+  it('say the free docks are unknown, and the bikes alone are those of the search', () => {
+    const docksUnknown = { ...RENTAL, to: { name: 'Rue', vehiclesAvailable: 0 } };
+    expect(rentalOf(withRide({ ...RIDE, rental: docksUnknown }), rentalWords)?.notes).toEqual([
+      'Free docks unavailable for now: number of bikes only.',
+      'Bikes at the time of the search: check in the app before you go.'
+    ]);
+  });
+});
+
 describe('no step of a Vélib’', () => {
   it('for a route on the visitor’s own bike', () => {
     expect(rentalOf(routed([{ mode: 'bike', path: [START, END], duration: 600 }]), rentalWords)).toBeUndefined();

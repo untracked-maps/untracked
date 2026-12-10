@@ -227,6 +227,68 @@
 - And there is no other route
 - And the route chosen is not called the fastest
 
+## Rule: A Vélib' that cannot be taken gives way to the visitor's own bike
+
+### Scenario: A Vélib' route says nothing of the visitor's own bike
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the route "bike" is ridden on a Vélib'
+- And no Vélib' gives way to the visitor's own bike
+
+### Scenario: The service finds no Vélib' of use on the trip
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no Vélib' of use on the trip
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the bike route is asked without a shared bike
+- And the Vélib' gives way to the visitor's own bike, as "useless"
+
+### Scenario: The Vélib' service does not answer
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the Vélib' service does not answer
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the bike route is asked without a shared bike
+- And the Vélib' gives way to the visitor's own bike, as "down"
+
+### Scenario: A trip with a stop takes no Vélib'
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- And the visitor chooses the "shared" bike
+- Then no bike route is asked with a shared bike
+- And the Vélib' gives way to the visitor's own bike, as "stop"
+
+### Scenario: The visitor's own bike ridden on purpose says nothing of a Vélib'
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no Vélib' of use on the trip
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor chooses the "regular" bike
+- Then no Vélib' gives way to the visitor's own bike
+
+### Scenario: The visitor's own bike that replaces a Vélib' has other routes
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "bike"
+- And the service finds no Vélib' of use on the trip
+- And the routes by bike take:
+  | minutes | metres |
+  | 24 | 5000 |
+  | 27 | 5200 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the route "bike" takes 24 minutes
+- And the other routes are:
+  | minutes | compared |
+  | 27 | 3 minutes more |
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

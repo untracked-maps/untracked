@@ -28,6 +28,9 @@ const DIRECTIONS: readonly (readonly [east: number, north: number])[] = [
   [1, -1]
 ];
 
+const NETWORK = { west: 2.22, south: 48.81, east: 2.47, north: 48.91 };
+
+const FARTHEST_METRES = 800;
 const RING_METRES = 110;
 const SEED_SCALE = 100_000;
 const LONGITUDE_WEIGHT = 7919;
@@ -69,7 +72,11 @@ const stationAt =
     };
   };
 
-const stationsAround = (point: Coordinates): readonly FakeStation[] => DIRECTIONS.map(stationAt(point, seedOf(point)));
+const inNetwork = ({ longitude, latitude }: Coordinates): boolean =>
+  longitude >= NETWORK.west && longitude <= NETWORK.east && latitude >= NETWORK.south && latitude <= NETWORK.north;
+
+const stationsAround = (point: Coordinates): readonly FakeStation[] =>
+  inNetwork(point) ? DIRECTIONS.map(stationAt(point, seedOf(point))) : [];
 
 type Nearest = (stations: readonly FakeStation[], point: Coordinates) => FakeStation | undefined;
 
@@ -77,7 +84,7 @@ const nearest =
   (accepts: (station: FakeStation) => boolean) =>
   (stations: readonly FakeStation[], point: Coordinates): FakeStation | undefined =>
     stations
-      .filter(accepts)
+      .filter((station) => accepts(station) && Math.round(metresBetween(point, station.at)) <= FARTHEST_METRES)
       .toSorted((one, other) => metresBetween(point, one.at) - metresBetween(point, other.at))
       .at(0);
 

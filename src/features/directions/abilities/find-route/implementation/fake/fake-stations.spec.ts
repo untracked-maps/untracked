@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Coordinates } from '../../domain/trip';
-import { metresBetween } from './fake-geometry';
+import { degreesNorthOf, metresBetween } from './fake-geometry';
 import { endStation, type FakeStation, startStation, stationsAround } from './fake-stations';
 
 const LOUVRE = { longitude: 2.35, latitude: 48.85 };
 const NEAR = { longitude: 2.351, latitude: 48.85 };
 const FAR = { longitude: 2.36, latitude: 48.85 };
+const AT_800_METRES = { longitude: 2.35, latitude: 48.85 + degreesNorthOf(800) };
+const AT_801_METRES = { longitude: 2.35, latitude: 48.85 + degreesNorthOf(801) };
 
 const station = (at: Coordinates, counts: Partial<FakeStation> = {}): FakeStation => ({
   name: 'Quai',
@@ -110,7 +112,35 @@ describe('the fake stations around a point', () => {
   });
 });
 
+describe('the fake stations at the edge of the network', () => {
+  it.each([
+    [2.22, 48.86],
+    [2.47, 48.86],
+    [2.35, 48.81],
+    [2.35, 48.91]
+  ])('are placed on its edge at longitude %f and latitude %f', (longitude, latitude) => {
+    expect(stationsAround({ longitude, latitude })).toHaveLength(4);
+  });
+
+  it.each([
+    [2.21, 48.86],
+    [2.48, 48.86],
+    [2.35, 48.8],
+    [2.35, 48.92]
+  ])('are none beyond it at longitude %f and latitude %f', (longitude, latitude) => {
+    expect(stationsAround({ longitude, latitude })).toEqual([]);
+  });
+});
+
 describe('the station a Vélib’ is taken at', () => {
+  it('is within 800 metres', () => {
+    expect(startStation([station(AT_800_METRES)], LOUVRE)?.at).toBe(AT_800_METRES);
+  });
+
+  it('is none farther than 800 metres', () => {
+    expect(startStation([station(AT_801_METRES)], LOUVRE)).toBeUndefined();
+  });
+
   it('is the nearest one', () => {
     expect(startStation([station(FAR), station(NEAR)], LOUVRE)?.at).toBe(NEAR);
   });
@@ -129,6 +159,10 @@ describe('the station a Vélib’ is taken at', () => {
 });
 
 describe('the station a Vélib’ is left at', () => {
+  it('is none farther than 800 metres', () => {
+    expect(endStation([station(AT_801_METRES)], LOUVRE)).toBeUndefined();
+  });
+
   it('is the nearest one', () => {
     expect(endStation([station(FAR), station(NEAR)], LOUVRE)?.at).toBe(NEAR);
   });

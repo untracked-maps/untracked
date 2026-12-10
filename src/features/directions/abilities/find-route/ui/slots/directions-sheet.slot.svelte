@@ -10,6 +10,7 @@
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
+  import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
   import { tabsOf } from '../components/directions.presenter';
@@ -79,6 +80,12 @@
   const steps = $derived(stepsOf(shown, words, { locale, timeZone }));
 
   const rental = $derived(rentalOf(shown, rentalWords));
+
+  const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
+    useless: m.directions_rental_useless,
+    down: m.directions_rental_down,
+    stop: m.directions_rental_stop
+  };
 </script>
 
 <div class={['directions', { 'with-stop': shown.kind !== 'closed' && shown.trip.via !== undefined }]} aria-live="polite">
@@ -112,6 +119,9 @@
               </p>
               {#if shown.mode === 'bike'}
                 <p class="note">{m.directions_bike_note()}</p>
+              {/if}
+              {#if shown.kind === 'routed' && shown.mode === 'bike' && shown.withoutRental !== undefined}
+                <p class="note">{withoutRentalTexts[shown.withoutRental]()}</p>
               {/if}
               {#if shown.trip.via === undefined}
                 <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>

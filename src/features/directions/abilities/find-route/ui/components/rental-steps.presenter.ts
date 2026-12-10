@@ -9,12 +9,16 @@ type RentalWords = {
   readonly electric: (count: number) => string;
   readonly docks: (count: number) => string;
   readonly open: (service: string) => string;
+  readonly note: () => string;
+  readonly bikesOnlyNote: () => string;
+  readonly docksUnknown: () => string;
 };
 
 type RentalView = {
   readonly lines: readonly [string, string, string];
   readonly open: string;
   readonly url: string;
+  readonly notes: readonly [string, ...string[]];
 };
 
 type Timed = Leg & { readonly duration: number };
@@ -43,7 +47,8 @@ const viewOf = ({ walk, ride, rental, last }: Parts, words: RentalWords): Rental
     words.walkToEnd(minutesOf(last))
   ],
   open: words.open(rental.systemName),
-  url: rental.url
+  url: rental.url,
+  notes: rental.to.docksAvailable === undefined ? [words.docksUnknown(), words.bikesOnlyNote()] : [words.note()]
 });
 
 const rentalOf = (directions: Directions, words: RentalWords): RentalView | undefined => {

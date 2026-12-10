@@ -18,7 +18,9 @@ type RouteChoice = {
   readonly others: readonly OtherRoute[];
 };
 
-type Found = Partial<Record<Mode, Itineraries>>;
+type WithoutRental = 'useless' | 'down' | 'stop';
+
+type Found = Partial<Record<Mode, Itineraries>> & { readonly withoutRental?: WithoutRental | undefined };
 
 type Routes = Partial<Record<Mode, Itinerary>>;
 
@@ -31,6 +33,7 @@ type Routed = {
   readonly routes: Routes;
   readonly fastest: boolean;
   readonly others: readonly OtherRoute[];
+  readonly withoutRental?: WithoutRental;
 };
 
 const OTHERS_AT_MOST = 2;
@@ -83,8 +86,9 @@ const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => 
     mode,
     routes: Object.fromEntries(entries.map((entry) => [entry.mode, entry.choice.route])),
     fastest: shown?.fastest ?? false,
-    others: shown?.others ?? []
+    others: shown?.others ?? [],
+    ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental })
   };
 };
 
-export { type Chosen, type Compared, chosenIn, type Found, type Routed };
+export { type Chosen, type Compared, chosenIn, type Found, type Routed, type WithoutRental };
