@@ -1,11 +1,12 @@
 import { type Observable, of } from 'rxjs';
 import type { Mode } from '../../../../domain/mode';
-import type { Itineraries, Itinerary, Leg, Plan, PlanQuery } from '../../domain/itinerary';
+import type { Itineraries, Itinerary, Leg, Plan, PlanQuery, Traffic } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { degreesNorthOf, lengthAlong, metresBetween, shiftBetween } from './fake-geometry';
 import { rentalLegs } from './fake-rental';
 import { metresPerMinute } from './fake-speeds';
 import { stepsAlong } from './fake-steps';
+import { slowedBy, trafficBetween } from './fake-traffic';
 import { throughStop } from './stop-route';
 
 type Path = readonly [Coordinates, Coordinates, ...Coordinates[]];
@@ -76,16 +77,18 @@ const minutesOf = (legs: readonly Leg[], mode: Mode, query: PlanQuery): number =
   (mode === 'transit' ? TRANSIT_WAIT_MINUTES : 0);
 
 const itineraryOf =
-  (mode: Mode, query: PlanQuery) =>
+  (mode: Mode, query: PlanQuery, traffic: Traffic | undefined) =>
   (legs: readonly [Leg, ...Leg[]]): Itinerary => {
     const { at, arriveBy } = query;
-    const duration = Math.round(minutesOf(legs, mode, query) * MILLISECONDS_PER_MINUTE);
+    const slower = traffic === undefined ? 1 : slowedBy(traffic);
+    const duration = Math.round(minutesOf(legs, mode, query) * slower * MILLISECONDS_PER_MINUTE);
     const departure = arriveBy ? at.getTime() - duration : at.getTime();
     return {
       departure: new Date(departure),
       arrival: new Date(departure + duration),
       distance: Math.round(legs.reduce((metres, leg) => metres + lengthAlong(leg.path), 0)),
-      legs
+      legs,
+      ...(traffic === undefined ? {} : { traffic })
     };
   };
 
@@ -94,28 +97,45 @@ const pathsBetween = (from: Coordinates, to: Coordinates): readonly [Path, ...Pa
     ? [eastFirst(from, to)]
     : [eastFirst(from, to), northFirst(from, to), aroundTheBlock(from, to)];
 
-const directly: Plan = (from, to, mode, time): Observable<Itineraries> => {
-  const itinerary = itineraryOf(mode, time);
-  if (mode === 'transit') {
-    return of([itinerary(transitBetween(from, to))]);
-  }
-  const rented = mode === 'bike' && time.rental === true ? rentalLegs(from, to) : undefined;
-  if (
-    rented !== undefined &&
-    Math.round(minutesOf(rented, mode, time)) <= Math.round(minutesOf(legAlong('walk')(eastFirst(from, to)), 'walk', time))
-  ) {
-    return of([itinerary(timedLegs(rented, time))]);
-  }
-  const along = (path: Path): Itinerary => itinerary(legAlong(mode)(path));
-  const [first, ...others] = pathsBetween(from, to);
-  return of([along(first), ...others.map(along)]);
-};
+const directly =
+  (traffic: Traffic | undefined): Plan =>
+  (from, to, mode, time): Observable<Itineraries> => {
+    const itinerary = itineraryOf(mode, time, traffic);
+    if (mode === 'transit') {
+      return of([itinerary(transitBetween(from, to))]);
+    }
+    const rented = mode === 'bike' && time.rental === true ? rentalLegs(from, to) : undefined;
+    if (
+      rented !== undefined &&
+      Math.round(minutesOf(rented, mode, time)) <= Math.round(minutesOf(legAlong('walk')(eastFirst(from, to)), 'walk', time))
+    ) {
+      return of([itinerary(timedLegs(rented, time))]);
+    }
+    const along = (path: Path): Itinerary => itinerary(legAlong(mode)(path));
+    const [first, ...others] = pathsBetween(from, to);
+    return of([along(first), ...others.map(along)]);
+  };
 
 const ownBike = ({ rental: _, ...query }: PlanQuery): PlanQuery => query;
 
-const staircaseEngine: Plan = (from, to, mode, query): Observable<Itineraries> =>
-  query.via === undefined
-    ? directly(from, to, mode, query)
-    : throughStop(directly)({ from, via: query.via, to }, mode, ownBike(query));
+const trafficOf = (from: Coordinates, to: Coordinates, mode: Mode, query: PlanQuery): Traffic | undefined => {
+  if (mode !== 'car') {
+    return undefined;
+  }
+  const [first, ...others] = query.via === undefined ? [from, to] : [from, query.via, to];
+  const { metres } = others.reduce(
+    (along, point) => ({ metres: along.metres + lengthAlong(eastFirst(along.last, point)), last: point }),
+    { metres: 0, last: first }
+  );
+  const freeFlowing = (metres / metresPerMinute('car', query)) * MILLISECONDS_PER_MINUTE;
+  return trafficBetween(from, to, new Date(query.arriveBy ? query.at.getTime() - freeFlowing : query.at.getTime()));
+};
+
+const staircaseEngine: Plan = (from, to, mode, query): Observable<Itineraries> => {
+  const plan = directly(trafficOf(from, to, mode, query));
+  return query.via === undefined
+    ? plan(from, to, mode, query)
+    : throughStop(plan)({ from, via: query.via, to }, mode, ownBike(query));
+};
 
 export { staircaseEngine };

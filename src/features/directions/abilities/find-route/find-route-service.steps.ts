@@ -1,7 +1,7 @@
 import { type DataTable, Given, type World } from '@cucumber/cucumber';
 import { type Observable, of, throwError } from 'rxjs';
 import type { Mode } from '../../domain/mode';
-import type { Itineraries, Itinerary, Leg, PlanQuery } from './domain/itinerary';
+import type { Itineraries, Itinerary, Leg, PlanQuery, Traffic } from './domain/itinerary';
 import type { Coordinates } from './domain/trip';
 
 type Timed = { readonly minutes: number; readonly metres: number };
@@ -11,6 +11,7 @@ type ServiceWorld = World & {
   several?: Partial<Record<Mode, readonly [Timed, ...Timed[]]>> | undefined;
   asked?: readonly { readonly mode: Mode; readonly query: PlanQuery }[];
   rentals?: 'useless' | 'down';
+  traffic?: Traffic;
 };
 
 const DEPARTURE: Date = new Date('2026-12-07T14:00:00Z');
@@ -52,7 +53,8 @@ const itinerary =
         departure: new Date(departure),
         arrival: new Date(departure + minutes * MINUTE),
         distance,
-        ...legsThrough(mode, from, to, kept)
+        ...legsThrough(mode, from, to, kept),
+        ...(mode === 'car' && world.traffic !== undefined ? { traffic: world.traffic } : {})
       };
     };
     const [first, ...others] = world.several?.[mode] ?? [{ minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }];

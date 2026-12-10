@@ -106,3 +106,15 @@ describe('a fake route through a stop', () => {
     expect(routeOf(plan)?.distance).toBe(200);
   });
 });
+
+describe('the traffic of a fake route through a stop', () => {
+  it('tells the traffic of its first leg', () => {
+    const plan: Plan = (start, end, _, query) =>
+      of([{ ...tenMinutes(start, end, query), traffic: { kind: 'usual', level: 'heavy', hour: query.at } }]);
+    expect(routeOf(plan)?.traffic).toEqual({ kind: 'usual', level: 'heavy', hour: NOW });
+  });
+
+  it('says nothing of the traffic its legs say nothing of', () => {
+    expect(routeOf(walking([]))).not.toHaveProperty('traffic');
+  });
+});
