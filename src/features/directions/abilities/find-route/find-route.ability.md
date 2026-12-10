@@ -216,6 +216,7 @@
 ### Scenario: A Vélib' route has no other route
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor last chose the "bike"
 - And the routes by bike take:
   | minutes | metres |
   | 24 | 5000 |
