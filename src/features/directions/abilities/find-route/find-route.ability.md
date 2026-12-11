@@ -632,6 +632,7 @@
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the transit modes chosen are "subway, rail, tram, bus"
 - And the routes by transit are asked by "subway, rail, tram, bus"
+
 ### Scenario: Removing a mode asks the routes without it
 
 - Given the visitor last chose the "transit"
@@ -644,6 +645,7 @@
 - And the visitor removes the transit mode "bus"
 - Then the transit modes chosen are "subway, rail, tram"
 - And the routes by transit are asked by "subway, rail, tram"
+
 ### Scenario: The last mode chosen cannot be removed
 
 - Given the visitor last chose the "transit"
@@ -658,6 +660,7 @@
 - And the visitor removes the transit mode "tram"
 - And the visitor removes the transit mode "bus"
 - Then the transit modes chosen are "bus"
+
 ### Scenario: A mode removed can be chosen again
 
 - Given the visitor last chose the "transit"
@@ -670,6 +673,7 @@
 - And the visitor removes the transit mode "bus"
 - And the visitor chooses the transit mode "bus" again
 - Then the transit modes chosen are "subway, rail, tram, bus"
+
 ### Scenario: The modes stay chosen at another time
 
 - Given the visitor last chose the "transit"
@@ -682,6 +686,7 @@
 - And the visitor removes the transit mode "bus"
 - And the visitor chooses to leave at "2026-12-07T18:30Z"
 - Then the transit modes chosen are "subway, rail, tram"
+
 ### Scenario: Every mode is chosen again for a new trip
 
 - Given the visitor last chose the "transit"
@@ -694,6 +699,7 @@
 - And the visitor removes the transit mode "bus"
 - And the visitor asks for directions to "Fromagerie Soleil" at longitude 2.37 and latitude 48.87
 - Then the transit modes chosen are "subway, rail, tram, bus"
+
 ### Scenario: Another choice of modes comes back to the first proposal
 
 - Given the visitor last chose the "transit"
