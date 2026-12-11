@@ -42,7 +42,7 @@
       {#if pill.pressed}
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10" /></svg>
       {/if}
-      {pill.name}
+      <span>{pill.name}</span>
     </button>
   {/each}
   {#if chosen.length === 1}
