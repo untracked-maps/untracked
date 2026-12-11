@@ -1,3 +1,19 @@
+# [1.70.0](https://github.com/untracked-maps/untracked/compare/v1.69.0...v1.70.0) (2026-12-11)
+
+### Bug Fixes
+
+* read a proposal in the order of the examples ([7496764](https://github.com/untracked-maps/untracked/commit/74967644e971825962aa6add40484a4fbcb838bf)), closes [#374](https://github.com/untracked-maps/untracked/issues/374)
+* start the fake bus and tram from stops of their own ([c2aefb7](https://github.com/untracked-maps/untracked/commit/c2aefb7e83bd18dfce0925483a945def63eb6c10))
+
+### Features
+
+* group the routes by transit into proposals of lines ([ddc1cc9](https://github.com/untracked-maps/untracked/commit/ddc1cc9533a423abf6f311f4224243e4059563cf))
+* show the proposals by transit as cards to choose from ([7315710](https://github.com/untracked-maps/untracked/commit/7315710f7e05543ad6564d332959440ae8e97b09))
+
+### Performance Improvements
+
+* load the cards of the proposals on demand ([745f0fe](https://github.com/untracked-maps/untracked/commit/745f0fe2cd95a75d0c53b8041a31ee957d6bd223))
+
 # [1.69.0](https://github.com/untracked-maps/untracked/compare/v1.68.0...v1.69.0) (2026-12-10)
 
 ### Features
