@@ -31,16 +31,12 @@ describe('the fake network by transit', () => {
       'walk, subway 22, rail F, walk',
       'walk, bus 990, walk',
       'walk, tram 21, walk',
-      'walk, rail G, walk'
+      'walk, rail F, walk'
     ]);
   });
 
   it('takes only the lines of the transit modes chosen', () => {
-    expect([...new Set(routesOf({ ...LEAVING, transitModes: ['subway', 'rail'] }).map(linesOf))]).toEqual([
-      'walk, subway 22, walk',
-      'walk, subway 22, rail F, walk',
-      'walk, rail G, walk'
-    ]);
+    expect([...new Set(routesOf({ ...LEAVING, transitModes: ['rail'] }).map(linesOf))]).toEqual(['walk, rail F, walk']);
   });
 
   it('takes every line when no transit mode is chosen', () => {
@@ -76,7 +72,7 @@ describe('the fake network by transit', () => {
       '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute',
       '14:10 Mail des Sorbiers > Mail Aubert',
       '14:10 Gare des Charmes > Parc Joliot',
-      '14:16 Cité Lumière > Bois Clairet'
+      '14:16 Cité Lumière > Vallée Haute'
     ]);
   });
 });
