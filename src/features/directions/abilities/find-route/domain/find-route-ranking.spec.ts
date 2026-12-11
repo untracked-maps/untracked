@@ -1,7 +1,7 @@
 import { from, NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type Directions, findRoute } from './find-route';
-import type { Itinerary, LineKind } from './itinerary';
+import type { Itinerary, LineKind, PlanQuery } from './itinerary';
 import type { Trip } from './trip';
 
 const START = { longitude: 2.35, latitude: 48.85 };
@@ -36,11 +36,11 @@ const itineraryOf = ([leaves, takes, lines]: Row): Itinerary => {
 
 const QUIET = { ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, times: NEVER, stopRemovals: NEVER };
 
-type Choices = { readonly arriving?: boolean; readonly kinds?: Observable<LineKind> };
+type Choices = { readonly arriving?: boolean; readonly kinds?: Observable<LineKind>; readonly asked?: PlanQuery[] };
 
 const shownBy = (
   [first, ...others]: readonly [Row, ...Row[]],
-  { arriving = false, kinds = NEVER }: Choices = {}
+  { arriving = false, kinds = NEVER, asked = [] }: Choices = {}
 ): Directions => {
   const trip: Trip = { from: { kind: 'point', name: 'Ici', at: START }, to: { kind: 'point', name: 'Là', at: END } };
   const shown: Directions[] = [];
@@ -49,7 +49,10 @@ const shownBy = (
     keptMode: () => of(undefined),
     locate: () => NEVER,
     now: () => AT,
-    plan: () => of([itineraryOf(first), ...others.map(itineraryOf)])
+    plan: (_from, _to, _mode, query) => {
+      asked.push(query);
+      return of([itineraryOf(first), ...others.map(itineraryOf)]);
+    }
   })({
     ...QUIET,
     lineKinds: kinds,
@@ -83,6 +86,28 @@ describe('the order of the proposals by transit', () => {
         ])
       )
     ).toEqual(['21 22 earliest', '21 simplest', '3', '990']);
+  });
+
+  it('puts first the earliest of two proposals of the same cost', () => {
+    expect(
+      linesShown(
+        shownBy([
+          [0, 25, 'm21'],
+          [0, 20, 'm21 m22']
+        ])
+      )
+    ).toEqual(['21 22 earliest', '21 simplest']);
+  });
+
+  it('puts first the earliest of two proposals of the same cost whatever their order', () => {
+    expect(
+      linesShown(
+        shownBy([
+          [0, 20, 'm21 m22'],
+          [0, 25, 'm21']
+        ])
+      )
+    ).toEqual(['21 22 earliest', '21 simplest']);
   });
 
   it('puts first the latest departure when arriving at a time', () => {
@@ -151,6 +176,12 @@ describe('the transit modes chosen', () => {
 
   it('keep the last mode', () => {
     expect(kindsShown(shownBy([[0, 23, 'm21']], { kinds: from(['subway', 'rail', 'tram', 'bus'] as const) }))).toEqual(['bus']);
+  });
+
+  it('are asked of the service by transit', () => {
+    const asked: PlanQuery[] = [];
+    shownBy([[0, 23, 'm21']], { kinds: of('bus'), asked });
+    expect(asked.findLast(({ transitModes }) => transitModes !== undefined)?.transitModes).toEqual(['subway', 'rail', 'tram']);
   });
 
   it('take back a mode chosen again, in their order', () => {

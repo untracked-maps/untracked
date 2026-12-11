@@ -136,7 +136,7 @@ const patternsOf = ({ from, to, seed }: Trip): readonly [Pattern, ...Pattern[]] 
     ],
     along(picked(BUSES, seed), BUS_STOP),
     along(picked(TRAMS, seed), TRAM_STOP),
-    along(picked(RAILS, seed + 1), TRAIN_STOP)
+    along(picked(RAILS, seed), TRAIN_STOP)
   ];
 };
 

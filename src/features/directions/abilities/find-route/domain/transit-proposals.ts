@@ -22,7 +22,7 @@ const sameLines = (one: Itinerary, other: Itinerary): boolean => keysOf(one).joi
 
 const takesLineAgain = (route: Itinerary): boolean => new Set(keysOf(route)).size < keysOf(route).length;
 
-const transfersOf = (route: Itinerary): number => linesOf(route).length - 1;
+const ridesOf = (route: Itinerary): number => linesOf(route).length;
 
 const minuteOf = (time: Date): number => Math.floor(time.getTime() / MINUTE);
 
@@ -35,7 +35,7 @@ const byRank =
   (arriveBy: boolean) =>
   (one: Itinerary, other: Itinerary): number => {
     const earliness = earlinessOf(arriveBy);
-    const cost = (route: Itinerary): number => earliness(route) + MINUTES_A_TRANSFER_SAVES * transfersOf(route);
+    const cost = (route: Itinerary): number => earliness(route) + MINUTES_A_TRANSFER_SAVES * ridesOf(route);
     return cost(one) - cost(other) || earliness(one) - earliness(other);
   };
 
@@ -47,9 +47,9 @@ const bestOf = (routes: readonly Itinerary[], score: (route: Itinerary) => numbe
 
 const labelsOf = (routes: readonly Itinerary[], arriveBy: boolean): ReadonlyMap<number, Label> => {
   const first = bestOf(routes, arriveBy ? minutesOf : earlinessOf(false));
-  const simplest = bestOf(routes, transfersOf);
+  const simplest = bestOf(routes, ridesOf);
   return new Map<number, Label>([
-    ...(simplest === first ? [] : [[simplest, 'simplest'] as const]),
+    [simplest, 'simplest'],
     [first, arriveBy ? 'fastest' : 'earliest']
   ]);
 };
