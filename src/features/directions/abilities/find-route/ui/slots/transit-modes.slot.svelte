@@ -54,7 +54,7 @@
   .modes {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.375rem;
     min-inline-size: 0;
     padding: 0;
     margin-block: var(--space-2);
@@ -63,10 +63,10 @@
 
   button {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: 0.125rem;
     align-items: center;
     min-block-size: 2.75rem;
-    padding: 0 var(--space-3);
+    padding: 0 0.625rem;
     font: inherit;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
@@ -104,8 +104,8 @@
   }
 
   svg {
-    inline-size: 1rem;
-    block-size: 1rem;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
     fill: none;
     stroke: currentcolor;
     stroke-width: 2.5;
