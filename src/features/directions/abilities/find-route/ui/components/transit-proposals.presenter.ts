@@ -61,8 +61,7 @@ const chainOf = ({ legs }: Itinerary, words: ProposalWords): readonly Link[] =>
     return mode === 'walk' ? [{ kind: 'walk' }] : [];
   });
 
-const listOf = (items: readonly string[], locale: string): string =>
-  new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+const listOf = (items: readonly string[], locale: string): string => new Intl.ListFormat(locale).format(items);
 
 const leavingText = (station: string, minutes: readonly number[], words: ProposalWords, locale: string): string => {
   const [first = 0, ...later] = minutes;

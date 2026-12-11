@@ -146,10 +146,14 @@ describe('the departures of a proposal by transit', () => {
 
   it('give the times the line passes when the trip has a time', () => {
     expect(
-      cardsOf([proposalOf(0, routeOf(1, rideOn('tram', '21', 4)), routeOf(7, rideOn('tram', '21', 10)))], undefined, {
-        kind: 'leave',
-        at: at(60)
-      })[0]?.departures
+      cardsOf(
+        [proposalOf(0, routeOf(1, rideOn('tram', '21', 4), rideOn('bus', '990', 9)), routeOf(7, rideOn('tram', '21', 10)))],
+        undefined,
+        {
+          kind: 'leave',
+          at: at(60)
+        }
+      )[0]?.departures
     ).toBe('Lilas: 14:04 and 14:10');
   });
 
