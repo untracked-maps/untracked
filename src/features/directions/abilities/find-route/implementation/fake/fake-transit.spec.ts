@@ -25,13 +25,26 @@ const ridesOf = ({ legs }: Itinerary): string =>
 const timesOf = ({ departure, arrival }: Itinerary): string => `${clock(departure)} → ${clock(arrival)}`;
 
 describe('the fake network by transit', () => {
-  it('takes four combinations of lines', () => {
+  it('takes five combinations of lines', () => {
     expect([...new Set(routesOf().map(linesOf))]).toEqual([
       'walk, subway 22, walk',
       'walk, subway 22, rail F, walk',
       'walk, bus 990, walk',
-      'walk, tram 21, walk'
+      'walk, tram 21, walk',
+      'walk, rail G, walk'
     ]);
+  });
+
+  it('takes only the lines of the transit modes chosen', () => {
+    expect([...new Set(routesOf({ ...LEAVING, transitModes: ['subway', 'rail'] }).map(linesOf))]).toEqual([
+      'walk, subway 22, walk',
+      'walk, subway 22, rail F, walk',
+      'walk, rail G, walk'
+    ]);
+  });
+
+  it('takes every line when no transit mode is chosen', () => {
+    expect(routesOf({ ...LEAVING, transitModes: [] })).toHaveLength(15);
   });
 
   it('picks other lines for another trip', () => {
@@ -53,7 +66,7 @@ describe('the fake network by transit', () => {
     );
   });
 
-  it('rides the bus and the tram from stops of their own', () => {
+  it('rides the bus, the tram and the direct train from stops of their own', () => {
     expect(
       routesOf()
         .map(ridesOf)
@@ -62,7 +75,8 @@ describe('the fake network by transit', () => {
       '14:10 Square Aubépine > Les Marronniers',
       '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute',
       '14:10 Mail des Sorbiers > Mail Aubert',
-      '14:10 Gare des Charmes > Parc Joliot'
+      '14:10 Gare des Charmes > Parc Joliot',
+      '14:16 Cité Lumière > Bois Clairet'
     ]);
   });
 });

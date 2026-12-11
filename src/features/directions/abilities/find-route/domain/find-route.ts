@@ -14,7 +14,7 @@ import {
 } from 'rxjs';
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
-import type { Plan } from './itinerary';
+import { LINE_KINDS, type LineKind, type Plan } from './itinerary';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
 import { routesBetween } from './routes-between';
 import type { Coordinates, Endpoint, Field, Trip } from './trip';
@@ -43,6 +43,7 @@ type FindRouteInputs = TripEdits & {
   readonly bikes: Observable<Bike>;
   readonly names: Observable<NamedPoint>;
   readonly ranks: Observable<number>;
+  readonly lineKinds: Observable<LineKind>;
 };
 
 type NamedPoint = {
@@ -58,7 +59,7 @@ type Shown =
 type Directions =
   | { readonly kind: 'closed' }
   | (Exclude<Shown, { readonly kind: 'routed' }> & { readonly mode: Mode })
-  | (Routed & { readonly bike: Bike });
+  | (Routed & { readonly bike: Bike; readonly lineKinds: readonly LineKind[] });
 
 const CLOSED: Directions = { kind: 'closed' };
 
@@ -84,8 +85,10 @@ const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
   }
 });
 
+type Choosing = { readonly bike$: Observable<Bike>; readonly kinds$: Observable<readonly LineKind[]> };
+
 const directionsOf =
-  (ports: FindRoutePorts, bike$: Observable<Bike>) =>
+  (ports: FindRoutePorts, choosing: Choosing) =>
   ({ trip, ends }: TripEnds): Observable<Shown> => {
     if (ends === 'locating') {
       return of({ kind: 'locating', trip });
@@ -93,30 +96,42 @@ const directionsOf =
     if (typeof ends === 'string') {
       return of({ kind: 'start-needed', trip, field: ends });
     }
-    return routesBetween(ports, bike$)(ends, trip.when).pipe(map((routes) => ({ kind: 'routed', trip, routes })));
+    return routesBetween(ports, choosing)(ends, trip.when).pipe(map((routes) => ({ kind: 'routed', trip, routes })));
   };
 
-type ChosenBike = Chosen & { readonly bike: Bike };
+type ChosenBike = Chosen & { readonly bike: Bike; readonly kinds: readonly LineKind[] };
 
 const directionsWith = (shown: Shown, chosen: ChosenBike): Directions =>
   shown.kind === 'routed'
-    ? { ...chosenIn(shown.trip, shown.routes, chosen), bike: chosen.bike }
+    ? { ...chosenIn(shown.trip, shown.routes, chosen), bike: chosen.bike, lineKinds: chosen.kinds }
     : { ...shown, mode: chosen.mode };
 
 const choicesOf = (
   mode$: Observable<Mode>,
-  bike$: Observable<Bike>,
+  { bike$, kinds$ }: Choosing,
   trip$: Observable<Trip>,
   ranks: Observable<number>
 ): Observable<ChosenBike> =>
-  combineLatest([mode$, bike$, trip$]).pipe(
-    switchMap(([mode, bike]) =>
+  combineLatest([mode$, bike$, kinds$, trip$]).pipe(
+    switchMap(([mode, bike, kinds]) =>
       ranks.pipe(
         startWith(0),
-        map((rank): ChosenBike => ({ mode, rank, bike }))
+        map((rank): ChosenBike => ({ mode, rank, bike, kinds }))
       )
     )
   );
+
+const toggled = (kinds: readonly LineKind[], kind: LineKind): readonly LineKind[] => {
+  if (!kinds.includes(kind)) {
+    return LINE_KINDS.filter((each) => each === kind || kinds.includes(each));
+  }
+  return kinds.length === 1 ? kinds : kinds.filter((each) => each !== kind);
+};
+
+const choosingOf = (lineKinds: Observable<LineKind>, bike$: Observable<Bike>): Choosing => ({
+  bike$,
+  kinds$: lineKinds.pipe(scan(toggled, LINE_KINDS), startWith(LINE_KINDS), shareReplay(1))
+});
 
 type Kept = { readonly mode$: Observable<Mode>; readonly bike$: Observable<Bike> };
 
@@ -124,6 +139,7 @@ const openedWith =
   (ports: FindRoutePorts, inputs: FindRouteInputs, kept: Kept) =>
   ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
     const { modes, names, ranks } = inputs;
+    const choosing = choosingOf(inputs.lineKinds, kept.bike$);
     const mode$ = mode === undefined ? kept.mode$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
     const trip$ = edited(timed(opened, opened.when, ports.now()), inputs, ports.now).pipe(shareReplay(1));
@@ -131,11 +147,11 @@ const openedWith =
       switchMap((trip) =>
         needsPosition(trip) ? position$.pipe(map((position) => endsOf(trip, position))) : of(endsOf(trip, 'lost'))
       ),
-      switchMap(directionsOf(ports, kept.bike$))
+      switchMap(directionsOf(ports, choosing))
     );
     return combineLatest([
       shown$,
-      choicesOf(mode$, kept.bike$, trip$, ranks),
+      choicesOf(mode$, choosing, trip$, ranks),
       names.pipe(
         scan((all: readonly NamedPoint[], named: NamedPoint): readonly NamedPoint[] => [named, ...all], []),
         startWith([])

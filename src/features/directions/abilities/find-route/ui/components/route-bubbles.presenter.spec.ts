@@ -69,6 +69,7 @@ const routed = (
 ): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   mode: 'walk',
   trip: TRIP,
   routes: { walk: chosen },

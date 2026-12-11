@@ -1,7 +1,7 @@
 import { catchError, defer, map, merge, type Observable, of, scan, startWith, switchMap, take } from 'rxjs';
 import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
 import { MODES, type Mode } from '../../../domain/mode';
-import type { Itineraries, Plan, PlanQuery } from './itinerary';
+import type { Itineraries, LineKind, Plan, PlanQuery } from './itinerary';
 import type { Found, WithoutRental } from './route-choice';
 import type { TripTime } from './trip';
 import { planTimeOf } from './trip-edits';
@@ -10,6 +10,8 @@ import type { Ends } from './trip-ends';
 type PlanPorts = { readonly plan: Plan; readonly now: () => Date };
 
 type Asked = (mode: Mode, query: PlanQuery) => Observable<Itineraries>;
+
+type Chosen = { readonly bike$: Observable<Bike>; readonly kinds$: Observable<readonly LineKind[]> };
 
 const withSpeed = (query: PlanQuery, bike: Bike): PlanQuery => {
   const cyclingSpeed = cyclingSpeedOf(bike);
@@ -44,7 +46,7 @@ const bikeFound =
       : asked('bike', withSpeed(query, bike)).pipe(map((found): Found => ({ bike: found, withoutRental: undefined })));
 
 const routesBetween =
-  ({ plan, now }: PlanPorts, bike$: Observable<Bike>) =>
+  ({ plan, now }: PlanPorts, { bike$, kinds$ }: Chosen) =>
   ({ from, via, to }: Ends, when: TripTime | undefined): Observable<Found> => {
     const time = planTimeOf(when, now);
     const query = via === undefined ? time : { ...time, via };
@@ -53,10 +55,13 @@ const routesBetween =
         take(1),
         map((itineraries): Itineraries => (modeQuery.via === undefined ? itineraries : [itineraries[0]]))
       );
-    const foundBy = (mode: Mode): Observable<Found> =>
-      mode === 'bike'
-        ? bike$.pipe(switchMap(bikeFound(asked, query)))
-        : asked(mode, query).pipe(map((found): Found => ({ [mode]: found })));
+    const foundBy = (mode: Mode): Observable<Found> => {
+      if (mode === 'bike') {
+        return bike$.pipe(switchMap(bikeFound(asked, query)));
+      }
+      const asking = mode === 'transit' ? kinds$.pipe(map((transitModes) => ({ ...query, transitModes }))) : of(query);
+      return asking.pipe(switchMap((modeQuery) => asked(mode, modeQuery).pipe(map((found): Found => ({ [mode]: found })))));
+    };
     return merge(...MODES.map(foundBy)).pipe(
       scan((routes: Found, found: Found): Found => ({ ...routes, ...found }), {}),
       startWith({})

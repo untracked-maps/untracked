@@ -38,6 +38,7 @@ const route = (traffic?: Traffic): Itinerary => ({
 const driving = (car: Itinerary, mode: Mode = 'car'): Directions => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   mode,
   trip: {
     from: { kind: 'position' },

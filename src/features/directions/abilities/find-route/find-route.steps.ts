@@ -4,6 +4,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import type { Bike } from '../../domain/bike';
 import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
+import type { LineKind } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
 import { DEPARTURE, itinerary, MINUTE, type ServiceWorld } from './find-route-service.steps';
 
@@ -22,6 +23,7 @@ type FindRouteWorld = ServiceWorld & {
   bikes: Subject<Bike>;
   names: Subject<NamedPoint>;
   ranks: Subject<number>;
+  lineKinds: Subject<LineKind>;
   times: Subject<TripTime | undefined>;
   stopRemovals: Subject<void>;
   now?: Date;
@@ -29,15 +31,18 @@ type FindRouteWorld = ServiceWorld & {
 };
 
 const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
-  world.trips = trips;
-  world.ends = new Subject<ChosenEnd>();
-  world.swaps = new Subject<void>();
-  world.modes = new Subject<Mode>();
-  world.bikes = new Subject<Bike>();
-  world.names = new Subject<NamedPoint>();
-  world.ranks = new Subject<number>();
-  world.times = new Subject<TripTime | undefined>();
-  world.stopRemovals = new Subject<void>();
+  Object.assign(world, {
+    trips,
+    ends: new Subject<ChosenEnd>(),
+    swaps: new Subject<void>(),
+    modes: new Subject<Mode>(),
+    bikes: new Subject<Bike>(),
+    names: new Subject<NamedPoint>(),
+    ranks: new Subject<number>(),
+    lineKinds: new Subject<LineKind>(),
+    times: new Subject<TripTime | undefined>(),
+    stopRemovals: new Subject<void>()
+  });
   watched(world, trips);
 };
 
@@ -56,6 +61,7 @@ const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undef
     bikes: world.bikes,
     names: world.names,
     ranks: world.ranks,
+    lineKinds: world.lineKinds,
     times: world.times,
     stopRemovals: world.stopRemovals
   }).subscribe((directions) => {

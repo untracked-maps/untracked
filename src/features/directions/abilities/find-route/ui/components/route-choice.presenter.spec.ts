@@ -47,6 +47,7 @@ const OTHER = routeOf(21);
 const withOther = (compared: Compared, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   mode: 'walk',
   trip,
   routes: { walk: CHOSEN },

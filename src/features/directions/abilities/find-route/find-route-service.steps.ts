@@ -103,11 +103,18 @@ const plainItinerary =
     return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
   };
 
+const transitAsked =
+  (world: ServiceWorld, routes: readonly [TransitRoute, ...TransitRoute[]]) =>
+  (from: Coordinates, to: Coordinates, query: PlanQuery): Observable<Itineraries> => {
+    world.asked = [...(world.asked ?? []), { mode: 'transit', query }];
+    return of(transitRoutes(routes, from, to, query.at));
+  };
+
 const itinerary =
   (world: ServiceWorld) =>
   (from: Coordinates, to: Coordinates, mode: Mode, query: PlanQuery): Observable<Itineraries> =>
     mode === 'transit' && world.transit !== undefined
-      ? of(transitRoutes(world.transit, from, to, query.at))
+      ? transitAsked(world, world.transit)(from, to, query)
       : plainItinerary(world)(from, to, mode, query);
 
 const routesTake = (mode: Mode) =>

@@ -1,33 +1,77 @@
-import type { Itineraries, Itinerary, Line } from './itinerary';
+import { type Itineraries, type Itinerary, type Line, minutesOf } from './itinerary';
+
+type Label = 'earliest' | 'fastest' | 'simplest';
 
 type Proposal = {
   readonly rank: number;
   readonly route: Itinerary;
   readonly departures: Itineraries;
+  readonly label?: Label;
 };
 
 const PROPOSALS_AT_MOST = 4;
 const NEXT_DEPARTURES_AT_MOST = 2;
+const MINUTES_A_TRANSFER_SAVES = 5;
+const MINUTE = 60_000;
 
 const linesOf = ({ legs }: Itinerary): readonly Line[] => legs.flatMap(({ ride }) => (ride === undefined ? [] : [ride.line]));
 
-const keyOf = (route: Itinerary): string => JSON.stringify(linesOf(route).map(({ kind, name }) => [kind, name]));
+const keysOf = (route: Itinerary): readonly string[] => linesOf(route).map(({ kind, name }) => `${kind} ${name}`);
 
-const sameLines = (one: Itinerary, other: Itinerary): boolean => keyOf(one) === keyOf(other);
+const sameLines = (one: Itinerary, other: Itinerary): boolean => keysOf(one).join('>') === keysOf(other).join('>');
 
-const proposalsAmong = (routes: Itineraries): readonly Proposal[] => {
-  const ridden = routes.filter((route) => linesOf(route).length > 0);
-  return ridden
-    .filter((route, index) => ridden.findIndex((other) => sameLines(other, route)) === index)
-    .slice(0, PROPOSALS_AT_MOST)
-    .map((route, rank) => ({
-      rank,
-      route,
-      departures: [
-        route,
-        ...ridden.filter((other) => other !== route && sameLines(other, route)).slice(0, NEXT_DEPARTURES_AT_MOST)
-      ]
-    }));
+const takesLineAgain = (route: Itinerary): boolean => new Set(keysOf(route)).size < keysOf(route).length;
+
+const transfersOf = (route: Itinerary): number => linesOf(route).length - 1;
+
+const minuteOf = (time: Date): number => Math.floor(time.getTime() / MINUTE);
+
+const earlinessOf =
+  (arriveBy: boolean) =>
+  ({ departure, arrival }: Itinerary): number =>
+    arriveBy ? -minuteOf(departure) : minuteOf(arrival);
+
+const byRank =
+  (arriveBy: boolean) =>
+  (one: Itinerary, other: Itinerary): number => {
+    const earliness = earlinessOf(arriveBy);
+    const cost = (route: Itinerary): number => earliness(route) + MINUTES_A_TRANSFER_SAVES * transfersOf(route);
+    return cost(one) - cost(other) || earliness(one) - earliness(other);
+  };
+
+const bestOf = (routes: readonly Itinerary[], score: (route: Itinerary) => number): number => {
+  const scores = routes.map(score);
+  const best = Math.min(...scores);
+  return scores.some((each) => each > best) ? scores.indexOf(best) : -1;
 };
 
-export { type Proposal, proposalsAmong };
+const labelsOf = (routes: readonly Itinerary[], arriveBy: boolean): ReadonlyMap<number, Label> => {
+  const first = bestOf(routes, arriveBy ? minutesOf : earlinessOf(false));
+  const simplest = bestOf(routes, transfersOf);
+  return new Map<number, Label>([
+    ...(simplest === first ? [] : [[simplest, 'simplest'] as const]),
+    [first, arriveBy ? 'fastest' : 'earliest']
+  ]);
+};
+
+const firstsOf = (ridden: readonly Itinerary[]): readonly Itinerary[] => {
+  const firsts = ridden.filter((route, index) => ridden.findIndex((other) => sameLines(other, route)) === index);
+  const once = firsts.filter((route) => !takesLineAgain(route));
+  return once.length > 0 ? once : firsts;
+};
+
+const proposalsAmong = (routes: Itineraries, arriveBy: boolean): readonly Proposal[] => {
+  const ridden = routes.filter((route) => linesOf(route).length > 0);
+  const ranked = firstsOf(ridden).toSorted(byRank(arriveBy)).slice(0, PROPOSALS_AT_MOST);
+  const labels = labelsOf(ranked, arriveBy);
+  return ranked.map((route, rank) => {
+    const label = labels.get(rank);
+    const departures: Itineraries = [
+      route,
+      ...ridden.filter((other) => other !== route && sameLines(other, route)).slice(0, NEXT_DEPARTURES_AT_MOST)
+    ];
+    return label === undefined ? { rank, route, departures } : { rank, route, departures, label };
+  });
+};
+
+export { type Label, type Proposal, proposalsAmong };

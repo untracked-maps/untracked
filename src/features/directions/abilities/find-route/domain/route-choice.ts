@@ -78,8 +78,8 @@ const choiceAmong = (routes: Itineraries, rank: number): RouteChoice => {
   };
 };
 
-const proposalAmong = (routes: Itineraries, rank: number): RouteChoice => {
-  const proposals = proposalsAmong(routes);
+const proposalAmong = (routes: Itineraries, rank: number, arriveBy: boolean): RouteChoice => {
+  const proposals = proposalsAmong(routes, arriveBy);
   return {
     route: (proposals.find((proposal) => proposal.rank === rank) ?? proposals[0])?.route ?? routes[0],
     fastest: false,
@@ -88,13 +88,15 @@ const proposalAmong = (routes: Itineraries, rank: number): RouteChoice => {
   };
 };
 
-const choiceOf = (mode: Mode, routes: Itineraries, rank: number): RouteChoice =>
-  mode === 'transit' ? proposalAmong(routes, rank) : choiceAmong(routes, rank);
+const choiceOf = (mode: Mode, routes: Itineraries, rank: number, arriveBy: boolean): RouteChoice =>
+  mode === 'transit' ? proposalAmong(routes, rank, arriveBy) : choiceAmong(routes, rank);
 
 const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => {
   const entries = MODES.flatMap((each) => {
     const found = routes[each];
-    return found === undefined ? [] : [{ mode: each, choice: choiceOf(each, found, each === mode ? rank : 0) }];
+    return found === undefined
+      ? []
+      : [{ mode: each, choice: choiceOf(each, found, each === mode ? rank : 0, trip.when?.kind === 'arrive') }];
   });
   const shown = entries.find((entry) => entry.mode === mode)?.choice;
   return {

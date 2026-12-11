@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary } from '../../domain/itinerary';
+import { type Itinerary, LINE_KINDS } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import { stepsOf } from './route-steps.presenter';
 import { routeWords } from './route-words.presenter';
@@ -23,6 +23,7 @@ const WITH_STEPS: Itinerary = {
 const routedWith = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: LINE_KINDS,
   mode: 'walk',
   trip,
   routes: { walk },
