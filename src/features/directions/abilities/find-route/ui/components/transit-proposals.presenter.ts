@@ -1,7 +1,7 @@
 import type { DurationWords } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, LineKind, Ride } from '../../domain/itinerary';
-import type { Proposal } from '../../domain/transit-proposals';
+import type { Label, Proposal } from '../../domain/transit-proposals';
 import { durationText } from './directions.presenter';
 import { clockText } from './trip-time.presenter';
 
@@ -13,6 +13,8 @@ type ProposalWords = DurationWords & {
   readonly followedBy: (first: string, next: string) => string;
   readonly span: (start: string, end: string) => string;
   readonly card: (duration: string, start: string, end: string, lines: string) => string;
+  readonly labels: Readonly<Record<Label, () => string>>;
+  readonly labelled: (label: string, card: string) => string;
   readonly leavesIn: (station: string, minutes: string) => string;
   readonly leavesNow: (station: string) => string;
   readonly leavesNowThen: (station: string, minutes: string) => string;
@@ -37,6 +39,7 @@ type ProposalCard = {
   readonly duration: string;
   readonly times: string;
   readonly departures: string;
+  readonly badge: string;
   readonly label: string;
 };
 
@@ -95,11 +98,21 @@ const departuresText = (proposal: Proposal, words: ProposalWords, clock: Clock):
     : busText(ride, proposal, words, clock);
 };
 
+const linesText = (route: Itinerary, words: ProposalWords): string =>
+  ridesOf(route)
+    .map((ride) => badgeOf(ride, words).spoken)
+    .reduce((all, line) => (all === '' ? line : words.followedBy(all, line)), '');
+
+const badgeText = ({ label }: Proposal, words: ProposalWords): string => (label === undefined ? '' : words.labels[label]());
+
+const labelledText = (badge: string, card: string, words: ProposalWords): string =>
+  badge === '' ? card : words.labelled(badge, card);
+
 const cardOf =
   (chosen: Itinerary | undefined, timed: boolean, words: ProposalWords, clock: Clock) =>
   (proposal: Proposal): ProposalCard => {
     const { route } = proposal;
-    const spoken = ridesOf(route).map((ride) => badgeOf(ride, words).spoken);
+    const badge = badgeText(proposal, words);
     const start = clockText(route.departure, clock.locale, clock.timeZone);
     const end = clockText(route.arrival, clock.locale, clock.timeZone);
     const duration = durationText(route, words);
@@ -110,12 +123,8 @@ const cardOf =
       duration,
       times: words.span(start, end),
       departures: departuresText(proposal, words, { ...clock, timed }),
-      label: words.card(
-        duration,
-        start,
-        end,
-        spoken.reduce((all, line) => (all === '' ? line : words.followedBy(all, line)), '')
-      )
+      badge,
+      label: labelledText(badge, words.card(duration, start, end, linesText(route, words)), words)
     };
   };
 

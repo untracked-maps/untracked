@@ -10,7 +10,9 @@
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
+  import type { LineKind } from '../../domain/itinerary';
   import type { WithoutRental } from '../../domain/route-choice';
+  import type { Label } from '../../domain/transit-proposals';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
   import { tabsOf } from '../components/directions.presenter';
@@ -27,6 +29,7 @@
     readonly directions: Observable<Directions>;
     readonly onMode: (mode: Mode) => void;
     readonly onBike: (bike: Bike) => void;
+    readonly onKind: (kind: LineKind) => void;
     readonly onRoute: (rank: number) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
@@ -43,6 +46,7 @@
     directions,
     onMode,
     onBike,
+    onKind,
     onRoute,
     onTime,
     onStop,
@@ -86,6 +90,12 @@
 
   const proposing = $derived(shown.kind === 'routed' && shown.proposals !== undefined);
 
+  const labels: Readonly<Record<Label, () => string>> = {
+    earliest: m.directions_label_earliest,
+    fastest: m.directions_label_fastest,
+    simplest: m.directions_label_simplest
+  };
+
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -113,6 +123,11 @@
           {#if shown.kind === 'routed' && shown.mode === 'bike'}
             <BikeChoice bike={shown.bike} {onBike} />
           {/if}
+          {#if shown.kind === 'routed' && shown.mode === 'transit'}
+            {#await import('./transit-modes.slot.svelte') then { default: TransitModes }}
+              <TransitModes chosen={shown.lineKinds} {onKind} />
+            {/await}
+          {/if}
           {#if summary !== undefined}
             <div class="summary">
               <p class="time">{summary.duration}</p>
@@ -120,6 +135,9 @@
                 <span>{summary.arrival}</span>
                 {#if summary.fastest}
                   <span class="fastest">{m.directions_fastest()}</span>
+                {/if}
+                {#if summary.label !== undefined}
+                  <span class="fastest">{m.directions_summary_label({ nom: labels[summary.label]() })}</span>
                 {/if}
               </p>
               {#if shown.mode === 'bike'}

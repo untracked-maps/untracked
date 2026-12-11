@@ -31,6 +31,7 @@
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import type { Directions, NamedPoint, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
+  import type { LineKind } from '#features/directions/abilities/find-route/domain/itinerary';
   import type {
     ChosenEnd,
     Field,
@@ -938,6 +939,8 @@
 
   const bikeChoices = new Subject<Bike>();
 
+  const lineKindChoices = new Subject<LineKind>();
+
   const routeRanks = new Subject<number>();
 
   const tripTimes = new Subject<TripTime | undefined>();
@@ -1006,6 +1009,7 @@
         swaps: tripSwaps,
         modes: modeChoices,
         bikes: bikeChoices,
+        lineKinds: lineKindChoices,
         names: merge(spotNames, spotsToName.pipe(mergeMap(addressNameAt))),
         ranks: routeRanks,
         times: tripTimes,
@@ -1453,6 +1457,7 @@
           directions={routing}
           onMode={chooseMode}
           onBike={chooseBike}
+          onKind={(kind): void => lineKindChoices.next(kind)}
           onRoute={chooseRoute}
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}

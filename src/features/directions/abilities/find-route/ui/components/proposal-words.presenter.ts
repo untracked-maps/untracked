@@ -22,6 +22,12 @@ const proposalWords: ProposalWords = {
   followedBy: (start, end) => m.directions_lines_then({ start, end }),
   span: (start, end) => m.directions_proposal_times({ start, end }),
   card: (temps, start, end, lignes) => m.directions_proposal({ temps, start, end, lignes }),
+  labels: {
+    earliest: m.directions_label_earliest,
+    fastest: m.directions_label_fastest,
+    simplest: m.directions_label_simplest
+  },
+  labelled: (nom, carte) => m.directions_proposal_labelled({ nom, carte }),
   leavesIn: (station, minutes) => m.directions_leaves_in({ station, minutes }),
   leavesNow: (station) => m.directions_leaves_now({ station }),
   leavesNowThen: (station, minutes) => m.directions_leaves_now_then({ station, minutes }),

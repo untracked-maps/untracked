@@ -40,13 +40,19 @@ const DURATION_AND_TIMES = /17 min\s*14:02 → 14:19/u;
 const DIRECTIONS: Directions = {
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: THERE } },
   mode: 'transit',
   routes: { transit: BY_METRO },
   fastest: false,
   others: [],
   proposals: [
-    { rank: 0, route: BY_METRO, departures: [BY_METRO, routeOf(4, 22, rideOn(M21, 4)), routeOf(7, 22, rideOn(M21, 7))] },
+    {
+      rank: 0,
+      route: BY_METRO,
+      departures: [BY_METRO, routeOf(4, 22, rideOn(M21, 4)), routeOf(7, 22, rideOn(M21, 7))],
+      label: 'simplest'
+    },
     { rank: 1, route: BY_TRAIN, departures: [BY_TRAIN] }
   ]
 };
@@ -76,6 +82,12 @@ export const ReadsEachProposal: Story = {
   }
 };
 
+export const ShowsTheLabelOfEachProposalInGreen: Story = {
+  play: async () => {
+    await waitFor(() => expect(getComputedStyle(screen.getByText('Simplest')).color).toBe('rgb(24, 132, 61)'));
+  }
+};
+
 export const DescribesEachProposalByItsDepartures: Story = {
   play: async () => {
     await expect(screen.getByRole('button', { pressed: false })).toHaveAccessibleDescription(
@@ -86,7 +98,9 @@ export const DescribesEachProposalByItsDepartures: Story = {
 
 export const TellsTheProposalChosen: Story = {
   play: async () => {
-    await expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName('22 min, from 14:01 to 14:23, Metro 21');
+    await expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName(
+      'Simplest, 22 min, from 14:01 to 14:23, Metro 21'
+    );
   }
 };
 

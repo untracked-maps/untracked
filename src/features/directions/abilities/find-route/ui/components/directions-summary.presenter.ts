@@ -1,5 +1,6 @@
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
+import type { Label } from '../../domain/transit-proposals';
 import type { Trip } from '../../domain/trip';
 import { durationText, lengthText, type Words } from './directions.presenter';
 import { clockText } from './trip-time.presenter';
@@ -8,6 +9,7 @@ type Summary = {
   readonly duration: string;
   readonly arrival: string;
   readonly fastest: boolean;
+  readonly label: Label | undefined;
 };
 
 type Place = { readonly locale: string; readonly timeZone: string };
@@ -27,7 +29,8 @@ const summaryOf = (directions: Directions, words: Words, locale: string, timeZon
     : {
         duration: durationText(route, words),
         arrival: timesOf(directions.trip, route, words, { locale, timeZone }),
-        fastest: directions.fastest
+        fastest: directions.fastest,
+        label: directions.proposals?.find((proposal) => proposal.route === route)?.label
       };
 };
 

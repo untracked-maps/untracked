@@ -24,6 +24,8 @@ const WORDS: ProposalWords = {
   },
   card: (duration, start, end, lines) => `${duration}, ${start} to ${end}, ${lines}`,
   followedBy: (first, next) => `${first} then ${next}`,
+  labels: { earliest: () => 'Earliest', fastest: () => 'Fastest', simplest: () => 'Simplest' },
+  labelled: (label, card) => `${label}, ${card}`,
   span: (start, end) => `${start} → ${end}`,
   leavesIn: (station, minutes) => `${station}: in ${minutes} min`,
   leavesNow: (station) => `${station}: now`,
@@ -64,6 +66,7 @@ const METRO = proposalOf(0, routeOf(1, rideOn('subway', '21', 4)), routeOf(4, ri
 const directionsOf = (proposals: readonly Proposal[], chosen: Itinerary = METRO.route, when?: TripTime): Directions => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: THERE }, ...(when === undefined ? {} : { when }) },
   mode: 'transit',
   routes: { transit: chosen },
@@ -123,6 +126,18 @@ describe('the cards of the proposals by transit', () => {
     expect(cardsOf([proposalOf(0, routeOf(1, rideOn('subway', '21', 4), rideOn('tram', '21', 12)))])[0]?.label).toBe(
       '22 min, 14:01 to 14:23, Metro 21 then Tram 21'
     );
+  });
+
+  it('show the label of a proposal', () => {
+    expect(cardsOf([{ ...METRO, label: 'simplest' }])[0]?.badge).toBe('Simplest');
+  });
+
+  it('show no label on a proposal without one', () => {
+    expect(cardsOf([METRO])[0]?.badge).toBe('');
+  });
+
+  it('read the label first', () => {
+    expect(cardsOf([{ ...METRO, label: 'earliest' }])[0]?.label).toBe('Earliest, 22 min, 14:01 to 14:23, Metro 21');
   });
 });
 
