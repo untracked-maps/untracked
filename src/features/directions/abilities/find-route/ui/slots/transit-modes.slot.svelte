@@ -1,7 +1,8 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
-  import { LINE_KINDS, type LineKind } from '../../domain/itinerary';
+  import type { LineKind } from '../../domain/itinerary';
+  import { LINE_KINDS } from '../../domain/line-kinds';
 
   type Props = {
     readonly chosen: readonly LineKind[];

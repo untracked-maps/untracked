@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
-import { type Itinerary, LINE_KINDS } from '../../domain/itinerary';
+import type { Itinerary } from '../../domain/itinerary';
+import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Trip } from '../../domain/trip';
 import type { Words } from './directions.presenter';
 import { summaryOf } from './directions-summary.presenter';
