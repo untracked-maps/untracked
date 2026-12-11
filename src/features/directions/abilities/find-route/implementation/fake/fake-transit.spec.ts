@@ -52,6 +52,19 @@ describe('the fake network by transit', () => {
       '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute'
     );
   });
+
+  it('rides the bus and the tram from stops of their own', () => {
+    expect(
+      routesOf()
+        .map(ridesOf)
+        .filter((_, index) => index % 3 === 0)
+    ).toEqual([
+      '14:10 Square Aubépine > Les Marronniers',
+      '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute',
+      '14:10 Mail des Sorbiers > Mail Aubert',
+      '14:10 Gare des Charmes > Parc Joliot'
+    ]);
+  });
 });
 
 describe('the fake timetable when leaving at a time', () => {

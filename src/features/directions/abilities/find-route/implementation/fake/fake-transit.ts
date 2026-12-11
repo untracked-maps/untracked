@@ -115,21 +115,25 @@ const departuresOf =
     ];
   };
 
+const BUS_STOP = 2;
+
+const TRAM_STOP = 3;
+
 const patternsOf = ({ from, to, seed }: Trip): readonly [Pattern, ...Pattern[]] => {
   const at = stairsAt(from, to);
   const middle = STAIRS - 1;
   const [start, turn, halfway] = [at(1, 0), at(1, 1), at(middle, 1)];
   const [climb, end] = [at(middle, middle), at(STAIRS, middle)];
   const whole: Path = [start, turn, halfway, climb, end];
-  const along = (line: FakeLine): Pattern => [{ line, path: whole, stop: picked(STOPS, seed) }];
+  const along = (line: FakeLine, stop: number): Pattern => [{ line, path: whole, stop: picked(STOPS, seed + stop) }];
   return [
-    along(picked(SUBWAYS, seed)),
+    along(picked(SUBWAYS, seed), 0),
     [
       { line: picked(SUBWAYS, seed), path: [start, turn, halfway], stop: picked(STOPS, seed) },
       { line: picked(RAILS, seed), path: [halfway, climb, end], stop: picked(STOPS, seed + 1) }
     ],
-    along(picked(BUSES, seed)),
-    along(picked(TRAMS, seed))
+    along(picked(BUSES, seed), BUS_STOP),
+    along(picked(TRAMS, seed), TRAM_STOP)
   ];
 };
 
