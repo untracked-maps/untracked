@@ -14,7 +14,8 @@ import {
 } from 'rxjs';
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
-import { LINE_KINDS, type LineKind, type Plan } from './itinerary';
+import type { LineKind, Plan } from './itinerary';
+import { LINE_KINDS } from './line-kinds';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
 import { routesBetween } from './routes-between';
 import type { Coordinates, Endpoint, Field, Trip } from './trip';

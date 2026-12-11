@@ -1,4 +1,5 @@
-import { type Itineraries, type Itinerary, type Leg, LINE_KINDS, type PlanQuery } from '../../domain/itinerary';
+import type { Itineraries, Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
+import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates } from '../../domain/trip';
 import { lengthAlong } from './fake-geometry';
 import { BUSES, type FakeLine, lineOf, picked, RAILS, STOPS, SUBWAYS, TRAMS } from './fake-lines';

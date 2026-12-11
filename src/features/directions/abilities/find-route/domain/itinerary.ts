@@ -80,8 +80,6 @@ type Itineraries = readonly [Itinerary, ...Itinerary[]];
 
 type Plan = (from: Coordinates, to: Coordinates, mode: Mode, time: PlanQuery) => Observable<Itineraries>;
 
-const LINE_KINDS: readonly LineKind[] = ['subway', 'rail', 'tram', 'bus'];
-
 const MILLISECONDS_PER_MINUTE = 60_000;
 
 const minutesOf = ({ departure, arrival }: Itinerary): number =>
@@ -91,7 +89,6 @@ export {
   type Itineraries,
   type Itinerary,
   type Leg,
-  LINE_KINDS,
   type Line,
   type LineKind,
   minutesOf,
