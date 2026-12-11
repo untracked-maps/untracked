@@ -18,7 +18,7 @@
       <button
         type="button"
         aria-pressed={proposal.chosen}
-        aria-describedby="proposal-{proposal.rank}"
+        aria-describedby={`proposal-${proposal.rank}`}
         onclick={(): void => onRoute(proposal.rank)}
       >
         <span class="chain" aria-hidden="true">
@@ -37,7 +37,7 @@
         <span class="duration">{proposal.duration}</span>
         <span class="times">{proposal.times}</span>
       </button>
-      <p class="departures" id="proposal-{proposal.rank}">{proposal.departures}</p>
+      <p class="departures" id={`proposal-${proposal.rank}`}>{proposal.departures}</p>
     </li>
   {/each}
 </ul>
