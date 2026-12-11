@@ -26,6 +26,7 @@ const routeOf = (minutes: number, east: number): Itinerary => ({
 const DIRECTIONS: Directions = {
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   mode: 'walk',
   trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: { longitude: 0, latitude: 0.004 } } },
   routes: { walk: routeOf(18, 0.001) },

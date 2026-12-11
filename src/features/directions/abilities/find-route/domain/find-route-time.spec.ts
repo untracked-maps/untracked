@@ -37,6 +37,7 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
     bikes: NEVER,
     names: NEVER,
     ranks: NEVER,
+    lineKinds: NEVER,
     times: of(...times),
     stopRemovals: NEVER
   }).subscribe((shown) => {
@@ -53,7 +54,9 @@ const shownOf = (asked: TripAsked, times: readonly (TripTime | undefined)[]): Di
 
 describe('find a route at the time chosen', () => {
   it('plans every mode to leave now at first', () => {
-    expect(askedOf(toLune())).toEqual(Array.from({ length: 4 }, () => ({ at: NOW, arriveBy: false })));
+    expect(askedOf(toLune()).map(({ at, arriveBy }) => ({ at, arriveBy }))).toEqual(
+      Array.from({ length: 4 }, () => ({ at: NOW, arriveBy: false }))
+    );
   });
 
   it('plans to leave at the time chosen', () => {

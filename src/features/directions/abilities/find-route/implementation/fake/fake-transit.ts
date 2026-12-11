@@ -1,4 +1,4 @@
-import type { Itineraries, Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
+import { type Itineraries, type Itinerary, type Leg, LINE_KINDS, type PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { lengthAlong } from './fake-geometry';
 import { BUSES, type FakeLine, lineOf, picked, RAILS, STOPS, SUBWAYS, TRAMS } from './fake-lines';
@@ -119,6 +119,8 @@ const BUS_STOP = 2;
 
 const TRAM_STOP = 3;
 
+const TRAIN_STOP = 4;
+
 const patternsOf = ({ from, to, seed }: Trip): readonly [Pattern, ...Pattern[]] => {
   const at = stairsAt(from, to);
   const middle = STAIRS - 1;
@@ -133,13 +135,24 @@ const patternsOf = ({ from, to, seed }: Trip): readonly [Pattern, ...Pattern[]] 
       { line: picked(RAILS, seed), path: [halfway, climb, end], stop: picked(STOPS, seed + 1) }
     ],
     along(picked(BUSES, seed), BUS_STOP),
-    along(picked(TRAMS, seed), TRAM_STOP)
+    along(picked(TRAMS, seed), TRAM_STOP),
+    along(picked(RAILS, seed + 1), TRAIN_STOP)
   ];
+};
+
+const someOf = (kept: readonly Pattern[], all: readonly [Pattern, ...Pattern[]]): readonly [Pattern, ...Pattern[]] => {
+  const [first, ...others] = kept;
+  return first === undefined ? all : [first, ...others];
 };
 
 const transitBetween = (from: Coordinates, to: Coordinates, query: PlanQuery): Itineraries => {
   const trip: Trip = { from, to, seed: seedOf(from) + seedOf(to), query };
-  const [first, ...others] = patternsOf(trip);
+  const allowed = query.transitModes ?? LINE_KINDS;
+  const all = patternsOf(trip);
+  const [first, ...others] = someOf(
+    all.filter((pattern) => pattern.every(({ line }) => allowed.includes(line.kind))),
+    all
+  );
   return [...departuresOf(trip)(first), ...others.flatMap(departuresOf(trip))];
 };
 

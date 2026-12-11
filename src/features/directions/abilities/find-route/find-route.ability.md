@@ -384,8 +384,8 @@
   | lines | leaves |
   | M 21 | 1 |
   | M 21 > M 22 | 2 |
+  | RER F | 5 |
   | Bus 990 | 3 |
-  | T 21 | 4 |
 
 ### Scenario: The first proposal is chosen
 
@@ -426,6 +426,286 @@
 - And the visitor chooses to leave at "2026-12-07T18:30Z"
 - Then the proposal chosen is "M 21"
 
+## Rule: Transit proposals come simplest first, and a transfer passes ahead only when it saves five minutes
+
+### Scenario: A transfer that saves five minutes passes ahead
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 18 | M 21 > M 22 |
+  | 0 | 23 | M 21 |
+  | 0 | 27 | Bus 990 |
+  | 0 | 25 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | M 21 > M 22 |
+  | M 21 |
+  | Bus 990 |
+  | M 21 > Bus 990 |
+
+### Scenario: A transfer that saves less than five minutes stays behind
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 20 | M 21 > M 22 |
+  | 0 | 23 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | M 21 |
+  | M 21 > M 22 |
+
+### Scenario: At equal simplicity the earliest arrival comes first
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 27 | Bus 990 |
+  | 0 | 24 | T 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | T 21 |
+  | Bus 990 |
+
+### Scenario: Two more transfers must save ten minutes
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 14 | M 21 > M 22 > RER F |
+  | 0 | 23 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | M 21 |
+  | M 21 > M 22 > RER F |
+
+### Scenario: Arriving at a time, the latest departure comes first
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | -30 | 28 | M 21 |
+  | -25 | 23 | M 21 > M 22 |
+  | -40 | 38 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-07T18:30Z"
+- Then the proposals come in this order:
+  | lines |
+  | M 21 > M 22 |
+  | M 21 |
+  | Bus 990 |
+
+### Scenario: A route taking the same line again is left out when there is another
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 20 | M 21 > M 22 > M 21 |
+  | 0 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | Bus 990 |
+
+### Scenario: A route taking the same line again stays when it is alone
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 20 | M 21 > M 22 > M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals come in this order:
+  | lines |
+  | M 21 > M 22 > M 21 |
+
+## Rule: A transit proposal is labelled only when the label is strictly true against another
+
+### Scenario: The earliest arrival and the simplest proposal are labelled
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 18 | M 21 > M 22 |
+  | 0 | 23 | M 21 |
+  | 0 | 27 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are labelled:
+  | lines | label |
+  | M 21 > M 22 | earliest |
+  | M 21 | simplest |
+  | Bus 990 | |
+
+### Scenario: Proposals without transfer are not labelled the simplest
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 23 | M 21 |
+  | 0 | 27 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are labelled:
+  | lines | label |
+  | M 21 | earliest |
+  | Bus 990 | |
+
+### Scenario: Proposals arriving the same minute are not labelled the earliest
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 23 | M 21 > M 22 |
+  | 0 | 23 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are labelled:
+  | lines | label |
+  | Bus 990 | simplest |
+  | M 21 > M 22 | |
+
+### Scenario: Arriving at a time, the shortest proposal is labelled the fastest
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | -30 | 28 | M 21 |
+  | -25 | 23 | M 21 > M 22 |
+  | -40 | 38 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-07T18:30Z"
+- Then the proposals are labelled:
+  | lines | label |
+  | M 21 > M 22 | fastest |
+  | M 21 | simplest |
+  | Bus 990 | |
+
+### Scenario: A proposal alone has no label
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 23 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are labelled:
+  | lines | label |
+  | M 21 | |
+
+### Scenario: The earliest proposal, also the simplest, takes one label only
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 20 | M 21 |
+  | 0 | 25 | M 21 > M 22 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are labelled:
+  | lines | label |
+  | M 21 | earliest |
+  | M 21 > M 22 | |
+
+## Rule: The visitor chooses the transit modes, at least one, for the trip only
+
+### Scenario: Every transit mode is chosen at first
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the transit modes chosen are "subway, rail, tram, bus"
+- And the routes by transit are asked by "subway, rail, tram, bus"
+### Scenario: Removing a mode asks the routes without it
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor removes the transit mode "bus"
+- Then the transit modes chosen are "subway, rail, tram"
+- And the routes by transit are asked by "subway, rail, tram"
+### Scenario: The last mode chosen cannot be removed
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor removes the transit mode "subway"
+- And the visitor removes the transit mode "rail"
+- And the visitor removes the transit mode "tram"
+- And the visitor removes the transit mode "bus"
+- Then the transit modes chosen are "bus"
+### Scenario: A mode removed can be chosen again
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor removes the transit mode "bus"
+- And the visitor chooses the transit mode "bus" again
+- Then the transit modes chosen are "subway, rail, tram, bus"
+### Scenario: The modes stay chosen at another time
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor removes the transit mode "bus"
+- And the visitor chooses to leave at "2026-12-07T18:30Z"
+- Then the transit modes chosen are "subway, rail, tram"
+### Scenario: Every mode is chosen again for a new trip
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor removes the transit mode "bus"
+- And the visitor asks for directions to "Fromagerie Soleil" at longitude 2.37 and latitude 48.87
+- Then the transit modes chosen are "subway, rail, tram, bus"
+### Scenario: Another choice of modes comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the proposal "Bus 990"
+- And the visitor removes the transit mode "tram"
+- Then the proposal chosen is "M 21"
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

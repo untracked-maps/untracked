@@ -24,6 +24,7 @@ const LAST: Leg = { mode: 'walk', path: [OTHER_STATION, END], duration: 170 };
 const routed = (legs: Itinerary['legs']): Directions => ({
   kind: 'routed',
   bike: 'shared',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   mode: 'bike',
   trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: END } },
   routes: { bike: { departure: DEPARTURE, arrival: new Date(DEPARTURE.getTime() + 24 * 60_000), distance: 5000, legs } },

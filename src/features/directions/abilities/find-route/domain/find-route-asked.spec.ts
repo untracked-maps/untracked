@@ -32,6 +32,7 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     bikes: NEVER,
     names: NEVER,
     ranks: NEVER,
+    lineKinds: NEVER,
     times: NEVER,
     stopRemovals: NEVER,
     ...overrides

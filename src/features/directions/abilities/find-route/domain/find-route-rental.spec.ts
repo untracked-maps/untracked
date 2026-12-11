@@ -61,6 +61,7 @@ const QUIET = {
   modes: NEVER,
   names: NEVER,
   ranks: NEVER,
+  lineKinds: NEVER,
   times: NEVER,
   stopRemovals: NEVER
 };

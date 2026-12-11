@@ -83,8 +83,8 @@ describe('other fake routes', () => {
     expect((await routesBy('bike')).map(({ distance }) => distance)).toEqual([5531, 5530, 6858]);
   });
 
-  it('gives three departures on each of four combinations of lines by transit', async () => {
-    expect(await routesBy('transit')).toHaveLength(12);
+  it('gives three departures on each of five combinations of lines by transit', async () => {
+    expect(await routesBy('transit')).toHaveLength(15);
   });
 
   it('gives a single route under 300 metres as the crow flies', async () => {
