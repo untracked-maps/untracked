@@ -2,14 +2,26 @@
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
-  import type { ProposalCard } from '../components/transit-proposals.presenter';
+  import type { Directions } from '../../domain/find-route';
+  import { proposalWords } from '../components/proposal-words.presenter';
+  import { type Clock, proposalsOf } from '../components/transit-proposals.presenter';
 
   type Props = {
-    readonly proposals: readonly ProposalCard[];
+    readonly directions: Directions;
+    readonly clock: Clock;
     readonly onRoute: (rank: number) => void;
   };
 
-  const { proposals, onRoute }: Props = $props();
+  const { directions, clock, onRoute }: Props = $props();
+
+  const proposals = $derived(proposalsOf(directions, proposalWords, clock));
+
+  const painted =
+    (background: string, color: string) =>
+    (element: HTMLElement): void => {
+      element.style.setProperty('background-color', background);
+      element.style.setProperty('color', color);
+    };
 </script>
 
 <ul class="proposals" aria-label={m.directions_proposals()}>
@@ -29,7 +41,7 @@
             {#if link.kind === 'walk'}
               <ModePictogram mode="walk" />
             {:else}
-              <span class="line" style:background-color={link.background} style:color={link.color}>{link.text}</span>
+              <span class="line" {@attach painted(link.background, link.color)}>{link.text}</span>
             {/if}
           {/each}
         </span>
