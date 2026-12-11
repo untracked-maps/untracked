@@ -118,4 +118,4 @@ const proposalsOf = (directions: Directions, words: ProposalWords, clock: Clock)
     ? (directions.proposals ?? []).map(cardOf(directions.routes.transit, directions.trip.when !== undefined, words, clock))
     : [];
 
-export { type ProposalCard, type ProposalWords, proposalsOf };
+export { type Clock, type ProposalWords, proposalsOf };

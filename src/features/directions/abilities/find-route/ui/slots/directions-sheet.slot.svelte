@@ -18,12 +18,10 @@
   import { rentalOf } from '../components/rental-steps.presenter';
   import { othersOf } from '../components/route-choice.presenter';
   import { stepsOf } from '../components/route-steps.presenter';
-  import { proposalWords, rentalWords, routeWords, trafficWords } from '../components/route-words.presenter';
+  import { rentalWords, routeWords, trafficWords } from '../components/route-words.presenter';
   import { trafficOf } from '../components/traffic.presenter';
-  import { proposalsOf } from '../components/transit-proposals.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
-  import TransitProposals from './transit-proposals.slot.svelte';
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -86,7 +84,7 @@
 
   const traffic = $derived(trafficOf(shown, trafficWords, { locale, timeZone }));
 
-  const proposals = $derived(proposalsOf(shown, proposalWords, { locale, timeZone, now: now() }));
+  const proposing = $derived(shown.kind === 'routed' && shown.proposals !== undefined);
 
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
@@ -139,12 +137,14 @@
                   {m.directions_add_stop()}
                 </button>
               {/if}
-              {#if others.length > 0 || steps.length > 0 || rental !== undefined || proposals.length > 0}
+              {#if others.length > 0 || steps.length > 0 || rental !== undefined || proposing}
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
             </div>
-            {#if proposals.length > 0}
-              <TransitProposals {proposals} {onRoute} />
+            {#if proposing}
+              {#await import('./transit-proposals.slot.svelte') then { default: TransitProposals }}
+                <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} {onRoute} />
+              {/await}
             {/if}
             <RouteDetails {others} {steps} {rental} {onRoute} />
           {:else if shown.kind === 'start-needed'}

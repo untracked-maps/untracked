@@ -1,36 +1,61 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import type { Directions } from '../../domain/find-route';
+import type { Itinerary, Leg, Line } from '../../domain/itinerary';
 import TransitProposals from './transit-proposals.slot.svelte';
 
-const METRO = { kind: 'line', text: 'M 21', spoken: 'Metro 21', background: '#7B3FA0', color: '#FFFFFF' } as const;
+const HERE = { longitude: 2.35, latitude: 48.85 };
 
-const RER = { kind: 'line', text: 'RER F', spoken: 'RER F', background: '#2D5F8B', color: '#FFFFFF' } as const;
+const THERE = { longitude: 2.36, latitude: 48.86 };
+
+const NOW = new Date('2026-12-07T14:00:00Z');
+
+const at = (minutes: number): Date => new Date(NOW.getTime() + minutes * 60_000);
+
+const M21: Line = { kind: 'subway', name: '21', color: '7B3FA0', textColor: 'FFFFFF' };
+
+const RERF: Line = { kind: 'rail', name: 'F', color: '2D5F8B', textColor: 'FFFFFF' };
+
+const WALK: Leg = { mode: 'walk', path: [HERE, THERE] };
+
+const rideOn = (line: Line, minutes: number): Leg => ({
+  mode: 'transit',
+  path: [HERE, THERE],
+  ride: { line, from: 'Les Tilleuls', headsign: 'Vallée Haute', departure: at(minutes) }
+});
+
+const routeOf = (leaves: number, minutes: number, ...rides: readonly Leg[]): Itinerary => ({
+  departure: at(leaves),
+  arrival: at(leaves + minutes),
+  distance: 3000,
+  legs: [WALK, ...rides, WALK]
+});
+
+const BY_METRO = routeOf(1, 22, rideOn(M21, 1));
+
+const BY_TRAIN = routeOf(2, 17, rideOn(RERF, 5), rideOn(M21, 12));
 
 const DURATION_AND_TIMES = /17 min\s*14:02 → 14:19/u;
+
+const DIRECTIONS: Directions = {
+  kind: 'routed',
+  bike: 'regular',
+  trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: THERE } },
+  mode: 'transit',
+  routes: { transit: BY_METRO },
+  fastest: false,
+  others: [],
+  proposals: [
+    { rank: 0, route: BY_METRO, departures: [BY_METRO, routeOf(4, 22, rideOn(M21, 4)), routeOf(7, 22, rideOn(M21, 7))] },
+    { rank: 1, route: BY_TRAIN, departures: [BY_TRAIN] }
+  ]
+};
 
 const meta: Meta<typeof TransitProposals> = {
   component: TransitProposals,
   args: {
-    proposals: [
-      {
-        rank: 0,
-        chosen: true,
-        chain: [{ kind: 'walk' }, METRO, { kind: 'walk' }],
-        duration: '22 min',
-        times: '14:01 → 14:23',
-        departures: 'From Les Tilleuls: in 1, 4 and 7 min',
-        lines: 'Metro 21'
-      },
-      {
-        rank: 1,
-        chosen: false,
-        chain: [{ kind: 'walk' }, METRO, RER, { kind: 'walk' }],
-        duration: '17 min',
-        times: '14:02 → 14:19',
-        departures: 'From Les Tilleuls: 14:05, towards Vallée Haute',
-        lines: 'Metro 21 then RER F'
-      }
-    ],
+    directions: DIRECTIONS,
+    clock: { locale: 'en-GB', timeZone: 'UTC', now: NOW },
     onRoute: (): void => undefined
   }
 };
@@ -47,7 +72,7 @@ export const ListsTheProposals: Story = {
 
 export const ReadsEachProposal: Story = {
   play: async () => {
-    await expect(screen.getByRole('button', { name: 'Metro 21 then RER F 17 min 14:02 → 14:19' })).toBeVisible();
+    await expect(screen.getByRole('button', { name: 'RER F then Metro 21 17 min 14:02 → 14:19' })).toBeVisible();
   }
 };
 
