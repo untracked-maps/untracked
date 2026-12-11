@@ -72,7 +72,7 @@ export const ListsTheProposals: Story = {
 
 export const ReadsEachProposal: Story = {
   play: async () => {
-    await expect(screen.getByRole('button', { name: 'RER F then Metro 21 17 min 14:02 → 14:19' })).toBeVisible();
+    await expect(screen.getByRole('button', { name: '17 min, from 14:02 to 14:19, RER F then Metro 21' })).toBeVisible();
   }
 };
 
@@ -86,11 +86,11 @@ export const DescribesEachProposalByItsDepartures: Story = {
 
 export const TellsTheProposalChosen: Story = {
   play: async () => {
-    await expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName('Metro 21 22 min 14:01 → 14:23');
+    await expect(screen.getByRole('button', { pressed: true })).toHaveAccessibleName('22 min, from 14:01 to 14:23, Metro 21');
   }
 };
 
-export const BordersTheProposalChosenInBlue: Story = {
+export const BordersTheProposalChosenMoreThickly: Story = {
   play: async () => {
     await waitFor(() =>
       expect(

@@ -36,7 +36,7 @@
         <span class="chain" aria-hidden="true">
           {#each proposal.chain as link, index (index)}
             {#if index > 0}
-              <span class="then">›</span>
+              <span class="then"></span>
             {/if}
             {#if link.kind === 'walk'}
               <ModePictogram mode="walk" />
@@ -45,9 +45,9 @@
             {/if}
           {/each}
         </span>
-        <span class="visually-hidden">{proposal.lines}</span>
-        <span class="duration">{proposal.duration}</span>
-        <span class="times">{proposal.times}</span>
+        <span class="visually-hidden">{proposal.label}</span>
+        <span class="duration" aria-hidden="true">{proposal.duration}</span>
+        <span class="times" aria-hidden="true">{proposal.times}</span>
       </button>
       <p class="departures" id={`proposal-${proposal.rank}`}>{proposal.departures}</p>
     </li>
@@ -112,6 +112,15 @@
     gap: var(--space-1);
     align-items: center;
     color: var(--text-muted);
+  }
+
+  .then {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    margin-inline-end: 0.125rem;
+    border-block-start: 2px solid currentcolor;
+    border-inline-end: 2px solid currentcolor;
+    transform: rotate(45deg);
   }
 
   .line {

@@ -164,7 +164,7 @@ export const ListsTheProposalsByTransit: Story = {
     })
   },
   play: async () => {
-    await expect(await screen.findByRole('button', { name: 'Metro 21 22 min 01:00 PM → 01:22 PM' })).toBeVisible();
+    await expect(await screen.findByRole('button', { name: '22 min, from 01:00 PM to 01:22 PM, Metro 21' })).toBeVisible();
   }
 };
 

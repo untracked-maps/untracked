@@ -178,6 +178,7 @@
   "directions_other_routes": "Other routes",
   "directions_passes": "From {station}: {time}",
   "directions_point_on_map": "Point on the map",
+  "directions_proposal": "{temps}, from {start} to {end}, {lignes}",
   "directions_proposal_times": "{start} → {end}",
   "directions_proposals": "Route options",
   "directions_remove_stop": "Remove the stop",

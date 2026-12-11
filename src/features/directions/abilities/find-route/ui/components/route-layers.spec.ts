@@ -143,7 +143,7 @@ describe('the order and the paint of the layers of the route', () => {
     expect(await layerOf('find-route-casing')).toEqual(solidLine('find-route-casing', 'casing', 9));
   });
 
-  it('draw the line in blue, apart from the dotted walks', async () => {
+  it('draw each line in the colour of its leg, apart from the dotted walks', async () => {
     expect(await layerOf('find-route')).toEqual(solidLine('find-route', 'color', 6));
   });
 
