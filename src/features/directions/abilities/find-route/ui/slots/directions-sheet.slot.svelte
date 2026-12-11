@@ -12,11 +12,11 @@
   import type { Directions } from '../../domain/find-route';
   import type { LineKind } from '../../domain/itinerary';
   import type { WithoutRental } from '../../domain/route-choice';
-  import type { Label } from '../../domain/transit-proposals';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
   import { tabsOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
+  import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
   import { othersOf } from '../components/route-choice.presenter';
   import { stepsOf } from '../components/route-steps.presenter';
@@ -90,12 +90,6 @@
 
   const proposing = $derived(shown.kind === 'routed' && shown.proposals !== undefined);
 
-  const labels: Readonly<Record<Label, () => string>> = {
-    earliest: m.directions_label_earliest,
-    fastest: m.directions_label_fastest,
-    simplest: m.directions_label_simplest
-  };
-
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -137,7 +131,7 @@
                   <span class="fastest">{m.directions_fastest()}</span>
                 {/if}
                 {#if summary.label !== undefined}
-                  <span class="fastest">{m.directions_summary_label({ nom: labels[summary.label]() })}</span>
+                  <span class="fastest">{m.directions_summary_label({ nom: proposalWords.labels[summary.label]() })}</span>
                 {/if}
               </p>
               {#if shown.mode === 'bike'}
