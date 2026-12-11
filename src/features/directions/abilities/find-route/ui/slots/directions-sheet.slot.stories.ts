@@ -4,7 +4,7 @@ import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, RentalStation } from '../../domain/itinerary';
+import type { Itinerary, LineKind, RentalStation } from '../../domain/itinerary';
 import type { WithoutRental } from '../../domain/route-choice';
 import type { Trip, TripTime } from '../../domain/trip';
 import DirectionsSheet from './directions-sheet.slot.svelte';
@@ -43,6 +43,7 @@ const routed = (
 ): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: ['subway', 'rail', 'tram', 'bus'],
   trip,
   mode,
   routes,
@@ -56,6 +57,7 @@ const meta: Meta<typeof DirectionsSheet> = {
     directions: of(routed('walk')),
     onMode: (): void => undefined,
     onBike: (): void => undefined,
+    onKind: (): void => undefined,
     onRoute: (): void => undefined,
     onClose: (): void => undefined,
     onTime: (): void => undefined,
@@ -165,6 +167,33 @@ export const ListsTheProposalsByTransit: Story = {
   },
   play: async () => {
     await expect(await screen.findByRole('button', { name: '22 min, from 01:00 PM to 01:22 PM, Metro 21' })).toBeVisible();
+  }
+};
+
+export const LabelsTheProposalChosenInTheSummary: Story = {
+  args: {
+    directions: of({
+      ...routed('transit', { ...ROUTES, transit: BY_METRO }),
+      proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO], label: 'earliest' }]
+    })
+  },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km · Earliest arrival');
+  }
+};
+
+const kinds: LineKind[] = [];
+
+export const ChoosesTheTransitModes: Story = {
+  args: {
+    directions: of(routed('transit')),
+    onKind: (kind: LineKind): void => {
+      kinds.push(kind);
+    }
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Bus', pressed: true }));
+    expect(kinds).toEqual(['bus']);
   }
 };
 

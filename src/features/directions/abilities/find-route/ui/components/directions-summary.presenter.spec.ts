@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary } from '../../domain/itinerary';
+import { type Itinerary, LINE_KINDS } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import type { Words } from './directions.presenter';
 import { summaryOf } from './directions-summary.presenter';
@@ -33,9 +33,10 @@ const routeOf = (seconds: number, distance: number): Itinerary => ({
   ]
 });
 
-const walking = (route: Itinerary, fastest = false, trip: Trip = TRIP): Directions => ({
+const walking = (route: Itinerary, fastest = false, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
+  lineKinds: LINE_KINDS,
   mode: 'walk',
   trip,
   routes: { walk: route },
@@ -70,6 +71,24 @@ describe('the summary of the route shown', () => {
     expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'Europe/Paris')?.fastest).toBe(false);
   });
 
+  it('gives the label of the transit proposal chosen', () => {
+    const route = routeOf(60, 100);
+    const transit: Directions = {
+      ...walking(route),
+      mode: 'transit',
+      routes: { transit: route },
+      proposals: [
+        { rank: 0, route: routeOf(60, 100), departures: [route] },
+        { rank: 1, route, departures: [route], label: 'simplest' }
+      ]
+    };
+    expect(summaryOf(transit, WORDS, 'fr', 'Europe/Paris')?.label).toBe('simplest');
+  });
+
+  it('gives no label to a route without proposals', () => {
+    expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'Europe/Paris')?.label).toBeUndefined();
+  });
+
   it('is absent while the route is not computed', () => {
     expect(summaryOf({ kind: 'locating', mode: 'walk', trip: TRIP }, WORDS, 'fr', 'Europe/Paris')).toBeUndefined();
   });
@@ -77,7 +96,16 @@ describe('the summary of the route shown', () => {
   it('is absent while the route of the mode chosen is not computed', () => {
     expect(
       summaryOf(
-        { kind: 'routed', bike: 'regular', mode: 'car', trip: TRIP, routes: {}, fastest: false, others: [] },
+        {
+          kind: 'routed',
+          bike: 'regular',
+          lineKinds: ['bus'],
+          mode: 'car',
+          trip: TRIP,
+          routes: {},
+          fastest: false,
+          others: []
+        },
         WORDS,
         'fr',
         'Europe/Paris'

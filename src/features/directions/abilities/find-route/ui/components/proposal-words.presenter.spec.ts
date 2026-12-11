@@ -68,3 +68,21 @@ describe('the words of the departures of a proposal', () => {
     expect(proposalWords.train('Lilas', '18:34', 'Val')).toBe('From Lilas: 18:34, towards Val');
   });
 });
+
+describe('the words of the labels of a proposal', () => {
+  it('read a labelled proposal', () => {
+    expect(proposalWords.labelled('Simplest', '22 min')).toBe('Simplest, 22 min');
+  });
+
+  it('label the earliest arrival', () => {
+    expect(proposalWords.labels.earliest()).toBe('Earliest arrival');
+  });
+
+  it('label the fastest', () => {
+    expect(proposalWords.labels.fastest()).toBe('Fastest');
+  });
+
+  it('label the simplest', () => {
+    expect(proposalWords.labels.simplest()).toBe('Simplest');
+  });
+});

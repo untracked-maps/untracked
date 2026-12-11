@@ -33,6 +33,9 @@
         aria-describedby={`proposal-${proposal.rank}`}
         onclick={(): void => onRoute(proposal.rank)}
       >
+        {#if proposal.badge !== ''}
+          <span class="badge" aria-hidden="true">{proposal.badge}</span>
+        {/if}
         <span class="chain" aria-hidden="true">
           {#each proposal.chain as link, index (index)}
             {#if index > 0}
@@ -104,6 +107,13 @@
   li:has(button:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  .badge {
+    grid-column: 1 / -1;
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    color: var(--open);
   }
 
   .chain {
