@@ -44,6 +44,10 @@ describe('the words of the departures of a proposal', () => {
     expect(proposalWords.span('14:01', '14:23')).toBe('14:01 → 14:23');
   });
 
+  it('read a proposal', () => {
+    expect(proposalWords.card('22 min', '14:01', '14:23', 'Metro 21')).toBe('22 min, from 14:01 to 14:23, Metro 21');
+  });
+
   it('say in how many minutes to leave', () => {
     expect(proposalWords.leavesIn('Lilas', '1, 4 and 7')).toBe('From Lilas: in 1, 4 and 7 min');
   });

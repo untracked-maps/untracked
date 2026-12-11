@@ -22,6 +22,7 @@ const WORDS: ProposalWords = {
     tram: (name) => `Tram ${name}`,
     bus: (name) => `Bus ${name}`
   },
+  card: (duration, start, end, lines) => `${duration}, ${start} to ${end}, ${lines}`,
   followedBy: (first, next) => `${first} then ${next}`,
   span: (start, end) => `${start} → ${end}`,
   leavesIn: (station, minutes) => `${station}: in ${minutes} min`,
@@ -119,8 +120,8 @@ describe('the cards of the proposals by transit', () => {
   });
 
   it('read the lines one after the other', () => {
-    expect(cardsOf([proposalOf(0, routeOf(1, rideOn('subway', '21', 4), rideOn('tram', '21', 12)))])[0]?.lines).toBe(
-      'Metro 21 then Tram 21'
+    expect(cardsOf([proposalOf(0, routeOf(1, rideOn('subway', '21', 4), rideOn('tram', '21', 12)))])[0]?.label).toBe(
+      '22 min, 14:01 to 14:23, Metro 21 then Tram 21'
     );
   });
 });

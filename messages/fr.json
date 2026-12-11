@@ -178,6 +178,7 @@
   "directions_other_routes": "Autres itinéraires",
   "directions_passes": "Depuis {station}\u00a0: {time}",
   "directions_point_on_map": "Point sur la carte",
+  "directions_proposal": "{temps}, de {start} à {end}, {lignes}",
   "directions_proposal_times": "{start} → {end}",
   "directions_proposals": "Propositions d’itinéraire",
   "directions_remove_stop": "Retirer l’arrêt",

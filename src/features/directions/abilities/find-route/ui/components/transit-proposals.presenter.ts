@@ -12,6 +12,7 @@ type ProposalWords = DurationWords & {
   readonly spoken: Readonly<Record<LineKind, (name: string) => string>>;
   readonly followedBy: (first: string, next: string) => string;
   readonly span: (start: string, end: string) => string;
+  readonly card: (duration: string, start: string, end: string, lines: string) => string;
   readonly leavesIn: (station: string, minutes: string) => string;
   readonly leavesNow: (station: string) => string;
   readonly leavesNowThen: (station: string, minutes: string) => string;
@@ -36,7 +37,7 @@ type ProposalCard = {
   readonly duration: string;
   readonly times: string;
   readonly departures: string;
-  readonly lines: string;
+  readonly label: string;
 };
 
 type Clock = { readonly locale: string; readonly timeZone: string; readonly now: Date; readonly timed?: boolean };
@@ -99,17 +100,22 @@ const cardOf =
   (proposal: Proposal): ProposalCard => {
     const { route } = proposal;
     const spoken = ridesOf(route).map((ride) => badgeOf(ride, words).spoken);
+    const start = clockText(route.departure, clock.locale, clock.timeZone);
+    const end = clockText(route.arrival, clock.locale, clock.timeZone);
+    const duration = durationText(route, words);
     return {
       rank: proposal.rank,
       chosen: route === chosen,
       chain: chainOf(route, words),
-      duration: durationText(route, words),
-      times: words.span(
-        clockText(route.departure, clock.locale, clock.timeZone),
-        clockText(route.arrival, clock.locale, clock.timeZone)
-      ),
+      duration,
+      times: words.span(start, end),
       departures: departuresText(proposal, words, { ...clock, timed }),
-      lines: spoken.reduce((all, line) => (all === '' ? line : words.followedBy(all, line)), '')
+      label: words.card(
+        duration,
+        start,
+        end,
+        spoken.reduce((all, line) => (all === '' ? line : words.followedBy(all, line)), '')
+      )
     };
   };
 
