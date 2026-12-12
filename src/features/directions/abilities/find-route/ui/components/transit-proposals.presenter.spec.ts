@@ -99,18 +99,6 @@ describe('the cards of the proposals by transit', () => {
     expect(proposalsOf(withoutProposals(directionsOf([])), WORDS, CLOCK)).toEqual([]);
   });
 
-  it('chain the walks and the lines, in the colours of each line', () => {
-    expect(cardsOf([METRO])[0]?.chain).toEqual([
-      { kind: 'walk' },
-      { kind: 'line', text: 'M 21', spoken: 'Metro 21', background: '#7B3FA0', color: '#FFFFFF' },
-      { kind: 'walk' }
-    ]);
-  });
-
-  it('leave out of the chain a ride without a line', () => {
-    expect(cardsOf([proposalOf(0, { ...routeOf(1), legs: [{ mode: 'transit', path: [HERE, THERE] }] })])[0]?.chain).toEqual([]);
-  });
-
   it('give the duration and the times of the route', () => {
     expect(cardsOf([METRO]).map(({ duration, times }) => `${duration} ${times}`)).toEqual(['22 min 14:01 → 14:23']);
   });

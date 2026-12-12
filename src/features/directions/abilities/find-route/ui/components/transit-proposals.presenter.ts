@@ -1,38 +1,28 @@
 import type { DurationWords } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, LineKind, Ride } from '../../domain/itinerary';
+import type { Itinerary, Ride } from '../../domain/itinerary';
 import type { Label, Proposal } from '../../domain/transit-proposals';
 import { durationText } from './directions.presenter';
 import { priceText } from './fare.presenter';
+import { type BadgeWords, badgeOf, chainOf, type Link } from './line-badges.presenter';
 import { clockText } from './trip-time.presenter';
 
-type ProposalWords = DurationWords & {
-  readonly arrival: (time: string, distance: string) => string;
-  readonly departure: (time: string, distance: string) => string;
-  readonly badges: Readonly<Record<LineKind, (name: string) => string>>;
-  readonly spoken: Readonly<Record<LineKind, (name: string) => string>>;
-  readonly followedBy: (first: string, next: string) => string;
-  readonly span: (start: string, end: string) => string;
-  readonly card: (duration: string, start: string, end: string, lines: string) => string;
-  readonly labels: Readonly<Record<Label, () => string>>;
-  readonly labelled: (label: string, card: string) => string;
-  readonly priced: (card: string, price: string) => string;
-  readonly leavesIn: (station: string, minutes: string) => string;
-  readonly leavesNow: (station: string) => string;
-  readonly leavesNowThen: (station: string, minutes: string) => string;
-  readonly passes: (station: string, times: string) => string;
-  readonly train: (station: string, time: string, terminus: string) => string;
-};
-
-type Badge = {
-  readonly kind: 'line';
-  readonly text: string;
-  readonly spoken: string;
-  readonly background: string;
-  readonly color: string;
-};
-
-type Link = { readonly kind: 'walk' } | Badge;
+type ProposalWords = DurationWords &
+  BadgeWords & {
+    readonly arrival: (time: string, distance: string) => string;
+    readonly departure: (time: string, distance: string) => string;
+    readonly followedBy: (first: string, next: string) => string;
+    readonly span: (start: string, end: string) => string;
+    readonly card: (duration: string, start: string, end: string, lines: string) => string;
+    readonly labels: Readonly<Record<Label, () => string>>;
+    readonly labelled: (label: string, card: string) => string;
+    readonly priced: (card: string, price: string) => string;
+    readonly leavesIn: (station: string, minutes: string) => string;
+    readonly leavesNow: (station: string) => string;
+    readonly leavesNowThen: (station: string, minutes: string) => string;
+    readonly passes: (station: string, times: string) => string;
+    readonly train: (station: string, time: string, terminus: string) => string;
+  };
 
 type ProposalCard = {
   readonly rank: number;
@@ -51,22 +41,6 @@ type Clock = { readonly locale: string; readonly timeZone: string; readonly now:
 const MINUTE = 60_000;
 
 const ridesOf = ({ legs }: Itinerary): readonly Ride[] => legs.flatMap(({ ride }) => (ride === undefined ? [] : [ride]));
-
-const badgeOf = ({ line: { kind, name, color, textColor } }: Ride, words: ProposalWords): Badge => ({
-  kind: 'line',
-  text: words.badges[kind](name),
-  spoken: words.spoken[kind](name),
-  background: `#${color}`,
-  color: `#${textColor}`
-});
-
-const chainOf = ({ legs }: Itinerary, words: ProposalWords): readonly Link[] =>
-  legs.flatMap(({ mode, ride }): readonly Link[] => {
-    if (ride !== undefined) {
-      return [badgeOf(ride, words)];
-    }
-    return mode === 'walk' ? [{ kind: 'walk' }] : [];
-  });
 
 const listOf = (items: readonly string[], locale: string): string => new Intl.ListFormat(locale).format(items);
 
