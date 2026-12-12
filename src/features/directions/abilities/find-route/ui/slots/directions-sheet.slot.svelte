@@ -31,6 +31,8 @@
     readonly onBike: (bike: Bike) => void;
     readonly onKind: (kind: LineKind) => void;
     readonly onRoute: (rank: number) => void;
+    readonly onDetail: (rank: number | undefined) => void;
+    readonly onDeparture: (index: number) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
     readonly timeZone: string;
@@ -48,6 +50,8 @@
     onBike,
     onKind,
     onRoute,
+    onDetail,
+    onDeparture,
     onTime,
     onStop,
     timeZone,
@@ -90,6 +94,8 @@
 
   const proposing = $derived(shown.kind === 'routed' && shown.proposals !== undefined);
 
+  const detailed = $derived(shown.kind === 'routed' && shown.detail === true);
+
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -123,6 +129,16 @@
             {/await}
           {/if}
           {#if summary !== undefined}
+            {#if detailed}
+              <button
+                type="button"
+                class="back"
+                aria-label={m.directions_back_to_proposals()}
+                onclick={(): void => onDetail(undefined)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
+              </button>
+            {/if}
             <div class="summary">
               <p class="time">{summary.duration}</p>
               <p class="arrival">
@@ -156,9 +172,13 @@
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
             </div>
-            {#if proposing}
+            {#if detailed}
+              {#await import('./transit-detail.slot.svelte') then { default: TransitDetail }}
+                <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} />
+              {/await}
+            {:else if proposing}
               {#await import('./transit-proposals.slot.svelte') then { default: TransitProposals }}
-                <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} {onRoute} />
+                <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} onRoute={onDetail} />
               {/await}
             {/if}
             <RouteDetails {others} {steps} {rental} {onRoute} />
@@ -168,6 +188,7 @@
             <p class="status">{m.directions_computing()}</p>
           {/if}
         </Tabs>
+        <p class="simulated">{m.directions_simulated()}</p>
       </section>
     </BottomSheet>
   {/if}
@@ -226,6 +247,40 @@
   .fastest {
     font-weight: 600;
     color: var(--open);
+  }
+
+  .simulated {
+    margin-block-start: var(--space-4);
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
+  }
+
+  .back {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-start: calc(-1 * var(--space-2));
+    color: var(--text);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  .back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .back svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .add-stop {
