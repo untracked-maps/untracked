@@ -444,7 +444,7 @@
   | Bus 990 | 2.05 EUR |
   | M 21 > Bus 990 | 4.60 EUR |
 
-### Scenario: A proposal costs nothing shown when the service gives no price
+### Scenario: A proposal has no price when the service gives none
 
 - Given the visitor last chose the "transit"
 - And the visitor stands at longitude 2.3499 and latitude 48.853
