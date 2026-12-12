@@ -104,7 +104,7 @@ const rideLegs = (trip: Trip, rides: readonly Ridden[], first: number): readonly
     ({ next, legs }: Riding, ridden): Riding => {
       const count = stopsCountOf(ridden.segment.line, ridden.leaves, ridden.arrives);
       const leg = rideLeg(trip, ridden, callsAt(next, count, ridden.leaves, ridden.arrives));
-      return { next: next + count, legs: legs.length === 0 ? [leg] : [...legs, transferAt(ridden.segment.path), leg] };
+      return { next: next + count + 1, legs: legs.length === 0 ? [leg] : [...legs, transferAt(ridden.segment.path), leg] };
     },
     { next: first, legs: [] }
   ).legs;

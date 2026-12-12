@@ -7,7 +7,7 @@ describe('the words of the detail of a transit route', () => {
   });
 
   it('walk to another line to change', () => {
-    expect(stepWords.transferTo('Metro 22')).toBe('Walk to the Metro 22 to change');
+    expect(stepWords.transferTo('Elm Square')).toBe('Walk to Elm Square to change');
   });
 
   it('tell how long and how far a walk goes', () => {

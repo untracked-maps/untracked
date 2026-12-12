@@ -247,7 +247,7 @@
   "directions_traffic_severe": "very heavy",
   "directions_traffic_usual": "Estimate with the usual {niveau} traffic on {jour} around {heure}. No real-time traffic: we do not track phones.",
   "directions_train": "From {station}: {time}, towards {destination}",
-  "directions_transfer_to": "Walk to the {ligne} to change",
+  "directions_transfer_to": "Walk to {lieu} to change",
   "directions_transit": "Transit",
   "directions_transit_mode_bus": "Bus",
   "directions_transit_mode_rail": "RER and train",

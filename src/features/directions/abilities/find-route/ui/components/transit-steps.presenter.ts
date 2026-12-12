@@ -9,7 +9,7 @@ import { clockText } from './trip-time.presenter';
 type StepWords = DurationWords &
   BadgeWords & {
     readonly walkTo: (place: string) => string;
-    readonly transferTo: (line: string) => string;
+    readonly transferTo: (place: string) => string;
     readonly walked: (duration: string, distance: string) => string;
     readonly ride: (line: string, terminus: string, station: string) => string;
     readonly stops: (count: number, duration: string) => string;
@@ -71,9 +71,7 @@ const walkStep = (leg: Leg, index: number, reading: Reading): readonly TransitSt
   const before = route.legs[index - 1]?.ride;
   const after = route.legs[index + 1]?.ride;
   const text =
-    before !== undefined && after !== undefined
-      ? words.transferTo(badgeOf(after, words).spoken)
-      : words.walkTo(placeAfter(index, reading));
+    before !== undefined && after !== undefined ? words.transferTo(after.from) : words.walkTo(placeAfter(index, reading));
   return [{ kind: 'walk', text, detail: walkedText(leg, reading) }];
 };
 
