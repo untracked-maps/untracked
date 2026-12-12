@@ -247,7 +247,7 @@
   "directions_traffic_severe": "très chargé",
   "directions_traffic_usual": "Estimation avec le trafic habituel {niveau} le {jour} vers {heure}. Pas de trafic en temps réel\u00a0: nous ne suivons pas les téléphones.",
   "directions_train": "Depuis {station}\u00a0: {time}, direction {destination}",
-  "directions_transfer_to": "Correspondance à pied jusqu’au {ligne}",
+  "directions_transfer_to": "Correspondance à pied jusqu’à {lieu}",
   "directions_transit": "Transports",
   "directions_transit_mode_bus": "Bus",
   "directions_transit_mode_rail": "RER et train",

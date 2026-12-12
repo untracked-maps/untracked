@@ -10,7 +10,7 @@ const stepWords: StepWords = {
   badges: proposalWords.badges,
   spoken: proposalWords.spoken,
   walkTo: (lieu) => m.directions_walk_to({ lieu }),
-  transferTo: (ligne) => m.directions_transfer_to({ ligne }),
+  transferTo: (lieu) => m.directions_transfer_to({ lieu }),
   walked: (temps, distance) => m.directions_walked({ temps, distance }),
   ride: (ligne, destination, station) => m.directions_ride({ ligne, destination, station }),
   stops: (count, temps) =>

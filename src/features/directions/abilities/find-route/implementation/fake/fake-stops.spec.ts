@@ -43,13 +43,13 @@ describe('the fake stops', () => {
     expect(stopsOf(routes[12])).toEqual(['Mail des Sorbiers 14:16', 'Gare des Charmes 14:21']);
   });
 
-  it('board the second line where the first one is left', () => {
+  it('board the second line at another stop than the one left', () => {
     expect(stopsOf(routes[3])).toEqual([
       'Jardin des Cerisiers 14:10',
       'Mail des Cormiers 14:12',
       'Place des Bouleaux 14:14',
-      'Place des Bouleaux 14:16',
-      'Allée des Mélèzes 14:18'
+      'Allée des Mélèzes 14:16',
+      'Square des Aulnes 14:18'
     ]);
   });
 

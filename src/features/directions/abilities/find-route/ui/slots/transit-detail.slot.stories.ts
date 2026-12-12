@@ -43,7 +43,7 @@ const tripLeaving = (shift: number, headsign: string): Itinerary => ({
     { mode: 'walk', path: [FROM, TO], duration: 180, distance: 220 },
     ridden(M21, ['Les Tilleuls', 'Place des Merisiers'], [4 + shift, 11 + shift], headsign),
     { mode: 'walk', path: [TO, TO], duration: 120 },
-    ridden(M22, ['Place des Merisiers', 'Cité Lumière'], [14 + shift, 17 + shift], 'Plaine Haute'),
+    ridden(M22, ['Mail des Cormiers', 'Cité Lumière'], [14 + shift, 17 + shift], 'Plaine Haute'),
     { mode: 'walk', path: [TO, TO], duration: 60, distance: 90 }
   ]
 });
@@ -121,9 +121,9 @@ export const ShowsEachLineInItsColour: Story = {
   }
 };
 
-export const WalksToTheNextLineToChange: Story = {
+export const WalksToTheStopOfTheNextLine: Story = {
   play: async () => {
-    await expect(screen.getByText('Walk to the Metro 22 to change')).toBeVisible();
+    await expect(screen.getByText('Walk to Mail des Cormiers to change')).toBeVisible();
   }
 };
 

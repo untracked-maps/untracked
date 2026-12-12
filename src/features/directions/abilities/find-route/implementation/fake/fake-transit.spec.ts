@@ -66,7 +66,7 @@ describe('the fake network by transit', () => {
 
   it('rides from a named stop towards a terminus', () => {
     expect(routesOf().map(ridesOf)[3]).toBe(
-      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Place des Bouleaux > Vallée Haute'
+      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Allée des Mélèzes > Vallée Haute'
     );
   });
 
@@ -77,7 +77,7 @@ describe('the fake network by transit', () => {
         .filter((_, index) => index % 3 === 0)
     ).toEqual([
       '14:10 Cité Lumière > Les Marronniers',
-      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Place des Bouleaux > Vallée Haute',
+      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Allée des Mélèzes > Vallée Haute',
       '14:10 Rond-Point des Hêtres > Mail Aubert',
       '14:10 Coteau des Sureaux > Parc Joliot',
       '14:16 Mail des Sorbiers > Vallée Haute'
