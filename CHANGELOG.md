@@ -1,3 +1,10 @@
+# [1.72.0](https://github.com/untracked-maps/untracked/compare/v1.71.0...v1.72.0) (2026-12-12)
+
+### Features
+
+* price the transit routes by the service ([d380095](https://github.com/untracked-maps/untracked/commit/d380095734b5ba7ea349fd104cc3b2911a13f605)), closes [#374](https://github.com/untracked-maps/untracked/issues/374)
+* show the price of each transit proposal ([82cdab9](https://github.com/untracked-maps/untracked/commit/82cdab9011a76057a2eb3ecbf1bfe508076c00aa)), closes [#374](https://github.com/untracked-maps/untracked/issues/374)
+
 # [1.71.0](https://github.com/untracked-maps/untracked/compare/v1.70.0...v1.71.0) (2026-12-12)
 
 ### Bug Fixes
