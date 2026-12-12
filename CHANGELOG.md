@@ -1,3 +1,15 @@
+# [1.71.0](https://github.com/untracked-maps/untracked/compare/v1.70.0...v1.71.0) (2026-12-12)
+
+### Bug Fixes
+
+* cover the name of each transit mode pill ([41f3bf6](https://github.com/untracked-maps/untracked/commit/41f3bf6606820412369a252bbb2d3849ed6e8774))
+* keep the transit mode pills on one line on a phone ([457529d](https://github.com/untracked-maps/untracked/commit/457529d32fbe3dca47965265f021d1f1a9855ad7))
+
+### Features
+
+* rank the transit proposals and let the visitor choose the modes ([ee9b39b](https://github.com/untracked-maps/untracked/commit/ee9b39b1e53a227b5365e4a2d3c65c51361d6fef)), closes [#374](https://github.com/untracked-maps/untracked/issues/374)
+* show the labels of the proposals and the transit mode pills ([8229d56](https://github.com/untracked-maps/untracked/commit/8229d564889976b5b8e5a790c4e6ba1be732a4bc)), closes [#374](https://github.com/untracked-maps/untracked/issues/374)
+
 # [1.70.0](https://github.com/untracked-maps/untracked/compare/v1.69.0...v1.70.0) (2026-12-11)
 
 ### Bug Fixes
