@@ -43,6 +43,14 @@ describe('the fake network by transit', () => {
     expect(routesOf({ ...LEAVING, transitModes: [] })).toHaveLength(15);
   });
 
+  it('prices a transfer from the subway to the train with one ticket', () => {
+    expect(routesOf()[3]?.fare).toEqual({ amount: 2.55, currency: 'EUR' });
+  });
+
+  it('prices the bus with a bus and tram ticket', () => {
+    expect(routesOf()[6]?.fare).toEqual({ amount: 2.05, currency: 'EUR' });
+  });
+
   it('picks other lines for another trip', () => {
     expect(routesOf(LEAVING, NEAR).map(linesOf)[3]).toBe('walk, subway 23, rail G, walk');
   });

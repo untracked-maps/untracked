@@ -46,6 +46,16 @@ Then('the proposals are labelled:', function theProposalsAreLabelled(this: FindR
   );
 });
 
+Then('the proposals cost:', function theProposalsCost(this: FindRouteWorld, table: DataTable) {
+  assert.deepEqual(
+    proposalsOf(this).map(({ route }) => ({
+      lines: linesOf(route),
+      fare: route.fare === undefined ? '' : `${route.fare.amount.toFixed(2)} ${route.fare.currency}`
+    })),
+    table.hashes()
+  );
+});
+
 const toggled = function toggled(this: FindRouteWorld, kind: LineKind): void {
   this.lineKinds.next(kind);
 };

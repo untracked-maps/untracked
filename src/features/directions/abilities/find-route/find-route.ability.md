@@ -426,6 +426,51 @@
 - And the visitor chooses to leave at "2026-12-07T18:30Z"
 - Then the proposal chosen is "M 21"
 
+## Rule: A transit proposal costs the price the service gives, never one the app computes
+
+### Scenario: Each proposal costs the price the service gives
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | fare |
+  | 1 | 22 | M 21 > RER F | 2.55 EUR |
+  | 3 | 25 | Bus 990 | 2.05 EUR |
+  | 4 | 24 | M 21 > Bus 990 | 4.60 EUR |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals cost:
+  | lines | fare |
+  | M 21 > RER F | 2.55 EUR |
+  | Bus 990 | 2.05 EUR |
+  | M 21 > Bus 990 | 4.60 EUR |
+
+### Scenario: A proposal costs nothing shown when the service gives no price
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | fare |
+  | 1 | 22 | M 21 | 2.55 EUR |
+  | 3 | 25 | Bus 990 | |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals cost:
+  | lines | fare |
+  | M 21 | 2.55 EUR |
+  | Bus 990 | |
+
+### Scenario: A proposal costs the price of its own departure
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | fare |
+  | 1 | 22 | M 21 | 2.55 EUR |
+  | 4 | 22 | M 21 | 2.30 EUR |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals cost:
+  | lines | fare |
+  | M 21 | 2.55 EUR |
+
 ## Rule: Transit proposals come simplest first, and a transfer passes ahead only when it saves five minutes
 
 ### Scenario: A transfer that saves five minutes passes ahead
