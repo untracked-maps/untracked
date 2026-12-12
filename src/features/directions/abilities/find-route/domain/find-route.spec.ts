@@ -34,6 +34,8 @@ const NO_EDIT = {
   bikes: NEVER,
   names: NEVER,
   ranks: NEVER,
+  details: NEVER,
+  departures: NEVER,
   lineKinds: NEVER,
   times: NEVER,
   stopRemovals: NEVER

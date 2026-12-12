@@ -13,6 +13,8 @@ const NOTHING_CHOSEN = {
   modes: NEVER,
   bikes: NEVER,
   ranks: NEVER,
+  details: NEVER,
+  departures: NEVER,
   lineKinds: NEVER,
   times: NEVER
 } as const;

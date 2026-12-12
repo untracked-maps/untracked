@@ -27,6 +27,47 @@ When('the visitor chooses the proposal {string}', function theVisitorChoosesTheP
   this.ranks.next(proposalsOf(this).find(({ route }) => linesOf(route) === lines)?.rank ?? -1);
 });
 
+When('the visitor opens the proposal {string}', function theVisitorOpensTheProposal(this: FindRouteWorld, lines: string) {
+  this.details.next(proposalsOf(this).find(({ route }) => linesOf(route) === lines)?.rank ?? -1);
+});
+
+When('the visitor goes back to the proposals', function theVisitorGoesBackToTheProposals(this: FindRouteWorld) {
+  this.details.next(undefined);
+});
+
+const leavesIn = (world: FindRouteWorld, { departure }: Itinerary): number =>
+  (departure.getTime() - (world.now ?? DEPARTURE).getTime()) / MINUTE;
+
+When(
+  'the visitor takes the departure leaving in {int} minutes',
+  function theVisitorTakesTheDeparture(this: FindRouteWorld, minutes: number) {
+    const opened = proposalsOf(this).find(({ route }) => route === routed(this).routes.transit);
+    this.departures.next(opened?.departures.findIndex((route) => leavesIn(this, route) === minutes) ?? -1);
+  }
+);
+
+Then('the detail of the proposal {string} is shown', function theDetailIsShown(this: FindRouteWorld, lines: string) {
+  const { detail, routes } = routed(this);
+  assert.deepEqual({ detail, lines: routes.transit === undefined ? '' : linesOf(routes.transit) }, { detail: true, lines });
+});
+
+Then('no detail is shown', function noDetailIsShown(this: FindRouteWorld) {
+  assert.equal(routed(this).detail, undefined);
+});
+
+Then('the route "transit" leaves in {int} minute(s)', function theTransitRouteLeavesIn(this: FindRouteWorld, minutes: number) {
+  const chosen = routed(this).routes.transit;
+  assert.equal(chosen === undefined ? undefined : leavesIn(this, chosen), minutes);
+});
+
+Then(
+  'the proposal {string} leaves in {int} minutes',
+  function theProposalLeavesIn(this: FindRouteWorld, lines: string, minutes: number) {
+    const proposal = proposalsOf(this).find(({ route }) => linesOf(route) === lines);
+    assert.equal(proposal === undefined ? undefined : leavesIn(this, proposal.route), minutes);
+  }
+);
+
 Then('the proposal chosen is {string}', function theProposalChosenIs(this: FindRouteWorld, lines: string) {
   const chosen = routed(this).routes.transit;
   assert.equal(chosen === undefined ? undefined : linesOf(chosen), lines);

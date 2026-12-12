@@ -61,6 +61,8 @@ const QUIET = {
   modes: NEVER,
   names: NEVER,
   ranks: NEVER,
+  details: NEVER,
+  departures: NEVER,
   lineKinds: NEVER,
   times: NEVER,
   stopRemovals: NEVER
