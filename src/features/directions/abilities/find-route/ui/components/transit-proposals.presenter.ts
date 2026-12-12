@@ -3,6 +3,7 @@ import type { Directions } from '../../domain/find-route';
 import type { Itinerary, LineKind, Ride } from '../../domain/itinerary';
 import type { Label, Proposal } from '../../domain/transit-proposals';
 import { durationText } from './directions.presenter';
+import { priceText } from './fare.presenter';
 import { clockText } from './trip-time.presenter';
 
 type ProposalWords = DurationWords & {
@@ -15,6 +16,7 @@ type ProposalWords = DurationWords & {
   readonly card: (duration: string, start: string, end: string, lines: string) => string;
   readonly labels: Readonly<Record<Label, () => string>>;
   readonly labelled: (label: string, card: string) => string;
+  readonly priced: (card: string, price: string) => string;
   readonly leavesIn: (station: string, minutes: string) => string;
   readonly leavesNow: (station: string) => string;
   readonly leavesNowThen: (station: string, minutes: string) => string;
@@ -40,6 +42,7 @@ type ProposalCard = {
   readonly times: string;
   readonly departures: string;
   readonly badge: string;
+  readonly price: string;
   readonly label: string;
 };
 
@@ -108,11 +111,15 @@ const badgeText = ({ label }: Proposal, words: ProposalWords): string => (label 
 const labelledText = (badge: string, card: string, words: ProposalWords): string =>
   badge === '' ? card : words.labelled(badge, card);
 
+const pricedText = (card: string, price: string, words: ProposalWords): string =>
+  price === '' ? card : words.priced(card, price);
+
 const cardOf =
   (chosen: Itinerary | undefined, timed: boolean, words: ProposalWords, clock: Clock) =>
   (proposal: Proposal): ProposalCard => {
     const { route } = proposal;
     const badge = badgeText(proposal, words);
+    const price = priceText(route.fare, clock.locale);
     const start = clockText(route.departure, clock.locale, clock.timeZone);
     const end = clockText(route.arrival, clock.locale, clock.timeZone);
     const duration = durationText(route, words);
@@ -124,7 +131,8 @@ const cardOf =
       times: words.span(start, end),
       departures: departuresText(proposal, words, { ...clock, timed }),
       badge,
-      label: labelledText(badge, words.card(duration, start, end, linesText(route, words)), words)
+      price,
+      label: labelledText(badge, pricedText(words.card(duration, start, end, linesText(route, words)), price, words), words)
     };
   };
 

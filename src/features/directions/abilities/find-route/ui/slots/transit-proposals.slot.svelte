@@ -16,6 +16,8 @@
 
   const proposals = $derived(proposalsOf(directions, proposalWords, clock));
 
+  const priced = $derived(proposals.some(({ price }) => price !== ''));
+
   const painted =
     (background: string, color: string) =>
     (element: HTMLElement): void => {
@@ -36,17 +38,22 @@
         {#if proposal.badge !== ''}
           <span class="badge" aria-hidden="true">{proposal.badge}</span>
         {/if}
-        <span class="chain" aria-hidden="true">
-          {#each proposal.chain as link, index (index)}
-            {#if index > 0}
-              <span class="then"></span>
-            {/if}
-            {#if link.kind === 'walk'}
-              <ModePictogram mode="walk" />
-            {:else}
-              <span class="line" {@attach painted(link.background, link.color)}>{link.text}</span>
-            {/if}
-          {/each}
+        <span class="lines" aria-hidden="true">
+          <span class="chain">
+            {#each proposal.chain as link, index (index)}
+              {#if index > 0}
+                <span class="then"></span>
+              {/if}
+              {#if link.kind === 'walk'}
+                <ModePictogram mode="walk" />
+              {:else}
+                <span class="line" {@attach painted(link.background, link.color)}>{link.text}</span>
+              {/if}
+            {/each}
+          </span>
+          {#if proposal.price !== ''}
+            <span class="price">{proposal.price}</span>
+          {/if}
         </span>
         <span class="visually-hidden">{proposal.label}</span>
         <span class="duration" aria-hidden="true">{proposal.duration}</span>
@@ -56,6 +63,9 @@
     </li>
   {/each}
 </ul>
+{#if priced}
+  <p class="note">{m.directions_fares_note()}</p>
+{/if}
 
 <style>
   .proposals {
@@ -114,6 +124,24 @@
     font-size: var(--font-size-small);
     font-weight: 700;
     color: var(--open);
+  }
+
+  .lines {
+    display: grid;
+    grid-row: span 2;
+    gap: var(--space-1);
+    align-content: center;
+  }
+
+  .price {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .note {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
   }
 
   .chain {

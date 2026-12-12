@@ -170,6 +170,13 @@ export const ListsTheProposalsByTransit: Story = {
   }
 };
 
+export const GivesThePriceOfTheRouteInTheSummary: Story = {
+  args: { directions: of(routed('transit', { ...ROUTES, transit: { ...BY_METRO, fare: { amount: 2.55, currency: 'EUR' } } })) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km · €2.55');
+  }
+};
+
 export const LabelsTheProposalChosenInTheSummary: Story = {
   args: {
     directions: of({
