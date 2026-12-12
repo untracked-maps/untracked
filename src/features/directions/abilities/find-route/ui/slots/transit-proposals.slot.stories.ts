@@ -104,7 +104,7 @@ export const SaysHowThePricesAreEstimated: Story = {
   }
 };
 
-export const SaysNothingOfPricesTheServiceDoesNotGive: Story = {
+export const HidesTheNoteOnPricesWhenNoProposalHasOne: Story = {
   args: { directions: { ...DIRECTIONS, proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO] }] } },
   play: async () => {
     await waitFor(() => expect(screen.queryByText(PRICE_NOTE)).toBeNull());

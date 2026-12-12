@@ -31,19 +31,18 @@ Who computes the price of a transit route, and what shape does it take in the do
 
 Chosen option: « One total price on the route, as the service gives it, translated by the adapter from GTFS-Fares v2 », because the visitor reads one price per proposal: the domain needs the total, and the rules that combine tickets belong to the data of the network, not to the app.
 
-A route carries an optional fare: an amount and its ISO 4217 currency, the two fields that GTFS-Fares v2 gives each fare product. It is the total of the single tickets at full fare that the route needs. A route without a fare shows no price; the domain computes none. An adapter of MOTIS reads its fare transfers, keeps the full fare single tickets, applies the rule of each transfer and adds their amounts. The fake service prices its routes by the rules of Île-de-France Mobilités for single tickets, loaded with it on demand. The currency is written as the locale of the visitor writes it.
+A route carries an optional fare: an amount and its ISO 4217 currency, the two fields that GTFS-Fares v2 gives each fare product, for the whole route. A route without a fare has no price; the domain computes none. An adapter of MOTIS reads its fare transfers, chooses the fare products the scenarios ask for, applies the rule of each transfer and adds their amounts. The fake service prices its routes by rules of its own, loaded with it on demand.
 
 ### Consequences
 
 - Good, because the domain shows what the route carries, and keeps one port.
 - Good, because any network that publishes GTFS-Fares v2 is priced without a change of the domain.
-- Bad, because the networks that publish no fares get no price: the adapter of lot J must check whether Île-de-France Mobilités publishes its fares in GTFS-Fares v2, and carry the rule of its single tickets otherwise.
-- Bad, because the choice among the products of GTFS-Fares v2 (full fare, single ticket) is made by the adapter, out of the visitor's sight.
-- Neutral, because the note under the proposals names the fares of Île-de-France Mobilités, which only the fake service and a service of that network give.
+- Bad, because the networks that publish no fares get no price: the adapter of lot J must check whether Île-de-France Mobilités publishes its fares in GTFS-Fares v2, and carry the rule of its tickets otherwise.
+- Bad, because the choice among the products of GTFS-Fares v2 is made by the adapter, out of the visitor's sight.
 
 ### Confirmation
 
-The scenarios of the ability that finds a route prove that a proposal costs the price the service gives, or none. The unit tests of the fake service prove its single tickets of Île-de-France: one for the rail network with its transfers, one for the bus and the tram, one more each time the route leaves a network.
+The scenarios of the ability that finds a route prove that a proposal costs the price the service gives, or none. The unit tests of the fake service prove the prices it gives.
 
 ## Pros and Cons of the Options
 
