@@ -28,7 +28,7 @@ describe('the fake network by transit', () => {
   it('takes five combinations of lines', () => {
     expect([...new Set(routesOf().map(linesOf))]).toEqual([
       'walk, subway 22, walk',
-      'walk, subway 22, rail F, walk',
+      'walk, subway 22, walk, rail F, walk',
       'walk, bus 990, walk',
       'walk, tram 21, walk',
       'walk, rail F, walk'
@@ -52,7 +52,7 @@ describe('the fake network by transit', () => {
   });
 
   it('picks other lines for another trip', () => {
-    expect(routesOf(LEAVING, NEAR).map(linesOf)[3]).toBe('walk, subway 23, rail G, walk');
+    expect(routesOf(LEAVING, NEAR).map(linesOf)[3]).toBe('walk, subway 23, walk, rail G, walk');
   });
 
   it('gives the colours of a line', () => {
@@ -66,7 +66,7 @@ describe('the fake network by transit', () => {
 
   it('rides from a named stop towards a terminus', () => {
     expect(routesOf().map(ridesOf)[3]).toBe(
-      '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute'
+      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Place des Bouleaux > Vallée Haute'
     );
   });
 
@@ -76,11 +76,11 @@ describe('the fake network by transit', () => {
         .map(ridesOf)
         .filter((_, index) => index % 3 === 0)
     ).toEqual([
-      '14:10 Square Aubépine > Les Marronniers',
-      '14:10 Square Aubépine > Les Marronniers, 14:16 Place des Merisiers > Vallée Haute',
-      '14:10 Mail des Sorbiers > Mail Aubert',
-      '14:10 Gare des Charmes > Parc Joliot',
-      '14:16 Cité Lumière > Vallée Haute'
+      '14:10 Cité Lumière > Les Marronniers',
+      '14:10 Jardin des Cerisiers > Les Marronniers, 14:16 Place des Bouleaux > Vallée Haute',
+      '14:10 Rond-Point des Hêtres > Mail Aubert',
+      '14:10 Coteau des Sureaux > Parc Joliot',
+      '14:16 Mail des Sorbiers > Vallée Haute'
     ]);
   });
 });
@@ -119,7 +119,7 @@ describe('the fake timetable when arriving by a time', () => {
 
 describe('the fake rides', () => {
   it('walks to the first stop and from the last one', () => {
-    expect(routesOf()[3]?.legs.map(({ path }) => path.length)).toEqual([2, 3, 3, 2]);
+    expect(routesOf()[3]?.legs.map(({ path }) => path.length)).toEqual([2, 3, 2, 3, 2]);
   });
 
   it('measures the length of its walks and its rides', () => {

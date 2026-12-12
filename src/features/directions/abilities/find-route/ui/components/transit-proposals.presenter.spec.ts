@@ -46,7 +46,15 @@ const at = (minutes: number): Date => new Date(NOW.getTime() + minutes * MINUTE)
 const rideOn = (kind: LineKind, name: string, leaves: number): Leg => ({
   mode: 'transit',
   path: [HERE, THERE],
-  ride: { line: { kind, name, color: '7B3FA0', textColor: 'FFFFFF' }, from: 'Lilas', headsign: 'Val', departure: at(leaves) }
+  ride: {
+    line: { kind, name, color: '7B3FA0', textColor: 'FFFFFF' },
+    from: 'Lilas',
+    to: 'Val',
+    headsign: 'Val',
+    departure: at(leaves),
+    arrival: at(leaves),
+    stops: []
+  }
 });
 
 const routeOf = (leaves: number, ...rides: readonly Leg[]): Itinerary => ({

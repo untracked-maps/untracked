@@ -45,8 +45,11 @@ const RIDDEN: Itinerary = {
       ride: {
         line: { kind: 'subway', name: '21', color: '7B3FA0', textColor: 'FFFFFF' },
         from: 'Quai',
+        to: 'Gare',
         headsign: 'Terminus',
-        departure: new Date('2026-12-07T14:00:00Z')
+        departure: new Date('2026-12-07T14:00:00Z'),
+        arrival: new Date('2026-12-07T14:10:00Z'),
+        stops: []
       }
     }
   ]

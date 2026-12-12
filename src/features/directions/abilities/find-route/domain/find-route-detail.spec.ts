@@ -21,8 +21,11 @@ const ridden = (leaves: number, minutes: number, line: string): Itinerary => {
         ride: {
           line: { kind: 'subway', name: line, color: '111111', textColor: 'EEEEEE' },
           from: 'Arrêt',
+          to: 'Fin',
           headsign: 'Fin',
-          departure
+          departure,
+          arrival: departure,
+          stops: []
         }
       }
     ]

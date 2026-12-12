@@ -24,8 +24,11 @@ const metro: Leg = {
   ride: {
     line: { kind: 'subway', name: '22', color: '00796B', textColor: 'FFFFFF' },
     from: 'Point',
+    to: 'Bois',
     headsign: 'Bois',
-    departure: NOON
+    departure: NOON,
+    arrival: NOON,
+    stops: []
   }
 };
 
@@ -37,6 +40,15 @@ describe('the chain of a route by transit', () => {
       { kind: 'walk' },
       { kind: 'line', text: 'M 22', spoken: 'Metro 22', background: '#00796B', color: '#FFFFFF' },
       { kind: 'walk' }
+    ]);
+  });
+
+  it('leaves out the walk of a transfer', () => {
+    expect(chainOf(routeOf(walk, metro, walk, metro, walk), WORDS).map(({ kind }) => kind)).toEqual([
+      'walk',
+      'line',
+      'line',
+      'walk'
     ]);
   });
 

@@ -151,8 +151,11 @@ const BY_METRO: Itinerary = {
       ride: {
         line: { kind: 'subway', name: '21', color: '7B3FA0', textColor: 'FFFFFF' },
         from: 'Les Tilleuls',
+        to: 'Cité Lumière',
         headsign: 'Val-Fleuri',
-        departure: DEPARTURE
+        departure: DEPARTURE,
+        arrival: DEPARTURE,
+        stops: []
       }
     }
   ]

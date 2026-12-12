@@ -41,11 +41,19 @@ type Line = {
   readonly textColor: string;
 };
 
+type PassedStop = {
+  readonly name: string;
+  readonly arrival: Date;
+};
+
 type Ride = {
   readonly line: Line;
   readonly from: string;
+  readonly to: string;
   readonly headsign: string;
   readonly departure: Date;
+  readonly arrival: Date;
+  readonly stops: readonly PassedStop[];
 };
 
 type Leg = {
@@ -53,6 +61,7 @@ type Leg = {
   readonly path: readonly [Coordinates, Coordinates, ...Coordinates[]];
   readonly steps?: readonly Step[];
   readonly duration?: number;
+  readonly distance?: number;
   readonly rental?: Rental;
   readonly ride?: Ride;
 };
@@ -96,6 +105,7 @@ export {
   type Line,
   type LineKind,
   minutesOf,
+  type PassedStop,
   type Plan,
   type PlanQuery,
   type Rental,

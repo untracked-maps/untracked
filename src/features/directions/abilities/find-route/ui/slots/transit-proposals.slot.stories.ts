@@ -21,7 +21,15 @@ const WALK: Leg = { mode: 'walk', path: [HERE, THERE] };
 const rideOn = (line: Line, minutes: number): Leg => ({
   mode: 'transit',
   path: [HERE, THERE],
-  ride: { line, from: 'Les Tilleuls', headsign: 'Vallée Haute', departure: at(minutes) }
+  ride: {
+    line,
+    from: 'Les Tilleuls',
+    to: 'Cité Lumière',
+    headsign: 'Vallée Haute',
+    departure: at(minutes),
+    arrival: at(minutes),
+    stops: []
+  }
 });
 
 const routeOf = (leaves: number, minutes: number, ...rides: readonly Leg[]): Itinerary => ({

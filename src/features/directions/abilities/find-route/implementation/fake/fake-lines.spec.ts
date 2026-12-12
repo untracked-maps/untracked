@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUSES, RAILS, STOPS, SUBWAYS, TRAMS } from './fake-lines';
+import { BUSES, RAILS, SUBWAYS, TRAMS } from './fake-lines';
 
 const namesOf = (lines: typeof SUBWAYS): readonly string[] =>
   lines.map(({ kind, name, color, textColor, headsigns }) => `${kind} ${name} ${color} ${textColor} ${headsigns.join(' / ')}`);
@@ -29,18 +29,5 @@ describe('the fake network', () => {
 
   it('runs a tram of its own', () => {
     expect(namesOf(TRAMS)).toEqual(['tram 21 4A6B1F FFFFFF Parc Joliot / Croix Verte']);
-  });
-
-  it('names its stops', () => {
-    expect(STOPS).toEqual([
-      'Les Tilleuls',
-      'Allée des Ormes',
-      'Square Aubépine',
-      'Place des Merisiers',
-      'Mail des Sorbiers',
-      'Gare des Charmes',
-      'Cité Lumière',
-      'Porte des Glycines'
-    ]);
   });
 });

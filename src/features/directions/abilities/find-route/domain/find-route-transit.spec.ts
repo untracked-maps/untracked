@@ -23,8 +23,11 @@ const rideOn = (line: string, departure: Date): Leg => {
     ride: {
       line: { kind: KINDS.get(kind) ?? 'rail', name, color: '000000', textColor: 'FFFFFF' },
       from: 'Quai',
+      to: 'Gare',
       headsign: 'Terminus',
-      departure
+      departure,
+      arrival: departure,
+      stops: []
     }
   };
 };
