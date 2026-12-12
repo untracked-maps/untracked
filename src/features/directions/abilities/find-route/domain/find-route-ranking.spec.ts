@@ -22,8 +22,11 @@ const itineraryOf = ([leaves, takes, lines]: Row): Itinerary => {
     ride: {
       line: { kind: KIND_OF[line.charAt(0)] ?? 'bus', name: line.slice(1), color: 'FFFFFF', textColor: '000000' },
       from: 'Arrêt',
+      to: 'Fin',
       headsign: 'Fin',
-      departure
+      departure,
+      arrival: departure,
+      stops: []
     }
   }));
   return {

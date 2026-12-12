@@ -45,8 +45,11 @@ const rideOn = (line: string, departure: Date, from: Coordinates, to: Coordinate
     ride: {
       line: { kind: KINDS.get(prefix) ?? 'bus', name, color: '000000', textColor: 'FFFFFF' },
       from: 'Quai',
+      to: 'Gare',
       headsign: 'Terminus',
-      departure
+      departure,
+      arrival: departure,
+      stops: []
     }
   };
 };

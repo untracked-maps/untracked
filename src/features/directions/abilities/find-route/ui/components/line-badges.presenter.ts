@@ -24,11 +24,12 @@ const badgeOf = ({ line: { kind, name, color, textColor } }: Ride, words: BadgeW
 });
 
 const chainOf = ({ legs }: Itinerary, words: BadgeWords): readonly Link[] =>
-  legs.flatMap(({ mode, ride }): readonly Link[] => {
+  legs.flatMap(({ mode, ride }, index): readonly Link[] => {
     if (ride !== undefined) {
       return [badgeOf(ride, words)];
     }
-    return mode === 'walk' ? [{ kind: 'walk' }] : [];
+    const transfer = index > 0 && index < legs.length - 1;
+    return mode === 'walk' && !transfer ? [{ kind: 'walk' }] : [];
   });
 
 export { type Badge, type BadgeWords, badgeOf, chainOf, type Link };

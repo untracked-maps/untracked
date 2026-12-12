@@ -2,15 +2,16 @@ import type { Line } from '../../domain/itinerary';
 
 type FakeLine = Line & {
   readonly every: number;
+  readonly stopsEvery: number;
   readonly metresPerMinute: number;
   readonly headsigns: readonly [string, ...string[]];
 };
 
 type Lines = readonly [FakeLine, ...FakeLine[]];
 
-const SUBWAY = { kind: 'subway', textColor: 'FFFFFF', every: 3, metresPerMinute: 450 } as const;
-const RAIL = { kind: 'rail', textColor: 'FFFFFF', every: 10, metresPerMinute: 800 } as const;
-const BUS = { kind: 'bus', textColor: 'FFFFFF', every: 8, metresPerMinute: 250 } as const;
+const SUBWAY = { kind: 'subway', textColor: 'FFFFFF', every: 3, stopsEvery: 2, metresPerMinute: 450 } as const;
+const RAIL = { kind: 'rail', textColor: 'FFFFFF', every: 10, stopsEvery: 4, metresPerMinute: 800 } as const;
+const BUS = { kind: 'bus', textColor: 'FFFFFF', every: 8, stopsEvery: 2, metresPerMinute: 250 } as const;
 
 const SUBWAYS: Lines = [
   { ...SUBWAY, name: '21', color: '7B3FA0', headsigns: ['Val-Fleuri', 'Bois-Joli'] },
@@ -35,20 +36,10 @@ const TRAMS: Lines = [
     color: '4A6B1F',
     textColor: 'FFFFFF',
     every: 6,
+    stopsEvery: 2,
     metresPerMinute: 300,
     headsigns: ['Parc Joliot', 'Croix Verte']
   }
-];
-
-const STOPS: readonly [string, ...string[]] = [
-  'Les Tilleuls',
-  'Allée des Ormes',
-  'Square Aubépine',
-  'Place des Merisiers',
-  'Mail des Sorbiers',
-  'Gare des Charmes',
-  'Cité Lumière',
-  'Porte des Glycines'
 ];
 
 const picked = <T>(items: readonly [T, ...T[]], rank: number): T =>
@@ -56,4 +47,4 @@ const picked = <T>(items: readonly [T, ...T[]], rank: number): T =>
 
 const lineOf = ({ kind, name, color, textColor }: FakeLine): Line => ({ kind, name, color, textColor });
 
-export { BUSES, type FakeLine, lineOf, picked, RAILS, STOPS, SUBWAYS, TRAMS };
+export { BUSES, type FakeLine, lineOf, picked, RAILS, SUBWAYS, TRAMS };
