@@ -1,12 +1,17 @@
 import { type DataTable, Given, type World } from '@cucumber/cucumber';
 import { type Observable, of, throwError } from 'rxjs';
 import type { Mode } from '../../domain/mode';
-import type { Itineraries, Itinerary, Leg, LineKind, PlanQuery, Traffic } from './domain/itinerary';
+import type { Fare, Itineraries, Itinerary, Leg, LineKind, PlanQuery, Traffic } from './domain/itinerary';
 import type { Coordinates } from './domain/trip';
 
 type Timed = { readonly minutes: number; readonly metres: number };
 
-type TransitRoute = { readonly leaves: number; readonly minutes: number; readonly lines: readonly string[] };
+type TransitRoute = {
+  readonly leaves: number;
+  readonly minutes: number;
+  readonly lines: readonly string[];
+  readonly fare?: Fare;
+};
 
 type ServiceWorld = World & {
   transit?: readonly [TransitRoute, ...TransitRoute[]] | undefined;
@@ -52,16 +57,23 @@ const transitRoutes = (
   to: Coordinates,
   at: Date
 ): Itineraries => {
-  const routeOf = ({ leaves, minutes, lines }: TransitRoute): Itinerary => {
+  const routeOf = ({ leaves, minutes, lines, fare }: TransitRoute): Itinerary => {
     const departure = new Date(at.getTime() + leaves * MINUTE);
     return {
       departure,
       arrival: new Date(departure.getTime() + minutes * MINUTE),
       distance: 1000,
-      legs: [{ mode: 'walk', path: [from, to] }, ...lines.map((line) => rideOn(line, departure, from, to))]
+      legs: [{ mode: 'walk', path: [from, to] }, ...lines.map((line) => rideOn(line, departure, from, to))],
+      ...(fare === undefined ? {} : { fare })
     };
   };
   return [routeOf(first), ...others.map(routeOf)];
+};
+
+const transitRouteOf = ({ leaves, minutes, lines = '', fare = '' }: Record<string, string>): TransitRoute => {
+  const route = { leaves: Number(leaves), minutes: Number(minutes), lines: lines === '' ? [] : lines.split(' > ') };
+  const [amount = '', currency = ''] = fare.split(' ');
+  return fare === '' ? route : { ...route, fare: { amount: Number(amount), currency } };
 };
 
 const legsThrough = (
@@ -138,11 +150,7 @@ Given("the Vélib' service does not answer", function theRentalServiceDoesNotAns
 });
 
 Given('the routes by transit are:', function theRoutesByTransitAre(this: ServiceWorld, table: DataTable) {
-  const [first, ...others] = table.hashes().map(({ leaves, minutes, lines = '' }) => ({
-    leaves: Number(leaves),
-    minutes: Number(minutes),
-    lines: lines === '' ? [] : lines.split(' > ')
-  }));
+  const [first, ...others] = table.hashes().map(transitRouteOf);
   this.transit = first === undefined ? this.transit : [first, ...others];
 });
 

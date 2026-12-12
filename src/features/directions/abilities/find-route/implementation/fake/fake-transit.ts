@@ -1,6 +1,7 @@
 import type { Itineraries, Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates } from '../../domain/trip';
+import { fareOf } from './fake-fares';
 import { lengthAlong } from './fake-geometry';
 import { BUSES, type FakeLine, lineOf, picked, RAILS, STOPS, SUBWAYS, TRAMS } from './fake-lines';
 import { seedOf } from './fake-seed';
@@ -85,7 +86,8 @@ const itineraryOf = (trip: Trip, pattern: Pattern, leaves: number): Itinerary =>
     departure: new Date(leaves - walkOf(into, trip.query)),
     arrival: new Date(lastOf(rides).arrives + walkOf(out, trip.query)),
     distance: Math.round(legs.reduce((metres, leg) => metres + lengthAlong(leg.path), 0)),
-    legs
+    legs,
+    fare: fareOf(rides.map(({ segment }) => segment.line.kind))
   };
 };
 

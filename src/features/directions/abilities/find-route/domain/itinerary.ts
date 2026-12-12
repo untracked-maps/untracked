@@ -67,6 +67,8 @@ type TrafficLevel = 'light' | 'moderate' | 'heavy' | 'severe';
 
 type Traffic = { readonly kind: 'usual'; readonly level: TrafficLevel; readonly hour: Date } | { readonly kind: 'free-flow' };
 
+type Fare = { readonly amount: number; readonly currency: string };
+
 type Itinerary = {
   readonly departure: Date;
   readonly arrival: Date;
@@ -74,6 +76,7 @@ type Itinerary = {
   readonly legs: readonly [Leg, ...Leg[]];
   readonly stop?: Stop;
   readonly traffic?: Traffic;
+  readonly fare?: Fare;
 };
 
 type Itineraries = readonly [Itinerary, ...Itinerary[]];
@@ -86,6 +89,7 @@ const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
 export {
+  type Fare,
   type Itineraries,
   type Itinerary,
   type Leg,
