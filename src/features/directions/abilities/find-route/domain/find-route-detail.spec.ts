@@ -32,7 +32,7 @@ const ridden = (leaves: number, minutes: number, line: string): Itinerary => {
   };
 };
 
-const ROUTES: Itineraries = [ridden(1, 22, '21'), ridden(4, 21, '21'), ridden(3, 25, '990')];
+const ROUTES: Itineraries = [ridden(1, 22, '21'), ridden(4, 21, '21'), ridden(3, 25, '990'), ridden(9, 25, '990')];
 
 type Pick =
   | { readonly rank: number }
@@ -131,6 +131,11 @@ describe('another departure of the proposal opened', () => {
 
   it('gives way to the first departure when the visitor chooses a proposal', () => {
     expect(leavesOf(shownAfter({ detail: 0 }, { departure: 1 }, { rank: 0 }))).toBe(1);
+  });
+
+  it('leaves the other proposals at their first departure', () => {
+    const shown = shownAfter({ detail: 0 }, { departure: 1 });
+    expect(shown.kind === 'routed' ? shown.proposals?.[1]?.route : undefined).toBe(ROUTES[2]);
   });
 
   it('is shown in its proposal', () => {

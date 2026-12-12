@@ -84,22 +84,24 @@ const taken = (proposal: Proposal, departure: number): Proposal => ({
   route: proposal.departures[departure] ?? proposal.route
 });
 
-const proposalAmong = (routes: Itineraries, { rank, departure }: Chosen, arriveBy: boolean): RouteChoice => {
-  const found = proposalsAmong(routes, arriveBy);
-  const shownRank = found.some((proposal) => proposal.rank === rank) ? rank : 0;
-  const proposals = found.map((proposal) => (proposal.rank === shownRank ? taken(proposal, departure) : proposal));
+type Taken = Pick<Chosen, 'rank' | 'departure'>;
+
+const proposalAmong = (routes: Itineraries, { rank, departure }: Taken, arriveBy: boolean): RouteChoice => {
+  const proposals = proposalsAmong(routes, arriveBy).map((proposal) =>
+    proposal.rank === rank ? taken(proposal, departure) : proposal
+  );
   return {
-    route: proposals[shownRank]?.route ?? routes[0],
+    route: (proposals[rank] ?? proposals[0])?.route ?? routes[0],
     fastest: false,
     others: [],
     proposals
   };
 };
 
-const choiceOf = (mode: Mode, routes: Itineraries, chosen: Chosen, arriveBy: boolean): RouteChoice =>
+const choiceOf = (mode: Mode, routes: Itineraries, chosen: Taken, arriveBy: boolean): RouteChoice =>
   mode === 'transit' ? proposalAmong(routes, chosen, arriveBy) : choiceAmong(routes, chosen.rank);
 
-const FIRST: Chosen = { mode: 'walk', rank: 0, detail: false, departure: 0 };
+const FIRST: Taken = { rank: 0, departure: 0 };
 
 const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
   const { mode } = chosen;
