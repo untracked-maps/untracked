@@ -67,6 +67,8 @@ const seenOf = (
     bikes,
     names: NEVER,
     ranks,
+    details: NEVER,
+    departures: NEVER,
     lineKinds: NEVER,
     times: NEVER,
     stopRemovals: NEVER

@@ -26,7 +26,7 @@ type Found = Partial<Record<Mode, Itineraries>> & { readonly withoutRental?: Wit
 
 type Routes = Partial<Record<Mode, Itinerary>>;
 
-type Chosen = { readonly mode: Mode; readonly rank: number };
+type Chosen = { readonly mode: Mode; readonly rank: number; readonly detail: boolean; readonly departure: number };
 
 type Routed = {
   readonly kind: 'routed';
@@ -36,6 +36,7 @@ type Routed = {
   readonly fastest: boolean;
   readonly others: readonly OtherRoute[];
   readonly proposals?: readonly Proposal[];
+  readonly detail?: true;
   readonly withoutRental?: WithoutRental;
 };
 
@@ -78,25 +79,35 @@ const choiceAmong = (routes: Itineraries, rank: number): RouteChoice => {
   };
 };
 
-const proposalAmong = (routes: Itineraries, rank: number, arriveBy: boolean): RouteChoice => {
-  const proposals = proposalsAmong(routes, arriveBy);
+const taken = (proposal: Proposal, departure: number): Proposal => ({
+  ...proposal,
+  route: proposal.departures[departure] ?? proposal.route
+});
+
+const proposalAmong = (routes: Itineraries, { rank, departure }: Chosen, arriveBy: boolean): RouteChoice => {
+  const found = proposalsAmong(routes, arriveBy);
+  const shownRank = found.some((proposal) => proposal.rank === rank) ? rank : 0;
+  const proposals = found.map((proposal) => (proposal.rank === shownRank ? taken(proposal, departure) : proposal));
   return {
-    route: (proposals.find((proposal) => proposal.rank === rank) ?? proposals[0])?.route ?? routes[0],
+    route: proposals[shownRank]?.route ?? routes[0],
     fastest: false,
     others: [],
     proposals
   };
 };
 
-const choiceOf = (mode: Mode, routes: Itineraries, rank: number, arriveBy: boolean): RouteChoice =>
-  mode === 'transit' ? proposalAmong(routes, rank, arriveBy) : choiceAmong(routes, rank);
+const choiceOf = (mode: Mode, routes: Itineraries, chosen: Chosen, arriveBy: boolean): RouteChoice =>
+  mode === 'transit' ? proposalAmong(routes, chosen, arriveBy) : choiceAmong(routes, chosen.rank);
 
-const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => {
+const FIRST: Chosen = { mode: 'walk', rank: 0, detail: false, departure: 0 };
+
+const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
+  const { mode } = chosen;
   const entries = MODES.flatMap((each) => {
     const found = routes[each];
     return found === undefined
       ? []
-      : [{ mode: each, choice: choiceOf(each, found, each === mode ? rank : 0, trip.when?.kind === 'arrive') }];
+      : [{ mode: each, choice: choiceOf(each, found, each === mode ? chosen : FIRST, trip.when?.kind === 'arrive') }];
   });
   const shown = entries.find((entry) => entry.mode === mode)?.choice;
   return {
@@ -106,7 +117,9 @@ const chosenIn = (trip: Trip, routes: Found, { mode, rank }: Chosen): Routed => 
     routes: Object.fromEntries(entries.map((entry) => [entry.mode, entry.choice.route])),
     fastest: shown?.fastest ?? false,
     others: shown?.others ?? [],
-    ...(shown === undefined || shown.proposals.length === 0 ? {} : { proposals: shown.proposals }),
+    ...(shown === undefined || shown.proposals.length === 0
+      ? {}
+      : { proposals: shown.proposals, ...(chosen.detail ? { detail: true } : {}) }),
     ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental })
   };
 };

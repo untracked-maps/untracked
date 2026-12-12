@@ -943,6 +943,10 @@
 
   const routeRanks = new Subject<number>();
 
+  const proposalDetails = new Subject<number | undefined>();
+
+  const departureChoices = new Subject<number>();
+
   const tripTimes = new Subject<TripTime | undefined>();
 
   const stopRemovals = new Subject<void>();
@@ -1012,6 +1016,8 @@
         lineKinds: lineKindChoices,
         names: merge(spotNames, spotsToName.pipe(mergeMap(addressNameAt))),
         ranks: routeRanks,
+        details: proposalDetails,
+        departures: departureChoices,
         times: tripTimes,
         stopRemovals
       })

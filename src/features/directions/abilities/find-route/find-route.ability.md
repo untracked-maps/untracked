@@ -757,6 +757,183 @@
 - And the visitor chooses the proposal "Bus 990"
 - And the visitor removes the transit mode "tram"
 - Then the proposal chosen is "M 21"
+## Rule: The visitor opens the detail of a transit proposal, until the trip changes
+
+### Scenario: Opening a proposal chooses it and shows its detail
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- Then the detail of the proposal "Bus 990" is shown
+- And the route "transit" takes 25 minutes
+
+### Scenario: The proposals come back with the proposal still chosen
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor goes back to the proposals
+- Then no detail is shown
+- And the proposal chosen is "Bus 990"
+
+### Scenario: Another mode closes the detail and comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor chooses the "walk"
+- And the visitor chooses the "transit"
+- Then no detail is shown
+- And the proposal chosen is "M 21"
+
+### Scenario: Another destination closes the detail and comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor chooses to go to "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then no detail is shown
+- And the proposal chosen is "M 21"
+
+### Scenario: Another start closes the detail and comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor chooses to start from "Gare de Lyon" at longitude 2.3734 and latitude 48.8443
+- Then no detail is shown
+- And the proposal chosen is "M 21"
+
+### Scenario: Swapping the start and the destination closes the detail and comes back to the first proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor swaps the start and the destination
+- Then no detail is shown
+- And the proposal chosen is "M 21"
+
+### Scenario: Another time closes the detail
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor chooses to leave at "2026-12-07T18:30Z"
+- Then no detail is shown
+
+### Scenario: Another choice of modes closes the detail
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "Bus 990"
+- And the visitor removes the transit mode "tram"
+- Then no detail is shown
+
+## Rule: The visitor takes another departure of the proposal opened
+
+### Scenario: Another departure moves the whole route
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 4 | 21 | M 21 |
+  | 7 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 4 minutes
+- Then the route "transit" takes 21 minutes
+- And the route "transit" leaves in 4 minutes
+- And the detail of the proposal "M 21" is shown
+
+### Scenario: The proposal shows the departure taken
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 4 | 21 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 4 minutes
+- And the visitor goes back to the proposals
+- Then no detail is shown
+- And the proposal "M 21" leaves in 4 minutes
+
+### Scenario: Another proposal comes back to its first departure
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 4 | 21 | M 21 |
+  | 3 | 25 | Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 4 minutes
+- And the visitor goes back to the proposals
+- And the visitor opens the proposal "Bus 990"
+- And the visitor goes back to the proposals
+- And the visitor opens the proposal "M 21"
+- Then the route "transit" leaves in 1 minute
+
+### Scenario: Another time comes back to the first departure
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 4 | 21 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 4 minutes
+- And the visitor chooses to leave at "2026-12-07T14:00Z"
+- Then the route "transit" leaves in 1 minute
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

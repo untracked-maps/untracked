@@ -37,6 +37,8 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
     bikes: NEVER,
     names: NEVER,
     ranks: NEVER,
+    details: NEVER,
+    departures: NEVER,
     lineKinds: NEVER,
     times: of(...times),
     stopRemovals: NEVER
