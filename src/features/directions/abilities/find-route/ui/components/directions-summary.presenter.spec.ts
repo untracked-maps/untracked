@@ -86,6 +86,15 @@ describe('the summary of the route shown', () => {
     expect(summaryOf(transit, WORDS, 'fr', 'Europe/Paris')?.label).toBe('simplest');
   });
 
+  it('gives the price of the route the service gives', () => {
+    const priced = { ...routeOf(60, 100), fare: { amount: 2.55, currency: 'EUR' } };
+    expect(spaced(summaryOf(walking(priced), WORDS, 'fr', 'Europe/Paris')?.price)).toBe('2,55 €');
+  });
+
+  it('gives no price to a route the service gives none', () => {
+    expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'Europe/Paris')?.price).toBe('');
+  });
+
   it('gives no label to a route without proposals', () => {
     expect(summaryOf(walking(routeOf(60, 100)), WORDS, 'fr', 'Europe/Paris')?.label).toBeUndefined();
   });

@@ -70,6 +70,10 @@ describe('the words of the departures of a proposal', () => {
 });
 
 describe('the words of the labels of a proposal', () => {
+  it('read the price of a proposal', () => {
+    expect(proposalWords.priced('22 min', '€2.55')).toBe('22 min, €2.55');
+  });
+
   it('read a labelled proposal', () => {
     expect(proposalWords.labelled('Simplest', '22 min')).toBe('Simplest, 22 min');
   });

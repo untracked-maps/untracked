@@ -28,6 +28,7 @@ const proposalWords: ProposalWords = {
     simplest: m.directions_label_simplest
   },
   labelled: (nom, carte) => m.directions_proposal_labelled({ nom, carte }),
+  priced: (carte, prix) => m.directions_proposal_priced({ carte, prix }),
   leavesIn: (station, minutes) => m.directions_leaves_in({ station, minutes }),
   leavesNow: (station) => m.directions_leaves_now({ station }),
   leavesNowThen: (station, minutes) => m.directions_leaves_now_then({ station, minutes }),

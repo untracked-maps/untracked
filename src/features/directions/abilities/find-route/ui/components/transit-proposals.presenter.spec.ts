@@ -26,6 +26,7 @@ const WORDS: ProposalWords = {
   followedBy: (first, next) => `${first} then ${next}`,
   labels: { earliest: () => 'Earliest', fastest: () => 'Fastest', simplest: () => 'Simplest' },
   labelled: (label, card) => `${label}, ${card}`,
+  priced: (card, price) => `${card}, ${price}`,
   span: (start, end) => `${start} → ${end}`,
   leavesIn: (station, minutes) => `${station}: in ${minutes} min`,
   leavesNow: (station) => `${station}: now`,
@@ -138,6 +139,22 @@ describe('the cards of the proposals by transit', () => {
 
   it('read the label first', () => {
     expect(cardsOf([{ ...METRO, label: 'earliest' }])[0]?.label).toBe('Earliest, 22 min, 14:01 to 14:23, Metro 21');
+  });
+});
+
+describe('the price of a proposal by transit', () => {
+  it('show the price the service gives', () => {
+    expect(cardsOf([{ ...METRO, route: { ...METRO.route, fare: { amount: 2.55, currency: 'EUR' } } }])[0]?.price).toBe('€2.55');
+  });
+
+  it('show no price when the service gives none', () => {
+    expect(cardsOf([METRO])[0]?.price).toBe('');
+  });
+
+  it('read the price last', () => {
+    expect(cardsOf([{ ...METRO, route: { ...METRO.route, fare: { amount: 2.55, currency: 'EUR' } } }])[0]?.label).toBe(
+      '22 min, 14:01 to 14:23, Metro 21, €2.55'
+    );
   });
 });
 

@@ -127,6 +127,9 @@
               <p class="time">{summary.duration}</p>
               <p class="arrival">
                 <span>{summary.arrival}</span>
+                {#if summary.price !== ''}
+                  <span>{m.directions_summary_price({ prix: summary.price })}</span>
+                {/if}
                 {#if summary.fastest}
                   <span class="fastest">{m.directions_fastest()}</span>
                 {/if}

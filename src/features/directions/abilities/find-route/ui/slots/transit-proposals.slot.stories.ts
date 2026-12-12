@@ -33,7 +33,9 @@ const routeOf = (leaves: number, minutes: number, ...rides: readonly Leg[]): Iti
 
 const BY_METRO = routeOf(1, 22, rideOn(M21, 1));
 
-const BY_TRAIN = routeOf(2, 17, rideOn(RERF, 5), rideOn(M21, 12));
+const BY_TRAIN = { ...routeOf(2, 17, rideOn(RERF, 5), rideOn(M21, 12)), fare: { amount: 2.55, currency: 'EUR' } };
+
+const PRICE_NOTE = /Price estimated/u;
 
 const DURATION_AND_TIMES = /17 min\s*14:02 → 14:19/u;
 
@@ -78,13 +80,34 @@ export const ListsTheProposals: Story = {
 
 export const ReadsEachProposal: Story = {
   play: async () => {
-    await expect(screen.getByRole('button', { name: '17 min, from 14:02 to 14:19, RER F then Metro 21' })).toBeVisible();
+    await expect(screen.getByRole('button', { name: '17 min, from 14:02 to 14:19, RER F then Metro 21, €2.55' })).toBeVisible();
   }
 };
 
 export const ShowsTheLabelOfEachProposalInGreen: Story = {
   play: async () => {
     await waitFor(() => expect(getComputedStyle(screen.getByText('Simplest')).color).toBe('rgb(24, 132, 61)'));
+  }
+};
+
+export const ShowsThePriceOfEachProposalInBlue: Story = {
+  play: async () => {
+    await waitFor(() => expect(getComputedStyle(screen.getByText('€2.55')).color).toBe('rgb(42, 91, 215)'));
+  }
+};
+
+export const SaysHowThePricesAreEstimated: Story = {
+  play: async () => {
+    await expect(
+      screen.getByText('Price estimated with single tickets, full fare (Île-de-France Mobilités, 2026).')
+    ).toBeVisible();
+  }
+};
+
+export const SaysNothingOfPricesTheServiceDoesNotGive: Story = {
+  args: { directions: { ...DIRECTIONS, proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO] }] } },
+  play: async () => {
+    await waitFor(() => expect(screen.queryByText(PRICE_NOTE)).toBeNull());
   }
 };
 
