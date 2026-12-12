@@ -34,4 +34,4 @@ const pickedOf = ({ ranks, details, departures }: Picking): Observable<Picked> =
     startWith(FIRST_PICKED)
   );
 
-export { type Picked, type Picking, pickedOf };
+export { type Picking, pickedOf };

@@ -59,6 +59,8 @@ const meta: Meta<typeof DirectionsSheet> = {
     onBike: (): void => undefined,
     onKind: (): void => undefined,
     onRoute: (): void => undefined,
+    onDetail: (): void => undefined,
+    onDeparture: (): void => undefined,
     onClose: (): void => undefined,
     onTime: (): void => undefined,
     onStop: (): void => undefined,
@@ -74,6 +76,8 @@ const meta: Meta<typeof DirectionsSheet> = {
 export default meta;
 
 type Story = StoryObj<typeof DirectionsSheet>;
+
+const SIMULATED = /^Simulated directions for the trial/u;
 
 const routeShown = (): HTMLElement => screen.getByRole('tabpanel');
 
@@ -170,6 +174,54 @@ export const ListsTheProposalsByTransit: Story = {
   },
   play: async () => {
     await expect(await screen.findByRole('button', { name: '22 min, from 01:00 PM to 01:22 PM, Metro 21' })).toBeVisible();
+  }
+};
+
+const PROPOSED = {
+  ...routed('transit', { ...ROUTES, transit: BY_METRO }),
+  proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO] }]
+} as const;
+
+const opened: (number | undefined)[] = [];
+
+export const OpensTheProposalTouched: Story = {
+  args: {
+    directions: of(PROPOSED),
+    onDetail: (rank: number | undefined): void => {
+      opened.push(rank);
+    }
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: '22 min, from 01:00 PM to 01:22 PM, Metro 21' }));
+    expect(opened).toEqual([0]);
+  }
+};
+
+export const ShowsTheDetailOfTheProposalOpened: Story = {
+  args: { directions: of({ ...PROPOSED, detail: true }) },
+  play: async () => {
+    await expect(await screen.findByRole('list', { name: 'Trip detail' })).toBeVisible();
+  }
+};
+
+const closed: (number | undefined)[] = [];
+
+export const GoesBackToTheProposals: Story = {
+  args: {
+    directions: of({ ...PROPOSED, detail: true }),
+    onDetail: (rank: number | undefined): void => {
+      closed.push(rank);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the proposals' }));
+    expect(closed).toEqual([undefined]);
+  }
+};
+
+export const SaysTheDirectionsAreSimulated: Story = {
+  play: async () => {
+    await expect(screen.getByText(SIMULATED)).toBeVisible();
   }
 };
 
