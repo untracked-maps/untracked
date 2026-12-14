@@ -56,7 +56,7 @@ const routesOnMapOf = (directions: Directions): RoutesOnMap | undefined => {
     ? undefined
     : {
         chosen,
-        others: directions.others.map(({ rank, route }) => ({ rank, route })),
+        others: directions.guidance?.kind === 'guided' ? [] : directions.others.map(({ rank, route }) => ({ rank, route })),
         ...(directions.step === undefined ? {} : { step: directions.step })
       };
 };

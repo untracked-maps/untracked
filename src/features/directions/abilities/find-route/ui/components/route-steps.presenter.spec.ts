@@ -16,8 +16,8 @@ const WITH_STEPS: Itinerary = {
   arrival: new Date(DEPARTURE.getTime() + 18 * 60_000),
   distance: 1500,
   legs: [
-    { mode: 'walk', path: [START, END], steps: [{ turn: 'depart', distance: 344 }] },
-    { mode: 'walk', path: [END, START], steps: [{ turn: 'left', distance: 1180 }] }
+    { mode: 'walk', path: [START, END], steps: [{ turn: 'depart', distance: 344, at: START }] },
+    { mode: 'walk', path: [END, START], steps: [{ turn: 'left', distance: 1180, at: END }] }
   ]
 };
 

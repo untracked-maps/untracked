@@ -71,7 +71,7 @@ const seenOf = (
     departures: NEVER,
     steps: NEVER,
     lineKinds: NEVER,
-    ...{ times: NEVER, stopRemovals: NEVER, retries: NEVER }
+    ...{ times: NEVER, stopRemovals: NEVER, retries: NEVER, guides: NEVER }
   }).subscribe((one) => {
     seen.push(one);
   });

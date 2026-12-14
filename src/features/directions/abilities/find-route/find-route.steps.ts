@@ -34,6 +34,7 @@ type FindRouteWorld = UnroutedWorld &
     times: Subject<TripTime | undefined>;
     stopRemovals: Subject<void>;
     retries: Subject<Mode>;
+    guides: Subject<boolean>;
     now?: Date;
     directions: Directions;
   };
@@ -53,7 +54,8 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
     lineKinds: new Subject<LineKind>(),
     times: new Subject<TripTime | undefined>(),
     stopRemovals: new Subject<void>(),
-    retries: new Subject<Mode>()
+    retries: new Subject<Mode>(),
+    guides: new Subject<boolean>()
   });
   watched(world, trips);
 };
@@ -77,7 +79,7 @@ const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undef
     departures: world.departures,
     steps: world.steps,
     lineKinds: world.lineKinds,
-    ...{ times: world.times, stopRemovals: world.stopRemovals, retries: world.retries }
+    ...{ times: world.times, stopRemovals: world.stopRemovals, retries: world.retries, guides: world.guides }
   }).subscribe((directions) => {
     world.directions = directions;
   });

@@ -16,6 +16,7 @@ type Turn = 'depart' | 'left' | 'right';
 type Step = {
   readonly turn: Turn;
   readonly distance: number;
+  readonly at: Coordinates;
 };
 
 type RentalStation = {

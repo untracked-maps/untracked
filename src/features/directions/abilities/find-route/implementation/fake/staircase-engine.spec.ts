@@ -23,8 +23,11 @@ const routesBy = (mode: Mode, end: Coordinates = END): Promise<readonly Itinerar
 
 const routeBy = async (mode: Mode): Promise<Itinerary> => found(await routesBy(mode));
 
-const stepsOf = async (rank: number, end: Coordinates = END): Promise<readonly Step[] | undefined> =>
+const stepsAt = async (rank: number, end: Coordinates = END): Promise<readonly Step[] | undefined> =>
   (await routesBy('walk', end))[rank]?.legs[0].steps;
+
+const stepsOf = async (rank: number, end: Coordinates = END): Promise<readonly Omit<Step, 'at'>[] | undefined> =>
+  (await stepsAt(rank, end))?.map(({ turn, distance }) => ({ turn, distance }));
 
 const minutesBy = async (mode: Mode): Promise<number> => {
   const { departure, arrival } = await routeBy(mode);
@@ -144,6 +147,12 @@ describe('the steps of a fake route', () => {
 
   it('turns right first when it goes north first', async () => {
     expect((await stepsOf(1))?.[1]).toEqual({ turn: 'right', distance: 732 });
+  });
+
+  it('starts each step where the route turns', async () => {
+    expect((await stepsAt(0))?.map(({ at }) => rounded(at))).toEqual(
+      (await routesBy('walk'))[0]?.legs[0].path.slice(0, 6).map(rounded)
+    );
   });
 
   it('runs on along a straight street', async () => {

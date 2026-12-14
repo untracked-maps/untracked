@@ -958,6 +958,10 @@
 
   const modeRetries = new Subject<Mode>();
 
+  const guidanceAsked = new Subject<boolean>();
+
+  const guidanceFrames = new Subject<readonly [TripPoint, TripPoint]>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -1028,7 +1032,8 @@
         steps: stepFrames,
         times: tripTimes,
         stopRemovals,
-        retries: modeRetries
+        retries: modeRetries,
+        guides: guidanceAsked
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1037,6 +1042,11 @@
 
   const directing: Observable<boolean> = routing.pipe(
     map(({ kind }) => kind !== 'closed'),
+    distinctUntilChanged()
+  );
+
+  const guiding: Observable<boolean> = routing.pipe(
+    map((shown) => shown.kind === 'routed' && shown.guidance?.kind === 'guided'),
     distinctUntilChanged()
   );
 
@@ -1181,6 +1191,18 @@
     })
   );
 
+  const guidanceFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = guidanceFrames.pipe(
+    distinctUntilChanged((before, after) => JSON.stringify(before) === JSON.stringify(after))
+  );
+
+  const guidanceLeft: Observable<readonly [TripPoint, ...TripPoint[]]> = guiding.pipe(
+    pairwise(),
+    filter(([was, is]) => was && !is),
+    switchMap(() => routesOnMap.pipe(take(1))),
+    filter((routes) => routes !== undefined),
+    map(routePointsOf)
+  );
+
   const tripInUrl: Observable<string> = routing.pipe(map((shown) => fragmentOfTrip(tripOf(shown))));
 
   $effect(() => {
@@ -1216,6 +1238,7 @@
       startAsked,
       directing.pipe(tap(data.closing.of('directions').onToggle)),
       directing.pipe(tap(data.trip.show)),
+      guiding.pipe(tap(data.closing.of('guidance').onToggle)),
       fieldEdits.pipe(tap((field) => data.closing.of('directions field').onToggle(field !== undefined))),
       listReceptions,
       myPlacesOpen.pipe(
@@ -1292,7 +1315,19 @@
 
 <MapPage>
   {#snippet search()}
-    {#if $directing}
+    {#if $guiding}
+      {#await import('#features/directions/abilities/find-route/ui/slots/guidance.slot.svelte') then { default: Guidance }}
+        <Guidance
+          directions={routing}
+          onFinish={(): void => guidanceAsked.next(false)}
+          timeZone={data.zone.timeZone}
+          closings={data.closing.of('guidance').closings}
+          barClosable={data.closing.of('guidance bar')}
+          onBarHeight={data.sheetHeights.of('guidance')}
+          onFrame={(points): void => guidanceFrames.next(points)}
+        />
+      {/await}
+    {:else if $directing}
       {#await import(
         '#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte'
       ) then { default: DirectionsFields }}
@@ -1480,7 +1515,7 @@
     <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />
   {/snippet}
   {#snippet placeSheet()}
-    {#if $directing}
+    {#if $directing && !$guiding}
       {#await directionsSheet() then { default: DirectionsSheet }}
         <DirectionsSheet
           directions={routing}
@@ -1494,6 +1529,7 @@
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}
           onRetry={(mode): void => modeRetries.next(mode)}
+          onGo={(): void => guidanceAsked.next(true)}
           timeZone={data.zone.timeZone}
           now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}
@@ -1627,7 +1663,7 @@
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
           viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceFramed, guidanceLeft)
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),
@@ -1675,24 +1711,28 @@
     <MapCredit folded={creditMap({ moves: stopsByVisitor(views) })} />
   {/snippet}
   {#snippet layersMenu()}
-    <LayersMenu
-      transitLines={{ shown: $transitLinesShown, onToggle: layers.transitLines.keep }}
-      bikeLanes={{ shown: $bikeLanesShown, onToggle: layers.bikeLanes.keep }}
-      closable={data.closing.of('map menu')}
-    >
-      {#snippet basemap()}
-        <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={layers.basemap.keep} />
-      {/snippet}
-      {#snippet otherOverlays()}
-        <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />
-      {/snippet}
-      {#snippet theme()}
-        <ThemeSwitcher choice={data.theme.choice} onChoose={data.theme.choose} />
-      {/snippet}
-    </LayersMenu>
+    {#if !$guiding}
+      <LayersMenu
+        transitLines={{ shown: $transitLinesShown, onToggle: layers.transitLines.keep }}
+        bikeLanes={{ shown: $bikeLanesShown, onToggle: layers.bikeLanes.keep }}
+        closable={data.closing.of('map menu')}
+      >
+        {#snippet basemap()}
+          <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={layers.basemap.keep} />
+        {/snippet}
+        {#snippet otherOverlays()}
+          <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />
+        {/snippet}
+        {#snippet theme()}
+          <ThemeSwitcher choice={data.theme.choice} onChoose={data.theme.choose} />
+        {/snippet}
+      </LayersMenu>
+    {/if}
   {/snippet}
   {#snippet zoom()}
-    <ZoomButtons onZoom={zoomBy} ready={browser} />
+    {#if !$guiding}
+      <ZoomButtons onZoom={zoomBy} ready={browser} />
+    {/if}
   {/snippet}
   {#snippet locate()}
     {#if !$directing}

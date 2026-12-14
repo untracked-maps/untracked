@@ -1,0 +1,110 @@
+import { NEVER, type Observable, of } from 'rxjs';
+import { describe, expect, it } from 'vitest';
+import type { Bike } from '../../../domain/bike';
+import type { Mode } from '../../../domain/mode';
+import { type Directions, findRoute, type TripAsked } from './find-route';
+import type { Itinerary, PlanQuery } from './itinerary';
+import type { Coordinates, Trip } from './trip';
+
+const HOME: Coordinates = { longitude: 2.35, latitude: 48.85 };
+const BAKERY: Coordinates = { longitude: 2.36, latitude: 48.86 };
+const NOW = new Date('2026-12-09T10:00:00Z');
+const MINUTES = 60_000;
+const STATION = { name: 'Quai', vehiclesAvailable: 3 };
+const RENTAL = { systemName: 'Vélib’', url: 'https://velib.test/', from: STATION, to: STATION };
+const TO_BAKERY: Trip = {
+  from: { kind: 'point', name: 'Maison', at: HOME },
+  to: { kind: 'point', name: 'Boulangerie', at: BAKERY }
+};
+
+type Asking = {
+  readonly asked?: Partial<TripAsked>;
+  readonly guides?: Observable<boolean>;
+  readonly bike?: Bike;
+  readonly found?: boolean;
+};
+
+const routes =
+  (found: boolean) =>
+  (_from: Coordinates, _to: Coordinates, mode: Mode, query: PlanQuery): Observable<readonly Itinerary[]> =>
+    of(
+      found
+        ? [
+            {
+              departure: query.at,
+              arrival: new Date(query.at.getTime() + 21 * MINUTES),
+              distance: 1500,
+              legs: [query.rental === true ? { mode, path: [HOME, BAKERY], rental: RENTAL } : { mode, path: [HOME, BAKERY] }]
+            }
+          ]
+        : []
+    );
+
+const shownOf = ({ asked = {}, guides = NEVER, bike = 'regular', found = true }: Asking): Directions | undefined => {
+  const seen: Directions[] = [];
+  findRoute({
+    locate: () => NEVER,
+    plan: routes(found),
+    keptMode: () => of(undefined),
+    keptBike: () => of(bike),
+    now: () => NOW
+  })({
+    trips: of({ trip: TO_BAKERY, mode: 'walk', ...asked }),
+    guides,
+    ...{ retries: NEVER, ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, ranks: NEVER },
+    ...{ details: NEVER, departures: NEVER, steps: NEVER, lineKinds: NEVER, times: NEVER, stopRemovals: NEVER }
+  }).subscribe((shown) => {
+    seen.push(shown);
+  });
+  return seen.at(-1);
+};
+
+const guidanceOf = (asking: Asking): unknown => {
+  const shown = shownOf(asking);
+  return shown?.kind === 'routed' ? shown.guidance : undefined;
+};
+
+describe('the guidance offered along a route', () => {
+  it('is ready on foot, leaving now', () => {
+    expect(guidanceOf({})).toEqual({ kind: 'ready' });
+  });
+
+  it('is ready on the visitor’s own bike', () => {
+    expect(guidanceOf({ asked: { mode: 'bike' } })).toEqual({ kind: 'ready' });
+  });
+
+  it('is not offered by transit', () => {
+    expect(guidanceOf({ asked: { mode: 'transit' } })).toBeUndefined();
+  });
+
+  it('is not offered on a Vélib’', () => {
+    expect(guidanceOf({ asked: { mode: 'bike' }, bike: 'shared' })).toBeUndefined();
+  });
+
+  it('is not offered when leaving later', () => {
+    const later: Trip = { ...TO_BAKERY, when: { kind: 'leave', at: new Date(NOW.getTime() + 60 * MINUTES) } };
+    expect(guidanceOf({ asked: { trip: later } })).toBeUndefined();
+  });
+
+  it('is not offered towards the visitor’s position', () => {
+    expect(guidanceOf({ asked: { trip: { ...TO_BAKERY, to: { kind: 'position' } } } })).toBeUndefined();
+  });
+
+  it('is not offered without a route', () => {
+    expect(guidanceOf({ found: false })).toBeUndefined();
+  });
+});
+
+describe('the guidance once started', () => {
+  it('follows the route chosen', () => {
+    expect(guidanceOf({ guides: of(true) })).toMatchObject({ kind: 'guided', route: { distance: 1500 } });
+  });
+
+  it('arrives at the time of the start plus the length of the route', () => {
+    expect(guidanceOf({ guides: of(true) })).toMatchObject({ arrival: new Date('2026-12-09T10:21:00Z') });
+  });
+
+  it('is ready again once finished', () => {
+    expect(guidanceOf({ guides: of(true, false) })).toEqual({ kind: 'ready' });
+  });
+});

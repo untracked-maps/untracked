@@ -46,7 +46,7 @@ const bubbleText = (compared: Compared, words: ChoiceWords): string => {
 
 const bubblesOf = (directions: Directions, words: ChoiceWords, locale: string): readonly Bubble[] => {
   const chosen = directions.kind === 'routed' ? directions.routes[directions.mode] : undefined;
-  if (directions.kind !== 'routed' || chosen === undefined) {
+  if (directions.kind !== 'routed' || chosen === undefined || directions.guidance?.kind === 'guided') {
     return [];
   }
   const chosenPoints = pointsOf(chosen);

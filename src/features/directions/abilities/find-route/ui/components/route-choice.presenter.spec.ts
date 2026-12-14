@@ -38,8 +38,8 @@ const routeOf = (minutes: number, legs: readonly [Leg, ...Leg[]] = [{ mode: 'wal
 });
 
 const CHOSEN = routeOf(18, [
-  { mode: 'walk', path: [START, END], steps: [{ turn: 'depart', distance: 344 }] },
-  { mode: 'walk', path: [END, START], steps: [{ turn: 'left', distance: 1180 }] }
+  { mode: 'walk', path: [START, END], steps: [{ turn: 'depart', distance: 344, at: START }] },
+  { mode: 'walk', path: [END, START], steps: [{ turn: 'left', distance: 1180, at: END }] }
 ]);
 
 const OTHER = routeOf(21);
@@ -111,6 +111,21 @@ describe('the routes on the map', () => {
 
   it('are absent without a route', () => {
     expect(routesOnMapOf({ kind: 'closed' })).toBeUndefined();
+  });
+
+  it('are the route guided alone during the guidance', () => {
+    expect(
+      routesOnMapOf({
+        ...withOther({ kind: 'slower', minutes: 3 }),
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE }
+      })?.others
+    ).toEqual([]);
+  });
+
+  it('keep the others while the guidance is only ready', () => {
+    expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), guidance: { kind: 'ready' } })?.others).toHaveLength(
+      1
+    );
   });
 });
 
