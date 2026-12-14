@@ -1,5 +1,6 @@
 import type { FilterSpecification, LayerSpecification, SourceSpecification } from 'maplibre-gl';
 import type { Itinerary, Leg } from '../../domain/itinerary';
+import type { Coordinates } from '../../domain/trip';
 import { OTHER_ROUTE_LAYER } from './other-route-at';
 
 type RouteLayers = {
@@ -36,6 +37,8 @@ const NOT_CHOSEN = -1;
 
 const ridden = (leg: Leg): boolean => leg.mode === 'transit' || leg.rental !== undefined;
 
+const positionOf = ({ longitude, latitude }: Coordinates): readonly [number, number] => [longitude, latitude];
+
 const linesOf = ({ legs }: Itinerary, rank: number): readonly Line[] =>
   legs.map(({ mode, path, ride }) => ({
     type: 'Feature',
@@ -45,7 +48,7 @@ const linesOf = ({ legs }: Itinerary, rank: number): readonly Line[] =>
       color: ride === undefined ? ROUTE_BLUE : `#${ride.line.color}`,
       casing: ride === undefined ? RELIEF_BLUE : LINE_CASING
     },
-    geometry: { type: 'LineString', coordinates: path.map(({ longitude, latitude }) => [longitude, latitude]) }
+    geometry: { type: 'LineString', coordinates: path.map(positionOf) }
   }));
 
 const sourceOf = ({ chosen, others }: RoutesOnMap): SourceSpecification => ({
