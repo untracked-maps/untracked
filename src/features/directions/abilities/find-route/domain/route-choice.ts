@@ -1,6 +1,6 @@
 import { MODES, type Mode } from '../../../domain/mode';
 import { type Itineraries, type Itinerary, minutesOf } from './itinerary';
-import { type Proposal, proposalsAmong } from './transit-proposals';
+import { type Proposal, proposalsAmong, warned } from './transit-proposals';
 import type { Trip } from './trip';
 
 type Compared =
@@ -86,10 +86,8 @@ const choiceAmong = (routes: Itineraries, rank: number): RouteChoice => {
   };
 };
 
-const taken = (proposal: Proposal, departure: number): Proposal => ({
-  ...proposal,
-  route: proposal.departures[departure] ?? proposal.route
-});
+const taken = (proposal: Proposal, departure: number): Proposal =>
+  warned({ ...proposal, route: proposal.departures[departure] ?? proposal.route });
 
 type Taken = Pick<Chosen, 'rank' | 'departure'>;
 

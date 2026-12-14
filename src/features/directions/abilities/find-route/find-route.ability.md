@@ -471,6 +471,139 @@
   | lines | fare |
   | M 21 | 2.55 EUR |
 
+## Rule: A transit proposal tells the traffic alerts the service gives on its rides, gravest first
+
+### Scenario: A proposal warns of the gravest alert of its lines, and stays proposed
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > M 22 |
+  | 3 | 25 | Bus 990 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 21 | SIGNIFICANT_DELAYS | TECHNICAL_PROBLEM | | -60 | 120 |
+  | M 22 | NO_SERVICE | MAINTENANCE | | -60 | 120 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals warn:
+  | lines | warning |
+  | M 21 > M 22 | M 22 interrupted |
+  | Bus 990 | |
+
+### Scenario: A ride tells its alerts, the line interrupted, then a stop not served, then a disruption
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 22 | SIGNIFICANT_DELAYS | TECHNICAL_PROBLEM | | -60 | 120 |
+  | M 22 | NO_SERVICE | CONSTRUCTION | Square Aubépine | -60 | 120 |
+  | M 22 | NO_SERVICE | MAINTENANCE | | -60 | 120 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the ride on "M 22" tells:
+  | level | cause | stop |
+  | interrupted | MAINTENANCE | |
+  | not-served | CONSTRUCTION | Square Aubépine |
+  | disrupted | TECHNICAL_PROBLEM | |
+
+### Scenario: A stop not served passes ahead of a disruption on the proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 21 | DETOUR | CONSTRUCTION | | -60 | 120 |
+  | M 22 | NO_SERVICE | CONSTRUCTION | Square Aubépine | -60 | 120 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals warn:
+  | lines | warning |
+  | M 21 > M 22 | M 22 not-served |
+
+### Scenario: An alert counts only while it is active during the ride
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 10 | 20 | M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 22 | SIGNIFICANT_DELAYS | TECHNICAL_PROBLEM | | -60 | 9 |
+  | M 22 | NO_SERVICE | MAINTENANCE | | 31 | 120 |
+  | M 22 | REDUCED_SERVICE | STRIKE | | 30 | |
+  | M 22 | DETOUR | CONSTRUCTION | | | 10 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the ride on "M 22" tells:
+  | level | cause | stop |
+  | disrupted | STRIKE | |
+  | disrupted | CONSTRUCTION | |
+
+### Scenario: Each departure tells the alerts active during its own ride
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 22 |
+  | 40 | 22 | M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 22 | SIGNIFICANT_DELAYS | TECHNICAL_PROBLEM | | -60 | 30 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 22"
+- And the visitor takes the departure leaving in 40 minutes
+- Then the ride on "M 22" tells:
+  | level | cause | stop |
+- And the proposals warn:
+  | lines | warning |
+  | M 22 | |
+
+### Scenario: An alert on accessibility is told only where the visitor boards or gets off, with no warning on the proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 22 | ACCESSIBILITY_ISSUE | TECHNICAL_PROBLEM | Quai | -60 | 120 |
+  | M 22 | ACCESSIBILITY_ISSUE | MAINTENANCE | Square Aubépine | -60 | 120 |
+  | M 22 | ACCESSIBILITY_ISSUE | CONSTRUCTION | Gare | -60 | 120 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the ride on "M 22" tells:
+  | level | cause | stop |
+  | accessibility | TECHNICAL_PROBLEM | Quai |
+  | accessibility | CONSTRUCTION | Gare |
+- And the proposals warn:
+  | lines | warning |
+  | M 22 | |
+
+### Scenario: An alert without effect or of an added service is not told
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 22 |
+- And the service gives these traffic alerts:
+  | line | effect | cause | stop | from | until |
+  | M 22 | NO_EFFECT | OTHER_CAUSE | | -60 | 120 |
+  | M 22 | ADDITIONAL_SERVICE | HOLIDAY | | -60 | 120 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the ride on "M 22" tells:
+  | level | cause | stop |
+- And the proposals warn:
+  | lines | warning |
+  | M 22 | |
+
 ## Rule: Transit proposals come simplest first, and a transfer passes ahead only when it saves five minutes
 
 ### Scenario: A transfer that saves five minutes passes ahead

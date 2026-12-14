@@ -1,7 +1,7 @@
 import { type DataTable, Given, type World } from '@cucumber/cucumber';
 import { type Observable, of, throwError } from 'rxjs';
 import type { Mode } from '../../domain/mode';
-import type { Fare, Itineraries, Itinerary, Leg, LineKind, PlanQuery, Traffic } from './domain/itinerary';
+import type { Alert, Fare, Itineraries, Itinerary, Leg, LineKind, PlanQuery, Traffic } from './domain/itinerary';
 import type { Coordinates } from './domain/trip';
 
 type Timed = { readonly minutes: number; readonly metres: number };
@@ -13,7 +13,10 @@ type TransitRoute = {
   readonly fare?: Fare;
 };
 
+type LineAlert = Alert & { readonly line: string };
+
 type ServiceWorld = World & {
+  alerts?: readonly LineAlert[];
   transit?: readonly [TransitRoute, ...TransitRoute[]] | undefined;
   minutes?: Partial<Record<Mode, number>>;
   several?: Partial<Record<Mode, readonly [Timed, ...Timed[]]>> | undefined;
@@ -37,8 +40,16 @@ const KINDS: ReadonlyMap<string, LineKind> = new Map([
   ['Bus', 'bus']
 ]);
 
-const rideOn = (line: string, departure: Date, from: Coordinates, to: Coordinates): Leg => {
+type Riding = {
+  readonly line: string;
+  readonly departure: Date;
+  readonly arrival: Date;
+  readonly alerts: readonly LineAlert[];
+};
+
+const rideOn = ({ line, departure, arrival, alerts }: Riding, from: Coordinates, to: Coordinates): Leg => {
   const [prefix = '', name = ''] = line.split(' ');
+  const told = alerts.filter((alert) => alert.line === line).map(({ line: _, ...alert }) => alert);
   return {
     mode: 'transit',
     path: [from, to],
@@ -48,8 +59,9 @@ const rideOn = (line: string, departure: Date, from: Coordinates, to: Coordinate
       to: 'Gare',
       headsign: 'Terminus',
       departure,
-      arrival: departure,
-      stops: []
+      arrival,
+      stops: [],
+      ...(told.length === 0 ? {} : { alerts: told })
     }
   };
 };
@@ -58,15 +70,19 @@ const transitRoutes = (
   [first, ...others]: readonly [TransitRoute, ...TransitRoute[]],
   from: Coordinates,
   to: Coordinates,
-  at: Date
+  { at, alerts }: { readonly at: Date; readonly alerts: readonly LineAlert[] }
 ): Itineraries => {
   const routeOf = ({ leaves, minutes, lines, fare }: TransitRoute): Itinerary => {
     const departure = new Date(at.getTime() + leaves * MINUTE);
+    const arrival = new Date(departure.getTime() + minutes * MINUTE);
     return {
       departure,
-      arrival: new Date(departure.getTime() + minutes * MINUTE),
+      arrival,
       distance: 1000,
-      legs: [{ mode: 'walk', path: [from, to] }, ...lines.map((line) => rideOn(line, departure, from, to))],
+      legs: [
+        { mode: 'walk', path: [from, to] },
+        ...lines.map((line) => rideOn({ line, departure, arrival, alerts }, from, to))
+      ],
       ...(fare === undefined ? {} : { fare })
     };
   };
@@ -122,7 +138,7 @@ const transitAsked =
   (world: ServiceWorld, routes: readonly [TransitRoute, ...TransitRoute[]]) =>
   (from: Coordinates, to: Coordinates, query: PlanQuery): Observable<Itineraries> => {
     world.asked = [...(world.asked ?? []), { mode: 'transit', query }];
-    return of(transitRoutes(routes, from, to, query.at));
+    return of(transitRoutes(routes, from, to, { at: query.at, alerts: world.alerts ?? [] }));
   };
 
 const itinerary =
@@ -161,4 +177,4 @@ Given('the routes take:', function theRoutesTake(this: ServiceWorld, table: Data
   this.minutes = Object.fromEntries(table.hashes().map(({ mode, minutes }) => [mode, Number(minutes)]));
 });
 
-export { DEPARTURE, itinerary, MINUTE, type ServiceWorld };
+export { DEPARTURE, itinerary, type LineAlert, MINUTE, type ServiceWorld };

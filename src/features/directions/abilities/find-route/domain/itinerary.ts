@@ -46,6 +46,47 @@ type PassedStop = {
   readonly arrival: Date;
 };
 
+const ALERT_CAUSES = [
+  'UNKNOWN_CAUSE',
+  'OTHER_CAUSE',
+  'TECHNICAL_PROBLEM',
+  'STRIKE',
+  'DEMONSTRATION',
+  'ACCIDENT',
+  'HOLIDAY',
+  'WEATHER',
+  'MAINTENANCE',
+  'CONSTRUCTION',
+  'POLICE_ACTIVITY',
+  'MEDICAL_EMERGENCY'
+] as const;
+
+const ALERT_EFFECTS = [
+  'NO_SERVICE',
+  'REDUCED_SERVICE',
+  'SIGNIFICANT_DELAYS',
+  'DETOUR',
+  'ADDITIONAL_SERVICE',
+  'MODIFIED_SERVICE',
+  'OTHER_EFFECT',
+  'UNKNOWN_EFFECT',
+  'STOP_MOVED',
+  'NO_EFFECT',
+  'ACCESSIBILITY_ISSUE'
+] as const;
+
+type AlertCause = (typeof ALERT_CAUSES)[number];
+
+type AlertEffect = (typeof ALERT_EFFECTS)[number];
+
+type Alert = {
+  readonly cause: AlertCause;
+  readonly effect: AlertEffect;
+  readonly start?: Date;
+  readonly end?: Date;
+  readonly stop?: string;
+};
+
 type Ride = {
   readonly line: Line;
   readonly from: string;
@@ -54,6 +95,7 @@ type Ride = {
   readonly departure: Date;
   readonly arrival: Date;
   readonly stops: readonly PassedStop[];
+  readonly alerts?: readonly Alert[];
 };
 
 type Leg = {
@@ -98,6 +140,11 @@ const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
 export {
+  ALERT_CAUSES,
+  ALERT_EFFECTS,
+  type Alert,
+  type AlertCause,
+  type AlertEffect,
   type Fare,
   type Itineraries,
   type Itinerary,
