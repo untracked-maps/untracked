@@ -13,9 +13,10 @@
     readonly directions: Directions;
     readonly clock: { readonly locale: string; readonly timeZone: string; readonly now: Date };
     readonly onDeparture: (index: number) => void;
+    readonly onStep: (step: number | undefined) => void;
   };
 
-  const { directions, clock, onDeparture }: Props = $props();
+  const { directions, clock, onDeparture, onStep }: Props = $props();
 
   const steps = $derived(transitStepsOf(directions, stepWords, clock));
 
@@ -63,7 +64,18 @@
         {/if}
         <div class="body">
           <p class="title">
-            <span>{step.text}</span>
+            {#if step.kind === 'walk' || step.kind === 'ride'}
+              <button
+                type="button"
+                class="framing"
+                aria-pressed={step.framed}
+                onclick={(): void => onStep(step.framed ? undefined : step.leg)}
+              >
+                {step.text}
+              </button>
+            {:else}
+              <span>{step.text}</span>
+            {/if}
             {#if 'time' in step}
               <span class="time">{step.time}</span>
             {/if}
@@ -215,6 +227,27 @@
     justify-content: space-between;
     font-size: 1rem;
     font-weight: 700;
+  }
+
+  .framing {
+    min-block-size: 2.75rem;
+    padding: 0;
+    margin-block: -0.6875rem;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .framing[aria-pressed="true"] {
+    color: var(--accent);
+  }
+
+  .framing:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .time,

@@ -23,9 +23,11 @@ type StepWords = DurationWords &
 type PassedStop = { readonly name: string; readonly time: string };
 
 type TransitStep =
-  | { readonly kind: 'walk'; readonly text: string; readonly detail: string }
+  | { readonly kind: 'walk'; readonly text: string; readonly detail: string; readonly leg: number; readonly framed: boolean }
   | {
       readonly kind: 'ride';
+      readonly leg: number;
+      readonly framed: boolean;
       readonly badge: Badge;
       readonly text: string;
       readonly time: string;
@@ -39,7 +41,13 @@ type TransitStep =
 
 type Clock = { readonly locale: string; readonly timeZone: string };
 
-type Reading = { readonly route: Itinerary; readonly trip: Trip; readonly words: StepWords; readonly clock: Clock };
+type Reading = {
+  readonly route: Itinerary;
+  readonly trip: Trip;
+  readonly words: StepWords;
+  readonly clock: Clock;
+  readonly step: number | undefined;
+};
 
 const SECONDS_PER_MINUTE = 60;
 const MILLISECONDS_PER_MINUTE = 60_000;
@@ -72,15 +80,17 @@ const walkStep = (leg: Leg, index: number, reading: Reading): readonly TransitSt
   const after = route.legs[index + 1]?.ride;
   const text =
     before !== undefined && after !== undefined ? words.transferTo(after.from) : words.walkTo(placeAfter(index, reading));
-  return [{ kind: 'walk', text, detail: walkedText(leg, reading) }];
+  return [{ kind: 'walk', text, detail: walkedText(leg, reading), leg: index, framed: reading.step === index }];
 };
 
-const rideSteps = (ride: Ride, first: boolean, { words, clock }: Reading): readonly TransitStep[] => {
+const rideSteps = (ride: Ride, index: number, first: boolean, { words, clock, step }: Reading): readonly TransitStep[] => {
   const badge = badgeOf(ride, words);
   const minutes = Math.max(1, Math.round((ride.arrival.getTime() - ride.departure.getTime()) / MILLISECONDS_PER_MINUTE));
   return [
     {
       kind: 'ride',
+      leg: index,
+      framed: step === index,
       badge,
       text: words.ride(badge.spoken, ride.headsign, ride.from),
       time: hourOf(ride.departure, clock),
@@ -107,16 +117,16 @@ const legSteps =
   (reading: Reading) =>
   (leg: Leg, index: number): readonly TransitStep[] => {
     const firstRide = reading.route.legs.findIndex(({ ride }) => ride !== undefined) === index;
-    const steps = leg.ride === undefined ? walkStep(leg, index, reading) : rideSteps(leg.ride, firstRide, reading);
+    const steps = leg.ride === undefined ? walkStep(leg, index, reading) : rideSteps(leg.ride, index, firstRide, reading);
     return [...stopSteps(index, reading), ...steps];
   };
 
 const transitStepsOf = (directions: Directions, words: StepWords, clock: Clock): readonly TransitStep[] => {
   const route = directions.kind === 'routed' && directions.detail === true ? directions.routes.transit : undefined;
-  if (directions.kind === 'closed' || route === undefined) {
+  if (directions.kind !== 'routed' || route === undefined) {
     return [];
   }
-  const reading: Reading = { route, trip: directions.trip, words, clock };
+  const reading: Reading = { route, trip: directions.trip, words, clock, step: directions.step };
   return [
     ...route.legs.flatMap(legSteps(reading)),
     { kind: 'arrival', text: words.arrivalAt(nameOf(directions.trip.to, words.position())), time: hourOf(route.arrival, clock) }

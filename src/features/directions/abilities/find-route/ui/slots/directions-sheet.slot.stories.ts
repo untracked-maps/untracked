@@ -61,6 +61,7 @@ const meta: Meta<typeof DirectionsSheet> = {
     onRoute: (): void => undefined,
     onDetail: (): void => undefined,
     onDeparture: (): void => undefined,
+    onStep: (): void => undefined,
     onClose: (): void => undefined,
     onTime: (): void => undefined,
     onStop: (): void => undefined,
@@ -69,7 +70,12 @@ const meta: Meta<typeof DirectionsSheet> = {
     locale: 'en'
   },
   parameters: {
-    viewport: { options: { short: { name: 'Short screen', styles: { width: '390px', height: '160px' } } } }
+    viewport: {
+      options: {
+        short: { name: 'Short screen', styles: { width: '390px', height: '160px' } },
+        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } }
+      }
+    }
   }
 };
 
@@ -216,6 +222,22 @@ export const GoesBackToTheProposals: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to the proposals' }));
     expect(closed).toEqual([undefined]);
+  }
+};
+
+const raisings: (number | undefined)[] = [];
+
+export const FramesTheWholeTripWhenRaised: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    directions: of({ ...PROPOSED, detail: true, step: 0 }),
+    onStep: (step: number | undefined): void => {
+      raisings.push(step);
+    }
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Enlarge the sheet' }));
+    await waitFor(() => expect(raisings).toEqual([undefined]));
   }
 };
 
