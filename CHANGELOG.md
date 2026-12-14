@@ -1,3 +1,13 @@
+# [1.78.0](https://github.com/untracked-maps/untracked/compare/v1.77.0...v1.78.0) (2026-12-14)
+
+### Bug Fixes
+
+* price a transit trip through a stop as its two parts ([f26b370](https://github.com/untracked-maps/untracked/commit/f26b370d788cdb5efc941add30fbded4664a1f68)), closes [#383](https://github.com/untracked-maps/untracked/issues/383) [#391](https://github.com/untracked-maps/untracked/issues/391)
+
+### Features
+
+* say transit is of no use when walking arrives as early ([9d57fff](https://github.com/untracked-maps/untracked/commit/9d57fff196630069a3dd1597f774ef34f44388c8)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+
 # [1.77.0](https://github.com/untracked-maps/untracked/compare/v1.76.0...v1.77.0) (2026-12-14)
 
 ### Bug Fixes
