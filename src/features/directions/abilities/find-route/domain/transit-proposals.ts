@@ -1,4 +1,5 @@
 import { type Itineraries, type Itinerary, type Line, minutesOf } from './itinerary';
+import { type Warning, warningOf, withAlertsTold } from './traffic-alerts';
 
 type Label = 'earliest' | 'fastest' | 'simplest';
 
@@ -7,6 +8,7 @@ type Proposal = {
   readonly route: Itinerary;
   readonly departures: Itineraries;
   readonly label?: Label;
+  readonly warning?: Warning;
 };
 
 const PROPOSALS_AT_MOST = 4;
@@ -60,8 +62,13 @@ const firstsOf = (ridden: readonly Itinerary[]): readonly Itinerary[] => {
   return once.length > 0 ? once : firsts;
 };
 
+const warned = ({ warning: _, ...proposal }: Proposal): Proposal => {
+  const warning = warningOf(proposal.route);
+  return warning === undefined ? proposal : { ...proposal, warning };
+};
+
 const proposalsAmong = (routes: Itineraries, arriveBy: boolean): readonly Proposal[] => {
-  const ridden = routes.filter((route) => linesOf(route).length > 0);
+  const ridden = routes.filter((route) => linesOf(route).length > 0).map(withAlertsTold);
   const ranked = firstsOf(ridden).toSorted(byRank(arriveBy)).slice(0, PROPOSALS_AT_MOST);
   const labels = labelsOf(ranked, arriveBy);
   return ranked.map((route, rank) => {
@@ -70,8 +77,8 @@ const proposalsAmong = (routes: Itineraries, arriveBy: boolean): readonly Propos
       route,
       ...ridden.filter((other) => other !== route && sameLines(other, route)).slice(0, NEXT_DEPARTURES_AT_MOST)
     ];
-    return label === undefined ? { rank, route, departures } : { rank, route, departures, label };
+    return warned(label === undefined ? { rank, route, departures } : { rank, route, departures, label });
   });
 };
 
-export { type Label, type Proposal, proposalsAmong };
+export { type Label, type Proposal, proposalsAmong, warned };
