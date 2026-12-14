@@ -76,6 +76,7 @@
   import { STATION_LAYER } from '#features/map/abilities/show-map/implementation/openfreemap/style/stations';
   import { openMapTilesId } from '#features/map/abilities/show-map/implementation/openfreemap/style/tiles';
   import { openFreeMapProtocol } from '#features/map/abilities/show-map/implementation/openfreemap/tile-description';
+  import { dimmedLayersOverlay } from '#features/map/abilities/show-map/ui/components/dimmed-layers-overlay';
   import { framingOverlay } from '#features/map/abilities/show-map/ui/components/framing-overlay';
   import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
@@ -132,6 +133,7 @@
   import PhotoStrip from '#features/places/abilities/show-photos/ui/slots/photo-strip.slot.svelte';
   import { placeDotAt } from '#features/places/abilities/show-places/ui/components/place-dot-at';
   import { placeDotsOverlay } from '#features/places/abilities/show-places/ui/components/place-dots-overlay';
+  import { PLACE_DOTS_LAYERS } from '#features/places/abilities/show-places/ui/components/place-dots-style';
   import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
   import { stationExitsOverlay } from '#features/places/abilities/show-station/ui/components/station-exits-overlay';
   import StationRow from '#features/places/abilities/show-station/ui/slots/station-row.slot.svelte';
@@ -163,7 +165,7 @@
   import { type RecentPlace, recentSearches } from '#features/search/abilities/recent-searches/domain/recent-searches';
   import { localRecents } from '#features/search/abilities/recent-searches/implementation/browser/local-recents';
   import RecentSearches from '#features/search/abilities/recent-searches/ui/slots/recent-searches.slot.svelte';
-  import { otherPlacesHidden, placesKept } from '#features/search/abilities/search-by-type/domain/category-on-map';
+  import { otherPlacesHidden, placesKept, searchOnMap } from '#features/search/abilities/search-by-type/domain/category-on-map';
   import type { ListChoice } from '#features/search/abilities/search-by-type/domain/list-choice';
   import type { TableFilter } from '#features/search/abilities/search-by-type/domain/list-filters';
   import type { MomentChoice } from '#features/search/abilities/search-by-type/domain/moments';
@@ -499,7 +501,7 @@
       switchMap(({ showMyPlaces }) =>
         showMyPlaces({
           lists: placeLists,
-          shown: layers.myPlacesShown,
+          shown: combineLatest([layers.myPlacesShown, directing]).pipe(map(([shown, covered]) => shown && !covered)),
           listed: placesKept(kindSearch),
           received: listsReceived
         })
@@ -1036,6 +1038,8 @@
     map(({ kind }) => kind !== 'closed'),
     distinctUntilChanged()
   );
+
+  const kindOnMap = $derived(searchOnMap(kindSearch, directing));
 
   const fieldSearch = $derived(
     searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
@@ -1602,18 +1606,19 @@
       onViewChange={(view): void => views.next(view)}
       overlays={[
         placeDotsOverlay(
-          (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindSearch)).pipe(apartFromMyPlaces(myPlacesOnMap)),
+          (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindOnMap)).pipe(apartFromMyPlaces(myPlacesOnMap)),
           data.theme.colourScheme
         ),
         positionOverlay(located, fakeHeading()),
         (): Observable<unknown> => openingView,
-        kindPlacesOverlay(kindSearch, data.theme.colourScheme, myPlacesOnMap),
+        kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
           places: myPlacesOnMap,
           open: openPlaceId,
           palette: data.theme.colourScheme
         }),
-        hiddenLayersOverlay(otherPlacesHidden(kindSearch), [STATION_LAYER]),
+        hiddenLayersOverlay(otherPlacesHidden(kindOnMap), [STATION_LAYER]),
+        dimmedLayersOverlay(directing, [...PLACE_DOTS_LAYERS, STATION_LAYER]),
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view, data.station.touched),
         framingOverlay({

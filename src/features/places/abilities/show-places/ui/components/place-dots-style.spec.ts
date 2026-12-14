@@ -1,7 +1,7 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, it } from 'vitest';
 import type { PlaceDot } from '../../domain/show-places';
-import { PLACE_DOTS_SOURCE, placeDotsData, placeDotsLayers } from './place-dots-style';
+import { PLACE_DOTS_LAYERS, PLACE_DOTS_SOURCE, placeDotsData, placeDotsLayers } from './place-dots-style';
 
 const CAMILLE: PlaceDot = {
   id: 'chez-camille',
@@ -56,6 +56,10 @@ describe('place dots on the map', () => {
       { id: 'place-dots-without-family', type: 'symbol', source: 'place-dots' },
       { id: 'place-dots', type: 'symbol', source: 'place-dots' }
     ]);
+  });
+
+  it('name each of their layers', () => {
+    expect(placeDotsLayers('light').map(({ id }) => id)).toEqual([...PLACE_DOTS_LAYERS].reverse());
   });
 });
 

@@ -16,7 +16,7 @@
     "!src/libraries/*/cli.ts",
     "!src/features/directions/abilities/find-route/ui/components/{other-route-at,route-bubbles,route-bubbles-overlay}.ts",
     "!src/features/map/abilities/locate-me/ui/components/position-overlay.ts",
-    "!src/features/map/abilities/show-map/ui/components/{framing,hidden-layers,zoom}-overlay.ts",
+    "!src/features/map/abilities/show-map/ui/components/{dimmed-layers,framing,hidden-layers,zoom}-overlay.ts",
     "!src/features/map/ui/components/layers-on-map.ts",
     "!src/features/places/abilities/inspect-point/ui/components/inspected-spot-overlay.ts",
     "!src/features/places/abilities/open-place/ui/components/open-place-overlay.ts",

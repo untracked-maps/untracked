@@ -58,6 +58,8 @@ const namePaint = (palette: PlaceNamesPalette): SymbolPaint => ({
 
 const WITHOUT_FAMILY_LAYER = `${PLACE_DOTS_SOURCE}-without-family`;
 
+const PLACE_DOTS_LAYERS: readonly string[] = [PLACE_DOTS_SOURCE, WITHOUT_FAMILY_LAYER];
+
 const withoutFamily = (palette: PlaceNamesPalette): SymbolLayerSpecification => ({
   id: WITHOUT_FAMILY_LAYER,
   type: 'symbol',
@@ -112,4 +114,4 @@ const placeDotsData = (dots: readonly PlaceDot[]): PlaceDotsData => ({
   }))
 });
 
-export { PLACE_DOTS_SOURCE, type PlaceNamesPalette, placeDotsData, placeDotsLayers };
+export { PLACE_DOTS_LAYERS, PLACE_DOTS_SOURCE, type PlaceNamesPalette, placeDotsData, placeDotsLayers };
