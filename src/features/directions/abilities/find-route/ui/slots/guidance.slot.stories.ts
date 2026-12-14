@@ -130,6 +130,13 @@ export const RaisesTheBarFromItsGrip: Story = {
   }
 };
 
+export const MarksTheStepUnderWayAmongTheSteps: Story = {
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Turn left 350 m');
+  }
+};
+
 export const SaysTheGuidanceIsSimulated: Story = {
   play: async () => {
     await userEvent.click(grip());

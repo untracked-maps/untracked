@@ -32,8 +32,15 @@ type Panel = {
   readonly next: string | undefined;
 };
 
+type Line = {
+  readonly instruction: string;
+  readonly distance: string;
+  readonly current: boolean;
+};
+
 type GuidanceView = {
   readonly panel: Panel;
+  readonly steps: readonly Line[];
   readonly framed: readonly [Coordinates, Coordinates];
   readonly arrival: string;
   readonly duration: string;
@@ -88,7 +95,7 @@ const walkedTo =
         };
   };
 
-const manoeuvresOf = (route: Itinerary, trip: Trip, words: GuidanceWords): readonly [Manoeuvre, Manoeuvre | undefined] => {
+const manoeuvresOf = (route: Itinerary, trip: Trip, words: GuidanceWords): readonly [...Manoeuvre[], Manoeuvre] => {
   const { last, manoeuvres } = turnsOf(route, trip, words).reduce(walkedTo(route, words), {
     last: undefined,
     manoeuvres: []
@@ -98,9 +105,16 @@ const manoeuvresOf = (route: Itinerary, trip: Trip, words: GuidanceWords): reado
     at: lastPointOf(route),
     instruction: words.arrivalAt(nameOf(trip.to, words.position()))
   });
-  const [first = arrival, second = first === arrival ? undefined : arrival] = manoeuvres;
-  return [first, second];
+  return [...manoeuvres, arrival];
 };
+
+const lineOf =
+  (locale: string) =>
+  ({ instruction, metres }: Manoeuvre, index: number): Line => ({
+    instruction,
+    distance: lengthText(metres, locale),
+    current: index === 0
+  });
 
 const distanceText = (metres: number, words: GuidanceWords, locale: string): string =>
   metres < NOW_UNDER_METRES ? words.now() : lengthText(metres, locale);
@@ -108,7 +122,8 @@ const distanceText = (metres: number, words: GuidanceWords, locale: string): str
 type Guided = { readonly route: Itinerary; readonly arrival: Date; readonly trip: Trip };
 
 const viewOf = ({ route, arrival, trip }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
-  const [first, second] = manoeuvresOf(route, trip, words);
+  const manoeuvres = manoeuvresOf(route, trip, words);
+  const [first, second] = manoeuvres;
   return {
     panel: {
       sign: first.sign,
@@ -116,6 +131,7 @@ const viewOf = ({ route, arrival, trip }: Guided, words: GuidanceWords, clock: C
       instruction: first.instruction,
       next: second?.instruction
     },
+    steps: manoeuvres.map(lineOf(clock.locale)),
     framed: [first.from, first.at],
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),

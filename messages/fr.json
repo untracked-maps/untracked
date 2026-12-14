@@ -315,6 +315,7 @@
   "guidance_next": "Puis",
   "guidance_now": "Maintenant",
   "guidance_simulated": "Guidage simulé pour l’essai\u00a0: la position n’est pas suivie et les étapes n’avancent pas seules.",
+  "guidance_steps": "Étapes du trajet",
   "inspect_point_address": "Adresse",
   "inspect_point_address_not_found": "Adresse introuvable",
   "inspect_point_close": "Fermer la fiche",
