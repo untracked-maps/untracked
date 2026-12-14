@@ -1635,6 +1635,7 @@
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
           picking: fieldPicking,
+          directing,
           onOpenPlace: (id) => data.places.open({ id, from: 'map', ...savedAs($myPlacesOnMap, id) }),
           onInspect: data.spots.inspect,
           onClose: data.spots.closeSheets,

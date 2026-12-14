@@ -76,3 +76,13 @@ describe('touching the map while the visitor chooses a point of a trip', () => {
     expect(await touchedWith({ unheard: true })).toEqual([]);
   });
 });
+
+describe('touching the map while the visitor follows directions', () => {
+  it('opens nothing', async () => {
+    expect(await touchedWith({ picking: of(false), directing: of(true), placeAt: () => FLORE })).toEqual([]);
+  });
+
+  it('still takes the spot while the visitor chooses a point of the trip', async () => {
+    expect(await touchedWith({ directing: of(true) })).toEqual([{ taken: AT_THE_CENTRE }]);
+  });
+});

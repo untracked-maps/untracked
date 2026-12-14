@@ -18,6 +18,7 @@ type Touch = {
   readonly spot: Coordinates;
   readonly place?: TouchedPlace | undefined;
   readonly picking?: boolean;
+  readonly directing?: boolean;
 };
 
 type TouchOutcome =
@@ -25,7 +26,8 @@ type TouchOutcome =
   | { readonly kind: 'inspect spot'; readonly spot: Coordinates }
   | { readonly kind: 'close sheet' }
   | { readonly kind: 'take spot'; readonly spot: Coordinates }
-  | { readonly kind: 'take place'; readonly name: string; readonly at: Coordinates };
+  | { readonly kind: 'take place'; readonly name: string; readonly at: Coordinates }
+  | { readonly kind: 'nothing' };
 
 type TouchTheMapInputs = {
   readonly touched: Observable<Touch>;
@@ -36,9 +38,12 @@ const taken = ({ spot, place }: Touch): TouchOutcome =>
   place === undefined ? { kind: 'take spot', spot } : { kind: 'take place', name: place.name, at: place.at };
 
 const outcomeOf = ([touch, sheetOpen]: readonly [Touch, boolean]): TouchOutcome => {
-  const { press, spot, place, picking } = touch;
+  const { press, spot, place, picking, directing } = touch;
   if (picking === true) {
     return taken(touch);
+  }
+  if (directing === true) {
+    return { kind: 'nothing' };
   }
   if (place !== undefined) {
     return { kind: 'open place', id: place.id };
