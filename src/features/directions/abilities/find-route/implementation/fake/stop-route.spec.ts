@@ -1,6 +1,6 @@
 import { from, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
+import type { Fare, Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { throughStop } from './stop-route';
 
@@ -141,5 +141,47 @@ describe('a fake route through a stop without a part', () => {
 
   it('finds no route arriving in time when no route reaches the stop', () => {
     expect(routesOf(unroutedTo(GARE), { at: NOW, arriveBy: true })).toEqual([]);
+  });
+});
+
+const pricedAt =
+  (fares: ReadonlyMap<Coordinates, Fare>): Plan =>
+  (start, end, mode, query): Observable<readonly Itinerary[]> => {
+    const fare = fares.get(end);
+    return of([
+      { ...tenMinutes(start, end, query), legs: [{ mode, path: [start, end] }], ...(fare === undefined ? {} : { fare }) }
+    ]);
+  };
+
+const euros = (amount: number): Fare => ({ amount, currency: 'EUR' });
+
+describe('the price of a fake route through a stop', () => {
+  it('adds up the prices of both parts', () => {
+    expect(
+      routeOf(
+        pricedAt(
+          new Map([
+            [GARE, euros(2.55)],
+            [LUNE, euros(2.05)]
+          ])
+        )
+      )?.fare
+    ).toEqual(euros(4.6));
+  });
+
+  it('has no price when a part has none', () => {
+    expect(routeOf(pricedAt(new Map([[GARE, euros(2.55)]])))).not.toHaveProperty('fare');
+  });
+
+  it('has no price when the second part has none', () => {
+    expect(routeOf(pricedAt(new Map([[LUNE, euros(2.05)]])))).not.toHaveProperty('fare');
+  });
+
+  it('has no price when the parts are priced in two currencies', () => {
+    const fares = new Map([
+      [GARE, euros(2.55)],
+      [LUNE, { amount: 2, currency: 'CHF' }]
+    ]);
+    expect(routeOf(pricedAt(fares))).not.toHaveProperty('fare');
   });
 });

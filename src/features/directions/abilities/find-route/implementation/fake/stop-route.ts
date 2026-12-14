@@ -1,6 +1,6 @@
 import { map, type Observable, of, switchMap, take } from 'rxjs';
 import type { Mode } from '../../../../domain/mode';
-import type { Itineraries, Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
+import type { Fare, Itineraries, Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 
 type StopEnds = {
@@ -9,6 +9,13 @@ type StopEnds = {
   readonly to: Coordinates;
 };
 
+const CENTS = 100;
+
+const fareOf = ({ fare: first }: Itinerary, { fare: second }: Itinerary): { readonly fare?: Fare } =>
+  first === undefined || second === undefined || first.currency !== second.currency
+    ? {}
+    : { fare: { amount: Math.round((first.amount + second.amount) * CENTS) / CENTS, currency: first.currency } };
+
 const joined = (first: Itinerary, second: Itinerary, at: Coordinates): Itineraries => [
   {
     departure: first.departure,
@@ -16,7 +23,8 @@ const joined = (first: Itinerary, second: Itinerary, at: Coordinates): Itinerari
     distance: first.distance + second.distance,
     legs: [first.legs[0], ...first.legs.slice(1), ...second.legs],
     stop: { at, after: first.legs.length, resumes: second.departure },
-    ...(first.traffic === undefined ? {} : { traffic: first.traffic })
+    ...(first.traffic === undefined ? {} : { traffic: first.traffic }),
+    ...fareOf(first, second)
   }
 ];
 
