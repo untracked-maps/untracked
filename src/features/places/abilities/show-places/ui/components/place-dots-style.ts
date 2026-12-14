@@ -56,8 +56,10 @@ const namePaint = (palette: PlaceNamesPalette): SymbolPaint => ({
   'text-halo-width': HALO_WIDTH
 });
 
+const WITHOUT_FAMILY_LAYER = `${PLACE_DOTS_SOURCE}-without-family`;
+
 const withoutFamily = (palette: PlaceNamesPalette): SymbolLayerSpecification => ({
-  id: `${PLACE_DOTS_SOURCE}-without-family`,
+  id: WITHOUT_FAMILY_LAYER,
   type: 'symbol',
   source: PLACE_DOTS_SOURCE,
   filter: ['==', family, WITHOUT_FAMILY],
