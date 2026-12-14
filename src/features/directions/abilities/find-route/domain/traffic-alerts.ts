@@ -2,7 +2,7 @@ import type { Alert, Itinerary, Leg, Line, Ride } from './itinerary';
 
 type AlertLevel = 'interrupted' | 'not-served' | 'disrupted' | 'accessibility';
 
-type Warning = { readonly line: Line; readonly level: Exclude<AlertLevel, 'accessibility'> };
+type Warning = { readonly line: Line; readonly level: Exclude<AlertLevel, 'accessibility'>; readonly stop?: string };
 
 const UNTOLD: readonly Alert['effect'][] = ['NO_EFFECT', 'ADDITIONAL_SERVICE'];
 
@@ -46,15 +46,18 @@ const withAlertsTold = (route: Itinerary): Itinerary => {
     : route;
 };
 
+const warningFrom = (line: Line, { effect, stop }: Alert): readonly Warning[] => {
+  if (effect === 'ACCESSIBILITY_ISSUE') {
+    return [];
+  }
+  if (effect !== 'NO_SERVICE') {
+    return [{ line, level: 'disrupted' }];
+  }
+  return [stop === undefined ? { line, level: 'interrupted' } : { line, level: 'not-served', stop }];
+};
+
 const warningsOf = ({ legs }: Itinerary): readonly Warning[] =>
-  legs.flatMap(({ ride }) =>
-    ride === undefined
-      ? []
-      : (ride.alerts ?? []).flatMap((alert) => {
-          const level = levelOf(alert);
-          return level === 'accessibility' ? [] : [{ line: ride.line, level }];
-        })
-  );
+  legs.flatMap(({ ride }) => (ride === undefined ? [] : (ride.alerts ?? []).flatMap((alert) => warningFrom(ride.line, alert))));
 
 const warningOf = (route: Itinerary): Warning | undefined =>
   warningsOf(route).toSorted((one, other) => GRAVITY.indexOf(one.level) - GRAVITY.indexOf(other.level))[0];

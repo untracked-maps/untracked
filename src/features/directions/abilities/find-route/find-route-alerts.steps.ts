@@ -39,7 +39,7 @@ Then('the proposals warn:', function theProposalsWarn(this: FindRouteWorld, tabl
   assert.deepEqual(
     (routed(this).proposals ?? []).map(({ route, warning }) => ({
       lines: route.legs.flatMap(({ ride }) => (ride === undefined ? [] : [nameOf(ride.line)])).join(' > '),
-      warning: warning === undefined ? '' : `${nameOf(warning.line)} ${warning.level}`
+      warning: warning === undefined ? '' : [nameOf(warning.line), warning.level, warning.stop ?? ''].join(' ').trim()
     })),
     table.hashes()
   );

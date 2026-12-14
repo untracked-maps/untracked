@@ -524,7 +524,7 @@
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the proposals warn:
   | lines | warning |
-  | M 21 > M 22 | M 22 not-served |
+  | M 21 > M 22 | M 22 not-served Square Aubépine |
 
 ### Scenario: An alert counts only while it is active during the ride
 
