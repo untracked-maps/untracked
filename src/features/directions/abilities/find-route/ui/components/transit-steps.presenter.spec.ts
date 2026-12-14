@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Leg, Ride } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
+import { stepWords } from './detail-words.presenter';
 import { proposalWords } from './proposal-words.presenter';
 import { type StepWords, transitStepsOf } from './transit-steps.presenter';
 
@@ -12,6 +13,7 @@ const named =
 
 const WORDS: StepWords = {
   alerts: proposalWords.alerts,
+  stations: stepWords.stations,
   closed: () => 'shut',
   minutes: (minutes) => `${minutes} min`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,

@@ -4,12 +4,14 @@ import type { Itinerary, Leg, Ride } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import { lengthText, nameOf } from './directions.presenter';
 import { type Badge, type BadgeWords, badgeOf } from './line-badges.presenter';
+import { type Boarding, boardingOf, entranceText, exitText, type StationWords } from './station-advice.presenter';
 import { type AlertLine, type AlertWords, alertLinesOf, closedStopsOf } from './transit-alerts.presenter';
 import { clockText } from './trip-time.presenter';
 
 type StepWords = DurationWords &
   BadgeWords & {
     readonly alerts: AlertWords;
+    readonly stations: StationWords;
     readonly closed: () => string;
     readonly walkTo: (place: string) => string;
     readonly transferTo: (place: string) => string;
@@ -26,7 +28,14 @@ type StepWords = DurationWords &
 type PassedStop = { readonly name: string; readonly time: string; readonly closed: string };
 
 type TransitStep =
-  | { readonly kind: 'walk'; readonly text: string; readonly detail: string; readonly leg: number; readonly framed: boolean }
+  | {
+      readonly kind: 'walk';
+      readonly text: string;
+      readonly detail: string;
+      readonly advice: string;
+      readonly leg: number;
+      readonly framed: boolean;
+    }
   | {
       readonly kind: 'ride';
       readonly leg: number;
@@ -39,8 +48,9 @@ type TransitStep =
       readonly alerts: readonly AlertLine[];
       readonly more: string;
       readonly first: boolean;
+      readonly boarding?: Boarding;
     }
-  | { readonly kind: 'alight'; readonly text: string; readonly time: string }
+  | { readonly kind: 'alight'; readonly text: string; readonly time: string; readonly advice: string }
   | { readonly kind: 'stop'; readonly text: string; readonly detail: string }
   | { readonly kind: 'arrival'; readonly text: string; readonly time: string };
 
@@ -85,7 +95,8 @@ const walkStep = (leg: Leg, index: number, reading: Reading): readonly TransitSt
   const after = route.legs[index + 1]?.ride;
   const text =
     before !== undefined && after !== undefined ? words.transferTo(after.from) : words.walkTo(placeAfter(index, reading));
-  return [{ kind: 'walk', text, detail: walkedText(leg, reading), leg: index, framed: reading.step === index }];
+  const advice = entranceText(after, words.stations);
+  return [{ kind: 'walk', text, detail: walkedText(leg, reading), advice, leg: index, framed: reading.step === index }];
 };
 
 const ALERTS_SHOWN = 2;
@@ -104,6 +115,7 @@ const rideSteps = (ride: Ride, index: number, first: boolean, reading: Reading):
   const badge = badgeOf(ride, words);
   const alerts = alertLinesOf(ride, words.alerts, clock);
   const hidden = alerts.length - ALERTS_SHOWN;
+  const boarding = boardingOf(ride, words.stations);
   const minutes = Math.max(1, Math.round((ride.arrival.getTime() - ride.departure.getTime()) / MILLISECONDS_PER_MINUTE));
   return [
     {
@@ -117,9 +129,10 @@ const rideSteps = (ride: Ride, index: number, first: boolean, reading: Reading):
       passed: passedOf(ride, reading),
       alerts,
       more: hidden > 0 ? words.alerts.more(hidden) : '',
-      first
+      first,
+      ...(boarding === undefined ? {} : { boarding })
     },
-    { kind: 'alight', text: words.alight(ride.to), time: hourOf(ride.arrival, clock) }
+    { kind: 'alight', text: words.alight(ride.to), time: hourOf(ride.arrival, clock), advice: exitText(ride, words.stations) }
   ];
 };
 

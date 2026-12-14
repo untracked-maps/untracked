@@ -3,6 +3,7 @@
   import '#libraries/design/tokens.css';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
+  import BoardAdvice from '../components/board-advice.svelte';
   import { departureWords, stepWords } from '../components/detail-words.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
   import RideAlerts from '../components/ride-alerts.svelte';
@@ -84,8 +85,14 @@
           {#if 'detail' in step && step.detail !== ''}
             <p class="detail">{step.detail}</p>
           {/if}
+          {#if 'advice' in step && step.advice !== ''}
+            <p class="detail">{step.advice}</p>
+          {/if}
           {#if step.kind === 'ride'}
             <RideAlerts alerts={step.alerts} more={step.more} />
+            {#if step.boarding !== undefined}
+              <BoardAdvice boarding={step.boarding} colour={step.badge.background} />
+            {/if}
             {#if step.passed.length === 0}
               <p class="detail">{step.stops}</p>
             {:else}

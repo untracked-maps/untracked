@@ -1,11 +1,26 @@
 import { m } from '#i18n/messages';
 import { proposalWords } from './proposal-words.presenter';
 import { routeWords } from './route-words.presenter';
+import type { StationWords } from './station-advice.presenter';
 import type { DepartureWords } from './transit-departures.presenter';
 import type { StepWords } from './transit-steps.presenter';
 
+const stationWords: StationWords = {
+  entrance: (code) => m.directions_entrance_best({ code }),
+  exit: (code) => m.directions_exit_best({ code }),
+  exitNamed: (code, name) => m.directions_exit_best_named({ code, name }),
+  stay: () => m.directions_stay_inside(),
+  places: {
+    front: () => m.directions_board_front(),
+    middle: () => m.directions_board_middle(),
+    back: () => m.directions_board_back()
+  },
+  board: (position, car, cars) => m.directions_board_car({ position, car, cars })
+};
+
 const stepWords: StepWords = {
   alerts: proposalWords.alerts,
+  stations: stationWords,
   closed: () => m.directions_alert_closed(),
   minutes: routeWords.minutes,
   hours: routeWords.hours,
