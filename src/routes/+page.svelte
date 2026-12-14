@@ -30,8 +30,9 @@
   } from 'rxjs';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
-  import type { Directions, NamedPoint, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
+  import type { Directions, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
   import type { LineKind } from '#features/directions/abilities/find-route/domain/itinerary';
+  import type { NamedPoint } from '#features/directions/abilities/find-route/domain/named-points';
   import type {
     ChosenEnd,
     Field,

@@ -16,10 +16,11 @@ import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import type { LineKind, Plan } from './itinerary';
 import { LINE_KINDS } from './line-kinds';
+import { type NamedPoint, namedOf, withNames } from './named-points';
 import { type Picking, pickedOf } from './proposal-picks';
 import { type Chosen, chosenIn, type Found, type Routed } from './route-choice';
 import { routesBetween } from './routes-between';
-import type { Coordinates, Endpoint, Field, Trip } from './trip';
+import type { Field, Trip } from './trip';
 import { timed } from './trip';
 import { edited, type TripEdits } from './trip-edits';
 import { endsOf, type Located, type NotLocated, needsPosition, type Position, positionOf, type TripEnds } from './trip-ends';
@@ -52,11 +53,6 @@ type FindRouteInputs = TripEdits & {
   readonly retries: Observable<Mode>;
 };
 
-type NamedPoint = {
-  readonly name: string;
-  readonly at: Coordinates;
-};
-
 type Shown =
   | { readonly kind: 'locating'; readonly trip: Trip }
   | { readonly kind: 'start-needed'; readonly trip: Trip; readonly field: Field }
@@ -72,24 +68,6 @@ const CLOSED: Directions = { kind: 'closed' };
 const FIRST_MODE: Mode = 'walk';
 
 const FIRST_BIKE: Bike = 'regular';
-
-const samePoint = (one: Coordinates, other: Coordinates): boolean =>
-  one.longitude === other.longitude && one.latitude === other.latitude;
-
-const renamed = (end: Endpoint, named: readonly NamedPoint[]): Endpoint => {
-  const name = end.kind === 'point' ? named.find(({ at }) => samePoint(end.at, at))?.name : undefined;
-  return end.kind === 'point' && name !== undefined ? { ...end, name } : end;
-};
-
-const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
-  ...shown,
-  trip: {
-    ...shown.trip,
-    from: renamed(shown.trip.from, named),
-    ...(shown.trip.via === undefined ? {} : { via: renamed(shown.trip.via, named) }),
-    to: renamed(shown.trip.to, named)
-  }
-});
 
 type Choosing = {
   readonly bike$: Observable<Bike>;
@@ -155,14 +133,9 @@ const openedWith =
       ),
       switchMap(directionsOf(ports, choosing))
     );
-    return combineLatest([
-      shown$,
-      choicesOf(mode$, choosing, trip$, inputs),
-      names.pipe(
-        scan((all: readonly NamedPoint[], named: NamedPoint): readonly NamedPoint[] => [named, ...all], []),
-        startWith([])
-      )
-    ]).pipe(map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen)));
+    return combineLatest([shown$, choicesOf(mode$, choosing, trip$, inputs), namedOf(names)]).pipe(
+      map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen))
+    );
   };
 
 const keptOr = <T>(kept: () => Observable<T | undefined>, first: T, chosen: Observable<T>): Observable<T> =>
@@ -188,4 +161,4 @@ const findRoute =
     );
   };
 
-export { type Directions, findRoute, type NamedPoint, type TripAsked };
+export { type Directions, findRoute, type TripAsked };
