@@ -24,6 +24,14 @@ type Asking = {
   readonly found?: boolean;
 };
 
+const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
+  query.rental === true
+    ? [
+        { mode: 'walk', path: [HOME, BAKERY] },
+        { mode, path: [HOME, BAKERY], rental: RENTAL }
+      ]
+    : [{ mode, path: [HOME, BAKERY] }];
+
 const routes =
   (found: boolean) =>
   (_from: Coordinates, _to: Coordinates, mode: Mode, query: PlanQuery): Observable<readonly Itinerary[]> =>
@@ -34,7 +42,7 @@ const routes =
               departure: query.at,
               arrival: new Date(query.at.getTime() + 21 * MINUTES),
               distance: 1500,
-              legs: [query.rental === true ? { mode, path: [HOME, BAKERY], rental: RENTAL } : { mode, path: [HOME, BAKERY] }]
+              legs: legsOf(mode, query)
             }
           ]
         : []
@@ -43,7 +51,7 @@ const routes =
 const shownOf = ({ asked = {}, guides = NEVER, bike = 'regular', found = true }: Asking): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
-    locate: () => NEVER,
+    locate: () => of({ kind: 'located', position: HOME }),
     plan: routes(found),
     keptMode: () => of(undefined),
     keptBike: () => of(bike),

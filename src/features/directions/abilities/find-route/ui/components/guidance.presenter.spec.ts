@@ -135,6 +135,11 @@ describe('the stop in the panel of the guidance', () => {
     );
   });
 
+  it('is measured from the last step before it', () => {
+    const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
+    expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP)?.distance).toBe('100 m');
+  });
+
   it('is left out when the trip does not hold it', () => {
     const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
     expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }))?.instruction).toBe('arrival at Lune');
