@@ -24,6 +24,8 @@ type WithoutRental = 'useless' | 'down' | 'stop';
 
 type Unrouted = 'none' | 'down';
 
+type Unshown = Unrouted | 'useless';
+
 type Found = Partial<Record<Mode, Itineraries | Unrouted>> & { readonly withoutRental?: WithoutRental | undefined };
 
 type Routes = Partial<Record<Mode, Itinerary>>;
@@ -47,7 +49,7 @@ type Routed = {
   readonly detail?: true;
   readonly step?: number;
   readonly withoutRental?: WithoutRental;
-  readonly unrouted?: Partial<Record<Mode, Unrouted>>;
+  readonly unrouted?: Partial<Record<Mode, Unshown>>;
 };
 
 const OTHERS_AT_MOST = 2;
@@ -114,21 +116,41 @@ const framedIn = ({ legs }: Itinerary, step: number | undefined): { readonly ste
 
 const FIRST: Taken = { rank: 0, departure: 0 };
 
-const unroutedIn = (routes: Found): readonly (readonly [Mode, Unrouted])[] =>
+type Entry = { readonly mode: Mode; readonly choice: RouteChoice };
+
+const unroutedIn = (routes: Found): readonly (readonly [Mode, Unshown])[] =>
   MODES.flatMap((mode) => {
     const found = routes[mode];
     return typeof found === 'string' ? [[mode, found] as const] : [];
   });
 
-const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
-  const { mode } = chosen;
-  const entries = MODES.flatMap((each) => {
-    const found = routes[each];
+const soonerOrAsSoon = (walk: Itinerary, route: Itinerary, arriveBy: boolean): boolean =>
+  arriveBy ? walk.departure >= route.departure : walk.arrival <= route.arrival;
+
+const bestOf = ({ route, proposals }: RouteChoice): readonly Itinerary[] =>
+  proposals.length === 0 ? [route] : proposals.map(({ departures: [first] }) => first);
+
+const uselessIn = (entries: readonly Entry[], arriveBy: boolean): boolean => {
+  const walk = entries.find(({ mode }) => mode === 'walk')?.choice.route;
+  const transit = entries.find(({ mode }) => mode === 'transit')?.choice;
+  return walk !== undefined && transit !== undefined && bestOf(transit).every((route) => soonerOrAsSoon(walk, route, arriveBy));
+};
+
+const entriesIn = (routes: Found, chosen: Chosen, arriveBy: boolean): readonly Entry[] =>
+  MODES.flatMap((mode) => {
+    const found = routes[mode];
     return found === undefined || typeof found === 'string'
       ? []
-      : [{ mode: each, choice: choiceOf(each, found, each === mode ? chosen : FIRST, trip.when?.kind === 'arrive') }];
+      : [{ mode, choice: choiceOf(mode, found, mode === chosen.mode ? chosen : FIRST, arriveBy) }];
   });
-  const unrouted = unroutedIn(routes);
+
+const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
+  const { mode } = chosen;
+  const arriveBy = trip.when?.kind === 'arrive';
+  const all = entriesIn(routes, chosen, arriveBy);
+  const useless = uselessIn(all, arriveBy);
+  const entries = useless ? all.filter((entry) => entry.mode !== 'transit') : all;
+  const unrouted = [...unroutedIn(routes), ...(useless ? [['transit', 'useless'] as const] : [])];
   const shown = entries.find((entry) => entry.mode === mode)?.choice;
   return {
     kind: 'routed',

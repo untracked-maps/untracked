@@ -16,9 +16,11 @@ const THROUGH_GARE: Trip = { ...TO_LUNE, via: { kind: 'point', name: 'Gare', at:
 
 type Answer = 'found' | 'none' | 'down';
 
+const MINUTES: Readonly<Record<Mode, number>> = { walk: 60, bike: 15, transit: 20, car: 10 };
+
 const routeBy = (mode: Mode, from: Coordinates, to: Coordinates, at: Date): Itinerary => ({
   departure: at,
-  arrival: at,
+  arrival: new Date(at.getTime() + MINUTES[mode] * 60_000),
   distance: 0,
   legs: [{ mode, path: [from, to] }]
 });

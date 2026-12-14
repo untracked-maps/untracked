@@ -45,7 +45,7 @@ const lastOf = (routes: Itineraries, { details = NEVER, departures = NEVER }: In
     keptMode: () => of('transit'),
     locate: () => of({ kind: 'located', position: HERE }),
     now: () => NOW,
-    plan: () => of(routes)
+    plan: (_from, _to, mode) => (mode === 'walk' ? NEVER : of(routes))
   })({
     bikes: NEVER,
     departures,

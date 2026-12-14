@@ -42,7 +42,7 @@ const SINGLE: Itinerary = { departure: NOW, arrival: NOW, distance: 1000, legs: 
 const routedWith = (route: Itinerary): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
-    plan: () => of([route]),
+    plan: (_from, _to, mode) => (mode === 'walk' ? NEVER : of([route])),
     now: () => NOW,
     locate: () => of({ kind: 'located', position: HERE }),
     keptMode: () => of('transit'),

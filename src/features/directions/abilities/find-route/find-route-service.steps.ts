@@ -31,7 +31,7 @@ type ServiceWorld = World & {
 
 const DEPARTURE: Date = new Date('2026-12-07T14:00:00Z');
 const MINUTE: number = 60_000;
-const ANY_MINUTES = 10;
+const ANY_MINUTES: Readonly<Record<Mode, number>> = { walk: 60, bike: 10, transit: 10, car: 10 };
 
 const STATION = { name: 'Quai', vehiclesAvailable: 3 };
 
@@ -149,7 +149,7 @@ const plainItinerary =
         ...(mode === 'car' && world.traffic !== undefined ? { traffic: world.traffic } : {})
       };
     };
-    const [first, ...others] = world.several?.[mode] ?? [{ minutes: world.minutes?.[mode] ?? ANY_MINUTES, metres: 1000 }];
+    const [first, ...others] = world.several?.[mode] ?? [{ minutes: world.minutes?.[mode] ?? ANY_MINUTES[mode], metres: 1000 }];
     return of([timed(first.minutes, first.metres), ...others.map(({ minutes, metres }) => timed(minutes, metres))]);
   };
 

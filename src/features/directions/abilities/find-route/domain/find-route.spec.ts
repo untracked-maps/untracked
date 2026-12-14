@@ -15,8 +15,17 @@ const STATION = { kind: 'point', name: 'Gare de Lyon', at: STATION_AT } as const
 const ASKED: TripAsked = { trip: { from: { kind: 'position' }, to: BAKERY }, mode: undefined };
 const NOW = new Date('2026-12-07T14:00:00Z');
 
+const MINUTES: Readonly<Record<Mode, number>> = { walk: 60, bike: 15, transit: 20, car: 10 };
+
 const straight: Plan = (start, end, mode, { at: departure }) =>
-  of([{ departure, arrival: departure, distance: 0, legs: [{ mode, path: [start, end] }] }]);
+  of([
+    {
+      departure,
+      arrival: new Date(departure.getTime() + MINUTES[mode] * 60_000),
+      distance: 0,
+      legs: [{ mode, path: [start, end] }]
+    }
+  ]);
 
 const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
   locate: () => of({ kind: 'located', position: HERE }),
