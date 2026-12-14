@@ -86,17 +86,21 @@
           {/if}
           {#if step.kind === 'ride'}
             <RideAlerts alerts={step.alerts} more={step.more} />
-            <details>
-              <summary>{step.stops}</summary>
-              <ol class="passed" aria-label={m.directions_stops_passed()} {@attach lined(step.badge.background)}>
-                {#each step.passed as stop (stop.name)}
-                  <li>
-                    <span class={{ closed: stop.closed !== '' }}>{stop.name}</span>
-                    <span class="time">{stop.closed === '' ? stop.time : stop.closed}</span>
-                  </li>
-                {/each}
-              </ol>
-            </details>
+            {#if step.passed.length === 0}
+              <p class="detail">{step.stops}</p>
+            {:else}
+              <details>
+                <summary>{step.stops}</summary>
+                <ol class="passed" aria-label={m.directions_stops_passed()} {@attach lined(step.badge.background)}>
+                  {#each step.passed as stop (stop.name)}
+                    <li>
+                      <span class={{ closed: stop.closed !== '' }}>{stop.name}</span>
+                      <span class="time">{stop.closed === '' ? stop.time : stop.closed}</span>
+                    </li>
+                  {/each}
+                </ol>
+              </details>
+            {/if}
             {#if step.first}
               <details>
                 <summary>{m.directions_other_departures()}</summary>

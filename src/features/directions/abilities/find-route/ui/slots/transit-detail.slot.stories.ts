@@ -305,3 +305,9 @@ export const TellsTheStopsNotServedInPlaceOfTheirTime: Story = {
     await expect(screen.getByText(SQUARE).closest('li')).toHaveTextContent(NOT_SERVED);
   }
 };
+
+export const FoldsNothingWhenNoStopIsPassed: Story = {
+  play: async () => {
+    await waitFor(() => expect(screen.getByText('1 stop · 3 min').closest('details')).toBeNull());
+  }
+};
