@@ -4,9 +4,9 @@ import { type AlertWords, alertLinesOf, closedStopsOf, warningText } from './tra
 
 const WORDS: AlertWords = {
   titles: {
-    interrupted: () => 'No service',
+    interrupted: (stop) => `No service${stop}`,
     'not-served': (stop) => `${stop} not served`,
-    disrupted: () => 'Disrupted',
+    disrupted: (stop) => `Disrupted${stop}`,
     accessibility: () => 'Lift out of order'
   },
   causes: new Map([
@@ -19,9 +19,9 @@ const WORDS: AlertWords = {
   untilTime: (time) => `until ${time}`,
   more: (count) => `${count} more`,
   warnings: {
-    interrupted: (line) => `${line}: no service`,
+    interrupted: (line, stop) => `${line}: no service${stop}`,
     'not-served': (line, stop) => `${line}: ${stop} not served`,
-    disrupted: (line) => `${line}: disrupted`
+    disrupted: (line, stop) => `${line}: disrupted${stop}`
   }
 };
 
