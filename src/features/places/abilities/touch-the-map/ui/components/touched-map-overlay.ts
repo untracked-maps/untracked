@@ -79,7 +79,11 @@ const firstOfGesture =
       )
     ).pipe(take(1));
 
-const touchesOf = (target: MapLibreMap, ports: MapTouchPorts, picking: Observable<boolean>): Observable<Touch> =>
+type Modes = {
+  readonly picking: Observable<boolean>;
+};
+
+const touchesOf = (target: MapLibreMap, ports: MapTouchPorts, { picking }: Modes): Observable<Touch> =>
   fromEvent<PointerEvent>(target.getCanvasContainer(), 'pointerdown').pipe(
     startWith(undefined),
     withLatestFrom(picking.pipe(startWith(false))),
@@ -115,7 +119,7 @@ const touchedMapOverlay =
   (actions: MapTouchActions) =>
   (target: MapLibreMap): Observable<TouchOutcome> =>
     touchTheMap({
-      touched: touchesOf(target, actions, actions.picking ?? of(false)),
+      touched: touchesOf(target, actions, { picking: actions.picking ?? of(false) }),
       sheetOpen: actions.sheetOpen
     }).pipe(tap(followed(actions)));
 
