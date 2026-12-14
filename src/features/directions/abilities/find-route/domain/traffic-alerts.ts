@@ -41,9 +41,7 @@ const toldLeg = (leg: Leg): Leg => (leg.ride?.alerts === undefined ? leg : { ...
 
 const withAlertsTold = (route: Itinerary): Itinerary => {
   const [first, ...others] = route.legs;
-  return route.legs.some(({ ride }) => ride?.alerts !== undefined)
-    ? { ...route, legs: [toldLeg(first), ...others.map(toldLeg)] }
-    : route;
+  return { ...route, legs: [toldLeg(first), ...others.map(toldLeg)] };
 };
 
 const warningFrom = (line: Line, { effect, stop }: Alert): readonly Warning[] => {
