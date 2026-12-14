@@ -59,4 +59,8 @@ describe('the steps of a trip that frame a leg', () => {
   it('mark the step framed', () => {
     expect(legsOf(framedAt(1))).toEqual([[0, false], [1, true], 'alight', 'arrival']);
   });
+
+  it('mark the walk framed', () => {
+    expect(legsOf(framedAt(0))).toEqual([[0, true], [1, false], 'alight', 'arrival']);
+  });
 });
