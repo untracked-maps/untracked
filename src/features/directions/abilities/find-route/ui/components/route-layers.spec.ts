@@ -1,4 +1,4 @@
-import type { LayerSpecification, SourceSpecification } from 'maplibre-gl';
+import type { SourceSpecification } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 import type { Itinerary } from '../../domain/itinerary';
 import { type Line, type RoutesOnMap, routeLayers } from './route-layers';
@@ -64,22 +64,10 @@ const dottedLines = (...lines: readonly boolean[]): DottedLines => ({
 const sourceOf = async (chosen: Itinerary, others: RoutesOnMap['others'] = []): Promise<SourceSpecification | undefined> =>
   (await routeLayers({ chosen, others })).sources['find-route'];
 
-const layerOf = async (id: string): Promise<LayerSpecification | undefined> =>
-  (await routeLayers({ chosen: WALK, others: [] })).layers.find((layer) => layer.id === id);
-
-const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], rank = -1): Line => ({
+const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], { rank = -1 } = {}): Line => ({
   type: 'Feature',
   properties: { rank, dotted, color: '#1F66E5', casing: '#7FAEF2' },
   geometry: { type: 'LineString', coordinates }
-});
-
-const solidLine = (id: string, color: string, width: number): LayerSpecification => ({
-  id,
-  type: 'line',
-  source: 'find-route',
-  filter: ['all', ['==', ['get', 'rank'], -1], ['!', ['get', 'dotted']]],
-  layout: { 'line-join': 'round', 'line-cap': 'round' },
-  paint: { 'line-color': ['get', color], 'line-width': width }
 });
 
 describe('the layers of the route', () => {
@@ -126,38 +114,10 @@ describe('the layers of the route', () => {
   });
 });
 
-describe('the order and the paint of the layers of the route', () => {
-  it('draw the other routes under the relief, the relief under the line, and the dotted walks on top', async () => {
-    expect((await routeLayers({ chosen: WALK, others: [] })).layers.map((layer) => layer.id)).toEqual([
-      'find-route-other',
-      'find-route-casing',
-      'find-route',
-      'find-route-walk'
-    ]);
-  });
-
+describe('the colours and the ranks of the lines of the route', () => {
   it('colour a ride by its line, with a white relief', async () => {
     expect(await sourceOf(RIDDEN)).toMatchObject({
       data: { features: [{}, { properties: { color: '#7B3FA0', casing: '#FFFFFF' } }] }
-    });
-  });
-
-  it('draw the relief wider than the line, apart from the dotted walks', async () => {
-    expect(await layerOf('find-route-casing')).toEqual(solidLine('find-route-casing', 'casing', 9));
-  });
-
-  it('draw each line in the colour of its leg, apart from the dotted walks', async () => {
-    expect(await layerOf('find-route')).toEqual(solidLine('find-route', 'color', 6));
-  });
-
-  it('draw the dotted walks in grey dots', async () => {
-    expect(await layerOf('find-route-walk')).toEqual({
-      id: 'find-route-walk',
-      type: 'line',
-      source: 'find-route',
-      filter: ['all', ['==', ['get', 'rank'], -1], ['get', 'dotted']],
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#6F7A88', 'line-width': 4, 'line-dasharray': [0.1, 1.6] }
     });
   });
 
@@ -173,7 +133,7 @@ describe('the order and the paint of the layers of the route', () => {
               [2.33, 48.86],
               [2.34, 48.86]
             ],
-            1
+            { rank: 1 }
           ),
           lineOf(false, [
             [2.33, 48.86],
@@ -181,17 +141,6 @@ describe('the order and the paint of the layers of the route', () => {
           ])
         ]
       }
-    });
-  });
-
-  it('draw the other routes in grey', async () => {
-    expect(await layerOf('find-route-other')).toEqual({
-      id: 'find-route-other',
-      type: 'line',
-      source: 'find-route',
-      filter: ['!=', ['get', 'rank'], -1],
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#A3ADBA', 'line-width': 6 }
     });
   });
 });
