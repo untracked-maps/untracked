@@ -126,6 +126,10 @@ describe('the fake rides', () => {
     expect(routesOf()[0]?.distance).toBe(5531);
   });
 
+  it('tells an exit of its own to each ride of a trip', () => {
+    expect(routesOf()[3]?.legs.flatMap(({ ride }) => (ride?.exit === undefined ? [] : [ride.exit.code]))).toEqual(['6', '5']);
+  });
+
   it('rides for a minute at least', () => {
     expect(routesOf(LEAVING, { longitude: 2.3501, latitude: 48.8501 }).slice(0, 1).map(timesOf)).toEqual(['14:00 → 14:01']);
   });

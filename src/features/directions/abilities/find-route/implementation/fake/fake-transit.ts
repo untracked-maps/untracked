@@ -1,6 +1,7 @@
 import type { Itineraries, Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates } from '../../domain/trip';
+import { accessesOf } from './fake-accesses';
 import { alertsOn } from './fake-alerts';
 import { fareOf } from './fake-fares';
 import { lengthAlong } from './fake-geometry';
@@ -89,6 +90,7 @@ const rideLeg = (trip: Trip, { segment: { line, path }, leaves, arrives }: Ridde
     departure: new Date(leaves),
     arrival: new Date(arrives),
     stops: calls.stops,
+    ...accessesOf(line.kind, trip.seed + calls.stops.length),
     ...alertsOn({ line, calls, leaves })
   }
 });
