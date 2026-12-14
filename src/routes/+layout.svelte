@@ -12,13 +12,15 @@
 
   const sheetHeight = $derived(data.sheets.height);
 
+  const tripShown = $derived(data.trip.shown);
+
   $effect(() => {
     const subscription = data.closing.closings.subscribe();
     return (): void => subscription.unsubscribe();
   });
 </script>
 
-<AppLayout sheetHeight={$sheetHeight} aboutClosable={data.closing.of('about')}>
+<AppLayout sheetHeight={$sheetHeight} aboutShown={!$tripShown} aboutClosable={data.closing.of('about')}>
   {@render children()}
 
   {#snippet about()}

@@ -72,6 +72,16 @@ const bottomSheets = (): BottomSheets => {
   return { height: heights, show: (height) => heights.next(height) };
 };
 
+type TripShown = {
+  readonly shown: Observable<boolean>;
+  readonly show: (shown: boolean) => void;
+};
+
+const tripShown = (): TripShown => {
+  const shown = new BehaviorSubject(false);
+  return { shown, show: (now) => shown.next(now) };
+};
+
 type Closing = {
   readonly of: (element: Closable) => ClosableElement;
   readonly closings: Observable<Closable>;
@@ -110,10 +120,12 @@ export const load: LayoutLoad = (): {
   readonly theme: Theme;
   readonly languageSuggestion: LanguageSuggestion;
   readonly sheets: BottomSheets;
+  readonly trip: TripShown;
   readonly closing: Closing;
 } => ({
   closing: browser ? closingInThisBrowser() : closingWhilePrerendering,
   sheets: bottomSheets(),
+  trip: tripShown(),
   theme: browser ? themeOnThisDevice() : themeWhilePrerendering,
   languageSuggestion: browser ? languageSuggestionOnThisDevice() : languageSuggestionWhilePrerendering
 });

@@ -1214,6 +1214,7 @@
       placesChosen,
       startAsked,
       directing.pipe(tap(data.closing.of('directions').onToggle)),
+      directing.pipe(tap(data.trip.show)),
       fieldEdits.pipe(tap((field) => data.closing.of('directions field').onToggle(field !== undefined))),
       listReceptions,
       myPlacesOpen.pipe(
@@ -1693,6 +1694,8 @@
     <ZoomButtons onZoom={zoomBy} ready={browser} />
   {/snippet}
   {#snippet locate()}
-    <LocateButton status={located} onLocate={locateMeNow} ready={browser} />
+    {#if !$directing}
+      <LocateButton status={located} onLocate={locateMeNow} ready={browser} />
+    {/if}
   {/snippet}
 </MapPage>
