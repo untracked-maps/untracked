@@ -120,29 +120,25 @@ describe('the arrival in the panel of the guidance', () => {
   });
 });
 
+const STOPPING = route([leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])], 14, {
+  stop: { at: B, after: 1, resumes: DEPARTURE }
+});
+
 describe('the stop in the panel of the guidance', () => {
   it('is a step of its own', () => {
-    const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
-    expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP)?.instruction).toBe(
-      'stop at Arts'
-    );
+    expect(panelOf(STOPPING, WITH_STOP)?.instruction).toBe('stop at Arts');
   });
 
   it('comes before the arrival, measured from the steps after it', () => {
-    const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
-    expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP)?.next).toBe(
-      'arrival at Lune'
-    );
+    expect(panelOf(STOPPING, WITH_STOP)?.next).toBe('arrival at Lune');
   });
 
   it('is measured from the last step before it', () => {
-    const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
-    expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP)?.distance).toBe('100 m');
+    expect(panelOf(STOPPING, WITH_STOP)?.distance).toBe('100 m');
   });
 
   it('is left out when the trip does not hold it', () => {
-    const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg([step('depart', 200, B)], [B, D])];
-    expect(panelOf(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }))?.instruction).toBe('arrival at Lune');
+    expect(panelOf(STOPPING)?.instruction).toBe('arrival at Lune');
   });
 });
 
