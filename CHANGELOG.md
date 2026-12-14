@@ -1,3 +1,15 @@
+# [1.73.0](https://github.com/untracked-maps/untracked/compare/v1.72.0...v1.73.0) (2026-12-14)
+
+### Bug Fixes
+
+* name the stop where a transfer leads, as the former app did ([7e94276](https://github.com/untracked-maps/untracked/commit/7e94276b25c36b60ae27f2cb9dc4d273431538a6))
+
+### Features
+
+* carry the stops passed and the walks of a transit route ([0a3ca31](https://github.com/untracked-maps/untracked/commit/0a3ca31581212156e89a092f119952f0a48dc29b)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* open a transit proposal and take another departure ([0559abf](https://github.com/untracked-maps/untracked/commit/0559abfe5cb5816c0f3c3928ecf1ef0ef0f8c0ed)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* show the detail of a transit proposal and its other departures ([d78b04e](https://github.com/untracked-maps/untracked/commit/d78b04ef0706f1f9fac214de8d96b25cf80b5535)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+
 # [1.72.0](https://github.com/untracked-maps/untracked/compare/v1.71.0...v1.72.0) (2026-12-12)
 
 ### Features
