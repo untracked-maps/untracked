@@ -5,7 +5,8 @@
 > the sheet of the spot when no sheet is open. A long press, or a right click,
 > opens the place under it, or the sheet of the spot even when a sheet is open.
 > While the visitor chooses a point of a trip, a touch or a long press takes
-> the place or the spot under it for the trip instead.
+> the place or the spot under it for the trip instead. While the visitor
+> follows directions, a touch or a long press opens nothing.
 
 ## Rule: A touch on the dot of a place opens the place
 
@@ -87,3 +88,44 @@
 - And the visitor no longer chooses a point
 - When the visitor touches the map at longitude 2.3377 and latitude 48.8606
 - Then the sheet of the spot at longitude 2.3377 and latitude 48.8606 opens
+
+## Rule: While the visitor follows directions, a touch or a long press opens nothing
+
+### Scenario: The visitor touches the dot of a place during directions
+
+- Given the visitor follows directions
+- When the visitor touches the dot of "flore" at longitude 2.3325 and latitude 48.8541
+- Then nothing opens
+
+### Scenario: The visitor long-presses the dot of a place during directions
+
+- Given the visitor follows directions
+- When the visitor long-presses the dot of "flore" at longitude 2.3325 and latitude 48.8541
+- Then nothing opens
+
+### Scenario: The visitor long-presses an empty spot during directions
+
+- Given the visitor follows directions
+- When the visitor long-presses the map at longitude 2.3377 and latitude 48.8606
+- Then nothing opens
+
+### Scenario: The visitor touches an empty spot during directions
+
+- Given a sheet is open
+- And the visitor follows directions
+- When the visitor touches the map at longitude 2.3377 and latitude 48.8606
+- Then nothing opens
+
+### Scenario: The visitor chooses a point of the trip during directions
+
+- Given the visitor follows directions
+- And the visitor is choosing a point of a trip
+- When the visitor touches the dot of "flore" at longitude 2.3325 and latitude 48.8541
+- Then the place "flore" at longitude 2.3325 and latitude 48.8541 is taken for the trip
+
+### Scenario: The visitor touches the dot of a place once the directions close
+
+- Given the visitor follows directions
+- And the visitor no longer follows directions
+- When the visitor touches the dot of "flore" at longitude 2.3325 and latitude 48.8541
+- Then the place "flore" opens

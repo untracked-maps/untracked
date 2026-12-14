@@ -14,7 +14,13 @@ const TOUCHES: Readonly<Record<string, Touch>> = {
   a: { press: 'touch', spot: LOUVRE, picking: true },
   b: { press: 'long press', spot: LOUVRE, picking: true },
   e: { press: 'touch', spot: LOUVRE, place: FLORE, picking: true },
-  n: { press: 'touch', spot: LOUVRE, picking: false }
+  n: { press: 'touch', spot: LOUVRE, picking: false },
+  g: { press: 'touch', spot: LOUVRE, place: FLORE, directing: true },
+  h: { press: 'long press', spot: LOUVRE, place: FLORE, directing: true },
+  j: { press: 'long press', spot: LOUVRE, directing: true },
+  k: { press: 'touch', spot: LOUVRE, directing: true },
+  m: { press: 'touch', spot: LOUVRE, place: FLORE, picking: true, directing: true },
+  q: { press: 'touch', spot: LOUVRE, place: FLORE, directing: false }
 };
 
 const OUTCOMES: Readonly<Record<string, TouchOutcome>> = {
@@ -22,7 +28,8 @@ const OUTCOMES: Readonly<Record<string, TouchOutcome>> = {
   i: { kind: 'inspect spot', spot: LOUVRE },
   c: { kind: 'close sheet' },
   s: { kind: 'take spot', spot: LOUVRE },
-  f: { kind: 'take place', name: 'Café de Flore', at: FLORE_AT }
+  f: { kind: 'take place', name: 'Café de Flore', at: FLORE_AT },
+  z: { kind: 'nothing' }
 };
 
 const OPEN: Readonly<Record<string, boolean>> = { y: true, n: false };
@@ -80,5 +87,31 @@ describe('touchTheMap while the visitor chooses a point of a trip', () => {
 
   it('inspects the spot touched once the point is chosen', () => {
     expectOutcomes('-n', '-', '-i');
+  });
+});
+
+describe('touchTheMap while the visitor follows directions', () => {
+  it('opens nothing for the dot of a place touched', () => {
+    expectOutcomes('-g', '-', '-z');
+  });
+
+  it('opens nothing for the dot of a place long-pressed', () => {
+    expectOutcomes('-h', '-', '-z');
+  });
+
+  it('opens nothing for an empty spot long-pressed', () => {
+    expectOutcomes('-j', '-', '-z');
+  });
+
+  it('closes no sheet for an empty spot touched', () => {
+    expectOutcomes('-k', 'y', '-z');
+  });
+
+  it('takes the place touched while choosing a point of the trip', () => {
+    expectOutcomes('-m', '-', '-f');
+  });
+
+  it('opens the place touched once the directions close', () => {
+    expectOutcomes('-q', '-', '-o');
   });
 });

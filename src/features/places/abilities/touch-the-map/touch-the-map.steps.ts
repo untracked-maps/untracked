@@ -5,6 +5,7 @@ import { type Touch, type TouchedPlace, type TouchOutcome, touchTheMap } from '.
 
 type TouchTheMapWorld = World & {
   picking?: boolean;
+  directing?: boolean;
   sheetOpen: Subject<boolean>;
   touched: Subject<Touch>;
   outcome: TouchOutcome;
@@ -23,7 +24,7 @@ const touchesStarted = (world: TouchTheMapWorld): void => {
 
 const touch = (world: TouchTheMapWorld, touched: Touch): void => {
   touchesStarted(world);
-  world.touched.next({ ...touched, picking: world.picking === true });
+  world.touched.next({ ...touched, picking: world.picking === true, directing: world.directing === true });
 };
 
 Given('a sheet is open', function aSheetIsOpen(this: TouchTheMapWorld) {
@@ -36,6 +37,14 @@ Given('the visitor is choosing a point of a trip', function theVisitorIsChoosing
 
 Given('the visitor no longer chooses a point', function theVisitorNoLongerChooses(this: TouchTheMapWorld) {
   this.picking = false;
+});
+
+Given('the visitor follows directions', function theVisitorFollowsDirections(this: TouchTheMapWorld) {
+  this.directing = true;
+});
+
+Given('the visitor no longer follows directions', function theVisitorNoLongerFollows(this: TouchTheMapWorld) {
+  this.directing = false;
 });
 
 const placeAt = (id: string, longitude: number, latitude: number): TouchedPlace => ({
@@ -86,6 +95,10 @@ Then(
     assert.deepEqual(this.outcome, { kind: 'inspect spot', spot: { longitude, latitude } });
   }
 );
+
+Then('nothing opens', function nothingOpens(this: TouchTheMapWorld) {
+  assert.deepEqual(this.outcome, { kind: 'nothing' });
+});
 
 Then('the sheet open closes', function theSheetOpenCloses(this: TouchTheMapWorld) {
   assert.deepEqual(this.outcome, { kind: 'close sheet' });
