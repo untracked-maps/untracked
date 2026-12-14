@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, Leg, Line } from '../../domain/itinerary';
+import type { Itinerary, Leg, Line, Ride } from '../../domain/itinerary';
 import TransitDetail from './transit-detail.slot.svelte';
 
 const FROM = { longitude: 2.34, latitude: 48.85 };
@@ -340,5 +340,69 @@ export const TellsOnlyTheTitleOfAnAlertWithoutCauseOrEnd: Story = {
   args: { directions: { ...OPENED, routes: { transit: BARE }, proposals: [{ rank: 0, route: BARE, departures: [BARE] }] } },
   play: async () => {
     await expect(screen.getByText('No service').closest('ul')).toHaveTextContent(ONLY_TITLE);
+  }
+};
+
+const advised = (leg: Leg, advice: Partial<Ride>): Leg =>
+  leg.ride === undefined ? leg : { ...leg, ride: { ...leg.ride, stops: [], ...advice } };
+
+const STATIONED: Itinerary = {
+  ...FIRST,
+  legs: [
+    { mode: 'walk', path: [FROM, TO], duration: 180, distance: 220 },
+    advised(ridden(M21, ['Les Tilleuls', 'Place des Merisiers'], [4, 11], 'Val-Fleuri'), {
+      entrance: { code: '2' },
+      board: { car: 5, cars: 5 },
+      stays: true
+    }),
+    { mode: 'walk', path: [TO, TO], duration: 120 },
+    advised(ridden(M22, ['Mail des Cormiers', 'Cité Lumière'], [14, 17], 'Plaine Haute'), {
+      exit: { code: '3', name: 'Mail des Sorbiers' },
+      board: { car: 1, cars: 5 }
+    }),
+    { mode: 'walk', path: [TO, TO], duration: 60, distance: 90 }
+  ]
+};
+
+const STATIONS: Directions = {
+  ...OPENED,
+  routes: { transit: STATIONED },
+  proposals: [{ rank: 0, route: STATIONED, departures: [STATIONED] }]
+};
+
+export const TellsTheBestEntrance: Story = {
+  args: { directions: STATIONS },
+  play: async () => {
+    await expect(screen.getByText('Best entrance: entrance 2')).toBeVisible();
+  }
+};
+
+export const TellsWhereToBoard: Story = {
+  args: { directions: STATIONS },
+  play: async () => {
+    await expect(screen.getByText('at the front of the train (car 1 of 5)')).toBeVisible();
+  }
+};
+
+export const DrawsTheCarWhereToBoardInTheColourOfTheLine: Story = {
+  args: { directions: STATIONS },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector('.chosen .body') ?? document.body).fill).toBe('rgb(123, 63, 160)')
+    );
+  }
+};
+
+export const TellsTheBestExit: Story = {
+  args: { directions: STATIONS },
+  play: async () => {
+    await expect(screen.getByText('Best exit: take exit 3 · Mail des Sorbiers')).toBeVisible();
+  }
+};
+
+export const StaysInTheStationForTheTransfer: Story = {
+  args: { directions: STATIONS },
+  play: async () => {
+    await expect(screen.getByText('Stay in the station for the transfer')).toBeVisible();
   }
 };
