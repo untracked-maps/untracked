@@ -97,6 +97,10 @@ describe('the routes on the map', () => {
     });
   });
 
+  it('carry no step when none is framed', () => {
+    expect(Object.keys(routesOnMapOf(withOther({ kind: 'slower', minutes: 3 })) ?? {})).toEqual(['chosen', 'others']);
+  });
+
   it('carry the step framed', () => {
     expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), step: 0 })?.step).toBe(0);
   });
