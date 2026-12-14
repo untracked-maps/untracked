@@ -15,6 +15,7 @@ const NOTHING_CHOSEN = {
   ranks: NEVER,
   details: NEVER,
   departures: NEVER,
+  steps: NEVER,
   lineKinds: NEVER,
   times: NEVER
 } as const;

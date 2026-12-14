@@ -25,6 +25,7 @@ type FindRouteWorld = ServiceWorld & {
   ranks: Subject<number>;
   details: Subject<number | undefined>;
   departures: Subject<number>;
+  steps: Subject<number | undefined>;
   lineKinds: Subject<LineKind>;
   times: Subject<TripTime | undefined>;
   stopRemovals: Subject<void>;
@@ -43,6 +44,7 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
     ranks: new Subject<number>(),
     details: new Subject<number | undefined>(),
     departures: new Subject<number>(),
+    steps: new Subject<number | undefined>(),
     lineKinds: new Subject<LineKind>(),
     times: new Subject<TripTime | undefined>(),
     stopRemovals: new Subject<void>()
@@ -67,6 +69,7 @@ const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undef
     ranks: world.ranks,
     details: world.details,
     departures: world.departures,
+    steps: world.steps,
     lineKinds: world.lineKinds,
     times: world.times,
     stopRemovals: world.stopRemovals

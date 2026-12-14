@@ -947,6 +947,8 @@
 
   const departureChoices = new Subject<number>();
 
+  const stepFrames = new Subject<number | undefined>();
+
   const tripTimes = new Subject<TripTime | undefined>();
 
   const stopRemovals = new Subject<void>();
@@ -1018,6 +1020,7 @@
         ranks: routeRanks,
         details: proposalDetails,
         departures: departureChoices,
+        steps: stepFrames,
         times: tripTimes,
         stopRemovals
       })

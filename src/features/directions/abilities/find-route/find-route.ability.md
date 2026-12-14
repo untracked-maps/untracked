@@ -934,6 +934,117 @@
 - And the visitor chooses to leave at "2026-12-07T14:00Z"
 - Then the route "transit" leaves in 1 minute
 
+## Rule: The visitor frames a step of the proposal opened, until the detail changes
+
+### Scenario: A step of the proposal opened is framed
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the ride on "Bus 990"
+- Then the ride on "Bus 990" is framed
+
+### Scenario: The walk to the first line is a step
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the walk to the first line
+- Then the walk to the first line is framed
+
+### Scenario: The visitor comes back to the whole trip
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the ride on "M 21"
+- And the visitor frames the whole trip
+- Then no step is framed
+
+### Scenario: No step is framed outside the detail
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor frames the ride on "M 21"
+- Then no step is framed
+
+### Scenario: Going back to the proposals frames the whole trip again
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the ride on "M 21"
+- And the visitor goes back to the proposals
+- And the visitor opens the proposal "M 21 > Bus 990"
+- Then no step is framed
+
+### Scenario: Another departure frames the whole trip again
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the ride on "M 21"
+- And the visitor takes the departure leaving in 4 minutes
+- Then no step is framed
+
+### Scenario: Another mode frames the whole trip again
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the ride on "M 21"
+- And the visitor chooses the "walk"
+- And the visitor chooses the "transit"
+- Then no step is framed
+
+### Scenario: A step beyond the trip frames nothing
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 > Bus 990 |
+  | 4 | 21 | M 21 > Bus 990 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > Bus 990"
+- And the visitor frames the step after the arrival
+- Then no step is framed
+
 ## Rule: The directions open on the suggested mode
 
 ### Scenario: The visitor asks for directions by the suggested mode

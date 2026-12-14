@@ -47,6 +47,7 @@ type FindRouteInputs = TripEdits & {
   readonly ranks: Observable<number>;
   readonly details: Observable<number | undefined>;
   readonly departures: Observable<number>;
+  readonly steps: Observable<number | undefined>;
   readonly lineKinds: Observable<LineKind>;
 };
 

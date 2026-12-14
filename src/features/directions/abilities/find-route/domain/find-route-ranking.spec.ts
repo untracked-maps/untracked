@@ -62,6 +62,7 @@ const shownBy = (
     ranks: NEVER,
     details: NEVER,
     departures: NEVER,
+    steps: NEVER,
     trips: of({ trip: arriving === true ? { ...trip, when: { kind: 'arrive', at: LATER } } : trip, mode: 'transit' })
   }).subscribe((directions) => {
     shown.push(directions);

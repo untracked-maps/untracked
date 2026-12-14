@@ -38,6 +38,7 @@ type Pick =
   | { readonly rank: number }
   | { readonly detail: number | undefined }
   | { readonly departure: number }
+  | { readonly step: number | undefined }
   | { readonly mode: 'walk' | 'transit' };
 
 const picked = <T>(played: Observable<Pick>, read: (pick: Pick) => readonly T[]): Observable<T> =>
@@ -59,7 +60,8 @@ const shownAfter = (...picks: readonly Pick[]): Directions => {
     modes: picked(played, (pick) => ('mode' in pick ? [pick.mode] : [])),
     ranks: picked(played, (pick) => ('rank' in pick ? [pick.rank] : [])),
     details: picked(played, (pick) => ('detail' in pick ? [pick.detail] : [])),
-    departures: picked(played, (pick) => ('departure' in pick ? [pick.departure] : []))
+    departures: picked(played, (pick) => ('departure' in pick ? [pick.departure] : [])),
+    steps: picked(played, (pick) => ('step' in pick ? [pick.step] : []))
   }).subscribe((directions) => {
     all.push(directions);
   });
@@ -141,5 +143,46 @@ describe('another departure of the proposal opened', () => {
   it('is shown in its proposal', () => {
     const shown = shownAfter({ detail: 0 }, { departure: 1 });
     expect(shown.kind === 'routed' ? shown.proposals?.[0]?.route : undefined).toBe(transitOf(shown));
+  });
+});
+
+const stepOf = (directions: Directions): number | undefined => (directions.kind === 'routed' ? directions.step : undefined);
+
+describe('a step framed', () => {
+  it('is a leg of the proposal opened', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }))).toBe(0);
+  });
+
+  it('is none outside the detail', () => {
+    expect(stepOf(shownAfter({ step: 0 }))).toBeUndefined();
+  });
+
+  it('is none beyond the legs of the route', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 1 }))).toBeUndefined();
+  });
+
+  it('gives way to the whole trip', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }, { step: undefined }))).toBeUndefined();
+  });
+
+  it('gives way to the whole trip when the detail closes', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }, { detail: undefined }, { detail: 0 }))).toBeUndefined();
+  });
+
+  it('gives way to the whole trip when another proposal opens', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }, { detail: 1 }))).toBeUndefined();
+  });
+
+  it('gives way to the whole trip when another departure is taken', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }, { departure: 1 }))).toBeUndefined();
+  });
+
+  it('gives way to the whole trip when a proposal is chosen', () => {
+    expect(stepOf(shownAfter({ detail: 0 }, { step: 0 }, { rank: 0 }, { detail: 0 }))).toBeUndefined();
+  });
+
+  it('is none for the modes not shown', () => {
+    const shown = shownAfter({ detail: 0 }, { step: 0 }, { mode: 'walk' });
+    expect(shown.kind === 'routed' ? shown.step : 0).toBeUndefined();
   });
 });
