@@ -45,6 +45,8 @@ const durationOf = (directions: Directions, mode: Mode, words: Words): string | 
   return durationText(route, words);
 };
 
+const walkingTimeOf = (directions: Directions, words: Words): string => durationOf(directions, 'walk', words) ?? '';
+
 const tabsOf = (directions: Directions, words: Words): readonly Tab[] =>
   MODES.map((mode) => ({ mode, duration: durationOf(directions, mode, words) }));
 
@@ -62,4 +64,4 @@ const routePointsOf = ({ chosen, others, step }: RoutesOnMap): readonly [Coordin
 
 const tripOf = (directions: Directions): Trip | undefined => (directions.kind === 'closed' ? undefined : directions.trip);
 
-export { durationText, lengthText, nameOf, pointsOf, routePointsOf, tabsOf, tripOf, type Words };
+export { durationText, lengthText, nameOf, pointsOf, routePointsOf, tabsOf, tripOf, type Words, walkingTimeOf };
