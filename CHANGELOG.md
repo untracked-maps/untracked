@@ -1,3 +1,15 @@
+# [1.80.0](https://github.com/untracked-maps/untracked/compare/v1.79.0...v1.80.0) (2026-12-14)
+
+### Bug Fixes
+
+* frame places and routes above the credits on a phone ([d01a9ef](https://github.com/untracked-maps/untracked/commit/d01a9efc0b63151d1d800fd89d1b4c9e1de6eb3b)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+
+### Features
+
+* fade the map and set its pins aside during directions ([5909f92](https://github.com/untracked-maps/untracked/commit/5909f925c884734a88705ee0bbd12faa65696516)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+* keep only the map type and the zoom during directions ([d1ac4e3](https://github.com/untracked-maps/untracked/commit/d1ac4e3d8922081d08118b485037967bdd2bbeee)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+* open nothing when the map is touched during directions ([9f08a93](https://github.com/untracked-maps/untracked/commit/9f08a93f43b032e1a422744e151a8c1da11b252b)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+
 # [1.79.0](https://github.com/untracked-maps/untracked/compare/v1.78.0...v1.79.0) (2026-12-14)
 
 ### Features
