@@ -3,7 +3,7 @@ import { distinctUntilChanged, EMPTY, merge, Observable, switchMap } from 'rxjs'
 import { getLocale } from '#i18n/runtime';
 import type { Directions } from '../../domain/find-route';
 import type { Coordinates } from '../../domain/trip';
-import { otherRouteAt } from './other-route-at';
+import { legAt, otherRouteAt } from './other-route-at';
 import { type Bubble, bubblesOf } from './route-bubbles.presenter';
 import { routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
 import { routeWords } from './route-words.presenter';
@@ -68,12 +68,23 @@ const stopsOf = (directions: Directions): readonly Coordinates[] => {
   return stop === undefined ? [] : [stop.at];
 };
 
-const linesTouched = (map: MapLibreMap, onChoose: (rank: number) => void): Observable<never> =>
+type StepFraming = (step: number | undefined) => void;
+
+const NO_FRAMING: StepFraming = () => undefined;
+
+const linesTouched = (
+  map: MapLibreMap,
+  directions: Directions,
+  onChoose: (rank: number) => void,
+  onStep: StepFraming
+): Observable<never> =>
   new Observable<never>(() => {
     const touched = ({ point }: MapMouseEvent): void => {
       const rank = otherRouteAt(map, point);
       if (rank !== undefined) {
         onChoose(rank);
+      } else if (directions.kind === 'routed' && directions.detail === true) {
+        onStep(legAt(map, point));
       }
     };
     map.on('click', touched);
@@ -82,9 +93,14 @@ const linesTouched = (map: MapLibreMap, onChoose: (rank: number) => void): Obser
     };
   });
 
-const bubblesOnMap = (map: MapLibreMap, directions: Directions, onChoose: (rank: number) => void): Observable<never> =>
+const bubblesOnMap = (
+  map: MapLibreMap,
+  directions: Directions,
+  onChoose: (rank: number) => void,
+  onStep: StepFraming = NO_FRAMING
+): Observable<never> =>
   merge(
-    linesTouched(map, onChoose),
+    linesTouched(map, directions, onChoose, onStep),
     ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, onChoose)),
     ...stopsOf(directions).map((at) => markerOn(map, stopSquare(), at, 'center'))
   );
@@ -92,11 +108,14 @@ const bubblesOnMap = (map: MapLibreMap, directions: Directions, onChoose: (rank:
 const bubblesFollowing = (
   map: MapLibreMap,
   directions$: Observable<Directions>,
-  onChoose: (rank: number) => void
+  onChoose: (rank: number) => void,
+  onStep: StepFraming
 ): Observable<never> =>
   directions$.pipe(
     distinctUntilChanged((before, after) => sameRoutesOnMap(routesOnMapOf(before), routesOnMapOf(after))),
-    switchMap((directions) => (routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, onChoose)))
+    switchMap((directions) =>
+      routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, onChoose, onStep)
+    )
   );
 
 export { bubblesFollowing, bubblesOnMap };

@@ -47,10 +47,10 @@ const pointsOf = ({ legs: [{ path }, ...others] }: Itinerary): readonly [Coordin
   ...others.flatMap((leg) => leg.path)
 ];
 
-const routePointsOf = ({ chosen, others }: RoutesOnMap): readonly [Coordinates, ...Coordinates[]] => [
-  ...pointsOf(chosen),
-  ...others.flatMap(({ route }) => pointsOf(route))
-];
+const routePointsOf = ({ chosen, others, step }: RoutesOnMap): readonly [Coordinates, ...Coordinates[]] => {
+  const [first, ...rest] = step === undefined ? [] : (chosen.legs[step]?.path ?? []);
+  return first === undefined ? [...pointsOf(chosen), ...others.flatMap(({ route }) => pointsOf(route))] : [first, ...rest];
+};
 
 const tripOf = (directions: Directions): Trip | undefined => (directions.kind === 'closed' ? undefined : directions.trip);
 
