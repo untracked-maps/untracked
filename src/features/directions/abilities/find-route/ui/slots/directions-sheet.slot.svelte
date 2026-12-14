@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NEVER, type Observable } from 'rxjs';
+  import { distinctUntilChanged, filter, map, NEVER, type Observable, pairwise, Subject, startWith, switchMap } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
@@ -14,7 +14,7 @@
   import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
-  import { tabsOf } from '../components/directions.presenter';
+  import { tabsOf, tripOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
@@ -33,6 +33,7 @@
     readonly onRoute: (rank: number) => void;
     readonly onDetail: (rank: number | undefined) => void;
     readonly onDeparture: (index: number) => void;
+    readonly onStep: (step: number | undefined) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
     readonly timeZone: string;
@@ -52,6 +53,7 @@
     onRoute,
     onDetail,
     onDeparture,
+    onStep,
     onTime,
     onStop,
     timeZone,
@@ -96,6 +98,45 @@
 
   const detailed = $derived(shown.kind === 'routed' && shown.detail === true);
 
+  const framed = $derived(shown.kind === 'routed' && shown.step !== undefined);
+
+  const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
+
+  const subjectsOf = (directions$: Observable<Directions>): Observable<unknown> =>
+    directions$.pipe(
+      map(tripOf),
+      distinctUntilChanged(),
+      switchMap((trip) =>
+        directions$.pipe(
+          map(stepOf),
+          distinctUntilChanged(),
+          filter((step) => step !== undefined),
+          map((step) => ({ trip, step })),
+          startWith(trip)
+        )
+      )
+    );
+
+  const sheetSubjects = $derived(subjectsOf(directions));
+
+  const sheetHeights = new Subject<number>();
+
+  const raised: Observable<unknown> = sheetHeights.pipe(
+    filter((height) => height > 0),
+    pairwise(),
+    filter(([before, after]) => after > before)
+  );
+
+  const heightTold = (height: number): void => {
+    onSheetHeight?.(height);
+    sheetHeights.next(height);
+  };
+
+  $effect(() => {
+    const unframing = raised.pipe(filter(() => framed)).subscribe(() => onStep(undefined));
+    return unframing.unsubscribe.bind(unframing);
+  });
+
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -103,22 +144,28 @@
   };
 </script>
 
-<div class={['directions', { 'with-stop': shown.kind !== 'closed' && shown.trip.via !== undefined }]} aria-live="polite">
+<div
+  class={['directions', { 'with-stop': shown.kind !== 'closed' && shown.trip.via !== undefined, framed }]}
+  aria-live="polite"
+>
   {#if shown.kind !== 'closed'}
     <BottomSheet
-      subject={shown.trip}
+      subject={$sheetSubjects}
       opening="peek"
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
       {onClose}
-      onHeight={onSheetHeight}
+      onHeight={heightTold}
     >
       <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
         <Tabs label={m.directions_modes()} {tabs} selected={shown.mode} onSelect={onMode}>
           {#snippet pictogram(mode: Mode)}
             <ModePictogram {mode} />
           {/snippet}
+          {#if framed}
+            <div data-sheet-actions></div>
+          {/if}
           <TripTimePill when={shown.trip.when} {now} {locale} {timeZone} {onTime} closable={timeClosable} />
           {#if shown.kind === 'routed' && shown.mode === 'bike'}
             <BikeChoice bike={shown.bike} {onBike} />
@@ -168,13 +215,13 @@
                   {m.directions_add_stop()}
                 </button>
               {/if}
-              {#if others.length > 0 || steps.length > 0 || rental !== undefined || proposing}
+              {#if !framed && (others.length > 0 || steps.length > 0 || rental !== undefined || proposing)}
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
             </div>
             {#if detailed}
               {#await import('./transit-detail.slot.svelte') then { default: TransitDetail }}
-                <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} />
+                <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} {onStep} />
               {/await}
             {:else if proposing}
               {#await import('./transit-proposals.slot.svelte') then { default: TransitProposals }}
@@ -199,6 +246,12 @@
     --top-bar-size: 5.5rem;
 
     position: absolute;
+  }
+
+  @media (max-width: 699px) and (orientation: portrait), (max-width: 559px) {
+    .framed .summary {
+      display: none;
+    }
   }
 
   .with-stop {

@@ -1470,6 +1470,7 @@
           onRoute={chooseRoute}
           onDetail={(rank): void => proposalDetails.next(rank)}
           onDeparture={(index): void => departureChoices.next(index)}
+          onStep={(step): void => stepFrames.next(step)}
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}
           timeZone={data.zone.timeZone}

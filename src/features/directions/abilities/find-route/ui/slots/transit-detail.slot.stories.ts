@@ -52,6 +52,8 @@ const FIRST = tripLeaving(0, 'Val-Fleuri');
 
 const BOIS_JOLI = /Bois-Joli/u;
 
+const METRO_22 = /^Metro 22 towards Plaine Haute/u;
+
 const CHOSEN_AT_TIME = /^11:19\s*Chosen$/u;
 
 const CHOSEN_SOON = /11:19\s*in 4 min\s*Chosen/u;
@@ -76,7 +78,8 @@ const meta: Meta<typeof TransitDetail> = {
   args: {
     directions: OPENED,
     clock: { locale: 'en-GB', timeZone: 'Europe/Paris', now: TUESDAY },
-    onDeparture: (): void => undefined
+    onDeparture: (): void => undefined,
+    onStep: (): void => undefined
   }
 };
 
@@ -195,5 +198,41 @@ export const GivesNoCountdownForTripsAtChosenTimes: Story = {
   play: async () => {
     await userEvent.click(screen.getByText('Other departures'));
     await expect(screen.getByRole('button', { pressed: true })).toHaveTextContent(CHOSEN_AT_TIME);
+  }
+};
+
+const framings: (number | undefined)[] = [];
+
+export const FramesTheStepTouched: Story = {
+  args: {
+    onStep: (step: number | undefined): void => {
+      framings.push(step);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: METRO_22 }));
+    expect(framings).toEqual([3]);
+  }
+};
+
+export const ShowsTheStepFramed: Story = {
+  args: { directions: { ...OPENED, step: 3 } },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: METRO_22 })).toHaveAttribute('aria-pressed', 'true');
+  }
+};
+
+const unframings: (number | undefined)[] = [];
+
+export const FramesTheWholeTripFromTheStepFramed: Story = {
+  args: {
+    directions: { ...OPENED, step: 3 },
+    onStep: (step: number | undefined): void => {
+      unframings.push(step);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: METRO_22 }));
+    expect(unframings).toEqual([undefined]);
   }
 };
