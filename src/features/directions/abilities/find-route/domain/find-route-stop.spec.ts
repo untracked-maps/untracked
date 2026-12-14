@@ -1,7 +1,8 @@
 import { NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type Directions, findRoute, type NamedPoint, type TripAsked } from './find-route';
+import { type Directions, findRoute, type TripAsked } from './find-route';
 import type { Itineraries, Itinerary, Plan, PlanQuery } from './itinerary';
+import type { NamedPoint } from './named-points';
 import type { Coordinates, Endpoint } from './trip';
 
 const AT_HOME: Coordinates = { longitude: 2.3499, latitude: 48.853 };
