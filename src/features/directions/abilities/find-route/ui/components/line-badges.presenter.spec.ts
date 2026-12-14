@@ -55,4 +55,21 @@ describe('the chain of a route by transit', () => {
   it('leaves out a ride without a line', () => {
     expect(chainOf(routeOf({ mode: 'transit', path: [A, B] }), WORDS)).toEqual([]);
   });
+
+  it('marks the line interrupted', () => {
+    const line = metro.ride?.line ?? { kind: 'bus', name: '', color: '', textColor: '' };
+    expect(chainOf(routeOf(metro), WORDS, { line, level: 'interrupted' })).toMatchObject([{ alert: 'interrupted' }]);
+  });
+
+  it('marks a line with a stop not served as disrupted', () => {
+    const line = metro.ride?.line ?? { kind: 'bus', name: '', color: '', textColor: '' };
+    expect(chainOf(routeOf(metro), WORDS, { line, level: 'not-served', stop: 'Bois' })).toMatchObject([{ alert: 'disrupted' }]);
+  });
+
+  it('marks no other line', () => {
+    const line = { kind: 'subway', name: '22', color: '00796B', textColor: 'FFFFFF' } as const;
+    expect(chainOf(routeOf(metro), WORDS, { line, level: 'interrupted' })).toEqual([
+      { kind: 'line', text: 'M 22', spoken: 'Metro 22', background: '#00796B', color: '#FFFFFF' }
+    ]);
+  });
 });

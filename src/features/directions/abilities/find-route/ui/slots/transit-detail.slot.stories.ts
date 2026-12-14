@@ -236,3 +236,72 @@ export const FramesTheWholeTripFromTheStepFramed: Story = {
     expect(unframings).toEqual([undefined]);
   }
 };
+
+const SQUARE = 'Square Aubépine';
+
+const NOT_SERVED = /^Square Aubépine\s*not served$/u;
+
+const ALERTED: Itinerary = {
+  ...FIRST,
+  legs: [
+    { mode: 'walk', path: [FROM, TO], duration: 180, distance: 220 },
+    ridden(M21, ['Les Tilleuls', 'Place des Merisiers'], [4, 11], 'Val-Fleuri'),
+    { mode: 'walk', path: [TO, TO], duration: 120 },
+    {
+      mode: 'transit',
+      path: [TO, TO],
+      ride: {
+        line: M22,
+        from: 'Mail des Cormiers',
+        to: 'Cité Lumière',
+        headsign: 'Plaine Haute',
+        departure: past(14),
+        arrival: past(17),
+        stops: [{ name: SQUARE, arrival: past(15) }],
+        alerts: [
+          { cause: 'TECHNICAL_PROBLEM', effect: 'SIGNIFICANT_DELAYS', end: past(60) },
+          { cause: 'CONSTRUCTION', effect: 'NO_SERVICE', stop: SQUARE },
+          { cause: 'STRIKE', effect: 'REDUCED_SERVICE' }
+        ]
+      }
+    },
+    { mode: 'walk', path: [TO, TO], duration: 60, distance: 90 }
+  ]
+};
+
+const WARNED: Directions = {
+  ...OPENED,
+  routes: { transit: ALERTED },
+  proposals: [{ rank: 0, route: ALERTED, departures: [ALERTED] }]
+};
+
+export const TellsTheAlertsOfEachLine: Story = {
+  args: { directions: WARNED },
+  play: async () => {
+    await expect(screen.getByText('Technical problem · until 12:15')).toBeVisible();
+  }
+};
+
+export const FoldsTheAlertsBeyondTheSecond: Story = {
+  args: { directions: WARNED },
+  play: async () => {
+    await userEvent.click(screen.getByText('1 more message'));
+    await expect(screen.getByText('Strike')).toBeVisible();
+  }
+};
+
+export const StrikesOutTheStopsNotServed: Story = {
+  args: { directions: WARNED },
+  play: async () => {
+    await userEvent.click(screen.getByText('2 stops · 3 min'));
+    await expect(screen.getByText(SQUARE)).toHaveStyle({ textDecorationLine: 'line-through' });
+  }
+};
+
+export const TellsTheStopsNotServedInPlaceOfTheirTime: Story = {
+  args: { directions: WARNED },
+  play: async () => {
+    await userEvent.click(screen.getByText('2 stops · 3 min'));
+    await expect(screen.getByText(SQUARE).closest('li')).toHaveTextContent(NOT_SERVED);
+  }
+};

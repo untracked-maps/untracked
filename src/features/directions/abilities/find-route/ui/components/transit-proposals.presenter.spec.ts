@@ -3,9 +3,11 @@ import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Leg, LineKind } from '../../domain/itinerary';
 import type { Proposal } from '../../domain/transit-proposals';
 import type { TripTime } from '../../domain/trip';
+import { proposalWords } from './proposal-words.presenter';
 import { type ProposalWords, proposalsOf } from './transit-proposals.presenter';
 
 const WORDS: ProposalWords = {
+  alerts: proposalWords.alerts,
   minutes: (minutes) => `${minutes} min`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
   arrival: (time, distance) => `arrival ${time} ${distance}`,

@@ -5,6 +5,8 @@ import type { DepartureWords } from './transit-departures.presenter';
 import type { StepWords } from './transit-steps.presenter';
 
 const stepWords: StepWords = {
+  alerts: proposalWords.alerts,
+  closed: () => m.directions_alert_closed(),
   minutes: routeWords.minutes,
   hours: routeWords.hours,
   badges: proposalWords.badges,

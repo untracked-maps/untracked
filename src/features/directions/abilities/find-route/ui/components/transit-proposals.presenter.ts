@@ -5,10 +5,12 @@ import type { Label, Proposal } from '../../domain/transit-proposals';
 import { durationText } from './directions.presenter';
 import { priceText } from './fare.presenter';
 import { type BadgeWords, badgeOf, chainOf, type Link } from './line-badges.presenter';
+import { type AlertWords, warningText } from './transit-alerts.presenter';
 import { clockText } from './trip-time.presenter';
 
 type ProposalWords = DurationWords &
   BadgeWords & {
+    readonly alerts: AlertWords;
     readonly arrival: (time: string, distance: string) => string;
     readonly departure: (time: string, distance: string) => string;
     readonly followedBy: (first: string, next: string) => string;
@@ -34,6 +36,7 @@ type ProposalCard = {
   readonly badge: string;
   readonly price: string;
   readonly label: string;
+  readonly warning: string;
 };
 
 type Clock = { readonly locale: string; readonly timeZone: string; readonly now: Date; readonly timed?: boolean };
@@ -88,6 +91,9 @@ const labelledText = (badge: string, card: string, words: ProposalWords): string
 const pricedText = (card: string, price: string, words: ProposalWords): string =>
   price === '' ? card : words.priced(card, price);
 
+const warningOf = ({ warning }: Proposal, words: ProposalWords): string =>
+  warning === undefined ? '' : warningText(warning, words.spoken[warning.line.kind](warning.line.name), words.alerts);
+
 const cardOf =
   (chosen: Itinerary | undefined, timed: boolean, words: ProposalWords, clock: Clock) =>
   (proposal: Proposal): ProposalCard => {
@@ -100,13 +106,14 @@ const cardOf =
     return {
       rank: proposal.rank,
       chosen: route === chosen,
-      chain: chainOf(route, words),
+      chain: chainOf(route, words, proposal.warning),
       duration,
       times: words.span(start, end),
       departures: departuresText(proposal, words, { ...clock, timed }),
       badge,
       price,
-      label: labelledText(badge, pricedText(words.card(duration, start, end, linesText(route, words)), price, words), words)
+      label: labelledText(badge, pricedText(words.card(duration, start, end, linesText(route, words)), price, words), words),
+      warning: warningOf(proposal, words)
     };
   };
 

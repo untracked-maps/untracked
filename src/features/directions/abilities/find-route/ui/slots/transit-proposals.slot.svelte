@@ -32,7 +32,9 @@
       <button
         type="button"
         aria-pressed={proposal.chosen}
-        aria-describedby={`proposal-${proposal.rank}`}
+        aria-describedby={proposal.warning === ''
+          ? `proposal-${proposal.rank}`
+          : `proposal-${proposal.rank} proposal-warning-${proposal.rank}`}
         onclick={(): void => onRoute(proposal.rank)}
       >
         {#if proposal.badge !== ''}
@@ -47,7 +49,12 @@
               {#if link.kind === 'walk'}
                 <ModePictogram mode="walk" />
               {:else}
-                <span class="line" {@attach painted(link.background, link.color)}>{link.text}</span>
+                <span class="marked">
+                  <span class="line" {@attach painted(link.background, link.color)}>{link.text}</span>
+                  {#if link.alert !== undefined}
+                    <span class={['alert', link.alert]}></span>
+                  {/if}
+                </span>
               {/if}
             {/each}
           </span>
@@ -60,6 +67,9 @@
         <span class="times" aria-hidden="true">{proposal.times}</span>
       </button>
       <p class="departures" id={`proposal-${proposal.rank}`}>{proposal.departures}</p>
+      {#if proposal.warning !== ''}
+        <p class="warning" id={`proposal-warning-${proposal.rank}`}>{proposal.warning}</p>
+      {/if}
     </li>
   {/each}
 </ul>
@@ -161,6 +171,11 @@
     transform: rotate(45deg);
   }
 
+  .marked {
+    position: relative;
+    display: inline-flex;
+  }
+
   .line {
     padding: 0.125rem 0.375rem;
     font-size: var(--font-size-small);
@@ -194,5 +209,27 @@
     margin: var(--space-1) 0 0;
     font-size: var(--font-size-small);
     color: var(--text-muted);
+  }
+
+  .alert {
+    position: absolute;
+    inset-block-start: -0.4375rem;
+    inset-inline-end: -0.4375rem;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: var(--disrupted);
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+  }
+
+  .alert.interrupted {
+    background: var(--closed);
+  }
+
+  .warning {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-small);
+    font-weight: 700;
+    color: var(--text);
   }
 </style>
