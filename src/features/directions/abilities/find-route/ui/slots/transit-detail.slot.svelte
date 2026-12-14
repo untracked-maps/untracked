@@ -5,6 +5,7 @@
   import type { Directions } from '../../domain/find-route';
   import { departureWords, stepWords } from '../components/detail-words.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
+  import RideAlerts from '../components/ride-alerts.svelte';
   import { departureRowsOf } from '../components/transit-departures.presenter';
   import { transitStepsOf } from '../components/transit-steps.presenter';
   import { clockText } from '../components/trip-time.presenter';
@@ -84,11 +85,15 @@
             <p class="detail">{step.detail}</p>
           {/if}
           {#if step.kind === 'ride'}
+            <RideAlerts alerts={step.alerts} more={step.more} />
             <details>
               <summary>{step.stops}</summary>
               <ol class="passed" aria-label={m.directions_stops_passed()} {@attach lined(step.badge.background)}>
                 {#each step.passed as stop (stop.name)}
-                  <li><span>{stop.name}</span> <span class="time">{stop.time}</span></li>
+                  <li>
+                    <span class={{ closed: stop.closed !== '' }}>{stop.name}</span>
+                    <span class="time">{stop.closed === '' ? stop.time : stop.closed}</span>
+                  </li>
                 {/each}
               </ol>
             </details>
@@ -273,6 +278,10 @@
     margin: 0;
     list-style: none;
     border-inline-start: 3px solid var(--line-colour);
+  }
+
+  .closed {
+    text-decoration: line-through;
   }
 
   .passed li {

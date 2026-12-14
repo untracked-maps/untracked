@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Leg, Line } from '../../domain/itinerary';
+import type { Warning } from '../../domain/traffic-alerts';
 import TransitProposals from './transit-proposals.slot.svelte';
 
 const HERE = { longitude: 2.35, latitude: 48.85 };
@@ -169,5 +170,44 @@ export const ChoosesAnotherProposal: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { pressed: false }));
     expect(chosen).toEqual([1]);
+  }
+};
+
+const warnedOf = (warning: Warning): Directions => ({
+  ...DIRECTIONS,
+  proposals: [{ rank: 0, route: BY_METRO, departures: [BY_METRO], warning }]
+});
+
+const DOT = '.alert';
+
+export const ReadsTheWarningWithTheProposal: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'interrupted' }) },
+  play: async () => {
+    await expect(screen.getByRole('button')).toHaveAccessibleDescription('From Les Tilleuls: in 1 min Metro 21: no service');
+  }
+};
+
+export const MarksTheInterruptedLinesInRed: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'interrupted' }) },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector(DOT) ?? document.body).backgroundColor).toBe('rgb(197, 34, 31)')
+    );
+  }
+};
+
+export const MarksTheDisruptedLinesInOrange: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'not-served', stop: 'Square Aubépine' }) },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector(DOT) ?? document.body).backgroundColor).toBe('rgb(178, 89, 0)')
+    );
+  }
+};
+
+export const NamesTheStopNotServed: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'not-served', stop: 'Square Aubépine' }) },
+  play: async () => {
+    await expect(screen.getByText('Metro 21: Square Aubépine not served')).toBeVisible();
   }
 };

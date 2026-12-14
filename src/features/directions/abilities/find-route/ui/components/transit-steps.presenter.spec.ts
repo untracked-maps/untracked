@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Leg, Ride } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
+import { proposalWords } from './proposal-words.presenter';
 import { type StepWords, transitStepsOf } from './transit-steps.presenter';
 
 const named =
@@ -10,6 +11,8 @@ const named =
     `${word} ${name}`;
 
 const WORDS: StepWords = {
+  alerts: proposalWords.alerts,
+  closed: () => 'shut',
   minutes: (minutes) => `${minutes} min`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
   badges: { subway: named('M'), rail: named('RER'), tram: named('T'), bus: named('Bus') },
@@ -119,7 +122,7 @@ describe('the steps of a transit route opened', () => {
 
   it('give the stops passed with their times', () => {
     const [, ride] = transitStepsOf(detailed(TWO_LINES), WORDS, CLOCK);
-    expect(ride?.kind === 'ride' ? ride.passed : []).toEqual([{ name: 'Elm', time: '11:21' }]);
+    expect(ride?.kind === 'ride' ? ride.passed : []).toEqual([{ name: 'Elm', time: '11:21', closed: '' }]);
   });
 
   it('mark the first line only as the first', () => {
