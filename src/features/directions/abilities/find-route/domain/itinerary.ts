@@ -87,6 +87,10 @@ type Alert = {
   readonly stop?: string;
 };
 
+type Access = { readonly code: string; readonly name?: string };
+
+type Position = { readonly car: number; readonly cars: number };
+
 type Ride = {
   readonly line: Line;
   readonly from: string;
@@ -96,6 +100,10 @@ type Ride = {
   readonly arrival: Date;
   readonly stops: readonly PassedStop[];
   readonly alerts?: readonly Alert[];
+  readonly entrance?: Access;
+  readonly exit?: Access;
+  readonly board?: Position;
+  readonly stays?: boolean;
 };
 
 type Leg = {

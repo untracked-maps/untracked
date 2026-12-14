@@ -137,7 +137,7 @@ describe('another departure of the proposal opened', () => {
 
   it('leaves the other proposals at their first departure', () => {
     const shown = shownAfter({ detail: 0 }, { departure: 1 });
-    expect(shown.kind === 'routed' ? shown.proposals?.[1]?.route : undefined).toBe(ROUTES[2]);
+    expect(shown.kind === 'routed' ? shown.proposals?.[1]?.route : undefined).toStrictEqual(ROUTES[2]);
   });
 
   it('is shown in its proposal', () => {
