@@ -1,6 +1,7 @@
 import type { Itineraries, Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates } from '../../domain/trip';
+import { alertsOn } from './fake-alerts';
 import { fareOf } from './fake-fares';
 import { lengthAlong } from './fake-geometry';
 import { BUSES, type FakeLine, lineOf, picked, RAILS, SUBWAYS, TRAMS } from './fake-lines';
@@ -77,17 +78,18 @@ const walkLeg = (path: Path, query: PlanQuery): Leg => ({
   distance: Math.round(lengthAlong(path))
 });
 
-const rideLeg = (trip: Trip, { segment: { line, path }, leaves, arrives }: Ridden, { from, to, stops }: Calls): Leg => ({
+const rideLeg = (trip: Trip, { segment: { line, path }, leaves, arrives }: Ridden, calls: Calls): Leg => ({
   mode: 'transit',
   path,
   ride: {
     line: lineOf(line),
-    from,
-    to,
+    from: calls.from,
+    to: calls.to,
     headsign: picked(line.headsigns, trip.seed),
     departure: new Date(leaves),
     arrival: new Date(arrives),
-    stops
+    stops: calls.stops,
+    ...alertsOn({ line, calls, leaves })
   }
 });
 
