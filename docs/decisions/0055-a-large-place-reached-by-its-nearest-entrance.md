@@ -30,9 +30,9 @@ Where do the entrances of a place come from, which one does a trip aim at, and h
 
 Chosen option: « The entrances come with the place, as points; the domain aims at the nearest to the other end of the leg », because it keeps the shape of OpenStreetMap, where an entrance is a point, and needs nothing of the service.
 
-The details of a place may hold its entrances, a list of coordinates that the adapter of the sheet checks. A trip opened from the sheet of the place carries them on its end. The domain aims each end at its entrance nearest, as the crow flies, to the end it comes from or goes to: the destination after the stop or the start, a stop after the start, a start before the stop or the destination. It names the entrance by its side of the place, north, south, east or west. The address holds the entrance chosen in place of the point of the place, with its side; the address opened again keeps that entrance, without the others. The [scenarios of the ability](../../src/features/directions/abilities/find-route/find-route.ability.md) state what the visitor gets.
+The details of a place may hold its entrances, a list of coordinates that the adapter of the sheet checks. A trip opened from the sheet of the place carries them on its end. The domain chooses among them as the crow flies, without a library for geometry, and the address of the page carries the entrance chosen in place of the point of the place. The [scenarios of the ability](../../src/features/directions/abilities/find-route/find-route.ability.md) state which entrance a trip aims at and how it is named.
 
-Only the fake parks get entrances, four, one on each side, a few dozen metres from their point; a real place of the fake city gets none.
+Only the fake places get entrances; a real place of the fake city gets none.
 
 ### Consequences
 
