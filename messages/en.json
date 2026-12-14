@@ -315,6 +315,7 @@
   "guidance_next": "Then",
   "guidance_now": "Now",
   "guidance_simulated": "Guidance simulated for the trial: your position is not followed and the steps do not move on by themselves.",
+  "guidance_steps": "Route steps",
   "inspect_point_address": "Address",
   "inspect_point_address_not_found": "Address not found",
   "inspect_point_close": "Close the card",

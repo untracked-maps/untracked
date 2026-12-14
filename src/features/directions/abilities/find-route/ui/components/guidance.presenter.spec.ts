@@ -160,6 +160,16 @@ describe('the map during the guidance', () => {
   });
 });
 
+describe('the steps of the guidance', () => {
+  it('list every manoeuvre up to the arrival, with the distance that leads to it, the one under way marked', () => {
+    expect(viewOf(guided(TURNING))?.steps).toEqual([
+      { instruction: 'left', distance: '350 m', current: true },
+      { instruction: 'right', distance: '1.2 km', current: false },
+      { instruction: 'arrival at Lune', distance: '20 m', current: false }
+    ]);
+  });
+});
+
 describe('the bar of the guidance', () => {
   it('tells when the visitor arrives', () => {
     expect(viewOf(guided(TURNING))?.arrival).toBe('02:19 PM');

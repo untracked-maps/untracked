@@ -78,6 +78,17 @@
       <span><strong>{view.distance}</strong></span>
     </p>
     {#snippet raised()}
+      <section class="steps" aria-labelledby="guidance-steps">
+        <h2 id="guidance-steps">{m.guidance_steps()}</h2>
+        <ol>
+          {#each view.steps as line, index (index)}
+            <li class={{ current: line.current }} aria-current={line.current ? 'step' : undefined}>
+              <span>{line.instruction}</span>
+              <span class="length">{line.distance}</span>
+            </li>
+          {/each}
+        </ol>
+      </section>
       <p class="simulated">{m.guidance_simulated()}</p>
       <button type="button" class="finish" onclick={onFinish}>{m.guidance_finish()}</button>
     {/snippet}
@@ -174,6 +185,44 @@
   .figures strong {
     font-size: 1.625rem;
     color: var(--text);
+  }
+
+  .steps {
+    max-block-size: 40dvh;
+    overflow-y: auto;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-body);
+  }
+
+  ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: space-between;
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .current {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .length {
+    flex: none;
+    color: var(--text-muted);
+  }
+
+  .current .length {
+    color: inherit;
   }
 
   .simulated {
