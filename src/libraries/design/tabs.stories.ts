@@ -97,3 +97,16 @@ export const DrawsThePictogramOfEachTab: Story = {
     ).toEqual(['walk', 'bike', 'car']);
   }
 };
+
+export const AddsTheHintOfTheTabToItsName: Story = {
+  args: {
+    tabs: [
+      { value: 'walk', label: 'Walk', detail: '25 min' },
+      { value: 'transit', label: 'Transit', detail: '', hint: 'no useful transit' }
+    ],
+    selected: 'walk'
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('tab', { name: 'Transit no useful transit' })).toBeVisible();
+  }
+};

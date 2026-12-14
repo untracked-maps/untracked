@@ -51,7 +51,7 @@ const lastOf = (
   const routes: Itineraries = [routeOf(first), ...others.map(routeOf)];
   findRoute({
     now: () => NOW,
-    plan: () => of(routes),
+    plan: (_from, _to, asked) => (asked === 'walk' ? NEVER : of(routes)),
     keptMode: () => of(mode),
     keptBike: () => of(undefined),
     locate: () => of({ kind: 'located', position: HERE })

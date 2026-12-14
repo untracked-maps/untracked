@@ -52,9 +52,9 @@ const shownBy = (
     keptMode: () => of(undefined),
     locate: () => NEVER,
     now: () => AT,
-    plan: (_from, _to, _mode, query) => {
+    plan: (_from, _to, mode, query) => {
       asked.push(query);
-      return of([itineraryOf(first), ...others.map(itineraryOf)]);
+      return mode === 'walk' ? NEVER : of([itineraryOf(first), ...others.map(itineraryOf)]);
     }
   })({
     ...QUIET,

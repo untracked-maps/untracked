@@ -716,3 +716,32 @@ export const OffersNoRetryWhenNoRouteIsFound: Story = {
     await expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   }
 };
+
+export const SaysTransitIsOfNoUse: Story = {
+  args: { directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'useless' } }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('No useful transit on this trip: on foot, it takes 25 min.');
+  }
+};
+
+export const NamesTheTabOfTransitOfNoUse: Story = {
+  args: { directions: of({ ...routed('walk', WITHOUT_TRANSIT), unrouted: { transit: 'useless' } }) },
+  play: async () => {
+    await expect(screen.getByRole('tab', { name: 'Transit no useful transit' })).toBeVisible();
+  }
+};
+
+const walked: Mode[] = [];
+
+export const OpensTheWalkingRouteWhenTransitIsOfNoUse: Story = {
+  args: {
+    directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'useless' } }),
+    onMode: (mode: Mode): void => {
+      walked.push(mode);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'See the walking route' }));
+    expect(walked).toEqual(['walk']);
+  }
+};

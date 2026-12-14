@@ -4,14 +4,14 @@ import { type Observable, of, type Subject, throwError } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import type { Directions } from './domain/find-route';
 import type { Itinerary, Plan } from './domain/itinerary';
-import type { Unrouted } from './domain/route-choice';
+import type { Routed, Unrouted } from './domain/route-choice';
 import type { ServiceWorld } from './find-route-service.steps';
 
 type UnroutedWorld = ServiceWorld & { unrouted?: Partial<Record<Mode, Unrouted>> };
 
 type AskingWorld = { readonly directions: Directions; readonly retries: Subject<Mode> };
 
-const unroutedIn = ({ directions }: AskingWorld, mode: Mode): Unrouted | undefined =>
+const unroutedIn = ({ directions }: AskingWorld, mode: Mode): NonNullable<Routed['unrouted']>[Mode] =>
   directions.kind === 'routed' ? directions.unrouted?.[mode] : undefined;
 
 const answered = (
@@ -53,6 +53,10 @@ Then('the route {string} is not found', function theRouteIsNotFound(this: Asking
 
 Then('the service did not answer for the route {string}', function theServiceDidNotAnswer(this: AskingWorld, mode: Mode) {
   assert.equal(unroutedIn(this, mode), 'down');
+});
+
+Then('the route {string} is of no use', function theRouteIsOfNoUse(this: AskingWorld, mode: Mode) {
+  assert.equal(unroutedIn(this, mode), 'useless');
 });
 
 export { type UnroutedWorld, unroutedOr };

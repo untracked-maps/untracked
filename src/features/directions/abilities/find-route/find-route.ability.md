@@ -297,7 +297,7 @@
 - And the service finds no route by "transit"
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the route "transit" is not found
-- And the route "walk" takes 10 minutes
+- And the route "walk" takes 60 minutes
 
 ### Scenario: The service finds no route by car while the car is chosen
 
@@ -314,7 +314,7 @@
 - And the service does not answer by "transit"
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the service did not answer for the route "transit"
-- And the route "walk" takes 10 minutes
+- And the route "walk" takes 60 minutes
 
 ### Scenario: Asking again a mode that did not answer computes it again
 
@@ -736,6 +736,125 @@
 - Then the rides tell their stations:
   | line | entrance | exit | car | stays |
   | Bus 990 | | | | no |
+
+## Rule: Transit is of no use when walking arrives as early as its best proposal
+
+### Scenario: Walking arrives before the best proposal
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 6 | 400 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 2 | 7 | M 21 |
+  | 4 | 6 | Bus 990 |
+- When the visitor asks for directions to "Café Mirabelle" at longitude 2.3534 and latitude 48.8541
+- Then the route "transit" is of no use
+- And the route "walk" takes 6 minutes
+
+### Scenario: Walking that arrives at the same minute as the best proposal makes transit of no use
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 9 | 700 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 2 | 7 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "transit" is of no use
+
+### Scenario: Walking that arrives one minute after the best proposal keeps the proposals
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 10 | 800 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 2 | 7 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 2 |
+
+### Scenario: Taking a later departure of a proposal keeps the proposals
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 30 | 2400 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 40 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 40 minutes
+- Then the route "transit" leaves in 40 minutes
+
+### Scenario: A transit answer on foot only makes transit of no use
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 25 | 2000 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 25 | |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "transit" is of no use
+
+### Scenario: Without a route on foot, the proposals stay
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no route by "walk"
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 2 | 7 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 2 |
+
+### Scenario: To arrive on time, walking that leaves as late as the best proposal makes transit of no use
+
+- Given it is "2026-12-07T14:00:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 10 | 800 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | -10 | 8 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-07T15:00:00Z"
+- Then the route "transit" is of no use
+
+### Scenario: To arrive on time, walking that leaves earlier than the best proposal keeps the proposals
+
+- Given it is "2026-12-07T14:00:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 10 | 800 |
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | -9 | 8 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-07T15:00:00Z"
+- Then the proposals are:
+  | lines | leaves |
+  | M 21 | 51 |
 
 ## Rule: Transit proposals come simplest first, and a transfer passes ahead only when it saves five minutes
 

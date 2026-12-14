@@ -5,7 +5,12 @@
 
   type Props = {
     readonly label: string;
-    readonly tabs: readonly { readonly value: T; readonly label: string; readonly detail: string }[];
+    readonly tabs: readonly {
+      readonly value: T;
+      readonly label: string;
+      readonly detail: string;
+      readonly hint?: string | undefined;
+    }[];
     readonly selected: T;
     readonly onSelect: (value: T) => void;
     readonly children: Snippet;
@@ -46,6 +51,9 @@
     >
       <span class="label">{@render pictogram?.(tab.value)}{tab.label}</span>
       <span class="detail">{tab.detail}</span>
+      {#if tab.hint !== undefined}
+        <span class="visually-hidden">{tab.hint}</span>
+      {/if}
     </button>
   {/each}
 </div>
@@ -83,6 +91,15 @@
   button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 
   .label {
