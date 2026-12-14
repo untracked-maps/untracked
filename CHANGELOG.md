@@ -1,3 +1,11 @@
+# [1.74.0](https://github.com/untracked-maps/untracked/compare/v1.73.0...v1.74.0) (2026-12-14)
+
+### Features
+
+* draw and frame the step framed on the map ([c6cf312](https://github.com/untracked-maps/untracked/commit/c6cf31239e7c0ba02cb1265def0bcc6e5eb61816)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* frame a step from the detail, the sheet shrinking to a band ([6eaacae](https://github.com/untracked-maps/untracked/commit/6eaacaeb0f21c8db26c218d117012cd05f57cb3d)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* frame a step of the transit proposal opened ([9849837](https://github.com/untracked-maps/untracked/commit/9849837381aa5fb89768079bfa2d3c0c5ecf74bf)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+
 # [1.73.0](https://github.com/untracked-maps/untracked/compare/v1.72.0...v1.73.0) (2026-12-14)
 
 ### Bug Fixes
