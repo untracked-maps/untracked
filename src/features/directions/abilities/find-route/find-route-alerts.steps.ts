@@ -1,9 +1,28 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then } from '@cucumber/cucumber';
-import { ALERT_CAUSES, ALERT_EFFECTS, type LineKind } from './domain/itinerary';
+import type { Alert, LineKind } from './domain/itinerary';
 import { levelOf } from './domain/traffic-alerts';
 import { type FindRouteWorld, routed } from './find-route.steps';
 import { DEPARTURE, type LineAlert, MINUTE, type ServiceWorld } from './find-route-service.steps';
+
+const EFFECTS: readonly Alert['effect'][] = [
+  'NO_SERVICE',
+  'REDUCED_SERVICE',
+  'SIGNIFICANT_DELAYS',
+  'DETOUR',
+  'ADDITIONAL_SERVICE',
+  'NO_EFFECT',
+  'ACCESSIBILITY_ISSUE'
+];
+
+const CAUSES: readonly Alert['cause'][] = [
+  'CONSTRUCTION',
+  'HOLIDAY',
+  'MAINTENANCE',
+  'OTHER_CAUSE',
+  'STRIKE',
+  'TECHNICAL_PROBLEM'
+];
 
 const timeAt = (minutes: string): Date | undefined =>
   minutes === '' ? undefined : new Date(DEPARTURE.getTime() + Number(minutes) * MINUTE);
@@ -19,8 +38,8 @@ const alertOf = ({
   const [start, end] = [timeAt(from), timeAt(until)];
   return {
     line,
-    effect: ALERT_EFFECTS.find((known) => known === effect) ?? 'UNKNOWN_EFFECT',
-    cause: ALERT_CAUSES.find((known) => known === cause) ?? 'UNKNOWN_CAUSE',
+    effect: EFFECTS.find((known) => known === effect) ?? 'UNKNOWN_EFFECT',
+    cause: CAUSES.find((known) => known === cause) ?? 'UNKNOWN_CAUSE',
     ...(start === undefined ? {} : { start }),
     ...(end === undefined ? {} : { end }),
     ...(stop === '' ? {} : { stop })
