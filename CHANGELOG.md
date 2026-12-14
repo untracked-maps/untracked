@@ -1,3 +1,9 @@
+# [1.79.0](https://github.com/untracked-maps/untracked/compare/v1.78.0...v1.79.0) (2026-12-14)
+
+### Features
+
+* reach a large place by its entrance nearest to the visitor ([ab5700a](https://github.com/untracked-maps/untracked/commit/ab5700aef05be36943a069da8719f65a39869586)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+
 # [1.78.0](https://github.com/untracked-maps/untracked/compare/v1.77.0...v1.78.0) (2026-12-14)
 
 ### Bug Fixes
