@@ -96,6 +96,15 @@
 - Then it keeps 96 pixels free at the top and 504 at the bottom
 - And it keeps 36 pixels free on the left and 36 on the right
 
+### Scenario: Places fit above the credits floating over the sheet on a phone
+
+- Given a map of 400 by 800 pixels at zoom level 13
+- And a top bar down to 72 pixels
+- And a sheet 300 pixels tall at the bottom of the map
+- And credits 56 pixels tall above the sheet
+- When the places are framed
+- Then it keeps 96 pixels free at the top and 380 at the bottom
+
 ### Scenario: Places fit right of the side panel on a large screen
 
 - Given a map of 1280 by 800 pixels at zoom level 13
