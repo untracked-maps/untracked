@@ -65,7 +65,7 @@ describe('a fake route by car in the usual traffic', () => {
   });
 
   it('says nothing of the traffic on foot', async () => {
-    expect((await routeBy('walk')).traffic).toBeUndefined();
+    expect(await routeBy('walk')).not.toHaveProperty('traffic');
   });
 
   it('drives both legs in the traffic of the departure', async () => {
