@@ -169,11 +169,11 @@ describe('the price of a fake route through a stop', () => {
     ).toEqual(euros(4.6));
   });
 
-  it('has no price when a part has none', () => {
+  it('has no price when the second part has none', () => {
     expect(routeOf(pricedAt(new Map([[GARE, euros(2.55)]])))).not.toHaveProperty('fare');
   });
 
-  it('has no price when the second part has none', () => {
+  it('has no price when the first part has none', () => {
     expect(routeOf(pricedAt(new Map([[LUNE, euros(2.05)]])))).not.toHaveProperty('fare');
   });
 
