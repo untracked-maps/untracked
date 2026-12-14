@@ -6,34 +6,36 @@ import type { Mode } from '../../domain/mode';
 import { type Directions, findRoute, type NamedPoint, type TripAsked } from './domain/find-route';
 import type { LineKind } from './domain/itinerary';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
+import { type EntrancesWorld, pointNamed } from './find-route-entrances.steps';
 import { DEPARTURE, itinerary, MINUTE } from './find-route-service.steps';
 import { type UnroutedWorld, unroutedOr } from './find-route-unrouted.steps';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
 
-type FindRouteWorld = UnroutedWorld & {
-  position: ReturnType<Locate>;
-  lastMode?: Mode;
-  lastBike?: Bike;
-  suggested?: Mode | undefined;
-  fragment?: string;
-  trips?: BehaviorSubject<TripAsked | undefined>;
-  ends: Subject<ChosenEnd>;
-  swaps: Subject<void>;
-  modes: Subject<Mode>;
-  bikes: Subject<Bike>;
-  names: Subject<NamedPoint>;
-  ranks: Subject<number>;
-  details: Subject<number | undefined>;
-  departures: Subject<number>;
-  steps: Subject<number | undefined>;
-  lineKinds: Subject<LineKind>;
-  times: Subject<TripTime | undefined>;
-  stopRemovals: Subject<void>;
-  retries: Subject<Mode>;
-  now?: Date;
-  directions: Directions;
-};
+type FindRouteWorld = UnroutedWorld &
+  EntrancesWorld & {
+    position: ReturnType<Locate>;
+    lastMode?: Mode;
+    lastBike?: Bike;
+    suggested?: Mode | undefined;
+    fragment?: string;
+    trips?: BehaviorSubject<TripAsked | undefined>;
+    ends: Subject<ChosenEnd>;
+    swaps: Subject<void>;
+    modes: Subject<Mode>;
+    bikes: Subject<Bike>;
+    names: Subject<NamedPoint>;
+    ranks: Subject<number>;
+    details: Subject<number | undefined>;
+    departures: Subject<number>;
+    steps: Subject<number | undefined>;
+    lineKinds: Subject<LineKind>;
+    times: Subject<TripTime | undefined>;
+    stopRemovals: Subject<void>;
+    retries: Subject<Mode>;
+    now?: Date;
+    directions: Directions;
+  };
 
 const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   Object.assign(world, {
@@ -91,7 +93,7 @@ const tripShown = ({ directions }: FindRouteWorld): Trip | undefined =>
 const chose =
   (world: FindRouteWorld, field: Field) =>
   (name: string, longitude: number, latitude: number): void => {
-    world.ends.next({ field, end: { kind: 'point', name, at: { longitude, latitude } } });
+    world.ends.next({ field, end: pointNamed(world, name, { longitude, latitude }) });
   };
 
 const pathOf = (world: FindRouteWorld): readonly Coordinates[] =>
@@ -109,15 +111,15 @@ const asked = (world: FindRouteWorld, request: TripAsked): void => {
   }
 };
 
-const tripTo = (name: string, longitude: number, latitude: number): Trip => ({
+const tripTo = (world: EntrancesWorld, name: string, longitude: number, latitude: number): Trip => ({
   from: { kind: 'position' },
-  to: { kind: 'point', name, at: { longitude, latitude } }
+  to: pointNamed(world, name, { longitude, latitude })
 });
 
 When(
   'the visitor asks for directions to {string} at longitude {float} and latitude {float}',
   function theVisitorAsksForDirections(this: FindRouteWorld, name: string, longitude: number, latitude: number) {
-    asked(this, { trip: tripTo(name, longitude, latitude), mode: this.suggested });
+    asked(this, { trip: tripTo(this, name, longitude, latitude), mode: this.suggested });
     this.suggested = undefined;
   }
 );

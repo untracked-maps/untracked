@@ -3,7 +3,19 @@ type Coordinates = {
   readonly latitude: number;
 };
 
-type Endpoint = { readonly kind: 'position' } | { readonly kind: 'point'; readonly name: string; readonly at: Coordinates };
+type Side = 'north' | 'south' | 'east' | 'west';
+
+type Entrance = { readonly side: Side; readonly at: Coordinates };
+
+type Endpoint =
+  | { readonly kind: 'position' }
+  | {
+      readonly kind: 'point';
+      readonly name: string;
+      readonly at: Coordinates;
+      readonly entrances?: readonly Coordinates[];
+      readonly entrance?: Entrance;
+    };
 
 type TripTime = { readonly kind: 'leave' | 'arrive'; readonly at: Date };
 
@@ -35,6 +47,7 @@ export {
   type Coordinates,
   type Endpoint,
   type Field,
+  type Side,
   swapped,
   type Trip,
   type TripTime,
