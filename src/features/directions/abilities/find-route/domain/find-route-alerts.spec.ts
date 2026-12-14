@@ -76,7 +76,7 @@ const LIFT: Alert = { effect: 'ACCESSIBILITY_ISSUE', cause: 'TECHNICAL_PROBLEM',
 
 const warningOf = (directions: Directions | undefined): string => {
   const warning = directions?.kind === 'routed' ? directions.proposals?.[0]?.warning : undefined;
-  return warning === undefined ? '' : `${warning.line.name} ${warning.level}`;
+  return warning === undefined ? '' : [warning.line.name, warning.level, warning.stop ?? ''].join(' ').trim();
 };
 
 const toldOf = (directions: Directions | undefined): readonly string[] | undefined => {
@@ -110,7 +110,11 @@ describe('the traffic alerts of a transit proposal', () => {
           ])
         ])
       )
-    ).toBe('22 not-served');
+    ).toBe('22 not-served Square Aubépine');
+  });
+
+  it('warn of a disruption at a stop without the stop', () => {
+    expect(warningOf(lastOf(alone([{ ...DELAYS, stop: 'Quai' }])))).toBe('22 disrupted');
   });
 
   it('give no warning without an alert', () => {
@@ -120,8 +124,10 @@ describe('the traffic alerts of a transit proposal', () => {
   it('give no warning for an alert on accessibility', () => {
     expect(warningOf(lastOf(alone([LIFT])))).toBe('');
   });
+});
 
-  it('are told by gravity on the ride', () => {
+describe('the traffic alerts told on a ride', () => {
+  it('come by gravity', () => {
     expect(toldOf(lastOf(alone([DELAYS, CLOSED, SHUT, LIFT])))).toEqual([
       'interrupted MAINTENANCE',
       'not-served CONSTRUCTION',
