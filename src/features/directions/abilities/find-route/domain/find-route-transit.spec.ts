@@ -59,6 +59,7 @@ const lastOf = (
     ranks,
     details: NEVER,
     departures: NEVER,
+    steps: NEVER,
     lineKinds: NEVER,
     trips: of({ trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } }, mode: undefined }),
     ends: NEVER,

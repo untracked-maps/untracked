@@ -112,3 +112,34 @@ Then('the transit modes chosen are {string}', function theTransitModesChosenAre(
 Then('the routes by transit are asked by {string}', function theRoutesByTransitAreAsked(this: FindRouteWorld, kinds: string) {
   assert.equal(this.asked?.findLast(({ mode }) => mode === 'transit')?.query.transitModes?.join(', '), kinds);
 });
+
+const legOf = (world: FindRouteWorld, line: string): number =>
+  routed(world).routes.transit?.legs.findIndex(({ ride }) => ride?.line.name === line.split(' ')[1]) ?? -1;
+
+When('the visitor frames the ride on {string}', function theVisitorFramesTheRide(this: FindRouteWorld, lines: string) {
+  this.steps.next(legOf(this, lines));
+});
+
+When('the visitor frames the walk to the first line', function theVisitorFramesTheWalk(this: FindRouteWorld) {
+  this.steps.next(0);
+});
+
+When('the visitor frames the step after the arrival', function theVisitorFramesBeyond(this: FindRouteWorld) {
+  this.steps.next(routed(this).routes.transit?.legs.length ?? 0);
+});
+
+When('the visitor frames the whole trip', function theVisitorFramesTheWholeTrip(this: FindRouteWorld) {
+  this.steps.next(undefined);
+});
+
+Then('the ride on {string} is framed', function theRideIsFramed(this: FindRouteWorld, lines: string) {
+  assert.equal(routed(this).step, legOf(this, lines));
+});
+
+Then('the walk to the first line is framed', function theWalkIsFramed(this: FindRouteWorld) {
+  assert.equal(routed(this).step, 0);
+});
+
+Then('no step is framed', function noStepIsFramed(this: FindRouteWorld) {
+  assert.equal(routed(this).step, undefined);
+});

@@ -57,6 +57,7 @@ const watched = (kept: Kept = {}, chosen: Chosen = {}): Watched => {
     ranks: chosen.ranks ?? NEVER,
     details: NEVER,
     departures: NEVER,
+    steps: NEVER,
     lineKinds: NEVER,
     times: NEVER,
     stopRemovals: NEVER

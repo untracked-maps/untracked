@@ -26,7 +26,13 @@ type Found = Partial<Record<Mode, Itineraries>> & { readonly withoutRental?: Wit
 
 type Routes = Partial<Record<Mode, Itinerary>>;
 
-type Chosen = { readonly mode: Mode; readonly rank: number; readonly detail: boolean; readonly departure: number };
+type Chosen = {
+  readonly mode: Mode;
+  readonly rank: number;
+  readonly detail: boolean;
+  readonly departure: number;
+  readonly step?: number;
+};
 
 type Routed = {
   readonly kind: 'routed';
@@ -37,6 +43,7 @@ type Routed = {
   readonly others: readonly OtherRoute[];
   readonly proposals?: readonly Proposal[];
   readonly detail?: true;
+  readonly step?: number;
   readonly withoutRental?: WithoutRental;
 };
 
@@ -101,6 +108,9 @@ const proposalAmong = (routes: Itineraries, { rank, departure }: Taken, arriveBy
 const choiceOf = (mode: Mode, routes: Itineraries, chosen: Taken, arriveBy: boolean): RouteChoice =>
   mode === 'transit' ? proposalAmong(routes, chosen, arriveBy) : choiceAmong(routes, chosen.rank);
 
+const framedIn = ({ legs }: Itinerary, step: number | undefined): { readonly step?: number } =>
+  step === undefined || legs[step] === undefined ? {} : { step };
+
 const FIRST: Taken = { rank: 0, departure: 0 };
 
 const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
@@ -121,7 +131,7 @@ const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
     others: shown?.others ?? [],
     ...(shown === undefined || shown.proposals.length === 0
       ? {}
-      : { proposals: shown.proposals, ...(chosen.detail ? { detail: true } : {}) }),
+      : { proposals: shown.proposals, ...(chosen.detail ? { detail: true, ...framedIn(shown.route, chosen.step) } : {}) }),
     ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental })
   };
 };
