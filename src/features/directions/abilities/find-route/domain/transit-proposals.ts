@@ -1,4 +1,5 @@
 import { type Itineraries, type Itinerary, type Line, minutesOf } from './itinerary';
+import { withStationsTold } from './station-advice';
 import { type Warning, warningOf, withAlertsTold } from './traffic-alerts';
 
 type Label = 'earliest' | 'fastest' | 'simplest';
@@ -68,7 +69,7 @@ const warned = ({ warning: _, ...proposal }: Proposal): Proposal => {
 };
 
 const proposalsAmong = (routes: Itineraries, arriveBy: boolean): readonly Proposal[] => {
-  const ridden = routes.filter((route) => linesOf(route).length > 0).map(withAlertsTold);
+  const ridden = routes.filter((route) => linesOf(route).length > 0).map((route) => withStationsTold(withAlertsTold(route)));
   const ranked = firstsOf(ridden).toSorted(byRank(arriveBy)).slice(0, PROPOSALS_AT_MOST);
   const labels = labelsOf(ranked, arriveBy);
   return ranked.map((route, rank) => {
