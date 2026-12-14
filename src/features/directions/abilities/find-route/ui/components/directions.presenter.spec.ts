@@ -58,6 +58,10 @@ describe('the tabs of the directions', () => {
     ]);
   });
 
+  it('give an empty duration to a mode without route', () => {
+    expect(tabsOf({ ...ROUTED, unrouted: { car: 'down' } }, WORDS).at(-1)).toEqual({ mode: 'car', duration: '' });
+  });
+
   it('give no duration while the start is needed', () => {
     expect(
       tabsOf({ kind: 'start-needed', mode: 'walk', trip: TRIP, field: 'from' }, WORDS).map(({ duration }) => duration)

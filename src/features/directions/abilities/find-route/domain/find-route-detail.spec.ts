@@ -47,7 +47,16 @@ const picked = <T>(played: Observable<Pick>, read: (pick: Pick) => readonly T[])
 const shownAfter = (...picks: readonly Pick[]): Directions => {
   const all: Directions[] = [];
   const played = new Subject<Pick>();
-  const edits = { ends: NEVER, swaps: NEVER, bikes: NEVER, names: NEVER, lineKinds: NEVER, times: NEVER, stopRemovals: NEVER };
+  const edits = {
+    ends: NEVER,
+    swaps: NEVER,
+    bikes: NEVER,
+    names: NEVER,
+    lineKinds: NEVER,
+    times: NEVER,
+    stopRemovals: NEVER,
+    retries: NEVER
+  };
   findRoute({
     now: () => AT,
     plan: (_from, _to, mode) => of(mode === 'transit' ? ROUTES : [ridden(0, 30, '')]),

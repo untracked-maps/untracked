@@ -22,7 +22,9 @@ type RouteChoice = {
 
 type WithoutRental = 'useless' | 'down' | 'stop';
 
-type Found = Partial<Record<Mode, Itineraries>> & { readonly withoutRental?: WithoutRental | undefined };
+type Unrouted = 'none' | 'down';
+
+type Found = Partial<Record<Mode, Itineraries | Unrouted>> & { readonly withoutRental?: WithoutRental | undefined };
 
 type Routes = Partial<Record<Mode, Itinerary>>;
 
@@ -45,6 +47,7 @@ type Routed = {
   readonly detail?: true;
   readonly step?: number;
   readonly withoutRental?: WithoutRental;
+  readonly unrouted?: Partial<Record<Mode, Unrouted>>;
 };
 
 const OTHERS_AT_MOST = 2;
@@ -111,14 +114,21 @@ const framedIn = ({ legs }: Itinerary, step: number | undefined): { readonly ste
 
 const FIRST: Taken = { rank: 0, departure: 0 };
 
+const unroutedIn = (routes: Found): readonly (readonly [Mode, Unrouted])[] =>
+  MODES.flatMap((mode) => {
+    const found = routes[mode];
+    return typeof found === 'string' ? [[mode, found] as const] : [];
+  });
+
 const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
   const { mode } = chosen;
   const entries = MODES.flatMap((each) => {
     const found = routes[each];
-    return found === undefined
+    return found === undefined || typeof found === 'string'
       ? []
       : [{ mode: each, choice: choiceOf(each, found, each === mode ? chosen : FIRST, trip.when?.kind === 'arrive') }];
   });
+  const unrouted = unroutedIn(routes);
   const shown = entries.find((entry) => entry.mode === mode)?.choice;
   return {
     kind: 'routed',
@@ -130,8 +140,9 @@ const chosenIn = (trip: Trip, routes: Found, chosen: Chosen): Routed => {
     ...(shown === undefined || shown.proposals.length === 0
       ? {}
       : { proposals: shown.proposals, ...(chosen.detail ? { detail: true, ...framedIn(shown.route, chosen.step) } : {}) }),
-    ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental })
+    ...(routes.withoutRental === undefined ? {} : { withoutRental: routes.withoutRental }),
+    ...(unrouted.length === 0 ? {} : { unrouted: Object.fromEntries(unrouted) })
   };
 };
 
-export { type Chosen, type Compared, chosenIn, type Found, type Routed, type WithoutRental };
+export { type Chosen, type Compared, chosenIn, type Found, type Routed, type Unrouted, type WithoutRental };

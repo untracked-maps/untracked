@@ -7,6 +7,8 @@ import { rentalLegs } from './fake-rental';
 import type { FakeStation } from './fake-stations';
 import { staircaseEngine } from './staircase-engine';
 
+const found = ([first]: readonly Itinerary[]): Itinerary => first ?? expect.unreachable('no route');
+
 const START = { longitude: 2.35, latitude: 48.85 };
 const END = { longitude: 2.38, latitude: 48.88 };
 const STOP = { longitude: 2.37, latitude: 48.86 };
@@ -15,7 +17,7 @@ const MINUTE = 60_000;
 const SHARED: PlanQuery = { at: DEPARTURE, arriveBy: false, rental: true };
 
 const rented = async (query: PlanQuery = SHARED): Promise<Itinerary> =>
-  (await firstValueFrom(staircaseEngine(START, END, 'bike', query)))[0];
+  found(await firstValueFrom(staircaseEngine(START, END, 'bike', query)));
 
 const legsOf = async (): Promise<readonly Leg[]> => (await rented()).legs;
 
@@ -73,7 +75,7 @@ describe('a fake route on a Vélib’', () => {
 
 describe('a fake route without a Vélib’', () => {
   it('walks without a Vélib’ on foot', async () => {
-    expect((await firstValueFrom(staircaseEngine(START, END, 'walk', SHARED)))[0].legs.map(({ mode }) => mode)).toEqual([
+    expect(found(await firstValueFrom(staircaseEngine(START, END, 'walk', SHARED))).legs.map(({ mode }) => mode)).toEqual([
       'walk'
     ]);
   });
@@ -91,21 +93,21 @@ describe('a fake route without a Vélib’', () => {
 describe('a fake Vélib’ of use', () => {
   it('is taken when it takes as many minutes as walking', async () => {
     const asLong = { longitude: 2.3525, latitude: 48.851_75 };
-    expect((await firstValueFrom(staircaseEngine(START, asLong, 'bike', SHARED)))[0].legs).toHaveLength(3);
+    expect(found(await firstValueFrom(staircaseEngine(START, asLong, 'bike', SHARED))).legs).toHaveLength(3);
   });
 });
 
 describe('a fake Vélib’ of no use', () => {
   it('gives way to the visitor’s own bike when walking is quicker', async () => {
     const near = { longitude: 2.352, latitude: 48.85 };
-    expect((await firstValueFrom(staircaseEngine(START, near, 'bike', SHARED)))[0].legs.map(({ mode }) => mode)).toEqual([
+    expect(found(await firstValueFrom(staircaseEngine(START, near, 'bike', SHARED))).legs.map(({ mode }) => mode)).toEqual([
       'bike'
     ]);
   });
 
   it('gives way to the visitor’s own bike beyond the network', async () => {
     const versailles = { longitude: 2.13, latitude: 48.8 };
-    expect((await firstValueFrom(staircaseEngine(versailles, END, 'bike', SHARED)))[0].legs.map(({ mode }) => mode)).toEqual([
+    expect(found(await firstValueFrom(staircaseEngine(versailles, END, 'bike', SHARED))).legs.map(({ mode }) => mode)).toEqual([
       'bike'
     ]);
   });

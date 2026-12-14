@@ -37,7 +37,7 @@ const itineraryOf = ([leaves, takes, lines]: Row): Itinerary => {
   };
 };
 
-const QUIET = { ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, times: NEVER, stopRemovals: NEVER };
+const QUIET = { ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, times: NEVER, retries: NEVER };
 
 type Choices = { readonly arriving?: boolean; readonly kinds?: Observable<LineKind>; readonly asked?: PlanQuery[] };
 
@@ -58,11 +58,8 @@ const shownBy = (
     }
   })({
     ...QUIET,
+    ...{ stopRemovals: NEVER, ranks: NEVER, details: NEVER, departures: NEVER, steps: NEVER },
     lineKinds: kinds,
-    ranks: NEVER,
-    details: NEVER,
-    departures: NEVER,
-    steps: NEVER,
     trips: of({ trip: arriving === true ? { ...trip, when: { kind: 'arrive', at: LATER } } : trip, mode: 'transit' })
   }).subscribe((directions) => {
     shown.push(directions);

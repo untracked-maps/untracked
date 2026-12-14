@@ -1,25 +1,44 @@
-import { catchError, defer, map, merge, type Observable, of, scan, startWith, switchMap, take } from 'rxjs';
+import { catchError, defer, filter, map, merge, type Observable, of, scan, startWith, switchMap, take } from 'rxjs';
 import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
 import { MODES, type Mode } from '../../../domain/mode';
-import type { Itineraries, LineKind, Plan, PlanQuery } from './itinerary';
-import type { Found, WithoutRental } from './route-choice';
+import type { Itineraries, Itinerary, LineKind, Plan, PlanQuery } from './itinerary';
+import type { Found, Unrouted, WithoutRental } from './route-choice';
 import type { TripTime } from './trip';
 import { planTimeOf } from './trip-edits';
 import type { Ends } from './trip-ends';
 
 type PlanPorts = { readonly plan: Plan; readonly now: () => Date };
 
-type Asked = (mode: Mode, query: PlanQuery) => Observable<Itineraries>;
+type Answer = Itineraries | Unrouted;
 
-type Chosen = { readonly bike$: Observable<Bike>; readonly kinds$: Observable<readonly LineKind[]> };
+type Asked = (mode: Mode, query: PlanQuery) => Observable<Answer>;
+
+type Chosen = {
+  readonly bike$: Observable<Bike>;
+  readonly kinds$: Observable<readonly LineKind[]>;
+  readonly retries: Observable<Mode>;
+};
 
 const withSpeed = (query: PlanQuery, bike: Bike): PlanQuery => {
   const cyclingSpeed = cyclingSpeedOf(bike);
   return cyclingSpeed === undefined ? query : { ...query, cyclingSpeed };
 };
 
-const rented = (itineraries: Itineraries): Itineraries | undefined =>
-  itineraries[0].legs.some(({ rental }) => rental !== undefined) ? [itineraries[0]] : undefined;
+const answerOf =
+  (via: PlanQuery['via']) =>
+  ([first, ...others]: readonly Itinerary[]): Answer => {
+    if (first === undefined) {
+      return 'none';
+    }
+    return via === undefined ? [first, ...others] : [first];
+  };
+
+const rented = (answer: Answer): Itineraries | WithoutRental => {
+  if (answer === 'down') {
+    return answer;
+  }
+  return answer !== 'none' && answer[0].legs.some(({ rental }) => rental !== undefined) ? [answer[0]] : 'useless';
+};
 
 const ownBike =
   (asked: Asked, query: PlanQuery) =>
@@ -32,8 +51,7 @@ const sharedBike = (asked: Asked, query: PlanQuery): Observable<Found> => {
     return instead('stop');
   }
   return asked('bike', { ...query, rental: true }).pipe(
-    map((itineraries): Itineraries | WithoutRental => rented(itineraries) ?? 'useless'),
-    catchError(() => of<WithoutRental>('down')),
+    map(rented),
     switchMap((answer) => (typeof answer === 'string' ? instead(answer) : of({ bike: answer, withoutRental: undefined })))
   );
 };
@@ -45,23 +63,37 @@ const bikeFound =
       ? sharedBike(asked, query)
       : asked('bike', withSpeed(query, bike)).pipe(map((found): Found => ({ bike: found, withoutRental: undefined })));
 
+const askerOf =
+  (plan: Plan, { from, to }: Pick<Ends, 'from' | 'to'>): Asked =>
+  (mode, modeQuery): Observable<Answer> =>
+    defer(() => plan(from, to, mode, modeQuery)).pipe(
+      take(1),
+      map(answerOf(modeQuery.via)),
+      catchError(() => of<Answer>('down'))
+    );
+
+const askedOnce =
+  (asked: Asked, query: PlanQuery, { bike$, kinds$ }: Omit<Chosen, 'retries'>) =>
+  (mode: Mode): Observable<Found> => {
+    if (mode === 'bike') {
+      return bike$.pipe(switchMap(bikeFound(asked, query)));
+    }
+    const asking = mode === 'transit' ? kinds$.pipe(map((transitModes) => ({ ...query, transitModes }))) : of(query);
+    return asking.pipe(switchMap((modeQuery) => asked(mode, modeQuery).pipe(map((found): Found => ({ [mode]: found })))));
+  };
+
 const routesBetween =
-  ({ plan, now }: PlanPorts, { bike$, kinds$ }: Chosen) =>
-  ({ from, via, to }: Ends, when: TripTime | undefined): Observable<Found> => {
+  ({ plan, now }: PlanPorts, { retries, ...chosen }: Chosen) =>
+  (ends: Ends, when: TripTime | undefined): Observable<Found> => {
     const time = planTimeOf(when, now);
-    const query = via === undefined ? time : { ...time, via };
-    const asked: Asked = (mode, modeQuery) =>
-      defer(() => plan(from, to, mode, modeQuery)).pipe(
-        take(1),
-        map((itineraries): Itineraries => (modeQuery.via === undefined ? itineraries : [itineraries[0]]))
+    const query = ends.via === undefined ? time : { ...time, via: ends.via };
+    const once = askedOnce(askerOf(plan, ends), query, chosen);
+    const foundBy = (mode: Mode): Observable<Found> =>
+      retries.pipe(
+        filter((retried) => retried === mode),
+        startWith(mode),
+        switchMap(once)
       );
-    const foundBy = (mode: Mode): Observable<Found> => {
-      if (mode === 'bike') {
-        return bike$.pipe(switchMap(bikeFound(asked, query)));
-      }
-      const asking = mode === 'transit' ? kinds$.pipe(map((transitModes) => ({ ...query, transitModes }))) : of(query);
-      return asking.pipe(switchMap((modeQuery) => asked(mode, modeQuery).pipe(map((found): Found => ({ [mode]: found })))));
-    };
     return merge(...MODES.map(foundBy)).pipe(
       scan((routes: Found, found: Found): Found => ({ ...routes, ...found }), {}),
       startWith({})

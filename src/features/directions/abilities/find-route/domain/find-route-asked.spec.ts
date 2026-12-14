@@ -26,6 +26,7 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     ...overrides
   })({
     trips: of(toLune()),
+    retries: NEVER,
     ends: NEVER,
     swaps: NEVER,
     modes: NEVER,

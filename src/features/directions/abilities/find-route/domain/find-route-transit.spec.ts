@@ -68,7 +68,8 @@ const lastOf = (
     bikes: NEVER,
     names: NEVER,
     times: NEVER,
-    stopRemovals: NEVER
+    stopRemovals: NEVER,
+    retries: NEVER
   }).subscribe((one) => {
     seen.push(one);
   });

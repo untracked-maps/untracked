@@ -953,6 +953,8 @@
 
   const stopRemovals = new Subject<void>();
 
+  const modeRetries = new Subject<Mode>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -1022,7 +1024,8 @@
         departures: departureChoices,
         steps: stepFrames,
         times: tripTimes,
-        stopRemovals
+        stopRemovals,
+        retries: modeRetries
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1473,6 +1476,7 @@
           onStep={(step): void => stepFrames.next(step)}
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}
+          onRetry={(mode): void => modeRetries.next(mode)}
           timeZone={data.zone.timeZone}
           now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}

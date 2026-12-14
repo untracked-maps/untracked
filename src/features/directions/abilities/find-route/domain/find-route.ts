@@ -49,6 +49,7 @@ type FindRouteInputs = TripEdits & {
   readonly departures: Observable<number>;
   readonly steps: Observable<number | undefined>;
   readonly lineKinds: Observable<LineKind>;
+  readonly retries: Observable<Mode>;
 };
 
 type NamedPoint = {
@@ -90,7 +91,11 @@ const withNames = (shown: Shown, named: readonly NamedPoint[]): Shown => ({
   }
 });
 
-type Choosing = { readonly bike$: Observable<Bike>; readonly kinds$: Observable<readonly LineKind[]> };
+type Choosing = {
+  readonly bike$: Observable<Bike>;
+  readonly kinds$: Observable<readonly LineKind[]>;
+  readonly retries: Observable<Mode>;
+};
 
 const directionsOf =
   (ports: FindRoutePorts, choosing: Choosing) =>
@@ -128,8 +133,9 @@ const toggled = (kinds: readonly LineKind[], kind: LineKind): readonly LineKind[
   return kinds.length === 1 ? kinds : kinds.filter((each) => each !== kind);
 };
 
-const choosingOf = (lineKinds: Observable<LineKind>, bike$: Observable<Bike>): Choosing => ({
+const choosingOf = (lineKinds: Observable<LineKind>, bike$: Observable<Bike>, retries: Observable<Mode>): Choosing => ({
   bike$,
+  retries,
   kinds$: lineKinds.pipe(scan(toggled, LINE_KINDS), startWith(LINE_KINDS), shareReplay(1))
 });
 
@@ -139,7 +145,7 @@ const openedWith =
   (ports: FindRoutePorts, inputs: FindRouteInputs, kept: Kept) =>
   ({ trip: opened, mode }: TripAsked): Observable<Directions> => {
     const { modes, names } = inputs;
-    const choosing = choosingOf(inputs.lineKinds, kept.bike$);
+    const choosing = choosingOf(inputs.lineKinds, kept.bike$, inputs.retries);
     const mode$ = mode === undefined ? kept.mode$ : merge(of(mode), modes);
     const position$ = defer(ports.locate).pipe(take(1), map(positionOf), startWith<Position>('locating'), shareReplay(1));
     const trip$ = edited(timed(opened, opened.when, ports.now()), inputs, ports.now).pipe(shareReplay(1));
