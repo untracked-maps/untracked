@@ -1,3 +1,11 @@
+# [1.76.0](https://github.com/untracked-maps/untracked/compare/v1.75.0...v1.76.0) (2026-12-14)
+
+### Features
+
+* give fictitious accesses and cars from the fake service ([07b4f5b](https://github.com/untracked-maps/untracked/commit/07b4f5b1841d0d27cb4726000c7ea68190531f52)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* show where to enter, board and leave in the detail of a trip ([111334a](https://github.com/untracked-maps/untracked/commit/111334a30968b9ac7e8f3cff954e2766f14e1002)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* tell where to enter, board and leave the stations of a ride ([f180ad6](https://github.com/untracked-maps/untracked/commit/f180ad679721bf7c213bb9612f509a930b4d5c60)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+
 # [1.75.0](https://github.com/untracked-maps/untracked/compare/v1.74.0...v1.75.0) (2026-12-14)
 
 ### Bug Fixes
