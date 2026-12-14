@@ -1,12 +1,14 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Mode } from '../../../../domain/mode';
-import type { Itineraries, Itinerary, Step } from '../../domain/itinerary';
+import type { Itinerary, Step } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { staircaseEngine } from './staircase-engine';
 
 const START = { longitude: 2.35, latitude: 48.85 };
 const END = { longitude: 2.38, latitude: 48.88 };
+const found = ([first]: readonly Itinerary[]): Itinerary => first ?? expect.unreachable('no route');
+
 const DEPARTURE = new Date('2026-12-07T14:00:00Z');
 const MINUTE = 60_000;
 const NIGHT = new Date('2026-12-13T02:00:00Z');
@@ -16,10 +18,10 @@ const rounded = ({ longitude, latitude }: Coordinates): Coordinates => ({
   latitude: Number(latitude.toFixed(9))
 });
 
-const routesBy = (mode: Mode, end: Coordinates = END): Promise<Itineraries> =>
+const routesBy = (mode: Mode, end: Coordinates = END): Promise<readonly Itinerary[]> =>
   firstValueFrom(staircaseEngine(START, end, mode, { at: DEPARTURE, arriveBy: false }));
 
-const routeBy = async (mode: Mode): Promise<Itinerary> => (await routesBy(mode))[0];
+const routeBy = async (mode: Mode): Promise<Itinerary> => found(await routesBy(mode));
 
 const stepsOf = async (rank: number, end: Coordinates = END): Promise<readonly Step[] | undefined> =>
   (await routesBy('walk', end))[rank]?.legs[0].steps;
@@ -55,12 +57,12 @@ describe('a fake route in three stairs', () => {
   });
 
   it('arrives at the time asked', async () => {
-    const [route] = await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: true }));
+    const route = found(await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: true })));
     expect(route.arrival).toEqual(DEPARTURE);
   });
 
   it('leaves early enough to arrive at the time asked', async () => {
-    const [route] = await firstValueFrom(staircaseEngine(START, END, 'walk', { at: DEPARTURE, arriveBy: true }));
+    const route = found(await firstValueFrom(staircaseEngine(START, END, 'walk', { at: DEPARTURE, arriveBy: true })));
     expect((DEPARTURE.getTime() - route.departure.getTime()) / MINUTE).toBeCloseTo(69.131, 3);
   });
 
@@ -73,7 +75,7 @@ describe('a fake route in three stairs', () => {
   });
 
   it('drives at 300 metres a minute on free-flowing roads', async () => {
-    const [route] = await firstValueFrom(staircaseEngine(START, END, 'car', { at: NIGHT, arriveBy: false }));
+    const route = found(await firstValueFrom(staircaseEngine(START, END, 'car', { at: NIGHT, arriveBy: false })));
     expect((route.arrival.getTime() - route.departure.getTime()) / MINUTE).toBeCloseTo(18.435, 3);
   });
 });
@@ -152,7 +154,25 @@ describe('the steps of a fake route', () => {
 describe('the fake engine with a stop', () => {
   it('goes through the stop', async () => {
     const via = { longitude: 2.36, latitude: 48.86 };
-    const [route] = await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: false, via }));
+    const route = found(await firstValueFrom(staircaseEngine(START, END, 'bike', { at: DEPARTURE, arriveBy: false, via })));
     expect(route.stop?.at).toEqual(via);
+  });
+});
+
+describe('the fake engine beyond its transit network', () => {
+  it('finds no route by transit to a destination beyond its network', async () => {
+    expect(await routesBy('transit', { longitude: 2.5, latitude: 48.85 })).toEqual([]);
+  });
+
+  it('finds no route by transit from a start beyond its network', async () => {
+    expect(
+      await firstValueFrom(
+        staircaseEngine({ longitude: 2.35, latitude: 48.95 }, END, 'transit', { at: DEPARTURE, arriveBy: false })
+      )
+    ).toEqual([]);
+  });
+
+  it('walks to a destination beyond the transit network', async () => {
+    expect(await routesBy('walk', { longitude: 2.5, latitude: 48.85 })).not.toEqual([]);
   });
 });

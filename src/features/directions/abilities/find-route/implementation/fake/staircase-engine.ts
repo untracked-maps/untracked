@@ -1,8 +1,9 @@
 import { type Observable, of } from 'rxjs';
 import type { Mode } from '../../../../domain/mode';
-import type { Itineraries, Itinerary, Leg, Plan, PlanQuery, Traffic } from '../../domain/itinerary';
+import type { Itinerary, Leg, Plan, PlanQuery, Traffic } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { degreesNorthOf, lengthAlong, metresBetween, shiftBetween } from './fake-geometry';
+import { inParis } from './fake-paris';
 import { rentalLegs } from './fake-rental';
 import { metresPerMinute } from './fake-speeds';
 import { STAIRS, stairsAt } from './fake-stairs';
@@ -79,12 +80,15 @@ const pathsBetween = (from: Coordinates, to: Coordinates): readonly [Path, ...Pa
     ? [eastFirst(from, to)]
     : [eastFirst(from, to), northFirst(from, to), aroundTheBlock(from, to)];
 
+const transitWithin = (from: Coordinates, to: Coordinates, query: PlanQuery): readonly Itinerary[] =>
+  inParis(from) && inParis(to) ? transitBetween(from, to, query) : [];
+
 const directly =
   (traffic: Traffic | undefined): Plan =>
-  (from, to, mode, time): Observable<Itineraries> => {
+  (from, to, mode, time): Observable<readonly Itinerary[]> => {
     const itinerary = itineraryOf(time, traffic);
     if (mode === 'transit') {
-      return of(transitBetween(from, to, time));
+      return of(transitWithin(from, to, time));
     }
     const rented = mode === 'bike' && time.rental === true ? rentalLegs(from, to) : undefined;
     if (
@@ -113,7 +117,7 @@ const trafficOf = (from: Coordinates, to: Coordinates, mode: Mode, query: PlanQu
   return trafficBetween(from, to, new Date(query.arriveBy ? query.at.getTime() - freeFlowing : query.at.getTime()));
 };
 
-const staircaseEngine: Plan = (from, to, mode, query): Observable<Itineraries> => {
+const staircaseEngine: Plan = (from, to, mode, query): Observable<readonly Itinerary[]> => {
   const plan = directly(trafficOf(from, to, mode, query));
   return query.via === undefined
     ? plan(from, to, mode, query)

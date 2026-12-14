@@ -57,6 +57,7 @@ const lastOf = (routes: Itineraries, { details = NEVER, departures = NEVER }: In
     ranks: NEVER,
     steps: NEVER,
     stopRemovals: NEVER,
+    retries: NEVER,
     swaps: NEVER,
     times: NEVER,
     trips: of({ trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } }, mode: undefined })

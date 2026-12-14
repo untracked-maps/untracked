@@ -1,4 +1,4 @@
-import { map, type Observable, switchMap, take } from 'rxjs';
+import { map, type Observable, of, switchMap, take } from 'rxjs';
 import type { Mode } from '../../../../domain/mode';
 import type { Itineraries, Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
@@ -20,24 +20,40 @@ const joined = (first: Itinerary, second: Itinerary, at: Coordinates): Itinerari
   }
 ];
 
-const firstOf = (itineraries: Observable<Itineraries>): Observable<Itinerary> =>
+const firstOf = (itineraries: Observable<readonly Itinerary[]>): Observable<Itinerary | undefined> =>
   itineraries.pipe(
     take(1),
     map(([first]) => first)
   );
 
+const NONE: readonly Itinerary[] = [];
+
+const thenWith =
+  (next: (found: Itinerary) => Observable<readonly Itinerary[]>) =>
+  (found: Itinerary | undefined): Observable<readonly Itinerary[]> =>
+    found === undefined ? of(NONE) : next(found);
+
+const joinedOr = (first: Itinerary | undefined, second: Itinerary | undefined, at: Coordinates): readonly Itinerary[] =>
+  first === undefined || second === undefined ? NONE : joined(first, second, at);
+
 const throughStop =
   (plan: Plan) =>
-  ({ from, via, to }: StopEnds, mode: Mode, { via: _, ...time }: PlanQuery): Observable<Itineraries> =>
+  ({ from, via, to }: StopEnds, mode: Mode, { via: _, ...time }: PlanQuery): Observable<readonly Itinerary[]> =>
     time.arriveBy
       ? firstOf(plan(via, to, mode, time)).pipe(
-          switchMap((second) =>
-            firstOf(plan(from, via, mode, { ...time, at: second.departure })).pipe(map((first) => joined(first, second, via)))
+          switchMap(
+            thenWith((second) =>
+              firstOf(plan(from, via, mode, { ...time, at: second.departure })).pipe(
+                map((first) => joinedOr(first, second, via))
+              )
+            )
           )
         )
       : firstOf(plan(from, via, mode, time)).pipe(
-          switchMap((first) =>
-            firstOf(plan(via, to, mode, { ...time, at: first.arrival })).pipe(map((second) => joined(first, second, via)))
+          switchMap(
+            thenWith((first) =>
+              firstOf(plan(via, to, mode, { ...time, at: first.arrival })).pipe(map((second) => joinedOr(first, second, via)))
+            )
           )
         );
 

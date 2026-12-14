@@ -36,6 +36,7 @@
     readonly onStep: (step: number | undefined) => void;
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
+    readonly onRetry: (mode: Mode) => void;
     readonly timeZone: string;
     readonly now: () => Date;
     readonly timeClosable?: Closable;
@@ -56,6 +57,7 @@
     onStep,
     onTime,
     onStop,
+    onRetry,
     timeZone,
     now,
     timeClosable,
@@ -136,6 +138,15 @@
     const unframing = raised.pipe(filter(() => framed)).subscribe(() => onStep(undefined));
     return unframing.unsubscribe.bind(unframing);
   });
+
+  const noneTexts: Readonly<Record<Mode, () => string>> = {
+    walk: m.directions_none_walk,
+    bike: m.directions_none_bike,
+    transit: m.directions_none_transit,
+    car: m.directions_none_car
+  };
+
+  const unrouted = $derived(shown.kind === 'routed' ? shown.unrouted?.[shown.mode] : undefined);
 
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
@@ -229,6 +240,11 @@
               {/await}
             {/if}
             <RouteDetails {others} {steps} {rental} {onRoute} />
+          {:else if unrouted === 'none'}
+            <p class="status">{noneTexts[shown.mode]()}</p>
+          {:else if unrouted === 'down'}
+            <p class="status">{m.directions_down()}</p>
+            <button type="button" class="retry" onclick={(): void => onRetry(shown.mode)}>{m.directions_retry()}</button>
           {:else if shown.kind === 'start-needed'}
             <p class="status">{m.directions_start_needed()}</p>
           {:else}
@@ -336,7 +352,8 @@
     stroke-linejoin: round;
   }
 
-  .add-stop {
+  .add-stop,
+  .retry {
     display: inline-flex;
     gap: var(--space-1);
     align-items: center;
@@ -352,7 +369,8 @@
     border-radius: 999px;
   }
 
-  .add-stop:focus-visible {
+  .add-stop:focus-visible,
+  .retry:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }

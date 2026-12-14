@@ -1,6 +1,6 @@
 import { from, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { Itineraries, Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
+import type { Itinerary, Plan, PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { throughStop } from './stop-route';
 
@@ -26,18 +26,25 @@ const tenMinutes = (start: Coordinates, end: Coordinates, { at, arriveBy }: Plan
 
 const walking =
   (asked: Asked[]): Plan =>
-  (start, end, mode, query): Observable<Itineraries> => {
+  (start, end, mode, query): Observable<readonly Itinerary[]> => {
     asked.push({ from: start, to: end, query });
     return of([{ ...tenMinutes(start, end, query), legs: [{ mode, path: [start, end] }] }]);
   };
 
-const routeOf = (plan: Plan, query: PlanQuery = { at: NOW, arriveBy: false }): Itinerary | undefined => {
-  const seen: Itineraries[] = [];
+const routesOf = (plan: Plan, query: PlanQuery = { at: NOW, arriveBy: false }): readonly Itinerary[] | undefined => {
+  const seen: (readonly Itinerary[])[] = [];
   throughStop(plan)(ENDS, 'walk', query).subscribe((one) => {
     seen.push(one);
   });
-  return seen.at(-1)?.[0];
+  return seen.at(-1);
 };
+
+const routeOf = (plan: Plan, query?: PlanQuery): Itinerary | undefined => routesOf(plan, query)?.[0];
+
+const unroutedTo =
+  (blocked: Coordinates): Plan =>
+  (start, end, mode, query): Observable<readonly Itinerary[]> =>
+    end === blocked ? of([]) : walking([])(start, end, mode, query);
 
 const askedFor = (query?: PlanQuery): readonly Asked[] => {
   const asked: Asked[] = [];
@@ -116,5 +123,23 @@ describe('the traffic of a fake route through a stop', () => {
 
   it('says nothing of the traffic its legs say nothing of', () => {
     expect(routeOf(walking([]))).not.toHaveProperty('traffic');
+  });
+});
+
+describe('a fake route through a stop without a part', () => {
+  it('finds no route when no route reaches the stop', () => {
+    expect(routesOf(unroutedTo(GARE))).toEqual([]);
+  });
+
+  it('finds no route when no route leaves the stop', () => {
+    expect(routesOf(unroutedTo(LUNE))).toEqual([]);
+  });
+
+  it('finds no route arriving in time when no route leaves the stop', () => {
+    expect(routesOf(unroutedTo(LUNE), { at: NOW, arriveBy: true })).toEqual([]);
+  });
+
+  it('finds no route arriving in time when no route reaches the stop', () => {
+    expect(routesOf(unroutedTo(GARE), { at: NOW, arriveBy: true })).toEqual([]);
   });
 });

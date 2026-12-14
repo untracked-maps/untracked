@@ -9,6 +9,6 @@ describe('the fake directions service, loaded on demand', () => {
     const [route] = await firstValueFrom(
       lazyPlan(start, end, 'walk', { at: new Date('2026-12-07T14:00:00Z'), arriveBy: false })
     );
-    expect([route.legs[0].path[0], route.legs[0].path.at(-1)]).toEqual([start, end]);
+    expect([route?.legs[0].path[0], route?.legs[0].path.at(-1)]).toEqual([start, end]);
   });
 });

@@ -65,6 +65,7 @@ const meta: Meta<typeof DirectionsSheet> = {
     onClose: (): void => undefined,
     onTime: (): void => undefined,
     onStop: (): void => undefined,
+    onRetry: (): void => undefined,
     timeZone: 'Europe/Paris',
     now: (): Date => NOW,
     locale: 'en'
@@ -668,5 +669,50 @@ export const SaysWhereTheRouteStopsAndWhenItGoesOn: Story = {
         .slice(1, 3)
         .map(({ textContent }) => textContent?.trim())
     ).toEqual(['Stop: Gare de Lyon', 'Resumes at 01:10 PM']);
+  }
+};
+
+const { transit: _, ...WITHOUT_TRANSIT } = ROUTES;
+
+export const SaysNoRouteIsFoundByTheModeShown: Story = {
+  args: { directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'none' } }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('No transit route found between these two points.');
+  }
+};
+
+export const GivesNoTimeToTheModesWithoutRoute: Story = {
+  args: { directions: of({ ...routed('walk', WITHOUT_TRANSIT), unrouted: { transit: 'none' } }) },
+  play: async () => {
+    await expect(screen.getByRole('tab', { name: 'Transit' })).toBeVisible();
+  }
+};
+
+export const SaysTheServiceDoesNotAnswer: Story = {
+  args: { directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'down' } }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('The directions service is not answering. Try again in a moment.');
+  }
+};
+
+const retried: Mode[] = [];
+
+export const AsksTheModeAgain: Story = {
+  args: {
+    directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'down' } }),
+    onRetry: (mode: Mode): void => {
+      retried.push(mode);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retried).toEqual(['transit']);
+  }
+};
+
+export const OffersNoRetryWhenNoRouteIsFound: Story = {
+  args: { directions: of({ ...routed('transit', WITHOUT_TRANSIT), unrouted: { transit: 'none' } }) },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   }
 };

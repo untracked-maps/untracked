@@ -289,6 +289,59 @@
   | minutes | compared |
   | 27 | 3 minutes more |
 
+## Rule: A mode the service finds no route for, or that does not answer, says so alone, and the visitor asks it again
+
+### Scenario: The service finds no route by transit, and the other modes stay
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no route by "transit"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route "transit" is not found
+- And the route "walk" takes 10 minutes
+
+### Scenario: The service finds no route by car while the car is chosen
+
+- Given the visitor last chose the "car"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no route by "car"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the route shown is "car"
+- And the route "car" is not found
+
+### Scenario: The service does not answer by transit, and the other modes stay
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service does not answer by "transit"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the service did not answer for the route "transit"
+- And the route "walk" takes 10 minutes
+
+### Scenario: Asking again a mode that did not answer computes it again
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service does not answer by "transit"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the service answers by "transit" again
+- And the visitor asks for the route "transit" again
+- Then the route "transit" takes 10 minutes
+
+### Scenario: Asking again asks the mode that did not answer, and no other
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service does not answer by "transit"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor asks for the route "transit" again
+- Then the route "walk" was asked 1 time
+- And the route "transit" was asked 2 times
+
+### Scenario: The visitor's own bike that does not answer after a Vélib' says the bike route did not answer
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service does not answer by "bike"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the service did not answer for the route "bike"
+
 ## Rule: The car route counts the usual traffic the service knows
 
 ### Scenario: The car route tells the usual traffic of its departure

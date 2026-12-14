@@ -140,7 +140,7 @@ type Itinerary = {
 
 type Itineraries = readonly [Itinerary, ...Itinerary[]];
 
-type Plan = (from: Coordinates, to: Coordinates, mode: Mode, time: PlanQuery) => Observable<Itineraries>;
+type Plan = (from: Coordinates, to: Coordinates, mode: Mode, time: PlanQuery) => Observable<readonly Itinerary[]>;
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 

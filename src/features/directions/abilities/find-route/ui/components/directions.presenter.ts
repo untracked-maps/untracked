@@ -34,11 +34,19 @@ const lengthText = (metres: number, locale: string): string => {
     : lengthIn(locale, 'kilometer', Math.round(metres / METRES_PER_KILOMETRE), 0);
 };
 
+const durationOf = (directions: Directions, mode: Mode, words: Words): string | undefined => {
+  if (directions.kind !== 'routed') {
+    return undefined;
+  }
+  const route = directions.routes[mode];
+  if (route === undefined) {
+    return directions.unrouted?.[mode] === undefined ? undefined : '';
+  }
+  return durationText(route, words);
+};
+
 const tabsOf = (directions: Directions, words: Words): readonly Tab[] =>
-  MODES.map((mode) => {
-    const route = directions.kind === 'routed' ? directions.routes[mode] : undefined;
-    return { mode, duration: route === undefined ? undefined : durationText(route, words) };
-  });
+  MODES.map((mode) => ({ mode, duration: durationOf(directions, mode, words) }));
 
 const nameOf = (end: Endpoint, position: string): string => (end.kind === 'point' ? end.name : position);
 
