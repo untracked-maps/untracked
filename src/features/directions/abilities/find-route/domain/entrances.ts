@@ -9,13 +9,23 @@ const northwardOf = (from: Coordinates, to: Coordinates): number => to.latitude 
 
 const squaredDistance = (from: Coordinates, to: Coordinates): number => eastwardOf(from, to) ** 2 + northwardOf(from, to) ** 2;
 
+type Bearing = {
+  readonly side: Side;
+  readonly north: number;
+  readonly east: number;
+};
+
+const BEARINGS: readonly [Bearing, ...Bearing[]] = [
+  { side: 'north', north: 1, east: 0 },
+  { side: 'south', north: -1, east: 0 },
+  { side: 'east', north: 0, east: 1 },
+  { side: 'west', north: 0, east: -1 }
+];
+
 const sideOf = (center: Coordinates, at: Coordinates): Side => {
-  const east = eastwardOf(center, at);
-  const north = northwardOf(center, at);
-  if (Math.abs(north) >= Math.abs(east)) {
-    return north > 0 ? 'north' : 'south';
-  }
-  return east > 0 ? 'east' : 'west';
+  const along = ({ north, east }: Bearing): number => north * northwardOf(center, at) + east * eastwardOf(center, at);
+  const [first, ...others] = BEARINGS;
+  return others.reduce((best, bearing) => (along(bearing) > along(best) ? bearing : best), first).side;
 };
 
 const nearestTo =
