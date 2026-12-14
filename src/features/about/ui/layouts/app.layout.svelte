@@ -11,10 +11,11 @@
     readonly children: Snippet;
     readonly about: Snippet;
     readonly sheetHeight: number;
+    readonly aboutShown: boolean;
     readonly aboutClosable: Closable;
   };
 
-  const { children, about, sheetHeight, aboutClosable }: Props = $props();
+  const { children, about, sheetHeight, aboutShown, aboutClosable }: Props = $props();
 </script>
 
 <svelte:head>
@@ -26,17 +27,19 @@
   {@render children()}
 
   {#snippet bottom()}
-    <DialogButton
-      label={m.about_label()}
-      title={m.app_name()}
-      description={m.welcome_title()}
-      closeLabel={m.about_close()}
-      closable={aboutClosable}
-    >
-      {#snippet icon()}
-        <InfoIcon />
-      {/snippet}
-      {@render about()}
-    </DialogButton>
+    {#if aboutShown}
+      <DialogButton
+        label={m.about_label()}
+        title={m.app_name()}
+        description={m.welcome_title()}
+        closeLabel={m.about_close()}
+        closable={aboutClosable}
+      >
+        {#snippet icon()}
+          <InfoIcon />
+        {/snippet}
+        {@render about()}
+      </DialogButton>
+    {/if}
   {/snippet}
 </AppFrame>
