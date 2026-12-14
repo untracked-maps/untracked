@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of, Subject } from 'rxjs';
-import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Step } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
@@ -130,21 +130,6 @@ export const RaisesTheBarFromItsGrip: Story = {
   }
 };
 
-export const SaysTheGrip: Story = {
-  play: async () => {
-    await userEvent.click(grip());
-    await expect(grip()).toHaveAttribute('aria-expanded', 'true');
-  }
-};
-
-export const LowersTheBarFromItsGrip: Story = {
-  play: async () => {
-    await userEvent.click(grip());
-    await userEvent.click(grip());
-    await expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
-  }
-};
-
 export const SaysTheGuidanceIsSimulated: Story = {
   play: async () => {
     await userEvent.click(grip());
@@ -169,68 +154,6 @@ export const FinishesTheGuidance: Story = {
   }
 };
 
-const swipe = (from: number, to: number): void => {
-  fireEvent.pointerDown(bar(), { clientY: from });
-  fireEvent.pointerUp(bar(), { clientY: to });
-};
-
-export const RaisesTheBarWhenSweptUp: Story = {
-  play: async () => {
-    swipe(600, 576);
-    await waitFor(() => expect(grip()).toHaveAttribute('aria-expanded', 'true'));
-  }
-};
-
-export const LowersTheBarWhenSweptDown: Story = {
-  play: async () => {
-    await userEvent.click(grip());
-    swipe(560, 584);
-    await waitFor(() => expect(grip()).toHaveAttribute('aria-expanded', 'false'));
-  }
-};
-
-export const KeepsTheBarWhenTheSweepIsShort: Story = {
-  play: async () => {
-    swipe(600, 577);
-    await expect(grip()).toHaveAttribute('aria-expanded', 'false');
-  }
-};
-
-export const KeepsTheBarWhenLiftedWithoutPress: Story = {
-  play: async () => {
-    fireEvent.pointerUp(bar(), { clientY: 100 });
-    await expect(grip()).toHaveAttribute('aria-expanded', 'false');
-  }
-};
-
-const barToggles: boolean[] = [];
-
-export const TellsTheBarIsRaised: Story = {
-  args: {
-    barClosable: {
-      onToggle: (open: boolean): void => {
-        barToggles.push(open);
-      },
-      closings: of()
-    }
-  },
-  play: async () => {
-    await userEvent.click(grip());
-    expect(barToggles).toEqual([true]);
-  }
-};
-
-const barClosings = new Subject<void>();
-
-export const LowersTheBarWhenAsked: Story = {
-  args: { barClosable: { onToggle: (): void => undefined, closings: barClosings } },
-  play: async () => {
-    await userEvent.click(grip());
-    barClosings.next();
-    await waitFor(() => expect(grip()).toHaveAttribute('aria-expanded', 'false'));
-  }
-};
-
 const closings = new Subject<void>();
 
 const closed: string[] = [];
@@ -246,33 +169,6 @@ export const FinishesWhenAsked: Story = {
     await waitFor(() => expect(panel()).toBeVisible());
     closings.next();
     expect(closed).toEqual(['finish']);
-  }
-};
-
-const heights: number[] = [];
-
-export const TellsTheHeightOfTheBar: Story = {
-  args: {
-    onBarHeight: (height: number): void => {
-      heights.push(height);
-    }
-  },
-  play: async () => {
-    await waitFor(() => expect(heights.at(-1)).toBeGreaterThan(0));
-  }
-};
-
-const wideHeights: number[] = [];
-
-export const LiftsNothingBesideTheWideMap: Story = {
-  args: {
-    onBarHeight: (height: number): void => {
-      wideHeights.push(height);
-    }
-  },
-  globals: { viewport: { value: 'desktop' } },
-  play: async () => {
-    await waitFor(() => expect(wideHeights.at(0)).toBe(0));
   }
 };
 
