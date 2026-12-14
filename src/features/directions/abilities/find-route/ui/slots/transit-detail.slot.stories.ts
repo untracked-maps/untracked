@@ -311,3 +311,34 @@ export const FoldsNothingWhenNoStopIsPassed: Story = {
     await waitFor(() => expect(screen.getByText('1 stop · 3 min').closest('details')).toBeNull());
   }
 };
+
+const ONLY_TITLE = /^\s*No service\s*$/u;
+
+const BARE: Itinerary = {
+  ...FIRST,
+  legs: [
+    { mode: 'walk', path: [FROM, TO], duration: 180, distance: 220 },
+    {
+      mode: 'transit',
+      path: [FROM, TO],
+      ride: {
+        line: M21,
+        from: 'Les Tilleuls',
+        to: 'Place des Merisiers',
+        headsign: 'Val-Fleuri',
+        departure: past(4),
+        arrival: past(11),
+        stops: [],
+        alerts: [{ cause: 'UNKNOWN_CAUSE', effect: 'NO_SERVICE' }]
+      }
+    },
+    { mode: 'walk', path: [TO, TO], duration: 60, distance: 90 }
+  ]
+};
+
+export const TellsOnlyTheTitleOfAnAlertWithoutCauseOrEnd: Story = {
+  args: { directions: { ...OPENED, routes: { transit: BARE }, proposals: [{ rank: 0, route: BARE, departures: [BARE] }] } },
+  play: async () => {
+    await expect(screen.getByText('No service').closest('ul')).toHaveTextContent(ONLY_TITLE);
+  }
+};
