@@ -1,3 +1,16 @@
+# [1.75.0](https://github.com/untracked-maps/untracked/compare/v1.74.0...v1.75.0) (2026-12-14)
+
+### Bug Fixes
+
+* fold no list of stops when a ride passes none ([6f648f0](https://github.com/untracked-maps/untracked/commit/6f648f05461699e6c28fb8aa9ccc2a6d289b75bc)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+
+### Features
+
+* give fictitious traffic alerts from the fake service ([71598e6](https://github.com/untracked-maps/untracked/commit/71598e649608088814267143af76c0e0f43f0f9f)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* name the stop not served in the warning of a proposal ([d5dec9e](https://github.com/untracked-maps/untracked/commit/d5dec9eabcc00d4f1405123a07707461c0f96d3e)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* show the traffic alerts in the proposals and the detail ([3d4fe0a](https://github.com/untracked-maps/untracked/commit/3d4fe0abbf597c59f257d5d4fe849e5d1e1522ac)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+* tell the traffic alerts the service gives on the rides ([3a010aa](https://github.com/untracked-maps/untracked/commit/3a010aa5d691168d02854a3d693d0456168295f3)), closes [#382](https://github.com/untracked-maps/untracked/issues/382)
+
 # [1.74.0](https://github.com/untracked-maps/untracked/compare/v1.73.0...v1.74.0) (2026-12-14)
 
 ### Features
