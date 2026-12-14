@@ -1,8 +1,10 @@
 import type { Map as MapLibreMap, PointLike } from 'maplibre-gl';
+import type { Directions } from '../../domain/find-route';
 
 type ScreenPoint = { readonly x: number; readonly y: number };
 
 const OTHER_ROUTE_LAYER = 'find-route-other';
+const CHOSEN_LEG_LAYERS: readonly string[] = ['find-route', 'find-route-walk'];
 const REACH = 12;
 
 const numberAt = (map: MapLibreMap, { x, y }: ScreenPoint, layers: readonly string[], key: string): number | undefined => {
@@ -21,4 +23,14 @@ const numberAt = (map: MapLibreMap, { x, y }: ScreenPoint, layers: readonly stri
 const otherRouteAt = (map: MapLibreMap, point: ScreenPoint): number | undefined =>
   numberAt(map, point, [OTHER_ROUTE_LAYER], 'rank');
 
-export { OTHER_ROUTE_LAYER, otherRouteAt };
+const legAt = (map: MapLibreMap, point: ScreenPoint): number | undefined => numberAt(map, point, CHOSEN_LEG_LAYERS, 'index');
+
+const stepTouched = (directions: Directions, map: MapLibreMap, point: ScreenPoint): boolean =>
+  directions.kind === 'routed' &&
+  directions.detail === true &&
+  (directions.step !== undefined || legAt(map, point) !== undefined);
+
+const routeClaims = (directions: Directions, map: MapLibreMap, point: ScreenPoint): boolean =>
+  otherRouteAt(map, point) !== undefined || stepTouched(directions, map, point);
+
+export { legAt, OTHER_ROUTE_LAYER, otherRouteAt, routeClaims };

@@ -41,7 +41,7 @@
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
-  import { otherRouteAt } from '#features/directions/abilities/find-route/ui/components/other-route-at';
+  import { routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
@@ -1611,11 +1611,11 @@
         layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
-        routeBubblesOverlay(routing, chooseRoute),
+        routeBubblesOverlay(routing, chooseRoute, (step): void => stepFrames.next(step)),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
           placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),
-          claimedAt: (target, point) => otherRouteAt(target, point) !== undefined,
+          claimedAt: (target, point) => routeClaims($routing, target, point),
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
           picking: fieldPicking,

@@ -54,11 +54,16 @@ const routesOnMapOf = (directions: Directions): RoutesOnMap | undefined => {
   const chosen = directions.kind === 'routed' ? directions.routes[directions.mode] : undefined;
   return directions.kind !== 'routed' || chosen === undefined
     ? undefined
-    : { chosen, others: directions.others.map(({ rank, route }) => ({ rank, route })) };
+    : {
+        chosen,
+        others: directions.others.map(({ rank, route }) => ({ rank, route })),
+        ...(directions.step === undefined ? {} : { step: directions.step })
+      };
 };
 
 const sameRoutesOnMap = (before: RoutesOnMap | undefined, after: RoutesOnMap | undefined): boolean =>
   before?.chosen === after?.chosen &&
+  before?.step === after?.step &&
   before?.others.length === after?.others.length &&
   (before?.others ?? []).every((other, index) => other.route === after?.others[index]?.route);
 

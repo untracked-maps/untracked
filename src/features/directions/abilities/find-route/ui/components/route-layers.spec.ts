@@ -64,9 +64,9 @@ const dottedLines = (...lines: readonly boolean[]): DottedLines => ({
 const sourceOf = async (chosen: Itinerary, others: RoutesOnMap['others'] = []): Promise<SourceSpecification | undefined> =>
   (await routeLayers({ chosen, others })).sources['find-route'];
 
-const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], { rank = -1 } = {}): Line => ({
+const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], { rank = -1, index = 0 } = {}): Line => ({
   type: 'Feature',
-  properties: { rank, dotted, color: '#1F66E5', casing: '#7FAEF2' },
+  properties: { rank, index, faded: false, dotted, color: '#1F66E5', casing: '#7FAEF2' },
   geometry: { type: 'LineString', coordinates }
 });
 
@@ -96,10 +96,14 @@ describe('the layers of the route', () => {
             [2.33, 48.86],
             [2.34, 48.86]
           ]),
-          lineOf(false, [
-            [2.34, 48.86],
-            [2.34, 48.87]
-          ])
+          lineOf(
+            false,
+            [
+              [2.34, 48.86],
+              [2.34, 48.87]
+            ],
+            { index: 1 }
+          )
         ]
       }
     });

@@ -97,6 +97,10 @@ describe('the routes on the map', () => {
     });
   });
 
+  it('carry the step framed', () => {
+    expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), step: 0 })?.step).toBe(0);
+  });
+
   it('are absent before the route of the mode shown', () => {
     expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), mode: 'car' })).toBeUndefined();
   });
@@ -127,6 +131,10 @@ describe('the same routes on the map', () => {
 
   it('differ by another route', () => {
     expect(sameRoutesOnMap(routes, { ...routes, others: [{ rank: 1, route: CHOSEN }] })).toBe(false);
+  });
+
+  it('differ by the step framed', () => {
+    expect(sameRoutesOnMap(routes, { ...routes, step: 0 })).toBe(false);
   });
 
   it('are the same when absent', () => {

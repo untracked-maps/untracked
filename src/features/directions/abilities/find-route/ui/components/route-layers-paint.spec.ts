@@ -27,7 +27,7 @@ const solidLine = (id: string, color: string, width: number): LayerSpecification
   source: 'find-route',
   filter: ['all', ['==', ['get', 'rank'], -1], ['!', ['get', 'dotted']]],
   layout: { 'line-join': 'round', 'line-cap': 'round' },
-  paint: { 'line-color': ['get', color], 'line-width': width }
+  paint: { 'line-color': ['get', color], 'line-width': width, 'line-opacity': ['case', ['get', 'faded'], 0.3, 1] }
 });
 
 describe('the paint of the layers of the route', () => {
@@ -36,7 +36,8 @@ describe('the paint of the layers of the route', () => {
       'find-route-other',
       'find-route-casing',
       'find-route',
-      'find-route-walk'
+      'find-route-walk',
+      'find-route-step'
     ]);
   });
 
@@ -55,7 +56,12 @@ describe('the paint of the layers of the route', () => {
       source: 'find-route',
       filter: ['all', ['==', ['get', 'rank'], -1], ['get', 'dotted']],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': '#6F7A88', 'line-width': 4, 'line-dasharray': [0.1, 1.6] }
+      paint: {
+        'line-color': '#6F7A88',
+        'line-width': 4,
+        'line-dasharray': [0.1, 1.6],
+        'line-opacity': ['case', ['get', 'faded'], 0.3, 1]
+      }
     });
   });
 

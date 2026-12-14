@@ -88,6 +88,16 @@ describe('the points of the routes shown', () => {
   });
 });
 
+describe('the points of a step framed', () => {
+  it('follow its leg alone', () => {
+    expect(routePointsOf({ chosen: TRANSIT, others: [{ rank: 1, route: WALK }], step: 1 })).toEqual([CORNER, STATION]);
+  });
+
+  it('follow the whole trip beyond the legs of the route', () => {
+    expect(routePointsOf({ chosen: TRANSIT, others: [], step: 2 })).toEqual([START, CORNER, CORNER, STATION]);
+  });
+});
+
 describe('the trip of the directions', () => {
   it('is the trip shown', () => {
     expect(tripOf(ROUTED)).toBe(TRIP);
