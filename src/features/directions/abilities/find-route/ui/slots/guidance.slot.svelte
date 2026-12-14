@@ -3,6 +3,7 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
+  import RaisableBar from '#libraries/design/raisable-bar.svelte';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
   import type { Coordinates } from '../../domain/trip';
@@ -31,8 +32,6 @@
     locale = getLocale()
   }: Props = $props();
 
-  const SWIPE_PIXELS = 24;
-
   const ANGLES: Readonly<Record<Sign, number>> = { depart: 0, left: -90, right: 90, stop: 0, arrival: 0 };
 
   const view = $derived(guidanceViewOf($directions, guidanceWords, { locale, timeZone }));
@@ -45,44 +44,15 @@
     }
   });
 
-  const bar: { raised: boolean; swipedFrom: number | undefined } = $state({ raised: false, swipedFrom: undefined });
-
-  const raise = (raised: boolean): void => {
-    bar.raised = raised;
-    barClosable.onToggle(raised);
-  };
-
-  const swiped = (event: PointerEvent): void => {
-    const from = bar.swipedFrom;
-    bar.swipedFrom = undefined;
-    if (from !== undefined && Math.abs(event.clientY - from) >= SWIPE_PIXELS) {
-      raise(event.clientY < from);
-    }
-  };
-
   const turned =
     (angle: number) =>
     (element: SVGPathElement): void => {
       element.style.setProperty('rotate', `${angle}deg`);
     };
-
-  const PHONE = '(max-width: 699px) and (orientation: portrait), (max-width: 559px)';
-
-  const heightTold = (element: HTMLElement): (() => void) => {
-    const observer = new ResizeObserver(() => {
-      element.style.setProperty('--sheet-height', `${element.offsetHeight}px`);
-      onBarHeight?.(matchMedia(PHONE).matches ? element.offsetHeight : 0);
-    });
-    observer.observe(element);
-    return (): void => {
-      observer.disconnect();
-      onBarHeight?.(0);
-    };
-  };
 </script>
 
 {#if view !== undefined}
-  <section class="panel" aria-label={m.guidance_label()} {@attach closedWhenAsked(closings, onFinish)}>
+  <section class="panel" aria-label={m.guidance_label()} data-guiding {@attach closedWhenAsked(closings, onFinish)}>
     <div class="now">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="sign">
         {#if view.panel.sign === 'arrival' || view.panel.sign === 'stop'}
@@ -101,35 +71,17 @@
       <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
     {/if}
   </section>
-  <section
-    class={['bar', { raised: bar.raised }]}
-    aria-label={m.guidance_bar()}
-    data-guiding
-    data-sheet-open
-    {@attach heightTold}
-    {@attach closedWhenAsked(barClosable.closings, () => raise(false))}
-    onpointerdown={(event): void => {
-      bar.swipedFrom = event.clientY;
-    }}
-    onpointerup={swiped}
-  >
-    <button
-      type="button"
-      class="grip"
-      aria-expanded={bar.raised}
-      aria-label={m.guidance_bar()}
-      onclick={(): void => raise(!bar.raised)}
-    ></button>
+  <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
     <p class="figures">
       <span><strong>{view.arrival}</strong> <span>{m.guidance_arrival_unit()}</span></span>
       <span><strong>{view.duration}</strong></span>
       <span><strong>{view.distance}</strong></span>
     </p>
-    {#if bar.raised}
+    {#snippet raised()}
       <p class="simulated">{m.guidance_simulated()}</p>
       <button type="button" class="finish" onclick={onFinish}>{m.guidance_finish()}</button>
-    {/if}
-  </section>
+    {/snippet}
+  </RaisableBar>
 {/if}
 
 <style>
@@ -207,51 +159,6 @@
     font-weight: 700;
   }
 
-  .bar {
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline: 0;
-    z-index: 3;
-    box-sizing: border-box;
-    display: grid;
-    gap: var(--space-3);
-    padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
-    color: var(--text);
-    pointer-events: auto;
-    touch-action: none;
-    background: var(--surface);
-    border-radius: 1.625rem 1.625rem 0 0;
-    box-shadow: var(--shadow-float);
-  }
-
-  @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
-    .bar {
-      inset-inline: max(var(--edge), env(safe-area-inset-left)) auto;
-      inline-size: min(25rem, 58vw - 1rem);
-    }
-  }
-
-  .grip {
-    justify-self: center;
-    inline-size: 4rem;
-    block-size: 1.875rem;
-    padding: 0;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .grip::before {
-    display: block;
-    inline-size: 2.25rem;
-    block-size: 0.3125rem;
-    margin: auto;
-    content: "";
-    background: var(--grip);
-    border-radius: var(--radius-full);
-  }
-
-  .grip:focus-visible,
   .finish:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

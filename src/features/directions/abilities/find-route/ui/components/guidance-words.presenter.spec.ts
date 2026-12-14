@@ -10,7 +10,7 @@ describe('the words of the guidance', () => {
     expect(guidanceWords.hours(1, '15')).toBe('1 h 15');
   });
 
-  it('start', () => {
+  it('say where to start', () => {
     expect(guidanceWords.turns.depart()).toBe('Head off');
   });
 
