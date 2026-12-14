@@ -74,8 +74,14 @@ describe('a large place reached by its entrance', () => {
     expect(shownOf(tripTo(pointAt(0, 0.01), square))).toMatchObject({ trip: { to: { entrance: { side: 'south' } } } });
   });
 
+  it('names south an entrance as far south as west', () => {
+    const square: Endpoint = { ...SQUARE, entrances: [{ longitude: -0.001, latitude: -0.001 }] };
+    expect(shownOf(tripTo(pointAt(0, 0.01), square))).toMatchObject({ trip: { to: { entrance: { side: 'south' } } } });
+  });
+
   it('keeps the first of two entrances as near', () => {
-    expect(pathOf(shownOf(tripTo(pointAt(0.01, 0.01)))).at(-1)).toEqual(NORTH);
+    const square: Endpoint = { ...SQUARE, entrances: [EAST, WEST] };
+    expect(pathOf(shownOf(tripTo(pointAt(0, 0.01), square))).at(-1)).toEqual(EAST);
   });
 
   it('counts the distance east as shorter far from the equator', () => {
