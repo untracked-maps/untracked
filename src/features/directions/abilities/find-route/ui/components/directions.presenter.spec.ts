@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
-import { nameOf, routePointsOf, tabsOf, tripOf, type Words } from './directions.presenter';
+import { nameOf, routePointsOf, tabsOf, tripOf, type Words, walkingTimeOf } from './directions.presenter';
 
 const WORDS: Words = {
   minutes: (minutes) => `${minutes} min`,
@@ -66,6 +66,16 @@ describe('the tabs of the directions', () => {
     expect(
       tabsOf({ kind: 'start-needed', mode: 'walk', trip: TRIP, field: 'from' }, WORDS).map(({ duration }) => duration)
     ).toEqual([undefined, undefined, undefined, undefined]);
+  });
+});
+
+describe('the time on foot', () => {
+  it('is the time of the walking route', () => {
+    expect(walkingTimeOf(ROUTED, WORDS)).toBe('12 min');
+  });
+
+  it('is empty without a walking route', () => {
+    expect(walkingTimeOf({ ...ROUTED, routes: {} }, WORDS)).toBe('');
   });
 });
 

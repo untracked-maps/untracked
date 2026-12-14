@@ -14,7 +14,7 @@
   import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
-  import { durationText, tabsOf, tripOf } from '../components/directions.presenter';
+  import { tabsOf, tripOf, walkingTimeOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
@@ -149,8 +149,6 @@
 
   const unrouted = $derived(shown.kind === 'routed' ? shown.unrouted?.[shown.mode] : undefined);
 
-  const walked = $derived(shown.kind === 'routed' ? shown.routes.walk : undefined);
-
   const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
     useless: m.directions_rental_useless,
     down: m.directions_rental_down,
@@ -249,7 +247,7 @@
                 <p class="status">{noneTexts[shown.mode]()}</p>
               {:else if unrouted === 'useless'}
                 <p class="status">
-                  {m.directions_transit_useless({ temps: walked === undefined ? '' : durationText(walked, words) })}
+                  {m.directions_transit_useless({ temps: walkingTimeOf(shown, words) })}
                 </p>
                 <button type="button" class="retry" onclick={(): void => onMode('walk')}>{m.directions_walk_route()}</button>
               {:else}
