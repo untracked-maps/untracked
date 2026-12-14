@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { Then, When } from '@cucumber/cucumber';
 import type { Endpoint } from './domain/trip';
 import { type FindRouteWorld, routed, tripShown } from './find-route.steps';
+import { pointNamed } from './find-route-entrances.steps';
 
 const nameOfStop = (end: Endpoint | undefined): string | undefined =>
   end?.kind === 'position' ? 'the position of the visitor' : end?.name;
@@ -9,7 +10,7 @@ const nameOfStop = (end: Endpoint | undefined): string | undefined =>
 When(
   'the visitor chooses to stop at {string} at longitude {float} and latitude {float}',
   function theVisitorChoosesTheStop(this: FindRouteWorld, name: string, longitude: number, latitude: number) {
-    this.ends.next({ field: 'via', end: { kind: 'point', name, at: { longitude, latitude } } });
+    this.ends.next({ field: 'via', end: pointNamed(this, name, { longitude, latitude }) });
   }
 );
 

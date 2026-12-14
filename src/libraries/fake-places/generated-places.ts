@@ -1,8 +1,16 @@
 import { Faker } from '@faker-js/faker';
+import { fakeEntrances } from './fake-entrances';
 import { fakeFreshness } from './fake-freshness';
 import { fakeHours } from './fake-hours';
 import { fakePhotos } from './fake-photos';
-import { ADDED_KINDS, type DrawnKind, type FakePlace, type FakePostalAddress, type GeneratedKind } from './fake-place';
+import {
+  ADDED_KINDS,
+  type DrawnKind,
+  type FakeCoordinates,
+  type FakePlace,
+  type FakePostalAddress,
+  type GeneratedKind
+} from './fake-place';
 import { fakeReach } from './fake-reach';
 import { fakeRefusals } from './fake-refusals';
 import { fakeTags } from './fake-tags';
@@ -117,25 +125,27 @@ const tagsOf = (fakers: Fakers, kind: GeneratedKind): Pick<FakePlace, 'tags'> =>
   return Object.keys(tags).length === 0 ? {} : { tags };
 };
 
+const coordinatesIn = (faker: Faker, zone: FakeZone): FakeCoordinates => ({
+  longitude: faker.location.longitude({ min: zone.bounds.west, max: zone.bounds.east, precision: PRECISION }),
+  latitude: faker.location.latitude({ min: zone.bounds.south, max: zone.bounds.north, precision: PRECISION })
+});
+
 const placeOf =
   (fakers: Fakers, zone: FakeZone) =>
   (kind: GeneratedKind, index: number): FakePlace => {
     const { faker, cuisines, reach } = fakers;
     const name = placeNameOf(kind, { firstName: faker.person.firstName(), lastName: faker.person.lastName() }, index);
-    return {
+    const drawn = {
       id: idOf(zone, index),
       name,
       kind,
       ...cuisineOf(cuisines, kind),
       address: addressOf(faker, zone),
       ...fakeReach(reach, { name, kind }),
-      ...tagsOf(fakers, kind),
-      coordinates: {
-        longitude: faker.location.longitude({ min: zone.bounds.west, max: zone.bounds.east, precision: PRECISION }),
-        latitude: faker.location.latitude({ min: zone.bounds.south, max: zone.bounds.north, precision: PRECISION })
-      },
-      fame: fameOf(faker)
+      ...tagsOf(fakers, kind)
     };
+    const coordinates = coordinatesIn(faker, zone);
+    return { ...drawn, coordinates, ...fakeEntrances(kind, coordinates), fame: fameOf(faker) };
   };
 
 const fakersOf = (

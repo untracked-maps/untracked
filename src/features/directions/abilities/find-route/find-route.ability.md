@@ -1751,6 +1751,114 @@
 - And the spot at longitude 2.37 and latitude 48.84 is named "12 Rue de Tolbiac"
 - Then the stop is "12 Rue de Tolbiac"
 
+## Rule: A large place is reached by its entrance nearest to where the visitor comes from
+
+### Scenario: The destination is reached by its entrance nearest to the start
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- Then the route ends at longitude 2.36 and latitude 48.8592
+- And the destination is reached by its "south" entrance
+
+### Scenario: Coming from the east reaches the east entrance
+
+- Given the visitor stands at longitude 2.375 and latitude 48.8601
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- Then the route ends at longitude 2.3612 and latitude 48.86
+- And the destination is reached by its "east" entrance
+
+### Scenario: Another start chooses the entrance again
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to start from "Gare de l'Est" at longitude 2.36 and latitude 48.87
+- Then the destination is reached by its "north" entrance
+
+### Scenario: With a stop, the destination is reached by its entrance nearest to the stop
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Musée Orange" at longitude 2.345 and latitude 48.8601
+- Then the destination is reached by its "west" entrance
+
+### Scenario: A large place chosen as the stop is reached by its entrance nearest to the start
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.375 and latitude 48.8601
+- And the visitor chooses to stop at "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- Then the stop is reached by its "south" entrance
+
+### Scenario: A large place at the start is left by its entrance nearest to the destination
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- And the visitor swaps the start and the destination
+- Then the route starts at longitude 2.36 and latitude 48.8592
+- And the start is left by its "south" entrance
+
+### Scenario: A place without known entrance is reached at its point
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- Then the route ends at longitude 2.36 and latitude 48.86
+- And the destination is reached by no entrance
+
+### Scenario: The address holds the entrance chosen
+
+- Given the visitor stands at longitude 2.36 and latitude 48.85
+- And the place "Square Léa Martin" has these entrances:
+  | longitude | latitude |
+  | 2.36 | 48.8608 |
+  | 2.36 | 48.8592 |
+  | 2.3612 | 48.86 |
+  | 2.3588 | 48.86 |
+- When the visitor asks for directions to "Square Léa Martin" at longitude 2.36 and latitude 48.86
+- Then the address of the page holds "to=48.8592,2.36,Square+Léa+Martin&toEntrance=south"
+
+### Scenario: Opening the address again keeps the entrance chosen
+
+- Given the visitor stands at longitude 2.375 and latitude 48.8601
+- And the page was opened at the address "from=position&to=48.8592,2.36,Square Léa Martin&toEntrance=south"
+- When the visitor opens the page
+- Then the route ends at longitude 2.36 and latitude 48.8592
+- And the destination is reached by its "south" entrance
+
 ## Rule: The page address holds the trip, never the position of the visitor
 
 ### Scenario: The address names the position of the visitor as a word

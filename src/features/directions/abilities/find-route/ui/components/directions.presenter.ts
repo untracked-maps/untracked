@@ -1,8 +1,9 @@
+import { m } from '#i18n/messages';
 import { MODES, type Mode } from '../../../../domain/mode';
 import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
 import { type Itinerary, minutesOf } from '../../domain/itinerary';
-import type { Coordinates, Endpoint, Trip } from '../../domain/trip';
+import type { Coordinates, Endpoint, Side, Trip } from '../../domain/trip';
 import type { RoutesOnMap } from './route-layers';
 
 type Words = DurationWords & {
@@ -50,7 +51,19 @@ const walkingTimeOf = (directions: Directions, words: Words): string => duration
 const tabsOf = (directions: Directions, words: Words): readonly Tab[] =>
   MODES.map((mode) => ({ mode, duration: durationOf(directions, mode, words) }));
 
-const nameOf = (end: Endpoint, position: string): string => (end.kind === 'point' ? end.name : position);
+const ENTRANCE_NAMES: Readonly<Record<Side, (inputs: { readonly lieu: string }) => string>> = {
+  north: m.directions_entrance_north,
+  south: m.directions_entrance_south,
+  east: m.directions_entrance_east,
+  west: m.directions_entrance_west
+};
+
+const nameOf = (end: Endpoint, position: string): string => {
+  if (end.kind === 'position') {
+    return position;
+  }
+  return end.entrance === undefined ? end.name : ENTRANCE_NAMES[end.entrance.side]({ lieu: end.name });
+};
 
 const pointsOf = ({ legs: [{ path }, ...others] }: Itinerary): readonly [Coordinates, ...Coordinates[]] => [
   ...path,

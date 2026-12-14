@@ -123,7 +123,7 @@
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
   import { spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
-  import { openedPlaceOf, placesOpenedAt } from '#features/places/abilities/open-place/domain/open-place';
+  import { openedPlaceOf, placesOpenedAt, type SheetPlace } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
@@ -1041,8 +1041,11 @@
     searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
   );
 
-  const goTo = (name: string, at: TripPoint, mode: Mode | undefined): void =>
-    tripRequests.next({ trip: { from: { kind: 'position' }, to: { kind: 'point', name, at } }, mode });
+  const goTo = (name: string, at: TripPoint, mode: Mode | undefined, entrances?: readonly TripPoint[]): void =>
+    tripRequests.next({
+      trip: { from: { kind: 'position' }, to: { kind: 'point', name, at, ...(entrances === undefined ? {} : { entrances }) } },
+      mode
+    });
 
   const suggestionTo = (destination: TripPoint): Observable<Suggestion> =>
     defer(() => import('#features/directions/abilities/suggest-mode/domain/suggest-mode')).pipe(
@@ -1064,9 +1067,17 @@
   };
 
   const openDirections =
-    ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }) =>
+    ({
+      name,
+      coordinates,
+      entrances
+    }: {
+      readonly name: string;
+      readonly coordinates: TripPoint;
+      readonly entrances?: readonly TripPoint[];
+    }) =>
     (mode: Mode | undefined): void =>
-      goTo(name, coordinates, mode);
+      goTo(name, coordinates, mode, entrances);
 
   const closeDirections = (): void => {
     fieldEdits.next(undefined);
@@ -1519,7 +1530,7 @@
       {#snippet save(place: SavedPlace)}
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
-      {#snippet directions(place: SavedPlace)}
+      {#snippet directions(place: SheetPlace)}
         {#await import(
           '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
         ) then { default: DirectionsButton }}

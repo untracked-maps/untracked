@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
-import type { Trip } from '../../domain/trip';
+import type { Endpoint, Side, Trip } from '../../domain/trip';
 import { nameOf, routePointsOf, tabsOf, tripOf, type Words, walkingTimeOf } from './directions.presenter';
 
 const WORDS: Words = {
@@ -86,6 +86,31 @@ describe('the name of an end', () => {
 
   it('is the words given for the position', () => {
     expect(nameOf(TRIP.from, 'Votre position')).toBe('Votre position');
+  });
+});
+
+describe('the name of an end reached by an entrance', () => {
+  const entered = (side: Side): Endpoint => ({
+    kind: 'point',
+    name: 'Square',
+    at: START,
+    entrance: { side, at: START }
+  });
+
+  it('names the north entrance', () => {
+    expect(nameOf(entered('north'), '')).toBe('Square, north entrance');
+  });
+
+  it('names the south entrance', () => {
+    expect(nameOf(entered('south'), '')).toBe('Square, south entrance');
+  });
+
+  it('names the east entrance', () => {
+    expect(nameOf(entered('east'), '')).toBe('Square, east entrance');
+  });
+
+  it('names the west entrance', () => {
+    expect(nameOf(entered('west'), '')).toBe('Square, west entrance');
   });
 });
 

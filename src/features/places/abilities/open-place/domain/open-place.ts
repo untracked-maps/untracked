@@ -37,6 +37,7 @@ type SheetPlace = {
   readonly facebook?: string;
   readonly tags?: Tags;
   readonly coordinates: Coordinates;
+  readonly entrances?: readonly Coordinates[];
 };
 
 type PostalAddress = {

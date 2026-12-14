@@ -77,6 +77,8 @@ type FakePostalAddress = {
   readonly addressCountry: string;
 };
 
+type FakeCoordinates = { readonly longitude: number; readonly latitude: number };
+
 type FakePlace = {
   readonly id: string;
   readonly name: string;
@@ -90,7 +92,8 @@ type FakePlace = {
   readonly instagram?: string;
   readonly facebook?: string;
   readonly tags?: Readonly<Record<string, string>>;
-  readonly coordinates: { readonly longitude: number; readonly latitude: number };
+  readonly coordinates: FakeCoordinates;
+  readonly entrances?: readonly FakeCoordinates[];
   readonly fame: number;
 };
 
@@ -100,4 +103,12 @@ const KNOWN_KINDS: ReadonlySet<string> = new Set(FAKE_PLACE_KINDS);
 
 const isFakePlaceKind = (kind: string): kind is FakePlaceKind => KNOWN_KINDS.has(kind);
 
-export { ADDED_KINDS, type DrawnKind, type FakePlace, type FakePostalAddress, type GeneratedKind, isFakePlaceKind };
+export {
+  ADDED_KINDS,
+  type DrawnKind,
+  type FakeCoordinates,
+  type FakePlace,
+  type FakePostalAddress,
+  type GeneratedKind,
+  isFakePlaceKind
+};

@@ -44,6 +44,11 @@ const tagsField = ({ tags }: Fields): Pick<SheetPlace, 'tags'> =>
     ? { tags: Object.fromEntries(Object.entries(tags).filter((tag): tag is [string, string] => typeof tag[1] === 'string')) }
     : {};
 
+const entrancesField = ({ entrances }: Fields): Pick<SheetPlace, 'entrances'> => {
+  const kept = Array.isArray(entrances) ? entrances.filter(isCoordinates) : [];
+  return kept.length === 0 ? {} : { entrances: kept };
+};
+
 const addressField = ({ address }: Fields): Pick<SheetPlace, 'address'> => (isPostalAddress(address) ? { address } : {});
 
 const placeOf = (value: unknown): readonly SheetPlace[] => {
@@ -59,7 +64,8 @@ const placeOf = (value: unknown): readonly SheetPlace[] => {
           ...textFields(value),
           ...addressField(value),
           ...tagsField(value),
-          coordinates
+          coordinates,
+          ...entrancesField(value)
         }
       ]
     : [];
@@ -74,7 +80,7 @@ const contentOf =
     return await response.json();
   };
 
-const DETAIL_FIELDS = ['phone', 'website', 'menu', 'instagram', 'facebook', 'tags'] as const;
+const DETAIL_FIELDS = ['phone', 'website', 'menu', 'instagram', 'facebook', 'tags', 'entrances'] as const;
 
 const detailFieldsOf = (value: Fields): Fields =>
   Object.fromEntries(DETAIL_FIELDS.flatMap((key) => (key in value ? [[key, value[key]]] : [])));

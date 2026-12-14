@@ -22,7 +22,8 @@ const DETAILED: FakePlaceOnMap = {
   menu: 'https://boulangerie.example/menu',
   instagram: 'https://instagram.example/pain',
   facebook: 'https://facebook.example/pain',
-  tags: { dog: 'yes' }
+  tags: { dog: 'yes' },
+  entrances: [{ longitude: 2.331, latitude: 48.87 }]
 };
 
 describe('the places file', () => {
@@ -69,7 +70,8 @@ describe('the details file', () => {
         menu: 'https://boulangerie.example/menu',
         instagram: 'https://instagram.example/pain',
         facebook: 'https://facebook.example/pain',
-        tags: { dog: 'yes' }
+        tags: { dog: 'yes' },
+        entrances: [{ longitude: 2.331, latitude: 48.87 }]
       }
     ]);
   });

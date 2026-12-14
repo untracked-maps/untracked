@@ -1,3 +1,4 @@
+import { reachedAt, tripEntered } from './entrances';
 import type { Coordinates, Endpoint, Field, Trip } from './trip';
 
 type Located = { readonly kind: 'located'; readonly position: Coordinates };
@@ -12,13 +13,15 @@ type TripEnds = { readonly trip: Trip; readonly ends: Ends | Field | 'locating' 
 
 const positionOf = (answer: Located | NotLocated): Position => (answer.kind === 'located' ? answer.position : 'lost');
 
-const coordinatesOf = (end: Endpoint, position: Position): Coordinates | Position => (end.kind === 'point' ? end.at : position);
+const coordinatesOf = (end: Endpoint, position: Position): Coordinates | Position =>
+  end.kind === 'point' ? reachedAt(end) : position;
 
 const isCoordinates = (value: Coordinates | Position): value is Coordinates => typeof value !== 'string';
 
 const FIELDS: readonly Field[] = ['from', 'via', 'to'];
 
-const endsOf = (trip: Trip, position: Position): TripEnds => {
+const endsOf = (asked: Trip, position: Position): TripEnds => {
+  const trip = tripEntered(asked, isCoordinates(position) ? position : undefined);
   const from = coordinatesOf(trip.from, position);
   const via = trip.via === undefined ? undefined : coordinatesOf(trip.via, position);
   const to = coordinatesOf(trip.to, position);
