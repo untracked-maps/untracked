@@ -4,6 +4,7 @@ type SheetCover =
 
 type MapCovers = {
   readonly topBarBottom: number;
+  readonly aboveSheet: number;
   readonly sheet: SheetCover;
 };
 
@@ -26,6 +27,7 @@ const sheetCoverOf = (sheets: readonly HTMLElement[]): SheetCover => {
 
 const mapCoversOf = (root: ParentNode): MapCovers => ({
   topBarBottom: largest(elementsOf(root, '[data-sheet-top]').map((bar) => bar.getBoundingClientRect().bottom)),
+  aboveSheet: largest(elementsOf(root, '[data-sheet-above]').map((float) => float.getBoundingClientRect().height)),
   sheet: sheetCoverOf(elementsOf(root, '[data-sheet-open]'))
 });
 

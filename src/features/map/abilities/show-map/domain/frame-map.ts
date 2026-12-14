@@ -34,6 +34,7 @@ type MapMeasures = {
   readonly height: number;
   readonly zoom: number;
   readonly topBarBottom: number;
+  readonly aboveSheet?: number;
   readonly sheet: SheetCover;
 };
 
@@ -138,13 +139,13 @@ const besideThePanel = (width: number, margin: number): Padding => ({
 });
 
 const aboveTheSheet = (
-  { height, topBarBottom }: MapMeasures,
+  { height, topBarBottom, aboveSheet = 0 }: MapMeasures,
   sheetHeight: number,
   margin: { readonly block: number; readonly inline: number }
 ): Padding => ({
   top: topBarBottom + margin.block,
   right: margin.inline,
-  bottom: Math.min(sheetHeight, Math.round(height * SHEET_MOST_SHARE)) + margin.block,
+  bottom: Math.min(sheetHeight, Math.round(height * SHEET_MOST_SHARE)) + aboveSheet + margin.block,
   left: margin.inline
 });
 

@@ -10,7 +10,7 @@
   const { folded }: Props = $props();
 </script>
 
-<p class={{ folded: $folded }}>
+<p class={{ folded: $folded }} data-sheet-above>
   <a href="https://www.openstreetmap.org/copyright" rel="external">{m.map_credit_openstreetmap()}</a>
   · <a href="https://openfreemap.org" rel="external">OpenFreeMap</a>
   · <a href="https://openmaptiles.org" rel="external">{m.map_credit_openmaptiles()}</a>

@@ -48,6 +48,20 @@ export const OnPhoneStartsAtTheTopWithoutTopBar: Story = {
   }
 };
 
+export const OnPhoneIncludesTheHeightFloatingAboveTheSheet: Story = {
+  ...placed('<p data-sheet-above style="block-size: 56px; margin: 0"></p>'),
+  play: (context) => {
+    expect(covers(context)['aboveSheet']).toBe(56);
+  }
+};
+
+export const OnPhoneHasNothingAboveTheSheetWithoutFloat: Story = {
+  ...placed(''),
+  play: (context) => {
+    expect(covers(context)['aboveSheet']).toBe(0);
+  }
+};
+
 export const OnPhoneIncludesTheHeightBottomSheetGoesTo: Story = {
   ...placed(sheet(368)),
   play: (context) => {

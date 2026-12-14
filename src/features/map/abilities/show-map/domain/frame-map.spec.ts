@@ -97,6 +97,10 @@ describe('the fit of several places', () => {
     expect(await moveOf(framed, PHONE)).toMatchObject({ padding: { top: 96, right: 36, bottom: 392, left: 36 } });
   });
 
+  it('keeps the credits floating above the sheet free too, on a phone', async () => {
+    expect(await moveOf(framed, { ...PHONE, aboveSheet: 56 })).toMatchObject({ padding: { bottom: 448 } });
+  });
+
   it('counts the sheet for 60 % of the map at most', async () => {
     expect(await moveOf(framed, { ...PHONE, sheet: { layout: 'bottom', height: 481 } })).toMatchObject({
       padding: { bottom: 504 }
