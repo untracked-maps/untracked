@@ -240,11 +240,16 @@
               {/await}
             {/if}
             <RouteDetails {others} {steps} {rental} {onRoute} />
-          {:else if unrouted === 'none'}
-            <p class="status">{noneTexts[shown.mode]()}</p>
-          {:else if unrouted === 'down'}
-            <p class="status">{m.directions_down()}</p>
-            <button type="button" class="retry" onclick={(): void => onRetry(shown.mode)}>{m.directions_retry()}</button>
+          {:else if unrouted !== undefined}
+            <div class="summary">
+              {#if unrouted === 'none'}
+                <p class="status">{noneTexts[shown.mode]()}</p>
+              {:else}
+                <p class="status">{m.directions_down()}</p>
+                <button type="button" class="retry" onclick={(): void => onRetry(shown.mode)}>{m.directions_retry()}</button>
+              {/if}
+              <div class="peek-end" data-sheet-actions></div>
+            </div>
           {:else if shown.kind === 'start-needed'}
             <p class="status">{m.directions_start_needed()}</p>
           {:else}
