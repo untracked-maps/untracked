@@ -140,11 +140,8 @@ const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
 export {
-  ALERT_CAUSES,
-  ALERT_EFFECTS,
   type Alert,
   type AlertCause,
-  type AlertEffect,
   type Fare,
   type Itineraries,
   type Itinerary,
