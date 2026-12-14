@@ -19,7 +19,8 @@ const NOTHING_CHOSEN = {
   steps: NEVER,
   lineKinds: NEVER,
   times: NEVER,
-  retries: NEVER
+  retries: NEVER,
+  guides: NEVER
 } as const;
 
 const NOW = new Date('2026-12-07T14:00:00Z');

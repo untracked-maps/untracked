@@ -1922,3 +1922,139 @@
 - When the visitor opens the page
 - Then the route stops at longitude 2.3734 and latitude 48.8443
 - And the stop is "Gare de Lyon"
+
+## Rule: The visitor is guided along the route chosen, on foot, by bike or by car, leaving now
+
+### Scenario: The visitor can start the guidance of a route on foot
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor can start the guidance
+
+### Scenario: The guidance follows the route chosen
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- And the visitor starts the guidance
+- Then the visitor is guided along a route of 21 minutes
+
+### Scenario: The guidance arrives at the time it starts, plus the time of the route
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes take:
+  | mode | minutes |
+  | walk | 18 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And it is "2026-12-07T14:05Z"
+- And the visitor starts the guidance
+- Then the guidance arrives at "2026-12-07T14:23Z"
+
+### Scenario: The visitor can start the guidance of a route by bike
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor can start the guidance
+
+### Scenario: The visitor can start the guidance of a route by car
+
+- Given the visitor last chose the "car"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor can start the guidance
+
+### Scenario: A route by transit cannot be guided
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor cannot start the guidance
+
+### Scenario: A Vélib' route cannot be guided
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the visitor cannot start the guidance
+
+### Scenario: The visitor's own bike that replaces a Vélib' can be guided
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no Vélib' of use on the trip
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the visitor can start the guidance
+
+### Scenario: A route that leaves later cannot be guided
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T18:30Z"
+- Then the visitor cannot start the guidance
+
+### Scenario: A route that must arrive at a time cannot be guided
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to arrive at "2026-12-07T18:30Z"
+- Then the visitor cannot start the guidance
+
+### Scenario: Leaving now again lets the visitor start the guidance
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to leave at "2026-12-07T18:30Z"
+- And the visitor chooses to leave now
+- Then the visitor can start the guidance
+
+### Scenario: A route to the position of the visitor cannot be guided
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor swaps the start and the destination
+- Then the visitor cannot start the guidance
+
+### Scenario: A mode without route cannot be guided
+
+- Given the visitor last chose the "car"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the service finds no route by "car"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor cannot start the guidance
+
+### Scenario: Finishing the guidance leaves the route chosen as it was
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 18 | 1500 |
+  | 21 | 1700 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the other route of 21 minutes
+- And the visitor starts the guidance
+- And the visitor finishes the guidance
+- Then the visitor is not guided
+- And the route "walk" takes 21 minutes
+
+### Scenario: Opening the address again does not guide
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the page was opened at the address "from=position&to=48.86,2.36,Boulangerie Lune"
+- When the visitor opens the page
+- And the visitor starts the guidance
+- And the visitor opens the page
+- Then the visitor is not guided

@@ -108,6 +108,27 @@
 - When the visitor presses Escape
 - Then the "spot" is still open
 
+### Scenario: The raised bar of the guidance closes before the guidance
+
+- Given the visitor has opened the "guidance"
+- And the visitor has opened the "guidance bar"
+- When the visitor presses Escape
+- Then the "guidance" is still open
+
+### Scenario: The guidance closes before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "guidance"
+- When the visitor presses Escape
+- Then the "directions" is still open
+
+### Scenario: The back button closes the guidance before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "guidance"
+- When the visitor presses the back button
+- Then the "guidance" is closed
+
 ### Scenario: The menu of the moments closes before the list of a kind
 
 - Given the visitor has opened the "kind list"

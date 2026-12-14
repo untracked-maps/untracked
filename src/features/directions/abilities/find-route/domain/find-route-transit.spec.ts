@@ -69,7 +69,8 @@ const lastOf = (
     names: NEVER,
     times: NEVER,
     stopRemovals: NEVER,
-    retries: NEVER
+    retries: NEVER,
+    guides: NEVER
   }).subscribe((one) => {
     seen.push(one);
   });

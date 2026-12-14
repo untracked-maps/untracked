@@ -55,7 +55,8 @@ const shownAfter = (...picks: readonly Pick[]): Directions => {
     lineKinds: NEVER,
     times: NEVER,
     stopRemovals: NEVER,
-    retries: NEVER
+    retries: NEVER,
+    guides: NEVER
   };
   findRoute({
     now: () => AT,

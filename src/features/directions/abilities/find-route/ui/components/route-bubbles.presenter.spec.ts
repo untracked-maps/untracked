@@ -143,3 +143,15 @@ describe('the bubbles of the routes', () => {
     expect(bubblesOf({ kind: 'closed' }, WORDS, 'fr')).toEqual([]);
   });
 });
+
+describe('the bubbles during the guidance', () => {
+  it('are absent once guided', () => {
+    expect(
+      bubblesOf({ ...routed(STAIRS), guidance: { kind: 'guided', route: STAIRS, arrival: DEPARTURE } }, WORDS, 'fr')
+    ).toEqual([]);
+  });
+
+  it('stay while the guidance is only ready', () => {
+    expect(bubblesOf({ ...routed(STAIRS), guidance: { kind: 'ready' } }, WORDS, 'fr')).toHaveLength(1);
+  });
+});

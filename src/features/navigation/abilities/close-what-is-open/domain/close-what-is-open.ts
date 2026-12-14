@@ -9,6 +9,8 @@ const CLOSING_ORDER = [
   'backup window',
   'restore window',
   'import window',
+  'guidance bar',
+  'guidance',
   'map menu',
   'trip time window',
   'directions field',

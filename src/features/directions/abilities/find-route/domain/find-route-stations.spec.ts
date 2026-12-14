@@ -53,6 +53,7 @@ const routedWith = (route: Itinerary): Directions | undefined => {
     swaps: NEVER,
     stopRemovals: NEVER,
     retries: NEVER,
+    guides: NEVER,
     steps: NEVER,
     ranks: NEVER,
     names: NEVER,

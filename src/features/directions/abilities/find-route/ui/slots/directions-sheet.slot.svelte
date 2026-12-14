@@ -37,6 +37,7 @@
     readonly onTime: (when: TripTime | undefined) => void;
     readonly onStop: () => void;
     readonly onRetry: (mode: Mode) => void;
+    readonly onGo: () => void;
     readonly timeZone: string;
     readonly now: () => Date;
     readonly timeClosable?: Closable;
@@ -58,6 +59,7 @@
     onTime,
     onStop,
     onRetry,
+    onGo,
     timeZone,
     now,
     timeClosable,
@@ -221,12 +223,17 @@
               {#if traffic !== undefined}
                 <p class="note">{traffic}</p>
               {/if}
-              {#if shown.trip.via === undefined}
-                <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
-                  {m.directions_add_stop()}
-                </button>
-              {/if}
+              <div class="actions">
+                {#if shown.kind === 'routed' && shown.guidance !== undefined}
+                  <button type="button" class="go" onclick={onGo}>{m.directions_go()}</button>
+                {/if}
+                {#if shown.trip.via === undefined}
+                  <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                    {m.directions_add_stop()}
+                  </button>
+                {/if}
+              </div>
               {#if !framed && (others.length > 0 || steps.length > 0 || rental !== undefined || proposing)}
                 <div class="peek-end" data-sheet-actions></div>
               {/if}
@@ -361,6 +368,34 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  .actions {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .actions:empty {
+    display: none;
+  }
+
+  .go {
+    flex: 1;
+    min-block-size: 2.75rem;
+    margin-block-start: var(--space-2);
+    font: inherit;
+    font-weight: 700;
+    color: rgb(255 255 255);
+    cursor: pointer;
+    background: rgb(24 132 61);
+    border: 0;
+    border-radius: var(--radius-full);
+  }
+
+  .go:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .add-stop,

@@ -66,6 +66,7 @@ const meta: Meta<typeof DirectionsSheet> = {
     onTime: (): void => undefined,
     onStop: (): void => undefined,
     onRetry: (): void => undefined,
+    onGo: (): void => undefined,
     timeZone: 'Europe/Paris',
     now: (): Date => NOW,
     locale: 'en'
@@ -145,7 +146,9 @@ export const ListsTheOtherRoutes: Story = {
 export const ListsTheStepsOfTheOnlyRoute: Story = {
   args: {
     directions: of(
-      routed('walk', { walk: { ...WALK, legs: [{ ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120 }] }] } })
+      routed('walk', {
+        walk: { ...WALK, legs: [{ ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120, at: WALK.legs[0].path[0] }] }] }
+      })
     )
   },
   play: async () => {
@@ -654,8 +657,8 @@ export const AddsOneStopAtMost: Story = {
 const THROUGH_GARE: Itinerary = {
   ...WALK,
   legs: [
-    { ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120 }] },
-    { ...WALK.legs[0], steps: [{ turn: 'left', distance: 300 }] }
+    { ...WALK.legs[0], steps: [{ turn: 'depart', distance: 120, at: WALK.legs[0].path[0] }] },
+    { ...WALK.legs[0], steps: [{ turn: 'left', distance: 300, at: WALK.legs[0].path[0] }] }
   ],
   stop: { at: { longitude: 2.37, latitude: 48.84 }, after: 1, resumes: new Date('2026-12-07T12:10:00Z') }
 };
@@ -743,5 +746,33 @@ export const OpensTheWalkingRouteWhenTransitIsOfNoUse: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'See the walking route' }));
     expect(walked).toEqual(['walk']);
+  }
+};
+
+export const OffersToGoWhenTheRouteCanBeGuided: Story = {
+  args: { directions: of({ ...routed('walk'), guidance: { kind: 'ready' } }) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Go' })).toBeVisible();
+  }
+};
+
+export const OffersNoGoWhenTheRouteCannotBeGuided: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Go' })).not.toBeInTheDocument();
+  }
+};
+
+const goes: string[] = [];
+
+export const StartsTheGuidance: Story = {
+  args: {
+    directions: of({ ...routed('walk'), guidance: { kind: 'ready' } }),
+    onGo: (): void => {
+      goes.push('go');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Go' }));
+    expect(goes).toEqual(['go']);
   }
 };

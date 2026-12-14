@@ -161,6 +161,15 @@
     }
   }
 
+  :global(main:has([data-guiding])) .notice {
+    position: fixed;
+    inset: auto max(var(--edge), env(safe-area-inset-right)) calc(var(--lift) * 1px + var(--space-3))
+      max(var(--edge), env(safe-area-inset-left));
+    inline-size: auto;
+    max-inline-size: 26.25rem;
+    margin-inline: auto;
+  }
+
   .afloat {
     position: relative;
     z-index: 3;
@@ -198,6 +207,10 @@
     gap: var(--space-3);
     align-items: flex-start;
     margin-block-end: calc(-1 * (var(--control-size) + var(--space-3)));
+  }
+
+  :global(main:has([data-guiding])) .credit {
+    margin-block-end: 0;
   }
 
   .controls {
