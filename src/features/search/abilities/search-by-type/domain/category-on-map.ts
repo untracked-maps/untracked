@@ -23,6 +23,11 @@ const pinnedApart = ([pinned, apart]: readonly [Pinned | undefined, Apart]): Pin
 
 const isPinned = (pinned: Pinned | undefined): pinned is Pinned => pinned !== undefined;
 
+const CLOSED: KindSearch = { status: 'closed' };
+
+const searchOnMap = (search$: Observable<KindSearch>, covered$: Observable<boolean>): Observable<KindSearch> =>
+  combineLatest([search$, covered$]).pipe(map(([search, covered]) => (covered ? CLOSED : search)));
+
 const otherPlacesHidden = (search$: Observable<KindSearch>): Observable<boolean> =>
   search$.pipe(map(hidesOtherPlaces), distinctUntilChanged());
 
@@ -35,4 +40,4 @@ const placesKept = (search$: Observable<KindSearch>): Observable<readonly Place[
 const placesPinned = (search$: Observable<KindSearch>, apart$: Observable<Apart>): Observable<Pinned | undefined> =>
   combineLatest([search$.pipe(map(pinnedOf)), apart$]).pipe(map(pinnedApart));
 
-export { type Apart, isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned };
+export { type Apart, isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned, searchOnMap };
