@@ -1,3 +1,13 @@
+# [1.77.0](https://github.com/untracked-maps/untracked/compare/v1.76.0...v1.77.0) (2026-12-14)
+
+### Bug Fixes
+
+* show why a mode has no route in the sheet as it opens ([df3b5c6](https://github.com/untracked-maps/untracked/commit/df3b5c64595c3b10449189357e329cb6953441f0)), closes [#391](https://github.com/untracked-maps/untracked/issues/391)
+
+### Features
+
+* tell a mode without route, or without answer, on its own tab ([2917516](https://github.com/untracked-maps/untracked/commit/2917516144dc29c9769ee80aaf1c1c94cabd0978)), closes [#391](https://github.com/untracked-maps/untracked/issues/391) [#391](https://github.com/untracked-maps/untracked/issues/391)
+
 # [1.76.0](https://github.com/untracked-maps/untracked/compare/v1.75.0...v1.76.0) (2026-12-14)
 
 ### Features
