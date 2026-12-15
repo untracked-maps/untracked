@@ -1,3 +1,9 @@
+# [1.83.0](https://github.com/untracked-maps/untracked/compare/v1.82.0...v1.83.0) (2026-12-15)
+
+### Features
+
+* pass the steps of the guidance by hand ([6b17162](https://github.com/untracked-maps/untracked/commit/6b17162d5be26f307d110afd92972c2fd67df65c)), closes [#409](https://github.com/untracked-maps/untracked/issues/409)
+
 # [1.82.0](https://github.com/untracked-maps/untracked/compare/v1.81.0...v1.82.0) (2026-12-15)
 
 ### Features
