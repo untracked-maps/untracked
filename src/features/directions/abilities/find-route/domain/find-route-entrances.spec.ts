@@ -33,7 +33,16 @@ const shownOf = (
     keptBike: () => of(undefined),
     locate: () => position
   })({
-    ...{ ranks: NEVER, details: NEVER, departures: NEVER, steps: NEVER, lineKinds: NEVER, retries: NEVER, guides: NEVER },
+    ...{
+      ranks: NEVER,
+      details: NEVER,
+      departures: NEVER,
+      steps: NEVER,
+      lineKinds: NEVER,
+      retries: NEVER,
+      guides: NEVER,
+      passes: NEVER
+    },
     ...{ trips: of({ trip, mode: undefined }), ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER },
     ...{ times: NEVER, stopRemovals: NEVER }
   }).subscribe((directions) => {

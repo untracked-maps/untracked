@@ -58,7 +58,7 @@ const shownBy = (
     }
   })({
     ...QUIET,
-    ...{ stopRemovals: NEVER, ranks: NEVER, details: NEVER, departures: NEVER, steps: NEVER, guides: NEVER },
+    ...{ stopRemovals: NEVER, ranks: NEVER, details: NEVER, departures: NEVER, steps: NEVER, guides: NEVER, passes: NEVER },
     lineKinds: kinds,
     trips: of({ trip: arriving === true ? { ...trip, when: { kind: 'arrive', at: LATER } } : trip, mode: 'transit' })
   }).subscribe((directions) => {

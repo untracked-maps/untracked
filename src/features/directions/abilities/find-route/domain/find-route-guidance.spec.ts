@@ -1,9 +1,9 @@
-import { NEVER, type Observable, of } from 'rxjs';
+import { defer, NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import { type Directions, findRoute, type TripAsked } from './find-route';
-import type { Itinerary, PlanQuery } from './itinerary';
+import type { Itinerary, PlanQuery, Step } from './itinerary';
 import type { Coordinates, Trip } from './trip';
 
 const HOME: Coordinates = { longitude: 2.35, latitude: 48.85 };
@@ -17,9 +17,15 @@ const TO_BAKERY: Trip = {
   to: { kind: 'point', name: 'Boulangerie', at: BAKERY }
 };
 
+const TURNS: readonly Step[] = [
+  { turn: 'depart', distance: 100, at: HOME },
+  { turn: 'left', distance: 1400, at: HOME }
+];
+
 type Asking = {
   readonly asked?: Partial<TripAsked>;
   readonly guides?: Observable<boolean>;
+  readonly passes?: Observable<number>;
   readonly bike?: Bike;
   readonly found?: boolean;
 };
@@ -30,7 +36,7 @@ const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
         { mode: 'walk', path: [HOME, BAKERY] },
         { mode, path: [HOME, BAKERY], rental: RENTAL }
       ]
-    : [{ mode, path: [HOME, BAKERY] }];
+    : [{ mode, path: [HOME, BAKERY], steps: TURNS }];
 
 const routes =
   (found: boolean) =>
@@ -48,7 +54,13 @@ const routes =
         : []
     );
 
-const shownOf = ({ asked = {}, guides = NEVER, bike = 'regular', found = true }: Asking): Directions | undefined => {
+const shownOf = ({
+  asked = {},
+  guides = NEVER,
+  passes = NEVER,
+  bike = 'regular',
+  found = true
+}: Asking): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
     locate: () => of({ kind: 'located', position: HOME }),
@@ -59,6 +71,7 @@ const shownOf = ({ asked = {}, guides = NEVER, bike = 'regular', found = true }:
   })({
     trips: of({ trip: TO_BAKERY, mode: 'walk', ...asked }),
     guides,
+    passes,
     ...{ retries: NEVER, ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, ranks: NEVER },
     ...{ details: NEVER, departures: NEVER, steps: NEVER, lineKinds: NEVER, times: NEVER, stopRemovals: NEVER }
   }).subscribe((shown) => {
@@ -103,6 +116,14 @@ describe('the guidance offered along a route', () => {
   });
 });
 
+const passedOnce = (): Observable<number> => {
+  const starts: number[] = [];
+  return defer(() => {
+    starts.push(starts.length);
+    return starts.length === 1 ? of(1) : NEVER;
+  });
+};
+
 describe('the guidance once started', () => {
   it('follows the route chosen', () => {
     expect(guidanceOf({ guides: of(true) })).toMatchObject({ kind: 'guided', route: { distance: 1500 } });
@@ -110,6 +131,26 @@ describe('the guidance once started', () => {
 
   it('arrives at the time of the start plus the length of the route', () => {
     expect(guidanceOf({ guides: of(true) })).toMatchObject({ arrival: new Date('2026-12-09T10:21:00Z') });
+  });
+
+  it('starts at the first manoeuvre', () => {
+    expect(guidanceOf({ guides: of(true) })).toMatchObject({ current: 0 });
+  });
+
+  it('goes to the step the visitor passes to', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(1) })).toMatchObject({ current: 1 });
+  });
+
+  it('stays on the first step when the visitor goes back before it', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(-1) })).toMatchObject({ current: 0 });
+  });
+
+  it('stays on the arrival when the visitor passes beyond it', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(5) })).toMatchObject({ current: 1 });
+  });
+
+  it('starts again at the first step', () => {
+    expect(guidanceOf({ guides: of(true, false, true), passes: passedOnce() })).toMatchObject({ current: 0 });
   });
 
   it('is ready again once finished', () => {
