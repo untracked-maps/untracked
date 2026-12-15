@@ -122,6 +122,15 @@ describe('the routes on the map', () => {
     ).toEqual([]);
   });
 
+  it('draw the route guided from the step under way', () => {
+    expect(
+      routesOnMapOf({
+        ...withOther({ kind: 'slower', minutes: 3 }),
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 1 }
+      })?.chosen.legs.map(({ path }) => path)
+    ).toEqual([[END, START]]);
+  });
+
   it('keep the others while the guidance is only ready', () => {
     expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), guidance: { kind: 'ready' } })?.others).toHaveLength(
       1
