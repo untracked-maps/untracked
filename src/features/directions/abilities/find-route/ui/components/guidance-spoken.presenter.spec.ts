@@ -120,6 +120,11 @@ describe('the instruction read once', () => {
     expect(sameSpoken(spoken(1), spoken(2))).toBe(false);
   });
 
+  it('changes at another step that says the same', () => {
+    const before: Spoken = { started: 1, current: 1, sentence: 'Turn left.' };
+    expect(sameSpoken(before, { ...before, current: 2 })).toBe(false);
+  });
+
   it('changes with a guidance started again', () => {
     expect(sameSpoken(spoken(1), spoken(1, new Date('2026-12-07T15:00:00Z')))).toBe(false);
   });
