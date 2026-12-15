@@ -1,3 +1,9 @@
+# [1.81.0](https://github.com/untracked-maps/untracked/compare/v1.80.0...v1.81.0) (2026-12-15)
+
+### Features
+
+* guide the visitor along the route chosen ([f015959](https://github.com/untracked-maps/untracked/commit/f0159598841e0ffe8144d67e844a45f555350fc0)), closes [#400](https://github.com/untracked-maps/untracked/issues/400)
+
 # [1.80.0](https://github.com/untracked-maps/untracked/compare/v1.79.0...v1.80.0) (2026-12-14)
 
 ### Bug Fixes
