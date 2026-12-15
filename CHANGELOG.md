@@ -1,3 +1,9 @@
+# [1.86.0](https://github.com/untracked-maps/untracked/compare/v1.85.0...v1.86.0) (2026-12-15)
+
+### Features
+
+* confirm the arrival at the end of the guidance ([54e7092](https://github.com/untracked-maps/untracked/commit/54e70927b54ed03b2591e201bdb7bcd50139e386))
+
 # [1.85.0](https://github.com/untracked-maps/untracked/compare/v1.84.0...v1.85.0) (2026-12-15)
 
 ### Features
