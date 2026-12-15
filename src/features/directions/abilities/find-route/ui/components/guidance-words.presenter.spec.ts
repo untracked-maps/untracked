@@ -37,6 +37,10 @@ describe('the words of the guidance', () => {
   it('say now', () => {
     expect(guidanceWords.now()).toBe('Now');
   });
+
+  it('say the visitor has arrived', () => {
+    expect(guidanceWords.arrived()).toBe('Arrived');
+  });
 });
 
 describe('the words read aloud', () => {
