@@ -1,3 +1,10 @@
+# [1.84.0](https://github.com/untracked-maps/untracked/compare/v1.83.0...v1.84.0) (2026-12-15)
+
+### Features
+
+* erase the part of the route walked during the guidance ([4360574](https://github.com/untracked-maps/untracked/commit/4360574800c02c987897620ae4963a80cd78ec96)), closes [#409](https://github.com/untracked-maps/untracked/issues/409)
+* follow the guidance on a tilted map turned the way of the step ([535a9f3](https://github.com/untracked-maps/untracked/commit/535a9f32ef257126c0c0b3b585b8947f6b15f872)), closes [#409](https://github.com/untracked-maps/untracked/issues/409)
+
 # [1.83.0](https://github.com/untracked-maps/untracked/compare/v1.82.0...v1.83.0) (2026-12-15)
 
 ### Features
