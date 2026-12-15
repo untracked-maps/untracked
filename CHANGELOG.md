@@ -1,3 +1,9 @@
+# [1.82.0](https://github.com/untracked-maps/untracked/compare/v1.81.0...v1.82.0) (2026-12-15)
+
+### Features
+
+* list the steps of the route in the raised guidance bar ([c3b58b6](https://github.com/untracked-maps/untracked/commit/c3b58b6cc7355268564a621199b0b7d1f8d39dae)), closes [#400](https://github.com/untracked-maps/untracked/issues/400)
+
 # [1.81.0](https://github.com/untracked-maps/untracked/compare/v1.80.0...v1.81.0) (2026-12-15)
 
 ### Features
