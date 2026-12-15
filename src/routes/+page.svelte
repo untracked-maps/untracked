@@ -1048,10 +1048,9 @@
     distinctUntilChanged()
   );
 
-  const guiding: Observable<boolean> = routing.pipe(
-    map((shown) => shown.kind === 'routed' && shown.guidance?.kind === 'guided'),
-    distinctUntilChanged()
-  );
+  const isGuided = (shown: Directions): boolean => shown.kind === 'routed' && shown.guidance?.kind === 'guided';
+
+  const guiding: Observable<boolean> = routing.pipe(map(isGuided), distinctUntilChanged());
 
   const kindOnMap = $derived(searchOnMap(kindSearch, directing));
 
