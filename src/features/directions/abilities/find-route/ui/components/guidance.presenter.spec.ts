@@ -143,20 +143,21 @@ describe('the stop in the panel of the guidance', () => {
 });
 
 describe('the map during the guidance', () => {
-  it('frames the step from where it starts to its turn', () => {
-    expect(viewOf(guided(TURNING))?.framed).toEqual([A, B]);
+  it('follows the arrow from where the step starts', () => {
+    expect(viewOf(guided(TURNING))?.follow.at).toEqual(A);
   });
 
-  it('frames the whole route to its last point when the service gives no step', () => {
-    expect(viewOf(guided(route([leg(undefined, [A, B]), leg(undefined, [B, D])])))?.framed).toEqual([A, D]);
+  it('turns towards the turn of the step', () => {
+    expect(viewOf(guided(TURNING))?.follow.heading).toBeCloseTo(90);
   });
 
-  it('frames the leg after a stop from where the stop leaves', () => {
+  it('starts at the start of the route when the service gives no step', () => {
+    expect(viewOf(guided(route([leg(undefined, [A, B]), leg(undefined, [B, D])])))?.follow.at).toEqual(A);
+  });
+
+  it('starts the leg after a stop from where the stop leaves', () => {
     const legs: Itinerary['legs'] = [leg([step('depart', 100, A)], [A, B]), leg(undefined, [B, D])];
-    expect(viewOf(guided(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP))?.framed).toEqual([
-      A,
-      B
-    ]);
+    expect(viewOf(guided(route(legs, 14, { stop: { at: B, after: 1, resumes: DEPARTURE } }), WITH_STOP))?.follow.at).toEqual(A);
   });
 });
 

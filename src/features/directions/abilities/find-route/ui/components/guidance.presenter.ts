@@ -1,3 +1,4 @@
+import type { Mode } from '../../../../domain/mode';
 import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
 import { type Itinerary, minutesOf, type Turn } from '../../domain/itinerary';
@@ -33,19 +34,33 @@ type Line = {
   readonly progress: Progress;
 };
 
+type Follow = { readonly at: Coordinates; readonly heading: number; readonly zoom: number };
+
 type GuidanceView = {
   readonly panel: Panel;
   readonly current: number;
   readonly first: boolean;
   readonly last: boolean;
   readonly steps: readonly Line[];
-  readonly framed: readonly [Coordinates, Coordinates];
+  readonly follow: Follow;
   readonly arrival: string;
   readonly duration: string;
   readonly distance: string;
 };
 
 const NOW_UNDER_METRES = 30;
+
+const ZOOMS: Readonly<Record<Mode, number>> = { walk: 17.6, bike: 17, transit: 16.5, car: 16.3 };
+
+const DEGREES_PER_HALF_TURN = 180;
+
+const headingOf = (from: Coordinates, to: Coordinates): number =>
+  (Math.atan2(
+    (to.longitude - from.longitude) * Math.cos((from.latitude * Math.PI) / DEGREES_PER_HALF_TURN),
+    to.latitude - from.latitude
+  ) *
+    DEGREES_PER_HALF_TURN) /
+  Math.PI;
 
 type Worded = Manoeuvre & { readonly instruction: string };
 
@@ -81,9 +96,15 @@ const lineOf =
 const distanceText = (metres: number, words: GuidanceWords, locale: string): string =>
   metres < NOW_UNDER_METRES ? words.now() : lengthText(metres, locale);
 
-type Guided = { readonly route: Itinerary; readonly arrival: Date; readonly trip: Trip; readonly current: number };
+type Guided = {
+  readonly route: Itinerary;
+  readonly arrival: Date;
+  readonly trip: Trip;
+  readonly current: number;
+  readonly mode: Mode;
+};
 
-const viewOf = ({ route, arrival, trip, current }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
+const viewOf = ({ route, arrival, trip, current, mode }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
   const manoeuvres = wordedOf(route, trip, words);
   const shown = manoeuvres[current] ?? manoeuvres[0];
   return {
@@ -97,7 +118,7 @@ const viewOf = ({ route, arrival, trip, current }: Guided, words: GuidanceWords,
     first: current === 0,
     last: current === manoeuvres.length - 1,
     steps: manoeuvres.map(lineOf(clock.locale, current)),
-    framed: [shown.from, shown.at],
+    follow: { at: shown.from, heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
     distance: lengthText(route.distance, clock.locale)
@@ -106,7 +127,7 @@ const viewOf = ({ route, arrival, trip, current }: Guided, words: GuidanceWords,
 
 const guidanceViewOf = (directions: Directions, words: GuidanceWords, clock: Clock): GuidanceView | undefined =>
   directions.kind === 'routed' && directions.guidance?.kind === 'guided'
-    ? viewOf({ ...directions.guidance, trip: directions.trip }, words, clock)
+    ? viewOf({ ...directions.guidance, trip: directions.trip, mode: directions.mode }, words, clock)
     : undefined;
 
-export { type GuidanceWords, guidanceViewOf, type Sign };
+export { type Follow, type GuidanceWords, guidanceViewOf, type Sign };

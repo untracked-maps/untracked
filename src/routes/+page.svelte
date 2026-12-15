@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
+  import type { Map as MapLibreMap } from 'maplibre-gl';
   import {
     BehaviorSubject,
     catchError,
@@ -7,6 +8,7 @@
     defer,
     delay,
     distinctUntilChanged,
+    EMPTY,
     filter,
     first,
     fromEvent,
@@ -42,6 +44,7 @@
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
+  import type { Follow } from '#features/directions/abilities/find-route/ui/components/guidance.presenter';
   import { routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
@@ -254,7 +257,9 @@
       ),
       map(([, zoom]) => zoom)
     ),
-    interruptions: defer(() => merge(stopsByVisitor(views), sheetOpened(), entries, kindChoices, pageLeft())),
+    interruptions: defer(() =>
+      merge(stopsByVisitor(views), sheetOpened(), entries, kindChoices, pageLeft(), guidanceAsked.pipe(filter(Boolean)))
+    ),
     openings
   });
 
@@ -962,7 +967,11 @@
 
   const guidancePasses = new Subject<number>();
 
-  const guidanceFrames = new Subject<readonly [TripPoint, TripPoint]>();
+  const guidanceFollows = new Subject<Follow>();
+
+  const guidanceRecentres = new Subject<void>();
+
+  const guidanceDrifts = new BehaviorSubject<boolean>(false);
 
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
@@ -1184,7 +1193,16 @@
     typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
   > => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte');
 
-  const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routesOnMap.pipe(
+  const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routing.pipe(
+    first(({ kind }) => kind === 'routed'),
+    switchMap(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter')),
+    switchMap(({ routesOnMapOf, sameRoutesOnMap }) =>
+      routing.pipe(
+        filter((shown) => !isGuided(shown)),
+        map(routesOnMapOf),
+        distinctUntilChanged(sameRoutesOnMap)
+      )
+    ),
     filter((routes) => routes !== undefined),
     map(routePointsOf),
     switchMap(async (points) => {
@@ -1193,9 +1211,25 @@
     })
   );
 
-  const guidanceFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = guidanceFrames.pipe(
-    distinctUntilChanged((before, after) => JSON.stringify(before) === JSON.stringify(after))
-  );
+  const guidanceOnMap = (mapLibre: MapLibreMap): Observable<unknown> =>
+    guiding.pipe(
+      distinctUntilChanged(),
+      switchMap((on) =>
+        on
+          ? defer(() => import('#features/directions/abilities/find-route/ui/components/guidance-overlay')).pipe(
+              switchMap(({ guidanceOverlay }) =>
+                guidanceOverlay({
+                  follows: guidanceFollows.pipe(
+                    distinctUntilChanged((before, after) => JSON.stringify(before) === JSON.stringify(after))
+                  ),
+                  recentres: guidanceRecentres,
+                  onDrift: (drifted): void => guidanceDrifts.next(drifted)
+                })(mapLibre)
+              )
+            )
+          : EMPTY
+      )
+    );
 
   const guidanceLeft: Observable<readonly [TripPoint, ...TripPoint[]]> = guiding.pipe(
     pairwise(),
@@ -1327,7 +1361,9 @@
           closings={data.closing.of('guidance').closings}
           barClosable={data.closing.of('guidance bar')}
           onBarHeight={data.sheetHeights.of('guidance')}
-          onFrame={(points): void => guidanceFrames.next(points)}
+          onFollow={(follow): void => guidanceFollows.next(follow)}
+          drifted={guidanceDrifts}
+          onRecentre={(): void => guidanceRecentres.next()}
         />
       {/await}
     {:else if $directing}
@@ -1666,13 +1702,14 @@
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
           viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceFramed, guidanceLeft)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft)
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),
         layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
+        guidanceOnMap,
         routeBubblesOverlay(routing, chooseRoute, (step): void => stepFrames.next(step)),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
