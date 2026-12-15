@@ -24,10 +24,10 @@
   };
 
   const NONE: Readonly<Record<Mode, () => string>> = {
-    walk: () => m.directions_none_walk(),
-    bike: () => m.directions_none_bike(),
-    transit: () => m.directions_none_transit(),
-    car: () => m.directions_none_car()
+    walk: m.directions_none_walk,
+    bike: m.directions_none_bike,
+    transit: m.directions_none_transit,
+    car: m.directions_none_car
   };
 </script>
 
