@@ -1,7 +1,8 @@
 import type { Directions } from '../../domain/find-route';
-import type { Turn } from '../../domain/itinerary';
+import type { Itinerary, Turn } from '../../domain/itinerary';
 import type { Compared } from '../../domain/route-choice';
 import { durationText, lengthText, type Words } from './directions.presenter';
+import { routeAheadOf } from './route-ahead';
 import type { RoutesOnMap } from './route-layers';
 
 type ChoiceWords = Words & {
@@ -50,12 +51,17 @@ const othersOf = (directions: Directions, words: ChoiceWords, locale: string): r
       }))
     : [];
 
+type RoutedDirections = Extract<Directions, { readonly kind: 'routed' }>;
+
+const chosenOnMap = ({ guidance, trip }: RoutedDirections, chosen: Itinerary): Itinerary =>
+  guidance?.kind === 'guided' ? routeAheadOf(chosen, trip, guidance.current) : chosen;
+
 const routesOnMapOf = (directions: Directions): RoutesOnMap | undefined => {
   const chosen = directions.kind === 'routed' ? directions.routes[directions.mode] : undefined;
   return directions.kind !== 'routed' || chosen === undefined
     ? undefined
     : {
-        chosen,
+        chosen: chosenOnMap(directions, chosen),
         others: directions.guidance?.kind === 'guided' ? [] : directions.others.map(({ rank, route }) => ({ rank, route })),
         ...(directions.step === undefined ? {} : { step: directions.step })
       };
