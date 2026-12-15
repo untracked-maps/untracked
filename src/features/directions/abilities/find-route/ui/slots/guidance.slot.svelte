@@ -82,7 +82,7 @@
     {#if view.panel.next !== undefined}
       <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
     {/if}
-    <GuidancePasses current={view.current} first={view.first} last={view.last} {onPass} />
+    <GuidancePasses current={view.current} first={view.first} last={view.last} arrived={view.arrived} {onPass} />
   </section>
   <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
     {#if $drifted}

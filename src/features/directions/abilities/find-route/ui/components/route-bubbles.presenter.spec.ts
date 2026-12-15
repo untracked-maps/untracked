@@ -147,7 +147,11 @@ describe('the bubbles of the routes', () => {
 describe('the bubbles during the guidance', () => {
   it('are absent once guided', () => {
     expect(
-      bubblesOf({ ...routed(STAIRS), guidance: { kind: 'guided', route: STAIRS, arrival: DEPARTURE, current: 0 } }, WORDS, 'fr')
+      bubblesOf(
+        { ...routed(STAIRS), guidance: { kind: 'guided', route: STAIRS, arrival: DEPARTURE, current: 0, arrived: false } },
+        WORDS,
+        'fr'
+      )
     ).toEqual([]);
   });
 

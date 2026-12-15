@@ -1,6 +1,6 @@
 import type { Directions } from '../../domain/find-route';
 import { lengthText } from './directions.presenter';
-import { type GuidanceWords, NOW_UNDER_METRES, wordedOf } from './guidance.presenter';
+import { type GuidanceWords, NOW_UNDER_METRES, shownOf, wordedOf } from './guidance.presenter';
 
 type SpokenWords = GuidanceWords & {
   readonly spokenIn: (distance: string, instruction: string) => string;
@@ -15,14 +15,13 @@ const spokenOf = (directions: Directions, words: SpokenWords, locale: string): S
   if (directions.kind !== 'routed' || directions.guidance?.kind !== 'guided') {
     return undefined;
   }
-  const { route, current, arrival } = directions.guidance;
-  const manoeuvres = wordedOf(route, directions.trip, words);
-  const { metres, instruction } = manoeuvres[current] ?? manoeuvres[0];
+  const { route, current, arrival, arrived } = directions.guidance;
+  const { metres, instruction } = shownOf(wordedOf(route, directions.trip, words), current);
   return {
     started: arrival.getTime(),
     current,
     sentence:
-      metres < NOW_UNDER_METRES
+      arrived || metres < NOW_UNDER_METRES
         ? words.spokenNow(instruction)
         : words.spokenIn(lengthText(metres, locale, 'long'), lowered(instruction, locale))
   };

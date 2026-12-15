@@ -2114,22 +2114,6 @@
 - And the visitor goes back to the previous step
 - Then the guidance is at the manoeuvre "left"
 
-### Scenario: The visitor cannot pass beyond the arrival
-
-- Given the visitor stands at longitude 2.3499 and latitude 48.853
-- And the routes on foot turn:
-  | turn | metres |
-  | depart | 350 |
-  | left | 1240 |
-  | right | 20 |
-- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
-- And the visitor starts the guidance
-- And the visitor passes to the next step
-- And the visitor passes to the next step
-- And the visitor passes to the next step
-- And the visitor goes back to the previous step
-- Then the guidance is at the manoeuvre "right"
-
 ### Scenario: The stop is a step of its own
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
@@ -2157,3 +2141,83 @@
 - And the visitor finishes the guidance
 - And the visitor starts the guidance
 - Then the guidance is at the manoeuvre "left"
+
+## Rule: The visitor confirms the arrival, never the guidance on its own
+
+### Scenario: The visitor has not arrived at the last step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- Then the guidance is at the manoeuvre "arrival"
+- And the visitor has not arrived
+
+### Scenario: The visitor confirms the arrival at the last step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor confirms the arrival
+- Then the visitor has arrived
+
+### Scenario: Going back after the arrival undoes it
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor confirms the arrival
+- And the visitor goes back to the previous step
+- Then the visitor has not arrived
+
+### Scenario: The visitor cannot pass beyond the arrival
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor confirms the arrival
+- And the visitor confirms the arrival
+- And the visitor goes back to the previous step
+- Then the guidance is at the manoeuvre "arrival"
+
+### Scenario: Passing the stop leads to the last step, not to the arrival
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Café des Arts" at longitude 2.355 and latitude 48.857
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- Then the guidance is at the manoeuvre "arrival"
+- And the visitor has not arrived

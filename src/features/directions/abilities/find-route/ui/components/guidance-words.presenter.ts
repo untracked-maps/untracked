@@ -12,6 +12,7 @@ const guidanceWords: SpokenWords = {
   stopAt,
   position,
   now: () => m.guidance_now(),
+  arrived: () => m.guidance_arrived(),
   spokenIn: (distance, instruction) => m.guidance_spoken_in({ distance, instruction }),
   spokenNow: (instruction) => m.guidance_spoken_now({ instruction })
 };

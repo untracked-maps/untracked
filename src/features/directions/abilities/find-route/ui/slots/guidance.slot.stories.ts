@@ -11,6 +11,8 @@ const B = { longitude: 2.355, latitude: 48.85 };
 const C = { longitude: 2.355, latitude: 48.86 };
 const LUNE = { longitude: 2.36, latitude: 48.86 };
 
+const FORWARD = /Next step|Confirm arrival/v;
+
 const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Boulangerie Lune', at: LUNE } };
 
 const DEPARTURE = new Date('2026-12-07T12:00:00Z');
@@ -37,7 +39,7 @@ const guided = (route: Itinerary = TURNING, current = 0): Directions => ({
   routes: { walk: route },
   fastest: false,
   others: [],
-  guidance: { kind: 'guided', route, arrival: ARRIVAL, current }
+  guidance: { kind: 'guided', route, arrival: ARRIVAL, current, arrived: current > 2 }
 });
 
 const meta: Meta<typeof Guidance> = {
@@ -241,10 +243,54 @@ export const GreysThePreviousStepOnTheFirst: Story = {
   }
 };
 
-export const GreysTheNextStepOnTheArrival: Story = {
+export const AsksToConfirmTheArrivalOnTheLastStep: Story = {
   args: { directions: of(guided(TURNING, 2)) },
   play: async () => {
-    await expect(screen.getByRole('button', { name: 'Next step' })).toHaveAttribute('aria-disabled', 'true');
+    await expect(screen.getByRole('button', { name: 'Confirm arrival' })).toBeEnabled();
+  }
+};
+
+const confirmed: number[] = [];
+
+export const ConfirmsTheArrival: Story = {
+  args: {
+    directions: of(guided(TURNING, 2)),
+    onPass: (asked: number): void => {
+      confirmed.push(asked);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm arrival' }));
+    expect(confirmed).toEqual([3]);
+  }
+};
+
+export const ShowsTheArrival: Story = {
+  args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('Arrived Boulangerie Lune');
+  }
+};
+
+export const HasNoNextStepOnceArrived: Story = {
+  args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: FORWARD })).not.toBeInTheDocument();
+  }
+};
+
+const undone: number[] = [];
+
+export const UndoesTheArrival: Story = {
+  args: {
+    directions: of(guided(TURNING, 3)),
+    onPass: (asked: number): void => {
+      undone.push(asked);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Previous step' }));
+    expect(undone).toEqual([2]);
   }
 };
 

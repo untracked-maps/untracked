@@ -57,3 +57,15 @@ Then('the guidance is at the manoeuvre {string}', function theGuidanceIsAtTheMan
   const { route, current } = guidedOf(this);
   assert.equal(manoeuvresOf(route, routed(this).trip)[current]?.sign, sign);
 });
+
+When('the visitor confirms the arrival', function theVisitorConfirmsTheArrival(this: FindRouteWorld) {
+  this.passes.next(guidedOf(this).current + 1);
+});
+
+Then('the visitor has arrived', function theVisitorHasArrived(this: FindRouteWorld) {
+  assert.equal(guidedOf(this).arrived, true);
+});
+
+Then('the visitor has not arrived', function theVisitorHasNotArrived(this: FindRouteWorld) {
+  assert.equal(guidedOf(this).arrived, false);
+});

@@ -1065,6 +1065,9 @@
 
   const guiding: Observable<boolean> = routing.pipe(map(isGuided), distinctUntilChanged());
 
+  const isOnTheWay = (shown: Directions): boolean =>
+    shown.kind === 'routed' && shown.guidance?.kind === 'guided' && !shown.guidance.arrived;
+
   const kindOnMap = $derived(searchOnMap(kindSearch, directing));
 
   const fieldSearch = $derived(
@@ -1284,7 +1287,9 @@
     guidanceAsked.next(true);
   };
 
-  const screenKeptOn: Observable<never> = guiding.pipe(
+  const screenKeptOn: Observable<never> = routing.pipe(
+    map(isOnTheWay),
+    distinctUntilChanged(),
     switchMap((on) =>
       on
         ? defer(() => import('#features/directions/implementation/browser/screen-awake')).pipe(

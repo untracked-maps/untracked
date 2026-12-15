@@ -5,10 +5,11 @@
     readonly current: number;
     readonly first: boolean;
     readonly last: boolean;
+    readonly arrived: boolean;
     readonly onPass: (step: number) => void;
   };
 
-  const { current, first, last, onPass }: Props = $props();
+  const { current, first, last, arrived, onPass }: Props = $props();
 </script>
 
 {#snippet pass(step: number, ended: boolean, label: string, path: string)}
@@ -22,7 +23,9 @@
   <p>{m.guidance_manual()}</p>
   <div class="passes">
     {@render pass(current - 1, first, m.guidance_previous_step(), 'M15 5l-7 7 7 7')}
-    {@render pass(current + 1, last, m.guidance_next_step(), 'M9 5l7 7-7 7')}
+    {#if !arrived}
+      {@render pass(current + 1, false, last ? m.guidance_confirm_arrival() : m.guidance_next_step(), 'M9 5l7 7-7 7')}
+    {/if}
   </div>
 </div>
 
@@ -44,7 +47,8 @@
 
   .passes {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     gap: var(--space-2);
   }
 

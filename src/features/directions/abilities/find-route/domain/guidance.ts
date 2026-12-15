@@ -5,7 +5,13 @@ import type { Trip } from './trip';
 
 type Guidance =
   | { readonly kind: 'ready' }
-  | { readonly kind: 'guided'; readonly route: Itinerary; readonly arrival: Date; readonly current: number };
+  | {
+      readonly kind: 'guided';
+      readonly route: Itinerary;
+      readonly arrival: Date;
+      readonly current: number;
+      readonly arrived: boolean;
+    };
 
 type Started = { readonly at: Date; readonly asked: number };
 
@@ -23,12 +29,17 @@ const guidable = ({ trip, mode }: Guidable, route: Itinerary): boolean =>
   GUIDED_MODES.includes(mode) &&
   route.legs.every(({ rental }) => rental === undefined);
 
-const guidedFrom = (route: Itinerary, trip: Trip, { at, asked }: Started): Guidance => ({
-  kind: 'guided',
-  route,
-  arrival: new Date(at.getTime() + route.arrival.getTime() - route.departure.getTime()),
-  current: Math.min(Math.max(asked, 0), manoeuvresOf(route, trip).length - 1)
-});
+const guidedFrom = (route: Itinerary, trip: Trip, { at, asked }: Started): Guidance => {
+  const steps = manoeuvresOf(route, trip).length;
+  const current = Math.min(Math.max(asked, 0), steps);
+  return {
+    kind: 'guided',
+    route,
+    arrival: new Date(at.getTime() + route.arrival.getTime() - route.departure.getTime()),
+    current,
+    arrived: current === steps
+  };
+};
 
 const guidanceOf = (shown: Guidable, started: Started | undefined): { readonly guidance?: Guidance } => {
   const { route } = shown;

@@ -22,11 +22,11 @@ const words: GuidanceWords = {
   arrivalAt: (destination) => `arrival at ${destination}`,
   stopAt: (stop) => `stop at ${stop}`,
   position: () => 'your position',
-  now: () => 'now'
+  now: () => 'now',
+  arrived: () => 'arrived'
 };
 
 const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: D } };
-
 const WITH_STOP: Trip = { ...TRIP, via: { kind: 'point', name: 'Arts', at: C } };
 
 const step = (turn: Step['turn'], distance: number, at: Coordinates): Step => ({ turn, distance, at });
@@ -48,7 +48,7 @@ const route = (legs: Itinerary['legs'], minutes = 14, extra: Partial<Itinerary> 
 const TURNING = route([leg([step('depart', 350, A), step('left', 1240, B), step('right', 20, C)])]);
 
 const guided = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
-  guidance: { kind: 'guided', route: walk, arrival: new Date(STARTED.getTime() + 14 * MINUTE), current: 0 },
+  guidance: { kind: 'guided', route: walk, arrival: new Date(STARTED.getTime() + 14 * MINUTE), current: 0, arrived: false },
   routes: { walk },
   trip,
   kind: 'routed',
