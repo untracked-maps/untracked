@@ -133,7 +133,7 @@ describe('the guidance asked where it cannot be given', () => {
     expect(guidanceOf({ found: false, guides: of(true) })).toBeUndefined();
   });
 
-  it('does not start while the visitor is located', () => {
+  it('does not start while the visitor is being located', () => {
     const fromHere: Trip = { ...TO_BAKERY, from: { kind: 'position' } };
     expect(shownOf({ asked: { trip: fromHere }, guides: of(true), lost: true })?.kind).toBe('locating');
   });

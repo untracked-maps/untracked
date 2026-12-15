@@ -23,7 +23,7 @@ describe('the words of the guidance', () => {
   });
 });
 
-describe('the words of the guidance at the end', () => {
+describe('the words of the places, the moment and the route left', () => {
   it('arrive at a place', () => {
     expect(guidanceWords.arrivalAt('Moon Bakery')).toBe('Arrive at Moon Bakery');
   });

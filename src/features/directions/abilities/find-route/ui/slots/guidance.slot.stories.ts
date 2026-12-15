@@ -453,7 +453,7 @@ export const AsksForNewRoute: Story = {
   }
 };
 
-export const GreysTheNewRouteWhileAsking: Story = {
+export const MarksTheNewRouteUnavailableWhileAsking: Story = {
   args: { directions: of(left('asking')) },
   play: async () => {
     await expect(screen.getByRole('button', { name: 'New route' })).toHaveAttribute('aria-disabled', 'true');
@@ -497,7 +497,7 @@ export const OffersToTryAgain: Story = {
   }
 };
 
-export const SaysTheGuidanceIsPassedByHandOnTheRoute: Story = {
+export const ShowsNoDeviationBandOnTheRoute: Story = {
   play: async () => {
     await expect(screen.queryByRole('status')).not.toBeInTheDocument();
   }
