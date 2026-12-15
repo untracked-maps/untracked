@@ -23,16 +23,24 @@ const ROUNDED_METRES = 10;
 
 const durationText = (route: Itinerary, words: Words): string => durationIn(minutesOf(route), words);
 
-const lengthIn = (locale: string, unit: 'meter' | 'kilometer', value: number, digits: number): string =>
-  value.toLocaleString(locale, { style: 'unit', unit, minimumFractionDigits: digits, maximumFractionDigits: digits });
+const lengthIn =
+  (locale: string) =>
+  (unit: 'meter' | 'kilometer', value: number, digits: number): string =>
+    value.toLocaleString(locale, {
+      style: 'unit',
+      unit,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
 
 const lengthText = (metres: number, locale: string): string => {
+  const length = lengthIn(locale);
   if (metres < METRES_UP_TO) {
-    return lengthIn(locale, 'meter', Math.round(metres / ROUNDED_METRES) * ROUNDED_METRES, 0);
+    return length('meter', Math.round(metres / ROUNDED_METRES) * ROUNDED_METRES, 0);
   }
   return metres < TENTHS_UP_TO
-    ? lengthIn(locale, 'kilometer', metres / METRES_PER_KILOMETRE, 1)
-    : lengthIn(locale, 'kilometer', Math.round(metres / METRES_PER_KILOMETRE), 0);
+    ? length('kilometer', metres / METRES_PER_KILOMETRE, 1)
+    : length('kilometer', Math.round(metres / METRES_PER_KILOMETRE), 0);
 };
 
 const durationOf = (directions: Directions, mode: Mode, words: Words): string | undefined => {
