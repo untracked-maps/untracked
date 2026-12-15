@@ -145,8 +145,16 @@ describe('the guidance once started', () => {
     expect(guidanceOf({ guides: of(true), passes: of(-1) })).toMatchObject({ current: 0 });
   });
 
-  it('stays on the arrival when the visitor passes beyond it', () => {
-    expect(guidanceOf({ guides: of(true), passes: of(5) })).toMatchObject({ current: 1 });
+  it('has not arrived before the visitor confirms it', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(1) })).toMatchObject({ arrived: false });
+  });
+
+  it('arrives when the visitor passes beyond the last step', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(2) })).toMatchObject({ arrived: true });
+  });
+
+  it('goes no further than the arrival', () => {
+    expect(guidanceOf({ guides: of(true), passes: of(5) })).toMatchObject({ current: 2 });
   });
 
   it('starts again at the first step', () => {

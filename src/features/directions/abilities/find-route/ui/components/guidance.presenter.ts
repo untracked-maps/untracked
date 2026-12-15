@@ -15,6 +15,7 @@ type GuidanceWords = DurationWords & {
   readonly stopAt: (stop: string) => string;
   readonly position: () => string;
   readonly now: () => string;
+  readonly arrived: () => string;
 };
 
 type Clock = { readonly locale: string; readonly timeZone: string };
@@ -41,6 +42,7 @@ type GuidanceView = {
   readonly current: number;
   readonly first: boolean;
   readonly last: boolean;
+  readonly arrived: boolean;
   readonly steps: readonly Line[];
   readonly follow: Follow;
   readonly arrival: string;
@@ -101,24 +103,42 @@ type Guided = {
   readonly arrival: Date;
   readonly trip: Trip;
   readonly current: number;
+  readonly arrived: boolean;
   readonly mode: Mode;
 };
 
-const viewOf = ({ route, arrival, trip, current, mode }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
+const shownOf = (manoeuvres: readonly [Worded, ...Worded[]], current: number): Worded =>
+  manoeuvres.reduce((shown, manoeuvre, index) => (index <= current ? manoeuvre : shown));
+
+const panelOf = (manoeuvres: readonly [Worded, ...Worded[]], guided: Guided, words: GuidanceWords, locale: string): Panel => {
+  const shown = shownOf(manoeuvres, guided.current);
+  return guided.arrived
+    ? {
+        sign: 'arrival',
+        distance: words.arrived(),
+        instruction: nameOf(guided.trip.to, words.position()),
+        next: undefined
+      }
+    : {
+        sign: shown.sign,
+        distance: distanceText(shown.metres, words, locale),
+        instruction: shown.instruction,
+        next: manoeuvres[guided.current + 1]?.instruction
+      };
+};
+
+const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
+  const { route, arrival, trip, current, arrived, mode } = guided;
   const manoeuvres = wordedOf(route, trip, words);
-  const shown = manoeuvres[current] ?? manoeuvres[0];
+  const shown = shownOf(manoeuvres, current);
   return {
-    panel: {
-      sign: shown.sign,
-      distance: distanceText(shown.metres, words, clock.locale),
-      instruction: shown.instruction,
-      next: manoeuvres[current + 1]?.instruction
-    },
+    panel: panelOf(manoeuvres, guided, words, clock.locale),
     current,
     first: current === 0,
     last: current === manoeuvres.length - 1,
+    arrived,
     steps: manoeuvres.map(lineOf(clock.locale, current)),
-    follow: { at: shown.from, heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
+    follow: { at: arrived ? shown.at : shown.from, heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
     distance: lengthText(route.distance, clock.locale)
@@ -130,4 +150,4 @@ const guidanceViewOf = (directions: Directions, words: GuidanceWords, clock: Clo
     ? viewOf({ ...directions.guidance, trip: directions.trip, mode: directions.mode }, words, clock)
     : undefined;
 
-export { type Follow, type GuidanceWords, guidanceViewOf, NOW_UNDER_METRES, type Sign, wordedOf };
+export { type Follow, type GuidanceWords, guidanceViewOf, NOW_UNDER_METRES, type Sign, shownOf, wordedOf };

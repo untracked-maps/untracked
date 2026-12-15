@@ -3,6 +3,7 @@ import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
+import type { Trip } from '../../domain/trip';
 import { type GuidanceWords, guidanceViewOf } from './guidance.presenter';
 
 type GuidanceView = NonNullable<ReturnType<typeof guidanceViewOf>>;
@@ -22,7 +23,8 @@ const words: GuidanceWords = {
   arrivalAt: (destination) => `arrival at ${destination}`,
   stopAt: (stop) => `stop at ${stop}`,
   position: said('you'),
-  now: said('now')
+  now: said('now'),
+  arrived: said('arrived')
 };
 
 const WALK: Itinerary = {
@@ -42,17 +44,24 @@ const WALK: Itinerary = {
   ]
 };
 
-const passedTo = (current: number, mode: Mode = 'walk', route: Itinerary = WALK): GuidanceView | undefined => {
+const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } };
+
+const passedTo = (
+  current: number,
+  mode: Mode = 'walk',
+  route: Itinerary = WALK,
+  trip: Trip = TRIP
+): GuidanceView | undefined => {
   const directions: Directions = {
     kind: 'routed',
-    trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } },
+    trip,
     mode,
     routes: { [mode]: route },
     others: [],
     fastest: false,
     bike: 'regular',
     lineKinds: LINE_KINDS,
-    guidance: { kind: 'guided', route, arrival: LEFT_AT, current }
+    guidance: { kind: 'guided', route, arrival: LEFT_AT, current, arrived: current > 2 }
   };
   return guidanceViewOf(directions, words, { locale: 'en', timeZone: 'UTC' });
 };
@@ -90,8 +99,48 @@ describe('a step of the guidance passed by hand', () => {
     expect(passedTo(1)?.current).toBe(1);
   });
 
-  it('shows the first manoeuvre when the step chosen is not on the route', () => {
-    expect(passedTo(9)?.panel.instruction).toBe('left');
+  it('shows the first manoeuvre when the step chosen is before the route', () => {
+    expect(passedTo(-1)?.panel.instruction).toBe('left');
+  });
+});
+
+describe('the arrival confirmed by the visitor', () => {
+  it('tells the visitor has arrived', () => {
+    expect(passedTo(3)?.panel.distance).toBe('arrived');
+  });
+
+  it('names the destination reached', () => {
+    expect(passedTo(3)?.panel.instruction).toBe('Lune');
+  });
+
+  it('shows the sign of the arrival', () => {
+    expect(passedTo(3)?.panel.sign).toBe('arrival');
+  });
+
+  it('tells no manoeuvre after it', () => {
+    expect(passedTo(3)?.panel.next).toBeUndefined();
+  });
+
+  it('puts the arrow on the destination', () => {
+    expect(passedTo(3)?.follow.at).toEqual(LUNE);
+  });
+
+  it('greys every step', () => {
+    expect(passedTo(3)?.steps.map(({ progress }) => progress)).toEqual(['done', 'done', 'done']);
+  });
+
+  it('takes the next step away', () => {
+    expect(passedTo(3)?.arrived).toBe(true);
+  });
+
+  it('is not asked at a stop', () => {
+    const stopping: Itinerary = { ...WALK, stop: { at: LEFT, after: 1, resumes: LEFT_AT } };
+    const via: Trip = { ...TRIP, via: { kind: 'point', name: 'Arts', at: LEFT } };
+    expect(passedTo(2, 'walk', stopping, via)?.last).toBe(false);
+  });
+
+  it('is not told before it is confirmed', () => {
+    expect(passedTo(2)?.arrived).toBe(false);
   });
 });
 
