@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
@@ -41,17 +42,17 @@ const WALK: Itinerary = {
   ]
 };
 
-const passedTo = (current: number): GuidanceView | undefined => {
+const passedTo = (current: number, mode: Mode = 'walk', route: Itinerary = WALK): GuidanceView | undefined => {
   const directions: Directions = {
     kind: 'routed',
     trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: LUNE } },
-    mode: 'walk',
-    routes: { walk: WALK },
+    mode,
+    routes: { [mode]: route },
     others: [],
     fastest: false,
     bike: 'regular',
     lineKinds: LINE_KINDS,
-    guidance: { kind: 'guided', route: WALK, arrival: LEFT_AT, current }
+    guidance: { kind: 'guided', route, arrival: LEFT_AT, current }
   };
   return guidanceViewOf(directions, words, { locale: 'en', timeZone: 'UTC' });
 };
@@ -69,8 +70,16 @@ describe('a step of the guidance passed by hand', () => {
     expect(passedTo(1)?.panel.next).toBe('arrival at Lune');
   });
 
-  it('frames the step chosen', () => {
-    expect(passedTo(1)?.framed).toEqual([LEFT, RIGHT]);
+  it('puts the arrow where the step chosen starts', () => {
+    expect(passedTo(1)?.follow.at).toEqual(LEFT);
+  });
+
+  it('turns towards the turn of the step chosen', () => {
+    expect(passedTo(1)?.follow.heading).toBeCloseTo(0);
+  });
+
+  it('turns east on a step to the east', () => {
+    expect(passedTo(2)?.follow.heading).toBeCloseTo(90);
   });
 
   it('marks the steps before it done and the steps after it coming', () => {
@@ -101,5 +110,30 @@ describe('the ends of the steps passed by hand', () => {
 
   it('are not the last step before the arrival', () => {
     expect(passedTo(1)?.last).toBe(false);
+  });
+});
+
+describe('the closeness of the map during the guidance', () => {
+  it('comes close on foot', () => {
+    expect(passedTo(0)?.follow.zoom).toBe(17.6);
+  });
+
+  it('comes less close by bike', () => {
+    expect(passedTo(0, 'bike')?.follow.zoom).toBe(17);
+  });
+
+  it('comes less close still by car', () => {
+    expect(passedTo(0, 'car')?.follow.zoom).toBe(16.3);
+  });
+});
+
+const ACROSS: Itinerary = {
+  ...WALK,
+  legs: [{ mode: 'walk', path: [START, LUNE], steps: [{ turn: 'depart', distance: 1300, at: START }] }]
+};
+
+describe('the way of a step across the streets', () => {
+  it('turns the map north-east, the degrees of longitude shrunk by the latitude', () => {
+    expect(passedTo(0, 'walk', ACROSS)?.follow.heading).toBeCloseTo(33.3, 1);
   });
 });

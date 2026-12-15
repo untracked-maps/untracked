@@ -46,6 +46,7 @@ const meta: Meta<typeof Guidance> = {
     directions: of(guided()),
     onFinish: (): void => undefined,
     onPass: (): void => undefined,
+    onRecentre: (): void => undefined,
     timeZone: 'Europe/Paris',
     locale: 'en'
   },
@@ -142,7 +143,7 @@ export const SaysTheGuidanceIsSimulated: Story = {
   play: async () => {
     await userEvent.click(grip());
     await expect(bar()).toHaveTextContent(
-      'Guidance simulated for the trial: the steps move on when you pass them, not with your position. The arrival time is the one planned at the start.'
+      'Guidance simulated for the trial: the arrow moves on when you pass the steps, not with your position. The arrival time is the one planned at the start.'
     );
   }
 };
@@ -187,16 +188,44 @@ export const ShowsNothingWithoutGuidance: Story = {
   }
 };
 
-const frames: (readonly [unknown, unknown])[] = [];
+const follows: unknown[] = [];
 
-export const FramesTheStepUnderWay: Story = {
+export const FollowsTheStepUnderWay: Story = {
   args: {
-    onFrame: (points: readonly [unknown, unknown]): void => {
-      frames.push(points);
+    onFollow: (follow: { readonly at: unknown }): void => {
+      follows.push(follow.at);
     }
   },
   play: async () => {
-    await waitFor(() => expect(frames.at(-1)).toEqual([A, B]));
+    await waitFor(() => expect(follows.at(-1)).toEqual(A));
+  }
+};
+
+export const HidesTheRecentringWhileTheMapFollows: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Re-centre' })).not.toBeInTheDocument();
+  }
+};
+
+export const OffersToRecentreOnceTheMapMoved: Story = {
+  args: { drifted: of(true) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Re-centre' })).toBeVisible();
+  }
+};
+
+const recentres: unknown[] = [];
+
+export const RecentresTheMapWhenAsked: Story = {
+  args: {
+    drifted: of(true),
+    onRecentre: (): void => {
+      recentres.push('recentred');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Re-centre' }));
+    expect(recentres).toEqual(['recentred']);
   }
 };
 

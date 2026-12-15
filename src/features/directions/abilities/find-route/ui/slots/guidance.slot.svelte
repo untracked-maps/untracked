@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { NEVER, type Observable } from 'rxjs';
+  import { NEVER, type Observable, of } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import RaisableBar from '#libraries/design/raisable-bar.svelte';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
-  import type { Coordinates } from '../../domain/trip';
-  import { guidanceViewOf, type Sign } from '../components/guidance.presenter';
+  import { type Follow, guidanceViewOf, type Sign } from '../components/guidance.presenter';
   import GuidancePasses from '../components/guidance-passes.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
 
@@ -19,7 +18,9 @@
     readonly closings?: Observable<unknown>;
     readonly barClosable?: Closable;
     readonly onBarHeight?: (height: number) => void;
-    readonly onFrame?: (points: readonly [Coordinates, Coordinates]) => void;
+    readonly onFollow?: (follow: Follow) => void;
+    readonly drifted?: Observable<boolean>;
+    readonly onRecentre: () => void;
     readonly locale?: string;
   };
 
@@ -31,7 +32,9 @@
     closings = NEVER,
     barClosable = NEVER_ASKED,
     onBarHeight,
-    onFrame,
+    onFollow,
+    drifted = of(false),
+    onRecentre,
     locale = getLocale()
   }: Props = $props();
 
@@ -39,11 +42,11 @@
 
   const view = $derived(guidanceViewOf($directions, guidanceWords, { locale, timeZone }));
 
-  const framed = $derived(view?.framed);
+  const follow = $derived(view?.follow);
 
   $effect(() => {
-    if (framed !== undefined) {
-      onFrame?.(framed);
+    if (follow !== undefined) {
+      onFollow?.(follow);
     }
   });
 
@@ -76,6 +79,12 @@
     <GuidancePasses current={view.current} first={view.first} last={view.last} {onPass} />
   </section>
   <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
+    {#if $drifted}
+      <button type="button" class="recentre" onclick={onRecentre}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 19 20l-7-4-7 4z" /></svg>
+        <span>{m.guidance_recentre()}</span>
+      </button>
+    {/if}
     <p class="figures">
       <span><strong>{view.arrival}</strong> <span>{m.guidance_arrival_unit()}</span></span>
       <span><strong>{view.duration}</strong></span>
@@ -174,6 +183,7 @@
     font-weight: 700;
   }
 
+  .recentre:focus-visible,
   .finish:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -236,6 +246,32 @@
   .simulated {
     font-size: var(--font-size-small);
     color: var(--text-muted);
+  }
+
+  .recentre {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-2));
+    inset-inline-start: 50%;
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    background: var(--surface);
+    border: 0;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-float);
+    translate: -50% 0;
+  }
+
+  .recentre svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentcolor;
   }
 
   .finish {
