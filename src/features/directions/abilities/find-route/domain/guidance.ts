@@ -1,7 +1,8 @@
 import type { Mode } from '../../../domain/mode';
+import type { Guiding, Rerouting } from './guiding';
 import type { Itinerary } from './itinerary';
 import { manoeuvresOf } from './manoeuvres';
-import type { Trip } from './trip';
+import type { Coordinates, Trip } from './trip';
 
 type Guidance =
   | { readonly kind: 'ready' }
@@ -11,9 +12,9 @@ type Guidance =
       readonly arrival: Date;
       readonly current: number;
       readonly arrived: boolean;
+      readonly off?: Coordinates;
+      readonly rerouting?: Rerouting;
     };
-
-type Started = { readonly at: Date; readonly asked: number };
 
 type Guidable = {
   readonly trip: Trip;
@@ -23,30 +24,27 @@ type Guidable = {
 
 const GUIDED_MODES: readonly Mode[] = ['walk', 'bike', 'car'];
 
-const guidable = ({ trip, mode }: Guidable, route: Itinerary): boolean =>
+const guidable = ({ trip, mode }: Omit<Guidable, 'route'>, route: Itinerary): boolean =>
   trip.when === undefined &&
   trip.to.kind !== 'position' &&
   GUIDED_MODES.includes(mode) &&
   route.legs.every(({ rental }) => rental === undefined);
 
-const guidedFrom = (route: Itinerary, trip: Trip, { at, asked }: Started): Guidance => {
-  const steps = manoeuvresOf(route, trip).length;
-  const current = Math.min(Math.max(asked, 0), steps);
-  return {
-    kind: 'guided',
-    route,
-    arrival: new Date(at.getTime() + route.arrival.getTime() - route.departure.getTime()),
-    current,
-    arrived: current === steps
-  };
-};
+const guidedFrom = ({ route, at, asked, ...deviation }: Guiding, trip: Trip): Guidance => ({
+  kind: 'guided',
+  route,
+  arrival: new Date(at.getTime() + route.arrival.getTime() - route.departure.getTime()),
+  current: asked,
+  arrived: asked === manoeuvresOf(route, trip).length,
+  ...deviation
+});
 
-const guidanceOf = (shown: Guidable, started: Started | undefined): { readonly guidance?: Guidance } => {
+const guidanceOf = (shown: Guidable, guiding: Guiding | undefined): { readonly guidance?: Guidance } => {
   const { route } = shown;
   if (route === undefined || !guidable(shown, route)) {
     return {};
   }
-  return { guidance: started === undefined ? { kind: 'ready' } : guidedFrom(route, shown.trip, started) };
+  return { guidance: guiding === undefined ? { kind: 'ready' } : guidedFrom(guiding, shown.trip) };
 };
 
-export { type Guidance, guidanceOf, type Started };
+export { type Guidance, guidable, guidanceOf };

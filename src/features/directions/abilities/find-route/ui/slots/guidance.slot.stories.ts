@@ -145,7 +145,7 @@ export const SaysTheGuidanceIsSimulated: Story = {
   play: async () => {
     await userEvent.click(grip());
     await expect(bar()).toHaveTextContent(
-      'Guidance simulated for the trial: the arrow moves on when you pass the steps, not with your position. The arrival time is the one planned at the start.'
+      'Guidance simulated for the trial: the arrow moves on when you pass the steps, not with your position. The arrival time is the one planned at the last calculation.'
     );
   }
 };
@@ -382,5 +382,123 @@ export const TurnsTheVoiceOn: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voice' }));
     expect(voices.at(-1)).toBe(true);
+  }
+};
+
+const left = (state?: 'asking' | 'down' | 'none'): Directions => {
+  const directions = guided(TURNING, 1);
+  return directions.kind === 'routed' && directions.guidance?.kind === 'guided'
+    ? { ...directions, guidance: { ...directions.guidance, off: B, ...(state === undefined ? {} : { rerouting: state }) } }
+    : directions;
+};
+
+export const OffersToSimulateLeavingTheRoute: Story = {
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.getByRole('button', { name: 'Simulate leaving the route' })).toBeVisible();
+  }
+};
+
+const deviations: string[] = [];
+
+export const SimulatesLeavingTheRoute: Story = {
+  args: {
+    onDeviate: (): void => {
+      deviations.push('left');
+    }
+  },
+  play: async () => {
+    await userEvent.click(grip());
+    await userEvent.click(screen.getByRole('button', { name: 'Simulate leaving the route' }));
+    expect(deviations).toEqual(['left']);
+  }
+};
+
+export const CannotLeaveTheRouteOnceArrived: Story = {
+  args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.queryByRole('button', { name: 'Simulate leaving the route' })).not.toBeInTheDocument();
+  }
+};
+
+export const CannotLeaveTheRouteTwice: Story = {
+  args: { directions: of(left()) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.queryByRole('button', { name: 'Simulate leaving the route' })).not.toBeInTheDocument();
+  }
+};
+
+export const SaysTheVisitorHasLeftTheRoute: Story = {
+  args: { directions: of(left()) },
+  play: async () => {
+    await expect(screen.getByRole('status')).toHaveTextContent('Simulated: you have left the route');
+  }
+};
+
+const reroutes: string[] = [];
+
+const rerouting = {
+  onReroute: (): void => {
+    reroutes.push('asked');
+  }
+};
+
+export const AsksForNewRoute: Story = {
+  args: { directions: of(left()), ...rerouting },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'New route' }));
+    expect(reroutes.at(-1)).toBe('asked');
+  }
+};
+
+export const GreysTheNewRouteWhileAsking: Story = {
+  args: { directions: of(left('asking')) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'New route' })).toHaveAttribute('aria-disabled', 'true');
+  }
+};
+
+const waiting: string[] = [];
+
+export const AsksOnceWhileAsking: Story = {
+  args: {
+    directions: of(left('asking')),
+    onReroute: (): void => {
+      waiting.push('asked');
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'New route' }));
+    expect(waiting).toEqual([]);
+  }
+};
+
+export const SaysTheServiceIsDown: Story = {
+  args: { directions: of(left('down')) },
+  play: async () => {
+    await expect(screen.getByRole('status')).toHaveTextContent('The directions service is not answering');
+  }
+};
+
+export const SaysNoRouteWasFound: Story = {
+  args: { directions: of(left('none')) },
+  play: async () => {
+    await expect(screen.getByRole('status')).toHaveTextContent('No walking route found');
+  }
+};
+
+export const OffersToTryAgain: Story = {
+  args: { directions: of(left('down')), ...rerouting },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(reroutes.at(-1)).toBe('asked');
+  }
+};
+
+export const SaysTheGuidanceIsPassedByHandOnTheRoute: Story = {
+  play: async () => {
+    await expect(screen.queryByRole('status')).not.toBeInTheDocument();
   }
 };

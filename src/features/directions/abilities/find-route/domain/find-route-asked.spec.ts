@@ -29,6 +29,8 @@ const watched = (overrides: Overrides): readonly Directions[] => {
     retries: NEVER,
     guides: NEVER,
     passes: NEVER,
+    deviations: NEVER,
+    reroutes: NEVER,
     ends: NEVER,
     swaps: NEVER,
     modes: NEVER,

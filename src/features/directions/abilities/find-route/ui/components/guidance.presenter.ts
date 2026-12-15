@@ -1,6 +1,7 @@
 import type { Mode } from '../../../../domain/mode';
 import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
+import type { Rerouting } from '../../domain/guiding';
 import { type Itinerary, minutesOf, type Turn } from '../../domain/itinerary';
 import { type Manoeuvre, manoeuvresOf } from '../../domain/manoeuvres';
 import type { Coordinates, Trip } from '../../domain/trip';
@@ -43,6 +44,9 @@ type GuidanceView = {
   readonly first: boolean;
   readonly last: boolean;
   readonly arrived: boolean;
+  readonly off: boolean;
+  readonly rerouting: Rerouting | undefined;
+  readonly mode: Mode;
   readonly steps: readonly Line[];
   readonly follow: Follow;
   readonly arrival: string;
@@ -104,6 +108,8 @@ type Guided = {
   readonly trip: Trip;
   readonly current: number;
   readonly arrived: boolean;
+  readonly off?: Coordinates;
+  readonly rerouting?: Rerouting;
   readonly mode: Mode;
 };
 
@@ -128,7 +134,7 @@ const panelOf = (manoeuvres: readonly [Worded, ...Worded[]], guided: Guided, wor
 };
 
 const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
-  const { route, arrival, trip, current, arrived, mode } = guided;
+  const { route, arrival, trip, current, arrived, off, rerouting, mode } = guided;
   const manoeuvres = wordedOf(route, trip, words);
   const shown = shownOf(manoeuvres, current);
   return {
@@ -137,8 +143,11 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     first: current === 0,
     last: current === manoeuvres.length - 1,
     arrived,
+    off: off !== undefined,
+    rerouting,
+    mode,
     steps: manoeuvres.map(lineOf(clock.locale, current)),
-    follow: { at: arrived ? shown.at : shown.from, heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
+    follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
     distance: lengthText(route.distance, clock.locale)

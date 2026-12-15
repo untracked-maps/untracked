@@ -38,6 +38,8 @@ const ports = (overrides: Partial<FindRoutePorts> = {}): FindRoutePorts => ({
 
 const NO_EDIT = {
   ends: NEVER,
+  deviations: NEVER,
+  reroutes: NEVER,
   swaps: NEVER,
   modes: NEVER,
   bikes: NEVER,

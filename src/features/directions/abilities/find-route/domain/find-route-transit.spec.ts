@@ -71,7 +71,9 @@ const lastOf = (
     stopRemovals: NEVER,
     retries: NEVER,
     guides: NEVER,
-    passes: NEVER
+    passes: NEVER,
+    deviations: NEVER,
+    reroutes: NEVER
   }).subscribe((one) => {
     seen.push(one);
   });

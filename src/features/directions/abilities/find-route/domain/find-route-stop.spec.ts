@@ -21,7 +21,9 @@ const NOTHING_CHOSEN = {
   times: NEVER,
   retries: NEVER,
   guides: NEVER,
-  passes: NEVER
+  passes: NEVER,
+  deviations: NEVER,
+  reroutes: NEVER
 } as const;
 
 const NOW = new Date('2026-12-07T14:00:00Z');
