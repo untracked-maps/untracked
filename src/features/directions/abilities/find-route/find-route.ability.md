@@ -2058,3 +2058,102 @@
 - And the visitor starts the guidance
 - And the visitor opens the page
 - Then the visitor is not guided
+
+## Rule: The visitor passes the steps of the guidance by hand, never by their position
+
+### Scenario: The guidance starts at the first turn
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- Then the guidance is at the manoeuvre "left"
+
+### Scenario: The visitor passes to the next step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- Then the guidance is at the manoeuvre "right"
+
+### Scenario: The visitor goes back to the previous step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor goes back to the previous step
+- Then the guidance is at the manoeuvre "right"
+
+### Scenario: The visitor cannot go back before the first step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor goes back to the previous step
+- Then the guidance is at the manoeuvre "left"
+
+### Scenario: The visitor cannot pass beyond the arrival
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor passes to the next step
+- And the visitor goes back to the previous step
+- Then the guidance is at the manoeuvre "right"
+
+### Scenario: The stop is a step of its own
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Café des Arts" at longitude 2.355 and latitude 48.857
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- Then the guidance is at the manoeuvre "stop"
+
+### Scenario: Starting the guidance again begins at the first step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor finishes the guidance
+- And the visitor starts the guidance
+- Then the guidance is at the manoeuvre "left"

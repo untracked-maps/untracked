@@ -68,7 +68,8 @@ const QUIET = {
   times: NEVER,
   stopRemovals: NEVER,
   retries: NEVER,
-  guides: NEVER
+  guides: NEVER,
+  passes: NEVER
 };
 
 const watched = (service: Service, bikes: Observable<Bike> = of('shared'), trip: TripAsked = TO_BAKERY): Watched => {

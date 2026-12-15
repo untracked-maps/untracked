@@ -28,7 +28,7 @@ const routeOf = (steps: readonly Step[]): Itinerary => ({
 
 const TURNING = routeOf([step('depart', 350, A), step('left', 1240, B), step('right', 20, C)]);
 
-const guided = (route: Itinerary = TURNING): Directions => ({
+const guided = (route: Itinerary = TURNING, current = 0): Directions => ({
   kind: 'routed',
   bike: 'regular',
   lineKinds: ['subway', 'rail', 'tram', 'bus'],
@@ -37,7 +37,7 @@ const guided = (route: Itinerary = TURNING): Directions => ({
   routes: { walk: route },
   fastest: false,
   others: [],
-  guidance: { kind: 'guided', route, arrival: ARRIVAL }
+  guidance: { kind: 'guided', route, arrival: ARRIVAL, current }
 });
 
 const meta: Meta<typeof Guidance> = {
@@ -45,6 +45,7 @@ const meta: Meta<typeof Guidance> = {
   args: {
     directions: of(guided()),
     onFinish: (): void => undefined,
+    onPass: (): void => undefined,
     timeZone: 'Europe/Paris',
     locale: 'en'
   },
@@ -141,7 +142,7 @@ export const SaysTheGuidanceIsSimulated: Story = {
   play: async () => {
     await userEvent.click(grip());
     await expect(bar()).toHaveTextContent(
-      'Guidance simulated for the trial: your position is not followed and the steps do not move on by themselves.'
+      'Guidance simulated for the trial: the steps move on when you pass them, not with your position. The arrival time is the one planned at the start.'
     );
   }
 };
@@ -196,5 +197,65 @@ export const FramesTheStepUnderWay: Story = {
   },
   play: async () => {
     await waitFor(() => expect(frames.at(-1)).toEqual([A, B]));
+  }
+};
+
+export const AsksToPassTheStepsByHand: Story = {
+  play: async () => {
+    await expect(panel()).toHaveTextContent('Simulated guidance: pass the steps by hand');
+  }
+};
+
+export const GreysThePreviousStepOnTheFirst: Story = {
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Previous step' })).toHaveAttribute('aria-disabled', 'true');
+  }
+};
+
+export const GreysTheNextStepOnTheArrival: Story = {
+  args: { directions: of(guided(TURNING, 2)) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Next step' })).toHaveAttribute('aria-disabled', 'true');
+  }
+};
+
+export const ShowsTheStepChosen: Story = {
+  args: { directions: of(guided(TURNING, 1)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('1.2 km Turn right');
+  }
+};
+
+const passed: number[] = [];
+
+const passing = {
+  directions: of(guided(TURNING, 1)),
+  onPass: (asked: number): void => {
+    passed.push(asked);
+  }
+};
+
+export const PassesToTheNextStep: Story = {
+  args: passing,
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Next step' }));
+    expect(passed.at(-1)).toBe(2);
+  }
+};
+
+export const GoesBackToThePreviousStep: Story = {
+  args: passing,
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Previous step' }));
+    expect(passed.at(-1)).toBe(0);
+  }
+};
+
+export const GreysTheStepsDone: Story = {
+  args: { directions: of(guided(TURNING, 1)) },
+  play: async () => {
+    await userEvent.click(grip());
+    const [done] = screen.getAllByRole('listitem');
+    await expect(done).toHaveClass('done');
   }
 };

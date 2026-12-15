@@ -8,11 +8,13 @@
   import type { Directions } from '../../domain/find-route';
   import type { Coordinates } from '../../domain/trip';
   import { guidanceViewOf, type Sign } from '../components/guidance.presenter';
+  import GuidancePasses from '../components/guidance-passes.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
 
   type Props = {
     readonly directions: Observable<Directions>;
     readonly onFinish: () => void;
+    readonly onPass: (step: number) => void;
     readonly timeZone: string;
     readonly closings?: Observable<unknown>;
     readonly barClosable?: Closable;
@@ -24,6 +26,7 @@
   const {
     directions,
     onFinish,
+    onPass,
     timeZone,
     closings = NEVER,
     barClosable = NEVER_ASKED,
@@ -62,7 +65,7 @@
           <path class="arrow" {@attach turned(ANGLES[view.panel.sign])} d="M12 21V6M6.5 11.5 12 6l5.5 5.5" />
         {/if}
       </svg>
-      <p>
+      <p aria-live="polite">
         <strong class="distance">{view.panel.distance}</strong>
         <span class="instruction">{view.panel.instruction}</span>
       </p>
@@ -70,6 +73,7 @@
     {#if view.panel.next !== undefined}
       <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
     {/if}
+    <GuidancePasses current={view.current} first={view.first} last={view.last} {onPass} />
   </section>
   <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
     <p class="figures">
@@ -82,7 +86,7 @@
         <h2 id="guidance-steps">{m.guidance_steps()}</h2>
         <ol>
           {#each view.steps as line, index (index)}
-            <li class={{ current: line.current }} aria-current={line.current ? 'step' : undefined}>
+            <li class={line.progress} aria-current={line.progress === 'current' ? 'step' : undefined}>
               <span>{line.instruction}</span>
               <span class="length">{line.distance}</span>
             </li>
@@ -214,6 +218,10 @@
   .current {
     font-weight: 700;
     color: var(--accent);
+  }
+
+  .done {
+    color: var(--text-muted);
   }
 
   .length {

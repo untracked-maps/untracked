@@ -44,7 +44,8 @@ const watched = (asked: TripAsked, times: readonly (TripTime | undefined)[] = []
     times: of(...times),
     stopRemovals: NEVER,
     retries: NEVER,
-    guides: NEVER
+    guides: NEVER,
+    passes: NEVER
   }).subscribe((shown) => {
     seen.push(shown);
   });

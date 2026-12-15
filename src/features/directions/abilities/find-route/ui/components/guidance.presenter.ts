@@ -25,14 +25,19 @@ type Panel = {
   readonly next: string | undefined;
 };
 
+type Progress = 'done' | 'current' | 'coming';
+
 type Line = {
   readonly instruction: string;
   readonly distance: string;
-  readonly current: boolean;
+  readonly progress: Progress;
 };
 
 type GuidanceView = {
   readonly panel: Panel;
+  readonly current: number;
+  readonly first: boolean;
+  readonly last: boolean;
   readonly steps: readonly Line[];
   readonly framed: readonly [Coordinates, Coordinates];
   readonly arrival: string;
@@ -58,31 +63,41 @@ const wordedOf = (route: Itinerary, trip: Trip, words: GuidanceWords): readonly 
   return [worded(first), ...others.map(worded)];
 };
 
+const progressOf = (index: number, current: number): Progress => {
+  if (index < current) {
+    return 'done';
+  }
+  return index === current ? 'current' : 'coming';
+};
+
 const lineOf =
-  (locale: string) =>
+  (locale: string, current: number) =>
   ({ instruction, metres }: Worded, index: number): Line => ({
     instruction,
     distance: lengthText(metres, locale),
-    current: index === 0
+    progress: progressOf(index, current)
   });
 
 const distanceText = (metres: number, words: GuidanceWords, locale: string): string =>
   metres < NOW_UNDER_METRES ? words.now() : lengthText(metres, locale);
 
-type Guided = { readonly route: Itinerary; readonly arrival: Date; readonly trip: Trip };
+type Guided = { readonly route: Itinerary; readonly arrival: Date; readonly trip: Trip; readonly current: number };
 
-const viewOf = ({ route, arrival, trip }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
+const viewOf = ({ route, arrival, trip, current }: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
   const manoeuvres = wordedOf(route, trip, words);
-  const [first, second] = manoeuvres;
+  const shown = manoeuvres[current] ?? manoeuvres[0];
   return {
     panel: {
-      sign: first.sign,
-      distance: distanceText(first.metres, words, clock.locale),
-      instruction: first.instruction,
-      next: second?.instruction
+      sign: shown.sign,
+      distance: distanceText(shown.metres, words, clock.locale),
+      instruction: shown.instruction,
+      next: manoeuvres[current + 1]?.instruction
     },
-    steps: manoeuvres.map(lineOf(clock.locale)),
-    framed: [first.from, first.at],
+    current,
+    first: current === 0,
+    last: current === manoeuvres.length - 1,
+    steps: manoeuvres.map(lineOf(clock.locale, current)),
+    framed: [shown.from, shown.at],
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
     distance: lengthText(route.distance, clock.locale)

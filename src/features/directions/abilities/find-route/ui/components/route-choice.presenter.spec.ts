@@ -117,7 +117,7 @@ describe('the routes on the map', () => {
     expect(
       routesOnMapOf({
         ...withOther({ kind: 'slower', minutes: 3 }),
-        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE }
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 0 }
       })?.others
     ).toEqual([]);
   });

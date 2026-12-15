@@ -50,7 +50,8 @@ const NO_EDIT = {
   times: NEVER,
   stopRemovals: NEVER,
   retries: NEVER,
-  guides: NEVER
+  guides: NEVER,
+  passes: NEVER
 };
 
 const inputs = (overrides: Partial<FindRouteInputs> = {}): FindRouteInputs => ({ trips: of(ASKED), ...NO_EDIT, ...overrides });

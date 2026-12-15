@@ -76,7 +76,7 @@ const shownOf = (
   })({
     ...{ ranks: NEVER, details: departures === NEVER ? NEVER : of(0), departures, steps: NEVER, lineKinds: NEVER },
     ...{ trips: of({ trip, mode: undefined }), ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER },
-    ...{ times: NEVER, stopRemovals: NEVER, retries: NEVER, guides: NEVER }
+    ...{ times: NEVER, stopRemovals: NEVER, retries: NEVER, guides: NEVER, passes: NEVER }
   }).subscribe((directions) => {
     shown.push(directions);
   });

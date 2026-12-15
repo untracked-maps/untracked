@@ -48,7 +48,7 @@ const route = (legs: Itinerary['legs'], minutes = 14, extra: Partial<Itinerary> 
 const TURNING = route([leg([step('depart', 350, A), step('left', 1240, B), step('right', 20, C)])]);
 
 const guided = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
-  guidance: { kind: 'guided', route: walk, arrival: new Date(STARTED.getTime() + 14 * MINUTE) },
+  guidance: { kind: 'guided', route: walk, arrival: new Date(STARTED.getTime() + 14 * MINUTE), current: 0 },
   routes: { walk },
   trip,
   kind: 'routed',
@@ -163,9 +163,9 @@ describe('the map during the guidance', () => {
 describe('the steps of the guidance', () => {
   it('list every manoeuvre up to the arrival, with the distance that leads to it, the one under way marked', () => {
     expect(viewOf(guided(TURNING))?.steps).toEqual([
-      { instruction: 'left', distance: '350 m', current: true },
-      { instruction: 'right', distance: '1.2 km', current: false },
-      { instruction: 'arrival at Lune', distance: '20 m', current: false }
+      { instruction: 'left', distance: '350 m', progress: 'current' },
+      { instruction: 'right', distance: '1.2 km', progress: 'coming' },
+      { instruction: 'arrival at Lune', distance: '20 m', progress: 'coming' }
     ]);
   });
 });

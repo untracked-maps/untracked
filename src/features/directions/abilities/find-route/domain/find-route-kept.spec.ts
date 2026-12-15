@@ -62,7 +62,8 @@ const watched = (kept: Kept = {}, chosen: Chosen = {}): Watched => {
     times: NEVER,
     stopRemovals: NEVER,
     retries: NEVER,
-    guides: NEVER
+    guides: NEVER,
+    passes: NEVER
   }).subscribe((one) => {
     seen.push(one);
   });

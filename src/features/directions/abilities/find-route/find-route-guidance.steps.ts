@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { Then, When } from '@cucumber/cucumber';
 import type { Guidance } from './domain/guidance';
 import { minutesOf } from './domain/itinerary';
-import type { FindRouteWorld } from './find-route.steps';
+import { manoeuvresOf } from './domain/manoeuvres';
+import { type FindRouteWorld, routed } from './find-route.steps';
 
 const guidanceOf = ({ directions }: FindRouteWorld): Guidance | undefined =>
   directions.kind === 'routed' ? directions.guidance : undefined;
@@ -42,4 +43,17 @@ Then(
 
 Then('the guidance arrives at {string}', function theGuidanceArrivesAt(this: FindRouteWorld, time: string) {
   assert.equal(guidedOf(this).arrival.toISOString(), new Date(time).toISOString());
+});
+
+When('the visitor passes to the next step', function theVisitorPassesToTheNextStep(this: FindRouteWorld) {
+  this.passes.next(guidedOf(this).current + 1);
+});
+
+When('the visitor goes back to the previous step', function theVisitorGoesBackToThePreviousStep(this: FindRouteWorld) {
+  this.passes.next(guidedOf(this).current - 1);
+});
+
+Then('the guidance is at the manoeuvre {string}', function theGuidanceIsAtTheManoeuvre(this: FindRouteWorld, sign: string) {
+  const { route, current } = guidedOf(this);
+  assert.equal(manoeuvresOf(route, routed(this).trip)[current]?.sign, sign);
 });

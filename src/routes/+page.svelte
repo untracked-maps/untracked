@@ -960,6 +960,8 @@
 
   const guidanceAsked = new Subject<boolean>();
 
+  const guidancePasses = new Subject<number>();
+
   const guidanceFrames = new Subject<readonly [TripPoint, TripPoint]>();
 
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
@@ -1033,7 +1035,8 @@
         times: tripTimes,
         stopRemovals,
         retries: modeRetries,
-        guides: guidanceAsked
+        guides: guidanceAsked,
+        passes: guidancePasses
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1320,6 +1323,7 @@
         <Guidance
           directions={routing}
           onFinish={(): void => guidanceAsked.next(false)}
+          onPass={(step): void => guidancePasses.next(step)}
           timeZone={data.zone.timeZone}
           closings={data.closing.of('guidance').closings}
           barClosable={data.closing.of('guidance bar')}

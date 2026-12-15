@@ -20,7 +20,8 @@ const NOTHING_CHOSEN = {
   lineKinds: NEVER,
   times: NEVER,
   retries: NEVER,
-  guides: NEVER
+  guides: NEVER,
+  passes: NEVER
 } as const;
 
 const NOW = new Date('2026-12-07T14:00:00Z');

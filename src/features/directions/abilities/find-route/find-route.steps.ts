@@ -9,12 +9,14 @@ import type { NamedPoint } from './domain/named-points';
 import type { ChosenEnd, Coordinates, Field, Trip, TripTime } from './domain/trip';
 import { type EntrancesWorld, pointNamed } from './find-route-entrances.steps';
 import { DEPARTURE, itinerary, MINUTE } from './find-route-service.steps';
+import { type TurnsWorld, turnsOr } from './find-route-turns.steps';
 import { type UnroutedWorld, unroutedOr } from './find-route-unrouted.steps';
 
 type Locate = Parameters<typeof findRoute>[0]['locate'];
 
 type FindRouteWorld = UnroutedWorld &
-  EntrancesWorld & {
+  EntrancesWorld &
+  TurnsWorld & {
     position: ReturnType<Locate>;
     lastMode?: Mode;
     lastBike?: Bike;
@@ -35,6 +37,7 @@ type FindRouteWorld = UnroutedWorld &
     stopRemovals: Subject<void>;
     retries: Subject<Mode>;
     guides: Subject<boolean>;
+    passes: Subject<number>;
     now?: Date;
     directions: Directions;
   };
@@ -55,7 +58,8 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
     times: new Subject<TripTime | undefined>(),
     stopRemovals: new Subject<void>(),
     retries: new Subject<Mode>(),
-    guides: new Subject<boolean>()
+    guides: new Subject<boolean>(),
+    passes: new Subject<number>()
   });
   watched(world, trips);
 };
@@ -63,7 +67,7 @@ const opened = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefi
 const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undefined>): void => {
   findRoute({
     locate: () => world.position,
-    plan: unroutedOr(world, itinerary(world)),
+    plan: unroutedOr(world, turnsOr(world, itinerary(world))),
     keptMode: () => of(world.lastMode),
     keptBike: () => of(world.lastBike),
     now: () => world.now ?? DEPARTURE
@@ -79,7 +83,8 @@ const watched = (world: FindRouteWorld, trips: BehaviorSubject<TripAsked | undef
     departures: world.departures,
     steps: world.steps,
     lineKinds: world.lineKinds,
-    ...{ times: world.times, stopRemovals: world.stopRemovals, retries: world.retries, guides: world.guides }
+    ...{ times: world.times, stopRemovals: world.stopRemovals, retries: world.retries, guides: world.guides },
+    passes: world.passes
   }).subscribe((directions) => {
     world.directions = directions;
   });
