@@ -1,3 +1,9 @@
+# [1.85.0](https://github.com/untracked-maps/untracked/compare/v1.84.0...v1.85.0) (2026-12-15)
+
+### Features
+
+* read the guidance aloud and keep the screen on ([e60cb78](https://github.com/untracked-maps/untracked/commit/e60cb78fc3527ab2b0db8214e41ee3a5007d7a0f)), closes [#414](https://github.com/untracked-maps/untracked/issues/414)
+
 # [1.84.0](https://github.com/untracked-maps/untracked/compare/v1.83.0...v1.84.0) (2026-12-15)
 
 ### Features
