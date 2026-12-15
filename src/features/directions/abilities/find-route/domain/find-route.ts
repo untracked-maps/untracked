@@ -14,7 +14,8 @@ import {
 } from 'rxjs';
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
-import { type Guidance, guidanceOf, type Started } from './guidance';
+import { type Guidance, guidable, guidanceOf } from './guidance';
+import { type Guided, type Guiding, guidingOf } from './guiding';
 import type { LineKind, Plan } from './itinerary';
 import { LINE_KINDS } from './line-kinds';
 import { type NamedPoint, namedOf, withNames } from './named-points';
@@ -54,6 +55,8 @@ type FindRouteInputs = TripEdits & {
   readonly retries: Observable<Mode>;
   readonly guides: Observable<boolean>;
   readonly passes: Observable<number>;
+  readonly deviations: Observable<void>;
+  readonly reroutes: Observable<void>;
 };
 
 type Shown =
@@ -92,31 +95,36 @@ const directionsOf =
 
 type ChosenBike = Chosen & { readonly bike: Bike; readonly kinds: readonly LineKind[] };
 
-const routedWith = (routed: Routed, chosen: ChosenBike, started: Started | undefined): Directions => ({
-  ...routed,
-  bike: chosen.bike,
-  lineKinds: chosen.kinds,
-  ...guidanceOf({ trip: routed.trip, mode: routed.mode, route: routed.routes[routed.mode] }, started)
-});
-
-const directionsWith = (shown: Shown, chosen: ChosenBike, started: Started | undefined): Directions =>
+const directionsWith = (shown: Shown, chosen: ChosenBike): Directions =>
   shown.kind === 'routed'
-    ? routedWith(chosenIn(shown.trip, shown.routes, chosen), chosen, started)
+    ? { ...chosenIn(shown.trip, shown.routes, chosen), bike: chosen.bike, lineKinds: chosen.kinds }
     : { ...shown, mode: chosen.mode };
 
-const startsOf = ({ guides, passes }: FindRouteInputs, now: () => Date): Observable<Started | undefined> =>
-  guides.pipe(
-    map((started: boolean): Date | undefined => (started ? now() : undefined)),
-    switchMap((at) =>
-      at === undefined
-        ? of(undefined)
-        : passes.pipe(
-            map((asked): Started => ({ at, asked })),
-            startWith({ at, asked: 0 })
-          )
-    ),
-    startWith<Started | undefined>(undefined)
+const guidedIn = (directions: Directions): Guided | undefined => {
+  if (directions.kind !== 'routed') {
+    return undefined;
+  }
+  const route = directions.routes[directions.mode];
+  return route !== undefined && guidable(directions, route) ? { ...directions, route } : undefined;
+};
+
+const withGuidance = (directions: Directions, guiding: Guiding | undefined): Directions =>
+  directions.kind === 'routed'
+    ? { ...directions, ...guidanceOf({ ...directions, route: directions.routes[directions.mode] }, guiding) }
+    : directions;
+
+const guidingFrom = (
+  routed$: Observable<Directions>,
+  ports: FindRoutePorts,
+  inputs: FindRouteInputs
+): Observable<Guiding | undefined> => {
+  const guided = (shown: Guided | undefined): Observable<Guiding | undefined> =>
+    shown === undefined ? of(undefined) : guidingOf(ports, inputs)(shown);
+  return inputs.guides.pipe(
+    switchMap((started: boolean) => (started ? routed$.pipe(take(1), map(guidedIn), switchMap(guided)) : of(undefined))),
+    startWith<Guiding | undefined>(undefined)
   );
+};
 
 const choicesOf = (
   mode$: Observable<Mode>,
@@ -157,8 +165,12 @@ const openedWith =
       ),
       switchMap(directionsOf(ports, choosing))
     );
-    return combineLatest([shown$, choicesOf(mode$, choosing, trip$, inputs), namedOf(names), startsOf(inputs, ports.now)]).pipe(
-      map(([shown, chosen, named, started]): Directions => directionsWith(withNames(shown, named), chosen, started))
+    const routed$ = combineLatest([shown$, choicesOf(mode$, choosing, trip$, inputs), namedOf(names)]).pipe(
+      map(([shown, chosen, named]): Directions => directionsWith(withNames(shown, named), chosen)),
+      shareReplay(1)
+    );
+    return combineLatest([routed$, guidingFrom(routed$, ports, inputs)]).pipe(
+      map(([directions, guiding]) => withGuidance(directions, guiding))
     );
   };
 

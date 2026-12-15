@@ -49,4 +49,4 @@ const manoeuvresOf = (route: Itinerary, trip: Trip): readonly [...Manoeuvre[], M
   return [...manoeuvres, reachedFrom(route, last, { sign: 'arrival', place: trip.to, at: lastPointOf(route) })];
 };
 
-export { type Manoeuvre, manoeuvresOf };
+export { lastPointOf, type Manoeuvre, manoeuvresOf };

@@ -41,7 +41,9 @@ const shownOf = (
       lineKinds: NEVER,
       retries: NEVER,
       guides: NEVER,
-      passes: NEVER
+      passes: NEVER,
+      deviations: NEVER,
+      reroutes: NEVER
     },
     ...{ trips: of({ trip, mode: undefined }), ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER },
     ...{ times: NEVER, stopRemovals: NEVER }

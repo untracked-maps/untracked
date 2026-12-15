@@ -21,7 +21,9 @@ describe('the words of the guidance', () => {
   it('turn right', () => {
     expect(guidanceWords.turns.right()).toBe('Turn right');
   });
+});
 
+describe('the words of the guidance at the end', () => {
   it('arrive at a place', () => {
     expect(guidanceWords.arrivalAt('Moon Bakery')).toBe('Arrive at Moon Bakery');
   });
@@ -36,6 +38,10 @@ describe('the words of the guidance', () => {
 
   it('say now', () => {
     expect(guidanceWords.now()).toBe('Now');
+  });
+
+  it('say the visitor has left the route', () => {
+    expect(guidanceWords.spokenOff()).toBe('You have left the route.');
   });
 
   it('say the visitor has arrived', () => {

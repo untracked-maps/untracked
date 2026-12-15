@@ -22,7 +22,8 @@ const words: SpokenWords = {
   now: () => 'Now',
   arrived: () => 'Arrived',
   spokenIn: (distance, instruction) => `In ${distance}, ${instruction}.`,
-  spokenNow: (instruction) => `${instruction}.`
+  spokenNow: (instruction) => `${instruction}.`,
+  spokenOff: () => 'You have left the route.'
 };
 
 const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: D } };
@@ -36,8 +37,12 @@ const WALK: Itinerary = {
   legs: [{ mode: 'walk', path: [A, B, C, D], steps: [step('depart', 350, A), step('left', 1240, B), step('right', 20, C)] }]
 };
 
-const routed = (current: number, arrival: Date = ARRIVAL): Extract<Directions, { readonly kind: 'routed' }> => ({
-  guidance: { kind: 'guided', route: WALK, arrival, current, arrived: current > 2 },
+const routed = (
+  current: number,
+  arrival: Date = ARRIVAL,
+  off?: Coordinates
+): Extract<Directions, { readonly kind: 'routed' }> => ({
+  guidance: { kind: 'guided', route: WALK, arrival, current, arrived: current > 2, ...(off === undefined ? {} : { off }) },
   routes: { walk: WALK },
   trip: TRIP,
   kind: 'routed',
@@ -83,6 +88,14 @@ describe('the instruction read aloud', () => {
 
   it('reads the first step before the route', () => {
     expect(said(routed(-1))).toBe('In 350 meters, turn left.');
+  });
+
+  it('says the visitor has left the route', () => {
+    expect(said(routed(0, ARRIVAL, D))).toBe('You have left the route.');
+  });
+
+  it('reads again once the visitor has left the route', () => {
+    expect(sameSpoken(spokenOf(routed(0), words, 'en'), spokenOf(routed(0, ARRIVAL, D), words, 'en'))).toBe(false);
   });
 
   it('reads the arrival once confirmed', () => {

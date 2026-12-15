@@ -26,8 +26,11 @@ type Asking = {
   readonly asked?: Partial<TripAsked>;
   readonly guides?: Observable<boolean>;
   readonly passes?: Observable<number>;
+  readonly deviations?: Observable<void>;
+  readonly reroutes?: Observable<void>;
   readonly bike?: Bike;
   readonly found?: boolean;
+  readonly lost?: boolean;
 };
 
 const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
@@ -58,12 +61,15 @@ const shownOf = ({
   asked = {},
   guides = NEVER,
   passes = NEVER,
+  deviations = NEVER,
+  reroutes = NEVER,
   bike = 'regular',
-  found = true
+  found = true,
+  lost = false
 }: Asking): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
-    locate: () => of({ kind: 'located', position: HOME }),
+    locate: () => (lost === true ? NEVER : of({ kind: 'located', position: HOME })),
     plan: routes(found),
     keptMode: () => of(undefined),
     keptBike: () => of(bike),
@@ -72,6 +78,8 @@ const shownOf = ({
     trips: of({ trip: TO_BAKERY, mode: 'walk', ...asked }),
     guides,
     passes,
+    deviations,
+    reroutes,
     ...{ retries: NEVER, ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, ranks: NEVER },
     ...{ details: NEVER, departures: NEVER, steps: NEVER, lineKinds: NEVER, times: NEVER, stopRemovals: NEVER }
   }).subscribe((shown) => {
@@ -113,6 +121,21 @@ describe('the guidance offered along a route', () => {
 
   it('is not offered without a route', () => {
     expect(guidanceOf({ found: false })).toBeUndefined();
+  });
+});
+
+describe('the guidance asked where it cannot be given', () => {
+  it('does not start by transit', () => {
+    expect(guidanceOf({ asked: { mode: 'transit' }, guides: of(true) })).toBeUndefined();
+  });
+
+  it('does not start without a route', () => {
+    expect(guidanceOf({ found: false, guides: of(true) })).toBeUndefined();
+  });
+
+  it('does not start while the visitor is located', () => {
+    const fromHere: Trip = { ...TO_BAKERY, from: { kind: 'position' } };
+    expect(shownOf({ asked: { trip: fromHere }, guides: of(true), lost: true })?.kind).toBe('locating');
   });
 });
 

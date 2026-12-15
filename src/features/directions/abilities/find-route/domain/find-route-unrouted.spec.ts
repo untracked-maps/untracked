@@ -61,6 +61,8 @@ const watched = ({ plan, trip = TO_LUNE, retries = NEVER, bike }: Asking): reado
     retries,
     guides: NEVER,
     passes: NEVER,
+    deviations: NEVER,
+    reroutes: NEVER,
     ...{ ends: NEVER, swaps: NEVER, modes: NEVER, bikes: NEVER, names: NEVER, ranks: NEVER, details: NEVER },
     ...{ departures: NEVER, steps: NEVER, lineKinds: NEVER, times: NEVER, stopRemovals: NEVER }
   }).subscribe((shown) => {

@@ -2221,3 +2221,155 @@
 - And the visitor passes to the next step
 - Then the guidance is at the manoeuvre "arrival"
 - And the visitor has not arrived
+
+## Rule: The visitor simulates leaving the route and asks for a new one, never the guidance on its own
+
+### Scenario: Leaving the route puts the visitor 60 metres to its right
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- Then the visitor stands 60 metres east of the route
+
+### Scenario: Leaving the route asks for no new route by itself
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- Then the route "walk" was asked 1 time
+
+### Scenario: The new route leaves from where the visitor stands, by the same mode
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 14 | 1100 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the route "walk" was asked 2 times
+- And the new route leaves 60 metres east of the start
+
+### Scenario: The new route starts the guidance again at its first step
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot turn:
+  | turn | metres |
+  | depart | 350 |
+  | left | 1240 |
+  | right | 20 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the guidance is at the manoeuvre "left"
+- And the visitor is back on the route
+
+### Scenario: The new route arrives at the time it was asked plus its length
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 14 | 1100 |
+- And it is "2026-12-07T14:00:00Z"
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And it is "2026-12-07T14:05:00Z"
+- And the visitor asks for a new route
+- Then the guidance arrives at "2026-12-07T14:19:00Z"
+
+### Scenario: The new route goes through the stop not yet reached
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Café des Arts" at longitude 2.355 and latitude 48.857
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the last route asked goes through the stop
+
+### Scenario: The new route no longer goes through the stop passed
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Café des Arts" at longitude 2.355 and latitude 48.857
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the last route asked goes through no stop
+
+### Scenario: Passing a step puts the visitor back on the route
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the visitor goes back to the previous step
+- Then the visitor is back on the route
+
+### Scenario: The guidance stays on its route when the service does not answer
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 14 | 1100 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the service does not answer by "walk"
+- And the visitor asks for a new route
+- Then the new route did not come, the service did not answer
+- And the visitor is guided along a route of 14 minutes
+
+### Scenario: The guidance stays on its route when the service finds none
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the service finds no route by "walk"
+- And the visitor asks for a new route
+- Then the new route did not come, the service found none
+
+### Scenario: The visitor asks again once the service answers
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the service does not answer by "walk"
+- And the visitor asks for a new route
+- And the service answers by "walk" again
+- And the visitor asks for a new route
+- Then the new route leaves 60 metres east of the start
+
+### Scenario: The new route belongs to the guidance only
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes on foot take:
+  | minutes | metres |
+  | 14 | 1100 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the routes on foot take:
+  | minutes | metres |
+  | 9 | 700 |
+- And the visitor asks for a new route
+- And the visitor finishes the guidance
+- Then the route "walk" takes 14 minutes
+
+### Scenario: The visitor cannot leave the route once arrived
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor confirms the arrival
+- And the visitor simulates leaving the route
+- Then the visitor is back on the route

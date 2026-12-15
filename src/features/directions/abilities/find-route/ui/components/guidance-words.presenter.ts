@@ -14,7 +14,8 @@ const guidanceWords: SpokenWords = {
   now: () => m.guidance_now(),
   arrived: () => m.guidance_arrived(),
   spokenIn: (distance, instruction) => m.guidance_spoken_in({ distance, instruction }),
-  spokenNow: (instruction) => m.guidance_spoken_now({ instruction })
+  spokenNow: (instruction) => m.guidance_spoken_now({ instruction }),
+  spokenOff: () => m.guidance_spoken_off()
 };
 
 export { guidanceWords };

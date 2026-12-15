@@ -1,15 +1,34 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
+  import type { Mode } from '../../../../domain/mode';
+  import type { Rerouting } from '../../domain/guiding';
 
   type Props = {
     readonly current: number;
     readonly first: boolean;
     readonly last: boolean;
     readonly arrived: boolean;
+    readonly off: boolean;
+    readonly rerouting: Rerouting | undefined;
+    readonly mode: Mode;
     readonly onPass: (step: number) => void;
+    readonly onReroute: () => void;
   };
 
-  const { current, first, last, arrived, onPass }: Props = $props();
+  const { current, first, last, arrived, off, rerouting, mode, onPass, onReroute }: Props = $props();
+
+  const reroute = (): void => {
+    if (rerouting !== 'asking') {
+      onReroute();
+    }
+  };
+
+  const NONE: Readonly<Record<Mode, () => string>> = {
+    walk: () => m.directions_none_walk(),
+    bike: () => m.directions_none_bike(),
+    transit: () => m.directions_none_transit(),
+    car: () => m.directions_none_car()
+  };
 </script>
 
 {#snippet pass(step: number, ended: boolean, label: string, path: string)}
@@ -20,7 +39,19 @@
 {/snippet}
 
 <div class="manual">
-  <p>{m.guidance_manual()}</p>
+  {#if off}
+    <div class="off" role="status">
+      <p>{m.guidance_off()}</p>
+      {#if rerouting === 'down' || rerouting === 'none'}
+        <p class="failed">{rerouting === 'down' ? m.directions_down() : NONE[mode]()}</p>
+      {/if}
+      <button type="button" aria-disabled={rerouting === 'asking'} onclick={reroute}>
+        {rerouting === 'down' || rerouting === 'none' ? m.directions_retry() : m.guidance_reroute()}
+      </button>
+    </div>
+  {:else}
+    <p>{m.guidance_manual()}</p>
+  {/if}
   <div class="passes">
     {@render pass(current - 1, first, m.guidance_previous_step(), 'M15 5l-7 7 7 7')}
     {#if !arrived}
@@ -43,6 +74,40 @@
     font-size: var(--font-size-small);
     color: var(--text-muted);
     text-align: center;
+  }
+
+  .off {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    color: rgb(255 255 255);
+    background: rgb(178 74 0);
+    border-radius: var(--radius-m);
+  }
+
+  .manual .off p {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .manual .off .failed {
+    font-weight: 400;
+  }
+
+  .off button {
+    min-block-size: 2.75rem;
+    font: inherit;
+    font-weight: 700;
+    color: rgb(178 74 0);
+    cursor: pointer;
+    background: rgb(255 255 255);
+    border: 0;
+    border-radius: var(--radius-m);
+  }
+
+  .off button:focus-visible {
+    outline: 2px solid rgb(255 255 255);
+    outline-offset: 2px;
   }
 
   .passes {

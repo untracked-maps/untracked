@@ -53,6 +53,8 @@ const watched = (kept: Kept = {}, chosen: Chosen = {}): Watched => {
     swaps: NEVER,
     modes: chosen.modes ?? NEVER,
     bikes: chosen.bikes ?? NEVER,
+    deviations: NEVER,
+    reroutes: NEVER,
     names: NEVER,
     ranks: chosen.ranks ?? NEVER,
     details: NEVER,

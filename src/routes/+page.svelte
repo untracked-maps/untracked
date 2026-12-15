@@ -969,6 +969,10 @@
 
   const guidancePasses = new Subject<number>();
 
+  const guidanceDeviations = new Subject<void>();
+
+  const guidanceReroutes = new Subject<void>();
+
   const guidanceFollows = new Subject<Follow>();
 
   const guidanceRecentres = new Subject<void>();
@@ -1049,7 +1053,9 @@
         stopRemovals,
         retries: modeRetries,
         guides: guidanceAsked,
-        passes: guidancePasses
+        passes: guidancePasses,
+        deviations: guidanceDeviations,
+        reroutes: guidanceReroutes
       })
     ),
     startWith<Directions>({ kind: 'closed' }),
@@ -1426,6 +1432,8 @@
           directions={routing}
           onFinish={(): void => guidanceAsked.next(false)}
           onPass={(step): void => guidancePasses.next(step)}
+          onDeviate={(): void => guidanceDeviations.next()}
+          onReroute={(): void => guidanceReroutes.next()}
           timeZone={data.zone.timeZone}
           closings={data.closing.of('guidance').closings}
           barClosable={data.closing.of('guidance bar')}

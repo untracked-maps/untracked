@@ -15,6 +15,8 @@
     readonly directions: Observable<Directions>;
     readonly onFinish: () => void;
     readonly onPass: (step: number) => void;
+    readonly onDeviate?: () => void;
+    readonly onReroute?: () => void;
     readonly timeZone: string;
     readonly closings?: Observable<unknown>;
     readonly barClosable?: Closable;
@@ -31,6 +33,8 @@
     directions,
     onFinish,
     onPass,
+    onDeviate,
+    onReroute,
     timeZone,
     closings = NEVER,
     barClosable = NEVER_ASKED,
@@ -82,7 +86,17 @@
     {#if view.panel.next !== undefined}
       <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
     {/if}
-    <GuidancePasses current={view.current} first={view.first} last={view.last} arrived={view.arrived} {onPass} />
+    <GuidancePasses
+      current={view.current}
+      first={view.first}
+      last={view.last}
+      arrived={view.arrived}
+      off={view.off}
+      rerouting={view.rerouting}
+      mode={view.mode}
+      {onPass}
+      onReroute={(): void => onReroute?.()}
+    />
   </section>
   <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
     {#if $drifted}
@@ -109,6 +123,9 @@
         </ol>
       </section>
       <p class="simulated">{m.guidance_simulated()}</p>
+      {#if !(view.arrived || view.off)}
+        <button type="button" class="deviate" onclick={(): void => onDeviate?.()}>{m.guidance_deviate()}</button>
+      {/if}
       <button type="button" class="finish" onclick={onFinish}>{m.guidance_finish()}</button>
     {/snippet}
   </RaisableBar>
@@ -279,6 +296,22 @@
     inline-size: 1.25rem;
     block-size: 1.25rem;
     fill: currentcolor;
+  }
+
+  .deviate {
+    min-block-size: 2.75rem;
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .deviate:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .finish {
