@@ -37,6 +37,11 @@
   [m.privacy_logs(), m.privacy_idfm_logs()]
 ])}
 
+<section aria-labelledby="voice">
+  <h2 id="voice">{m.privacy_voice_title()}</h2>
+  <p>{m.privacy_voice()}</p>
+</section>
+
 <style>
   section {
     padding-block-start: var(--space-4);

@@ -288,3 +288,53 @@ export const GreysTheStepsDone: Story = {
     await expect(done).toHaveClass('done');
   }
 };
+
+export const HasNoVoiceToMuteWithoutVoiceOnTheDevice: Story = {
+  args: { voice: of('none') },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Voice' })).not.toBeInTheDocument();
+  }
+};
+
+export const TellsTheVoiceIsOn: Story = {
+  args: { voice: of('on') },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Voice' })).toHaveAttribute('aria-pressed', 'true');
+  }
+};
+
+export const NamesTheVoiceOn: Story = {
+  args: { voice: of('on') },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Voice' })).toHaveAttribute('title', 'Voice on');
+  }
+};
+
+export const NamesTheVoiceMuted: Story = {
+  args: { voice: of('off') },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Voice' })).toHaveAttribute('title', 'Voice muted');
+  }
+};
+
+const voices: boolean[] = [];
+
+const voicing = (on: boolean): void => {
+  voices.push(on);
+};
+
+export const MutesTheVoice: Story = {
+  args: { voice: of('on'), onVoice: voicing },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Voice' }));
+    expect(voices.at(-1)).toBe(false);
+  }
+};
+
+export const TurnsTheVoiceOn: Story = {
+  args: { voice: of('off'), onVoice: voicing },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Voice' }));
+    expect(voices.at(-1)).toBe(true);
+  }
+};

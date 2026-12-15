@@ -48,6 +48,8 @@
   import { routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
+  import type { Voice } from '#features/directions/abilities/speak-guidance/domain/speak-guidance';
+  import { unlockedVoice } from '#features/directions/abilities/speak-guidance/implementation/browser/voice-unlocked';
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Bike } from '#features/directions/domain/bike';
   import type { Mode } from '#features/directions/domain/mode';
@@ -195,7 +197,7 @@
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
-  import { localizeHref } from '#i18n/runtime';
+  import { getLocale, localizeHref } from '#i18n/runtime';
   import { browser } from '$app/env';
   import { replaceState } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -973,6 +975,8 @@
 
   const guidanceDrifts = new BehaviorSubject<boolean>(false);
 
+  const voiceToggles = new Subject<boolean>();
+
   const fieldEdits = new BehaviorSubject<Field | undefined>(undefined);
 
   const fieldOpenings = new Subject<boolean>();
@@ -1231,6 +1235,65 @@
       )
     );
 
+  const browserSynthesis = (): SpeechSynthesis | undefined =>
+    'speechSynthesis' in globalThis ? globalThis.speechSynthesis : undefined;
+
+  const voiceAloud = (): Observable<Voice> =>
+    defer(() =>
+      Promise.all([
+        import('#features/directions/abilities/speak-guidance/domain/speak-guidance'),
+        import('#features/directions/abilities/speak-guidance/implementation/browser/device-voice'),
+        import('#features/directions/abilities/find-route/ui/components/guidance-spoken.presenter'),
+        import('#features/directions/abilities/find-route/ui/components/guidance-words.presenter')
+      ])
+    ).pipe(
+      switchMap(([{ speakGuidance }, { deviceVoice }, { sameSpoken, spokenOf }, { guidanceWords }]) =>
+        speakGuidance({
+          ...deviceVoice(
+            browserSynthesis(),
+            (sentence, voice: SpeechSynthesisVoice) =>
+              Object.assign(new SpeechSynthesisUtterance(sentence), { voice, lang: voice.lang }),
+            getLocale()
+          ),
+          keptVoice: data.guidanceVoice.kept
+        })({
+          instructions: routing.pipe(
+            map((shown) => spokenOf(shown, guidanceWords, getLocale())),
+            distinctUntilChanged(sameSpoken),
+            filter((spoken) => spoken !== undefined),
+            map(({ sentence }) => sentence),
+            shareReplay({ bufferSize: 1, refCount: true })
+          ),
+          toggles: voiceToggles
+        })
+      )
+    );
+
+  const guidanceVoice: Observable<Voice | undefined> = guiding.pipe(
+    switchMap((on) => (on ? voiceAloud() : of(undefined))),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  const chooseVoice = (on: boolean): void => {
+    voiceToggles.next(on);
+    data.guidanceVoice.keep(on);
+  };
+
+  const startGuidance = (): void => {
+    unlockedVoice(browserSynthesis(), () => new SpeechSynthesisUtterance(''));
+    guidanceAsked.next(true);
+  };
+
+  const screenKeptOn: Observable<never> = guiding.pipe(
+    switchMap((on) =>
+      on
+        ? defer(() => import('#features/directions/implementation/browser/screen-awake')).pipe(
+            switchMap(({ screenAwake }) => screenAwake('wakeLock' in navigator ? navigator.wakeLock : undefined, document))
+          )
+        : EMPTY
+    )
+  );
+
   const guidanceLeft: Observable<readonly [TripPoint, ...TripPoint[]]> = guiding.pipe(
     pairwise(),
     filter(([was, is]) => was && !is),
@@ -1275,6 +1338,7 @@
       directing.pipe(tap(data.closing.of('directions').onToggle)),
       directing.pipe(tap(data.trip.show)),
       guiding.pipe(tap(data.closing.of('guidance').onToggle)),
+      screenKeptOn,
       fieldEdits.pipe(tap((field) => data.closing.of('directions field').onToggle(field !== undefined))),
       listReceptions,
       myPlacesOpen.pipe(
@@ -1364,6 +1428,8 @@
           onFollow={(follow): void => guidanceFollows.next(follow)}
           drifted={guidanceDrifts}
           onRecentre={(): void => guidanceRecentres.next()}
+          voice={guidanceVoice}
+          onVoice={chooseVoice}
         />
       {/await}
     {:else if $directing}
@@ -1568,7 +1634,7 @@
           onTime={(when): void => tripTimes.next(when)}
           onStop={(): void => fieldEdits.next('via')}
           onRetry={(mode): void => modeRetries.next(mode)}
-          onGo={(): void => guidanceAsked.next(true)}
+          onGo={startGuidance}
           timeZone={data.zone.timeZone}
           now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}
