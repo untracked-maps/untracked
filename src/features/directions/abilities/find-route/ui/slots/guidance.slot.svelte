@@ -8,6 +8,7 @@
   import type { Directions } from '../../domain/find-route';
   import { type Follow, guidanceViewOf, type Sign } from '../components/guidance.presenter';
   import GuidancePasses from '../components/guidance-passes.svelte';
+  import GuidanceVoice from '../components/guidance-voice.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
 
   type Props = {
@@ -22,6 +23,8 @@
     readonly drifted?: Observable<boolean>;
     readonly onRecentre: () => void;
     readonly locale?: string;
+    readonly voice?: Observable<'none' | 'on' | 'off' | undefined>;
+    readonly onVoice?: (on: boolean) => void;
   };
 
   const {
@@ -35,7 +38,9 @@
     onFollow,
     drifted = of(false),
     onRecentre,
-    locale = getLocale()
+    locale = getLocale(),
+    voice = of(undefined),
+    onVoice
   }: Props = $props();
 
   const ANGLES: Readonly<Record<Sign, number>> = { depart: 0, left: -90, right: 90, stop: 0, arrival: 0 };
@@ -72,6 +77,7 @@
         <strong class="distance">{view.panel.distance}</strong>
         <span class="instruction">{view.panel.instruction}</span>
       </p>
+      <GuidanceVoice {voice} {onVoice} />
     </div>
     {#if view.panel.next !== undefined}
       <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
@@ -134,6 +140,7 @@
 
   .now p {
     display: grid;
+    flex: 1;
   }
 
   .sign {

@@ -38,3 +38,13 @@ describe('the words of the guidance', () => {
     expect(guidanceWords.now()).toBe('Now');
   });
 });
+
+describe('the words read aloud', () => {
+  it('say the distance before the instruction', () => {
+    expect(guidanceWords.spokenIn('350 meters', 'turn left')).toBe('In 350 meters, turn left.');
+  });
+
+  it('say the instruction alone', () => {
+    expect(guidanceWords.spokenNow('Turn right')).toBe('Turn right.');
+  });
+});

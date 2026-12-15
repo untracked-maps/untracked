@@ -387,6 +387,7 @@ type Loaded = SheetSections & {
   readonly openingNotices: Readonly<Record<OpeningNotice, KeptOnDevice<boolean>>>;
   readonly directionsMode: KeptOnDevice<Mode | 'none'>;
   readonly directionsBike: KeptOnDevice<Bike | 'none'>;
+  readonly guidanceVoice: KeptOnDevice<boolean>;
   readonly search: SearchSources;
   readonly notices: Notices;
   readonly sheetHeights: TallestSheet;
@@ -461,6 +462,7 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     layers: mapLayers(theme.colourScheme),
     openingNotices: openingNotices(),
     directionsMode: keptChoice('untracked-maps.directions-mode', ['none', ...MODES]),
-    directionsBike: keptChoice('untracked-maps.directions-bike', ['none', ...BIKES])
+    directionsBike: keptChoice('untracked-maps.directions-bike', ['none', ...BIKES]),
+    guidanceVoice: keptChoice('untracked-maps.guidance-voice', SHOWN_FIRST)
   };
 };

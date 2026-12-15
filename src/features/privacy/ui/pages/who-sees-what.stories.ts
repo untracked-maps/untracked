@@ -105,3 +105,11 @@ export const SaysThatIleDeFranceMobilitesPublishesNothingAboutItsAccessLogs: Sto
     await expect(canvas.getByText('run by Opendatasoft, keeps access logs', { exact: false })).toBeVisible();
   }
 };
+
+const NOTHING_SENT = /nothing is sent/u;
+
+export const SaysTheVoiceOfTheGuidanceStaysOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Guidance voice' })).getByText(NOTHING_SENT)).toBeVisible();
+  }
+};

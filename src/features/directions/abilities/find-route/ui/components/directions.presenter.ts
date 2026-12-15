@@ -23,18 +23,21 @@ const ROUNDED_METRES = 10;
 
 const durationText = (route: Itinerary, words: Words): string => durationIn(minutesOf(route), words);
 
+type UnitDisplay = 'short' | 'long';
+
 const lengthIn =
-  (locale: string) =>
+  (locale: string, unitDisplay: UnitDisplay) =>
   (unit: 'meter' | 'kilometer', value: number, digits: number): string =>
     value.toLocaleString(locale, {
       style: 'unit',
       unit,
+      unitDisplay,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits
     });
 
-const lengthText = (metres: number, locale: string): string => {
-  const length = lengthIn(locale);
+const lengthText = (metres: number, locale: string, unitDisplay: UnitDisplay = 'short'): string => {
+  const length = lengthIn(locale, unitDisplay);
   if (metres < METRES_UP_TO) {
     return length('meter', Math.round(metres / ROUNDED_METRES) * ROUNDED_METRES, 0);
   }
