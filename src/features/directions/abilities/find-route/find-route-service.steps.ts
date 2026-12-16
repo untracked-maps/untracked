@@ -3,6 +3,7 @@ import { type Observable, of, throwError } from 'rxjs';
 import type { Mode } from '../../domain/mode';
 import type { Alert, Fare, Itineraries, Itinerary, Leg, LineKind, PlanQuery, Ride, Traffic } from './domain/itinerary';
 import type { Coordinates } from './domain/trip';
+import { rentedBetween } from './find-route-rental.steps';
 
 type Timed = { readonly minutes: number; readonly metres: number };
 
@@ -32,10 +33,6 @@ type ServiceWorld = World & {
 const DEPARTURE: Date = new Date('2026-12-07T14:00:00Z');
 const MINUTE: number = 60_000;
 const ANY_MINUTES: Readonly<Record<Mode, number>> = { walk: 60, bike: 10, transit: 10, car: 10 };
-
-const STATION = { name: 'Quai', vehiclesAvailable: 3 };
-
-const RENTAL: NonNullable<Leg['rental']> = { systemName: 'Vélib’', url: 'https://velib.test/', from: STATION, to: STATION };
 
 const KINDS: ReadonlyMap<string, LineKind> = new Map([
   ['M', 'subway'],
@@ -121,7 +118,7 @@ const legsThrough = (
   { via, rental }: PlanQuery
 ): Pick<Itinerary, 'legs' | 'stop'> =>
   via === undefined
-    ? { legs: [{ mode, path: [from, to], ...(rental === true ? { rental: RENTAL } : {}) }] }
+    ? { legs: rental === true ? rentedBetween(from, to) : [{ mode, path: [from, to] }] }
     : {
         legs: [
           { mode, path: [from, via] },

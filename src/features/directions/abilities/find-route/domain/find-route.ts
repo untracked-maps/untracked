@@ -105,7 +105,7 @@ const guidedIn = (directions: Directions): Guided | undefined => {
     return undefined;
   }
   const route = directions.routes[directions.mode];
-  return route !== undefined && guidable(directions, route) ? { ...directions, route } : undefined;
+  return route !== undefined && guidable(directions) ? { ...directions, route } : undefined;
 };
 
 const withGuidance = (directions: Directions, guiding: Guiding | Missed | undefined): Directions =>

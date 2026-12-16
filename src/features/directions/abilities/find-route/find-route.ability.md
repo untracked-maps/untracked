@@ -1969,14 +1969,6 @@
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the visitor can start the guidance
 
-### Scenario: A Vélib' route cannot be guided
-
-- Given the visitor last chose the "bike"
-- And the visitor stands at longitude 2.3499 and latitude 48.853
-- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
-- And the visitor chooses the "shared" bike
-- Then the visitor cannot start the guidance
-
 ### Scenario: The visitor's own bike that replaces a Vélib' can be guided
 
 - Given the visitor last chose the "bike"
@@ -2167,6 +2159,36 @@
 - And the visitor opens the proposal "M 21"
 - And the visitor starts the guidance
 - Then the guidance arrives at "2026-12-07T14:30Z"
+
+## Rule: A Vélib' route is guided from station to station, without promising a bike or a dock
+
+### Scenario: The visitor can start the guidance of a Vélib' route
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- Then the visitor can start the guidance
+
+### Scenario: The guidance walks to the station, rides the Vélib', drops it and walks on
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- Then the guidance goes through "walk, take, left, drop, walk, arrival"
+
+### Scenario: The guidance of a Vélib' route arrives at the time of the start plus its length
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And it is "2026-12-07T14:04Z"
+- And the visitor starts the guidance
+- Then the guidance arrives at "2026-12-07T14:14Z"
 
 ## Rule: The visitor passes the steps of the guidance by hand, never by their position
 

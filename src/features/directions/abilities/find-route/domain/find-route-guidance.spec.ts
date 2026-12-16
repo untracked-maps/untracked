@@ -104,8 +104,8 @@ describe('the guidance offered along a route', () => {
     expect(guidanceOf({ asked: { mode: 'bike' } })).toEqual({ kind: 'ready' });
   });
 
-  it('is not offered on a Vélib’', () => {
-    expect(guidanceOf({ asked: { mode: 'bike' }, bike: 'shared' })).toBeUndefined();
+  it('is ready on a Vélib’', () => {
+    expect(guidanceOf({ asked: { mode: 'bike' }, bike: 'shared' })).toEqual({ kind: 'ready' });
   });
 
   it('is not offered when leaving later', () => {

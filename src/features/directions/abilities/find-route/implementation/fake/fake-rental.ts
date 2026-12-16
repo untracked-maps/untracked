@@ -1,6 +1,8 @@
-import type { Leg, RentalStation } from '../../domain/itinerary';
+import type { Leg, Rental, RentalStation } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
+import { lengthAlong } from './fake-geometry';
 import { endStation, type FakeStation, startStation, stationsAround } from './fake-stations';
+import { stepsAlong } from './fake-steps';
 
 type Around = (point: Coordinates) => readonly FakeStation[];
 
@@ -14,6 +16,10 @@ const rentalStationOf = ({ name, vehicles, electric, docks }: FakeStation): Rent
   docksAvailable: docks
 });
 
+const ridden = (path: Leg['path'], rental: Rental): Leg => ({ mode: 'bike', path, rental, steps: stepsAlong(path) });
+
+const walkAlong = (path: Leg['path']): Leg => ({ mode: 'walk', path, distance: Math.round(lengthAlong(path)) });
+
 const rentalLegs = (
   from: Coordinates,
   to: Coordinates,
@@ -24,13 +30,14 @@ const rentalLegs = (
   return start === undefined || end === undefined
     ? undefined
     : [
-        { mode: 'walk', path: [from, start.at] },
-        {
-          mode: 'bike',
-          path: [start.at, { longitude: end.at.longitude, latitude: start.at.latitude }, end.at],
-          rental: { systemName: SYSTEM_NAME, url: SITE, from: rentalStationOf(start), to: rentalStationOf(end) }
-        },
-        { mode: 'walk', path: [end.at, to] }
+        walkAlong([from, start.at]),
+        ridden([start.at, { longitude: end.at.longitude, latitude: start.at.latitude }, end.at], {
+          systemName: SYSTEM_NAME,
+          url: SITE,
+          from: rentalStationOf(start),
+          to: rentalStationOf(end)
+        }),
+        walkAlong([end.at, to])
       ];
 };
 

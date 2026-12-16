@@ -71,6 +71,14 @@ describe('a fake route on a Vélib’', () => {
   it('times each part at its own speed', async () => {
     expect((await legsOf()).map(({ duration }) => duration)).toEqual([117, 1327, 117]);
   });
+
+  it('measures each walk', async () => {
+    expect((await legsOf()).map(({ distance }) => distance)).toEqual([156, undefined, 156]);
+  });
+
+  it('gives the turns of the ride', async () => {
+    expect((await legsOf())[1]?.steps?.map(({ turn }) => turn)).toEqual(['depart', 'left']);
+  });
 });
 
 describe('a fake route without a Vélib’', () => {
