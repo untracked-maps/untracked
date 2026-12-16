@@ -81,6 +81,10 @@ describe('the panel of a Vélib’ route', () => {
     expect(viewAt(2)?.panel.instruction).toBe(guidanceWords.turns.left());
   });
 
+  it('measures the ride to the turn', () => {
+    expect(viewAt(2)?.panel.distance).toBe('400 m');
+  });
+
   it('drops the Vélib’ at the station of the end', () => {
     expect(viewAt(3)?.panel.instruction).toBe(words.drop('Vélib’', 'Verte'));
   });
@@ -119,6 +123,28 @@ describe('a Vélib’ ride that starts with a turn', () => {
 
   it('keeps the turn', () => {
     expect(viewAt(1, turning)?.panel.instruction).toBe(guidanceWords.turns.right());
+  });
+});
+
+describe('a Vélib’ ride with several turns', () => {
+  const winding: Itinerary = {
+    ...ROUTE,
+    legs: [
+      {
+        mode: 'bike',
+        path: [B, C, D],
+        rental: RENTAL,
+        steps: [
+          { turn: 'depart', distance: 400, at: B },
+          { turn: 'left', distance: 300, at: C },
+          { turn: 'right', distance: 700, at: D }
+        ]
+      }
+    ]
+  };
+
+  it('drops the Vélib’ after the last turn', () => {
+    expect(viewAt(3, winding)?.panel.distance).toBe('700 m');
   });
 });
 
