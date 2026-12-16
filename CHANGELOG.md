@@ -1,3 +1,9 @@
+# [1.87.0](https://github.com/untracked-maps/untracked/compare/v1.86.0...v1.87.0) (2026-12-16)
+
+### Features
+
+* simulate leaving the route and ask for a new one ([0cbb68d](https://github.com/untracked-maps/untracked/commit/0cbb68dbb4db1dd46b569754906482214f338b11))
+
 # [1.86.0](https://github.com/untracked-maps/untracked/compare/v1.85.0...v1.86.0) (2026-12-15)
 
 ### Features
