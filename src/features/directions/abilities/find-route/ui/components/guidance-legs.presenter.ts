@@ -31,8 +31,6 @@ type Legged = Extract<Manoeuvre, { readonly sign: 'walk' | 'board' | 'alight' | 
 
 type Walk = Extract<Manoeuvre, { readonly sign: 'walk' }>;
 
-const LEGGED: ReadonlySet<Manoeuvre['sign']> = new Set(['walk', 'board', 'alight', 'stay', 'take', 'drop']);
-
 type LegPanel = {
   readonly figure: string;
   readonly detail?: string;
@@ -41,7 +39,13 @@ type LegPanel = {
   readonly stops?: readonly string[];
 };
 
-const isLegged = (manoeuvre: Manoeuvre): manoeuvre is Legged => LEGGED.has(manoeuvre.sign);
+const isLegged = (manoeuvre: Manoeuvre): manoeuvre is Legged =>
+  manoeuvre.sign === 'walk' ||
+  manoeuvre.sign === 'board' ||
+  manoeuvre.sign === 'alight' ||
+  manoeuvre.sign === 'stay' ||
+  manoeuvre.sign === 'take' ||
+  manoeuvre.sign === 'drop';
 
 const stopsText = ({ stops }: Ride, words: LegWords): string => words.stops(stops.length + 1);
 

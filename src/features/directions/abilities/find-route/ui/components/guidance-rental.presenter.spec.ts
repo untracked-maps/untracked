@@ -69,7 +69,7 @@ describe('the panel of a Vélib’ route', () => {
     expect(viewAt(1)?.panel.instruction).toBe(words.take('Vélib’', 'Lilas', 'Verte'));
   });
 
-  it('draws a bike to take the Vélib’', () => {
+  it('marks the step where the Vélib’ is taken', () => {
     expect(viewAt(1)?.panel.sign).toBe('take');
   });
 
@@ -111,8 +111,19 @@ describe('a Vélib’ ride the service gives no turn for', () => {
   });
 });
 
+describe('a Vélib’ ride that starts with a turn', () => {
+  const turning: Itinerary = {
+    ...ROUTE,
+    legs: [{ mode: 'bike', path: [B, C, D], rental: RENTAL, steps: [{ turn: 'right', distance: 200, at: B }] }]
+  };
+
+  it('keeps the turn', () => {
+    expect(viewAt(1, turning)?.panel.instruction).toBe(guidanceWords.turns.right());
+  });
+});
+
 describe('the note of a Vélib’ route', () => {
-  it('warns that the bikes were counted at the calculation', () => {
+  it('is given on a Vélib’ route', () => {
     expect(viewAt(0)?.rented).toBe(true);
   });
 
