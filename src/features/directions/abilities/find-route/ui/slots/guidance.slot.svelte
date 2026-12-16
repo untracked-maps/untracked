@@ -6,8 +6,9 @@
   import RaisableBar from '#libraries/design/raisable-bar.svelte';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
-  import { type Follow, guidanceViewOf, type Sign } from '../components/guidance.presenter';
+  import { type Follow, guidanceViewOf } from '../components/guidance.presenter';
   import GuidancePasses from '../components/guidance-passes.svelte';
+  import GuidanceSign from '../components/guidance-sign.svelte';
   import GuidanceVoice from '../components/guidance-voice.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
 
@@ -47,8 +48,6 @@
     onVoice
   }: Props = $props();
 
-  const ANGLES: Readonly<Record<Sign, number>> = { depart: 0, left: -90, right: 90, stop: 0, arrival: 0 };
-
   const view = $derived(guidanceViewOf($directions, guidanceWords, { locale, timeZone }));
 
   const follow = $derived(view?.follow);
@@ -58,25 +57,12 @@
       onFollow?.(follow);
     }
   });
-
-  const turned =
-    (angle: number) =>
-    (element: SVGPathElement): void => {
-      element.style.setProperty('rotate', `${angle}deg`);
-    };
 </script>
 
 {#if view !== undefined}
   <section class="panel" aria-label={m.guidance_label()} data-guiding {@attach closedWhenAsked(closings, onFinish)}>
     <div class="now">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="sign">
-        {#if view.panel.sign === 'arrival' || view.panel.sign === 'stop'}
-          <path class="marker" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-          <circle class="hole" cx="12" cy="9.5" r="2.6" />
-        {:else}
-          <path class="arrow" {@attach turned(ANGLES[view.panel.sign])} d="M12 21V6M6.5 11.5 12 6l5.5 5.5" />
-        {/if}
-      </svg>
+      <GuidanceSign sign={view.panel.sign} />
       <p aria-live="polite">
         <strong class="distance">{view.panel.distance}</strong>
         <span class="instruction">{view.panel.instruction}</span>
@@ -158,30 +144,6 @@
   .now p {
     display: grid;
     flex: 1;
-  }
-
-  .sign {
-    flex: none;
-    inline-size: 3.375rem;
-    block-size: 3.375rem;
-  }
-
-  .arrow {
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transform-origin: center;
-    transition: rotate 0.2s ease;
-  }
-
-  .marker {
-    fill: currentcolor;
-  }
-
-  .hole {
-    fill: rgb(31 32 35);
   }
 
   .distance {
