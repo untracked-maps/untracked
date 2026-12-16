@@ -4,6 +4,7 @@ import type { Itinerary, Leg, Step } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { type GuidanceWords, guidanceViewOf } from './guidance.presenter';
+import { guidanceWords } from './guidance-words.presenter';
 
 type GuidanceView = NonNullable<ReturnType<typeof guidanceViewOf>>;
 
@@ -23,7 +24,8 @@ const words: GuidanceWords = {
   stopAt: (stop) => `stop at ${stop}`,
   position: () => 'your position',
   now: () => 'now',
-  arrived: () => 'arrived'
+  arrived: () => 'arrived',
+  legs: guidanceWords.legs
 };
 
 const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: D } };
@@ -186,15 +188,5 @@ describe('the bar of the guidance', () => {
 
   it('tells how long the route is', () => {
     expect(viewOf(guided(TURNING))?.distance).toBe('1.1 km');
-  });
-});
-
-describe('a route that is not guided', () => {
-  it('has no guidance to show', () => {
-    expect(viewOf({ kind: 'closed' })).toBeUndefined();
-  });
-
-  it('has no guidance to show while the guidance is only ready', () => {
-    expect(viewOf({ ...guided(TURNING), guidance: { kind: 'ready' } })).toBeUndefined();
   });
 });

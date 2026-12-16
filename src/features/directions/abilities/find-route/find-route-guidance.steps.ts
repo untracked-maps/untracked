@@ -69,3 +69,17 @@ Then('the visitor has arrived', function theVisitorHasArrived(this: FindRouteWor
 Then('the visitor has not arrived', function theVisitorHasNotArrived(this: FindRouteWorld) {
   assert.equal(guidedOf(this).arrived, false);
 });
+
+Then('the guidance goes through {string}', function theGuidanceGoesThrough(this: FindRouteWorld, signs: string) {
+  const { route } = guidedOf(this);
+  assert.equal(
+    manoeuvresOf(route, routed(this).trip)
+      .map(({ sign }) => sign)
+      .join(', '),
+    signs
+  );
+});
+
+Then('the departure is gone', function theDepartureIsGone(this: FindRouteWorld) {
+  assert.equal(guidanceOf(this)?.kind, 'missed');
+});

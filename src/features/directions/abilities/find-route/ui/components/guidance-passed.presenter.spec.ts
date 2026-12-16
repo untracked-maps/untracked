@@ -5,6 +5,7 @@ import type { Itinerary } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Trip } from '../../domain/trip';
 import { type GuidanceWords, guidanceViewOf } from './guidance.presenter';
+import { guidanceWords } from './guidance-words.presenter';
 
 type GuidanceView = NonNullable<ReturnType<typeof guidanceViewOf>>;
 
@@ -24,7 +25,8 @@ const words: GuidanceWords = {
   stopAt: (stop) => `stop at ${stop}`,
   position: said('you'),
   now: said('now'),
-  arrived: said('arrived')
+  arrived: said('arrived'),
+  legs: guidanceWords.legs
 };
 
 const WALK: Itinerary = {

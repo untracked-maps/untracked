@@ -1,7 +1,7 @@
 import { catchError, defer, map, merge, type Observable, of, startWith, switchScan, take } from 'rxjs';
 import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
-import type { Itinerary, Plan, PlanQuery } from './itinerary';
+import { firstDepartureOf, type Itinerary, type Plan, type PlanQuery } from './itinerary';
 import { lastPointOf, manoeuvresOf } from './manoeuvres';
 import type { Unrouted } from './route-choice';
 import type { Coordinates, Trip } from './trip';
@@ -15,6 +15,8 @@ type Guiding = {
   readonly off?: Coordinates;
   readonly rerouting?: Rerouting;
 };
+
+type Missed = { readonly missed: Date };
 
 type GuidingPorts = { readonly plan: Plan; readonly now: () => Date };
 
@@ -92,11 +94,21 @@ const nextOf =
     return guiding.off === undefined ? of(guiding) : rerouted(ports, guided)(guiding, guiding.off);
   };
 
+const goneOf = (route: Itinerary, now: Date): Missed | undefined => {
+  const departure = firstDepartureOf(route);
+  return departure === undefined || departure.getTime() >= now.getTime() ? undefined : { missed: departure };
+};
+
 const guidingOf =
   (ports: GuidingPorts, { passes, deviations, reroutes }: GuidingInputs) =>
-  (guided: Guided): Observable<Guiding> =>
+  (guided: Guided): Observable<Guiding | Missed> =>
     defer(() => {
-      const first: Guiding = { route: guided.route, at: ports.now(), asked: 0 };
+      const at = ports.now();
+      const gone = goneOf(guided.route, at);
+      if (gone !== undefined) {
+        return of(gone);
+      }
+      const first: Guiding = { route: guided.route, at, asked: 0 };
       const events = merge(
         passes.pipe(map((asked): Event => ({ kind: 'pass', asked }))),
         deviations.pipe(map((): Event => ({ kind: 'deviate' }))),
@@ -105,4 +117,4 @@ const guidingOf =
       return events.pipe(switchScan(nextOf(ports, guided), first), startWith(first));
     });
 
-export { type Guided, type Guiding, guidingOf, type Rerouting };
+export { type Guided, type Guiding, guidingOf, type Missed, type Rerouting };

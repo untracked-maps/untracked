@@ -1267,7 +1267,7 @@
           keptVoice: data.guidanceVoice.kept
         })({
           instructions: routing.pipe(
-            map((shown) => spokenOf(shown, guidanceWords, getLocale())),
+            map((shown) => spokenOf(shown, guidanceWords, { locale: getLocale(), timeZone: data.zone.timeZone })),
             distinctUntilChanged(sameSpoken),
             filter((spoken) => spoken !== undefined),
             map(({ sentence }) => sentence),

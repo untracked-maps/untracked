@@ -148,10 +148,14 @@ const MILLISECONDS_PER_MINUTE = 60_000;
 const minutesOf = ({ departure, arrival }: Itinerary): number =>
   Math.max(1, Math.round((arrival.getTime() - departure.getTime()) / MILLISECONDS_PER_MINUTE));
 
+const firstDepartureOf = ({ legs }: Itinerary): Date | undefined =>
+  legs.find(({ ride }) => ride !== undefined)?.ride?.departure;
+
 export {
   type Alert,
   type AlertCause,
   type Fare,
+  firstDepartureOf,
   type Itineraries,
   type Itinerary,
   type Leg,

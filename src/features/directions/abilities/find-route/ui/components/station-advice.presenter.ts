@@ -40,4 +40,4 @@ const boardingOf = ({ board }: Ride, words: StationWords): Boarding | undefined 
     ? undefined
     : { text: words.board(words.places[placeOf(board.car, board.cars)](), board.car, board.cars), ...board };
 
-export { type Boarding, boardingOf, entranceText, exitText, type StationWords };
+export { type Boarding, boardingOf, entranceText, exitText, placeOf, type StationWords };
