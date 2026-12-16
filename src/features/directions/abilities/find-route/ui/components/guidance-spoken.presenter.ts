@@ -35,8 +35,7 @@ const sentenceOf = (shown: Shown, arrived: boolean, words: SpokenWords, clock: C
   if (shown.sign === 'walk') {
     return words.spokenNow(words.legs.walkTo(nameOf(shown.place, words.position())));
   }
-  const now = arrived || shown.sign === 'stay';
-  return turnSentenceOf(now ? 0 : shown.metres, shown.instruction, words, clock.locale);
+  return turnSentenceOf(arrived ? 0 : shown.metres, shown.instruction, words, clock.locale);
 };
 
 const spokenOf = (directions: Directions, words: SpokenWords, clock: Clock): Spoken | undefined => {

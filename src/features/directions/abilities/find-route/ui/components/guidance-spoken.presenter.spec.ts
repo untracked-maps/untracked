@@ -57,14 +57,14 @@ const routed = (
   fastest: false
 });
 
-const routedOn = (metres: number): Directions => ({
+const routedOn = (metres: number, last = 20, current = 0): Directions => ({
   ...routed(0),
   guidance: {
     kind: 'guided',
-    arrived: false,
-    current: 0,
+    arrived: current > 1,
+    current,
     arrival: ARRIVAL,
-    route: { ...WALK, legs: [{ mode: 'walk', path: [A, B, D], steps: [step('depart', metres, A), step('left', 20, B)] }] }
+    route: { ...WALK, legs: [{ mode: 'walk', path: [A, B, D], steps: [step('depart', metres, A), step('left', last, B)] }] }
   }
 });
 
@@ -163,6 +163,12 @@ const saidAlong = (current: number): string | undefined =>
   )?.sentence;
 
 const { legs } = guidanceWords;
+
+describe('the arrival read aloud', () => {
+  it('leaves out the length of the last street', () => {
+    expect(said(routedOn(100, 200, 2))).toBe('Arrive at Lune.');
+  });
+});
 
 describe('the voice along a transit route', () => {
   it('reads a walk to a line without its length or its entrance', () => {
