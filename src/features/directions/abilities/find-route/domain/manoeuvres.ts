@@ -75,10 +75,12 @@ const walkTo = (leg: Leg, next: Leg | undefined, to: Endpoint): Manoeuvre => {
   return { ...reach, sign: 'walk', place, ...(ride.entrance === undefined ? {} : { entrance: ride.entrance.code }) };
 };
 
-const turnsAlong = (steps: readonly Step[]): readonly Manoeuvre[] =>
+const turnsAlong = (steps: readonly Step[], start: Coordinates): readonly Manoeuvre[] =>
   steps.flatMap((step, index) => {
     const previous = steps[index - 1];
-    return previous === undefined ? [] : [{ sign: step.turn, from: previous.at, at: step.at, metres: previous.distance }];
+    return step.turn === 'depart'
+      ? []
+      : [{ sign: step.turn, from: previous?.at ?? start, at: step.at, metres: previous?.distance ?? 0 }];
   });
 
 const rentedOn = (leg: Leg, rental: Rental): readonly Manoeuvre[] => {
@@ -87,7 +89,7 @@ const rentedOn = (leg: Leg, rental: Rental): readonly Manoeuvre[] => {
   const last = steps.at(-1);
   return [
     { sign: 'take', rental, from, at: from, metres: 0 },
-    ...turnsAlong(steps),
+    ...turnsAlong(steps, from),
     { sign: 'drop', rental, from: last?.at ?? from, at: lastOf(leg.path), metres: last?.distance ?? leg.distance ?? 0 }
   ];
 };
