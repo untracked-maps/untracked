@@ -125,6 +125,8 @@
         {m.guidance_simulated()}
         {#if view.mode === 'transit'}
           {m.guidance_simulated_transit()}
+        {:else if view.rented}
+          {m.guidance_simulated_rental()}
         {/if}
       </p>
       {#if !(view.arrived || view.off)}

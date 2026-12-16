@@ -1,7 +1,7 @@
 import type { Directions } from '../../domain/find-route';
-import { lengthText, nameOf } from './directions.presenter';
+import { lengthText } from './directions.presenter';
 import { type GuidanceWords, NOW_UNDER_METRES, shownOf, wordedOf } from './guidance.presenter';
-import { stopsText } from './guidance-legs.presenter';
+import { stopsText, walkInstructionOf } from './guidance-legs.presenter';
 import { clockText } from './trip-time.presenter';
 
 type SpokenWords = GuidanceWords & {
@@ -33,7 +33,7 @@ const sentenceOf = (shown: Shown, arrived: boolean, words: SpokenWords, clock: C
     return words.spokenAlight(shown.instruction, stopsText(shown.ride, words.legs));
   }
   if (shown.sign === 'walk') {
-    return words.spokenNow(words.legs.walkTo(nameOf(shown.place, words.position())));
+    return words.spokenNow(walkInstructionOf(shown, words.legs, words.position(), false));
   }
   return turnSentenceOf(arrived ? 0 : shown.metres, shown.instruction, words, clock.locale);
 };

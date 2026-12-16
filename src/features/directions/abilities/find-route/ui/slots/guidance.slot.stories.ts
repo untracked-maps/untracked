@@ -582,3 +582,52 @@ export const SaysTheLinesAndTimesAreFictitious: Story = {
     await expect(bar()).toHaveTextContent('Lines, times and transfers are fictitious.');
   }
 };
+
+const RENTED: Itinerary = {
+  ...TURNING,
+  legs: [
+    { mode: 'walk', path: [A, B], distance: 160 },
+    {
+      mode: 'bike',
+      path: [B, C],
+      distance: 900,
+      rental: {
+        systemName: 'Vélib’',
+        url: 'https://velib.test/',
+        from: { name: 'Lilas', vehiclesAvailable: 3 },
+        to: { name: 'Verte', vehiclesAvailable: 1 }
+      }
+    },
+    { mode: 'walk', path: [C, LUNE], distance: 250 }
+  ]
+};
+
+const rented = (current: number): Directions => ({
+  ...guided(RENTED, current),
+  mode: 'bike',
+  bike: 'shared',
+  routes: { bike: RENTED },
+  guidance: { kind: 'guided', route: RENTED, arrival: ARRIVAL, current, arrived: false }
+});
+
+export const ShowsTheSharedBikeToTake: Story = {
+  args: { directions: of(rented(1)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('Now Take a Vélib’ at Lilas, drop it at Verte');
+  }
+};
+
+export const DrawsTheBikeToTakeTheSharedBike: Story = {
+  args: { directions: of(rented(1)) },
+  play: async () => {
+    await expect(panel().querySelector('.pictogram path')).toHaveAttribute('d', expect.stringContaining('M6 11a4 4'));
+  }
+};
+
+export const SaysTheBikesWereCountedAtTheCalculation: Story = {
+  args: { directions: of(rented(0)) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(bar()).toHaveTextContent('Bikes available at the time of the calculation: check in the app before leaving.');
+  }
+};

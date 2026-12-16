@@ -1,4 +1,4 @@
-import type { Itinerary, Leg, Ride, Step, Turn } from './itinerary';
+import type { Itinerary, Leg, Rental, Ride, Step, Turn } from './itinerary';
 import type { Coordinates, Endpoint, Trip } from './trip';
 
 type Reach = { readonly at: Coordinates; readonly from: Coordinates; readonly metres: number };
@@ -7,7 +7,8 @@ type Manoeuvre = Reach &
   (
     | { readonly sign: Turn }
     | { readonly sign: 'stop' | 'arrival'; readonly place: Endpoint }
-    | { readonly sign: 'walk'; readonly place: Endpoint; readonly entrance?: string }
+    | { readonly sign: 'walk'; readonly place: Endpoint; readonly entrance?: string; readonly station?: true }
+    | { readonly sign: 'take' | 'drop'; readonly rental: Rental }
     | { readonly sign: 'board' | 'alight'; readonly ride: Ride }
     | { readonly sign: 'stay' }
   );
@@ -63,6 +64,9 @@ const turnedOf = (route: Itinerary, trip: Trip): Manoeuvres => {
 const walkTo = (leg: Leg, next: Leg | undefined, to: Endpoint): Manoeuvre => {
   const [from] = leg.path;
   const reach = { from, at: lastOf(leg.path), metres: leg.distance ?? 0 };
+  if (next?.rental !== undefined) {
+    return { ...reach, sign: 'walk', place: { kind: 'point', name: next.rental.from.name, at: reach.at }, station: true };
+  }
   const ride = next?.ride;
   if (ride === undefined) {
     return { ...reach, sign: 'walk', place: to };
@@ -71,10 +75,30 @@ const walkTo = (leg: Leg, next: Leg | undefined, to: Endpoint): Manoeuvre => {
   return { ...reach, sign: 'walk', place, ...(ride.entrance === undefined ? {} : { entrance: ride.entrance.code }) };
 };
 
+const turnsAlong = (steps: readonly Step[]): readonly Manoeuvre[] =>
+  steps.flatMap((step, index) => {
+    const previous = steps[index - 1];
+    return previous === undefined ? [] : [{ sign: step.turn, from: previous.at, at: step.at, metres: previous.distance }];
+  });
+
+const rentedOn = (leg: Leg, rental: Rental): readonly Manoeuvre[] => {
+  const [from] = leg.path;
+  const steps = leg.steps ?? [];
+  const last = steps.at(-1);
+  return [
+    { sign: 'take', rental, from, at: from, metres: 0 },
+    ...turnsAlong(steps),
+    { sign: 'drop', rental, from: last?.at ?? from, at: lastOf(leg.path), metres: last?.distance ?? leg.distance ?? 0 }
+  ];
+};
+
 const legOf =
   (route: Itinerary, trip: Trip) =>
   (leg: Leg, index: number): readonly Manoeuvre[] => {
     const [from] = leg.path;
+    if (leg.rental !== undefined) {
+      return rentedOn(leg, leg.rental);
+    }
     if (leg.ride !== undefined) {
       const { ride } = leg;
       return [
@@ -87,7 +111,7 @@ const legOf =
       : [
           walkTo(
             leg,
-            route.legs.slice(index + 1).find(({ ride }) => ride !== undefined),
+            route.legs.slice(index + 1).find(({ ride, rental }) => ride !== undefined || rental !== undefined),
             trip.to
           )
         ];
@@ -107,6 +131,8 @@ const riddenOf = (route: Itinerary, trip: Trip): Manoeuvres => {
 };
 
 const manoeuvresOf = (route: Itinerary, trip: Trip): Manoeuvres =>
-  route.legs.some(({ ride }) => ride !== undefined) ? riddenOf(route, trip) : turnedOf(route, trip);
+  route.legs.some(({ ride, rental }) => ride !== undefined || rental !== undefined)
+    ? riddenOf(route, trip)
+    : turnedOf(route, trip);
 
 export { lastPointOf, type Manoeuvre, manoeuvresOf };

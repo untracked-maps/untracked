@@ -26,12 +26,11 @@ type Guidable = {
 
 const GUIDED_MODES: readonly Mode[] = ['walk', 'bike', 'car', 'transit'];
 
-const guidable = ({ trip, mode, detail }: Omit<Guidable, 'route'>, route: Itinerary): boolean =>
+const guidable = ({ trip, mode, detail }: Omit<Guidable, 'route'>): boolean =>
   trip.when === undefined &&
   trip.to.kind !== 'position' &&
   GUIDED_MODES.includes(mode) &&
-  (mode !== 'transit' || detail === true) &&
-  route.legs.every(({ rental }) => rental === undefined);
+  (mode !== 'transit' || detail === true);
 
 const arrivalOf = (route: Itinerary, at: Date): Date =>
   firstDepartureOf(route) === undefined
@@ -60,7 +59,7 @@ const startedFrom = (route: Itinerary, guiding: Guiding | Missed | undefined, tr
 
 const guidanceOf = (shown: Guidable, guiding: Guiding | Missed | undefined): { readonly guidance?: Guidance } => {
   const { route } = shown;
-  if (route === undefined || !guidable(shown, route)) {
+  if (route === undefined || !guidable(shown)) {
     return {};
   }
   return { guidance: startedFrom(route, guiding, shown.trip) };

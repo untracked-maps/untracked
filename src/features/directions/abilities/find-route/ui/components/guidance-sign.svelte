@@ -19,7 +19,9 @@
     walk: 0,
     stay: 0,
     board: 0,
-    alight: 0
+    alight: 0,
+    take: 0,
+    drop: 0
   };
 
   const turned =
@@ -40,6 +42,8 @@
   <span class="sign line" aria-hidden="true" {@attach painted(badge)}>{badge.text}</span>
 {:else if sign === 'walk' || sign === 'stay'}
   <span class="sign walk"><ModePictogram mode="walk" /></span>
+{:else if sign === 'take' || sign === 'drop'}
+  <span class="sign walk"><ModePictogram mode="bike" /></span>
 {:else}
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="sign">
     {#if sign === 'arrival' || sign === 'stop'}

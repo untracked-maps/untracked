@@ -1,4 +1,4 @@
-import type { Ride } from '../../domain/itinerary';
+import type { Rental, Ride } from '../../domain/itinerary';
 import type { Manoeuvre } from '../../domain/manoeuvres';
 import { nameOf } from './directions.presenter';
 import { type Badge, type BadgeWords, badgeOf } from './line-badges.presenter';
@@ -11,6 +11,9 @@ type LegWords = BadgeWords & {
   readonly stations: StationWords;
   readonly walkTo: (place: string) => string;
   readonly walkToAccess: (place: string, code: string) => string;
+  readonly walkToStation: (station: string) => string;
+  readonly take: (system: string, from: string, to: string) => string;
+  readonly drop: (system: string, station: string) => string;
   readonly board: (line: string, headsign: string) => string;
   readonly boardAt: (station: string, time: string) => string;
   readonly boardWhere: (place: string) => string;
@@ -24,7 +27,11 @@ type LegWords = BadgeWords & {
 
 type Clock = { readonly locale: string; readonly timeZone: string };
 
-type Legged = Extract<Manoeuvre, { readonly sign: 'walk' | 'board' | 'alight' | 'stay' }>;
+type Legged = Extract<Manoeuvre, { readonly sign: 'walk' | 'board' | 'alight' | 'stay' | 'take' | 'drop' }>;
+
+type Walk = Extract<Manoeuvre, { readonly sign: 'walk' }>;
+
+const LEGGED: ReadonlySet<Manoeuvre['sign']> = new Set(['walk', 'board', 'alight', 'stay', 'take', 'drop']);
 
 type LegPanel = {
   readonly figure: string;
@@ -34,18 +41,30 @@ type LegPanel = {
   readonly stops?: readonly string[];
 };
 
-const isLegged = (manoeuvre: Manoeuvre): manoeuvre is Legged =>
-  manoeuvre.sign === 'walk' || manoeuvre.sign === 'board' || manoeuvre.sign === 'alight' || manoeuvre.sign === 'stay';
+const isLegged = (manoeuvre: Manoeuvre): manoeuvre is Legged => LEGGED.has(manoeuvre.sign);
 
 const stopsText = ({ stops }: Ride, words: LegWords): string => words.stops(stops.length + 1);
+
+const walkInstructionOf = (manoeuvre: Walk, words: LegWords, position: string, entrance: boolean): string => {
+  const place = nameOf(manoeuvre.place, position);
+  if (manoeuvre.station === true) {
+    return words.walkToStation(place);
+  }
+  return entrance && manoeuvre.entrance !== undefined ? words.walkToAccess(place, manoeuvre.entrance) : words.walkTo(place);
+};
+
+const rentalInstructionOf = (sign: 'take' | 'drop', { systemName, from, to }: Rental, words: LegWords): string =>
+  sign === 'take' ? words.take(systemName, from.name, to.name) : words.drop(systemName, to.name);
 
 const legInstructionOf = (manoeuvre: Legged, words: LegWords, position: string): string => {
   if (manoeuvre.sign === 'stay') {
     return words.stay();
   }
   if (manoeuvre.sign === 'walk') {
-    const place = nameOf(manoeuvre.place, position);
-    return manoeuvre.entrance === undefined ? words.walkTo(place) : words.walkToAccess(place, manoeuvre.entrance);
+    return walkInstructionOf(manoeuvre, words, position, true);
+  }
+  if ('rental' in manoeuvre) {
+    return rentalInstructionOf(manoeuvre.sign, manoeuvre.rental, words);
   }
   const { ride } = manoeuvre;
   return manoeuvre.sign === 'board'
@@ -72,8 +91,11 @@ const passedOf = (ride: Ride, words: LegWords): readonly string[] => {
 };
 
 const legPanelOf = (manoeuvre: Legged, figure: string, words: LegWords, clock: Clock): LegPanel => {
-  if (manoeuvre.sign === 'walk' || manoeuvre.sign === 'stay') {
-    return { figure: manoeuvre.sign === 'walk' ? figure : '' };
+  if (manoeuvre.sign === 'stay') {
+    return { figure: '' };
+  }
+  if (manoeuvre.sign === 'walk' || 'rental' in manoeuvre) {
+    return { figure };
   }
   const { ride } = manoeuvre;
   const badge = badgeOf(ride, words);
@@ -90,4 +112,4 @@ const legPanelOf = (manoeuvre: Legged, figure: string, words: LegWords, clock: C
   };
 };
 
-export { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf, stopsText };
+export { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf, stopsText, walkInstructionOf };

@@ -50,6 +50,7 @@ type GuidanceView = {
   readonly off: boolean;
   readonly rerouting: Rerouting | undefined;
   readonly mode: Mode;
+  readonly rented: boolean;
   readonly steps: readonly Line[];
   readonly follow: Follow;
   readonly arrival: string;
@@ -162,6 +163,7 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     off: off !== undefined,
     rerouting,
     mode,
+    rented: route.legs.some(({ rental }) => rental !== undefined),
     steps: manoeuvres.map(lineOf(words, clock, current)),
     follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
