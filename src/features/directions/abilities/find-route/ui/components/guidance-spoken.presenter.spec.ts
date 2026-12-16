@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, Step } from '../../domain/itinerary';
+import type { Itinerary, Ride, Step } from '../../domain/itinerary';
 import { LINE_KINDS } from '../../domain/line-kinds';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { type Spoken, type SpokenWords, sameSpoken, spokenOf } from './guidance-spoken.presenter';
+import { guidanceWords } from './guidance-words.presenter';
 
 const ARRIVAL = new Date('2026-12-07T14:19:00Z');
 const DEPARTURE = new Date('2026-12-07T13:00:00Z');
@@ -23,7 +24,10 @@ const words: SpokenWords = {
   arrived: () => 'Arrived',
   spokenIn: (distance, instruction) => `In ${distance}, ${instruction}.`,
   spokenNow: (instruction) => `${instruction}.`,
-  spokenOff: () => 'You have left the route.'
+  spokenOff: () => 'You have left the route.',
+  spokenBoard: guidanceWords.spokenBoard,
+  spokenAlight: guidanceWords.spokenAlight,
+  legs: guidanceWords.legs
 };
 
 const TRIP: Trip = { from: { kind: 'position' }, to: { kind: 'point', name: 'Lune', at: D } };
@@ -64,10 +68,12 @@ const routedOn = (metres: number): Directions => ({
   }
 });
 
-const said = (directions: Directions): string | undefined => spokenOf(directions, words, 'en')?.sentence;
+const CLOCK = { locale: 'en', timeZone: 'Europe/Paris' };
+
+const said = (directions: Directions): string | undefined => spokenOf(directions, words, CLOCK)?.sentence;
 
 const spoken = (current: number, arrival: Date = ARRIVAL): Spoken | undefined =>
-  spokenOf(routed(current, arrival), words, 'en');
+  spokenOf(routed(current, arrival), words, CLOCK);
 
 describe('the instruction read aloud', () => {
   it('tells the distance in words, then the turn', () => {
@@ -95,7 +101,7 @@ describe('the instruction read aloud', () => {
   });
 
   it('reads again once the visitor has left the route', () => {
-    expect(sameSpoken(spokenOf(routed(0), words, 'en'), spokenOf(routed(0, ARRIVAL, D), words, 'en'))).toBe(false);
+    expect(sameSpoken(spokenOf(routed(0), words, CLOCK), spokenOf(routed(0, ARRIVAL, D), words, CLOCK))).toBe(false);
   });
 
   it('reads the arrival once confirmed', () => {
@@ -131,5 +137,47 @@ describe('the instruction read once', () => {
 
   it('changes once the guidance ends', () => {
     expect(sameSpoken(spoken(1), undefined)).toBe(false);
+  });
+});
+
+const RIDE: Ride = {
+  line: { kind: 'rail', name: 'G', color: '000000', textColor: 'FFFFFF' },
+  ...{ from: 'Quai', to: 'Gare', headsign: 'Nord', departure: DEPARTURE, arrival: ARRIVAL, stops: [], stays: true }
+};
+
+const RIDDEN: Itinerary = {
+  ...WALK,
+  legs: [
+    { mode: 'walk', path: [A, B], distance: 300 },
+    { mode: 'transit', path: [B, C], ride: { ...RIDE, entrance: { code: '2' } } },
+    { mode: 'walk', path: [C, C] },
+    { mode: 'transit', path: [C, D], ride: { ...RIDE, from: 'Gare', stays: false } }
+  ]
+};
+
+const saidAlong = (current: number): string | undefined =>
+  spokenOf(
+    { ...routed(current), guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false } },
+    words,
+    CLOCK
+  )?.sentence;
+
+const { legs } = guidanceWords;
+
+describe('the voice along a transit route', () => {
+  it('reads a walk to a line without its length or its entrance', () => {
+    expect(saidAlong(0)).toBe(`${legs.walkTo('Quai')}.`);
+  });
+
+  it('reads a boarding with its planned departure', () => {
+    expect(saidAlong(1)).toBe(guidanceWords.spokenBoard(legs.board(legs.spoken.rail('G'), 'Nord'), '02:00 PM'));
+  });
+
+  it('reads a getting off with the stops left', () => {
+    expect(saidAlong(2)).toBe(guidanceWords.spokenAlight(legs.alight('Gare'), legs.stops(1)));
+  });
+
+  it('reads a stay in the station as it is', () => {
+    expect(saidAlong(3)).toBe(`${legs.stay()}.`);
   });
 });

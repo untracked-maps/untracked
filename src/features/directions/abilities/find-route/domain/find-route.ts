@@ -15,7 +15,7 @@ import {
 import type { Bike } from '../../../domain/bike';
 import type { Mode } from '../../../domain/mode';
 import { type Guidance, guidable, guidanceOf } from './guidance';
-import { type Guided, type Guiding, guidingOf } from './guiding';
+import { type Guided, type Guiding, guidingOf, type Missed } from './guiding';
 import type { LineKind, Plan } from './itinerary';
 import { LINE_KINDS } from './line-kinds';
 import { type NamedPoint, namedOf, withNames } from './named-points';
@@ -108,7 +108,7 @@ const guidedIn = (directions: Directions): Guided | undefined => {
   return route !== undefined && guidable(directions, route) ? { ...directions, route } : undefined;
 };
 
-const withGuidance = (directions: Directions, guiding: Guiding | undefined): Directions =>
+const withGuidance = (directions: Directions, guiding: Guiding | Missed | undefined): Directions =>
   directions.kind === 'routed'
     ? { ...directions, ...guidanceOf({ ...directions, route: directions.routes[directions.mode] }, guiding) }
     : directions;
@@ -117,12 +117,12 @@ const guidingFrom = (
   routed$: Observable<Directions>,
   ports: FindRoutePorts,
   inputs: FindRouteInputs
-): Observable<Guiding | undefined> => {
-  const guided = (shown: Guided | undefined): Observable<Guiding | undefined> =>
+): Observable<Guiding | Missed | undefined> => {
+  const guided = (shown: Guided | undefined): Observable<Guiding | Missed | undefined> =>
     shown === undefined ? of(undefined) : guidingOf(ports, inputs)(shown);
   return inputs.guides.pipe(
     switchMap((started: boolean) => (started ? routed$.pipe(take(1), map(guidedIn), switchMap(guided)) : of(undefined))),
-    startWith<Guiding | undefined>(undefined)
+    startWith<Guiding | Missed | undefined>(undefined)
   );
 };
 

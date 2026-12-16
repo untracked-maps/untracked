@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import { guidanceViewOf } from './guidance.presenter';
+import { guidanceWords } from './guidance-words.presenter';
 
 const QUAI = { longitude: 4.83, latitude: 45.76 };
 const POINT = { longitude: 4.84, latitude: 45.76 };
@@ -38,7 +39,8 @@ const viewWith = (off?: typeof ASIDE): ReturnType<typeof guidanceViewOf> =>
       stopAt: (place) => `via ${place}`,
       position: said('here'),
       now: said('now'),
-      arrived: said('there')
+      arrived: said('there'),
+      legs: guidanceWords.legs
     },
     { locale: 'en', timeZone: 'UTC' }
   );

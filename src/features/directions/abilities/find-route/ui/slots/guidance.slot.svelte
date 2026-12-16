@@ -62,10 +62,16 @@
 {#if view !== undefined}
   <section class="panel" aria-label={m.guidance_label()} data-guiding {@attach closedWhenAsked(closings, onFinish)}>
     <div class="now">
-      <GuidanceSign sign={view.panel.sign} />
+      <GuidanceSign sign={view.panel.sign} badge={view.panel.badge} />
       <p aria-live="polite">
         <strong class="distance">{view.panel.distance}</strong>
         <span class="instruction">{view.panel.instruction}</span>
+        {#if view.panel.detail !== undefined}
+          <span class="detail">{view.panel.detail}</span>
+        {/if}
+        {#if view.panel.alert !== undefined}
+          <span class="alert">{view.panel.alert.title}</span>
+        {/if}
       </p>
       <GuidanceVoice {voice} {onVoice} />
     </div>
@@ -104,11 +110,23 @@
             <li class={line.progress} aria-current={line.progress === 'current' ? 'step' : undefined}>
               <span>{line.instruction}</span>
               <span class="length">{line.distance}</span>
+              {#if line.stops !== undefined && line.stops.length > 0}
+                <ol class="passed" aria-label={m.directions_stops_passed()}>
+                  {#each line.stops as stop (stop)}
+                    <li>{stop}</li>
+                  {/each}
+                </ol>
+              {/if}
             </li>
           {/each}
         </ol>
       </section>
-      <p class="simulated">{m.guidance_simulated()}</p>
+      <p class="simulated">
+        {m.guidance_simulated()}
+        {#if view.mode === 'transit'}
+          {m.guidance_simulated_transit()}
+        {/if}
+      </p>
       {#if !(view.arrived || view.off)}
         <button type="button" class="deviate" onclick={(): void => onDeviate?.()}>{m.guidance_deviate()}</button>
       {/if}
@@ -154,6 +172,17 @@
   .instruction {
     font-size: 1.3125rem;
     line-height: var(--line-height-tight);
+  }
+
+  .detail,
+  .alert {
+    font-size: 1rem;
+    color: rgb(214 216 221);
+  }
+
+  .alert {
+    font-weight: 700;
+    color: rgb(255 196 87);
   }
 
   .next {
@@ -223,6 +252,23 @@
   .length {
     flex: none;
     color: var(--text-muted);
+  }
+
+  li:has(.passed) {
+    flex-wrap: wrap;
+  }
+
+  .passed {
+    flex-basis: 100%;
+    padding-inline-start: var(--space-4);
+    font-size: var(--font-size-small);
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .passed li {
+    padding-block: var(--space-1);
+    border: 0;
   }
 
   .current .length {

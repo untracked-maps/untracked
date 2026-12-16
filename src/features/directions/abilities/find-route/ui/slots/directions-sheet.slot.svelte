@@ -224,7 +224,10 @@
                 <p class="note">{traffic}</p>
               {/if}
               <div class="actions">
-                {#if shown.kind === 'routed' && shown.guidance !== undefined}
+                {#if shown.kind === 'routed' && shown.guidance?.kind === 'missed'}
+                  <p class="gone" role="status">{m.directions_departure_gone()}</p>
+                  <button type="button" class="go" onclick={(): void => onTime(undefined)}>{m.directions_refresh()}</button>
+                {:else if shown.kind === 'routed' && shown.guidance !== undefined}
                   <button type="button" class="go" onclick={onGo}>{m.directions_go()}</button>
                 {/if}
                 {#if shown.trip.via === undefined}
@@ -372,8 +375,15 @@
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
+  }
+
+  .gone {
+    flex-basis: 100%;
+    margin: var(--space-2) 0 0;
+    font-weight: 700;
   }
 
   .actions:empty {

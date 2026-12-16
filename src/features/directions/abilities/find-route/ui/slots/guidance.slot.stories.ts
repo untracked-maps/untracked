@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import type { Directions } from '../../domain/find-route';
-import type { Itinerary, Step } from '../../domain/itinerary';
+import type { Itinerary, Ride, Step } from '../../domain/itinerary';
 import type { Trip } from '../../domain/trip';
 import Guidance from './guidance.slot.svelte';
 
@@ -30,7 +30,7 @@ const routeOf = (steps: readonly Step[]): Itinerary => ({
 
 const TURNING = routeOf([step('depart', 350, A), step('left', 1240, B), step('right', 20, C)]);
 
-const guided = (route: Itinerary = TURNING, current = 0): Directions => ({
+const guided = (route: Itinerary = TURNING, current = 0): Extract<Directions, { readonly kind: 'routed' }> => ({
   kind: 'routed',
   bike: 'regular',
   lineKinds: ['subway', 'rail', 'tram', 'bus'],
@@ -500,5 +500,85 @@ export const OffersToTryAgain: Story = {
 export const ShowsNoDeviationBandOnTheRoute: Story = {
   play: async () => {
     await expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  }
+};
+
+const RIDE: Ride = {
+  line: { kind: 'subway', name: '22', color: 'FFCD00', textColor: '000000' },
+  ...{ from: 'Saint-Placide', to: 'Vavin', headsign: 'Porte Sud', departure: DEPARTURE, arrival: ARRIVAL },
+  stops: [
+    { name: 'Rennes', arrival: DEPARTURE },
+    { name: 'Sèvres', arrival: DEPARTURE }
+  ],
+  entrance: { code: '2' },
+  alerts: [{ cause: 'STRIKE', effect: 'NO_SERVICE', stop: 'Sèvres' }]
+};
+
+const RIDDEN: Itinerary = {
+  ...TURNING,
+  legs: [
+    { mode: 'walk', path: [A, B], distance: 400 },
+    { mode: 'transit', path: [B, C], ride: RIDE },
+    { mode: 'walk', path: [C, LUNE], distance: 250 }
+  ]
+};
+
+const ridden = (current: number): Directions => ({
+  ...guided(RIDDEN, current),
+  mode: 'transit',
+  routes: { transit: RIDDEN },
+  guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false }
+});
+
+export const ShowsTheWalkToTheLine: Story = {
+  args: { directions: of(ridden(0)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('400 m Walk to Saint-Placide · entrance 2');
+  }
+};
+
+export const DrawsTheWalkerForWalking: Story = {
+  args: { directions: of(ridden(0)) },
+  play: async () => {
+    await expect(panel().querySelector('.pictogram')).toBeInTheDocument();
+  }
+};
+
+export const ShowsTheLineToBoardWithItsDeparture: Story = {
+  args: { directions: of(ridden(1)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent(
+      'M 22 01:00 PM Take the Metro 22 towards Porte Sud At Saint-Placide · leaves 01:00 PM'
+    );
+  }
+};
+
+export const WarnsOfTheTrafficOnTheLine: Story = {
+  args: { directions: of(ridden(1)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('Sèvres not served');
+  }
+};
+
+export const ShowsWhereToGetOff: Story = {
+  args: { directions: of(ridden(2)) },
+  play: async () => {
+    await expect(panel()).toHaveTextContent('3 stops Get off at Vavin 3 stops · arrives 02:32 PM');
+  }
+};
+
+export const ListsTheStopsPassedWithTheOneNotServed: Story = {
+  args: { directions: of(ridden(0)) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.getByRole('list', { name: 'Stops passed' })).toHaveTextContent('RennesSèvres · not served');
+  }
+};
+
+export const SaysTheLinesAndTimesAreFictitious: Story = {
+  args: { directions: of(ridden(0)) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(bar()).toHaveTextContent('Lines, times and transfers are fictitious.');
   }
 };

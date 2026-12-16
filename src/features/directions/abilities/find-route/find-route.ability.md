@@ -1923,7 +1923,7 @@
 - Then the route stops at longitude 2.3734 and latitude 48.8443
 - And the stop is "Gare de Lyon"
 
-## Rule: The visitor is guided along the route chosen, on foot, by bike or by car, leaving now
+## Rule: The visitor is guided along the route chosen, on foot, by bike, by car or by transit, leaving now
 
 ### Scenario: The visitor can start the guidance of a route on foot
 
@@ -1968,16 +1968,6 @@
 - And the visitor stands at longitude 2.3499 and latitude 48.853
 - When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
 - Then the visitor can start the guidance
-
-### Scenario: A route by transit cannot be guided
-
-- Given the visitor last chose the "transit"
-- And the visitor stands at longitude 2.3499 and latitude 48.853
-- And the routes by transit are:
-  | leaves | minutes | lines |
-  | 1 | 22 | M 21 |
-- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
-- Then the visitor cannot start the guidance
 
 ### Scenario: A Vélib' route cannot be guided
 
@@ -2058,6 +2048,125 @@
 - And the visitor starts the guidance
 - And the visitor opens the page
 - Then the visitor is not guided
+
+## Rule: A transit route is guided leg by leg once its proposal is opened, at the times the service gives
+
+### Scenario: A transit route cannot be guided before its proposal is opened
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- Then the visitor cannot start the guidance
+
+### Scenario: The visitor can start the guidance of a route by transit
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- Then the visitor can start the guidance
+
+### Scenario: The guidance walks to the line, boards it, gets off it and arrives
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- Then the guidance goes through "walk, board, alight, arrival"
+
+### Scenario: A short transfer stays in the station
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | transfer |
+  | 1 | 22 | M 21 > RER B | 4 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > RER B"
+- And the visitor starts the guidance
+- Then the guidance goes through "walk, board, alight, stay, board, alight, arrival"
+
+### Scenario: A longer transfer walks to the next line
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | transfer |
+  | 1 | 22 | M 21 > RER B | 12 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > RER B"
+- And the visitor starts the guidance
+- Then the guidance goes through "walk, board, alight, walk, board, alight, arrival"
+
+### Scenario: The guidance by transit arrives when the service says
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 3 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And it is "2026-12-07T14:02Z"
+- And the visitor starts the guidance
+- Then the guidance arrives at "2026-12-07T14:25Z"
+
+### Scenario: Another departure of the proposal can be guided
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+  | 40 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor takes the departure leaving in 40 minutes
+- And the visitor starts the guidance
+- Then the guidance arrives at "2026-12-07T15:02Z"
+
+### Scenario: A departure gone cannot be guided
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 3 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And it is "2026-12-07T14:05Z"
+- And the visitor starts the guidance
+- Then the departure is gone
+
+### Scenario: Leaving now again after a departure gone lets the visitor start the guidance
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 3 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And it is "2026-12-07T14:05Z"
+- And the visitor starts the guidance
+- And the visitor chooses to leave now
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- Then the guidance arrives at "2026-12-07T14:30Z"
 
 ## Rule: The visitor passes the steps of the guidance by hand, never by their position
 

@@ -102,10 +102,6 @@ describe('the guidance offered along a route', () => {
     expect(guidanceOf({ asked: { mode: 'bike' } })).toEqual({ kind: 'ready' });
   });
 
-  it('is not offered by transit', () => {
-    expect(guidanceOf({ asked: { mode: 'transit' } })).toBeUndefined();
-  });
-
   it('is not offered on a Vélib’', () => {
     expect(guidanceOf({ asked: { mode: 'bike' }, bike: 'shared' })).toBeUndefined();
   });
@@ -125,10 +121,6 @@ describe('the guidance offered along a route', () => {
 });
 
 describe('the guidance asked where it cannot be given', () => {
-  it('does not start by transit', () => {
-    expect(guidanceOf({ asked: { mode: 'transit' }, guides: of(true) })).toBeUndefined();
-  });
-
   it('does not start without a route', () => {
     expect(guidanceOf({ found: false, guides: of(true) })).toBeUndefined();
   });

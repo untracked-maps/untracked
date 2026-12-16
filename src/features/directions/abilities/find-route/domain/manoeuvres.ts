@@ -1,9 +1,16 @@
-import type { Itinerary, Step, Turn } from './itinerary';
+import type { Itinerary, Leg, Ride, Step, Turn } from './itinerary';
 import type { Coordinates, Endpoint, Trip } from './trip';
 
 type Reach = { readonly at: Coordinates; readonly from: Coordinates; readonly metres: number };
 
-type Manoeuvre = Reach & ({ readonly sign: Turn } | { readonly sign: 'stop' | 'arrival'; readonly place: Endpoint });
+type Manoeuvre = Reach &
+  (
+    | { readonly sign: Turn }
+    | { readonly sign: 'stop' | 'arrival'; readonly place: Endpoint }
+    | { readonly sign: 'walk'; readonly place: Endpoint; readonly entrance?: string }
+    | { readonly sign: 'board' | 'alight'; readonly ride: Ride }
+    | { readonly sign: 'stay' }
+  );
 
 type Mark = { readonly sign: 'stop' | 'arrival'; readonly place: Endpoint; readonly at: Coordinates };
 
@@ -17,7 +24,9 @@ const stepsIn = (route: Itinerary, from: number, to?: number): readonly Item[] =
     .flatMap((leg) => leg.steps ?? [])
     .map((step) => ({ step }));
 
-const lastPointOf = ({ legs }: Itinerary): Coordinates => legs.reduce((_, leg) => leg).path.reduce((_, point) => point);
+const lastOf = <T>(items: readonly [T, ...T[]]): T => items.reduce((_, item) => item);
+
+const lastPointOf = ({ legs }: Itinerary): Coordinates => lastOf(lastOf(legs).path);
 
 const turnsOf = (route: Itinerary, trip: Trip): readonly Item[] => {
   const { stop } = route;
@@ -44,9 +53,60 @@ const walkedTo =
       : { last: item.step, manoeuvres: [...manoeuvres, reachedFrom(route, last, { sign: turn, at })] };
   };
 
-const manoeuvresOf = (route: Itinerary, trip: Trip): readonly [...Manoeuvre[], Manoeuvre] => {
+type Manoeuvres = readonly [...Manoeuvre[], Manoeuvre];
+
+const turnedOf = (route: Itinerary, trip: Trip): Manoeuvres => {
   const { last, manoeuvres } = turnsOf(route, trip).reduce(walkedTo(route), { last: undefined, manoeuvres: [] });
   return [...manoeuvres, reachedFrom(route, last, { sign: 'arrival', place: trip.to, at: lastPointOf(route) })];
 };
+
+const walkTo = (leg: Leg, next: Leg | undefined, to: Endpoint): Manoeuvre => {
+  const [from] = leg.path;
+  const reach = { from, at: lastOf(leg.path), metres: leg.distance ?? 0 };
+  const ride = next?.ride;
+  if (ride === undefined) {
+    return { ...reach, sign: 'walk', place: to };
+  }
+  const place: Endpoint = { kind: 'point', name: ride.from, at: reach.at };
+  return { ...reach, sign: 'walk', place, ...(ride.entrance === undefined ? {} : { entrance: ride.entrance.code }) };
+};
+
+const legOf =
+  (route: Itinerary, trip: Trip) =>
+  (leg: Leg, index: number): readonly Manoeuvre[] => {
+    const [from] = leg.path;
+    if (leg.ride !== undefined) {
+      const { ride } = leg;
+      return [
+        { sign: 'board', ride, from, at: from, metres: 0 },
+        { sign: 'alight', ride, from, at: lastOf(leg.path), metres: 0 }
+      ];
+    }
+    return route.legs[index - 1]?.ride?.stays === true
+      ? [{ sign: 'stay', from, at: from, metres: 0 }]
+      : [
+          walkTo(
+            leg,
+            route.legs.slice(index + 1).find(({ ride }) => ride !== undefined),
+            trip.to
+          )
+        ];
+  };
+
+const stopOf = (route: Itinerary, trip: Trip, index: number): readonly Manoeuvre[] => {
+  const { stop } = route;
+  return stop === undefined || trip.via === undefined || stop.after !== index
+    ? []
+    : [{ sign: 'stop', place: trip.via, at: stop.at, from: stop.at, metres: 0 }];
+};
+
+const riddenOf = (route: Itinerary, trip: Trip): Manoeuvres => {
+  const end = lastPointOf(route);
+  const manoeuvres = route.legs.flatMap((leg, index) => [...stopOf(route, trip, index), ...legOf(route, trip)(leg, index)]);
+  return [...manoeuvres, { sign: 'arrival', place: trip.to, at: end, from: end, metres: 0 }];
+};
+
+const manoeuvresOf = (route: Itinerary, trip: Trip): Manoeuvres =>
+  route.legs.some(({ ride }) => ride !== undefined) ? riddenOf(route, trip) : turnedOf(route, trip);
 
 export { lastPointOf, type Manoeuvre, manoeuvresOf };

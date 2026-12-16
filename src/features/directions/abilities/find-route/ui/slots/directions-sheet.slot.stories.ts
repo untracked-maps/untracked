@@ -776,3 +776,32 @@ export const StartsTheGuidance: Story = {
     expect(goes).toEqual(['go']);
   }
 };
+
+export const SaysWhenTheDepartureHasGone: Story = {
+  args: { directions: of({ ...routed('walk'), guidance: { kind: 'missed' } }) },
+  play: async () => {
+    await expect(screen.getByRole('status')).toHaveTextContent('This departure has gone');
+  }
+};
+
+export const OffersNoGoWhenTheDepartureHasGone: Story = {
+  args: { directions: of({ ...routed('walk'), guidance: { kind: 'missed' } }) },
+  play: async () => {
+    await expect(screen.queryByRole('button', { name: 'Go' })).not.toBeInTheDocument();
+  }
+};
+
+const refreshes: unknown[] = [];
+
+export const AsksTheRoutesAgainLeavingNow: Story = {
+  args: {
+    directions: of({ ...routed('walk'), guidance: { kind: 'missed' } }),
+    onTime: (when): void => {
+      refreshes.push(when);
+    }
+  },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    expect(refreshes).toEqual([undefined]);
+  }
+};

@@ -6,9 +6,10 @@ import { type Itinerary, minutesOf, type Turn } from '../../domain/itinerary';
 import { type Manoeuvre, manoeuvresOf } from '../../domain/manoeuvres';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { lengthText, nameOf } from './directions.presenter';
+import { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf } from './guidance-legs.presenter';
 import { clockText } from './trip-time.presenter';
 
-type Sign = Turn | 'stop' | 'arrival';
+type Sign = Manoeuvre['sign'];
 
 type GuidanceWords = DurationWords & {
   readonly turns: Readonly<Record<Turn, () => string>>;
@@ -17,11 +18,12 @@ type GuidanceWords = DurationWords & {
   readonly position: () => string;
   readonly now: () => string;
   readonly arrived: () => string;
+  readonly legs: LegWords;
 };
 
 type Clock = { readonly locale: string; readonly timeZone: string };
 
-type Panel = {
+type Panel = Omit<LegPanel, 'figure' | 'stops'> & {
   readonly sign: Sign;
   readonly distance: string;
   readonly instruction: string;
@@ -34,6 +36,7 @@ type Line = {
   readonly instruction: string;
   readonly distance: string;
   readonly progress: Progress;
+  readonly stops?: readonly string[];
 };
 
 type Follow = { readonly at: Coordinates; readonly heading: number; readonly zoom: number };
@@ -71,6 +74,9 @@ const headingOf = (from: Coordinates, to: Coordinates): number =>
 type Worded = Manoeuvre & { readonly instruction: string };
 
 const instructionOf = (manoeuvre: Manoeuvre, words: GuidanceWords): string => {
+  if (isLegged(manoeuvre)) {
+    return legInstructionOf(manoeuvre, words.legs, words.position());
+  }
   if (manoeuvre.sign === 'stop' || manoeuvre.sign === 'arrival') {
     const name = nameOf(manoeuvre.place, words.position());
     return manoeuvre.sign === 'stop' ? words.stopAt(name) : words.arrivalAt(name);
@@ -91,13 +97,20 @@ const progressOf = (index: number, current: number): Progress => {
   return index === current ? 'current' : 'coming';
 };
 
+const figuredOf = (manoeuvre: Worded, figure: string, words: GuidanceWords, clock: Clock): LegPanel =>
+  isLegged(manoeuvre) ? legPanelOf(manoeuvre, figure, words.legs, clock) : { figure };
+
 const lineOf =
-  (locale: string, current: number) =>
-  ({ instruction, metres }: Worded, index: number): Line => ({
-    instruction,
-    distance: lengthText(metres, locale),
-    progress: progressOf(index, current)
-  });
+  (words: GuidanceWords, clock: Clock, current: number) =>
+  (manoeuvre: Worded, index: number): Line => {
+    const { figure, stops } = figuredOf(manoeuvre, lengthText(manoeuvre.metres, clock.locale), words, clock);
+    return {
+      instruction: manoeuvre.instruction,
+      distance: figure,
+      progress: progressOf(index, current),
+      ...(stops === undefined ? {} : { stops })
+    };
+  };
 
 const distanceText = (metres: number, words: GuidanceWords, locale: string): string =>
   metres < NOW_UNDER_METRES ? words.now() : lengthText(metres, locale);
@@ -116,21 +129,24 @@ type Guided = {
 const shownOf = (manoeuvres: readonly [Worded, ...Worded[]], current: number): Worded =>
   manoeuvres.reduce((shown, manoeuvre, index) => (index <= current ? manoeuvre : shown));
 
-const panelOf = (manoeuvres: readonly [Worded, ...Worded[]], guided: Guided, words: GuidanceWords, locale: string): Panel => {
+const panelOf = (manoeuvres: readonly [Worded, ...Worded[]], guided: Guided, words: GuidanceWords, clock: Clock): Panel => {
+  if (guided.arrived) {
+    return {
+      sign: 'arrival',
+      distance: words.arrived(),
+      instruction: nameOf(guided.trip.to, words.position()),
+      next: undefined
+    };
+  }
   const shown = shownOf(manoeuvres, guided.current);
-  return guided.arrived
-    ? {
-        sign: 'arrival',
-        distance: words.arrived(),
-        instruction: nameOf(guided.trip.to, words.position()),
-        next: undefined
-      }
-    : {
-        sign: shown.sign,
-        distance: distanceText(shown.metres, words, locale),
-        instruction: shown.instruction,
-        next: manoeuvres[guided.current + 1]?.instruction
-      };
+  const { figure, stops: _, ...leg } = figuredOf(shown, distanceText(shown.metres, words, clock.locale), words, clock);
+  return {
+    ...leg,
+    sign: shown.sign,
+    distance: figure,
+    instruction: shown.instruction,
+    next: manoeuvres[guided.current + 1]?.instruction
+  };
 };
 
 const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
@@ -138,7 +154,7 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
   const manoeuvres = wordedOf(route, trip, words);
   const shown = shownOf(manoeuvres, current);
   return {
-    panel: panelOf(manoeuvres, guided, words, clock.locale),
+    panel: panelOf(manoeuvres, guided, words, clock),
     current,
     first: current === 0,
     last: current === manoeuvres.length - 1,
@@ -146,7 +162,7 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     off: off !== undefined,
     rerouting,
     mode,
-    steps: manoeuvres.map(lineOf(clock.locale, current)),
+    steps: manoeuvres.map(lineOf(words, clock, current)),
     follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
