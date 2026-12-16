@@ -31,6 +31,7 @@ type Asking = {
   readonly bike?: Bike;
   readonly found?: boolean;
   readonly lost?: boolean;
+  readonly clock?: Date[];
 };
 
 const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
@@ -65,7 +66,8 @@ const shownOf = ({
   reroutes = NEVER,
   bike = 'regular',
   found = true,
-  lost = false
+  lost = false,
+  clock = [NOW]
 }: Asking): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
@@ -73,7 +75,7 @@ const shownOf = ({
     plan: routes(found),
     keptMode: () => of(undefined),
     keptBike: () => of(bike),
-    now: () => NOW
+    now: () => clock.at(-1) ?? NOW
   })({
     trips: of({ trip: TO_BAKERY, mode: 'walk', ...asked }),
     guides,
@@ -138,6 +140,17 @@ const passedOnce = (): Observable<number> => {
     return starts.length === 1 ? of(1) : NEVER;
   });
 };
+
+describe('the guidance started later', () => {
+  it('arrives later by as much', () => {
+    const clock = [NOW];
+    const guides = defer(() => {
+      clock.push(new Date('2026-12-09T10:05:00Z'));
+      return of(true);
+    });
+    expect(guidanceOf({ clock, guides })).toMatchObject({ arrival: new Date('2026-12-09T10:26:00Z') });
+  });
+});
 
 describe('the guidance once started', () => {
   it('follows the route chosen', () => {

@@ -119,7 +119,7 @@ describe('the panel of a boarding', () => {
   });
 
   it('warns of nothing on a line without traffic news', () => {
-    expect(viewAt(4)?.panel.alert).toBeUndefined();
+    expect(viewAt(4)?.panel).not.toHaveProperty('alert');
   });
 });
 
@@ -151,7 +151,7 @@ describe('the steps of a transit route', () => {
   });
 
   it('lists no stops under a walk', () => {
-    expect(viewAt(0)?.steps[0]?.stops).toBeUndefined();
+    expect(viewAt(0)?.steps[0]).not.toHaveProperty('stops');
   });
 
   it('marks the stop asked on the way', () => {
@@ -177,6 +177,10 @@ describe('the steps of a transit route', () => {
   it('shows now for a walk the service gives no length for', () => {
     const unmeasured: Leg = { mode: 'walk', path: [A, B] };
     expect(viewAt(0, [unmeasured, ...LEGS.slice(1)])?.panel.distance).toBe(guidanceWords.now());
+  });
+
+  it('walks to the next line past a walk without one', () => {
+    expect(viewAt(0, [LEGS[0], ...LEGS])?.panel.instruction).toBe(words.walkToAccess('Saint-Placide', '2'));
   });
 });
 
