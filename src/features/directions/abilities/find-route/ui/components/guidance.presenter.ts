@@ -106,7 +106,8 @@ const figuredOf = (manoeuvre: Worded, figure: string, words: GuidanceWords, cloc
 const lineOf =
   (words: GuidanceWords, clock: Clock, current: number) =>
   (manoeuvre: Worded, index: number): Line => {
-    const { figure, stops } = figuredOf(manoeuvre, lengthText(manoeuvre.metres, clock.locale), words, clock);
+    const length = manoeuvre.metres === 0 ? '' : lengthText(manoeuvre.metres, clock.locale);
+    const { figure, stops } = figuredOf(manoeuvre, length, words, clock);
     return {
       instruction: manoeuvre.instruction,
       distance: figure,
