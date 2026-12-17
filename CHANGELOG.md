@@ -1,3 +1,15 @@
+# [1.90.0](https://github.com/untracked-maps/untracked/compare/v1.89.0...v1.90.0) (2026-12-17)
+
+### Bug Fixes
+
+* give no length to a step that has none ([4326ecc](https://github.com/untracked-maps/untracked/commit/4326ecc2f5bc509fd48c2b4a5999c6bf7f82eb28))
+
+### Features
+
+* ask the new route of the guidance by the mode of the route ([f1ae12a](https://github.com/untracked-maps/untracked/commit/f1ae12a804dde41ecc0983b2a3fd62f24eda4bdb)), closes [#421](https://github.com/untracked-maps/untracked/issues/421)
+* leave the route on foot or by bike only ([f862710](https://github.com/untracked-maps/untracked/commit/f86271006af9301c7fcf5389c164b7f11f34d787)), closes [#421](https://github.com/untracked-maps/untracked/issues/421)
+* say « Vous êtes arrivé » once the arrival is confirmed ([b2ec587](https://github.com/untracked-maps/untracked/commit/b2ec58780f3510a1ab9900487d322da267cb9484)), closes [#421](https://github.com/untracked-maps/untracked/issues/421)
+
 # [1.89.0](https://github.com/untracked-maps/untracked/compare/v1.88.0...v1.89.0) (2026-12-17)
 
 ### Bug Fixes
