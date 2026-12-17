@@ -1,3 +1,13 @@
+# [1.89.0](https://github.com/untracked-maps/untracked/compare/v1.88.0...v1.89.0) (2026-12-17)
+
+### Bug Fixes
+
+* keep a turn that starts a Vélib' ride ([cce5373](https://github.com/untracked-maps/untracked/commit/cce53738a9dad3a071384364615c101a0692a023))
+
+### Features
+
+* guide a Vélib' route from station to station ([13a0e14](https://github.com/untracked-maps/untracked/commit/13a0e149bdfae46a43afa0a55cf91221402162b2)), closes [#421](https://github.com/untracked-maps/untracked/issues/421)
+
 # [1.88.0](https://github.com/untracked-maps/untracked/compare/v1.87.0...v1.88.0) (2026-12-17)
 
 ### Features
