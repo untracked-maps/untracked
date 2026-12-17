@@ -1,9 +1,9 @@
 import type { Mode } from '../../../../domain/mode';
 import { type DurationWords, durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
-import type { Rerouting } from '../../domain/guiding';
 import { type Itinerary, minutesOf, type Turn } from '../../domain/itinerary';
 import { type Manoeuvre, manoeuvresOf } from '../../domain/manoeuvres';
+import type { Rerouting } from '../../domain/rerouting';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { lengthText, nameOf } from './directions.presenter';
 import { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf } from './guidance-legs.presenter';

@@ -1,7 +1,8 @@
 import type { Mode } from '../../../domain/mode';
-import type { Guiding, Missed, Rerouting } from './guiding';
+import type { Missed } from './guiding';
 import { firstDepartureOf, type Itinerary } from './itinerary';
 import { manoeuvresOf } from './manoeuvres';
+import type { Guiding, Rerouting } from './rerouting';
 import type { Coordinates, Trip } from './trip';
 
 type Guidance =

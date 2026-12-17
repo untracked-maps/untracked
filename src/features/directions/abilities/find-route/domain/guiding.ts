@@ -1,20 +1,8 @@
-import { catchError, defer, map, merge, type Observable, of, startWith, switchScan, take } from 'rxjs';
-import { type Bike, cyclingSpeedOf } from '../../../domain/bike';
-import type { Mode } from '../../../domain/mode';
-import { firstDepartureOf, type Itinerary, type Plan, type PlanQuery } from './itinerary';
-import { lastPointOf, manoeuvresOf } from './manoeuvres';
-import type { Unrouted } from './route-choice';
+import { defer, map, merge, type Observable, of, startWith, switchScan } from 'rxjs';
+import { firstDepartureOf, type Itinerary, type Plan } from './itinerary';
+import { manoeuvresOf } from './manoeuvres';
+import { type Guided, type Guiding, rerouted } from './rerouting';
 import type { Coordinates, Trip } from './trip';
-
-type Rerouting = 'asking' | Unrouted;
-
-type Guiding = {
-  readonly route: Itinerary;
-  readonly at: Date;
-  readonly asked: number;
-  readonly off?: Coordinates;
-  readonly rerouting?: Rerouting;
-};
 
 type Missed = { readonly missed: Date };
 
@@ -25,8 +13,6 @@ type GuidingInputs = {
   readonly deviations: Observable<void>;
   readonly reroutes: Observable<void>;
 };
-
-type Guided = { readonly route: Itinerary; readonly trip: Trip; readonly mode: Mode; readonly bike: Bike };
 
 type Event = { readonly kind: 'pass'; readonly asked: number } | { readonly kind: 'deviate' } | { readonly kind: 'reroute' };
 
@@ -59,28 +45,6 @@ const deviated = ({ route, at, asked }: Guiding, trip: Trip): Guiding => {
   const manoeuvre = manoeuvresOf(route, trip)[asked];
   return manoeuvre === undefined ? { route, at, asked } : { route, at, asked, off: rightOf(manoeuvre.from, manoeuvre.at) };
 };
-
-const stopAhead = ({ route, asked }: Guiding, trip: Trip): Pick<PlanQuery, 'via'> => {
-  const stop = manoeuvresOf(route, trip).findIndex(({ sign }) => sign === 'stop');
-  return route.stop === undefined || asked > stop ? {} : { via: route.stop.at };
-};
-
-const queryOf = (guiding: Guiding, { trip, mode, bike }: Guided, at: Date): PlanQuery => {
-  const speed = mode === 'bike' ? cyclingSpeedOf(bike) : undefined;
-  return { at, arriveBy: false, ...stopAhead(guiding, trip), ...(speed === undefined ? {} : { cyclingSpeed: speed }) };
-};
-
-const rerouted =
-  ({ plan, now }: GuidingPorts, guided: Guided) =>
-  (guiding: Guiding, off: Coordinates): Observable<Guiding> => {
-    const at = now();
-    return defer(() => plan(off, lastPointOf(guiding.route), guided.mode, queryOf(guiding, guided, at))).pipe(
-      take(1),
-      map(([route]): Guiding => (route === undefined ? { ...guiding, rerouting: 'none' } : { route, at, asked: 0 })),
-      catchError(() => of<Guiding>({ ...guiding, rerouting: 'down' })),
-      startWith<Guiding>({ ...guiding, rerouting: 'asking' })
-    );
-  };
 
 const nextOf =
   (ports: GuidingPorts, guided: Guided) =>
@@ -117,4 +81,6 @@ const guidingOf =
       return events.pipe(switchScan(nextOf(ports, guided), first), startWith(first));
     });
 
-export { type Guided, type Guiding, guidingOf, type Missed, type Rerouting };
+export type { Guided, Guiding } from './rerouting';
+
+export { guidingOf, type Missed };
