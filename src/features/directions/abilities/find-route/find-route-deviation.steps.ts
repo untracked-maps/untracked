@@ -64,3 +64,15 @@ Then('the last route asked goes through the stop', function theLastRouteGoesThro
 Then('the last route asked goes through no stop', function theLastRouteGoesThroughNoStop(this: FindRouteWorld) {
   assert.equal(this.asked?.at(-1)?.query.via, undefined);
 });
+
+Then('the visitor is off the route', function theVisitorIsOffTheRoute(this: FindRouteWorld) {
+  assert.notEqual(guidedOf(this).off, undefined);
+});
+
+Then('the visitor can leave the route here', function theVisitorCanLeaveTheRouteHere(this: FindRouteWorld) {
+  assert.equal(guidedOf(this).leavable, true);
+});
+
+Then('the visitor cannot leave the route here', function theVisitorCannotLeaveTheRouteHere(this: FindRouteWorld) {
+  assert.equal(guidedOf(this).leavable, false);
+});

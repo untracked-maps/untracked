@@ -1,6 +1,6 @@
 import { defer, map, merge, type Observable, of, startWith, switchScan } from 'rxjs';
 import { firstDepartureOf, type Itinerary, type Plan } from './itinerary';
-import { manoeuvresOf } from './manoeuvres';
+import { type Manoeuvre, manoeuvresOf } from './manoeuvres';
 import { type Guided, type Guiding, rerouted } from './rerouting';
 import type { Coordinates, Trip } from './trip';
 
@@ -41,9 +41,14 @@ const passed = ({ route, at }: Guiding, trip: Trip, asked: number): Guiding => {
   return { route, at, asked: Math.min(Math.max(asked, 0), steps) };
 };
 
+const FIXED_SIGNS: ReadonlySet<Manoeuvre['sign']> = new Set(['board', 'alight', 'stay', 'take', 'drop']);
+
+const leavableAt = (manoeuvre: Manoeuvre | undefined): manoeuvre is Manoeuvre =>
+  manoeuvre !== undefined && !FIXED_SIGNS.has(manoeuvre.sign);
+
 const deviated = ({ route, at, asked }: Guiding, trip: Trip): Guiding => {
   const manoeuvre = manoeuvresOf(route, trip)[asked];
-  return manoeuvre === undefined ? { route, at, asked } : { route, at, asked, off: rightOf(manoeuvre.from, manoeuvre.at) };
+  return leavableAt(manoeuvre) ? { route, at, asked, off: rightOf(manoeuvre.from, manoeuvre.at) } : { route, at, asked };
 };
 
 const nextOf =
@@ -83,4 +88,4 @@ const guidingOf =
 
 export type { Guided, Guiding } from './rerouting';
 
-export { guidingOf, type Missed };
+export { guidingOf, leavableAt, type Missed };

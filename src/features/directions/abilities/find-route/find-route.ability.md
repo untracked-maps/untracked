@@ -2371,6 +2371,14 @@
 - And the visitor simulates leaving the route
 - Then the route "walk" was asked 1 time
 
+### Scenario: The visitor cannot leave the route twice
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.3499 and latitude 48.863
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+
 ### Scenario: The new route leaves from where the visitor stands, by the same mode
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853
@@ -2503,4 +2511,101 @@
 - And the visitor starts the guidance
 - And the visitor confirms the arrival
 - And the visitor simulates leaving the route
-- Then the visitor is back on the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route
+
+## Rule: The visitor leaves the route only on foot or by bike, never on board nor at a station
+
+### Scenario: The visitor can leave the route on the way to the line
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- Then the visitor can leave the route here
+
+### Scenario: Leaving on the way to the line puts the visitor off the route
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- Then the visitor is off the route
+
+### Scenario: The visitor cannot leave the route where they board the line
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route
+
+### Scenario: The visitor cannot leave the route on board
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor passes to step 3
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route
+
+### Scenario: The visitor cannot leave the route while staying in the station
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | transfer |
+  | 1 | 22 | M 21 > RER B | 4 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21 > RER B"
+- And the visitor starts the guidance
+- And the visitor passes to step 4
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route
+
+### Scenario: The visitor cannot leave the route where they take the Vélib'
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor passes to the next step
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route
+
+### Scenario: The visitor cannot leave the route where they drop the Vélib'
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor passes to step 4
+- And the visitor simulates leaving the route
+- Then the visitor cannot leave the route here
+- And the visitor is back on the route

@@ -39,7 +39,7 @@ const guided = (route: Itinerary = TURNING, current = 0): Extract<Directions, { 
   routes: { walk: route },
   fastest: false,
   others: [],
-  guidance: { kind: 'guided', route, arrival: ARRIVAL, current, arrived: current > 2 }
+  guidance: { kind: 'guided', route, arrival: ARRIVAL, current, arrived: current > 2, leavable: !(current > 2) }
 });
 
 const meta: Meta<typeof Guidance> = {
@@ -388,7 +388,15 @@ export const TurnsTheVoiceOn: Story = {
 const left = (state?: 'asking' | 'down' | 'none'): Directions => {
   const directions = guided(TURNING, 1);
   return directions.kind === 'routed' && directions.guidance?.kind === 'guided'
-    ? { ...directions, guidance: { ...directions.guidance, off: B, ...(state === undefined ? {} : { rerouting: state }) } }
+    ? {
+        ...directions,
+        guidance: {
+          ...directions.guidance,
+          leavable: false,
+          off: B,
+          ...(state === undefined ? {} : { rerouting: state })
+        }
+      }
     : directions;
 };
 
@@ -398,6 +406,11 @@ export const OffersToSimulateLeavingTheRoute: Story = {
     await expect(screen.getByRole('button', { name: 'Simulate leaving the route' })).toBeVisible();
   }
 };
+
+const fixed = (directions: Directions): Directions =>
+  directions.kind === 'routed' && directions.guidance?.kind === 'guided'
+    ? { ...directions, guidance: { ...directions.guidance, leavable: false } }
+    : directions;
 
 const deviations: string[] = [];
 
@@ -416,6 +429,14 @@ export const SimulatesLeavingTheRoute: Story = {
 
 export const CannotLeaveTheRouteOnceArrived: Story = {
   args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.queryByRole('button', { name: 'Simulate leaving the route' })).not.toBeInTheDocument();
+  }
+};
+
+export const CannotLeaveTheRouteWhereItCannotBeLeft: Story = {
+  args: { directions: of(fixed(guided(TURNING, 1))) },
   play: async () => {
     await userEvent.click(grip());
     await expect(screen.queryByRole('button', { name: 'Simulate leaving the route' })).not.toBeInTheDocument();
@@ -527,7 +548,7 @@ const ridden = (current: number): Directions => ({
   ...guided(RIDDEN, current),
   mode: 'transit',
   routes: { transit: RIDDEN },
-  guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false }
+  guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false, leavable: true }
 });
 
 export const ShowsTheWalkToTheLine: Story = {
@@ -607,7 +628,7 @@ const rented = (current: number): Directions => ({
   mode: 'bike',
   bike: 'shared',
   routes: { bike: RENTED },
-  guidance: { kind: 'guided', route: RENTED, arrival: ARRIVAL, current, arrived: false }
+  guidance: { kind: 'guided', route: RENTED, arrival: ARRIVAL, current, arrived: false, leavable: true }
 });
 
 export const ShowsTheSharedBikeToTake: Story = {

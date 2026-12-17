@@ -49,6 +49,10 @@ When('the visitor passes to the next step', function theVisitorPassesToTheNextSt
   this.passes.next(guidedOf(this).current + 1);
 });
 
+When('the visitor passes to step {int}', function theVisitorPassesToStep(this: FindRouteWorld, step: number) {
+  this.passes.next(step - 1);
+});
+
 When('the visitor goes back to the previous step', function theVisitorGoesBackToThePreviousStep(this: FindRouteWorld) {
   this.passes.next(guidedOf(this).current - 1);
 });

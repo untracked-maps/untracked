@@ -29,7 +29,15 @@ const viewWith = (off?: typeof ASIDE): ReturnType<typeof guidanceViewOf> =>
       others: [],
       routes: { walk: ALONG },
       trip: { from: { kind: 'position' }, to: { kind: 'point', name: 'Point', at: POINT } },
-      guidance: { kind: 'guided', route: ALONG, arrival: AT, current: 0, arrived: false, ...(off === undefined ? {} : { off }) }
+      guidance: {
+        kind: 'guided',
+        route: ALONG,
+        arrival: AT,
+        current: 0,
+        arrived: false,
+        leavable: true,
+        ...(off === undefined ? {} : { off })
+      }
     } satisfies Directions,
     {
       minutes: (minutes) => `${minutes}′`,

@@ -41,12 +41,14 @@ const WALK: Itinerary = {
   legs: [{ mode: 'walk', path: [A, B, C, D], steps: [step('depart', 350, A), step('left', 1240, B), step('right', 20, C)] }]
 };
 
+const offAt = (off: Coordinates | undefined): { readonly off?: Coordinates } => (off === undefined ? {} : { off });
+
 const routed = (
   current: number,
   arrival: Date = ARRIVAL,
   off?: Coordinates
 ): Extract<Directions, { readonly kind: 'routed' }> => ({
-  guidance: { kind: 'guided', route: WALK, arrival, current, arrived: current > 2, ...(off === undefined ? {} : { off }) },
+  guidance: { kind: 'guided', route: WALK, arrival, current, arrived: current > 2, leavable: true, ...offAt(off) },
   routes: { walk: WALK },
   trip: TRIP,
   kind: 'routed',
@@ -62,6 +64,7 @@ const routedOn = (metres: number, last = 20, current = 0): Directions => ({
   guidance: {
     kind: 'guided',
     arrived: current > 1,
+    leavable: true,
     current,
     arrival: ARRIVAL,
     route: { ...WALK, legs: [{ mode: 'walk', path: [A, B, D], steps: [step('depart', metres, A), step('left', last, B)] }] }
@@ -157,7 +160,10 @@ const RIDDEN: Itinerary = {
 
 const saidAlong = (current: number): string | undefined =>
   spokenOf(
-    { ...routed(current), guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false } },
+    {
+      ...routed(current),
+      guidance: { kind: 'guided', route: RIDDEN, arrival: ARRIVAL, current, arrived: false, leavable: true }
+    },
     words,
     CLOCK
   )?.sentence;

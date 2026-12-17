@@ -47,6 +47,7 @@ type GuidanceView = {
   readonly first: boolean;
   readonly last: boolean;
   readonly arrived: boolean;
+  readonly leavable: boolean;
   readonly off: boolean;
   readonly rerouting: Rerouting | undefined;
   readonly mode: Mode;
@@ -122,6 +123,7 @@ type Guided = {
   readonly trip: Trip;
   readonly current: number;
   readonly arrived: boolean;
+  readonly leavable: boolean;
   readonly off?: Coordinates;
   readonly rerouting?: Rerouting;
   readonly mode: Mode;
@@ -151,7 +153,7 @@ const panelOf = (manoeuvres: readonly [Worded, ...Worded[]], guided: Guided, wor
 };
 
 const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceView => {
-  const { route, arrival, trip, current, arrived, off, rerouting, mode } = guided;
+  const { route, arrival, trip, current, arrived, leavable, off, rerouting, mode } = guided;
   const manoeuvres = wordedOf(route, trip, words);
   const shown = shownOf(manoeuvres, current);
   return {
@@ -160,6 +162,7 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     first: current === 0,
     last: current === manoeuvres.length - 1,
     arrived,
+    leavable,
     off: off !== undefined,
     rerouting,
     mode,
