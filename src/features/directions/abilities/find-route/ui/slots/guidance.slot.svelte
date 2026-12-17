@@ -85,6 +85,7 @@
       arrived={view.arrived}
       off={view.off}
       rerouting={view.rerouting}
+      walking={view.walking}
       mode={view.mode}
       {onPass}
       onReroute={(): void => onReroute?.()}

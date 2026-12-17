@@ -10,17 +10,25 @@
     readonly arrived: boolean;
     readonly off: boolean;
     readonly rerouting: Rerouting | undefined;
+    readonly walking: string;
     readonly mode: Mode;
     readonly onPass: (step: number) => void;
     readonly onReroute: () => void;
   };
 
-  const { current, first, last, arrived, off, rerouting, mode, onPass, onReroute }: Props = $props();
+  const { current, first, last, arrived, off, rerouting, walking, mode, onPass, onReroute }: Props = $props();
 
   const reroute = (): void => {
     if (rerouting !== 'asking') {
       onReroute();
     }
+  };
+
+  const ACTIONS: Readonly<Record<Rerouting, () => string>> = {
+    asking: m.guidance_reroute,
+    useless: m.directions_walk_route,
+    down: m.directions_retry,
+    none: m.directions_retry
   };
 
   const NONE: Readonly<Record<Mode, () => string>> = {
@@ -42,11 +50,13 @@
   {#if off}
     <div class="off" role="status">
       <p>{m.guidance_off()}</p>
-      {#if rerouting === 'down' || rerouting === 'none'}
+      {#if rerouting === 'useless'}
+        <p class="failed">{m.directions_transit_useless({ temps: walking })}</p>
+      {:else if rerouting === 'down' || rerouting === 'none'}
         <p class="failed">{rerouting === 'down' ? m.directions_down() : NONE[mode]()}</p>
       {/if}
       <button type="button" aria-disabled={rerouting === 'asking'} onclick={reroute}>
-        {rerouting === 'down' || rerouting === 'none' ? m.directions_retry() : m.guidance_reroute()}
+        {ACTIONS[rerouting ?? 'asking']()}
       </button>
     </div>
   {:else}

@@ -385,8 +385,9 @@ export const TurnsTheVoiceOn: Story = {
   }
 };
 
-const left = (state?: 'asking' | 'down' | 'none'): Directions => {
+const left = (state?: 'asking' | 'down' | 'none' | 'useless'): Directions => {
   const directions = guided(TURNING, 1);
+  const instead = state === 'useless' ? { instead: TURNING } : {};
   return directions.kind === 'routed' && directions.guidance?.kind === 'guided'
     ? {
         ...directions,
@@ -394,6 +395,7 @@ const left = (state?: 'asking' | 'down' | 'none'): Directions => {
           ...directions.guidance,
           leavable: false,
           off: B,
+          ...instead,
           ...(state === undefined ? {} : { rerouting: state })
         }
       }
@@ -514,6 +516,21 @@ export const OffersToTryAgain: Story = {
   args: { directions: of(left('down')), ...rerouting },
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(reroutes.at(-1)).toBe('asked');
+  }
+};
+
+export const SaysNoLineIsOfUse: Story = {
+  args: { directions: of(left('useless')) },
+  play: async () => {
+    await expect(screen.getByRole('status')).toHaveTextContent('No useful transit on this trip: on foot, it takes 14 min');
+  }
+};
+
+export const OffersToWalkInstead: Story = {
+  args: { directions: of(left('useless')), ...rerouting },
+  play: async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'See the walking route' }));
     expect(reroutes.at(-1)).toBe('asked');
   }
 };
