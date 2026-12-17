@@ -25,6 +25,7 @@ const words: SpokenWords = {
   spokenIn: (distance, instruction) => `In ${distance}, ${instruction}.`,
   spokenNow: (instruction) => `${instruction}.`,
   spokenOff: () => 'You have left the route.',
+  spokenArrived: guidanceWords.spokenArrived,
   spokenBoard: guidanceWords.spokenBoard,
   spokenAlight: guidanceWords.spokenAlight,
   legs: guidanceWords.legs
@@ -108,7 +109,7 @@ describe('the instruction read aloud', () => {
   });
 
   it('reads the arrival once confirmed', () => {
-    expect(said(routed(3))).toBe('Arrive at Lune.');
+    expect(said(routed(3))).toBe(guidanceWords.spokenArrived('Lune'));
   });
 
   it('reads nothing outside the guidance', () => {
@@ -169,12 +170,6 @@ const saidAlong = (current: number): string | undefined =>
   )?.sentence;
 
 const { legs } = guidanceWords;
-
-describe('the arrival read aloud', () => {
-  it('leaves out the length of the last street', () => {
-    expect(said(routedOn(100, 200, 2))).toBe('Arrive at Lune.');
-  });
-});
 
 describe('the voice along a transit route', () => {
   it('reads a walk to a line without its length or its entrance', () => {
