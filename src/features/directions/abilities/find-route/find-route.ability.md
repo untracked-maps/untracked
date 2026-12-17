@@ -2609,3 +2609,133 @@
 - And the visitor simulates leaving the route
 - Then the visitor cannot leave the route here
 - And the visitor is back on the route
+
+## Rule: The new route of a transit route goes by transit from where the visitor stands, leaving now
+
+### Scenario: The new route goes by the same kinds of lines
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the route "transit" was asked 2 times
+- And the last route asked goes by the same kinds of lines as the first
+
+### Scenario: The new route by transit arrives when the service says
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And it is "2026-12-07T14:05Z"
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 2 | 20 | RER B |
+- And the visitor asks for a new route
+- Then the guidance arrives at "2026-12-07T14:27Z"
+
+### Scenario: No line is of use from where the visitor stands
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 15 | |
+- And the visitor asks for a new route
+- Then the new route did not come, no line is of use
+- And the guidance goes through "walk, board, alight, arrival"
+
+### Scenario: The visitor walks when no line is of use
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 1 | 22 | M 21 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor opens the proposal "M 21"
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the routes by transit are:
+  | leaves | minutes | lines |
+  | 0 | 15 | |
+- And the visitor asks for a new route
+- And the visitor walks instead
+- Then the visitor is guided along a route of 15 minutes
+- And the visitor is back on the route
+
+## Rule: The new route of a Vélib' route keeps the Vélib' until it is dropped, then walks
+
+### Scenario: Before the station, the new route takes a Vélib'
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the last route asked takes a Vélib'
+- And the guidance goes through "walk, take, left, drop, walk, arrival"
+
+### Scenario: On the Vélib', the new route rides it to the station where it is dropped
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor passes to step 3
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the last route asked takes no Vélib'
+- And the guidance goes through "take, drop, walk, arrival"
+- And the guidance is at the manoeuvre "drop"
+
+### Scenario: On the Vélib', the new route arrives after the ride and the walk left
+
+- Given it is "2026-12-07T14:00Z"
+- And the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by bike take:
+  | minutes | metres |
+  | 6 | 1500 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor passes to step 3
+- And the visitor simulates leaving the route
+- And it is "2026-12-07T14:05Z"
+- And the visitor asks for a new route
+- Then the guidance arrives at "2026-12-07T14:13Z"
+
+### Scenario: After the drop, the new route walks
+
+- Given the visitor last chose the "bike"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses the "shared" bike
+- And the visitor starts the guidance
+- And the visitor passes to step 5
+- And the visitor simulates leaving the route
+- And the visitor asks for a new route
+- Then the route "walk" was asked 2 times

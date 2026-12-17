@@ -18,7 +18,7 @@ const ALONG: Itinerary = {
   legs: [{ mode: 'walk', path: [QUAI, POINT], steps: [{ turn: 'depart', distance: 780, at: QUAI }] }]
 };
 
-const viewWith = (off?: typeof ASIDE): ReturnType<typeof guidanceViewOf> =>
+const viewWith = (off?: typeof ASIDE, instead?: Itinerary): ReturnType<typeof guidanceViewOf> =>
   guidanceViewOf(
     {
       kind: 'routed',
@@ -36,7 +36,8 @@ const viewWith = (off?: typeof ASIDE): ReturnType<typeof guidanceViewOf> =>
         current: 0,
         arrived: false,
         leavable: true,
-        ...(off === undefined ? {} : { off })
+        ...(off === undefined ? {} : { off }),
+        ...(instead === undefined ? {} : { instead })
       }
     } satisfies Directions,
     {
@@ -66,5 +67,15 @@ describe('the guidance once the visitor has left the route', () => {
 describe('the guidance on the route', () => {
   it('tells the visitor is on the route', () => {
     expect(viewWith()?.off).toBe(false);
+  });
+});
+
+describe('the walk offered when no line is of use', () => {
+  it('gives its time on foot', () => {
+    expect(viewWith(ASIDE, { ...ALONG, arrival: new Date(AT.getTime() + 14 * 60_000) })?.walking).toBe('14′');
+  });
+
+  it('gives no time on foot without a walk offered', () => {
+    expect(viewWith(ASIDE)?.walking).toBe('');
   });
 });

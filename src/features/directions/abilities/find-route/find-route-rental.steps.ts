@@ -10,7 +10,7 @@ const stepAt = (turn: Step['turn'], at: Coordinates): Step => ({ turn, distance:
 const rentedBetween = (from: Coordinates, to: Coordinates): Itinerary['legs'] => [
   { mode: 'walk', path: [from, from] },
   { mode: 'bike', path: [from, to], rental: RENTAL, steps: [stepAt('depart', from), stepAt('left', to)] },
-  { mode: 'walk', path: [to, to] }
+  { mode: 'walk', path: [to, to], duration: 120, distance: 150 }
 ];
 
 export { rentedBetween };

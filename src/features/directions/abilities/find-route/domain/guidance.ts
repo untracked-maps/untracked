@@ -17,6 +17,7 @@ type Guidance =
       readonly leavable: boolean;
       readonly off?: Coordinates;
       readonly rerouting?: Rerouting;
+      readonly instead?: Itinerary;
     };
 
 type Guidable = {
