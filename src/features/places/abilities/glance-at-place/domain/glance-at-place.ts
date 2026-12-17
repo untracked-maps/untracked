@@ -1,4 +1,5 @@
 import { combineLatest, distinctUntilChanged, map, type Observable, of, shareReplay, startWith } from 'rxjs';
+import { metresBetween } from '../../../domain/distance';
 import { type Freshness, freshnessOf, type Tags } from './freshness';
 
 type Coordinates = {
@@ -39,24 +40,9 @@ type GlanceAtPlaceInputs = {
   readonly rated?: Observable<Rated | undefined>;
 };
 
-const EARTH_RADIUS_IN_METRES = 6_371_008.8;
-
-const DEGREES_PER_HALF_TURN = 180;
-
 const NOTHING: Glance = { columns: [] };
 
 const isAccess = (value: string | undefined): value is Access => value === 'yes' || value === 'limited' || value === 'no';
-
-const radians = (degrees: number): number => (degrees * Math.PI) / DEGREES_PER_HALF_TURN;
-
-const metresBetween = (from: Coordinates, to: Coordinates): number => {
-  const half =
-    Math.sin(radians(to.latitude - from.latitude) / 2) ** 2 +
-    Math.cos(radians(from.latitude)) *
-      Math.cos(radians(to.latitude)) *
-      Math.sin(radians(to.longitude - from.longitude) / 2) ** 2;
-  return 2 * EARTH_RADIUS_IN_METRES * Math.asin(Math.sqrt(half));
-};
 
 const hoursColumn = (shown: boolean): readonly GlanceColumn[] => (shown ? [{ kind: 'hours' }] : []);
 
