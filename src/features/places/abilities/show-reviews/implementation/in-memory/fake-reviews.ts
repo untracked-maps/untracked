@@ -91,6 +91,8 @@ const drawsOf =
   (index: number): number =>
     mixed(seedOf(`${text}:${index}`)) / MODULUS;
 
+const chance = (draw: number, share: number): boolean => Math.floor(draw + 1 - share) === 0;
+
 const pick = <T>(items: readonly T[], draw: number): T | undefined => items[Math.floor(draw * items.length)];
 
 const ratingOf = (quality: number, draw: number): number =>
@@ -113,17 +115,17 @@ const photosOf = (family: string | undefined, count: number, draw: number): read
   });
 
 const textOf = (at: Draw, rating: number): Partial<Review> => {
-  const text = at(FIELD.hasText) < SHARE_WITH_TEXT ? pick(textsFor(rating), at(FIELD.text)) : undefined;
+  const text = chance(at(FIELD.hasText), SHARE_WITH_TEXT) ? pick(textsFor(rating), at(FIELD.text)) : undefined;
   return text === undefined ? {} : { reviewBody: text };
 };
 
 const authorOf = (at: Draw): Partial<Review> =>
-  at(FIELD.hasAuthor) < SHARE_WITH_AUTHOR
+  chance(at(FIELD.hasAuthor), SHARE_WITH_AUTHOR)
     ? { author: { name: `${pick(TEXTS.animals, at(FIELD.animal))} ${pick(TEXTS.places, at(FIELD.place))}` } }
     : {};
 
 const imageOf = (at: Draw, family: string | undefined): Partial<Review> =>
-  at(FIELD.hasPhotos) < SHARE_WITH_PHOTOS
+  chance(at(FIELD.hasPhotos), SHARE_WITH_PHOTOS)
     ? { image: photosOf(family, 1 + Math.floor(at(FIELD.photoCount) * MOST_PHOTOS), at(FIELD.shade)) }
     : {};
 
@@ -146,7 +148,7 @@ const averageOf = (review: readonly Review[]): number =>
 
 const reviewedOf = (place: ReviewedPlace, now: number): Reviewed => {
   const draw = drawsOf(place.id);
-  if (UNREVIEWED_KINDS.has(place.kind) || draw(0) >= SHARE_REVIEWED) {
+  if (UNREVIEWED_KINDS.has(place.kind) || !chance(draw(0), SHARE_REVIEWED)) {
     return { aggregateRating: { ratingValue: 0, reviewCount: 0 }, review: [] };
   }
   const count = 1 + Math.floor(draw(1) ** 2 * MOST_REVIEWS);

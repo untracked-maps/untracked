@@ -1,7 +1,7 @@
 {
   "good": [
-    "Accueil chaleureux, on s'y sent tout de suite bien.",
-    "Très bonne adresse, j'y retourne dès que je peux.",
+    "Accueil chaleureux, on s’y sent tout de suite bien.",
+    "Très bonne adresse, j’y retourne dès que je peux.",
     "Tout était parfait, du début à la fin.",
     "Personnel aux petits soins, on reviendra.",
     "Un endroit calme et lumineux, idéal en semaine.",
@@ -9,15 +9,15 @@
     "Une belle découverte du quartier."
   ],
   "fair": [
-    "Correct, sans plus. Un peu d'attente le samedi.",
-    "Bien dans l'ensemble, mais un peu bruyant.",
+    "Correct, sans plus. Un peu d’attente le samedi.",
+    "Bien dans l’ensemble, mais un peu bruyant.",
     "Bon accueil, choix un peu limité.",
     "Pratique quand on habite à côté.",
     "Agréable, mais un peu loin du métro."
   ],
   "poor": [
     "Longue attente et accueil froid.",
-    "Déçu par rapport à ce qu'on m'en avait dit.",
+    "Déçu par rapport à ce qu’on m’en avait dit.",
     "Fermé alors que les horaires disaient ouvert.",
     "Pas très propre ce jour-là."
   ],
