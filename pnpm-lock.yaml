@@ -322,6 +322,9 @@ importers:
       dependency-cruiser:
         specifier: 18.8.0
         version: 18.8.0
+      fake-indexeddb:
+        specifier: 6.2.9
+        version: 6.2.9
       fast-check:
         specifier: 4.10.3
         version: 4.10.3
@@ -4150,6 +4153,10 @@ packages:
 
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
+
+  fake-indexeddb@6.2.9:
+    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
+    engines: {node: '>=18'}
 
   fast-check@4.10.3:
     resolution: {integrity: sha512-SBaU6nhh+sXxb05r2IHAKfxnR/1Pu6MqtHYaewM1BY6V5xzOxOk+4yoWO7WfeeyZG1iArFE6/DO/7iLYMUuOJg==}
@@ -10564,6 +10571,8 @@ snapshots:
       - supports-color
 
   extend@3.0.2: {}
+
+  fake-indexeddb@6.2.9: {}
 
   fast-check@4.10.3:
     dependencies:

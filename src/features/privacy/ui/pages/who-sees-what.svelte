@@ -42,6 +42,11 @@
   <p>{m.privacy_voice()}</p>
 </section>
 
+<section aria-labelledby="reviews">
+  <h2 id="reviews">{m.privacy_reviews_title()}</h2>
+  <p>{m.privacy_reviews()}</p>
+</section>
+
 <style>
   section {
     padding-block-start: var(--space-4);

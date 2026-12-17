@@ -6,7 +6,7 @@ import ReviewsLink from './reviews-link.slot.svelte';
 const meta: Meta<typeof ReviewsLink> = {
   component: ReviewsLink,
   args: {
-    reviews: of({ status: 'rated', id: 'cafe', average: 4.25, count: 4, ranks: true, reviews: [] })
+    reviews: of({ status: 'rated', id: 'cafe', average: 4.25, count: 4, ranks: true, reviews: [], invitation: 'section' })
   }
 };
 

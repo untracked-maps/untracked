@@ -133,6 +133,7 @@
   import { openedPlaceOf, placesOpenedAt, type SheetPlace } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
+  import type { Ask, Reviewing } from '#features/places/abilities/review-place/domain/review-place';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
   import OpeningLine from '#features/places/abilities/show-opening-hours/ui/slots/opening-line.slot.svelte';
   import OpeningStatus from '#features/places/abilities/show-opening-hours/ui/slots/opening-status.slot.svelte';
@@ -380,6 +381,8 @@
   };
 
   const SAVE_WINDOW = 'save-window';
+
+  const REVIEW_WINDOW = 'review-window';
 
   const listEdits = new Subject<ListEdit>();
 
@@ -1362,6 +1365,10 @@
       ),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
       placeSheetState.pipe(tap(({ status }) => data.closing.of('place').onToggle(status === 'open'))),
+      reviewing.pipe(
+        filter(({ status }) => status === 'published'),
+        tap(() => data.notices.tell({ text: m.place_review_thanks() }))
+      ),
       kindSearch.pipe(tap(({ status }) => data.closing.of('kind list').onToggle(status !== 'closed'))),
       kindSearch.pipe(
         filter(({ status }) => status !== 'closed'),
@@ -1386,19 +1393,48 @@
     $inspectedSpotState.kind !== 'none' || $placeSheetState.status === 'open' || $districtSheetState.status === 'open'
   );
 
-  const placeReviews: Observable<ReviewsView> = $derived(
+  const reviewAsks = new Subject<Ask>();
+
+  const reviewModules = $derived(
     data.places.sheet.pipe(
       map(openedPlaceOf),
       first((place) => place !== undefined),
       switchMap(() =>
         Promise.all([
           import('#features/places/abilities/show-reviews/domain/show-reviews'),
-          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews')
+          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews'),
+          import('#features/places/abilities/review-place/domain/review-place'),
+          import('#features/places/abilities/review-place/implementation/browser/device-reviews'),
+          import('#features/my-places/abilities/save-place/implementation/browser/device-day')
         ])
       ),
-      switchMap(([{ showReviews }, { fakeReviews }]) =>
-        showReviews({ loadReviews: fakeReviews({ now, failingAt: [] }) })({
-          opened: data.places.sheet.pipe(map(openedPlaceOf))
+      shareReplay(1)
+    )
+  );
+
+  const reviewDay: Observable<string> = $derived(reviewModules.pipe(map(([, , , , { dayOf }]) => dayOf(new Date()))));
+
+  const reviewing: Observable<Reviewing> = $derived(
+    reviewModules.pipe(
+      switchMap(([, , { reviewPlace }, { deviceReviews }, { dayOf }]) =>
+        reviewPlace({ ...deviceReviews(browser ? indexedDB : undefined), today: () => dayOf(new Date()) })({
+          asked: reviewAsks
+        })
+      ),
+      startWith<Reviewing>({ status: 'idle' }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const placeReviews: Observable<ReviewsView> = $derived(
+    reviewModules.pipe(
+      switchMap(([{ showReviews }, { fakeReviews }, { changedPlaces }, { deviceReviews }]) =>
+        showReviews({
+          loadReviews: fakeReviews({ now, failingAt: [], yours: deviceReviews(browser ? indexedDB : undefined).yours })
+        })({
+          opened: data.places.sheet.pipe(map(openedPlaceOf)),
+          position,
+          changed: changedPlaces(reviewing)
         })
       ),
       startWith<ReviewsView>({ status: 'none' }),
@@ -1708,10 +1744,15 @@
         ) then { default: ReviewsLink }}
           <ReviewsLink reviews={placeReviews} />
         {/await}
+        {#await import(
+          '#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte'
+        ) then { default: NearbyReview }}
+          <NearbyReview reviews={placeReviews} opens={REVIEW_WINDOW} />
+        {/await}
       {/snippet}
       {#snippet reviews()}
         {#await import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte') then { default: Reviews }}
-          <Reviews reviews={placeReviews}>
+          <Reviews reviews={placeReviews} opens={REVIEW_WINDOW} today={$reviewDay ?? ''}>
             {#snippet photos(paths: readonly string[])}
               <PhotoStrip
                 photos={of(paths)}
@@ -1721,6 +1762,19 @@
               />
             {/snippet}
           </Reviews>
+        {/await}
+        {#await import(
+          '#features/places/abilities/review-place/ui/slots/review-window.slot.svelte'
+        ) then { default: ReviewWindow }}
+          <ReviewWindow
+            opens={REVIEW_WINDOW}
+            name={openedPlaceOf($placeSheetState)?.name ?? ''}
+            place={openedPlaceOf($placeSheetState)?.id}
+            yours={$placeReviews.status === 'rated' ? $placeReviews.yours : undefined}
+            {reviewing}
+            onAsk={(ask: Ask): void => reviewAsks.next(ask)}
+            closable={data.closing.of('review window')}
+          />
         {/await}
       {/snippet}
       {#snippet freshness()}

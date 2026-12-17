@@ -1,4 +1,4 @@
-import { defer, type Observable, of, throwError } from 'rxjs';
+import { defer, map, type Observable, of, throwError } from 'rxjs';
 import { nicknameOf } from '../../../../domain/nicknames';
 import type { LoadReviews, Review, Reviewed, ReviewedPlace } from '../../domain/show-reviews';
 import TEXTS from './review-texts.json' with { type: 'json' };
@@ -6,6 +6,7 @@ import TEXTS from './review-texts.json' with { type: 'json' };
 type FakeReviewService = {
   readonly now: () => number;
   readonly failingAt: readonly string[];
+  readonly yours?: (id: string) => Observable<Review | undefined>;
 };
 
 type Draw = (index: number) => number;
@@ -156,13 +157,28 @@ const reviewedOf = (place: ReviewedPlace, now: number): Reviewed => {
   return { aggregateRating: { ratingValue: averageOf(review), reviewCount: count }, review };
 };
 
+const withYours = (reviewed: Reviewed, yours: Review | undefined): Reviewed => {
+  if (yours === undefined) {
+    return reviewed;
+  }
+  const { ratingValue, reviewCount } = reviewed.aggregateRating;
+  return {
+    aggregateRating: {
+      ratingValue: (ratingValue * reviewCount + yours.reviewRating.ratingValue) / (reviewCount + 1),
+      reviewCount: reviewCount + 1
+    },
+    review: reviewed.review,
+    yours
+  };
+};
+
 const fakeReviews =
-  ({ now, failingAt }: FakeReviewService): LoadReviews =>
+  ({ now, failingAt, yours = (): Observable<Review | undefined> => of(undefined) }: FakeReviewService): LoadReviews =>
   (place: ReviewedPlace): Observable<Reviewed> =>
     defer(() =>
       failingAt.includes(place.id)
         ? throwError(() => new Error('The fake review service fails for this place.'))
-        : of(reviewedOf(place, now()))
+        : yours(place.id).pipe(map((own) => withYours(reviewedOf(place, now()), own)))
     );
 
 export { fakeReviews };

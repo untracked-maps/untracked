@@ -106,6 +106,7 @@
     "@vitest/coverage-v8": "5.1.1",
     "cspell": "10.5.2",
     "dependency-cruiser": "18.8.0",
+    "fake-indexeddb": "6.2.9",
     "fast-check": "4.10.3",
     "fontnik": "0.7.7",
     "html-validate": "11.21.1",

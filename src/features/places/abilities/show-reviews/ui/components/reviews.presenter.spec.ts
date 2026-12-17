@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { authorName, averageLabel, averageText, countText, filledStars, monthOf, starsLabel } from './reviews.presenter';
+import {
+  authorName,
+  averageLabel,
+  averageText,
+  countText,
+  filledStars,
+  RATINGS,
+  simulatedText,
+  starsLabel,
+  whenOf
+} from './reviews.presenter';
 
 describe('the average of a place', () => {
   it.each([
@@ -44,12 +54,38 @@ describe('a review', () => {
     { published: '2026-01-01', locale: 'en', month: 'January 2026' },
     { published: '2025-12-31', locale: 'en', month: 'December 2025' }
   ])('was published in $month', ({ published, locale, month }) => {
-    expect(monthOf(published, locale)).toBe(month);
+    expect(whenOf(published, '2026-12-17', locale)).toBe(month);
   });
   it('names its author', () => {
     expect(authorName('Héron du canal')).toBe('Héron du canal');
   });
   it('is anonymous without an author', () => {
     expect(authorName(undefined)).toBe('Anonymous');
+  });
+});
+
+describe('the day of a recent review', () => {
+  it.each([
+    { published: '2026-12-17', today: '2026-12-17', said: 'Today' },
+    { published: '2026-12-16', today: '2026-12-17', said: 'Yesterday' },
+    { published: '2026-12-31', today: '2027-01-01', said: 'Yesterday' },
+    { published: '2026-12-15', today: '2026-12-17', said: 'December 2026' }
+  ])('is told $said when published on $published, on $today', ({ published, today, said }) => {
+    expect(whenOf(published, today, 'en')).toBe(said);
+  });
+});
+
+describe('the line on simulated reviews', () => {
+  it('says every review is made up', () => {
+    expect(simulatedText(false)).toBe('Reviews simulated for the trial: ratings, texts, nicknames and photos are made up.');
+  });
+  it("says the visitor's review stays on the device", () => {
+    expect(simulatedText(true)).toBe('Reviews simulated for the trial: the others are made up, yours stays on this device.');
+  });
+});
+
+describe('the ratings a visitor may give', () => {
+  it('go from 1 to 5 stars', () => {
+    expect(RATINGS).toEqual([1, 2, 3, 4, 5]);
   });
 });

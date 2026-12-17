@@ -5,6 +5,7 @@
   import '#libraries/design/tokens.css';
   import { imageLoaded } from '#libraries/design/image-loaded';
   import type { Photos } from '../../domain/show-photos';
+  import { sourceOf } from '../components/photo-viewer.presenter';
   import PhotoViewer from '../components/photo-viewer.svelte';
 
   type Props = {
@@ -30,7 +31,7 @@
           aria-haspopup="dialog"
           onclick={(): void => opening.next(index)}
         >
-          <img src={source(photo)} alt="" loading="lazy" decoding="async" {@attach imageLoaded} />
+          <img src={sourceOf(source, photo)} alt="" loading="lazy" decoding="async" {@attach imageLoaded} />
         </button>
       </li>
     {/each}

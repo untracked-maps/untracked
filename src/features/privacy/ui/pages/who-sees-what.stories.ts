@@ -108,8 +108,22 @@ export const SaysThatIleDeFranceMobilitesPublishesNothingAboutItsAccessLogs: Sto
 
 const NOTHING_SENT = /nothing is sent/u;
 
+const CLEARING = /Clearing the site’s data in the browser deletes them/u;
+
 export const SaysTheVoiceOfTheGuidanceStaysOnTheDevice: Story = {
   play: async ({ canvas }) => {
     await expect(within(canvas.getByRole('region', { name: 'Guidance voice' })).getByText(NOTHING_SENT)).toBeVisible();
+  }
+};
+
+export const SaysTheReviewsStayOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your reviews' })).getByText(NOTHING_SENT)).toBeVisible();
+  }
+};
+
+export const SaysClearingTheSiteDataDeletesTheReviews: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your reviews' })).getByText(CLEARING)).toBeVisible();
   }
 };

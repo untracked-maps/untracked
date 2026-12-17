@@ -8,7 +8,7 @@
   import '../../../../ui/components/viewer-frame.css';
   import type { Photos } from '../../domain/show-photos';
   import { fadeOf, type GestureEvent, isZoomed, type PhotoGesture, photoGesture } from './photo-gesture';
-  import { hasNext, hasPrevious, slideAt } from './photo-viewer.presenter';
+  import { creditOf, hasNext, hasPrevious, slideAt, sourceOf } from './photo-viewer.presenter';
 
   type Props = {
     readonly photos: Photos;
@@ -139,7 +139,11 @@
   <ul class="track" onscroll={scrolled} {@attach movedBy(moves)}>
     {#each photos as photo, index (photo)}
       <li class={['slide', index === $shown && 'current']}>
-        <img src={source(photo)} alt={m.place_photo({ rang: index + 1, nombre: photos.length, nom: name })} decoding="async" />
+        <img
+          src={sourceOf(source, photo)}
+          alt={m.place_photo({ rang: index + 1, nombre: photos.length, nom: name })}
+          decoding="async"
+        />
       </li>
     {/each}
   </ul>
@@ -163,7 +167,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" /></svg>
     </button>
   {/if}
-  <p class="viewer-credit">{m.place_photos_credit()}</p>
+  <p class="viewer-credit">{creditOf(photos[$shown])}</p>
 </dialog>
 
 <style>
