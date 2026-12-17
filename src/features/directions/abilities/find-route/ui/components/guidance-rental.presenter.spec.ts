@@ -167,3 +167,13 @@ describe('the voice along a Vélib’ route', () => {
     expect(saidAt(3)).toBe(guidanceWords.spokenIn('300 metres', 'drop the Vélib’ at Verte'));
   });
 });
+
+describe('the steps of a Vélib’ route', () => {
+  it('give no length where the Vélib’ is taken', () => {
+    expect(viewAt(0)?.steps[1]?.distance).toBe('');
+  });
+
+  it('measure the walk to the station', () => {
+    expect(viewAt(0)?.steps[0]?.distance).toBe('160 m');
+  });
+});
