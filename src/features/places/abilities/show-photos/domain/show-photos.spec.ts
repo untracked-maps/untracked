@@ -1,6 +1,6 @@
 import { lastValueFrom, of, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type Photos, showPhotos } from './show-photos';
+import { isTaken, type Photos, showPhotos } from './show-photos';
 
 type PhotoPlace = { readonly id: string; readonly tags?: Readonly<Record<string, string>> };
 
@@ -109,5 +109,28 @@ describe('the photos of the reviews of a place', () => {
     expect(
       await lastValueFrom(showPhotos({ opened: of(placeTagged('photos/cafe-01.svg')), reviewed: of(['//cdn.example/a.jpg']) }))
     ).toEqual(['photos/cafe-01.svg']);
+  });
+
+  it('keep a photo the visitor took', async () => {
+    expect(
+      await lastValueFrom(showPhotos({ opened: of(undefined), reviewed: of(['data:image/jpeg;base64,/9j/4A+B/c==']) }))
+    ).toEqual(['data:image/jpeg;base64,/9j/4A+B/c==']);
+  });
+
+  it.each([
+    'data:image/png;base64,iVBORw0KGgo=',
+    'data:image/svg+xml;base64,PHN2Zz4=',
+    'data:image/jpeg;base64,/9j/"onload',
+    'xdata:image/jpeg;base64,/9j/',
+    'data:image/jpeg;base64,/9j/===',
+    'data:image/jpeg;base64,'
+  ])('leave out the data %j of another kind', async (path) => {
+    expect(await lastValueFrom(showPhotos({ opened: of(undefined), reviewed: of([path]) }))).toEqual([]);
+  });
+});
+
+describe('a photo the visitor took', () => {
+  it('is told apart from a photo of the site', () => {
+    expect([isTaken('data:image/jpeg;base64,/9j/'), isTaken('photos/cafe-01.svg')]).toEqual([true, false]);
   });
 });

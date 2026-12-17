@@ -72,6 +72,18 @@
 - Then its photos are
   | photos/cafe-05.svg |
 
+### Scenario: A photo the visitor took for a review is kept
+
+- Given a photographed place tagged "photos/cafe-01.svg"
+- And its reviews hold the photos
+  | data:image/jpeg;base64,/9j/4AAQ |
+  | photos/cafe-05.svg |
+- When the visitor opens it
+- Then its photos are
+  | data:image/jpeg;base64,/9j/4AAQ |
+  | photos/cafe-05.svg |
+  | photos/cafe-01.svg |
+
 ## Rule: A closed sheet shows no photo
 
 ### Scenario: The sheet closes

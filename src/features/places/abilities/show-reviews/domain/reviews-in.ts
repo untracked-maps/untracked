@@ -9,6 +9,6 @@ const ratedIn = (view: ReviewsView): Rated | undefined =>
   view.status === 'rated' ? { average: view.average, count: view.count } : undefined;
 
 const photosIn = (view: ReviewsView): readonly string[] =>
-  view.status === 'rated' ? view.reviews.flatMap(({ photos }) => photos) : [];
+  view.status === 'rated' ? [view.yours, ...view.reviews].flatMap((review) => review?.photos ?? []) : [];
 
 export { photosIn, ratedIn };

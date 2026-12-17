@@ -18,4 +18,4 @@ const metresBetween = (from: Coordinates, to: Coordinates): number => {
   return 2 * EARTH_RADIUS_IN_METRES * Math.asin(Math.sqrt(half));
 };
 
-export { metresBetween };
+export { type Coordinates, metresBetween };

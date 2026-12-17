@@ -20,6 +20,21 @@ const starsLabel = (rating: number): string =>
 const monthOf = (published: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(published));
 
+const DAY = 86_400_000;
+
+const dayBefore = (day: string): string => new Date(Date.parse(day) - DAY).toISOString().slice(0, 10);
+
+const whenOf = (published: string, today: string, locale: string): string => {
+  if (published === today) {
+    return m.place_reviews_today();
+  }
+  return published === dayBefore(today) ? m.place_reviews_yesterday() : monthOf(published, locale);
+};
+
 const authorName = (author: string | undefined): string => author ?? m.place_reviews_anonymous();
 
-export { authorName, averageLabel, averageText, countText, filledStars, monthOf, starsLabel };
+const simulatedText = (yours: boolean): string => (yours ? m.place_reviews_simulated_yours() : m.place_reviews_simulated());
+
+const RATINGS: readonly number[] = Array.from({ length: STARS }, (_, index) => index + 1);
+
+export { authorName, averageLabel, averageText, countText, filledStars, RATINGS, simulatedText, starsLabel, whenOf };

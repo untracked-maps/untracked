@@ -23,6 +23,10 @@ Given('its reviews hold the photos {string}', function itsReviewsHoldThePhotos(t
   this.reviewed = photos.split(';');
 });
 
+Given('its reviews hold the photos', function itsReviewsHoldThePhotosOf(this: PhotosWorld, table: DataTable) {
+  this.reviewed = table.raw().flat();
+});
+
 When('the visitor opens it', async function theVisitorOpensIt(this: PhotosWorld) {
   this.photos = await lastValueFrom(showPhotos({ opened: of(this.place), reviewed: of(this.reviewed ?? []) }));
 });

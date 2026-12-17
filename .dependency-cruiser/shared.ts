@@ -20,6 +20,7 @@ export const TEST_TOOLS: readonly string[] = [
   'vitest',
   'vitest-browser-svelte',
   'fast-check',
+  'fake-indexeddb',
   'storybook',
   '@storybook/sveltekit',
   '@maplibre/maplibre-gl-style-spec'
@@ -96,6 +97,7 @@ export const CONFINED_PACKAGES: readonly {
   { name: 'vitest', places: [UNIT_TESTS, ROOT_FILES] },
   { name: 'vitest-browser-svelte', places: ['[.]svelte[.]spec[.]ts$'] },
   { name: 'fast-check', places: ['[.]spec[.]ts$'] },
+  { name: 'fake-indexeddb', places: ['/implementation/browser/[^/]+[.]spec[.]ts$'] },
   { name: 'storybook', places: STORIES },
   { name: '@storybook/sveltekit', places: STORIES },
   { name: '@cucumber/cucumber', places: ['[.]steps[.]ts$'] },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasNext, hasPrevious, slideAt } from './photo-viewer.presenter';
+import { creditOf, hasNext, hasPrevious, slideAt, sourceOf } from './photo-viewer.presenter';
 
 describe('the slide shown in the viewer', () => {
   it('is the one the track is scrolled to', () => {
@@ -28,5 +28,26 @@ describe('the next photo', () => {
 
   it('is not offered on the last one', () => {
     expect(hasNext(2, 3)).toBe(false);
+  });
+});
+
+describe('the source of a photo', () => {
+  it('is found on the site for a photo of the site', () => {
+    expect(sourceOf((path) => `/untracked/${path}`, 'photos/cafe-01.svg')).toBe('/untracked/photos/cafe-01.svg');
+  });
+  it('is the photo itself for a photo the visitor took', () => {
+    expect(sourceOf((path) => `/untracked/${path}`, 'data:image/jpeg;base64,/9j/')).toBe('data:image/jpeg;base64,/9j/');
+  });
+});
+
+describe('the credit of a photo', () => {
+  it('says a photo of the site is a sample', () => {
+    expect(creditOf('photos/cafe-01.svg')).toBe('Sample image');
+  });
+  it('says the visitor took their photo', () => {
+    expect(creditOf('data:image/jpeg;base64,/9j/')).toBe('Your photo');
+  });
+  it('says a sample before any photo', () => {
+    expect(creditOf(undefined)).toBe('Sample image');
   });
 });

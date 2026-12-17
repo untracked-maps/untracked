@@ -54,7 +54,8 @@ describe('the reviews of a place', () => {
       ranks: false,
       reviews: [
         { rating: 4, published: '2026-11-02', text: 'Très bon café.', author: 'Héron du canal', photos: ['photos/cafe-01.svg'] }
-      ]
+      ],
+      invitation: 'section'
     });
   });
   it('leave out what a review does not give', async () => {
@@ -97,8 +98,8 @@ describe('the reviews of a place', () => {
 });
 
 describe('no review', () => {
-  it('is shown when the service counts none', async () => {
-    expect(await lastView(reviewedOf([], 0, 0), CAFE)).toEqual({ status: 'none' });
+  it('invites to be the first when the service counts none', async () => {
+    expect(await lastView(reviewedOf([], 0, 0), CAFE)).toEqual({ status: 'unrated', id: 'cafe', invitation: 'section' });
   });
   it('is shown when the service does not answer', async () => {
     const loadReviews = (): Observable<Reviewed> => throwError(() => new Error('down'));
@@ -124,7 +125,7 @@ describe('the reviews of an opened place', () => {
     });
     answers.next(reviewedOf([], 0, 0));
     answers.next(reviewedOf([reviewOf(5, '2026-11-02')]));
-    expect(views.map(({ status }) => status)).toEqual(['none', 'rated']);
+    expect(views.map(({ status }) => status)).toEqual(['none', 'unrated', 'rated']);
   });
   it('are asked once while the same place stays open', async () => {
     const { asked, loadReviews } = recording();
