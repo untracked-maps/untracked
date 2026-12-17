@@ -1,3 +1,9 @@
+# [1.91.0](https://github.com/untracked-maps/untracked/compare/v1.90.0...v1.91.0) (2026-12-17)
+
+### Features
+
+* show the reviews of a place and its rating ([29d3929](https://github.com/untracked-maps/untracked/commit/29d3929f9324a28c92d9752ad28645fbc3ea8d4c)), closes [#429](https://github.com/untracked-maps/untracked/issues/429)
+
 # [1.90.0](https://github.com/untracked-maps/untracked/compare/v1.89.0...v1.90.0) (2026-12-17)
 
 ### Bug Fixes
