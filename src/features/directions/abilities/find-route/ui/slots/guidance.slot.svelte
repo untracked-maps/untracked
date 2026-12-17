@@ -129,7 +129,7 @@
           {m.guidance_simulated_rental()}
         {/if}
       </p>
-      {#if !(view.arrived || view.off)}
+      {#if view.leavable}
         <button type="button" class="deviate" onclick={(): void => onDeviate?.()}>{m.guidance_deviate()}</button>
       {/if}
       <button type="button" class="finish" onclick={onFinish}>{m.guidance_finish()}</button>

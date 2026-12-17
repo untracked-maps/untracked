@@ -48,7 +48,7 @@ const routed = (current: number, route: Itinerary = ROUTE): Extract<Directions, 
   ...{ kind: 'routed', mode: 'bike', bike: 'shared', lineKinds: LINE_KINDS, fastest: false, others: [] },
   routes: { bike: route },
   trip: TRIP,
-  guidance: { kind: 'guided', route, arrival: ROUTE.arrival, current, arrived: false }
+  guidance: { kind: 'guided', route, arrival: ROUTE.arrival, current, arrived: false, leavable: true }
 });
 
 const viewAt = (current: number, route: Itinerary = ROUTE): ReturnType<typeof guidanceViewOf> =>

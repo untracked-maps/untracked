@@ -63,7 +63,7 @@ const passedTo = (
     fastest: false,
     bike: 'regular',
     lineKinds: LINE_KINDS,
-    guidance: { kind: 'guided', route, arrival: LEFT_AT, current, arrived: current > 2 }
+    guidance: { kind: 'guided', route, arrival: LEFT_AT, current, arrived: current > 2, leavable: !(current > 2) }
   };
   return guidanceViewOf(directions, words, { locale: 'en', timeZone: 'UTC' });
 };

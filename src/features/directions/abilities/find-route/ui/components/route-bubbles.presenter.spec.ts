@@ -148,7 +148,10 @@ describe('the bubbles during the guidance', () => {
   it('are absent once guided', () => {
     expect(
       bubblesOf(
-        { ...routed(STAIRS), guidance: { kind: 'guided', route: STAIRS, arrival: DEPARTURE, current: 0, arrived: false } },
+        {
+          ...routed(STAIRS),
+          guidance: { kind: 'guided', route: STAIRS, arrival: DEPARTURE, current: 0, arrived: false, leavable: true }
+        },
         WORDS,
         'fr'
       )

@@ -69,7 +69,7 @@ const routed = (
   ...{ kind: 'routed', mode: 'transit', bike: 'regular', lineKinds: LINE_KINDS, fastest: false, others: [] },
   routes: { transit: routeOf(legs) },
   trip,
-  guidance: { kind: 'guided', route: routeOf(legs), arrival: SECOND.arrival, current, arrived: false }
+  guidance: { kind: 'guided', route: routeOf(legs), arrival: SECOND.arrival, current, arrived: false, leavable: true }
 });
 
 const viewAt = (current: number, legs: Itinerary['legs'] = LEGS): ReturnType<typeof guidanceViewOf> =>

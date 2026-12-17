@@ -50,7 +50,14 @@ const route = (legs: Itinerary['legs'], minutes = 14, extra: Partial<Itinerary> 
 const TURNING = route([leg([step('depart', 350, A), step('left', 1240, B), step('right', 20, C)])]);
 
 const guided = (walk: Itinerary, trip: Trip = TRIP): Extract<Directions, { readonly kind: 'routed' }> => ({
-  guidance: { kind: 'guided', route: walk, arrival: new Date(STARTED.getTime() + 14 * MINUTE), current: 0, arrived: false },
+  guidance: {
+    kind: 'guided',
+    route: walk,
+    arrival: new Date(STARTED.getTime() + 14 * MINUTE),
+    current: 0,
+    arrived: false,
+    leavable: true
+  },
   routes: { walk },
   trip,
   kind: 'routed',

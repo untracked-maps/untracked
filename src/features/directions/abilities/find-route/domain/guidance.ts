@@ -1,5 +1,5 @@
 import type { Mode } from '../../../domain/mode';
-import type { Missed } from './guiding';
+import { leavableAt, type Missed } from './guiding';
 import { firstDepartureOf, type Itinerary } from './itinerary';
 import { manoeuvresOf } from './manoeuvres';
 import type { Guiding, Rerouting } from './rerouting';
@@ -14,6 +14,7 @@ type Guidance =
       readonly arrival: Date;
       readonly current: number;
       readonly arrived: boolean;
+      readonly leavable: boolean;
       readonly off?: Coordinates;
       readonly rerouting?: Rerouting;
     };
@@ -44,6 +45,7 @@ const guidedFrom = ({ route, at, asked, ...deviation }: Guiding, trip: Trip): Gu
   arrival: arrivalOf(route, at),
   current: asked,
   arrived: asked === manoeuvresOf(route, trip).length,
+  leavable: deviation.off === undefined && leavableAt(manoeuvresOf(route, trip)[asked]),
   ...deviation
 });
 

@@ -112,6 +112,14 @@ describe('the guidance by transit', () => {
     expect(guidanceOf(startedAfter(0, of(99)))).toMatchObject({ current: 4 });
   });
 
+  it('can be left on the way to the line', () => {
+    expect(guidanceOf(startedAfter(0))).toMatchObject({ leavable: true });
+  });
+
+  it('cannot be left where the line is boarded', () => {
+    expect(guidanceOf(startedAfter(0, of(1)))).toMatchObject({ leavable: false });
+  });
+
   it('starts when the departure is right now', () => {
     expect(guidanceOf(startedAfter(3))).toMatchObject({ kind: 'guided' });
   });

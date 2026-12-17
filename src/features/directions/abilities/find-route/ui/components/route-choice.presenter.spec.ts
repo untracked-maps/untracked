@@ -117,7 +117,7 @@ describe('the routes on the map', () => {
     expect(
       routesOnMapOf({
         ...withOther({ kind: 'slower', minutes: 3 }),
-        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 0, arrived: false }
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 0, arrived: false, leavable: true }
       })?.others
     ).toEqual([]);
   });
@@ -126,7 +126,7 @@ describe('the routes on the map', () => {
     expect(
       routesOnMapOf({
         ...withOther({ kind: 'slower', minutes: 3 }),
-        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 1, arrived: false }
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 1, arrived: false, leavable: true }
       })?.chosen.legs.map(({ path }) => path)
     ).toEqual([[END, START]]);
   });
