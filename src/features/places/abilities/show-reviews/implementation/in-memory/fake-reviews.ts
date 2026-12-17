@@ -1,4 +1,5 @@
 import { defer, type Observable, of, throwError } from 'rxjs';
+import { nicknameOf } from '../../../../domain/nicknames';
 import type { LoadReviews, Review, Reviewed, ReviewedPlace } from '../../domain/show-reviews';
 import TEXTS from './review-texts.json' with { type: 'json' };
 
@@ -120,9 +121,7 @@ const textOf = (at: Draw, rating: number): Partial<Review> => {
 };
 
 const authorOf = (at: Draw): Partial<Review> =>
-  chance(at(FIELD.hasAuthor), SHARE_WITH_AUTHOR)
-    ? { author: { name: `${pick(TEXTS.animals, at(FIELD.animal))} ${pick(TEXTS.places, at(FIELD.place))}` } }
-    : {};
+  chance(at(FIELD.hasAuthor), SHARE_WITH_AUTHOR) ? { author: { name: nicknameOf(at(FIELD.animal), at(FIELD.place)) } } : {};
 
 const imageOf = (at: Draw, family: string | undefined): Partial<Review> =>
   chance(at(FIELD.hasPhotos), SHARE_WITH_PHOTOS)

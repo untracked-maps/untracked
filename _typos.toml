@@ -6,5 +6,5 @@ nd = "nd"
 adresses = "adresses"
 
 [type.localized]
-extend-glob = ["fr.json", "fr.md", "category-words.json", "street-words.json", "where.json", "typed-words.json", "abbreviations.json", "transit-stations.json", "review-texts.json"]
+extend-glob = ["fr.json", "fr.md", "category-words.json", "street-words.json", "where.json", "typed-words.json", "abbreviations.json", "transit-stations.json", "review-texts.json", "nicknames.json"]
 check-file = false
