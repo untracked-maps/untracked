@@ -67,12 +67,12 @@ const FEWEST_TO_RANK = 3;
 
 const SITE_PATH = /^(?:[a-z0-9-]+\/)+[a-z0-9-]+\.[a-z0-9]+$/u;
 
-const shownOf = ({ reviewRating, datePublished, reviewBody, author, image = [] }: Review): ShownReview => ({
+const shownOf = ({ reviewRating, datePublished, reviewBody, author, image }: Review): ShownReview => ({
   rating: reviewRating.ratingValue,
   published: datePublished,
   ...(reviewBody === undefined ? {} : { text: reviewBody }),
   ...(author === undefined ? {} : { author: author.name }),
-  photos: image.filter((path) => SITE_PATH.test(path))
+  photos: image?.filter((path) => SITE_PATH.test(path)) ?? []
 });
 
 const newestFirst = (one: ShownReview, other: ShownReview): number => other.published.localeCompare(one.published);

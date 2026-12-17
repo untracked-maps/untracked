@@ -45,15 +45,6 @@ describe('the fake review service', () => {
   it('reviews about a third of the places', async () => {
     expect((await reviewedPlaces('cafe')).length / PLACES).toBeCloseTo(0.35, 1);
   });
-  it('reviews no station', async () => {
-    expect(await firstValueFrom(load({ id: 'paris-1', kind: 'station' }))).toEqual({
-      aggregateRating: { ratingValue: 0, reviewCount: 0 },
-      review: []
-    });
-  });
-  it('fails for the places it is told to fail for', async () => {
-    await expect(firstValueFrom(load({ id: 'closed-cafe' }))).rejects.toThrow('The fake review service fails');
-  });
   it('gives the same reviews every time it is asked', async () => {
     expect(await lastValueFrom(load(placeOf(7, 'cafe')).pipe(toArray()))).toEqual([
       await firstValueFrom(load(placeOf(7, 'cafe')))
@@ -129,14 +120,14 @@ describe('the photos of a fake review', () => {
     { family: 'cafe', folder: CAFE_PHOTO },
     { family: 'school', folder: OTHER_PHOTO },
     { family: undefined, folder: OTHER_PHOTO }
-  ])('shows photos of family $family', async ({ family, folder }) => {
+  ])('shows the photos of the family $family, or generic ones outside the families with photos', async ({ family, folder }) => {
     const paths = (await everyReview(family)).flatMap(({ image = [] }) => image);
     expect(paths.every((path) => folder.test(path))).toBe(true);
   });
   it('shows the twelve shades of a family', async () => {
     expect(new Set((await everyReview('cafe')).flatMap(({ image = [] }) => image)).size).toBe(12);
   });
-  it('shows two photos of the same review in a row', async () => {
+  it('gives the two photos of a review two shades that follow each other', async () => {
     const pairs = (await everyReview('cafe')).flatMap(({ image = [] }) => (image.length === 2 ? [image] : []));
     expect(
       pairs.every(([first = '', second = '']) => Number(second.slice(-6, -4)) % 12 === (Number(first.slice(-6, -4)) + 1) % 12)

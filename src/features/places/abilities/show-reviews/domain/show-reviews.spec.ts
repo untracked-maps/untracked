@@ -59,7 +59,7 @@ describe('the reviews of a place', () => {
   });
   it('leave out what a review does not give', async () => {
     const view = await lastView(reviewedOf([reviewOf(3, '2026-11-02')]), CAFE);
-    expect(view.status === 'rated' ? view.reviews : []).toEqual([{ rating: 3, published: '2026-11-02', photos: [] }]);
+    expect(view.status === 'rated' ? view.reviews : []).toStrictEqual([{ rating: 3, published: '2026-11-02', photos: [] }]);
   });
   it.each([
     'https://images.example/photo.jpg',
@@ -70,6 +70,10 @@ describe('the reviews of a place', () => {
   ])('leave out a photo %j that is not of the site', async (path) => {
     const view = await lastView(reviewedOf([reviewOf(3, '2026-11-02', { image: [path] })]), CAFE);
     expect(view.status === 'rated' ? view.reviews.flatMap(({ photos }) => photos) : ['none']).toEqual([]);
+  });
+  it('keep a photo in a folder of a folder', async () => {
+    const view = await lastView(reviewedOf([reviewOf(3, '2026-11-02', { image: ['photos/paris/cafe-01.svg'] })]), CAFE);
+    expect(view.status === 'rated' ? view.reviews.flatMap(({ photos }) => photos) : []).toEqual(['photos/paris/cafe-01.svg']);
   });
   it('come newest first', async () => {
     const view = await lastView(
@@ -131,6 +135,13 @@ describe('the reviews of an opened place', () => {
     const { asked, loadReviews } = recording();
     await lastValueFrom(showReviews({ loadReviews })({ opened: of(CAFE, { id: 'bar' }) }));
     expect(asked).toEqual(['cafe', 'bar']);
+  });
+  it('let go of the opened place once nobody looks', () => {
+    const opened = new Subject<Place | undefined>();
+    showReviews({ loadReviews: answering(reviewedOf([])) })({ opened })
+      .subscribe()
+      .unsubscribe();
+    expect(opened.observed).toBe(false);
   });
   it('are asked once for every reader', () => {
     const { asked, loadReviews } = recording();
