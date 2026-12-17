@@ -58,7 +58,6 @@ import {
   lazyOpeningHours,
   preloadedOpeningHours
 } from '#features/places/abilities/show-opening-hours/implementation/lazy/lazy-opening-hours';
-import { type Photos, showPhotos } from '#features/places/abilities/show-photos/domain/show-photos';
 import { type PlaceDot, showPlaces } from '#features/places/abilities/show-places/domain/show-places';
 import { prerenderedPlaces as prerenderedPlacesOnMap } from '#features/places/abilities/show-places/implementation/prerendered/prerendered-places';
 import { openedStationOf } from '#features/places/abilities/show-station/domain/opened-station';
@@ -329,7 +328,6 @@ const placeStreetView = (sheet: Observable<PlaceSheet>): Observable<StreetView> 
 
 type SheetSections = {
   readonly hours: PlaceHours;
-  readonly photos: Observable<Photos>;
   readonly streetView: Observable<StreetView>;
   readonly station: HomeStation;
 };
@@ -337,7 +335,6 @@ type SheetSections = {
 const sheetSections = (sheet: Observable<PlaceSheet>, zone: Zone): SheetSections => ({
   station: homeStation(sheet),
   hours: placeHours(sheet, zone),
-  photos: showPhotos({ opened: sheet.pipe(map(openedPlaceOf)) }),
   streetView: placeStreetView(sheet)
 });
 

@@ -136,6 +136,7 @@
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
   import OpeningLine from '#features/places/abilities/show-opening-hours/ui/slots/opening-line.slot.svelte';
   import OpeningStatus from '#features/places/abilities/show-opening-hours/ui/slots/opening-status.slot.svelte';
+  import { type Photos, showPhotos } from '#features/places/abilities/show-photos/domain/show-photos';
   import PhotoStrip from '#features/places/abilities/show-photos/ui/slots/photo-strip.slot.svelte';
   import { placeDotAt } from '#features/places/abilities/show-places/ui/components/place-dot-at';
   import { placeDotsOverlay } from '#features/places/abilities/show-places/ui/components/place-dots-overlay';
@@ -1383,6 +1384,8 @@
     $inspectedSpotState.kind !== 'none' || $placeSheetState.status === 'open' || $districtSheetState.status === 'open'
   );
 
+  const placePhotos: Observable<Photos> = $derived(showPhotos({ opened: data.places.sheet.pipe(map(openedPlaceOf)) }));
+
   const glanced: Observable<Glance> = $derived(
     browser
       ? glanceAtPlace({
@@ -1685,7 +1688,7 @@
         </PlaceGlance>
       {/snippet}
       {#snippet photos(name: string)}
-        <PhotoStrip photos={data.photos} {name} source={photoSource} closable={data.closing.of('photo viewer')} />
+        <PhotoStrip photos={placePhotos} {name} source={photoSource} closable={data.closing.of('photo viewer')} />
       {/snippet}
       {#snippet save(place: SavedPlace)}
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
