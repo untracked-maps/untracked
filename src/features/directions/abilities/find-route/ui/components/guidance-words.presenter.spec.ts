@@ -45,7 +45,11 @@ describe('the words of the places, the moment and the route left', () => {
   });
 
   it('say the visitor has arrived', () => {
-    expect(guidanceWords.arrived()).toBe('Arrived');
+    expect(guidanceWords.arrived()).toBe('You have arrived');
+  });
+
+  it('say aloud the visitor has arrived, and where', () => {
+    expect(guidanceWords.spokenArrived('Lune')).toBe('You have arrived. Lune');
   });
 });
 

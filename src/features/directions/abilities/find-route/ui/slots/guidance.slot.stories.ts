@@ -268,7 +268,7 @@ export const ConfirmsTheArrival: Story = {
 export const ShowsTheArrival: Story = {
   args: { directions: of(guided(TURNING, 3)) },
   play: async () => {
-    await expect(panel()).toHaveTextContent('Arrived Boulangerie Lune');
+    await expect(panel()).toHaveTextContent('You have arrived Boulangerie Lune');
   }
 };
 

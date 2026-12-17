@@ -37,6 +37,7 @@ const guidanceWords: SpokenWords = {
   spokenIn: (distance, instruction) => m.guidance_spoken_in({ distance, instruction }),
   spokenNow: (instruction) => m.guidance_spoken_now({ instruction }),
   spokenOff: () => m.guidance_spoken_off(),
+  spokenArrived: (lieu) => m.guidance_spoken_arrived({ lieu }),
   spokenBoard: (instruction, heure) => m.guidance_spoken_board({ instruction, heure }),
   spokenAlight: (instruction, compte) => m.guidance_spoken_alight({ instruction, compte })
 };
