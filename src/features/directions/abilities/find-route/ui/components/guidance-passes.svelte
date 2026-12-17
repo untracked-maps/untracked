@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import type { Mode } from '../../../../domain/mode';
-  import type { Rerouting } from '../../domain/guiding';
+  import type { Rerouting } from '../../domain/rerouting';
 
   type Props = {
     readonly current: number;
