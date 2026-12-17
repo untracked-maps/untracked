@@ -20,17 +20,15 @@ const RENTAL: Rental = { systemName: 'Vélib’', url: 'https://velib.test/', fr
 
 type Asked = { readonly to: Coordinates; readonly mode: Mode; readonly query: PlanQuery };
 type Guided = Partial<Extract<Guidance, { readonly kind: 'guided' }>>;
+type Service = { readonly lines?: boolean; readonly walkLeft?: Leg };
 
 const plus = (at: Date, minutes: number): Date => new Date(at.getTime() + minutes * MINUTE);
-
 const timed = (at: Date, minutes: number, distance: number, legs: Itinerary['legs']): Itinerary =>
   ({ departure: at, arrival: plus(at, minutes), distance, legs }) as const;
 
 const LINE = { kind: 'subway', name: '21', color: '000000', textColor: 'FFFFFF' } as const;
 const RIDE = { line: LINE, from: 'Quai', to: 'Gare', headsign: 'Terminus', stops: [] } as const;
-
 const ride = (at: Date): NonNullable<Leg['ride']> => ({ ...RIDE, departure: plus(at, 3), arrival: plus(at, 25) });
-
 const transitOf = (from: Coordinates, at: Date, lines: boolean): Itinerary =>
   lines
     ? timed(at, 25, 2000, [
@@ -40,8 +38,8 @@ const transitOf = (from: Coordinates, at: Date, lines: boolean): Itinerary =>
     : timed(at, 15, 1100, [{ mode: 'walk', path: [from, LUNE] }]);
 
 const turnAt = (turn: Step['turn'], distance: number, at: Coordinates): Step => ({ turn, distance, at });
-
-const RENTED: Itinerary['legs'] = [
+const MEASURED: Leg = { mode: 'walk', path: [DROPPED, LUNE], duration: 120, distance: 150 };
+const rentedTo = (walkLeft: Leg): Itinerary['legs'] => [
   { mode: 'walk', path: [HERE, TAKEN], distance: 160 },
   {
     mode: 'bike',
@@ -49,23 +47,23 @@ const RENTED: Itinerary['legs'] = [
     rental: RENTAL,
     steps: [turnAt('depart', 400, TAKEN), turnAt('left', 300, DROPPED)]
   },
-  { mode: 'walk', path: [DROPPED, LUNE], duration: 120, distance: 150 }
+  walkLeft
 ];
 
-const bikeOf = (from: Coordinates, to: Coordinates, { at, rental }: PlanQuery): Itinerary =>
-  rental === true ? timed(at, 10, 2000, RENTED) : timed(at, 6, 1500, [{ mode: 'bike', path: [from, to] }]);
+const bikeOf = (from: Coordinates, to: Coordinates, { at, rental }: PlanQuery, walkLeft: Leg): Itinerary =>
+  rental === true ? timed(at, 10, 2000, rentedTo(walkLeft)) : timed(at, 6, 1500, [{ mode: 'bike', path: [from, to] }]);
 
 const answerOf =
-  (asked: Asked[], lines: boolean) =>
+  (asked: Asked[], { lines = true, walkLeft = MEASURED }: Service) =>
   (from: Coordinates, to: Coordinates, mode: Mode, query: PlanQuery): readonly Itinerary[] => {
     asked.push({ to, mode, query });
     if (mode === 'transit') {
       return [transitOf(from, query.at, from === HERE || lines)];
     }
-    return [mode === 'bike' ? bikeOf(from, to, query) : timed(query.at, 60, 4000, [{ mode, path: [from, to] }])];
+    return [mode === 'bike' ? bikeOf(from, to, query, walkLeft) : timed(query.at, 60, 4000, [{ mode, path: [from, to] }])];
   };
 
-type Trial = { readonly mode: Mode; readonly bike?: 'regular' | 'shared'; readonly step: number; readonly lines?: boolean };
+type Trial = Service & { readonly mode: Mode; readonly bike?: 'regular' | 'shared'; readonly step: number };
 
 const inputsOf = () =>
   ({
@@ -84,14 +82,14 @@ const guidedIn = ({ seen }: Pick<Tried, 'seen'>): Guided => {
   return last?.kind === 'routed' && last.guidance?.kind === 'guided' ? last.guidance : {};
 };
 
-const watched = ({ mode, bike = 'regular', lines = true }: Trial): Tried => {
+const watched = ({ mode, bike = 'regular', ...service }: Trial): Tried => {
   const asked: Asked[] = [];
   const seen: Directions[] = [];
   const clock = [NOW];
   const inputs = inputsOf();
   findRoute({
     now: () => clock.at(-1) ?? NOW,
-    plan: (from, to, asking, query) => of(answerOf(asked, lines)(from, to, asking, query)),
+    plan: (from, to, asking, query) => of(answerOf(asked, service)(from, to, asking, query)),
     keptMode: () => of(mode),
     keptBike: () => of(bike),
     locate: () => of({ kind: 'located', position: HERE })
@@ -126,7 +124,7 @@ const walkedInstead = (): Guided => {
   return guidedIn(watching);
 };
 
-const ridden = (): Guided => guidedIn(rerouted({ mode: 'bike', bike: 'shared', step: 2 }));
+const ridden = (service: Service = {}): Guided => guidedIn(rerouted({ ...service, mode: 'bike', bike: 'shared', step: 2 }));
 
 const lastAsked = (trial: Trial): Asked | undefined => rerouted(trial).asked.at(-1);
 
@@ -189,6 +187,10 @@ describe('the new route of a Vélib’ route', () => {
 
   it('arrives after the ride and the walk left', () => {
     expect(ridden().arrival).toEqual(plus(LATER, 8));
+  });
+
+  it('arrives at the drop when the service does not measure the walk left', () => {
+    expect(ridden({ walkLeft: { mode: 'walk', path: [DROPPED, LUNE] } }).arrival).toEqual(plus(LATER, 6));
   });
 
   it('walks after the drop', () => {
