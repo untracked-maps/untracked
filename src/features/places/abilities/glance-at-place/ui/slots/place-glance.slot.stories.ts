@@ -38,6 +38,17 @@ export const ShowsEachColumnItsNameAboveItsValueInOrder: Story = {
   }
 };
 
+export const WritesTheRatingAndHowManyReviewsGaveIt: Story = {
+  args: { glance: of({ columns: [{ kind: 'rating', average: 4.25, count: 4 }] }) },
+  play: ({ canvasElement }) => {
+    expect([...(canvasElement.querySelector('dl > div')?.children ?? [])].map((part) => part.textContent)).toEqual([
+      'Reviews',
+      '★ 4.3',
+      '4 reviews'
+    ]);
+  }
+};
+
 export const IsNamedForScreenReaders: Story = {
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByLabelText('At a glance')).toBeVisible());

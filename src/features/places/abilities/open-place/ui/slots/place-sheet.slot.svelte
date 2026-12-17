@@ -27,9 +27,11 @@
     readonly typed?: Observable<string | undefined>;
     readonly first?: Snippet;
     readonly hours?: Snippet;
+    readonly reviews?: Snippet;
     readonly freshness?: Snippet;
     readonly glance?: Snippet;
     readonly photos?: Snippet<[name: string]>;
+    readonly secondary?: Snippet;
     readonly save?: Snippet<[place: SheetPlace]>;
     readonly directions?: Snippet<[place: SheetPlace]>;
     readonly saved?: Snippet<[place: SheetPlace]>;
@@ -52,9 +54,11 @@
     typed = NEVER,
     first,
     hours,
+    reviews,
     freshness,
     glance,
     photos,
+    secondary,
     save,
     directions,
     saved
@@ -109,8 +113,9 @@
           <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
+          {@render secondary?.()}
           {@render first?.()}
-          <PlaceSections {place} {address} {onCopy} {vibrate} {hours} />
+          <PlaceSections {place} {address} {onCopy} {vibrate} {hours} {reviews} />
           {#if isOutOfArea($sheet)}
             <p class="contrib">{m.place_out_of_area()}</p>
           {/if}

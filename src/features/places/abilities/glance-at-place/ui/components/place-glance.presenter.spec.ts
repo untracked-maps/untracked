@@ -4,6 +4,15 @@ import { freshnessText, isVerified, toldOf } from './place-glance.presenter';
 
 const away = (metres: number): string => toldOf({ kind: 'distance', metres }, 'en').value;
 
+describe('the rating column of the strip', () => {
+  it.each([
+    { average: 4.25, count: 4, locale: 'en', told: { label: 'Reviews', value: '★ 4.3', detail: '4 reviews' } },
+    { average: 5, count: 1, locale: 'fr', told: { label: 'Reviews', value: '★ 5,0', detail: '1 review' } }
+  ])('writes $average out of $count reviews', ({ average, count, locale, told }) => {
+    expect(toldOf({ kind: 'rating', average, count }, locale)).toEqual(told);
+  });
+});
+
 describe('a column of the strip', () => {
   it('names the distance', () => {
     expect(toldOf({ kind: 'distance', metres: 120 }, 'en').label).toBe('Distance');

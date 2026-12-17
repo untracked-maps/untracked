@@ -25,6 +25,9 @@
         <div>
           <dt>{toldOf(column, locale).label}</dt>
           <dd>{toldOf(column, locale).value}</dd>
+          {#if toldOf(column, locale).detail !== undefined}
+            <dd>{toldOf(column, locale).detail}</dd>
+          {/if}
         </div>
       {/if}
     {/each}
