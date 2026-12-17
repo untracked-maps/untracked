@@ -1,3 +1,9 @@
+# [1.88.0](https://github.com/untracked-maps/untracked/compare/v1.87.0...v1.88.0) (2026-12-17)
+
+### Features
+
+* guide a transit route leg by leg, at the service's times ([9a3ca2d](https://github.com/untracked-maps/untracked/commit/9a3ca2deb4eca335fdb1b9d1fcfa2cd3317f33cf)), closes [#421](https://github.com/untracked-maps/untracked/issues/421)
+
 # [1.87.0](https://github.com/untracked-maps/untracked/compare/v1.86.0...v1.87.0) (2026-12-16)
 
 ### Features
