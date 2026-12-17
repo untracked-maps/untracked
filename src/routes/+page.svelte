@@ -141,6 +141,8 @@
   import { placeDotAt } from '#features/places/abilities/show-places/ui/components/place-dot-at';
   import { placeDotsOverlay } from '#features/places/abilities/show-places/ui/components/place-dots-overlay';
   import { PLACE_DOTS_LAYERS } from '#features/places/abilities/show-places/ui/components/place-dots-style';
+  import { photosIn, ratedIn } from '#features/places/abilities/show-reviews/domain/reviews-in';
+  import type { ReviewsView } from '#features/places/abilities/show-reviews/domain/show-reviews';
   import { clock } from '#features/places/abilities/show-station/implementation/browser/clock';
   import { stationExitsOverlay } from '#features/places/abilities/show-station/ui/components/station-exits-overlay';
   import StationRow from '#features/places/abilities/show-station/ui/slots/station-row.slot.svelte';
@@ -1384,7 +1386,29 @@
     $inspectedSpotState.kind !== 'none' || $placeSheetState.status === 'open' || $districtSheetState.status === 'open'
   );
 
-  const placePhotos: Observable<Photos> = $derived(showPhotos({ opened: data.places.sheet.pipe(map(openedPlaceOf)) }));
+  const placeReviews: Observable<ReviewsView> = $derived(
+    data.places.sheet.pipe(
+      map(openedPlaceOf),
+      first((place) => place !== undefined),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/show-reviews/domain/show-reviews'),
+          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews')
+        ])
+      ),
+      switchMap(([{ showReviews }, { fakeReviews }]) =>
+        showReviews({ loadReviews: fakeReviews({ now, failingAt: [] }) })({
+          opened: data.places.sheet.pipe(map(openedPlaceOf))
+        })
+      ),
+      startWith<ReviewsView>({ status: 'none' }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const placePhotos: Observable<Photos> = $derived(
+    showPhotos({ opened: data.places.sheet.pipe(map(openedPlaceOf)), reviewed: placeReviews.pipe(map(photosIn)) })
+  );
 
   const glanced: Observable<Glance> = $derived(
     browser
@@ -1392,7 +1416,8 @@
           opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
           position,
           hoursShown: data.hours.view.pipe(map(hoursShownIn)),
-          time: clock(now)
+          time: clock(now),
+          rated: placeReviews.pipe(map(ratedIn))
         })
       : of({ columns: [] })
   );
@@ -1676,6 +1701,27 @@
       {/snippet}
       {#snippet hours()}
         <OpeningHours hours={data.hours.view} />
+      {/snippet}
+      {#snippet secondary()}
+        {#await import(
+          '#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte'
+        ) then { default: ReviewsLink }}
+          <ReviewsLink reviews={placeReviews} />
+        {/await}
+      {/snippet}
+      {#snippet reviews()}
+        {#await import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte') then { default: Reviews }}
+          <Reviews reviews={placeReviews}>
+            {#snippet photos(paths: readonly string[])}
+              <PhotoStrip
+                photos={of(paths)}
+                name={openedPlaceOf($placeSheetState)?.name ?? ''}
+                source={photoSource}
+                closable={data.closing.of('photo viewer')}
+              />
+            {/snippet}
+          </Reviews>
+        {/await}
       {/snippet}
       {#snippet freshness()}
         <PlaceFreshness glance={glanced} closable={data.closing.of('place window')} />

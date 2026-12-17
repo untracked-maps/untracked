@@ -89,3 +89,25 @@ describe('the photos shown', () => {
     ]);
   });
 });
+
+describe('the photos of the reviews of a place', () => {
+  it('come before its own', async () => {
+    expect(
+      await lastValueFrom(showPhotos({ opened: of(placeTagged('photos/cafe-01.svg')), reviewed: of(['photos/cafe-05.svg']) }))
+    ).toEqual(['photos/cafe-05.svg', 'photos/cafe-01.svg']);
+  });
+
+  it('are shown once when the place shows them too', async () => {
+    expect(
+      await lastValueFrom(
+        showPhotos({ opened: of(placeTagged('photos/cafe-01.svg;photos/cafe-05.svg')), reviewed: of(['photos/cafe-05.svg']) })
+      )
+    ).toEqual(['photos/cafe-05.svg', 'photos/cafe-01.svg']);
+  });
+
+  it('leave out a photo of another site', async () => {
+    expect(
+      await lastValueFrom(showPhotos({ opened: of(placeTagged('photos/cafe-01.svg')), reviewed: of(['//cdn.example/a.jpg']) }))
+    ).toEqual(['photos/cafe-01.svg']);
+  });
+});

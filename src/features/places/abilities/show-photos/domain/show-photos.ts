@@ -1,4 +1,4 @@
-import { distinctUntilChanged, map, type Observable, startWith } from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable, of, startWith } from 'rxjs';
 
 type Tags = Readonly<Partial<Record<string, string>>>;
 
@@ -11,6 +11,7 @@ type Photos = readonly string[];
 
 type ShowPhotosInputs = {
   readonly opened: Observable<PhotoPlace | undefined>;
+  readonly reviewed?: Observable<Photos>;
 };
 
 const SITE_PATH = /^(?:[a-z0-9-]+\/)+[a-z0-9-]+\.[a-z0-9]+$/u;
@@ -35,7 +36,15 @@ const photosOf = (place: PhotoPlace | undefined): Photos => {
 
 const samePhotos = (previous: Photos, next: Photos): boolean => previous.join(';') === next.join(';');
 
-const showPhotos = ({ opened }: ShowPhotosInputs): Observable<Photos> =>
-  opened.pipe(map(photosOf), startWith(NONE), distinctUntilChanged(samePhotos));
+const firstReviewed = ([reviewed, own]: readonly [Photos, Photos]): Photos => [
+  ...new Set([...reviewed.filter(isOfTheSite), ...own])
+];
+
+const showPhotos = ({ opened, reviewed = of(NONE) }: ShowPhotosInputs): Observable<Photos> =>
+  combineLatest([reviewed, opened.pipe(map(photosOf))]).pipe(
+    map(firstReviewed),
+    startWith(NONE),
+    distinctUntilChanged(samePhotos)
+  );
 
 export { type Photos, showPhotos };

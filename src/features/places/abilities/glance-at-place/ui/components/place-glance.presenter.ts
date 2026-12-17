@@ -7,6 +7,7 @@ type Column = Exclude<GlanceColumn, { readonly kind: 'hours' }>;
 type Told = {
   readonly label: string;
   readonly value: string;
+  readonly detail?: string;
 };
 
 const SHORTEST = 10;
@@ -40,8 +41,18 @@ const distanceOf = (metres: number, locale: string): string => {
   });
 };
 
+const ratingOf = (average: number, count: number, locale: string): Told => ({
+  label: m.place_reviews(),
+  value: m.place_glance_rating({
+    note: new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(average)
+  }),
+  detail: count === 1 ? m.place_reviews_count_one({ count }) : m.place_reviews_count_many({ count })
+});
+
 const toldOf = (column: Column, locale: string): Told => {
   switch (column.kind) {
+    case 'rating':
+      return ratingOf(column.average, column.count, locale);
     case 'distance':
       return { label: m.place_glance_distance(), value: distanceOf(column.metres, locale) };
     case 'wheelchair':

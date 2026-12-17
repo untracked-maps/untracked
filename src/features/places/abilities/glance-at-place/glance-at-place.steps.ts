@@ -6,6 +6,7 @@ import { type Glance, type GlanceColumn, type GlancePlace, glanceAtPlace } from 
 type GlanceWorld = World & {
   place: GlancePlace;
   hoursShown?: boolean;
+  rated?: { readonly average: number; readonly count: number };
   position?: GlancePlace['coordinates'];
   moment: string;
   glance: Glance;
@@ -21,6 +22,8 @@ const columnOf = (column: GlanceColumn): string => {
       return `wheelchair ${column.access}`;
     case 'entrance':
       return `entrance ${column.fee}`;
+    case 'rating':
+      return `rating ${column.average} out of ${column.count}`;
     default:
       return column.kind;
   }
@@ -37,7 +40,8 @@ const glanceFrom = (world: GlanceWorld, positions: readonly (GlancePlace['coordi
       opened: of(world.place),
       position: from(positions),
       hoursShown: of(world.hoursShown ?? false),
-      time: of(Date.parse(world.moment))
+      time: of(Date.parse(world.moment)),
+      rated: of(world.rated)
     })
   );
 
@@ -48,6 +52,13 @@ Given('a glanced place tagged', function aGlancedPlaceTagged(this: GlanceWorld, 
 Given('its opening hours are shown', function itsOpeningHoursAreShown(this: GlanceWorld) {
   this.hoursShown = true;
 });
+
+Given(
+  'its reviews average {float} out of {int}',
+  function itsReviewsAverage(this: GlanceWorld, average: number, count: number) {
+    this.rated = { average, count };
+  }
+);
 
 Given('the visitor stands {int} metres from it', function theVisitorStands(this: GlanceWorld, metres: number) {
   this.position = positionAt(metres);

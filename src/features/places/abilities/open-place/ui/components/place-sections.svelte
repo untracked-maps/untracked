@@ -8,15 +8,17 @@
 
   type Props = ComponentProps<typeof PlaceDetails> & {
     readonly hours?: Snippet | undefined;
+    readonly reviews?: Snippet | undefined;
   };
 
-  const { place, address, onCopy, vibrate, hours }: Props = $props();
+  const { place, address, onCopy, vibrate, hours, reviews }: Props = $props();
 </script>
 
 {#snippet facts()}
   <PlaceGoodToKnow {place} />
   {@render hours?.()}
   <PlaceDetails {place} {address} {onCopy} {vibrate} />
+  {@render reviews?.()}
 {/snippet}
 
 {#if expectsHours(place.kind)}

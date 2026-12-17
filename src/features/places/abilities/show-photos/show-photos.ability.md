@@ -1,8 +1,9 @@
 # Feature: Show the photos of a place
 
 > Under the strip of a place, its photos scroll side by side. Touching one
-> shows them in full screen. The photos come from the OpenStreetMap key
-> `image`, which may hold several addresses separated by semicolons.
+> shows them in full screen. The photos of its reviews come first, then
+> those of the OpenStreetMap key `image`, which may hold several addresses
+> separated by semicolons.
 
 ## Rule: The photos are those the key `image` names, in its order
 
@@ -50,6 +51,26 @@
 - Given a photographed place tagged "data:image/svg+xml,<svg/>;/photos/cafe-01.svg"
 - When the visitor opens it
 - Then it has no photo
+
+## Rule: The photos of the reviews come first
+
+### Scenario: A place whose reviews hold photos
+
+- Given a photographed place tagged "photos/cafe-01.svg;photos/cafe-02.svg"
+- And its reviews hold the photos "photos/cafe-05.svg;photos/cafe-01.svg"
+- When the visitor opens it
+- Then its photos are
+  | photos/cafe-05.svg |
+  | photos/cafe-01.svg |
+  | photos/cafe-02.svg |
+
+### Scenario: A photo of another site in a review is left out
+
+- Given a photographed place without the key
+- And its reviews hold the photos "https://upload.example/photo.jpg;photos/cafe-05.svg"
+- When the visitor opens it
+- Then its photos are
+  | photos/cafe-05.svg |
 
 ## Rule: A closed sheet shows no photo
 

@@ -2,7 +2,8 @@
 
 > Under the name of a place, a line says when its information was last
 > checked, and a strip sums up what matters at a glance: whether it is open,
-> how far it is, whether a wheelchair gets in, whether the entrance is free.
+> how its reviews rate it, how far it is, whether a wheelchair gets in,
+> whether the entrance is free.
 > A column shows only what is known.
 
 ## Rule: The strip shows only what is known, in a fixed order
@@ -35,6 +36,31 @@
   | fee | donation |
 - When the visitor glances at it on "2026-11-26T12:00Z"
 - Then the strip shows nothing
+
+## Rule: The rating of the reviews comes right after the hours
+
+### Scenario: A reviewed place
+
+- Given a glanced place tagged
+  | wheelchair | yes |
+- And its opening hours are shown
+- And its reviews average 4.25 out of 4
+- And the visitor stands 450 metres from it
+- When the visitor glances at it on "2026-11-26T12:00Z"
+- Then the strip shows
+  | hours |
+  | rating 4.25 out of 4 |
+  | distance |
+  | wheelchair yes |
+
+### Scenario: The rating shows from the first review
+
+- Given a glanced place tagged
+  | name | Chez Paul |
+- And its reviews average 5 out of 1
+- When the visitor glances at it on "2026-11-26T12:00Z"
+- Then the strip shows
+  | rating 5 out of 1 |
 
 ## Rule: The distance is shown only once the visitor is located
 

@@ -1,4 +1,4 @@
-import { combineLatest, distinctUntilChanged, map, type Observable, shareReplay, startWith } from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable, of, shareReplay, startWith } from 'rxjs';
 import { type Freshness, freshnessOf, type Tags } from './freshness';
 
 type Coordinates = {
@@ -14,8 +14,14 @@ type GlancePlace = {
 
 type Access = 'yes' | 'limited' | 'no';
 
+type Rated = {
+  readonly average: number;
+  readonly count: number;
+};
+
 type GlanceColumn =
   | { readonly kind: 'hours' }
+  | ({ readonly kind: 'rating' } & Rated)
   | { readonly kind: 'distance'; readonly metres: number }
   | { readonly kind: 'wheelchair'; readonly access: Access }
   | { readonly kind: 'entrance'; readonly fee: 'free' | 'paid' };
@@ -30,6 +36,7 @@ type GlanceAtPlaceInputs = {
   readonly position: Observable<Coordinates | undefined>;
   readonly hoursShown: Observable<boolean>;
   readonly time: Observable<number>;
+  readonly rated?: Observable<Rated | undefined>;
 };
 
 const EARTH_RADIUS_IN_METRES = 6_371_008.8;
@@ -53,6 +60,9 @@ const metresBetween = (from: Coordinates, to: Coordinates): number => {
 
 const hoursColumn = (shown: boolean): readonly GlanceColumn[] => (shown ? [{ kind: 'hours' }] : []);
 
+const ratingColumn = (rated: Rated | undefined): readonly GlanceColumn[] =>
+  rated === undefined ? [] : [{ kind: 'rating', ...rated }];
+
 const distanceColumn = (place: GlancePlace, position: Coordinates | undefined): readonly GlanceColumn[] =>
   position === undefined ? [] : [{ kind: 'distance', metres: metresBetween(position, place.coordinates) }];
 
@@ -72,11 +82,12 @@ const entranceColumn = (tags: Tags): readonly GlanceColumn[] => {
   }
 };
 
-const glanceOf = ([place, position, hoursShown, now]: readonly [
+const glanceOf = ([place, position, hoursShown, now, rated]: readonly [
   GlancePlace | undefined,
   Coordinates | undefined,
   boolean,
-  number
+  number,
+  Rated | undefined
 ]): Glance => {
   if (place === undefined) {
     return NOTHING;
@@ -84,6 +95,7 @@ const glanceOf = ([place, position, hoursShown, now]: readonly [
   const tags = place.tags ?? {};
   const columns = [
     ...hoursColumn(hoursShown),
+    ...ratingColumn(rated),
     ...distanceColumn(place, position),
     ...wheelchairColumn(tags),
     ...entranceColumn(tags)
@@ -94,8 +106,14 @@ const glanceOf = ([place, position, hoursShown, now]: readonly [
 
 const sameGlance = (previous: Glance, next: Glance): boolean => JSON.stringify(previous) === JSON.stringify(next);
 
-const glanceAtPlace = ({ opened, position, hoursShown, time }: GlanceAtPlaceInputs): Observable<Glance> =>
-  combineLatest([opened, position, hoursShown, time]).pipe(
+const glanceAtPlace = ({
+  opened,
+  position,
+  hoursShown,
+  time,
+  rated = of(undefined)
+}: GlanceAtPlaceInputs): Observable<Glance> =>
+  combineLatest([opened, position, hoursShown, time, rated]).pipe(
     map(glanceOf),
     startWith(NOTHING),
     distinctUntilChanged(sameGlance),

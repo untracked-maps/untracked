@@ -7,6 +7,7 @@ type PhotoPlace = { readonly id: string; readonly tags?: Readonly<Record<string,
 
 type PhotosWorld = World & {
   place: PhotoPlace;
+  reviewed?: Photos;
   photos: Photos;
 };
 
@@ -18,8 +19,12 @@ Given('a photographed place without the key', function aPhotographedPlaceWithout
   this.place = { id: 'place', tags: { name: 'Chez Paul' } };
 });
 
+Given('its reviews hold the photos {string}', function itsReviewsHoldThePhotos(this: PhotosWorld, photos: string) {
+  this.reviewed = photos.split(';');
+});
+
 When('the visitor opens it', async function theVisitorOpensIt(this: PhotosWorld) {
-  this.photos = await lastValueFrom(showPhotos({ opened: of(this.place) }));
+  this.photos = await lastValueFrom(showPhotos({ opened: of(this.place), reviewed: of(this.reviewed ?? []) }));
 });
 
 When('the visitor opens it, then closes it', async function theVisitorOpensItThenClosesIt(this: PhotosWorld) {
