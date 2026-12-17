@@ -17,8 +17,6 @@ Where do the reviews come from, who computes the average, and what shape do they
 
 - The shape of data comes from a standard (decision 0012); adapters translate external formats (decision 0013).
 - The domain never computes a figure the service gives (decisions 0049 to 0053).
-- Below 3 reviews, a rating never sorts nor singles out a place (former app, inventory 3.9).
-- No text, source or licence lets a visitor believe the simulated reviews come from a real service.
 - What the first view does not use loads on demand.
 
 ## Considered Options
@@ -31,12 +29,12 @@ Where do the reviews come from, who computes the average, and what shape do they
 
 Chosen option: « schema.org's `Review` and `AggregateRating`, the average and the count given by the service », because schema.org is the vocabulary that the web uses to publish reviews, that review services can map to, and that holds every field the sheet shows.
 
-A port gives the reviews of an opened place: an `AggregateRating` (`ratingValue`, `reviewCount`) and a list of `Review` (`reviewRating.ratingValue`, `datePublished`, optional `reviewBody`, `author.name` and `image`), field names as schema.org names them, written in the domain like the other standards it holds. The use case shows a place only once the service counts a review, the newest first, keeps the photos of the site only, and tells whether the rating may rank the place: from 3 reviews. A failure of the service shows no review rather than a place without reviews. The fake service, computed in the page from the identifier of the place and loaded with the section on the first opened sheet, gives about a third of the places from 1 to 8 reviews with made-up texts, nicknames and photos, and the average of their ratings. The section says the reviews are simulated, and names no service nor licence.
+A port gives the reviews of an opened place: an `AggregateRating` (`ratingValue`, `reviewCount`) and a list of `Review` (`reviewRating.ratingValue`, `datePublished`, optional `reviewBody`, `author.name` and `image`), field names as schema.org names them, written in the domain like the other standards it holds. The domain keeps the average and the count of the service, and computes neither. The fake review service is computed in the page from the identifier of the place, and loads on demand with the use case and the section, on the first opened sheet. The rules of what the sheet shows are the scenarios of the ability.
 
 ### Consequences
 
 - Good, because the adapter of a real service, Mangrove or another, translates into a shape that does not change.
-- Good, because the rule of the 3 reviews is a field of the domain that every future list reads.
+- Good, because the view of the domain carries what a future list needs to apply the rules of the ability.
 - Bad, because schema.org's `Review` has no field for the language of a review nor for its signature: a real adapter must carry them apart if a screen needs them.
 - Bad, because a real service that gives no average makes the adapter compute it.
 
