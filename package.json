@@ -66,6 +66,7 @@
     "fflate": "0.8.3",
     "jose": "6.2.18",
     "lean-qr": "2.7.4",
+    "libphonenumber-js": "1.13.18",
     "maplibre-gl": "6.19.0",
     "minisearch": "7.2.0",
     "opening_hours": "3.16.0",

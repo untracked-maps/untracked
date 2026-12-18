@@ -207,6 +207,9 @@ importers:
       lean-qr:
         specifier: 2.7.4
         version: 2.7.4
+      libphonenumber-js:
+        specifier: 1.13.18
+        version: 1.13.18
       maplibre-gl:
         specifier: 6.19.0
         version: 6.19.0(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -4830,6 +4833,9 @@ packages:
   levenshtein-edit-distance@1.0.0:
     resolution: {integrity: sha512-gpgBvPn7IFIAL32f0o6Nsh2g+5uOvkt4eK9epTfgE4YVxBxwVhJ/p1888lMm/u8mXdu1ETLSi6zeEmkBI+0F3w==}
     hasBin: true
+
+  libphonenumber-js@1.13.18:
+    resolution: {integrity: sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==}
 
   lighthouse-logger@1.2.0:
     resolution: {integrity: sha512-wzUvdIeJZhRsG6gpZfmSCfysaxNEr43i+QT+Hie94wvHDKFLi4n7C2GqZ4sTC+PH5b5iktmXJvU87rWvhP3lHw==}
@@ -11164,6 +11170,8 @@ snapshots:
   lean-qr@2.7.4: {}
 
   levenshtein-edit-distance@1.0.0: {}
+
+  libphonenumber-js@1.13.18: {}
 
   lighthouse-logger@1.2.0(supports-color@11.0.0):
     dependencies:
