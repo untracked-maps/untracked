@@ -4,8 +4,8 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import '#libraries/design/tokens.css';
+  import RateStars from '../../../../ui/components/rate-stars.svelte';
   import type { ReviewsView } from '../../domain/show-reviews';
-  import RateStars from '../components/rate-stars.svelte';
   import ReviewItem from '../components/review-item.svelte';
   import ReviewStars from '../components/review-stars.svelte';
   import { averageLabel, averageText, countText, simulatedText } from '../components/reviews.presenter';

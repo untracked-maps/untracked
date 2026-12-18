@@ -1,6 +1,5 @@
 import { m } from '#i18n/messages';
-
-const STARS = 5;
+import { STARS } from '../../../../ui/components/stars.presenter';
 
 const averageText = (average: number, locale: string): string =>
   new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(average);
@@ -13,9 +12,6 @@ const filledStars = (rating: number): readonly boolean[] =>
 
 const countText = (count: number): string =>
   count === 1 ? m.place_reviews_count_one({ count }) : m.place_reviews_count_many({ count });
-
-const starsLabel = (rating: number): string =>
-  rating === 1 ? m.place_reviews_stars_one({ count: rating }) : m.place_reviews_stars_many({ count: rating });
 
 const monthOf = (published: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.parse(published));
@@ -35,6 +31,4 @@ const authorName = (author: string | undefined): string => author ?? m.place_rev
 
 const simulatedText = (yours: boolean): string => (yours ? m.place_reviews_simulated_yours() : m.place_reviews_simulated());
 
-const RATINGS: readonly number[] = Array.from({ length: STARS }, (_, index) => index + 1);
-
-export { authorName, averageLabel, averageText, countText, filledStars, RATINGS, simulatedText, starsLabel, whenOf };
+export { authorName, averageLabel, averageText, countText, filledStars, simulatedText, whenOf };

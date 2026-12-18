@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import '#libraries/design/tokens.css';
+  import { starsLabel } from '../../../../ui/components/stars.presenter';
   import type { ShownReview } from '../../domain/show-reviews';
   import ReviewStars from './review-stars.svelte';
-  import { authorName, starsLabel, whenOf } from './reviews.presenter';
+  import { authorName, whenOf } from './reviews.presenter';
 
   type Props = {
     readonly review: ShownReview;
