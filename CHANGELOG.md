@@ -1,3 +1,9 @@
+# [1.93.0](https://github.com/untracked-maps/untracked/compare/v1.92.0...v1.93.0) (2026-12-18)
+
+### Features
+
+* ask how a place was after a guidance led there ([9a3b441](https://github.com/untracked-maps/untracked/commit/9a3b4419f9a22d26730fb6623d99020913ea7cfb)), closes [#435](https://github.com/untracked-maps/untracked/issues/435)
+
 # [1.92.0](https://github.com/untracked-maps/untracked/compare/v1.91.0...v1.92.0) (2026-12-18)
 
 ### Features
