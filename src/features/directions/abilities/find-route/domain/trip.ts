@@ -15,6 +15,7 @@ type Endpoint =
       readonly at: Coordinates;
       readonly entrances?: readonly Coordinates[];
       readonly entrance?: Entrance;
+      readonly id?: string;
     };
 
 type TripTime = { readonly kind: 'leave' | 'arrive'; readonly at: Date };

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BehaviorSubject, filter, merge, type Observable, tap } from 'rxjs';
+  import { BehaviorSubject, filter, merge, type Observable, of, tap } from 'rxjs';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
   import Button from '#libraries/design/button.svelte';
@@ -28,6 +28,11 @@
     readonly photos: readonly string[];
   };
 
+  type RatingAsk = {
+    readonly place: string;
+    readonly rating: number;
+  };
+
   type Props = {
     readonly opens: string;
     readonly name: string;
@@ -37,9 +42,22 @@
     readonly onAsk: (ask: Ask) => void;
     readonly random?: () => number;
     readonly closable?: Closable;
+    readonly asks?: Observable<RatingAsk | undefined>;
+    readonly onAsked?: () => void;
   };
 
-  const { opens, name, place, yours, reviewing, onAsk, random = Math.random, closable = NEVER_ASKED }: Props = $props();
+  const {
+    opens,
+    name,
+    place,
+    yours,
+    reviewing,
+    onAsk,
+    random = Math.random,
+    closable = NEVER_ASKED,
+    asks = of(undefined),
+    onAsked = (): void => undefined
+  }: Props = $props();
 
   const uid = $props.id();
 
@@ -66,8 +84,7 @@
   const ratingOf = (event: Event): string | undefined =>
     'source' in event && event.source instanceof HTMLElement ? event.source.dataset['rating'] : undefined;
 
-  const opened = (event: Event): void => {
-    const rating = ratingOf(event);
+  const openedWith = (rating: string | undefined): void => {
     const editable = rating === undefined && yours !== undefined;
     draft.next(
       editable
@@ -79,6 +96,18 @@
     confirming.next(false);
     refused.next(false);
   };
+
+  const opened = (event: Event): void => openedWith(ratingOf(event));
+
+  $effect(() => {
+    const wanted = $asks;
+    const dialog = document.querySelector(`#${CSS.escape(opens)}`);
+    if (wanted !== undefined && wanted.place === place && dialog instanceof HTMLDialogElement) {
+      openedWith(String(wanted.rating));
+      dialog.showModal();
+      onAsked();
+    }
+  });
 
   const listening = (form: HTMLElement): (() => void) =>
     on(
