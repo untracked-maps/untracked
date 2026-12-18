@@ -36,7 +36,7 @@ export const ENTRY_POINTS: string[] = [
   '^[.]size-limit[.]ts$'
 ];
 
-export const DOMAIN_PACKAGES: readonly string[] = ['rxjs', 'colorjs.io', 'opening_hours'];
+export const DOMAIN_PACKAGES: readonly string[] = ['rxjs', 'colorjs.io', 'opening_hours', 'libphonenumber-js'];
 
 export const DOMAIN_PACKAGE_PATHS: readonly string[] = DOMAIN_PACKAGES.map((name) => `node_modules/${name}/`);
 
