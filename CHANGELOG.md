@@ -1,3 +1,13 @@
+# [1.94.0](https://github.com/untracked-maps/untracked/compare/v1.93.0...v1.94.0) (2026-12-18)
+
+### Bug Fixes
+
+* give the pages outside the map their colours ([d396f70](https://github.com/untracked-maps/untracked/commit/d396f70a3e0af4847b3bbc1831942c24c9164729)), closes [#438](https://github.com/untracked-maps/untracked/issues/438)
+
+### Features
+
+* correct a place from its sheet ([a276fd6](https://github.com/untracked-maps/untracked/commit/a276fd69d8d0ea7c1803bd65c4ddb0e0cb2b9cda)), closes [#438](https://github.com/untracked-maps/untracked/issues/438)
+
 # [1.93.0](https://github.com/untracked-maps/untracked/compare/v1.92.0...v1.93.0) (2026-12-18)
 
 ### Features
