@@ -1842,12 +1842,14 @@
       {#snippet hours()}
         <OpeningHours hours={data.hours.view} />
       {/snippet}
-      {#snippet secondary()}
+      {#snippet buttons()}
         {#await import(
           '#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte'
         ) then { default: ReviewsLink }}
           <ReviewsLink reviews={placeReviews} />
         {/await}
+      {/snippet}
+      {#snippet secondary()}
         {#await import(
           '#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte'
         ) then { default: NearbyReview }}
