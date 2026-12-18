@@ -59,6 +59,13 @@ const opening = (
   world.opened = openedList(list, from);
 };
 
+When(
+  'the visitor corrects the name of {string} to {string}',
+  function theVisitorCorrectsTheName(this: ListsWorld, place: string, name: string) {
+    edited(this, { kind: 'corrected', place, name });
+  }
+);
+
 When('the visitor opens the list {string}', function theVisitorOpens(this: ListsWorld, name: string) {
   edited(this, { kind: 'opened', list: named(this, name).id });
 });

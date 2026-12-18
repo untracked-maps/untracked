@@ -40,6 +40,7 @@
       {/snippet}
       <p>{m.place_freshness_who()}</p>
       <p>{m.place_freshness_what()}</p>
+      <p>{isVerified(freshness) ? m.place_freshness_correct() : m.place_freshness_correct_old()}</p>
     </DialogButton>
   </div>
 {/if}

@@ -1585,3 +1585,48 @@ export const SaysUnderItsNameWhereThePlaceIsSaved: Story = {
     );
   }
 };
+
+const REVIEWS_CORRECTING = 'Reviews · 4';
+
+const BUTTONS_CORRECTING = createRawSnippet(() => ({
+  render: (): string => `<button type="button">${REVIEWS_CORRECTING}</button>`
+}));
+
+const CORRECT_CORRECTING = createRawSnippet(() => ({ render: (): string => '<button type="button">Correct</button>' }));
+
+const FOOTER_CORRECTING = createRawSnippet(() => ({ render: (): string => '<p>Information of November 12.</p>' }));
+
+const argsCorrecting = (sheet: PlaceSheet): NonNullable<Story['args']> => ({
+  ...renderedShown(sheet).args,
+  buttons: BUTTONS_CORRECTING,
+  correct: CORRECT_CORRECTING,
+  footer: FOOTER_CORRECTING
+});
+
+export const OffersToCorrectThePlaceNextToItsReviews: Story = {
+  args: argsCorrecting(openedShown(LUIGI_SHOWN)),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Correct' }).previousElementSibling).toHaveTextContent(REVIEWS_CORRECTING);
+  }
+};
+
+export const DatesTheInformationAtTheFoot: Story = {
+  args: argsCorrecting(openedShown(LUIGI_SHOWN)),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Information of November 12.')).toBeVisible();
+  }
+};
+
+export const OffersNoCorrectionOutOfAreaWhateverTheReviews: Story = {
+  args: argsCorrecting(outOfAreaShown),
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Correct' })).toBeNull());
+  }
+};
+
+export const OffersNothingToCorrectOutOfArea: Story = {
+  args: { ...renderedShown(outOfAreaShown).args, correct: CORRECT_CORRECTING },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('.secondary')).toBeNull());
+  }
+};

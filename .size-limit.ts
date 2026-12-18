@@ -24,6 +24,8 @@ const FFLATE_MARKER = 'invalid zip data';
 
 const D3_DSV_MARKER = '] || ""';
 
+const PHONE_MARKER = 'INVALID_COUNTRY';
+
 type Measured = { readonly path: string; readonly size: number };
 
 const chunksHolding = (marker: string): readonly string[] => {
@@ -79,6 +81,8 @@ const fflateChunks: readonly string[] = chunksHolding(FFLATE_MARKER);
 
 const d3DsvChunks: readonly string[] = chunksHolding(D3_DSV_MARKER);
 
+const phoneChunks: readonly string[] = chunksHolding(PHONE_MARKER);
+
 const libraryChunks: readonly string[] = [
   ...mapLibreChunks,
   ...openingHoursChunks,
@@ -86,7 +90,8 @@ const libraryChunks: readonly string[] = [
   ...argon2Chunks,
   ...joseChunks,
   ...fflateChunks,
-  ...d3DsvChunks
+  ...d3DsvChunks,
+  ...phoneChunks
 ];
 
 const appChunks = (files: readonly string[]): string[] => files.map(inBuild).filter((path) => !libraryChunks.includes(path));
@@ -100,6 +105,7 @@ const config: SizeLimitConfig = [
   { name: 'The JSON Web Encryption library, loaded on demand', path: [...joseChunks], limit: '9.2 kB', gzip: true },
   { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.8 kB', gzip: true },
   { name: 'The CSV library, loaded on demand', path: [...d3DsvChunks], limit: '1.1 kB', gzip: true },
+  { name: 'The phone number library, loaded on demand', path: [...phoneChunks], limit: '30 kB', gzip: true },
   { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '190.997 kB', gzip: true },
   { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
   { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '60.738 kB', gzip: true },

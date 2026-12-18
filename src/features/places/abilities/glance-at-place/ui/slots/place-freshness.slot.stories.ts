@@ -112,3 +112,22 @@ export const TheExplanationClosesWhenTheAppAsksItTo: Story = {
     await waitFor(() => expect(canvasElement.querySelector('dialog')?.open).toBe(false));
   }
 };
+
+export const PointsToCorrectWhenSomethingLooksWrong: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: EXPLAIN }));
+    await expect(screen.getByText('Does some information look wrong? Touch “Correct”, under the photos.')).toBeVisible();
+  }
+};
+
+export const PointsToCorrectWhenOldInformationMayHaveChanged: Story = {
+  args: { glance: of(OLD) },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: EXPLAIN }));
+    await expect(
+      screen.getByText(
+        'Nobody has confirmed it since: it may have changed. Touch “Correct”, under the photos, if you see a mistake.'
+      )
+    ).toBeVisible();
+  }
+};
