@@ -1,3 +1,9 @@
+# [1.92.0](https://github.com/untracked-maps/untracked/compare/v1.91.0...v1.92.0) (2026-12-18)
+
+### Features
+
+* let the visitor review a place in the simulated service ([7cc8eb6](https://github.com/untracked-maps/untracked/commit/7cc8eb69a076a3984052c822a480932b07d97ae0)), closes [#432](https://github.com/untracked-maps/untracked/issues/432)
+
 # [1.91.0](https://github.com/untracked-maps/untracked/compare/v1.90.0...v1.91.0) (2026-12-17)
 
 ### Features
