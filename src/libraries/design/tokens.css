@@ -1,3 +1,11 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 :root {
   --surface: light-dark(rgb(255 255 255), rgb(28 31 36));
   --surface-sunken: light-dark(rgb(243 243 245), rgb(42 46 53));
@@ -55,6 +63,7 @@
   --reading-width: 40rem;
   --lift: 0;
   --floats: visible;
+  color-scheme: light dark;
 }
 
 @media (width >= 700px) {

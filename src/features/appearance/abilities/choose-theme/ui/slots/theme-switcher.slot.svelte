@@ -20,17 +20,3 @@
 </script>
 
 <SegmentedControl legend={m.theme_label()} name="theme" {options} selected={$choice} onSelect={onChoose} />
-
-<style>
-  :global(:root) {
-    color-scheme: light dark;
-  }
-
-  :global(:root[data-theme="light"]) {
-    color-scheme: light;
-  }
-
-  :global(:root[data-theme="dark"]) {
-    color-scheme: dark;
-  }
-</style>
