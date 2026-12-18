@@ -412,3 +412,29 @@ export const SaysThePhotosStayOnTheDevice: Story = {
     await expect(screen.getByText('Reduced and without its GPS position. It stays on this device.')).toBeVisible();
   }
 };
+
+const answeredAsks = new BehaviorSubject<{ readonly place: string; readonly rating: number } | undefined>({
+  place: 'cafe-des-lilas',
+  rating: 2
+});
+
+export const OpensWithTheRatingAskedForThePlace: Story = {
+  args: { asks: of({ place: 'cafe-des-lilas', rating: 4 }) },
+  play: async () => {
+    await expect(await screen.findByRole('radio', { name: '4 stars out of 5' })).toBeChecked();
+  }
+};
+
+export const StaysClosedForTheRatingOfAnotherPlace: Story = {
+  args: { asks: of({ place: 'librairie-du-canal', rating: 4 }) },
+  play: async () => {
+    await expect(screen.queryByRole('dialog', { name: WINDOW })).not.toBeInTheDocument();
+  }
+};
+
+export const TellsThatTheAskedRatingIsOpened: Story = {
+  args: { asks: answeredAsks, onAsked: (): void => answeredAsks.next(undefined) },
+  play: async () => {
+    await waitFor(() => expect(answeredAsks.value).toBeUndefined());
+  }
+};

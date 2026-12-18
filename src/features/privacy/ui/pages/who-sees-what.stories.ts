@@ -127,3 +127,17 @@ export const SaysClearingTheSiteDataDeletesTheReviews: Story = {
     await expect(within(canvas.getByRole('region', { name: 'Your reviews' })).getByText(CLEARING)).toBeVisible();
   }
 };
+
+const ARRIVAL_KEPT = /keeps that place and the time of arrival on this device/u;
+
+export const SaysTheArrivalsStayOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your arrivals' })).getByText(ARRIVAL_KEPT)).toBeVisible();
+  }
+};
+
+export const SaysClearingTheSiteDataDeletesTheArrivals: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your arrivals' })).getByText(CLEARING)).toBeVisible();
+  }
+};

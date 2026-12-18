@@ -3,11 +3,12 @@
   import { RATINGS, starsLabel } from './stars.presenter';
 
   type Props = {
-    readonly opens: string;
     readonly label: string;
+    readonly opens?: string;
+    readonly onRate?: (rating: number) => void;
   };
 
-  const { opens, label }: Props = $props();
+  const { label, opens, onRate }: Props = $props();
 </script>
 
 <fieldset class="rate" aria-label={label}>
@@ -17,8 +18,9 @@
       aria-label={starsLabel(rating)}
       aria-haspopup="dialog"
       commandfor={opens}
-      command="show-modal"
+      command={opens === undefined ? undefined : 'show-modal'}
       data-rating={rating}
+      onclick={(): void => onRate?.(rating)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" />

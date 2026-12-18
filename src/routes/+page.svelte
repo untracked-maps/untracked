@@ -37,6 +37,7 @@
   import type { NamedPoint } from '#features/directions/abilities/find-route/domain/named-points';
   import type {
     ChosenEnd,
+    Endpoint,
     Field,
     Coordinates as TripPoint,
     TripTime
@@ -123,6 +124,11 @@
   import type { Shortcuts } from '#features/my-places/domain/shortcuts';
   import type { Transfer } from '#features/my-places/domain/transfer';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
+  import type {
+    Place as AskedPlace,
+    Destination,
+    Question
+  } from '#features/places/abilities/ask-how-it-was/domain/ask-how-it-was';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
@@ -130,7 +136,12 @@
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
   import { spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
-  import { openedPlaceOf, placesOpenedAt, type SheetPlace } from '#features/places/abilities/open-place/domain/open-place';
+  import {
+    isOutOfArea,
+    openedPlaceOf,
+    placesOpenedAt,
+    type SheetPlace
+  } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import type { Ask, Reviewing } from '#features/places/abilities/review-place/domain/review-place';
@@ -195,6 +206,7 @@
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
   import { type CategoryKey, MY_PLACES } from '#features/search/domain/categories';
+  import { type Found, isAddress } from '#features/search/domain/found';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
@@ -1086,9 +1098,25 @@
     searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
   );
 
-  const goTo = (name: string, at: TripPoint, mode: Mode | undefined, entrances?: readonly TripPoint[]): void =>
+  type Destined = {
+    readonly name: string;
+    readonly coordinates: TripPoint;
+    readonly entrances?: readonly TripPoint[];
+    readonly id?: string;
+  };
+
+  const goTo = ({ name, coordinates: at, entrances, id }: Destined, mode: Mode | undefined): void =>
     tripRequests.next({
-      trip: { from: { kind: 'position' }, to: { kind: 'point', name, at, ...(entrances === undefined ? {} : { entrances }) } },
+      trip: {
+        from: { kind: 'position' },
+        to: {
+          kind: 'point',
+          name,
+          at,
+          ...(entrances === undefined ? {} : { entrances }),
+          ...(id === undefined ? {} : { id })
+        }
+      },
       mode
     });
 
@@ -1108,21 +1136,20 @@
   const goBySuggestion = (name: string, at: TripPoint): void => {
     suggestionTo(at)
       .pipe(take(1))
-      .subscribe((suggestion) => goTo(name, at, modeSuggested(suggestion)));
+      .subscribe((suggestion) => goTo({ name, coordinates: at }, modeSuggested(suggestion)));
   };
 
   const openDirections =
-    ({
-      name,
-      coordinates,
-      entrances
-    }: {
-      readonly name: string;
-      readonly coordinates: TripPoint;
-      readonly entrances?: readonly TripPoint[];
-    }) =>
+    (destination: Destined) =>
     (mode: Mode | undefined): void =>
-      goTo(name, coordinates, mode, entrances);
+      goTo(destination, mode);
+
+  const reviewable = ({ id, name, coordinates, entrances }: SheetPlace): Destined => ({
+    name,
+    coordinates,
+    ...(entrances === undefined ? {} : { entrances }),
+    ...(isOutOfArea($placeSheetState) ? {} : { id })
+  });
 
   const closeDirections = (): void => {
     fieldEdits.next(undefined);
@@ -1153,6 +1180,16 @@
     (field: Field) =>
     ({ name, coordinates }: { readonly name: string; readonly coordinates: TripPoint }): void => {
       endChoices.next({ field, end: { kind: 'point', name, at: coordinates } });
+      fieldEdits.next(undefined);
+    };
+
+  const chooseFound =
+    (field: Field) =>
+    (found: Found): void => {
+      endChoices.next({
+        field,
+        end: { kind: 'point', name: found.name, at: found.coordinates, ...(isAddress(found) ? {} : { id: found.id }) }
+      });
       fieldEdits.next(undefined);
     };
 
@@ -1378,7 +1415,8 @@
       districtSheetState.pipe(tap(({ status }) => data.closing.of('district').onToggle(status === 'open'))),
       data.links.followed,
       data.hours.preloaded(views),
-      position
+      position,
+      howWasIt
     ).subscribe();
     return (): void => subscription.unsubscribe();
   });
@@ -1486,6 +1524,72 @@
       map(([shown, sheetOpen, list, myPlaces]) => shown && !sheetOpen && !myPlaces && list.status === 'closed')
     )
   );
+
+  const NOTHING_ASKED: Question = { kind: 'none' };
+
+  const howWasItAnswers = new Subject<void>();
+
+  const ratingAsks = new BehaviorSubject<{ readonly place: string; readonly rating: number } | undefined>(undefined);
+
+  const nothingOpen: Observable<boolean> = $derived(
+    combineLatest([welcomeCard.shown, data.spots.sheetOpen, placeSheetState, kindSearch, myPlacesOpen, directing]).pipe(
+      map(
+        ([welcome, spotOpen, sheet, list, myPlaces, directions]) =>
+          !(welcome || spotOpen) && sheet.status !== 'open' && list.status === 'closed' && !myPlaces && !directions
+      )
+    )
+  );
+
+  const guidedPosition = (): TripPoint | undefined => (data.position.kind === 'located' ? data.position.position : undefined);
+
+  const destinationOf = (end: Endpoint): readonly Destination[] =>
+    end.kind === 'point' && end.id !== undefined ? [{ identifier: end.id, name: end.name, geo: end.at }] : [];
+
+  const howWasIt: Observable<Question> = $derived(
+    browser
+      ? defer(() =>
+          Promise.all([
+            import('#features/places/abilities/ask-how-it-was/domain/ask-how-it-was'),
+            import('#features/places/abilities/ask-how-it-was/implementation/browser/device-arrivals'),
+            import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'),
+            import('#features/directions/abilities/find-route/domain/guidance-ends')
+          ])
+        ).pipe(
+          switchMap(([{ askHowItWas }, { deviceArrivals }, { appReturns }, { guidanceEnds }]) =>
+            askHowItWas({
+              ...deviceArrivals(localStorage),
+              rated: (id) =>
+                defer(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews')).pipe(
+                  switchMap(({ deviceReviews }) => deviceReviews(indexedDB).yours(id)),
+                  map((review) => review !== undefined)
+                ),
+              now: () => new Date()
+            })({
+              ends: guidanceEnds(routing).pipe(
+                mergeMap(({ to, arrived }) =>
+                  destinationOf(to).map((destination) => ({ to: destination, arrived, position: guidedPosition() }))
+                )
+              ),
+              returns: appReturns(document),
+              free: nothingOpen,
+              answers: howWasItAnswers
+            })
+          ),
+          startWith(NOTHING_ASKED),
+          shareReplay({ bufferSize: 1, refCount: true })
+        )
+      : of(NOTHING_ASKED)
+  );
+
+  const howWasItShown: Observable<Question> = $derived(
+    combineLatest([howWasIt, nothingOpen]).pipe(map(([question, free]) => (free ? question : NOTHING_ASKED)))
+  );
+
+  const rateHowItWas = ({ identifier }: AskedPlace, rating: number): void => {
+    howWasItAnswers.next();
+    data.places.open({ id: identifier, from: 'link' });
+    ratingAsks.next({ place: identifier, rating });
+  };
 </script>
 
 <MapPage>
@@ -1527,7 +1631,7 @@
               label={fieldLabels[field]()}
               onWake={(): void => fieldWakes.next()}
               onQuery={(query): void => fieldQueries.next(query)}
-              onChoose={chooseEnd(field)}
+              onChoose={chooseFound(field)}
               ready={browser}
               onOpen={(open): void => fieldOpenings.next(open)}
               closings={data.closing.of('directions field').closings}
@@ -1774,6 +1878,8 @@
             {reviewing}
             onAsk={(ask: Ask): void => reviewAsks.next(ask)}
             closable={data.closing.of('review window')}
+            asks={ratingAsks}
+            onAsked={(): void => ratingAsks.next(undefined)}
           />
         {/await}
       {/snippet}
@@ -1797,7 +1903,7 @@
         {#await import(
           '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(place)} />
+          <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(reviewable(place))} />
         {/await}
       {/snippet}
       {#snippet saved(place: SavedPlace)}
@@ -1920,6 +2026,11 @@
       onAcknowledge={welcomeCard.acknowledge}
       ready={browser}
     />
+    {#if $howWasItShown.kind === 'asked'}
+      {#await import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte') then { default: HowWasIt }}
+        <HowWasIt question={howWasItShown} onRate={rateHowItWas} onClose={(): void => howWasItAnswers.next()} />
+      {/await}
+    {/if}
   {/snippet}
   {#snippet streetView()}
     <StreetView
