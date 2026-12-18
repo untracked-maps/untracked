@@ -31,6 +31,7 @@
     readonly freshness?: Snippet;
     readonly glance?: Snippet;
     readonly photos?: Snippet<[name: string]>;
+    readonly buttons?: Snippet;
     readonly secondary?: Snippet;
     readonly save?: Snippet<[place: SheetPlace]>;
     readonly directions?: Snippet<[place: SheetPlace]>;
@@ -58,6 +59,7 @@
     freshness,
     glance,
     photos,
+    buttons,
     secondary,
     save,
     directions,
@@ -113,6 +115,11 @@
           <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
+          {#if buttons !== undefined}
+            <div class="secondary">
+              {@render buttons()}
+            </div>
+          {/if}
           {@render secondary?.()}
           {@render first?.()}
           <PlaceSections {place} {address} {onCopy} {vibrate} {hours} {reviews} />
@@ -200,6 +207,30 @@
   hgroup .why {
     margin-block-start: var(--space-1);
     text-wrap: pretty;
+  }
+
+  .secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-start: 0.875rem;
+  }
+
+  .secondary:not(:has(button)) {
+    display: none;
+  }
+
+  .secondary :global(button) {
+    min-block-size: 2.875rem;
+    padding: 0 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-strong);
+    color: var(--text);
+    cursor: pointer;
+    background: var(--surface-sunken);
+    border: 0;
+    border-radius: 0.875rem;
   }
 
   .contrib {
