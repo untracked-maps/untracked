@@ -141,3 +141,19 @@ export const SaysClearingTheSiteDataDeletesTheArrivals: Story = {
     await expect(within(canvas.getByRole('region', { name: 'Your arrivals' })).getByText(CLEARING)).toBeVisible();
   }
 };
+
+const TRIAL_ACCOUNT = /The OpenStreetMap account is a simulated trial account/u;
+
+const CORRECTIONS_KEPT = /Your corrections stay on this device for 7 days: nothing is sent, not even to OpenStreetMap/u;
+
+export const SaysTheCorrectionsStayOnTheDeviceForSevenDays: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your corrections' })).getByText(CORRECTIONS_KEPT)).toBeVisible();
+  }
+};
+
+export const SaysTheOpenStreetMapAccountIsSimulated: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your corrections' })).getByText(TRIAL_ACCOUNT)).toBeVisible();
+  }
+};

@@ -17,6 +17,7 @@ import {
 import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace, type SharedList } from '../../../domain/place-lists';
 import type { TransferredList } from '../../../domain/transfer';
 import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
+import { corrected, type PlaceCorrection } from './list-corrections';
 import { type ReceivingTold, received } from './list-receivings';
 import { made, type SavingTold, touched } from './list-savings';
 import { type TransferTold, transferred } from './list-transfers';
@@ -29,7 +30,8 @@ type ListEdit =
   | { readonly kind: 'received'; readonly list: SharedList }
   | { readonly kind: 'transferred'; readonly lists: readonly TransferredList[]; readonly shortcuts: boolean }
   | ListChange
-  | ListRemoval;
+  | ListRemoval
+  | PlaceCorrection;
 
 type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold | TransferTold;
 
@@ -69,7 +71,7 @@ type Dated = {
   readonly today: string;
 };
 
-type Undoable = Exclude<ListEdit, ListChange | { readonly kind: 'undone' }>;
+type Undoable = Exclude<ListEdit, ListChange | PlaceCorrection | { readonly kind: 'undone' }>;
 
 const editedWith =
   ({ favouritesName, sharedName }: Naming, today: string) =>
@@ -94,6 +96,12 @@ const CHANGES: ReadonlySet<ListEdit['kind']> = new Set<ListChange['kind']>(['ope
 
 const isChange = (edit: ListEdit): edit is ListChange => CHANGES.has(edit.kind);
 
+const lastingOf = (
+  edit: ListChange | PlaceCorrection,
+  changing: { readonly favouritesName: string; readonly today: string }
+): ((lists: PlaceLists) => Edited) =>
+  edit.kind === 'corrected' ? (lists: PlaceLists): Edited => ({ lists: corrected(edit)(lists) }) : changed(edit, changing);
+
 const keptAfter =
   (naming: Naming) =>
   (kept: Kept, { edit, today }: Dated): Kept => {
@@ -101,8 +109,8 @@ const keptAfter =
     if (edit.kind === 'undone') {
       return { lists: kept.before ?? kept.lists, before: undefined };
     }
-    if (isChange(edit)) {
-      const change = changed(edit, { favouritesName, today });
+    if (isChange(edit) || edit.kind === 'corrected') {
+      const change = lastingOf(edit, { favouritesName, today });
       return { ...change(kept.lists), before: kept.before === undefined ? undefined : change(kept.before).lists };
     }
     return { ...editedWith(naming, today)(kept.lists, edit), before: kept.lists };

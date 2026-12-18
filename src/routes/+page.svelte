@@ -30,6 +30,7 @@
     tap,
     withLatestFrom
   } from 'rxjs';
+  import { FAKE_CONFLICTS, FAKE_DATA_DATE } from '#configuration/fake-openstreetmap';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import type { Directions, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
@@ -129,6 +130,12 @@
     Destination,
     Question
   } from '#features/places/abilities/ask-how-it-was/domain/ask-how-it-was';
+  import type {
+    Account,
+    Correcting,
+    Ask as CorrectionAsk
+  } from '#features/places/abilities/correct-place/domain/correct-place';
+  import type { Lines } from '#features/places/abilities/correct-place/domain/typed-lines';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
@@ -139,6 +146,7 @@
   import {
     isOutOfArea,
     openedPlaceOf,
+    type PlaceSheet,
     placesOpenedAt,
     type SheetPlace
   } from '#features/places/abilities/open-place/domain/open-place';
@@ -395,6 +403,8 @@
   const SAVE_WINDOW = 'save-window';
 
   const REVIEW_WINDOW = 'review-window';
+
+  const CORRECTION_WINDOW = 'correction-window';
 
   const listEdits = new Subject<ListEdit>();
 
@@ -1416,7 +1426,9 @@
       data.links.followed,
       data.hours.preloaded(views),
       position,
-      howWasIt
+      howWasIt,
+      correctionsSent,
+      backFromOpenStreetMap
     ).subscribe();
     return (): void => subscription.unsubscribe();
   });
@@ -1524,6 +1536,132 @@
       map(([shown, sheetOpen, list, myPlaces]) => shown && !sheetOpen && !myPlaces && list.status === 'closed')
     )
   );
+
+  type Resume = { readonly place: string; readonly changes: Lines };
+
+  const correctionAsks = new Subject<CorrectionAsk>();
+
+  const accountChanges = new BehaviorSubject<void>(undefined);
+
+  const correctionResumes = new BehaviorSubject<Resume | undefined>(undefined);
+
+  const correctionModules = $derived(
+    data.places.sheet.pipe(
+      map(openedPlaceOf),
+      first((place) => place !== undefined),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/correct-place/domain/correct-place'),
+          import('#features/places/abilities/correct-place/domain/corrected-place'),
+          import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap')
+        ])
+      ),
+      map(
+        ([{ correctPlace }, corrected, { fakeOpenStreetMap }]) =>
+          [correctPlace, corrected, openStreetMapService(fakeOpenStreetMap)] as const
+      ),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const openStreetMapAccount: Observable<Account | undefined> = $derived(
+    combineLatest([correctionModules, accountChanges]).pipe(switchMap(([[, , service]]) => service.account()))
+  );
+
+  const correcting: Observable<Correcting> = $derived(
+    correctionModules.pipe(
+      switchMap(([correctPlace, , service]) => correctPlace({ ...service, now: () => new Date() })({ asked: correctionAsks })),
+      startWith<Correcting>({ status: 'idle' }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const correctedSheet: Observable<PlaceSheet> = $derived(
+    browser
+      ? correctionModules.pipe(
+          startWith(undefined),
+          switchMap((modules) =>
+            modules === undefined
+              ? data.places.sheet
+              : modules[1].correctedSheets(
+                  { ...modules[2], now: () => new Date() },
+                  {
+                    placeOf: openedPlaceOf,
+                    withPlace: (sheet: PlaceSheet, place: SheetPlace): PlaceSheet =>
+                      sheet.status === 'open' ? { ...sheet, place } : sheet
+                  }
+                )({ sheets: data.places.sheet, changed: modules[1].correctedPlaces(correcting) })
+          ),
+          shareReplay({ bufferSize: 1, refCount: true })
+        )
+      : data.places.sheet
+  );
+
+  const correctedPlace = $derived(openedPlaceOf($correctedSheet));
+
+  const correctionsSent: Observable<unknown> = $derived(
+    correcting.pipe(
+      tap((shown) => {
+        if (shown.status === 'sent' && shown.changes.name !== undefined) {
+          editLists({ kind: 'corrected', place: shown.id, name: shown.changes.name });
+        }
+      })
+    )
+  );
+
+  const signInToOpenStreetMap = (resume: Resume): void => {
+    correctionModules.pipe(take(1)).subscribe(([, , service]) => {
+      service.keepDraft(resume);
+      location.assign(localizeHref(resolve('/(content)/openstreetmap')));
+    });
+  };
+
+  const signOutOfOpenStreetMap = (): void => {
+    correctionModules.pipe(take(1)).subscribe(([, , service]) => {
+      service.signOut();
+      accountChanges.next();
+    });
+  };
+
+  const openStreetMapService = (
+    fakeOpenStreetMap: typeof import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap').fakeOpenStreetMap
+  ): ReturnType<typeof fakeOpenStreetMap> =>
+    fakeOpenStreetMap({ local: localStorage, session: sessionStorage, conflictsAt: FAKE_CONFLICTS });
+
+  const resumeCorrection = (draft: Resume | undefined): void => {
+    const url = new URL(location.href);
+    url.searchParams.delete('openstreetmap');
+    replaceUrl(url.toString());
+    if (draft !== undefined) {
+      data.places.open({ id: draft.place, from: 'link' });
+      correctionResumes.next(draft);
+    }
+  };
+
+  const backFromOpenStreetMap: Observable<unknown> = browser
+    ? defer(() => {
+        const answer = new URL(location.href).searchParams.get('openstreetmap');
+        return answer === null
+          ? EMPTY
+          : defer(() =>
+              Promise.all([
+                import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap'),
+                import('#features/places/domain/nicknames')
+              ])
+            ).pipe(
+              tap(([{ fakeOpenStreetMap }, { nicknameOf }]) => {
+                const service = openStreetMapService(fakeOpenStreetMap);
+                if (answer === 'granted') {
+                  service.signIn({ displayName: nicknameOf(Math.random(), Math.random()) });
+                  accountChanges.next();
+                } else {
+                  data.notices.tell({ text: m.correct_sign_in_cancelled() });
+                }
+                resumeCorrection(service.takeDraft());
+              })
+            );
+      })
+    : EMPTY;
 
   const NOTHING_ASKED: Question = { kind: 'none' };
 
@@ -1827,7 +1965,7 @@
     {/if}
     <PlaceSheetCard
       covered={$directing}
-      sheet={placeSheetState}
+      sheet={correctedSheet}
       typed={data.station.lines}
       onClose={data.places.close}
       onCopy={data.places.copy}
@@ -1847,6 +1985,38 @@
           '#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte'
         ) then { default: ReviewsLink }}
           <ReviewsLink reviews={placeReviews} />
+        {/await}
+      {/snippet}
+      {#snippet correct()}
+        {#await import(
+          '#features/places/abilities/correct-place/ui/slots/correct-button.slot.svelte'
+        ) then { default: CorrectButton }}
+          <CorrectButton opens={CORRECTION_WINDOW} />
+        {/await}
+      {/snippet}
+      {#snippet footer()}
+        {#await import(
+          '#features/places/abilities/correct-place/ui/slots/correct-footer.slot.svelte'
+        ) then { default: CorrectFooter }}
+          <CorrectFooter opens={CORRECTION_WINDOW} dateModified={FAKE_DATA_DATE} locale={getLocale()} />
+        {/await}
+        {#await import(
+          '#features/places/abilities/correct-place/ui/slots/correction-window.slot.svelte'
+        ) then { default: CorrectionWindow }}
+          {#if correctedPlace !== undefined}
+            <CorrectionWindow
+              opens={CORRECTION_WINDOW}
+              place={correctedPlace}
+              account={openStreetMapAccount}
+              {correcting}
+              onAsk={(ask: CorrectionAsk): void => correctionAsks.next(ask)}
+              onSignIn={signInToOpenStreetMap}
+              onSignOut={signOutOfOpenStreetMap}
+              closable={data.closing.of('correction window')}
+              resumes={correctionResumes}
+              onResumed={(): void => correctionResumes.next(undefined)}
+            />
+          {/if}
         {/await}
       {/snippet}
       {#snippet secondary()}
@@ -1915,7 +2085,7 @@
     <SaveWindow
       id={SAVE_WINDOW}
       lists={placeLists}
-      place={$placeSheetState.status === 'open' ? $placeSheetState.place : undefined}
+      place={openedPlaceOf($correctedSheet)}
       onEdit={editLists}
       closable={data.closing.of('save window')}
     >

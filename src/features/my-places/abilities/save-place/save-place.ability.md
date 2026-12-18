@@ -214,6 +214,22 @@
 - Given "Grand Palais" saved in "Favoris" on this device
 - Then "Grand Palais" 80 m away is in no list
 
+## Rule: A place corrected by the visitor takes its new name in every list
+
+### Scenario: The visitor corrects the name of a saved place
+
+- Given "Grand Palais" saved in "Favoris, Musées" on this device
+- When the visitor corrects the name of "Grand Palais" to "Grand Palais des Champs-Élysées"
+- Then the list "Musées" holds "Grand Palais des Champs-Élysées"
+
+### Scenario: The visitor undoes after a correction
+
+- Given no saved place on this device
+- When the visitor touches the list "Favoris" for "Grand Palais"
+- And the visitor corrects the name of "Grand Palais" to "Grand Palais des Champs-Élysées"
+- And the visitor undoes the last change
+- Then the list "Favoris" holds no place
+
 ## Rule: The lists are kept on this device
 
 ### Scenario: The visitor comes back

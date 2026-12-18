@@ -32,7 +32,9 @@
     readonly glance?: Snippet;
     readonly photos?: Snippet<[name: string]>;
     readonly buttons?: Snippet;
+    readonly correct?: Snippet;
     readonly secondary?: Snippet;
+    readonly footer?: Snippet;
     readonly save?: Snippet<[place: SheetPlace]>;
     readonly directions?: Snippet<[place: SheetPlace]>;
     readonly saved?: Snippet<[place: SheetPlace]>;
@@ -60,7 +62,9 @@
     glance,
     photos,
     buttons,
+    correct,
     secondary,
+    footer,
     save,
     directions,
     saved
@@ -115,9 +119,12 @@
           <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
-          {#if buttons !== undefined}
+          {#if buttons !== undefined || (correct !== undefined && !isOutOfArea($sheet))}
             <div class="secondary">
-              {@render buttons()}
+              {@render buttons?.()}
+              {#if !isOutOfArea($sheet)}
+                {@render correct?.()}
+              {/if}
             </div>
           {/if}
           {@render secondary?.()}
@@ -125,6 +132,8 @@
           <PlaceSections {place} {address} {onCopy} {vibrate} {hours} {reviews} />
           {#if isOutOfArea($sheet)}
             <p class="contrib">{m.place_out_of_area()}</p>
+          {:else}
+            {@render footer?.()}
           {/if}
         </Floating>
       </section>
