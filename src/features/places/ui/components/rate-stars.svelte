@@ -1,6 +1,6 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
-  import { RATINGS, starsLabel } from './reviews.presenter';
+  import { RATINGS, starsLabel } from './stars.presenter';
 
   type Props = {
     readonly opens: string;

@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  authorName,
-  averageLabel,
-  averageText,
-  countText,
-  filledStars,
-  RATINGS,
-  simulatedText,
-  starsLabel,
-  whenOf
-} from './reviews.presenter';
+import { authorName, averageLabel, averageText, countText, filledStars, simulatedText, whenOf } from './reviews.presenter';
 
 describe('the average of a place', () => {
   it.each([
@@ -33,12 +23,6 @@ describe('the stars of a rating', () => {
     { rating: 0, filled: [false, false, false, false, false] }
   ])('fill $rating to the nearest star', ({ rating, filled }) => {
     expect(filledStars(rating)).toEqual(filled);
-  });
-  it.each([
-    { rating: 1, label: '1 star out of 5' },
-    { rating: 4, label: '4 stars out of 5' }
-  ])('are read as $label', ({ rating, label }) => {
-    expect(starsLabel(rating)).toBe(label);
   });
 });
 
@@ -81,11 +65,5 @@ describe('the line on simulated reviews', () => {
   });
   it("says the visitor's review stays on the device", () => {
     expect(simulatedText(true)).toBe('Reviews simulated for the trial: the others are made up, yours stays on this device.');
-  });
-});
-
-describe('the ratings a visitor may give', () => {
-  it('go from 1 to 5 stars', () => {
-    expect(RATINGS).toEqual([1, 2, 3, 4, 5]);
   });
 });
