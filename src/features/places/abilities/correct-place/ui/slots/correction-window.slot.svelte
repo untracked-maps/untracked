@@ -12,6 +12,7 @@
   import { ACCESSES, type Access, LINES, type Line, type Lines, type Refusal, TERRACES } from '../../domain/typed-lines';
   import CorrectionLine from '../components/correction-line.svelte';
   import { checkedLine, shownValueOf, type Typed, typedOf } from '../components/line-values.presenter';
+  import ReportChoices from '../components/report-choices.svelte';
 
   type Resume = {
     readonly place: string;
@@ -19,6 +20,8 @@
   };
 
   type Stage = 'edit' | 'confirm' | 'thanks';
+
+  type Reported = 'closed' | 'works' | 'misplaced' | 'other';
 
   type Props = {
     readonly opens: string;
@@ -28,6 +31,8 @@
     readonly onAsk: (ask: Ask) => void;
     readonly onSignIn: (resume: Resume) => void;
     readonly onSignOut: () => void;
+    readonly reports: string;
+    readonly onReport: (reason: Reported) => void;
     readonly closable?: Closable;
     readonly resumes?: Observable<Resume | undefined>;
     readonly onResumed?: () => void;
@@ -41,6 +46,8 @@
     onAsk,
     onSignIn,
     onSignOut,
+    reports,
+    onReport,
     closable = NEVER_ASKED,
     resumes = of(undefined),
     onResumed = (): void => undefined
@@ -95,6 +102,8 @@
 
   const sentCount = new BehaviorSubject(0);
 
+  const openings = new BehaviorSubject(0);
+
   const changes = $derived(changesOf(base, $draft));
 
   const count = $derived(countOf(changes));
@@ -105,6 +114,7 @@
     editing.next(undefined);
     refusal.next(undefined);
     asked.next(false);
+    openings.next(openings.value + 1);
   };
 
   $effect(() => {
@@ -166,6 +176,13 @@
   const sending = $derived($asked && $correcting.status === 'sending');
 
   const told = $derived($asked ? $correcting.status : 'idle');
+
+  const reportedAs =
+    (reason: Reported) =>
+    (event: MouseEvent & { readonly currentTarget: HTMLElement }): void => {
+      event.currentTarget.closest('dialog')?.close();
+      onReport(reason);
+    };
 
   const answersOf = (line: Line): readonly Access[] => (line === 'terrace' ? TERRACES : ACCESSES);
 </script>
@@ -273,6 +290,9 @@
       </div>
     {:else}
       <p class="note">{m.correct_subtitle()}</p>
+      {#key $openings}
+        <ReportChoices {reports} onRenamed={(): void => edited('name')} onReport={reportedAs} />
+      {/key}
       <ul class="lines">
         {#each LINES as line (line)}
           <CorrectionLine
@@ -284,6 +304,23 @@
           >
             {#snippet editor()}
               {@render lineEditor(line)}
+            {/snippet}
+            {#snippet aside()}
+              {#if line === 'address'}
+                <span class="misplaced">
+                  {m.correct_misplaced()}
+                  <button
+                    type="button"
+                    class="report"
+                    commandfor={reports}
+                    command="show-modal"
+                    aria-haspopup="dialog"
+                    onclick={reportedAs('misplaced')}
+                  >
+                    {m.correct_misplaced_link()}
+                  </button>
+                </span>
+              {/if}
             {/snippet}
           </CorrectionLine>
         {/each}
@@ -409,6 +446,21 @@
     margin: 0;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
+  }
+
+  .misplaced {
+    font-size: var(--font-size-meta);
+    color: var(--text-muted);
+  }
+
+  .report {
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
   }
 
   .visually-hidden {

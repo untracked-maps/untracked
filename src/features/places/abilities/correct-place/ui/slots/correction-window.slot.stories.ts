@@ -22,6 +22,8 @@ const signIns: { readonly place: string; readonly changes: Lines }[] = [];
 
 const signOuts: string[] = [];
 
+const reported: string[] = [];
+
 const onAsk = (ask: Ask): void => {
   asks.push(ask);
 };
@@ -51,6 +53,10 @@ const meta: Meta<typeof CorrectionWindow> = {
     },
     onSignOut: () => {
       signOuts.push('out');
+    },
+    reports: 'report-window',
+    onReport: (reason) => {
+      reported.push(reason);
     }
   }
 };
@@ -290,5 +296,100 @@ export const StaysClosedForTheCorrectionOfAnotherPlace: Story = {
   args: { resumes: of({ place: 'librairie-du-canal', changes: { name: 'Librairie' } }) },
   play: async () => {
     await expect(screen.queryByRole('dialog', { name: WINDOW })).not.toBeInTheDocument();
+  }
+};
+
+const CLOSED_FOR_GOOD = /Closed for good/u;
+
+const SOMETHING_ELSE = /Something else/u;
+
+const askedWhatHappened = async ({ canvasElement, userEvent }: Context): Promise<void> => {
+  await opened(canvasElement);
+  await userEvent.click(button('Has the place closed or changed its name?'));
+};
+
+export const HidesWhatMayHaveHappenedUntilAsked: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement);
+    await expect(screen.queryByText('What is happening?')).not.toBeVisible();
+  }
+};
+
+export const ListsWhatMayHaveHappened: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await expect(button(CLOSED_FOR_GOOD)).toBeVisible();
+  }
+};
+
+export const ReportsPlaceClosedForGood: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button(CLOSED_FOR_GOOD));
+    expect(reported.at(-1)).toBe('closed');
+  }
+};
+
+export const OpensTheReportWindowForSomethingElse: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await expect(button(SOMETHING_ELSE)).toHaveAttribute('commandfor', 'report-window');
+  }
+};
+
+export const ReportsSomethingElse: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button(SOMETHING_ELSE));
+    expect(reported.at(-1)).toBe('other');
+  }
+};
+
+export const ReportsPlaceClosedForWorks: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button('Closed for works, for a while'));
+    expect(reported.at(-1)).toBe('works');
+  }
+};
+
+export const ReportsMisplacedPlaceFromTheChoices: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button('Wrongly placed on the map'));
+    expect(reported.at(-1)).toBe('misplaced');
+  }
+};
+
+export const CorrectsTheNameOfRenamedPlace: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button('New name, same business'));
+    await expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Café des Lilas');
+  }
+};
+
+export const ReportsMisplacedPlaceFromTheAddress: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await opened(canvasElement);
+    await userEvent.click(button('Report it'));
+    expect(reported.at(-1)).toBe('misplaced');
+  }
+};
+
+export const MakesWayForTheReportWindow: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.click(button(CLOSED_FOR_GOOD));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: WINDOW })).toBeNull());
+  }
+};
+
+export const FoldsWhatMayHaveHappenedWhenReopened: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await context.userEvent.keyboard('{Escape}');
+    await opened(context.canvasElement);
+    await expect(screen.queryByText('What is happening?')).not.toBeVisible();
   }
 };

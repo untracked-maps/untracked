@@ -10,9 +10,10 @@
     readonly editing: boolean;
     readonly onEdit: () => void;
     readonly editor: Snippet;
+    readonly aside: Snippet;
   };
 
-  const { label, value, before, editing, onEdit, editor }: Props = $props();
+  const { label, value, before, editing, onEdit, editor, aside }: Props = $props();
 </script>
 
 <li class={['line', editing && 'editing']}>
@@ -30,6 +31,7 @@
         <del>{before}</del>
       {/if}
       <span class={['value', value === undefined && 'unknown']}>{value ?? m.correct_unknown()}</span>
+      {@render aside()}
     {/if}
   </div>
   {#if !editing}

@@ -57,6 +57,11 @@
   <p>{m.privacy_corrections()}</p>
 </section>
 
+<section aria-labelledby="reports">
+  <h2 id="reports">{m.privacy_reports_title()}</h2>
+  <p>{m.privacy_reports()}</p>
+</section>
+
 <style>
   section {
     padding-block-start: var(--space-4);
