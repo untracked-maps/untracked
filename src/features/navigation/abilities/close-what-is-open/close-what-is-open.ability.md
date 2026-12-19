@@ -193,6 +193,13 @@
 - When the visitor presses Escape
 - Then the "place" is still open
 
+### Scenario: The report window closes before the sheet of its place
+
+- Given the visitor has opened the "place"
+- And the visitor has opened the "report window"
+- When the visitor presses Escape
+- Then the "place" is still open
+
 ### Scenario: The review window closes before the sheet of its place
 
 - Given the visitor has opened the "place"

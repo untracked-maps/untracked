@@ -10,6 +10,7 @@ const CLOSING_ORDER = [
   'restore window',
   'import window',
   'review window',
+  'report window',
   'correction window',
   'guidance bar',
   'guidance',

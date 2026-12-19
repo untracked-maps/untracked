@@ -152,6 +152,7 @@
   } from '#features/places/abilities/open-place/domain/open-place';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
+  import type { Reason, Ask as ReportAsk, Reporting } from '#features/places/abilities/report-place/domain/report-place';
   import type { Ask, Reviewing } from '#features/places/abilities/review-place/domain/review-place';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
   import OpeningLine from '#features/places/abilities/show-opening-hours/ui/slots/opening-line.slot.svelte';
@@ -405,6 +406,8 @@
   const REVIEW_WINDOW = 'review-window';
 
   const CORRECTION_WINDOW = 'correction-window';
+
+  const REPORT_WINDOW = 'report-window';
 
   const listEdits = new Subject<ListEdit>();
 
@@ -1663,6 +1666,51 @@
       })
     : EMPTY;
 
+  const reportAsks = new Subject<ReportAsk>();
+
+  const reportReason = new BehaviorSubject<Reason>('other');
+
+  const reportModules = $derived(
+    data.places.sheet.pipe(
+      map(openedPlaceOf),
+      first((place) => place !== undefined),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/report-place/domain/report-place'),
+          import('#features/places/abilities/report-place/implementation/browser/device-reports')
+        ])
+      ),
+      map(([domain, { deviceReports }]) => {
+        const today = (): Date => new Date();
+        return [domain, { ...deviceReports({ local: localStorage, now: today }), now: today }] as const;
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const reporting: Observable<Reporting> = $derived(
+    reportModules.pipe(
+      switchMap(([{ reportPlace }, ports]) => reportPlace(ports)({ asked: reportAsks })),
+      startWith<Reporting>({ status: 'idle' }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const recalledReport: Observable<string | undefined> = $derived(
+    reportModules.pipe(
+      switchMap(([domain, ports]) =>
+        domain.recalledReport(ports)({
+          places: data.places.sheet.pipe(
+            map((sheet) => openedPlaceOf(sheet)?.id),
+            distinctUntilChanged()
+          ),
+          reporting
+        })
+      ),
+      startWith<string | undefined>(undefined)
+    )
+  );
+
   const NOTHING_ASKED: Question = { kind: 'none' };
 
   const howWasItAnswers = new Subject<void>();
@@ -2012,14 +2060,35 @@
               onAsk={(ask: CorrectionAsk): void => correctionAsks.next(ask)}
               onSignIn={signInToOpenStreetMap}
               onSignOut={signOutOfOpenStreetMap}
+              reports={REPORT_WINDOW}
+              onReport={(reason: Reason): void => reportReason.next(reason)}
               closable={data.closing.of('correction window')}
               resumes={correctionResumes}
               onResumed={(): void => correctionResumes.next(undefined)}
             />
           {/if}
         {/await}
+        {#await import(
+          '#features/places/abilities/report-place/ui/slots/report-window.slot.svelte'
+        ) then { default: ReportWindow }}
+          {#if correctedPlace !== undefined}
+            <ReportWindow
+              opens={REPORT_WINDOW}
+              place={correctedPlace}
+              reason={$reportReason}
+              {reporting}
+              onSend={(ask: ReportAsk): void => reportAsks.next(ask)}
+              closable={data.closing.of('report window')}
+            />
+          {/if}
+        {/await}
       {/snippet}
       {#snippet secondary()}
+        {#await import(
+          '#features/places/abilities/report-place/ui/slots/report-reminder.slot.svelte'
+        ) then { default: ReportReminder }}
+          <ReportReminder reportedOn={$recalledReport} locale={getLocale()} />
+        {/await}
         {#await import(
           '#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte'
         ) then { default: NearbyReview }}

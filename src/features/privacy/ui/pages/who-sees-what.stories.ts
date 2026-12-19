@@ -157,3 +157,12 @@ export const SaysTheOpenStreetMapAccountIsSimulated: Story = {
     await expect(within(canvas.getByRole('region', { name: 'Your corrections' })).getByText(TRIAL_ACCOUNT)).toBeVisible();
   }
 };
+
+const REPORTS_KEPT =
+  /Your reports stay on this device for 30 days: nothing is sent, neither to OpenStreetMap nor to volunteers/u;
+
+export const SaysTheReportsStayOnTheDeviceForThirtyDays: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your reports' })).getByText(REPORTS_KEPT)).toBeVisible();
+  }
+};
