@@ -1,3 +1,9 @@
+# [1.95.0](https://github.com/untracked-maps/untracked/compare/v1.94.0...v1.95.0) (2026-12-19)
+
+### Features
+
+* report a closed or misplaced place, kept on the device ([cce281f](https://github.com/untracked-maps/untracked/commit/cce281f434be778c6fccd1f3e535aa7307a0cafb)), closes [#444](https://github.com/untracked-maps/untracked/issues/444)
+
 # [1.94.0](https://github.com/untracked-maps/untracked/compare/v1.93.0...v1.94.0) (2026-12-18)
 
 ### Bug Fixes
