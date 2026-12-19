@@ -6,6 +6,7 @@
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import '#libraries/design/form-controls.css';
+  import Thanks from '#libraries/design/thanks.svelte';
   import '#libraries/design/tokens.css';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
   import { ACCESSES, type Access, LINES, type Line, type Lines, type Refusal, TERRACES } from '../../domain/typed-lines';
@@ -229,16 +230,10 @@
 <DialogButton id={opens} title={m.correct_title({ name: place.name })} closeLabel={m.correct_close()} trigger="none" {closable}>
   <div class="correction" {@attach listening}>
     {#if $stage === 'thanks'}
-      <div class="thanks" role="status">
-        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-          <circle cx="32" cy="32" r="32" />
-          <path d="m20 33 8 8 16-17" />
-        </svg>
-        <p class="thanks-title">{m.correct_thanks()}</p>
-        <p>
-          {$sentCount === 1 ? m.correct_thanks_one({ name: place.name }) : m.correct_thanks_many({ name: place.name })}
-        </p>
-      </div>
+      <Thanks
+        title={m.correct_thanks()}
+        detail={$sentCount === 1 ? m.correct_thanks_one({ name: place.name }) : m.correct_thanks_many({ name: place.name })}
+      />
     {:else if $stage === 'confirm'}
       <h3 class="confirm-title">{count === 1 ? m.correct_confirm_one() : m.correct_confirm_many()}</h3>
       <ul class="changes">
@@ -414,35 +409,6 @@
     margin: 0;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
-  }
-
-  .thanks {
-    display: grid;
-    justify-items: center;
-    text-align: center;
-  }
-
-  .thanks svg {
-    inline-size: 4rem;
-    block-size: 4rem;
-  }
-
-  .thanks circle {
-    fill: var(--open);
-  }
-
-  .thanks path {
-    fill: none;
-    stroke: white;
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .thanks-title {
-    margin: var(--space-2) 0 0;
-    font-size: var(--font-size-title);
-    font-weight: var(--font-weight-strong);
   }
 
   .visually-hidden {
