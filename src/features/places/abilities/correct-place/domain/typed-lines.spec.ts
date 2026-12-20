@@ -3,7 +3,7 @@ import { ACCESSES, checkedAddress, checkedChoice, checkedText, checkedWebsite, L
 
 describe('the lines offered', () => {
   it('go from the name to the wheelchair access', () => {
-    expect(LINES).toStrictEqual(['name', 'address', 'website', 'phone', 'terrace', 'wheelchair']);
+    expect(LINES).toStrictEqual(['name', 'address', 'website', 'phone', 'openingHours', 'terrace', 'wheelchair']);
   });
 
   it('answer a terrace by yes or no', () => {

@@ -13,6 +13,7 @@ const INPUT_MODES: LineTexts['inputModes'] = {
   address: 'text',
   website: 'url',
   phone: 'tel',
+  openingHours: 'text',
   terrace: 'text',
   wheelchair: 'text'
 };
@@ -22,6 +23,7 @@ const labelsOf = (): LineTexts['labels'] => ({
   address: m.correct_address(),
   website: m.correct_website(),
   phone: m.correct_phone(),
+  openingHours: m.correct_hours(),
   terrace: m.correct_terrace(),
   wheelchair: m.correct_wheelchair()
 });
@@ -32,7 +34,10 @@ const refusalsOf = (): LineTexts['refusals'] => ({
   number: m.correct_number_invalid(),
   website: m.correct_website_invalid(),
   phone: m.correct_phone_invalid(),
-  choice: m.correct_choice()
+  choice: m.correct_choice(),
+  'closed week': m.correct_hours_closed_week(),
+  incomplete: m.correct_hours_incomplete(),
+  overlap: m.correct_hours_overlap()
 });
 
 const lineTexts = (): LineTexts => ({
@@ -42,8 +47,10 @@ const lineTexts = (): LineTexts => ({
   refusals: refusalsOf()
 });
 
+const ADD_HOURS = '--add-hours';
+
 const answersOf = (line: Line): readonly Access[] => (line === 'terrace' ? TERRACES : ACCESSES);
 
 const wordOf = (words: LineTexts['words'], answer: Access): string => words[answer];
 
-export { answersOf, lineTexts, wordOf };
+export { ADD_HOURS, answersOf, lineTexts, wordOf };

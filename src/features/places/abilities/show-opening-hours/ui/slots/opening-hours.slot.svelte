@@ -1,15 +1,17 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
   import type { HoursView } from '../../domain/show-opening-hours';
-  import { dayOf, hoursOf } from '../components/opening-hours.presenter';
+  import { dayOf, hoursOf, notKnownOf } from '../components/opening-hours.presenter';
 
   type Props = {
     readonly hours: Observable<HoursView>;
+    readonly add?: Snippet | undefined;
   };
 
-  const { hours }: Props = $props();
+  const { hours, add }: Props = $props();
 
   const uid = $props.id();
 </script>
@@ -29,7 +31,8 @@
         </tbody>
       </table>
     {:else}
-      <p>{m.place_sheet_hours_not_known_yet()}</p>
+      <p>{notKnownOf(add !== undefined)}</p>
+      {@render add?.()}
     {/if}
   </section>
 {/if}

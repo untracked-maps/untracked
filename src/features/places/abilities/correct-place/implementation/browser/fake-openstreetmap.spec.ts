@@ -25,6 +25,7 @@ const CORRECTION: Correction = {
     address: { houseNumber: '12 bis', street: 'rue des Lilas' },
     website: 'https://cafe.fr',
     phone: '+33 1 45 51 00 00',
+    openingHours: 'Mo-Fr 09:00-19:00',
     terrace: 'no',
     wheelchair: 'limited'
   }

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
 import { expect } from 'storybook/test';
+import { createRawSnippet } from 'svelte';
 import type { WeekDay } from '../../domain/opening-hours';
 import type { HoursView } from '../../domain/show-opening-hours';
 import OpeningHours from './opening-hours.slot.svelte';
@@ -77,6 +78,24 @@ export const SayTheyAreNotKnownYet: Story = {
   args: { hours: of({ status: 'unknown' }) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'Opening hours' })).toHaveTextContent('Not known yet.');
+  }
+};
+
+const add = createRawSnippet(() => ({ render: () => '<button type="button">Add the opening hours</button>' }));
+
+export const AskForThemWhenTheyCanBeAdded: Story = {
+  args: { hours: of({ status: 'unknown' }), add },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Opening hours' })).toHaveTextContent(
+      'Not known yet. Do you know them? Add them.'
+    );
+  }
+};
+
+export const OfferToAddThem: Story = {
+  args: { hours: of({ status: 'unknown' }), add },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Add the opening hours' })).toBeVisible();
   }
 };
 

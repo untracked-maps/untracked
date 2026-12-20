@@ -12,19 +12,20 @@ type Lines = {
   readonly address?: StreetAddress;
   readonly website?: string;
   readonly phone?: string;
+  readonly openingHours?: string;
   readonly terrace?: Terrace;
   readonly wheelchair?: Access;
 };
 
 type Line = keyof Lines;
 
-type Refusal = 'empty' | 'street' | 'number' | 'website' | 'phone' | 'choice';
+type Refusal = 'empty' | 'street' | 'number' | 'website' | 'phone' | 'choice' | 'closed week' | 'incomplete' | 'overlap';
 
 type Checked<Value> =
   | { readonly status: 'checked'; readonly value: Value }
   | { readonly status: 'refused'; readonly why: Refusal };
 
-const LINES: readonly Line[] = ['name', 'address', 'website', 'phone', 'terrace', 'wheelchair'];
+const LINES: readonly Line[] = ['name', 'address', 'website', 'phone', 'openingHours', 'terrace', 'wheelchair'];
 
 const TERRACES: readonly Terrace[] = ['yes', 'no'];
 
@@ -47,6 +48,7 @@ const linesRead = (read: Read): Lines => ({
   ...(read.address === undefined ? {} : { address: read.address }),
   ...(read.website === undefined ? {} : { website: read.website }),
   ...(read.phone === undefined ? {} : { phone: read.phone }),
+  ...(read.openingHours === undefined ? {} : { openingHours: read.openingHours }),
   ...(read.terrace === undefined ? {} : { terrace: read.terrace }),
   ...(read.wheelchair === undefined ? {} : { wheelchair: read.wheelchair })
 });

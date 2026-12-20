@@ -6,7 +6,7 @@ type Tags = Readonly<Partial<Record<string, string>>>;
 type Place = {
   readonly id: string;
   readonly name: string;
-  readonly address?: { readonly houseNumber?: string; readonly street?: string };
+  readonly address?: { readonly houseNumber?: string; readonly street?: string; readonly addressCountry?: string };
   readonly website?: string;
   readonly phone?: string;
   readonly tags?: Tags;
@@ -49,6 +49,8 @@ type CorrectPlaceInputs = {
 
 const TERRACE_TAG = 'outdoor_seating';
 
+const HOURS_TAG = 'opening_hours';
+
 const SHOWN_FOR_DAYS = 7;
 
 const DAY_IN_MILLISECONDS = 86_400_000;
@@ -80,6 +82,7 @@ const linesOf = (place: Place): Lines => {
     address,
     website: place.website,
     phone: place.phone,
+    openingHours: place.tags?.[HOURS_TAG],
     terrace,
     wheelchair
   });
@@ -90,6 +93,7 @@ const changesOf = (before: Lines, after: Lines): Lines => ({
   ...(isChanged(after.address, before.address) ? { address: after.address } : {}),
   ...(isChanged(after.website, before.website) ? { website: after.website } : {}),
   ...(isChanged(after.phone, before.phone) ? { phone: after.phone } : {}),
+  ...(isChanged(after.openingHours, before.openingHours) ? { openingHours: after.openingHours } : {}),
   ...(isChanged(after.terrace, before.terrace) ? { terrace: after.terrace } : {}),
   ...(isChanged(after.wheelchair, before.wheelchair) ? { wheelchair: after.wheelchair } : {})
 });
@@ -145,6 +149,7 @@ export {
   changesOf,
   correctPlace,
   countOf,
+  HOURS_TAG,
   type KeptCorrection,
   linesOf,
   type Place,

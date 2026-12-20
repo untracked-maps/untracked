@@ -154,6 +154,7 @@
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import type { Reason, Ask as ReportAsk, Reporting } from '#features/places/abilities/report-place/domain/report-place';
   import type { Ask, Reviewing } from '#features/places/abilities/review-place/domain/review-place';
+  import type { HoursView } from '#features/places/abilities/show-opening-hours/domain/show-opening-hours';
   import OpeningHours from '#features/places/abilities/show-opening-hours/ui/slots/opening-hours.slot.svelte';
   import OpeningLine from '#features/places/abilities/show-opening-hours/ui/slots/opening-line.slot.svelte';
   import OpeningStatus from '#features/places/abilities/show-opening-hours/ui/slots/opening-status.slot.svelte';
@@ -1499,18 +1500,6 @@
     showPhotos({ opened: data.places.sheet.pipe(map(openedPlaceOf)), reviewed: placeReviews.pipe(map(photosIn)) })
   );
 
-  const glanced: Observable<Glance> = $derived(
-    browser
-      ? glanceAtPlace({
-          opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
-          position,
-          hoursShown: data.hours.view.pipe(map(hoursShownIn)),
-          time: clock(now),
-          rated: placeReviews.pipe(map(ratedIn))
-        })
-      : of({ columns: [] })
-  );
-
   const acknowledgement = browser ? localAcknowledgement(localStorage, WELCOME_STORAGE_KEY) : undefined;
 
   const welcomeCard = {
@@ -1601,6 +1590,22 @@
   );
 
   const correctedPlace = $derived(openedPlaceOf($correctedSheet));
+
+  const correctedHours: Observable<HoursView> = $derived(
+    data.hours.of(correctedSheet).pipe(shareReplay({ bufferSize: 1, refCount: true }))
+  );
+
+  const glanced: Observable<Glance> = $derived(
+    browser
+      ? glanceAtPlace({
+          opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
+          position,
+          hoursShown: correctedHours.pipe(map(hoursShownIn)),
+          time: clock(now),
+          rated: placeReviews.pipe(map(ratedIn))
+        })
+      : of({ columns: [] })
+  );
 
   const correctionsSent: Observable<unknown> = $derived(
     correcting.pipe(
@@ -2026,7 +2031,14 @@
         <StationSections station={data.station.view} onExit={data.station.touch} timeZone={data.zone.timeZone} />
       {/snippet}
       {#snippet hours()}
-        <OpeningHours hours={data.hours.view} />
+        {#snippet addHours()}
+          {#await import(
+            '#features/places/abilities/correct-place/ui/slots/add-hours-button.slot.svelte'
+          ) then { default: AddHoursButton }}
+            <AddHoursButton opens={CORRECTION_WINDOW} />
+          {/await}
+        {/snippet}
+        <OpeningHours hours={correctedHours} add={isOutOfArea($correctedSheet) ? undefined : addHours} />
       {/snippet}
       {#snippet buttons()}
         {#await import(
@@ -2063,6 +2075,7 @@
               reports={REPORT_WINDOW}
               onReport={(reason: Reason): void => reportReason.next(reason)}
               closable={data.closing.of('correction window')}
+              hoursClosable={data.closing.of('hours editor')}
               resumes={correctionResumes}
               onResumed={(): void => correctionResumes.next(undefined)}
             />
@@ -2130,7 +2143,7 @@
       {#snippet glance()}
         <PlaceGlance glance={glanced}>
           {#snippet hours()}
-            <OpeningStatus hours={data.hours.view} />
+            <OpeningStatus hours={correctedHours} />
           {/snippet}
         </PlaceGlance>
       {/snippet}

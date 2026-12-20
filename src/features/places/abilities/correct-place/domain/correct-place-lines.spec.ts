@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { changesOf, countOf, linesOf } from './correct-place';
 
 describe('the lines of a place', () => {
-  it('hold its name, street address, website, phone, terrace and wheelchair access', () => {
+  it('hold its name, street address, website, phone, opening hours, terrace and wheelchair access', () => {
     expect(
       linesOf({
         id: 'cafe',
@@ -12,7 +12,8 @@ describe('the lines of a place', () => {
         phone: '+33 1 45 51 00 00',
         tags: Object.fromEntries([
           ['outdoor_seating', 'yes'],
-          ['wheelchair', 'limited']
+          ['wheelchair', 'limited'],
+          ['opening_hours', 'Mo-Sa 07:00-20:00']
         ])
       })
     ).toStrictEqual({
@@ -20,6 +21,7 @@ describe('the lines of a place', () => {
       address: { houseNumber: '12', street: 'rue des Lilas' },
       website: 'https://cafedeslilas.fr',
       phone: '+33 1 45 51 00 00',
+      openingHours: 'Mo-Sa 07:00-20:00',
       terrace: 'yes',
       wheelchair: 'limited'
     });
@@ -54,6 +56,7 @@ describe('the changes of a place', () => {
         address: { houseNumber: '12', street: 'rue des Lilas' },
         website: 'https://cafe.fr',
         phone: '+33 1 45 51 00 01',
+        openingHours: 'Mo-Fr 09:00-19:00',
         terrace: 'no',
         wheelchair: 'yes'
       })
@@ -62,6 +65,7 @@ describe('the changes of a place', () => {
       address: { houseNumber: '12', street: 'rue des Lilas' },
       website: 'https://cafe.fr',
       phone: '+33 1 45 51 00 01',
+      openingHours: 'Mo-Fr 09:00-19:00',
       terrace: 'no',
       wheelchair: 'yes'
     });

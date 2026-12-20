@@ -277,6 +277,7 @@ type ListHours = {
 
 type PlaceHours = {
   readonly view: Observable<HoursView>;
+  readonly of: (sheet: Observable<PlaceSheet>) => Observable<HoursView>;
   readonly preloaded: (shown: Observable<unknown>) => Observable<never>;
   readonly list: ListHours;
 };
@@ -320,6 +321,7 @@ const sheetHours =
 
 const placeHours = (sheet: Observable<PlaceSheet>, zone: Zone): PlaceHours => ({
   view: sheetHours(zone)(sheet),
+  of: sheetHours(zone),
   preloaded: preloadedOpeningHours,
   list: listHours(zone)
 });

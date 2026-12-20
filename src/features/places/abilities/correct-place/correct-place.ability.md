@@ -1,8 +1,8 @@
 # Feature: Correct a place
 
 > The visitor corrects what is wrong on a place, as they see it on the
-> spot: its name, its address, its website, its phone, its terrace and its
-> wheelchair access. The correction goes to OpenStreetMap with the
+> spot: its name, its address, its website, its phone, its opening hours,
+> its terrace and its wheelchair access. The correction goes to OpenStreetMap with the
 > visitor's account, and the visitor sees it on the place for 7 days.
 > Until the end of the rebuild plan, the OpenStreetMap account and service
 > are simulated, and the correction is kept on the device.
@@ -55,6 +55,68 @@
 
 - When the visitor chooses no answer for the terrace
 - Then the terrace line reads "refused as choice"
+
+## Rule: The opening hours start from those of the place
+
+### Scenario: Opening hours read
+
+- When the visitor opens the opening hours of these places
+  | opening hours                     | kept                               |
+  | --------------------------------- | ---------------------------------- |
+  | Mo-Sa 07:00-20:00; Su 08:00-19:00 | Mo-Sa 07:00-20:00; Su 08:00-19:00  |
+  | Fr,Sa 19:00-02:00                 | Fr,Sa 19:00-02:00                  |
+  | Mo 00:00-24:00                    | Mo 00:00-24:00                     |
+  | 24/7                              | 24/7                               |
+  | Mo-Sa 10:00-19:00; Su unknown     | Mo-Sa 10:00-19:00                  |
+  | Mo-Sa 10:00-19:00; PH off         | Mo-Sa 10:00-19:00 without holidays |
+  | 9h-18h sauf dimanche              | unreadable                         |
+  |                                   | nothing                            |
+- Then each line reads as kept
+
+## Rule: A closed day opened takes the hours of the nearest open day before it, else after it
+
+### Scenario: Days touched
+
+- When the visitor touches these days
+  | opening hours                  | day     | kept                              |
+  | ------------------------------ | ------- | --------------------------------- |
+  | Mo 09:00-12:00; We 10:00-19:00 | tuesday | Mo,Tu 09:00-12:00; We 10:00-19:00 |
+  | We 10:00-19:00                 | monday  | Mo 10:00-19:00; We 10:00-19:00    |
+  | Mo-Fr 09:00-19:00              | friday  | Mo-Th 09:00-19:00                 |
+  |                                | monday  | refused as incomplete             |
+- Then each line reads as kept
+
+## Rule: The tools copy the hours of a day onto others
+
+### Scenario: Tools used
+
+- When the visitor uses these tools
+  | opening hours                              | tool             | kept                                           |
+  | ------------------------------------------ | ---------------- | ---------------------------------------------- |
+  | Mo 09:00-12:00,14:00-19:00; Sa 10:00-13:00 | monday to friday | Mo-Fr 09:00-12:00,14:00-19:00; Sa 10:00-13:00  |
+  | Tu 09:00-19:00; Th,Sa 10:00-13:00          | first open day   | Tu 09:00-19:00; Th 09:00-19:00; Sa 09:00-19:00 |
+  | Mo-Fr 09:00-19:00                          | all day          | 24/7                                           |
+  | Mo-Fr 09:00-19:00                          | all day twice    | Mo-Fr 09:00-19:00                              |
+- Then each line reads as kept
+
+## Rule: Opening hours are a day open at least, complete times and ranges that do not overlap
+
+### Scenario: Typed opening hours
+
+- When the visitor types these opening hours
+  | typed                                  | kept                           |
+  | -------------------------------------- | ------------------------------ |
+  | monday 9:00-12:00, 14:00-19:00         | Mo 09:00-12:00,14:00-19:00     |
+  | monday 9:00-19:00; tuesday 9:00-19:00  | Mo,Tu 09:00-19:00              |
+  | friday 19:00-2:00                      | Fr 19:00-02:00                 |
+  | friday 19:00-2:00; saturday 1:00-12:00 | Fr 19:00-02:00; Sa 01:00-12:00 |
+  | monday 22:00-0:00                      | Mo 22:00-24:00                 |
+  | monday 0:00-24:00                      | Mo 00:00-24:00                 |
+  |                                        | refused as closed week         |
+  | monday ?-19:00                         | refused as incomplete          |
+  | monday 9:00-9:00                       | refused as incomplete          |
+  | monday 9:00-14:00, 12:00-19:00         | refused as overlap             |
+- Then each line reads as kept
 
 ## Rule: Only what differs from the place is a correction
 

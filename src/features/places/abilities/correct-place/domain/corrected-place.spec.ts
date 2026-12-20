@@ -42,6 +42,10 @@ describe('a corrected place', () => {
     expect(corrected({ website: 'https://cafe.fr' }).website).toBe('https://cafe.fr');
   });
 
+  it('takes the new opening hours', () => {
+    expect(corrected({ openingHours: 'Mo-Fr 09:00-19:00' }).tags?.['opening_hours']).toBe('Mo-Fr 09:00-19:00');
+  });
+
   it('takes the new phone', () => {
     expect(corrected({ phone: '+33 1 45 51 00 01' }).phone).toBe('+33 1 45 51 00 01');
   });

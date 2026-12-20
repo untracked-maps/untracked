@@ -11,7 +11,8 @@
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
   import { LINES, type Line, type Lines, type Refusal } from '../../domain/typed-lines';
   import CorrectionLine from '../components/correction-line.svelte';
-  import { answersOf, lineTexts, wordOf } from '../components/line-texts.presenter';
+  import { hoursShownOf } from '../components/hours-text.presenter';
+  import { ADD_HOURS, answersOf, lineTexts, wordOf } from '../components/line-texts.presenter';
   import { checkedLine, shownValueOf, type Typed, typedOf } from '../components/line-values.presenter';
   import ReportChoices from '../components/report-choices.svelte';
 
@@ -37,6 +38,7 @@
     readonly closable?: Closable;
     readonly resumes?: Observable<Resume | undefined>;
     readonly onResumed?: () => void;
+    readonly hoursClosable?: Closable;
   };
 
   const {
@@ -51,7 +53,8 @@
     onReport,
     closable = NEVER_ASKED,
     resumes = of(undefined),
-    onResumed = (): void => undefined
+    onResumed = (): void => undefined,
+    hoursClosable = NEVER_ASKED
   }: Props = $props();
 
   const uid = $props.id();
@@ -76,9 +79,18 @@
 
   const openings = new BehaviorSubject(0);
 
+  const direct = new BehaviorSubject(false);
+
   const changes = $derived(changesOf(base, $draft));
 
   const count = $derived(countOf(changes));
+
+  const hoursShown = $derived(hoursShownOf(base.openingHours, draft, place.address?.addressCountry));
+
+  const shownOf = (line: Line, lines: Lines): string | undefined =>
+    line === 'openingHours' && lines.openingHours !== undefined
+      ? ((lines.openingHours === base.openingHours ? $hoursShown.base : $hoursShown.draft) ?? '')
+      : shownValueOf(line, lines, WORDS);
 
   const openedWith = (lines: Lines, shown: Stage): void => {
     draft.next(lines);
@@ -104,8 +116,15 @@
       element.ownerDocument,
       'command',
       (event: Event): void => {
-        if (event.target === element.closest('dialog')) {
+        const dialog = element.closest('dialog');
+        const adding = 'command' in event && event.command === ADD_HOURS;
+        if (dialog !== null && event.target === dialog) {
           openedWith(base, 'edit');
+          direct.next(adding);
+          editing.next(adding ? 'openingHours' : undefined);
+        }
+        if (dialog !== null && event.target === dialog && adding) {
+          dialog.showModal();
         }
       },
       { capture: true }
@@ -118,6 +137,29 @@
   };
 
   const changedTyped = (change: Partial<Typed>): void => typed.next({ ...typed.value, ...change });
+
+  const hoursConfirmed = (openingHours: string): void => {
+    draft.next({ ...draft.value, openingHours });
+    editing.next(undefined);
+    if (direct.value && countOf(changesOf(base, draft.value)) > 0) {
+      stage.next('confirm');
+    }
+  };
+
+  const hoursCancelled = (): void => {
+    editing.next(undefined);
+    const dialog = document.querySelector(`#${CSS.escape(opens)}`);
+    if (direct.value && dialog instanceof HTMLDialogElement) {
+      dialog.close();
+    }
+  };
+
+  const changeAsked = (): void => {
+    stage.next('edit');
+    if (direct.value) {
+      editing.next('openingHours');
+    }
+  };
 
   const confirmed = async (event: SubmitEvent, line: Line): Promise<void> => {
     event.preventDefault();
@@ -156,6 +198,20 @@
       onReport(reason);
     };
 </script>
+
+{#snippet hoursEditor()}
+  {#await import('../components/hours-editor.svelte') then { default: HoursEditor }}
+    <HoursEditor
+      name={place.name}
+      value={$draft.openingHours}
+      country={place.address?.addressCountry}
+      refusals={REFUSALS}
+      onConfirm={hoursConfirmed}
+      onCancel={hoursCancelled}
+      closable={hoursClosable}
+    />
+  {/await}
+{/snippet}
 
 {#snippet lineEditor(line: Line)}
   <form class="editor" onsubmit={(event): Promise<void> => confirmed(event, line)}>
@@ -227,9 +283,7 @@
         {#each LINES.filter((line) => changes[line] !== undefined) as line (line)}
           <li>
             <span class="label">{LABELS[line]}</span>
-            <span
-              ><del>{shownValueOf(line, base, WORDS) ?? m.correct_unknown()}</del> → {shownValueOf(line, changes, WORDS)}</span
-            >
+            <span><del>{shownOf(line, base) ?? m.correct_unknown()}</del> → {shownOf(line, changes)}</span>
           </li>
         {/each}
       </ul>
@@ -256,8 +310,10 @@
             {sending ? m.correct_sending() : m.correct_send()}
           </button>
         {/if}
-        <Button onclick={(): void => stage.next('edit')}>{m.correct_change()}</Button>
+        <Button onclick={changeAsked}>{m.correct_change()}</Button>
       </div>
+    {:else if $direct && $editing === 'openingHours'}
+      {@render hoursEditor()}
     {:else}
       <p class="note">{m.correct_subtitle()}</p>
       {#key $openings}
@@ -267,13 +323,17 @@
         {#each LINES as line (line)}
           <CorrectionLine
             label={LABELS[line]}
-            value={shownValueOf(line, $draft, WORDS)}
-            before={changes[line] === undefined ? undefined : (shownValueOf(line, base, WORDS) ?? m.correct_unknown())}
+            value={shownOf(line, $draft)}
+            before={changes[line] === undefined ? undefined : (shownOf(line, base) ?? m.correct_unknown())}
             editing={$editing === line}
             onEdit={(): void => edited(line)}
           >
             {#snippet editor()}
-              {@render lineEditor(line)}
+              {#if line === 'openingHours'}
+                {@render hoursEditor()}
+              {:else}
+                {@render lineEditor(line)}
+              {/if}
             {/snippet}
             {#snippet aside()}
               {#if line === 'address'}
