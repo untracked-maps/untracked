@@ -1,3 +1,9 @@
+# [1.96.0](https://github.com/untracked-maps/untracked/compare/v1.95.0...v1.96.0) (2026-12-20)
+
+### Features
+
+* edit the opening hours of a place, kept on the device ([996bae0](https://github.com/untracked-maps/untracked/commit/996bae0a69db5a439b2d61e3ae19dcf2c855b95c)), closes [#447](https://github.com/untracked-maps/untracked/issues/447)
+
 # [1.95.0](https://github.com/untracked-maps/untracked/compare/v1.94.0...v1.95.0) (2026-12-19)
 
 ### Features
