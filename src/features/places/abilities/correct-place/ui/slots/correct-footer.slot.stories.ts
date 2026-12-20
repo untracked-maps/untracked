@@ -25,10 +25,8 @@ export const OpensTheCorrectionWindow: Story = {
   }
 };
 
-export const PutsNoSpaceBeforeTheColon: Story = {
+export const EndsTheSentenceRightAfterTheLink: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: 'Correct it here' }).closest('p')).toHaveTextContent(
-      'Correct it here: it will help everyone.'
-    );
+    await expect(canvas.getByRole('button', { name: 'Correct it here' }).closest('p')).toHaveTextContent('Correct it here.');
   }
 };
