@@ -1,3 +1,15 @@
+# [1.97.0](https://github.com/untracked-maps/untracked/compare/v1.96.0...v1.97.0) (2026-12-20)
+
+### Bug Fixes
+
+* say that a correction shows on this device for 7 days ([51da11f](https://github.com/untracked-maps/untracked/commit/51da11f653a2c28a43a4dae811dc430cf30ff9d2)), closes [#450](https://github.com/untracked-maps/untracked/issues/450)
+* say that a review is saved, not published ([e95c6df](https://github.com/untracked-maps/untracked/commit/e95c6df494e5311944e76fdb87e26f697b1f47d2)), closes [#450](https://github.com/untracked-maps/untracked/issues/450)
+* stop saying that a correction will help everyone ([8df4583](https://github.com/untracked-maps/untracked/commit/8df4583f94e3f9eb57f3060ea504108b9c6e07ba)), closes [#450](https://github.com/untracked-maps/untracked/issues/450)
+
+### Features
+
+* earn points on this device and colour the position dot ([cdc621b](https://github.com/untracked-maps/untracked/commit/cdc621b99039caa18e051e41cfeb9d33623d0c5f)), closes [#450](https://github.com/untracked-maps/untracked/issues/450)
+
 # [1.96.0](https://github.com/untracked-maps/untracked/compare/v1.95.0...v1.96.0) (2026-12-20)
 
 ### Features

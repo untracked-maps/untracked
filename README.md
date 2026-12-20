@@ -1,6 +1,6 @@
 # Untracked Maps
 
-Current version: 1.96.0
+Current version: 1.97.0
 
 ## 🪧 About
 
