@@ -25,6 +25,16 @@
   opacity: 0.5;
 }
 
+.quiet-action {
+  min-block-size: var(--control-height);
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
 .pressed-tick {
   visibility: hidden;
   inline-size: 1.375rem;
