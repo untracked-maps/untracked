@@ -14,7 +14,7 @@
   import { hoursShownOf } from '../components/hours-text.presenter';
   import { ADD_HOURS, answersOf, lineTexts, wordOf } from '../components/line-texts.presenter';
   import { checkedLine, shownValueOf, type Typed, typedOf } from '../components/line-values.presenter';
-  import ReportChoices from '../components/report-choices.svelte';
+  import ReportChoices, { type Reported } from '../components/report-choices.svelte';
 
   type Resume = {
     readonly place: string;
@@ -22,8 +22,6 @@
   };
 
   type Stage = 'edit' | 'confirm' | 'thanks';
-
-  type Reported = 'closed' | 'works' | 'misplaced' | 'other';
 
   type Props = {
     readonly opens: string;
