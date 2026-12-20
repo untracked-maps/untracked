@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, of } from 'rxjs';
+import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, screen, waitFor, within } from 'storybook/test';
 import type { Account, Ask, Correcting, Place } from '../../domain/correct-place';
 import type { Lines } from '../../domain/typed-lines';
@@ -83,7 +83,7 @@ export const ShowsTheValuesOfThePlace: Story = {
 export const SaysWhatIsNotGiven: Story = {
   play: async ({ canvasElement }) => {
     const dialog = await opened(canvasElement);
-    expect(within(dialog).getAllByText('Not given')).toHaveLength(3);
+    expect(within(dialog).getAllByText('Not given')).toHaveLength(4);
   }
 };
 
@@ -391,5 +391,304 @@ export const FoldsWhatMayHaveHappenedWhenReopened: Story = {
     await context.userEvent.keyboard('{Escape}');
     await opened(context.canvasElement);
     await expect(screen.queryByText('What is happening?')).not.toBeVisible();
+  }
+};
+
+const HOURS_PLACE: Place = {
+  ...PLACE,
+  address: { ...PLACE.address, addressCountry: 'FR' },
+  tags: { ['opening_hours']: 'Mo-Sa 07:00-20:00; Su 08:00-19:30' }
+};
+
+const addingHours = (canvasElement: HTMLElement): Promise<HTMLElement> => {
+  const opener = document.createElement('button');
+  opener.textContent = 'Add the opening hours';
+  opener.setAttribute('commandfor', 'correction-window');
+  opener.setAttribute('command', '--add-hours');
+  canvasElement.append(opener);
+  opener.click();
+  return screen.findByRole('dialog', { name: WINDOW });
+};
+
+const editedHours = async (canvasElement: HTMLElement, userEvent: Context['userEvent']): Promise<HTMLElement> => {
+  await opened(canvasElement);
+  await userEvent.click(button('Change: Opening hours'));
+  return screen.findByRole('form', { name: 'Opening hours of Café des Lilas' });
+};
+
+const previewIn = (editor: HTMLElement): string | null | undefined => editor.querySelector('[aria-live]')?.textContent;
+
+export const ShowsTheOpeningHoursInPlainWords: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement }) => {
+    const dialog = await opened(canvasElement);
+    await expect(await within(dialog).findByText('Mon–Sat 7:00–20:00 · Sun 8:00–19:30')).toBeVisible();
+  }
+};
+
+export const SaysOpeningHoursCannotBeRead: Story = {
+  args: { place: { ...PLACE, tags: { ['opening_hours']: '9h-18h sauf dimanche' } } },
+  play: async ({ canvasElement }) => {
+    const dialog = await opened(canvasElement);
+    await expect(await within(dialog).findByText('Opening hours cannot be read')).toBeVisible();
+  }
+};
+
+export const EditsTheHoursOfThePlace: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    expect(previewIn(editor)).toBe('Mon–Sat 7:00–20:00 · Sun 8:00–19:30');
+  }
+};
+
+export const ClosesOneDay: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Sun: open or closed on Sunday'));
+    expect(previewIn(editor)).toBe('Mon–Sat 7:00–20:00 · Sun closed');
+  }
+};
+
+export const OpensDayWithTheHoursOfTheDayBefore: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Tue: open or closed on Tuesday'));
+    expect(previewIn(editor)).toBe('Mon–Tue 9:00–12:00 · Wed–Sun closed');
+  }
+};
+
+export const AddsBreak: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('+ break'));
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Opening on Monday: hour' })[1] ?? editor, '14');
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Closing on Monday: hour' })[1] ?? editor, '19');
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Closing on Monday: minutes' })[1] ?? editor, '30');
+    expect(previewIn(editor)).toBe('Mon 9:00–12:00 and 14:00–19:30 · Tue–Sun closed');
+  }
+};
+
+export const RemovesBreak: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-12:00,14:00-19:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('no break'));
+    expect(previewIn(editor)).toBe('Mon 9:00–12:00 · Tue–Sun closed');
+  }
+};
+
+export const CopiesMondayOntoTheWeek: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Monday → Tuesday to Friday'));
+    expect(previewIn(editor)).toBe('Mon–Fri 9:00–12:00 · Sat–Sun closed');
+  }
+};
+
+export const CopiesTheFirstOpenDay: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Tu 09:00-12:00; Th 10:00-11:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Copy onto the open days'));
+    expect(previewIn(editor)).toBe('Mon closed · Tue 9:00–12:00 · Wed closed · Thu 9:00–12:00 · Fri–Sun closed');
+  }
+};
+
+export const SaysTheCopyIsDone: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Copy onto the open days'));
+    await expect(button('Copied ✓')).toBeVisible();
+  }
+};
+
+export const OpensAllDay: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Open 24/7'));
+    expect(previewIn(editor)).toBe('Open 24 hours, 7 days a week');
+  }
+};
+
+export const SaysPublicHolidaysAreNotKept: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo-Sa 10:00-19:00; PH off' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await expect(within(editor).getByText('Public holidays are not kept.')).toBeVisible();
+  }
+};
+
+export const KeepsMinutesOffTheQuarterAmongTheQuarters: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 07:05-24:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await expect(screen.getByRole('combobox', { name: 'Opening on Monday: minutes' })).toHaveTextContent(
+      '00051530 45'.replace(' ', '')
+    );
+  }
+};
+
+export const ClosesAtMidnightSharp: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 07:00-24:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await expect(screen.getByRole('combobox', { name: 'Closing on Monday: minutes' })).toBeDisabled();
+  }
+};
+
+export const RefusesClosedWeek: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Mon: open or closed on Monday'));
+    await userEvent.click(button('OK'));
+    await expect(await screen.findByRole('alert')).toHaveTextContent('Give one opening day at least.');
+  }
+};
+
+export const RefusesIncompleteTime: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Mon: open or closed on Monday'));
+    await userEvent.click(button('OK'));
+    await expect(await screen.findByRole('alert')).toHaveTextContent('A time is incomplete');
+  }
+};
+
+export const TogglesTheDayWithEnterInTheHours: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Mon: open or closed on Monday'));
+    await userEvent.keyboard('{Enter}');
+    expect(previewIn(editor)).toBe('Mon–Sun closed');
+  }
+};
+
+export const ShowsTheTimesNotChosenYet: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Mon: open or closed on Monday'));
+    expect(previewIn(editor)).toBe('Mon …–… · Tue–Sun closed');
+  }
+};
+
+export const RefusesOverlappingRanges: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 09:00-14:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('+ break'));
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Opening on Monday: hour' })[1] ?? editor, '12');
+    await userEvent.selectOptions(screen.getAllByRole('combobox', { name: 'Closing on Monday: hour' })[1] ?? editor, '19');
+    await userEvent.click(button('OK'));
+    await expect(await screen.findByRole('alert')).toHaveTextContent('Two ranges of the same day overlap.');
+  }
+};
+
+export const KeepsTheNewHours: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Sun: open or closed on Sunday'));
+    await userEvent.click(button('OK'));
+    await expect(await screen.findByText('Mon–Sat 7:00–20:00 · Sun closed')).toBeVisible();
+  }
+};
+
+export const CancelsTheHours: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Cancel'));
+    await expect(button('Change: Opening hours')).toBeVisible();
+  }
+};
+
+const hoursClosings = new Subject<number>();
+
+const hoursOpen: boolean[] = [];
+
+export const TellsTheHoursEditorIsOpen: Story = {
+  args: {
+    hoursClosable: {
+      onToggle: (open) => {
+        hoursOpen.push(open);
+      },
+      closings: of()
+    }
+  },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    expect(hoursOpen.at(-1)).toBe(true);
+  }
+};
+
+export const ClosesTheHoursEditorWhenAsked: Story = {
+  args: { hoursClosable: { onToggle: () => undefined, closings: hoursClosings } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    hoursClosings.next(1);
+    await expect(await screen.findByRole('button', { name: 'Change: Opening hours' })).toBeVisible();
+  }
+};
+
+export const KeepsTheWindowOnEscapeInTheHours: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Mon: open or closed on Monday'));
+    await userEvent.keyboard('{Escape}');
+    await expect(screen.getByRole('dialog', { name: WINDOW })).toBeVisible();
+  }
+};
+
+export const AddsHoursStraightAway: Story = {
+  play: async ({ canvasElement }) => {
+    const dialog = await addingHours(canvasElement);
+    await expect(await within(dialog).findByRole('form', { name: 'Opening hours of Café des Lilas' })).toBeVisible();
+  }
+};
+
+const mondayHoursAdded = async ({ canvasElement, userEvent }: StoryContext): Promise<void> => {
+  await addingHours(canvasElement);
+  await userEvent.click(await screen.findByRole('button', { name: 'Mon: open or closed on Monday' }));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Opening on Monday: hour' }), '09');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Closing on Monday: hour' }), '18');
+  await userEvent.click(button('OK'));
+};
+
+export const AddsHoursWithoutTheOtherLines: Story = {
+  play: async ({ canvasElement }) => {
+    const dialog = await addingHours(canvasElement);
+    await within(dialog).findByRole('form', { name: 'Opening hours of Café des Lilas' });
+    expect(within(dialog).queryByRole('button', { name: 'Change: Name' })).toBeNull();
+  }
+};
+
+export const ConfirmsAddedHoursStraightAway: Story = {
+  play: async (context) => {
+    await mondayHoursAdded(context);
+    await expect(await screen.findByRole('heading', { name: 'Send the correction?' })).toBeVisible();
+  }
+};
+
+export const GoesBackToTheAddedHours: Story = {
+  play: async (context) => {
+    await mondayHoursAdded(context);
+    await context.userEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    await expect(await screen.findByRole('form', { name: 'Opening hours of Café des Lilas' })).toBeVisible();
+  }
+};
+
+export const ClosesWhenAddingHoursIsCancelled: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await addingHours(canvasElement);
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: WINDOW })).toBeNull());
   }
 };

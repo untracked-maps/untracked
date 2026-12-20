@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
-import { dayOf, hoursOf } from './opening-hours.presenter';
+import { dayOf, hoursOf, notKnownOf } from './opening-hours.presenter';
 
 describe('the hours of a day', () => {
   it('tells a day closed', () => {
@@ -56,6 +56,16 @@ describe('the name of a day', () => {
 });
 
 const LOCALE = getLocale;
+
+describe('unknown opening hours', () => {
+  it('ask for them when they can be added', () => {
+    expect(notKnownOf(true)).toBe('Not known yet. Do you know them? Add them.');
+  });
+
+  it('only say they are not known when they cannot be added', () => {
+    expect(notKnownOf(false)).toBe('Not known yet.');
+  });
+});
 
 describe('the hours of a day in French', () => {
   beforeEach(() => {

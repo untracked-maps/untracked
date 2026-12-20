@@ -71,6 +71,7 @@ const linesOf = (value: unknown): Lines => {
     address: addressOf(fields['address']),
     website: textOf(fields['website']),
     phone: textOf(fields['phone']),
+    openingHours: textOf(fields['openingHours']),
     terrace: choiceOf(TERRACES, fields['terrace']),
     wheelchair: choiceOf(ACCESSES, fields['wheelchair'])
   });

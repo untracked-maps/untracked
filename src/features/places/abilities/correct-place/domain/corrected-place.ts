@@ -1,5 +1,13 @@
 import { catchError, concatMap, filter, map, type Observable, of, startWith, switchMap, take } from 'rxjs';
-import { type Correcting, type Correction, type CorrectPlacePorts, type Place, recentOf, TERRACE_TAG } from './correct-place';
+import {
+  type Correcting,
+  type Correction,
+  type CorrectPlacePorts,
+  HOURS_TAG,
+  type Place,
+  recentOf,
+  TERRACE_TAG
+} from './correct-place';
 import type { Lines, StreetAddress } from './typed-lines';
 
 type CorrectedPorts = Pick<CorrectPlacePorts, 'keptCorrection' | 'now'>;
@@ -19,13 +27,14 @@ const addressWith = (address: NonNullable<Place['address']>, { houseNumber, stre
   return houseNumber === undefined ? { ...rest, street } : { ...rest, houseNumber, street };
 };
 
-const tagsWith = ({ terrace, wheelchair }: Lines, tags: Place['tags']): Place['tags'] =>
-  terrace === undefined && wheelchair === undefined
+const tagsWith = ({ terrace, wheelchair, openingHours }: Lines, tags: Place['tags']): Place['tags'] =>
+  terrace === undefined && wheelchair === undefined && openingHours === undefined
     ? tags
     : {
         ...tags,
         ...(terrace === undefined ? {} : { [TERRACE_TAG]: terrace }),
-        ...(wheelchair === undefined ? {} : { wheelchair })
+        ...(wheelchair === undefined ? {} : { wheelchair }),
+        ...(openingHours === undefined ? {} : { [HOURS_TAG]: openingHours })
       };
 
 const correctedPlace = <Opening extends Place>(place: Opening, correction: Correction | undefined, now: Date): Opening => {

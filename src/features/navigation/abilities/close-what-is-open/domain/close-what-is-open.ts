@@ -11,6 +11,7 @@ const CLOSING_ORDER = [
   'import window',
   'review window',
   'report window',
+  'hours editor',
   'correction window',
   'guidance bar',
   'guidance',

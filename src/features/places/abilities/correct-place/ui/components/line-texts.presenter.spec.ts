@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { answersOf, lineTexts, wordOf } from './line-texts.presenter';
+import { ADD_HOURS, answersOf, lineTexts, wordOf } from './line-texts.presenter';
 
 describe('the texts of the lines', () => {
-  it('name the phone', () => {
-    expect(lineTexts().labels.phone).toBe('Phone');
+  it('name the opening hours', () => {
+    expect(lineTexts().labels.openingHours).toBe('Opening hours');
   });
 
   it('type the website as an address', () => {
@@ -14,8 +14,8 @@ describe('the texts of the lines', () => {
     expect(lineTexts().inputModes.phone).toBe('tel');
   });
 
-  it('refuse an empty value', () => {
-    expect(lineTexts().refusals.empty).toBe('Give a value, or touch “Cancel”.');
+  it('refuse overlapping ranges', () => {
+    expect(lineTexts().refusals.overlap).toBe('Two ranges of the same day overlap.');
   });
 
   it('answer with words', () => {
@@ -30,5 +30,11 @@ describe('the answers of a line', () => {
 
   it('are yes, limited or no for the wheelchair access', () => {
     expect(answersOf('wheelchair')).toStrictEqual(['yes', 'limited', 'no']);
+  });
+});
+
+describe('the command that adds opening hours', () => {
+  it('is a custom command', () => {
+    expect(ADD_HOURS).toBe('--add-hours');
   });
 });

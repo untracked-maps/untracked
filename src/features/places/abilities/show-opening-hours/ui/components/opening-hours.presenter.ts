@@ -35,4 +35,6 @@ const hoursOf = (hours: DayHours): string => {
 
 const dayOf = (weekday: Weekday): string => DAYS[weekday]();
 
-export { clockOf, dayOf, hoursOf };
+const notKnownOf = (askable: boolean): string => (askable ? m.place_sheet_hours_ask() : m.place_sheet_hours_not_known_yet());
+
+export { clockOf, dayOf, hoursOf, notKnownOf };
