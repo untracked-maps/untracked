@@ -635,7 +635,7 @@
   "place_footer_date": "Infos du {date}.",
   "place_footer_link": "Corrigez-la ici",
   "place_footer_question": "Une info manque ou est fausse ?",
-  "place_footer_rest": "\u00a0: elle servira à tous.",
+  "place_footer_rest": ".",
   "place_freshness_close": "Fermer",
   "place_freshness_correct": "Une information vous semble fausse ? Touchez « Corriger », sous les photos.",
   "place_freshness_correct_old": "Personne ne les a confirmées depuis\u00a0: elles ont pu changer. Touchez « Corriger », sous les photos, si vous voyez une erreur.",
