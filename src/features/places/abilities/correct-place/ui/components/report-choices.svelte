@@ -1,9 +1,11 @@
+<script lang="ts" module>
+  export type Reported = 'closed' | 'works' | 'misplaced' | 'other';
+</script>
+
 <script lang="ts">
   import { BehaviorSubject } from 'rxjs';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
-
-  type Reported = 'closed' | 'works' | 'misplaced' | 'other';
 
   type Clicked = MouseEvent & { readonly currentTarget: HTMLElement };
 
