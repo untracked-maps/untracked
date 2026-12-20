@@ -4,7 +4,7 @@ import Thanks from './thanks.svelte';
 
 const meta: Meta<typeof Thanks> = {
   component: Thanks,
-  args: { title: 'Thank you!', detail: 'Your correction of Café des Lilas is online.' }
+  args: { title: 'Thank you!', detail: 'Your correction of Café des Lilas shows on this device for 7 days.' }
 };
 
 export default meta;
@@ -13,7 +13,9 @@ type Story = StoryObj<typeof Thanks>;
 
 export const TellsItsDetail: Story = {
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Your correction of Café des Lilas is online.');
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent(
+      'Your correction of Café des Lilas shows on this device for 7 days.'
+    );
   }
 };
 
