@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BehaviorSubject, filter, type Observable, of } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
   import Button from '#libraries/design/button.svelte';
@@ -37,6 +38,7 @@
     readonly resumes?: Observable<Resume | undefined>;
     readonly onResumed?: () => void;
     readonly hoursClosable?: Closable;
+    readonly gained?: Snippet;
   };
 
   const {
@@ -52,7 +54,8 @@
     closable = NEVER_ASKED,
     resumes = of(undefined),
     onResumed = (): void => undefined,
-    hoursClosable = NEVER_ASKED
+    hoursClosable = NEVER_ASKED,
+    gained
   }: Props = $props();
 
   const uid = $props.id();
@@ -275,6 +278,7 @@
         title={m.correct_thanks()}
         detail={$sentCount === 1 ? m.correct_thanks_one({ name: place.name }) : m.correct_thanks_many({ name: place.name })}
       />
+      {@render gained?.()}
     {:else if $stage === 'confirm'}
       <h3 class="confirm-title">{count === 1 ? m.correct_confirm_one() : m.correct_confirm_many()}</h3>
       <ul class="changes">

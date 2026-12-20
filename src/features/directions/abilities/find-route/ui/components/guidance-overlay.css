@@ -4,8 +4,8 @@
   inline-size: 42px;
   block-size: 42px;
   pointer-events: none;
-  background: rgb(42 91 215 / 22%);
-  border: 1.5px solid rgb(42 91 215 / 45%);
+  background: color-mix(in srgb, var(--position) 22%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--position) 45%, transparent);
   border-radius: 50%;
 }
 

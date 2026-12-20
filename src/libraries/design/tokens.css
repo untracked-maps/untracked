@@ -63,7 +63,29 @@
   --reading-width: 40rem;
   --lift: 0;
   --floats: visible;
+  --position-classic: rgb(42 91 215);
+  --position-green: rgb(46 150 90);
+  --position-orange: rgb(214 140 30);
+  --position-violet: rgb(138 63 252);
+  --position-red: rgb(214 58 58);
+  --position: var(--position-classic);
   color-scheme: light dark;
+}
+
+:root[data-position-colour="green"] {
+  --position: var(--position-green);
+}
+
+:root[data-position-colour="orange"] {
+  --position: var(--position-orange);
+}
+
+:root[data-position-colour="violet"] {
+  --position: var(--position-violet);
+}
+
+:root[data-position-colour="red"] {
+  --position: var(--position-red);
 }
 
 @media (width >= 700px) {

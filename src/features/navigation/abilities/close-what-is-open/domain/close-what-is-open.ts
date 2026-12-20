@@ -9,6 +9,7 @@ const CLOSING_ORDER = [
   'backup window',
   'restore window',
   'import window',
+  'level window',
   'review window',
   'report window',
   'hours editor',

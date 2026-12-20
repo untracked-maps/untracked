@@ -207,6 +207,13 @@
 - When the visitor presses Escape
 - Then the "place" is still open
 
+### Scenario: The level window closes before the sheet of its place
+
+- Given the visitor has opened the "place"
+- And the visitor has opened the "level window"
+- When the visitor presses Escape
+- Then the "place" is still open
+
 ### Scenario: The window to save a place closes before the map menu
 
 - Given the visitor has opened the "map menu"

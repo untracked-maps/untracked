@@ -166,3 +166,19 @@ export const SaysTheReportsStayOnTheDeviceForThirtyDays: Story = {
     await expect(within(canvas.getByRole('region', { name: 'Your reports' })).getByText(REPORTS_KEPT)).toBeVisible();
   }
 };
+
+const POINTS_KEPT = /Your points and the colour of your position stay on this device: nothing is sent, there is no ranking/u;
+
+export const SaysThePointsStayOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your points' })).getByText(POINTS_KEPT)).toBeVisible();
+  }
+};
+
+const POSITION_NOT_KEPT = /compares your position, if you shared it, with that of the place, without keeping it/u;
+
+export const SaysThePositionIsNotKeptForTheBonus: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your points' })).getByText(POSITION_NOT_KEPT)).toBeVisible();
+  }
+};
