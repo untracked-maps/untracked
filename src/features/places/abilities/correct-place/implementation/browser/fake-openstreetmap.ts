@@ -1,6 +1,14 @@
 import { defer, type Observable, of } from 'rxjs';
 import type { Account, Correction, CorrectPlacePorts, Sent } from '../../domain/correct-place';
-import { ACCESSES, checkedAddress, checkedChoice, checkedText, type Lines, TERRACES } from '../../domain/typed-lines';
+import {
+  ACCESSES,
+  checkedAddress,
+  checkedChoice,
+  checkedText,
+  type Lines,
+  linesRead,
+  TERRACES
+} from '../../domain/typed-lines';
 
 type DeviceStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -58,20 +66,14 @@ const choiceOf = <Choice extends string>(choices: readonly Choice[], value: unkn
 
 const linesOf = (value: unknown): Lines => {
   const fields = fieldsOf(value);
-  const name = textOf(fields['name']);
-  const address = addressOf(fields['address']);
-  const website = textOf(fields['website']);
-  const phone = textOf(fields['phone']);
-  const terrace = choiceOf(TERRACES, fields['terrace']);
-  const wheelchair = choiceOf(ACCESSES, fields['wheelchair']);
-  return {
-    ...(name === undefined ? {} : { name }),
-    ...(address === undefined ? {} : { address }),
-    ...(website === undefined ? {} : { website }),
-    ...(phone === undefined ? {} : { phone }),
-    ...(terrace === undefined ? {} : { terrace }),
-    ...(wheelchair === undefined ? {} : { wheelchair })
-  };
+  return linesRead({
+    name: textOf(fields['name']),
+    address: addressOf(fields['address']),
+    website: textOf(fields['website']),
+    phone: textOf(fields['phone']),
+    terrace: choiceOf(TERRACES, fields['terrace']),
+    wheelchair: choiceOf(ACCESSES, fields['wheelchair'])
+  });
 };
 
 const correctionOf = (value: unknown): Correction | undefined => {

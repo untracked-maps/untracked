@@ -40,6 +40,17 @@ const HOUSE_NUMBER = /^(?<digits>\d{1,5}) *(?<suffix>bis|ter|quarter|[a-z])?$/iu
 
 const SPACES = /\s+/gu;
 
+type Read = { readonly [Name in Line]-?: Lines[Name] | undefined };
+
+const linesRead = (read: Read): Lines => ({
+  ...(read.name === undefined ? {} : { name: read.name }),
+  ...(read.address === undefined ? {} : { address: read.address }),
+  ...(read.website === undefined ? {} : { website: read.website }),
+  ...(read.phone === undefined ? {} : { phone: read.phone }),
+  ...(read.terrace === undefined ? {} : { terrace: read.terrace }),
+  ...(read.wheelchair === undefined ? {} : { wheelchair: read.wheelchair })
+});
+
 const checked = <Value>(value: Value): Checked<Value> => ({ status: 'checked', value });
 
 const refused = <Value>(why: Refusal): Checked<Value> => ({ status: 'refused', why });
@@ -113,6 +124,7 @@ export {
   LINES,
   type Line,
   type Lines,
+  linesRead,
   type Refusal,
   refused,
   type StreetAddress,

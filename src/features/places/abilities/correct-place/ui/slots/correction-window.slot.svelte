@@ -9,8 +9,9 @@
   import Thanks from '#libraries/design/thanks.svelte';
   import '#libraries/design/tokens.css';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
-  import { ACCESSES, type Access, LINES, type Line, type Lines, type Refusal, TERRACES } from '../../domain/typed-lines';
+  import { LINES, type Line, type Lines, type Refusal } from '../../domain/typed-lines';
   import CorrectionLine from '../components/correction-line.svelte';
+  import { answersOf, lineTexts, wordOf } from '../components/line-texts.presenter';
   import { checkedLine, shownValueOf, type Typed, typedOf } from '../components/line-values.presenter';
   import ReportChoices from '../components/report-choices.svelte';
 
@@ -55,36 +56,7 @@
 
   const uid = $props.id();
 
-  const WORDS: Readonly<Record<Access, string>> = { yes: m.correct_yes(), no: m.correct_no(), limited: m.correct_limited() };
-
-  const LABELS: Readonly<Record<Line, string>> = {
-    name: m.correct_name(),
-    address: m.correct_address(),
-    website: m.correct_website(),
-    phone: m.correct_phone(),
-    terrace: m.correct_terrace(),
-    wheelchair: m.correct_wheelchair()
-  };
-
-  const wordOf = (answer: Access): string => WORDS[answer];
-
-  const INPUT_MODES: Readonly<Record<Line, 'tel' | 'url' | 'text'>> = {
-    name: 'text',
-    address: 'text',
-    website: 'url',
-    phone: 'tel',
-    terrace: 'text',
-    wheelchair: 'text'
-  };
-
-  const REFUSALS: Readonly<Record<Refusal, string>> = {
-    empty: m.correct_empty(),
-    street: m.correct_street_empty(),
-    number: m.correct_number_invalid(),
-    website: m.correct_website_invalid(),
-    phone: m.correct_phone_invalid(),
-    choice: m.correct_choice()
-  };
+  const { words: WORDS, labels: LABELS, inputModes: INPUT_MODES, refusals: REFUSALS } = lineTexts();
 
   const base = $derived(linesOf(place));
 
@@ -183,8 +155,6 @@
       event.currentTarget.closest('dialog')?.close();
       onReport(reason);
     };
-
-  const answersOf = (line: Line): readonly Access[] => (line === 'terrace' ? TERRACES : ACCESSES);
 </script>
 
 {#snippet lineEditor(line: Line)}
@@ -220,7 +190,7 @@
               checked={$typed.choice === answer}
               onchange={(): void => changedTyped({ choice: answer })}
             />
-            {wordOf(answer)}
+            {wordOf(WORDS, answer)}
           </label>
         {/each}
       </fieldset>

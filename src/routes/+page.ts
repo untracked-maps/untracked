@@ -308,13 +308,18 @@ const listHours = (zone: Zone): ListHours => {
   };
 };
 
+const sheetHours =
+  (zone: Zone) =>
+  (sheet: Observable<PlaceSheet>): Observable<HoursView> =>
+    browser
+      ? showOpeningHours({ loadHoursReader: lazyOpeningHours })({
+          opened: sheet.pipe(map(openedPlaceOf), map(hoursPlaceOf(zone))),
+          time: clock(now)
+        })
+      : of({ status: 'none' });
+
 const placeHours = (sheet: Observable<PlaceSheet>, zone: Zone): PlaceHours => ({
-  view: browser
-    ? showOpeningHours({ loadHoursReader: lazyOpeningHours })({
-        opened: sheet.pipe(map(openedPlaceOf), map(hoursPlaceOf(zone))),
-        time: clock(now)
-      })
-    : of({ status: 'none' }),
+  view: sheetHours(zone)(sheet),
   preloaded: preloadedOpeningHours,
   list: listHours(zone)
 });
