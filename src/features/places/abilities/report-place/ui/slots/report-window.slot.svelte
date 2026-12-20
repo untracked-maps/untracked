@@ -99,7 +99,7 @@
           <button type="submit" class="main-action" disabled={told === 'sending'}>
             {told === 'sending' ? m.report_sending() : m.report_send()}
           </button>
-          <button type="button" class="cancel" commandfor={opens} command="close">{m.report_cancel()}</button>
+          <button type="button" class="quiet-action" commandfor={opens} command="close">{m.report_cancel()}</button>
         </div>
       </form>
     {/if}
@@ -133,16 +133,6 @@
     margin: 0;
     font-size: var(--font-size-meta);
     color: var(--closed);
-  }
-
-  .cancel {
-    min-block-size: var(--control-height);
-    padding: 0 var(--space-3);
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
   }
 
   .buttons {
