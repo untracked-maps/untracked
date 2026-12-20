@@ -13,11 +13,11 @@
   display: block;
   inline-size: 18px;
   block-size: 18px;
-  background: rgb(42 91 215);
+  background: var(--position);
   border: 2.5px solid white;
   border-radius: 50%;
   box-shadow:
-    0 0 0 7px rgb(42 91 215 / 14%),
+    0 0 0 7px color-mix(in srgb, var(--position) 14%, transparent),
     0 1px 3px rgb(0 0 0 / 30%);
 }
 
@@ -25,7 +25,7 @@
   display: block;
   inline-size: 80px;
   block-size: 80px;
-  background: radial-gradient(closest-side, rgb(42 91 215 / 45%), rgb(42 91 215 / 0%));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--position) 45%, transparent), transparent);
   mask-image: conic-gradient(from -30deg, black 60deg, transparent 0);
 }
 

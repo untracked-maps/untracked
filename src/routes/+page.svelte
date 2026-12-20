@@ -2,6 +2,7 @@
   import type { StyleSpecification } from '@maplibre/maplibre-gl-style-spec';
   import type { Map as MapLibreMap } from 'maplibre-gl';
   import {
+    asapScheduler,
     BehaviorSubject,
     catchError,
     combineLatest,
@@ -17,6 +18,7 @@
     mergeMap,
     NEVER,
     type Observable,
+    observeOn,
     of,
     pairwise,
     ReplaySubject,
@@ -136,6 +138,8 @@
     Ask as CorrectionAsk
   } from '#features/places/abilities/correct-place/domain/correct-place';
   import type { Lines } from '#features/places/abilities/correct-place/domain/typed-lines';
+  import type { Colour } from '#features/places/abilities/earn-points/domain/colour';
+  import type { Contribution, Earned, Gain, Kind } from '#features/places/abilities/earn-points/domain/earn-points';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
@@ -409,6 +413,8 @@
   const CORRECTION_WINDOW = 'correction-window';
 
   const REPORT_WINDOW = 'report-window';
+
+  const LEVEL_WINDOW = 'level-window';
 
   const listEdits = new Subject<ListEdit>();
 
@@ -1416,9 +1422,21 @@
       ),
       inspectedSpotState.pipe(tap(({ kind }) => data.closing.of('spot').onToggle(kind !== 'none'))),
       placeSheetState.pipe(tap(({ status }) => data.closing.of('place').onToggle(status === 'open'))),
-      reviewing.pipe(
-        filter(({ status }) => status === 'published'),
-        tap(() => data.notices.tell({ text: m.place_review_thanks() }))
+      gains.pipe(
+        filter(({ kind }) => kind === 'review'),
+        switchMap((gain) =>
+          import('#features/places/abilities/earn-points/ui/components/points.presenter').then(({ reviewThanks }) =>
+            reviewThanks(gain.status === 'earned' ? gain : undefined)
+          )
+        ),
+        tap((text) => data.notices.tell({ text }))
+      ),
+      correctionGain,
+      reportGain,
+      shownColour.pipe(
+        tap((colour) => {
+          document.documentElement.dataset['positionColour'] = colour;
+        })
       ),
       kindSearch.pipe(tap(({ status }) => data.closing.of('kind list').onToggle(status !== 'closed'))),
       kindSearch.pipe(
@@ -1728,6 +1746,94 @@
         ([welcome, spotOpen, sheet, list, myPlaces, directions]) =>
           !(welcome || spotOpen) && sheet.status !== 'open' && list.status === 'closed' && !myPlaces && !directions
       )
+    )
+  );
+
+  const contributionTo = (kind: Kind, id: string): readonly Contribution[] => {
+    const place = openedPlaceOf($placeSheetState);
+    return place?.id === id ? [{ kind, place: id, coordinates: place.coordinates }] : [];
+  };
+
+  const contributions: Observable<Contribution> = $derived(
+    merge(
+      reviewing.pipe(mergeMap((state) => (state.status === 'published' ? contributionTo('review', state.id) : []))),
+      reporting.pipe(mergeMap((state) => (state.status === 'sent' ? contributionTo('report', state.id) : []))),
+      correcting.pipe(
+        mergeMap((state) =>
+          state.status === 'sent'
+            ? contributionTo(state.changes.openingHours === undefined ? 'correction' : 'hours', state.id)
+            : []
+        )
+      )
+    )
+  );
+
+  const colourChoices = new Subject<Colour>();
+
+  const colourModule = $derived(
+    merge(
+      position.pipe(filter((here) => here !== undefined)),
+      data.places.sheet.pipe(filter((shown) => openedPlaceOf(shown) !== undefined))
+    ).pipe(
+      first(),
+      switchMap(() => import('#features/places/abilities/earn-points/implementation/browser/device-colour')),
+      shareReplay(1)
+    )
+  );
+
+  const pointsModules = $derived(
+    data.places.sheet.pipe(
+      filter((shown) => openedPlaceOf(shown) !== undefined),
+      first(),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/earn-points/domain/earn-points'),
+          import('#features/places/abilities/earn-points/domain/position-colour'),
+          import('#features/places/abilities/earn-points/implementation/browser/device-points'),
+          import('#features/my-places/abilities/save-place/implementation/browser/device-day')
+        ])
+      ),
+      shareReplay(1)
+    )
+  );
+
+  const gains: Observable<Gain> = $derived(
+    pointsModules.pipe(
+      switchMap(([{ earnPoints }, , { devicePoints }, { dayOf }]) =>
+        earnPoints({ ...devicePoints(localStorage), today: () => dayOf(new Date()) })({ contributions, positions: position })
+      ),
+      share()
+    )
+  );
+
+  const shownColour: Observable<Colour> = $derived(
+    merge(
+      colourModule.pipe(switchMap(({ deviceColour }) => deviceColour(localStorage).keptColour())),
+      combineLatest([colourModule, pointsModules]).pipe(
+        switchMap(([{ deviceColour }, [, { positionColour }, { devicePoints }]]) =>
+          positionColour({ ...deviceColour(localStorage), ...devicePoints(localStorage) })({ choices: colourChoices })
+        )
+      )
+    ).pipe(distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: true }))
+  );
+
+  const gainAfter = (states: Observable<{ readonly status: string }>, kinds: readonly Kind[]): Observable<Gain | undefined> =>
+    merge(
+      states.pipe(
+        filter(({ status }) => status === 'sending'),
+        map((): Gain | undefined => undefined)
+      ),
+      gains.pipe(filter(({ kind }) => kinds.includes(kind)))
+    ).pipe(startWith<Gain | undefined>(undefined), shareReplay({ bufferSize: 1, refCount: true }));
+
+  const correctionGain: Observable<Gain | undefined> = $derived(gainAfter(correcting, ['correction', 'hours']));
+
+  const reportGain: Observable<Gain | undefined> = $derived(gainAfter(reporting, ['report']));
+
+  const levelUps: Observable<Earned> = $derived(
+    gains.pipe(
+      filter((gain): gain is Earned => gain.status === 'earned' && gain.kind === 'review' && gain.reached !== undefined),
+      observeOn(asapScheduler)
     )
   );
 
@@ -2078,7 +2184,15 @@
               hoursClosable={data.closing.of('hours editor')}
               resumes={correctionResumes}
               onResumed={(): void => correctionResumes.next(undefined)}
-            />
+            >
+              {#snippet gained()}
+                {#await import(
+                  '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
+                ) then { default: PointsGain }}
+                  <PointsGain gain={$correctionGain} />
+                {/await}
+              {/snippet}
+            </CorrectionWindow>
           {/if}
         {/await}
         {#await import(
@@ -2092,7 +2206,15 @@
               {reporting}
               onSend={(ask: ReportAsk): void => reportAsks.next(ask)}
               closable={data.closing.of('report window')}
-            />
+            >
+              {#snippet gained()}
+                {#await import(
+                  '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
+                ) then { default: PointsGain }}
+                  <PointsGain gain={$reportGain} />
+                {/await}
+              {/snippet}
+            </ReportWindow>
           {/if}
         {/await}
       {/snippet}
@@ -2134,6 +2256,17 @@
             closable={data.closing.of('review window')}
             asks={ratingAsks}
             onAsked={(): void => ratingAsks.next(undefined)}
+          />
+        {/await}
+        {#await import(
+          '#features/places/abilities/earn-points/ui/slots/level-window.slot.svelte'
+        ) then { default: LevelWindow }}
+          <LevelWindow
+            opens={LEVEL_WINDOW}
+            levels={levelUps}
+            colour={shownColour}
+            onChoose={(colour: Colour): void => colourChoices.next(colour)}
+            closable={data.closing.of('level window')}
           />
         {/await}
       {/snippet}

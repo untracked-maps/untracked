@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BehaviorSubject, filter, type Observable } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
@@ -21,9 +22,10 @@
     readonly reporting: Observable<Reporting>;
     readonly onSend: (ask: Ask) => void;
     readonly closable?: Closable;
+    readonly gained?: Snippet;
   };
 
-  const { opens, place, reason, reporting, onSend, closable = NEVER_ASKED }: Props = $props();
+  const { opens, place, reason, reporting, onSend, closable = NEVER_ASKED, gained }: Props = $props();
 
   const uid = $props.id();
 
@@ -77,6 +79,7 @@
   <div class="report" {@attach listening}>
     {#if $thanked}
       <Thanks title={m.report_thanks()} detail={m.report_trial()} />
+      {@render gained?.()}
     {:else}
       <form class="message" onsubmit={sent}>
         <p class="seen">{seenOf(reason, place.name)}</p>

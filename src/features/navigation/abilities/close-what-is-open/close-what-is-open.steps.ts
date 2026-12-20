@@ -26,6 +26,7 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   'backup window': 'backup window',
   'restore window': 'restore window',
   'import window': 'import window',
+  'level window': 'level window',
   'review window': 'review window',
   'report window': 'report window',
   'correction window': 'correction window',
