@@ -209,7 +209,9 @@ export const ThanksOnceSent: Story = {
     await correctedName(context);
     await userEvent.click(button('Send'));
     correcting.next({ status: 'sent', id: 'cafe-des-lilas', changes: { name: 'Café du Canal' } });
-    await expect(await screen.findByRole('status')).toHaveTextContent('Your correction of Café des Lilas is online.');
+    await expect(await screen.findByRole('status')).toHaveTextContent(
+      'Your correction of Café des Lilas shows on this device for 7 days.'
+    );
   }
 };
 
@@ -244,7 +246,9 @@ export const ThanksForSeveralCorrections: Story = {
     await userEvent.click(button('Send 2 corrections'));
     await userEvent.click(button('Send'));
     severally.next({ status: 'sent', id: 'cafe-des-lilas', changes: { terrace: 'no', wheelchair: 'yes' } });
-    await expect(await screen.findByRole('status')).toHaveTextContent('Your corrections of Café des Lilas are online.');
+    await expect(await screen.findByRole('status')).toHaveTextContent(
+      'Your corrections of Café des Lilas show on this device for 7 days.'
+    );
   }
 };
 
