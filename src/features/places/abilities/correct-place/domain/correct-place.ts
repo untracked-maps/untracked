@@ -1,5 +1,5 @@
 import { catchError, concat, exhaustMap, map, type Observable, of, startWith, switchMap, take } from 'rxjs';
-import { ACCESSES, type Access, LINES, type Lines, type StreetAddress, TERRACES, type Terrace } from './typed-lines';
+import { ACCESSES, type Access, LINES, type Lines, linesRead, type StreetAddress, TERRACES, type Terrace } from './typed-lines';
 
 type Tags = Readonly<Partial<Record<string, string>>>;
 
@@ -75,14 +75,14 @@ const linesOf = (place: Place): Lines => {
   const address = streetAddressOf(place);
   const terrace = optionOf<Terrace>(TERRACES, place.tags?.[TERRACE_TAG]);
   const wheelchair = optionOf<Access>(ACCESSES, place.tags?.['wheelchair']);
-  return {
+  return linesRead({
     name: place.name,
-    ...(address === undefined ? {} : { address }),
-    ...(place.website === undefined ? {} : { website: place.website }),
-    ...(place.phone === undefined ? {} : { phone: place.phone }),
-    ...(terrace === undefined ? {} : { terrace }),
-    ...(wheelchair === undefined ? {} : { wheelchair })
-  };
+    address,
+    website: place.website,
+    phone: place.phone,
+    terrace,
+    wheelchair
+  });
 };
 
 const changesOf = (before: Lines, after: Lines): Lines => ({
