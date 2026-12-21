@@ -1,5 +1,5 @@
 import { defer, type Observable, of } from 'rxjs';
-import { type Counted, KINDS, type Kind } from '../../domain/earn-points';
+import { type Counted, KINDS, type Kind } from '../../domain/counted';
 
 type DeviceStorage = Pick<Storage, 'getItem' | 'setItem'>;
 

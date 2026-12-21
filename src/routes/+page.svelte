@@ -139,7 +139,8 @@
   } from '#features/places/abilities/correct-place/domain/correct-place';
   import type { Lines } from '#features/places/abilities/correct-place/domain/typed-lines';
   import type { Colour } from '#features/places/abilities/earn-points/domain/colour';
-  import type { Contribution, Earned, Gain, Kind } from '#features/places/abilities/earn-points/domain/earn-points';
+  import type { Kind } from '#features/places/abilities/earn-points/domain/counted';
+  import type { Contribution, Earned, Gain } from '#features/places/abilities/earn-points/domain/earn-points';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';

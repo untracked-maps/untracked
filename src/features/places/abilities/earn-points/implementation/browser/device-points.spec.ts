@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import type { Counted } from '../../domain/earn-points';
+import type { Counted } from '../../domain/counted';
 import { devicePoints } from './device-points';
 
 const COUNTED: Counted = { kind: 'hours', place: 'cafe-des-lilas', day: '2026-12-20', points: 10 };
