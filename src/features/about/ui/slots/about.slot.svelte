@@ -3,9 +3,9 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
+  import '#libraries/design/item-list.css';
   import '#libraries/design/tokens.css';
   import { openStreetMapDetail } from '../components/about.presenter';
-  import OpenSources from '../components/open-sources.svelte';
 
   type Props = {
     readonly privacyHref: string;
@@ -44,11 +44,13 @@
 
 <div class="about">
   {#if $screen === 'sources'}
-    <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={(): void => screen.next('back')} />
+    {#await import('../components/open-sources.svelte') then { default: OpenSources }}
+      <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={(): void => screen.next('back')} />
+    {/await}
   {:else}
     <section>
-      <h3>{m.about_privacy()}</h3>
-      <ul>
+      <h3 class="item-list-heading">{m.about_privacy()}</h3>
+      <ul class="item-list">
         <li class="item">
           <span>{m.about_no_account()}</span>
           <small>{m.about_nothing_kept()}</small>
@@ -65,8 +67,8 @@
     </section>
 
     <section>
-      <h3>{m.about_sources()}</h3>
-      <ul>
+      <h3 class="item-list-heading">{m.about_sources()}</h3>
+      <ul class="item-list">
         <li>
           <a class="item" href="https://www.openstreetmap.org" rel="external">
             <span>OpenStreetMap</span>
@@ -83,8 +85,8 @@
     </section>
 
     <section>
-      <h3>{m.about_help()}</h3>
-      <ul>
+      <h3 class="item-list-heading">{m.about_help()}</h3>
+      <ul class="item-list">
         <li>
           <a class="item" href="https://www.openstreetmap.org/fixthemap" rel="external"><span>{m.about_report()}</span></a>
         </li>
@@ -122,87 +124,15 @@
     gap: var(--space-4);
   }
 
-  .about :global(h3),
-  .about :global(h4) {
-    margin: 0 0 var(--space-2);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-strong);
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .about :global(.screen) {
-    margin: 0;
-    font-size: var(--font-size-body);
-    color: var(--text);
-    text-transform: none;
-    letter-spacing: normal;
-  }
-
-  .about :global(ul) {
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
-    list-style: none;
-    background: var(--surface-sunken);
-    border-radius: var(--radius-m);
-  }
-
-  .about :global(li + li) {
-    border-block-start: 1px solid var(--line);
-  }
-
-  .about :global(.item) {
-    box-sizing: border-box;
-    display: grid;
-    gap: 2px;
-    align-content: center;
-    inline-size: 100%;
-    min-block-size: 3rem;
-    padding: var(--space-2) var(--space-4);
-    font: inherit;
-    color: var(--text);
-    text-align: start;
-    text-decoration: none;
-  }
-
-  .about :global(button.item) {
+  button.item {
     cursor: pointer;
     background: none;
     border: 0;
   }
 
-  .about :global(:is(a, button).item span),
-  .about :global(li.item a) {
+  :is(a, button).item span {
     font-weight: var(--font-weight-strong);
     color: var(--accent);
-  }
-
-  .about :global(small) {
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
-  .about :global(.links a) {
-    font-weight: normal;
-  }
-
-  .about :global(.intro) {
-    margin: 0;
-    color: var(--text-muted);
-  }
-
-  .about :global(.back) {
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-2);
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
   }
 
   .credits {

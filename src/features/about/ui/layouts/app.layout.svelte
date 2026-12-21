@@ -5,6 +5,7 @@
   import type { Closable } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import '#libraries/design/global.css';
+  import '#libraries/design/item-list.css';
   import InfoIcon from '#libraries/design/info-icon.svelte';
   import LockIcon from '#libraries/design/lock-icon.svelte';
 

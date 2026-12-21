@@ -195,6 +195,7 @@ const OTHER_SOURCES = /^Other open sources/u;
 
 const openSources = async (canvas: Canvas): Promise<void> => {
   await userEvent.click(canvas.getByRole('button', { name: OTHER_SOURCES }));
+  await canvas.findByRole('button', { name: '‹ Back' });
 };
 
 export const ShowsTheOpenSourcesInTheSameWindow: Story = {
