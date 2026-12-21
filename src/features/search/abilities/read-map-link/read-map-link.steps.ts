@@ -10,6 +10,7 @@ type LinkWorld = World & {
   places: readonly Place[];
   read: SharedLink | undefined;
   entered: LinkEntered;
+  receivedInApp: LinkEntered;
 };
 
 const DECIMALS = 5;
@@ -25,7 +26,11 @@ const placeOf = ({ id = '', name = '', latitude, longitude, ...row }: Record<str
 });
 
 const reading = (world: LinkWorld, text: string): ReturnType<ReturnType<typeof readMapLink>> =>
-  readMapLink({ loadLinkFinder: lazyLinkFinder(() => of(world.places)) })({ query: of(text), entered: of(text) });
+  readMapLink({ loadLinkFinder: lazyLinkFinder(() => of(world.places)) })({
+    query: of(text),
+    entered: of(text),
+    received: of(text)
+  });
 
 const pinOf = (link: SharedLink | undefined): readonly unknown[] =>
   link?.kind === 'pin' ? [link.at.latitude.toFixed(DECIMALS), link.at.longitude.toFixed(DECIMALS), link.name] : [link?.kind];
@@ -40,6 +45,28 @@ When('the visitor pastes {string}', async function theVisitorPastes(this: LinkWo
 
 When('the visitor presses Enter on {string}', async function theVisitorPressesEnter(this: LinkWorld, text: string) {
   this.entered = await firstValueFrom(reading(this, text).entered);
+});
+
+When('the visitor shares {string} to the app', async function sharesToTheApp(this: LinkWorld, text: string) {
+  this.receivedInApp = await firstValueFrom(reading(this, text).received);
+});
+
+Then('the shared text opens the place {string}', function sharedTextOpens(this: LinkWorld, id: string) {
+  const { receivedInApp: received } = this;
+  assert.equal(received.kind === 'opened' && received.link.kind === 'place' ? received.link.place.id : received.kind, id);
+});
+
+Then('the shared text shows a shared position', function sharedTextShowsPosition(this: LinkWorld) {
+  const { receivedInApp: received } = this;
+  assert.equal(received.kind === 'opened' ? received.link.kind : received.kind, 'pin');
+});
+
+Then('the app searches {string}', function theAppSearches(this: LinkWorld, text: string) {
+  assert.deepEqual(this.receivedInApp, { kind: 'searched', text });
+});
+
+Then('the app says that the link is short', function saysItIsShort(this: LinkWorld) {
+  assert.deepEqual(this.receivedInApp, { kind: 'short' });
 });
 
 Then('the link opens the place {string}', function theLinkOpensThePlace(this: LinkWorld, id: string) {

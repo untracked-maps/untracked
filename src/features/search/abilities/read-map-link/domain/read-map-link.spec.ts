@@ -17,7 +17,8 @@ const reading = (
   query: Observable<string>,
   entered: Observable<string> = NEVER,
   find: FindLink = findsPin
-): ReturnType<ReturnType<typeof readMapLink>> => readMapLink({ loadLinkFinder: () => of(find) })({ query, entered });
+): ReturnType<ReturnType<typeof readMapLink>> =>
+  readMapLink({ loadLinkFinder: () => of(find) })({ query, entered, received: entered });
 
 describe('the link read in the search', () => {
   it('is none before anything is typed', () => {
@@ -39,7 +40,7 @@ describe('the link read in the search', () => {
         loads.push('loaded');
         return of(findsPin);
       }
-    })({ query: of('café de flore'), entered: NEVER })
+    })({ query: of('café de flore'), entered: NEVER, received: NEVER })
       .link.subscribe()
       .unsubscribe();
 
@@ -74,9 +75,10 @@ describe('the link read in the search', () => {
         loads.push('loaded');
         return of(findsPin);
       }
-    })({ query: of(LINK, LINK), entered: of(LINK) });
+    })({ query: of(LINK, LINK), entered: of(LINK), received: of(LINK) });
     read.link.subscribe();
     read.entered.subscribe();
+    read.received.subscribe();
 
     expect(loads).toEqual(['loaded']);
   });
@@ -86,7 +88,8 @@ describe('the link read in the search', () => {
       expectObservable(
         readMapLink({ loadLinkFinder: () => throwError(() => new Error('The chunk answered 404.')) })({
           query: cold('-l', { l: LINK }),
-          entered: NEVER
+          entered: NEVER,
+          received: NEVER
         }).link
       ).toBe('uu', { u: undefined });
     });

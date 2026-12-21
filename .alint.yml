@@ -49,10 +49,10 @@ rules:
   - id: files-at-the-root-of-src
     kind: file_absent
     level: error
-    message: "At the root of src, only the conventions of SvelteKit: app.html, hooks.ts and hooks.server.ts"
+    message: "At the root of src, only the conventions of SvelteKit: app.html, hooks.ts, hooks.server.ts and service-worker.ts"
     paths:
       - "src/*"
-      - "!src/{app.html,hooks.ts,hooks.server.ts}"
+      - "!src/{app.html,hooks.ts,hooks.server.ts,service-worker.ts}"
 
   - id: folders-of-a-feature
     kind: dir_absent

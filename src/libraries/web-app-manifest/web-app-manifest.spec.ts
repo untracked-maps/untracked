@@ -6,7 +6,8 @@ const APP: Parameters<typeof webAppManifest>[0] = {
   lang: 'fr',
   home: '/base/',
   start: '/base/fr/',
-  icon: (file) => `/base/icons/${file}`
+  icon: (file) => `/base/icons/${file}`,
+  share: (start) => ({ action: `${start}?shared` })
 };
 
 const MANIFEST = webAppManifest(APP);
@@ -22,6 +23,10 @@ describe('the manifest of the app', () => {
     ['/base/', '/base/']
   ])('opens %s as the site serves it, at %s', (start, served) => {
     expect(webAppManifest({ ...APP, start })).toHaveProperty('start_url', served);
+  });
+
+  it('receives the texts shared to it, in its language', () => {
+    expect(MANIFEST).toHaveProperty('share_target.action', '/base/fr?shared');
   });
 
   it('gives the name under the icon', () => {

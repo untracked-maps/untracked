@@ -166,3 +166,32 @@
 
 - When the visitor presses Enter on "café de flore"
 - Then Enter searches "café de flore"
+
+## Rule: A text shared to the app opens or searches at once
+
+> The words that come with a short link say more than the link: they are searched.
+
+### Scenario: The visitor shares a link to a place
+
+- When the visitor shares "Café de Flore https://maps.apple.com/?ll=48.85404,2.33263&q=Caf%C3%A9%20de%20Flore" to the app
+- Then the shared text opens the place "flore"
+
+### Scenario: The visitor shares a link to another spot
+
+- When the visitor shares "https://www.google.com/maps?q=48.85404,2.33263" to the app
+- Then the shared text shows a shared position
+
+### Scenario: The visitor shares a text without a link
+
+- When the visitor shares "Café de Flore" to the app
+- Then the app searches "Café de Flore"
+
+### Scenario: The visitor shares a short link with a text
+
+- When the visitor shares "Café de Flore https://maps.app.goo.gl/AbCdEf123" to the app
+- Then the app searches "Café de Flore"
+
+### Scenario: The visitor shares a short link alone
+
+- When the visitor shares "https://maps.app.goo.gl/AbCdEf123" to the app
+- Then the app says that the link is short

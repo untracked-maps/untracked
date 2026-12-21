@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import { copied, journey, openedByTheLouvre, placeOpened, sheetOf } from './journey';
+import { expect, type Page } from '@playwright/test';
+import { copied, journey, openedByTheLouvre, placeOpened, searchField, sheetOf } from './journey';
 
 const LOUVRE = /^Musée du Louvre/u;
 
@@ -9,12 +9,31 @@ const PLACE_OF_THE_LINK = /place=[^&]+$/u;
 
 const A_VIEW_ALONE = /#map=[^&]+$/u;
 
+const LINK_OF_ANOTHER_APP = `https://maps.apple.com/?${new URLSearchParams({ ll: '48.8606,2.3376', q: 'Musée du Louvre' })}`;
+
 const A_PHONE = { width: 390, height: 844 };
 
 const underTheSheetAtItsCentre = (element: Element): boolean => {
   const { x, y, width, height } = element.getBoundingClientRect();
   return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('[data-sheet-open]') instanceof Element;
 };
+
+const readyToReceive = async (page: Page): Promise<boolean> =>
+  page.evaluate(async () => {
+    dispatchEvent(new Event('appinstalled'));
+    const [worker] = await navigator.serviceWorker.getRegistrations();
+    return worker?.active?.state === 'activated';
+  });
+
+const shareToTheApp = async (page: Page, text: string): Promise<void> =>
+  page.evaluate(async (shared) => {
+    const manifest = await fetch('manifests/en.webmanifest');
+    const { action, method, enctype, params } = (await manifest.json()).share_target;
+    const form = Object.assign(document.createElement('form'), { action, method, enctype });
+    form.append(Object.assign(document.createElement('textarea'), { name: params.text, value: shared }));
+    document.body.append(form);
+    form.submit();
+  }, text);
 
 journey.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -53,6 +72,17 @@ journey('a visitor wants to see a place that was shared with them', async ({ pag
     await page.goto('about:blank');
     await page.goto(link.replace(PLACE_OF_THE_LINK, 'place=nowhere'));
     await expect(page.getByRole('heading', { name: 'Place not found' })).toBeVisible();
+  });
+
+  await journey.step('shares a link of another app to the installed app', async () => {
+    await expect.poll(() => readyToReceive(page)).toBe(true);
+    await shareToTheApp(page, `Look ${LINK_OF_ANOTHER_APP}`);
+    await expect(louvre.getByRole('heading', { name: 'Musée du Louvre' })).toBeVisible();
+  });
+
+  await journey.step('shares a text without a link, which is searched', async () => {
+    await shareToTheApp(page, 'Musée du Louvre');
+    await expect(searchField(page)).toHaveValue('Musée du Louvre');
   });
 
   await journey.step('opens the link on a phone and enlarges the sheet over the mark of the place', async () => {

@@ -235,6 +235,9 @@
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
+  import { SHARED_FRAGMENT } from '#configuration/share';
+  import { receiveShare } from '#features/installation/abilities/receive-share/domain/receive-share';
+  import { sharedTextInBrowser } from '#features/installation/abilities/receive-share/implementation/browser/shared-text-in-browser';
   import { getLocale, localizeHref } from '#i18n/runtime';
   import { browser } from '$app/env';
   import { replaceState } from '$app/navigation';
@@ -317,7 +320,9 @@
     }
   };
 
-  const openingView = browser
+  const sharedText = sharedTextInBrowser(globalThis, SHARED_FRAGMENT);
+
+  const openingOnVisitor = browser
     ? locateAtOpening({
         readPermission: allowedPermission,
         locate: () => inMemoryLocate(data.position)(),
@@ -329,6 +334,15 @@
         tap((view) => openings.next(view))
       )
     : NEVER;
+
+  const openingView =
+    sharedText.sharedText() === undefined
+      ? openingOnVisitor
+      : defer(() => mapLink.received).pipe(
+          take(1),
+          filter(({ kind }) => kind !== 'opened'),
+          switchMap(() => openingOnVisitor)
+        );
 
   const position = locatedPosition(located);
 
@@ -352,13 +366,18 @@
 
   const linkEntries = new Subject<string>();
 
+  const textsReceived = new ReplaySubject<string>(1);
+
+  const textsTyped = new Subject<string>();
+
   const pinsShared = new Subject<FramedView['at']>();
 
   const viewsShared = new Subject<FramedView>();
 
   const mapLink = readMapLink({ loadLinkFinder: lazyLinkFinder(() => data.search.loadPlaces()) })({
     query: searchQueries,
-    entered: linkEntries
+    entered: linkEntries,
+    received: textsReceived
   });
 
   const kindChoices = new Subject<ListChoice | undefined>();
@@ -936,6 +955,16 @@
     }
   };
 
+  const actOnReceived = ([read, text]: readonly [LinkEntered, string]): void => {
+    if (read.kind === 'opened') {
+      openLink(read.link);
+    } else {
+      textsTyped.next(read.kind === 'short' ? text : read.text);
+    }
+  };
+
+  const sharedToTheApp = receiveShare(sharedText);
+
   const linkEntered = mapLink.entered.pipe(share());
 
   const actOn = (entered: Entered): void => {
@@ -1391,6 +1420,8 @@
       recents,
       placeSearch.entered.pipe(tap(actOn)),
       linkEntered.pipe(tap(actOnLink)),
+      mapLink.received.pipe(withLatestFrom(textsReceived), tap(actOnReceived)),
+      sharedToTheApp().pipe(tap((text) => textsReceived.next(text))),
       categoryChoice,
       merge(placeSheetState.pipe(filter(({ status }) => status === 'open')), myPlacesOpen.pipe(filter(Boolean))).pipe(
         take(1),
@@ -2200,6 +2231,7 @@
         onOpen={searchOpened}
         closings={data.closing.of('search').closings}
         focusings={searchFocused}
+        typings={textsTyped}
         {typedHints}
       >
         {#snippet mark(list)}

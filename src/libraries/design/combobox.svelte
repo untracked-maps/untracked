@@ -44,6 +44,7 @@
     onOpen = (): void => undefined,
     closings = NEVER,
     focusings = NEVER,
+    typings = NEVER,
     typedHints = (): Observable<string> => NEVER
   }: Props = $props();
 
@@ -102,6 +103,8 @@
     focusField();
     typeText(text);
   };
+
+  const typeInto = (_: HTMLElement, text: string): void => type(text);
 
   const clear = (): void => type('');
 
@@ -191,6 +194,7 @@
   onfocusout={leave}
   {@attach closedWhenAsked(closings, closeNow)}
   {@attach followed(focusings, focusField)}
+  {@attach followed(typings, typeInto)}
 >
   <label for={fieldId}>{labels.field}</label>
   <span class="field">

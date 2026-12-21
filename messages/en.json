@@ -1038,6 +1038,8 @@
   "privacy_reviews": "Your reviews stay on this device: nothing is sent. Clearing the site’s data in the browser deletes them.",
   "privacy_reviews_title": "Your reviews",
   "privacy_sees": "What it sees",
+  "privacy_shared": "To save you from copying a link, the installed app, on Android for example, receives what you share to it. It reads it on this device and does not keep it; the history of the browser may keep a trace of it. A text to search is searched as if you had typed it. If you have cleared the site data, open the app again before you share a text to it: otherwise the site would receive it.",
+  "privacy_shared_title": "Texts shared to the app",
   "privacy_title": "Who sees what",
   "privacy_voice": "The guidance instructions are read by a voice installed on your device. The app does not use online voices: nothing is sent.",
   "privacy_voice_title": "Guidance voice",
