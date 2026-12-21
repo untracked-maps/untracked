@@ -31,6 +31,7 @@ import {
   sheetsAlone
 } from '#features/places/abilities/keep-one-sheet-open/domain/keep-one-sheet-open';
 import {
+  type LoadPlaces as LoadSheetPlaces,
   type Opening,
   openedPlaceOf,
   openPlace,
@@ -138,6 +139,7 @@ type SearchSources = {
 
 type PlaceSheets = {
   readonly sheet: Observable<PlaceSheet>;
+  readonly known: LoadSheetPlaces;
   readonly open: (opening: Opening) => void;
   readonly close: () => void;
   readonly copy: (text: string) => void;
@@ -147,14 +149,13 @@ type PlaceSheets = {
 const placeSheets = ({ fetchPlaces, areas }: CoveredPlaces, notices: Notices, alone: SheetsAlone): PlaceSheets => {
   const opened = new Subject<Opening>();
   const closed = new Subject<void>();
+  const known = prerenderedPlacesOfSheet({
+    places: fetchPlaces,
+    details: async () => fetchFile(resolve('/data/place-details.json'))
+  });
   return {
-    sheet: openPlace({
-      loadPlaces: prerenderedPlacesOfSheet({
-        places: fetchPlaces,
-        details: async () => fetchFile(resolve('/data/place-details.json'))
-      }),
-      areas
-    })({ opened, closed }),
+    sheet: openPlace({ loadPlaces: known, areas })({ opened, closed }),
+    known,
     open: alone.opening('place', (opening: Opening) => opened.next(opening)),
     close: () => closed.next(),
     copy: addressCopying({ copyText: clipboardCopy(browser ? navigator.clipboard : undefined) }, notices.tell),
