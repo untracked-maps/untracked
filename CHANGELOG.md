@@ -1,3 +1,9 @@
+# [1.102.0](https://github.com/untracked-maps/untracked/compare/v1.101.0...v1.102.0) (2026-12-21)
+
+### Features
+
+* open a place shared to the app from another Android app ([39596e2](https://github.com/untracked-maps/untracked/commit/39596e22010af23f9a07e5125e6d2f42633d1071)), closes [#460](https://github.com/untracked-maps/untracked/issues/460)
+
 # [1.101.0](https://github.com/untracked-maps/untracked/compare/v1.100.0...v1.101.0) (2026-12-21)
 
 ### Bug Fixes
