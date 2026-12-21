@@ -1,3 +1,9 @@
+# [1.99.0](https://github.com/untracked-maps/untracked/compare/v1.98.0...v1.99.0) (2026-12-21)
+
+### Features
+
+* list what to do nearby and map the reviews kept ([0c8886f](https://github.com/untracked-maps/untracked/commit/0c8886fa80bcaece5f48b3fa4f97add3d337b975)), closes [#453](https://github.com/untracked-maps/untracked/issues/453)
+
 # [1.98.0](https://github.com/untracked-maps/untracked/compare/v1.97.0...v1.98.0) (2026-12-21)
 
 ### Features
