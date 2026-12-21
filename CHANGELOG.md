@@ -1,3 +1,18 @@
+# [1.100.0](https://github.com/untracked-maps/untracked/compare/v1.99.0...v1.100.0) (2026-12-21)
+
+### Bug Fixes
+
+* drop the notices of simulated directions, guidance and reviews ([7368c89](https://github.com/untracked-maps/untracked/commit/7368c898fc88c9d3e2ee54bead644aec9c20977a)), closes [#458](https://github.com/untracked-maps/untracked/issues/458) [#458](https://github.com/untracked-maps/untracked/issues/458)
+* tell a dialog opened before the page starts ([35138af](https://github.com/untracked-maps/untracked/commit/35138af2c92f2b58b7fa8ee4ad7abb9b43ff8728))
+
+### Features
+
+* list the open sources, the version and a contact in About ([ff17e0b](https://github.com/untracked-maps/untracked/commit/ff17e0b1db03075e6b2e7dbf91cb79a0a876277b)), closes [#458](https://github.com/untracked-maps/untracked/issues/458) [#458](https://github.com/untracked-maps/untracked/issues/458)
+
+### Performance Improvements
+
+* inline the styles of About in the page ([2b8ec9a](https://github.com/untracked-maps/untracked/commit/2b8ec9a5f2d08807c680df40aef84c852d5ca95a))
+
 # [1.99.0](https://github.com/untracked-maps/untracked/compare/v1.98.0...v1.99.0) (2026-12-21)
 
 ### Features
