@@ -1,3 +1,13 @@
+# [1.101.0](https://github.com/untracked-maps/untracked/compare/v1.100.0...v1.101.0) (2026-12-21)
+
+### Bug Fixes
+
+* offer the Google import in About only on the map page ([a154807](https://github.com/untracked-maps/untracked/commit/a154807ac87460e7971940ad2ddc1ccdafabe19d)), closes [#460](https://github.com/untracked-maps/untracked/issues/460)
+
+### Features
+
+* install the app on the home screen ([c8e233b](https://github.com/untracked-maps/untracked/commit/c8e233b0cecc65c539d72c2723923fd0f07d7a36)), closes [#460](https://github.com/untracked-maps/untracked/issues/460)
+
 # [1.100.0](https://github.com/untracked-maps/untracked/compare/v1.99.0...v1.100.0) (2026-12-21)
 
 ### Bug Fixes
