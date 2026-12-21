@@ -48,6 +48,7 @@
   "badge_thanks_cartographer": "{count}\u00a0lieux corrigés\u00a0: merci !",
   "badge_thanks_guardian": "{count}\u00a0horaires ajoutés ou corrigés.",
   "badge_thanks_sentinel": "{count}\u00a0problèmes signalés\u00a0: merci !",
+  "badge_told": "{name} · {count}",
   "badges_title": "Badges",
   "basemap_outage": "Le fond de carte ne répond pas pour le moment : rues et noms peuvent manquer.",
   "basemap_plan": "Plan",

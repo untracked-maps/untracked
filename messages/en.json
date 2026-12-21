@@ -48,6 +48,7 @@
   "badge_thanks_cartographer": "{count} places corrected: thank you!",
   "badge_thanks_guardian": "{count} opening hours added or corrected.",
   "badge_thanks_sentinel": "{count} problems reported: thank you!",
+  "badge_told": "{name} · {count}",
   "badges_title": "Badges",
   "basemap_outage": "The map background is not responding at the moment: streets and names may be missing.",
   "basemap_plan": "Plan",

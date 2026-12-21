@@ -128,7 +128,7 @@ When('the visitor gives opening hours', async function givesHours(this: BadgesWo
   await gainsAfter(this.store ?? new BehaviorSubject<readonly Counted[]>([]), contributionOf('hours'));
 });
 
-When('the visitor opens « Mes contributions »', function opens(this: BadgesWorld) {
+When('the visitor looks at their contributions', function opens(this: BadgesWorld) {
   this.opened = true;
 });
 
@@ -148,10 +148,10 @@ const shownOf = (world: BadgesWorld): Promise<Contributions | undefined> => {
   return shown.then((all) => all.at(-1));
 };
 
-Then('« Mes contributions » shows something new', async function somethingNew(this: BadgesWorld) {
+Then('something is new', async function somethingNew(this: BadgesWorld) {
   assert.equal((await shownOf(this))?.fresh, true);
 });
 
-Then('« Mes contributions » shows nothing new', async function nothingNew(this: BadgesWorld) {
+Then('nothing is new', async function nothingNew(this: BadgesWorld) {
   assert.equal((await shownOf(this))?.fresh, false);
 });

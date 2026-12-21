@@ -52,7 +52,7 @@ const stateText = ({ badge, count, goal, earned, area }: BadgeProgress): string 
 const toldText = ({ status, progress }: Told): string =>
   status === 'earned'
     ? m.badge_obtained({ name: badgeName(progress.badge) })
-    : `${badgeName(progress.badge)} · ${countText(progress.badge, progress)}`;
+    : m.badge_told({ name: badgeName(progress.badge), count: countText(progress.badge, progress) });
 
 const thanksText = ({ badge, count }: BadgeProgress): string | undefined => {
   const Texts: Readonly<Partial<Record<Badge, string>>> = {

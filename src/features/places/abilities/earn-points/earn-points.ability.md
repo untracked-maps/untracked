@@ -134,27 +134,28 @@ cities; every other badge counts its contributions.
   | 0      | review     | nothing             |
 - Then each contribution tells its badge
 
-## Rule: « Mes contributions » shows something new after a badge earned by a review, until opened
+## Rule: A badge earned by a review is new until the visitor looks at their contributions
 
 A badge earned by a correction, a report or opening hours, and a level
 reached, are told at once by the window that gives them; a badge earned by
-a review is not, so it waits on « Mes contributions ».
+a review is not, so it stays new until the visitor looks at their
+contributions.
 
 ### Scenario: A badge earned by a review
 
 - Given the visitor reviewed 9 restaurants
 - When the visitor reviews a restaurant
-- Then « Mes contributions » shows something new
+- Then something is new
 
 ### Scenario: Opened once
 
 - Given the visitor reviewed 9 restaurants
 - When the visitor reviews a restaurant
-- And the visitor opens « Mes contributions »
-- Then « Mes contributions » shows nothing new
+- And the visitor looks at their contributions
+- Then nothing is new
 
 ### Scenario: What a window told
 
 - Given the visitor gave opening hours 9 times
 - When the visitor gives opening hours
-- Then « Mes contributions » shows nothing new
+- Then nothing is new
