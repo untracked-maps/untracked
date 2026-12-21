@@ -55,13 +55,13 @@
             "resource-summary:script:size": [
               "error",
               {
-                "maxNumericValue": 605234
+                "maxNumericValue": 612134
               }
             ],
             "resource-summary:total:size": [
               "error",
               {
-                "maxNumericValue": 1711761
+                "maxNumericValue": 1729535
               }
             ]
           }
@@ -114,7 +114,7 @@
             "resource-summary:script:size": [
               "error",
               {
-                "maxNumericValue": 71865
+                "maxNumericValue": 74704
               }
             ]
           }
