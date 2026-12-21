@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect } from 'storybook/test';
+import { of } from 'rxjs';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import About from './about.slot.svelte';
+
+const imports: string[] = [];
 
 const meta: Meta<typeof About> = {
   component: About,
@@ -9,6 +12,13 @@ const meta: Meta<typeof About> = {
     privacyHref: '/privacy',
     licenseTextsHref: '/licenses/LGPL-3.0-only.txt',
     deliveredSourceHref: 'https://github.com/untracked-maps/untracked/tree/v1.2.3',
+    releaseHref: 'https://github.com/untracked-maps/untracked/releases/tag/v1.2.3',
+    version: '1.2.3',
+    placesDate: of(undefined),
+    locale: 'en',
+    onImport: (): void => {
+      imports.push('Google');
+    },
     languages: createRawSnippet(() => ({ render: (): string => '<nav aria-label="Language"></nav>' }))
   }
 };
@@ -18,7 +28,7 @@ export default meta;
 type Story = StoryObj<typeof About>;
 
 const EVERY_SOURCE =
-  /\(ODbL\) · OpenFreeMap · © OpenMapTiles · Orthophotos © IGN – BD ORTHO®, Géoplateforme · Transit lines © Île-de-France Mobilités \(Licence Ouverte 2[.]0\) · Bike lanes from OpenStreetMap \(January 2024\), served by IGN/u;
+  /\(ODbL\) · OpenFreeMap · © OpenMapTiles · Orthophotos © IGN – BD ORTHO®, Géoplateforme · Transit lines © Île-de-France Mobilités \(Licence Ouverte 2[.]0\) · Bike lanes from OpenStreetMap \(January 2024\), served by IGN · © Overture Maps Foundation · Transitous · Photon · Valhalla/u;
 
 export const SaysWhatUntrackedMapsKeepsAboutTheVisitor: Story = {
   play: async ({ canvas }) => {
@@ -44,31 +54,6 @@ export const NamesOpenStreetMapAsTheSourceOfTheMap: Story = {
   }
 };
 
-export const NamesOpenFreeMapAsTheSourceOfTheBasemap: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'OpenFreeMap The basemap' })).toHaveAttribute(
-      'href',
-      'https://openfreemap.org'
-    );
-  }
-};
-
-export const NamesIgnAsTheSourceOfTheSatellitePhotosAndTheBikeLanes: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('link', { name: 'IGN Géoplateforme Satellite photos and bike lanes, when you show them' })
-    ).toHaveAttribute('href', 'https://geoservices.ign.fr');
-  }
-};
-
-export const NamesIleDeFranceMobilitesAsTheSourceOfTheTransitLines: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole('link', { name: 'Île-de-France Mobilités Transit lines of Île-de-France, when you show them' })
-    ).toHaveAttribute('href', 'https://data.iledefrance-mobilites.fr');
-  }
-};
-
 export const LeadsToThePageOfOpenStreetMapThatExplainsHowToReportMistakes: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Report a mistake on the map' })).toHaveAttribute(
@@ -83,31 +68,6 @@ export const LeadsToTheSourceCode: Story = {
     await expect(canvas.getByRole('link', { name: 'Open source code' })).toHaveAttribute(
       'href',
       'https://github.com/untracked-maps/untracked'
-    );
-  }
-};
-
-export const SaysTheOpeningHoursAreReadByOpeningHoursUnderTheLgpl: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText('Opening hours are read by opening_hours, © the opening_hours.js contributors, under the LGPL 3.0', {
-        exact: false
-      })
-    ).toBeVisible();
-  }
-};
-
-export const LeadsToTheTextsOfTheLicences: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'License texts' })).toHaveAttribute('href', '/licenses/LGPL-3.0-only.txt');
-  }
-};
-
-export const LeadsToTheSourceCodeOfTheDeliveredVersion: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Source code' })).toHaveAttribute(
-      'href',
-      'https://github.com/untracked-maps/untracked/tree/v1.2.3'
     );
   }
 };
@@ -154,5 +114,214 @@ export const HeadsTheWaysToHelp: Story = {
 export const SaysTheMapNeedsNoAccountAndShowsNoAdvertising: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('No account, no advertising')).toBeVisible();
+  }
+};
+
+export const SaysThePlacesStayOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Your places stay on this device')).toBeVisible();
+  }
+};
+
+export const SaysBackupAndTransferNeedNoAccount: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Backup and transfer by link, without an account')).toBeVisible();
+  }
+};
+
+export const DatesThePlacesWithTheDayOfTheirData: Story = {
+  args: { placesDate: of('2026-12-14') },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('link', { name: 'OpenStreetMap The free map, made by volunteers · places of December 14, 2026' })
+    ).toBeVisible();
+  }
+};
+
+export const DatesThePlacesInTheLanguageOfThePage: Story = {
+  args: { placesDate: of('2026-12-14'), locale: 'fr' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('The free map, made by volunteers · places of 14 décembre 2026')).toBeVisible();
+  }
+};
+
+export const LeadsToTheOtherOpenSources: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('button', { name: 'Other open sources Transit, addresses, opening hours, photos' })
+    ).toBeVisible();
+  }
+};
+
+export const AsksToImportTheGooglePlaces: Story = {
+  play: async ({ canvas }) => {
+    const before = imports.length;
+    await userEvent.click(canvas.getByRole('button', { name: 'Import my Google places' }));
+    await waitFor(() => expect(imports.length).toBe(before + 1));
+  }
+};
+
+export const OffersNoImportWhenItCannotBeDone: Story = {
+  args: { onImport: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Import my Google places' })).not.toBeInTheDocument();
+  }
+};
+
+export const LeadsToAnEmailToTheTeam: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Write to us' })).toHaveAttribute('href', 'mailto:contact@untrackedmaps.app');
+  }
+};
+
+export const GivesTheVersionOfTheApp: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Version 1.2.3 ·', { exact: false })).toBeVisible();
+  }
+};
+
+export const LeadsToWhatIsNewInThisVersion: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'What’s new' })).toHaveAttribute(
+      'href',
+      'https://github.com/untracked-maps/untracked/releases/tag/v1.2.3'
+    );
+  }
+};
+
+type Canvas = ReturnType<typeof within>;
+
+const OTHER_SOURCES = /^Other open sources/u;
+
+const openSources = async (canvas: Canvas): Promise<void> => {
+  await userEvent.click(canvas.getByRole('button', { name: OTHER_SOURCES }));
+};
+
+export const ShowsTheOpenSourcesInTheSameWindow: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Open sources' })).toBeVisible();
+  }
+};
+
+export const SaysEverythingComesFromFreeSources: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByText('Everything the map shows comes from free sources.')).toBeVisible();
+  }
+};
+
+export const LeavesTheFirstScreenForTheOpenSources: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.queryByRole('heading', { name: 'Your privacy' })).not.toBeInTheDocument();
+  }
+};
+
+export const MovesTheFocusToTheBackButton: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('button', { name: '‹ Back' })).toHaveFocus();
+  }
+};
+
+export const ListsFifteenSourcesOfData: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    expect(within(canvas.getByRole('region', { name: 'Data' })).getAllByRole('listitem')).toHaveLength(15);
+  }
+};
+
+export const ListsThreeServices: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    expect(within(canvas.getByRole('region', { name: 'Services' })).getAllByRole('listitem')).toHaveLength(3);
+  }
+};
+
+export const SaysWhatEachSourceGives: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Mangrove' }).closest('li')).toHaveTextContent(
+      'Mangrove Free reviews (CC BY 4.0)'
+    );
+  }
+};
+
+export const LeadsToEachSource: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Overture Maps' })).toHaveAttribute('href', 'https://overturemaps.org');
+  }
+};
+
+export const LeadsToBothSourcesOfTheSameLine: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Wikimedia Commons' }).closest('li')).toHaveTextContent(
+      'Panoramax, Wikimedia Commons Photos of places and shop fronts'
+    );
+  }
+};
+
+export const NamesTheWebsitesOfThePlacesWithoutLink: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    expect(canvas.getByText('Websites of the places').closest('a')).toBeNull();
+  }
+};
+
+export const LeadsToEachService: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Transitous' })).toHaveAttribute('href', 'https://transitous.org');
+  }
+};
+
+export const SaysTheOpeningHoursAreReadByOpeningHoursUnderTheLgpl: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(
+      canvas.getByText('Opening hours are read by opening_hours, © the opening_hours.js contributors, under the LGPL 3.0')
+    ).toBeVisible();
+  }
+};
+
+export const LeadsToTheTextsOfTheLicences: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'License texts' })).toHaveAttribute('href', '/licenses/LGPL-3.0-only.txt');
+  }
+};
+
+export const LeadsToTheSourceCodeOfTheDeliveredVersion: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Source code' })).toHaveAttribute(
+      'href',
+      'https://github.com/untracked-maps/untracked/tree/v1.2.3'
+    );
+  }
+};
+
+export const ComesBackToTheFirstScreen: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await userEvent.click(canvas.getByRole('button', { name: '‹ Back' }));
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Your privacy' })).toBeVisible();
+  }
+};
+
+export const GivesTheFocusBackToTheOtherOpenSources: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await userEvent.click(canvas.getByRole('button', { name: '‹ Back' }));
+    await expect(canvas.getByRole('button', { name: OTHER_SOURCES })).toHaveFocus();
+  }
+};
+
+export const LeavesTheFocusAloneAtFirst: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: OTHER_SOURCES })).not.toHaveFocus();
   }
 };

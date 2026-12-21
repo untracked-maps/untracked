@@ -6,6 +6,7 @@
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import '#libraries/design/global.css';
   import InfoIcon from '#libraries/design/info-icon.svelte';
+  import LockIcon from '#libraries/design/lock-icon.svelte';
 
   type Props = {
     readonly children: Snippet;
@@ -37,6 +38,9 @@
       >
         {#snippet icon()}
           <InfoIcon />
+        {/snippet}
+        {#snippet badge()}
+          <LockIcon />
         {/snippet}
         {@render about()}
       </DialogButton>

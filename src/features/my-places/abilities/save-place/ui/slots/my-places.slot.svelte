@@ -60,6 +60,7 @@
     readonly backupClosable?: Closable;
     readonly restoreClosable?: Closable;
     readonly importClosable?: Closable;
+    readonly importOpenings?: Observable<unknown>;
     readonly contributions?: Snippet;
     readonly contributionsScreen?: Snippet;
     readonly contributionOpenings?: Observable<unknown>;
@@ -90,6 +91,7 @@
     backupClosable = NEVER_ASKED,
     restoreClosable = NEVER_ASKED,
     importClosable = NEVER_ASKED,
+    importOpenings = NEVER,
     contributions,
     contributionsScreen,
     contributionOpenings = NEVER
@@ -281,6 +283,7 @@
     title={m.my_places_import_title()}
     closeLabel={m.my_places_transfer_close()}
     closable={importTold}
+    openings={importOpenings}
   >
     {#if $importOpen}
       {#await import('../components/import-window.svelte') then { default: ImportWindow }}
