@@ -1,9 +1,6 @@
 import { catchError, concatMap, map, type Observable, of, startWith, take, withLatestFrom } from 'rxjs';
 import { type Coordinates, metresBetween } from '../../../domain/distance';
-
-const KINDS = ['review', 'report', 'correction', 'hours'] as const;
-
-type Kind = (typeof KINDS)[number];
+import type { Counted, Kind } from './counted';
 
 const LEVELS = ['scout', 'ferryman', 'lookout', 'lighthouse'] as const;
 
@@ -13,13 +10,6 @@ type Contribution = {
   readonly kind: Kind;
   readonly place: string;
   readonly coordinates: Coordinates;
-};
-
-type Counted = {
-  readonly kind: Kind;
-  readonly place: string;
-  readonly day: string;
-  readonly points: number;
 };
 
 type Progress = {
@@ -135,13 +125,10 @@ const earnPoints =
 
 export {
   type Contribution,
-  type Counted,
   type Earned,
   earnPoints,
   type Gain,
   type KeptContributions,
-  KINDS,
-  type Kind,
   LEVELS,
   type Level,
   type Progress,

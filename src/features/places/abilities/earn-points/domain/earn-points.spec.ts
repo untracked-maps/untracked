@@ -1,6 +1,7 @@
 import { lastValueFrom, NEVER, type Observable, of, Subject, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type Contribution, type Counted, earnPoints, type Gain, type Kind } from './earn-points';
+import type { Counted, Kind } from './counted';
+import { type Contribution, earnPoints, type Gain } from './earn-points';
 
 const TODAY = '2026-12-20';
 

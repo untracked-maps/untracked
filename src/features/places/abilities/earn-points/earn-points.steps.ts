@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { lastValueFrom, type Observable, of, toArray } from 'rxjs';
 import { COLOURS, type Colour } from './domain/colour';
-import { type Contribution, type Counted, earnPoints, type Gain, KINDS, type Kind } from './domain/earn-points';
+import { type Counted, KINDS, type Kind } from './domain/counted';
+import { type Contribution, earnPoints, type Gain } from './domain/earn-points';
 import { positionColour } from './domain/position-colour';
 
 type Read = { readonly expected: string; readonly read: string };

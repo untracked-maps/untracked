@@ -1,5 +1,6 @@
 import { m } from '#i18n/messages';
-import type { Earned, Kind, Level, Progress } from '../../domain/earn-points';
+import type { Kind } from '../../domain/counted';
+import type { Earned, Level, Progress } from '../../domain/earn-points';
 
 const plusText = (points: number): string =>
   points === 1 ? m.points_plus_one({ count: points }) : m.points_plus_many({ count: points });

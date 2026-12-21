@@ -1,7 +1,7 @@
 import { lastValueFrom, type Observable, of, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Colour } from './colour';
-import type { Counted } from './earn-points';
+import type { Counted } from './counted';
 import { colourOf, paletteAt, positionColour } from './position-colour';
 
 const withPoints = (points: number): readonly Counted[] => [
