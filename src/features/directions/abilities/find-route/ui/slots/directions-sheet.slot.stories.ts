@@ -85,8 +85,6 @@ export default meta;
 
 type Story = StoryObj<typeof DirectionsSheet>;
 
-const SIMULATED = /^Simulated directions for the trial/u;
-
 const routeShown = (): HTMLElement => screen.getByRole('tabpanel');
 
 export const GivesTheTimeOfEachMode: Story = {
@@ -242,12 +240,6 @@ export const FramesTheWholeTripWhenRaised: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Enlarge the sheet' }));
     await waitFor(() => expect(raisings).toEqual([undefined]));
-  }
-};
-
-export const SaysTheDirectionsAreSimulated: Story = {
-  play: async () => {
-    await expect(screen.getByText(SIMULATED)).toBeVisible();
   }
 };
 

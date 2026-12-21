@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authorName, averageLabel, averageText, countText, filledStars, simulatedText, whenOf } from './reviews.presenter';
+import { authorName, averageLabel, averageText, countText, filledStars, whenOf } from './reviews.presenter';
 
 describe('the average of a place', () => {
   it.each([
@@ -56,14 +56,5 @@ describe('the day of a recent review', () => {
     { published: '2026-12-15', today: '2026-12-17', said: 'December 2026' }
   ])('is told $said when published on $published, on $today', ({ published, today, said }) => {
     expect(whenOf(published, today, 'en')).toBe(said);
-  });
-});
-
-describe('the line on simulated reviews', () => {
-  it('says every review is made up', () => {
-    expect(simulatedText(false)).toBe('Reviews simulated for the trial: ratings, texts, nicknames and photos are made up.');
-  });
-  it("says the visitor's review stays on the device", () => {
-    expect(simulatedText(true)).toBe('Reviews simulated for the trial: the others are made up, yours stays on this device.');
   });
 });

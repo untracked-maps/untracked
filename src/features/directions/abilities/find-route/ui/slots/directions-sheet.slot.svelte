@@ -272,7 +272,6 @@
             <p class="status">{m.directions_computing()}</p>
           {/if}
         </Tabs>
-        <p class="simulated">{m.directions_simulated()}</p>
       </section>
     </BottomSheet>
   {/if}
@@ -337,12 +336,6 @@
   .fastest {
     font-weight: 600;
     color: var(--open);
-  }
-
-  .simulated {
-    margin-block-start: var(--space-4);
-    font-size: var(--font-size-small);
-    color: var(--text-muted);
   }
 
   .back {
