@@ -7,6 +7,8 @@ const TODAY = '2026-12-20';
 
 const PLACE = { latitude: 48.8566, longitude: 2.3522 };
 
+const PARIS_11 = { postalCode: '75011', addressLocality: 'Paris' };
+
 const NEAR = { latitude: 48.857, longitude: 2.3522 };
 
 const JUST_BEYOND = { latitude: 48.8575, longitude: 2.3522 };
@@ -52,7 +54,8 @@ describe('a contribution', () => {
       total: 5,
       reached: 'ferryman',
       progress: { level: 'lookout', missing: 15, share: 0 },
-      reviews: 0
+      reviews: 0,
+      badge: { status: 'progress', progress: { badge: 'sentinel', count: 1, goal: 5, earned: false } }
     });
   });
 
@@ -104,7 +107,10 @@ describe('a contribution', () => {
 });
 
 describe('a contribution kept', () => {
-  it('keeps what it earned, dated today', async () => {
+  it.each([
+    ['with its place', { category: 'cafe', address: PARIS_11 }, { category: 'cafe', ...PARIS_11 }],
+    ['with no place to tell', {}, {}]
+  ])('keeps what it earned, dated today, %s', async (_, place, where) => {
     const kept: Counted[] = [];
     await lastValueFrom(
       earnPoints({
@@ -114,9 +120,9 @@ describe('a contribution kept', () => {
           return of('kept');
         },
         today: () => TODAY
-      })({ contributions: of(contribution('hours')), positions: of(undefined) }).pipe(toArray())
+      })({ contributions: of({ ...contribution('hours'), ...place }), positions: of(undefined) }).pipe(toArray())
     );
-    expect(kept).toStrictEqual([{ kind: 'hours', place: 'cafe-des-lilas', day: TODAY, points: 5 }]);
+    expect(kept).toStrictEqual([{ kind: 'hours', place: 'cafe-des-lilas', day: TODAY, points: 5, ...where }]);
   });
 
   it('is the 20th of the day and still counts', async () => {

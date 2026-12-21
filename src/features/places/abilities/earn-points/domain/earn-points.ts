@@ -1,5 +1,6 @@
 import { catchError, concatMap, map, type Observable, of, startWith, take, withLatestFrom } from 'rxjs';
 import { type Coordinates, metresBetween } from '../../../domain/distance';
+import { type Told, toldAfter } from './badges';
 import type { Counted, Kind } from './counted';
 
 const LEVELS = ['scout', 'ferryman', 'lookout', 'lighthouse'] as const;
@@ -10,6 +11,8 @@ type Contribution = {
   readonly kind: Kind;
   readonly place: string;
   readonly coordinates: Coordinates;
+  readonly category?: string;
+  readonly address?: { readonly postalCode: string; readonly addressLocality: string };
 };
 
 type Progress = {
@@ -27,6 +30,7 @@ type Earned = {
   readonly reached: Level | undefined;
   readonly progress: Progress | undefined;
   readonly reviews: number;
+  readonly badge: Told | undefined;
 };
 
 type Gain = { readonly status: 'uncounted'; readonly kind: Kind } | Earned;
@@ -73,6 +77,11 @@ const progressAt = (total: number): Progress | undefined => {
 const isOnTheSpot = (position: Coordinates | undefined, { coordinates }: Contribution): boolean =>
   position !== undefined && Math.trunc(metresBetween(position, coordinates)) < ON_THE_SPOT_METRES;
 
+const whereOf = ({ category, address }: Contribution): Pick<Counted, 'category' | 'postalCode' | 'addressLocality'> => ({
+  ...(category === undefined ? {} : { category }),
+  ...(address === undefined ? {} : { postalCode: address.postalCode, addressLocality: address.addressLocality })
+});
+
 const earnedOf = (kept: readonly Counted[], counted: Counted, onTheSpot: boolean): Earned => {
   const before = totalOf(kept);
   const total = before + counted.points;
@@ -85,7 +94,8 @@ const earnedOf = (kept: readonly Counted[], counted: Counted, onTheSpot: boolean
     total,
     reached: reached === levelAt(before) ? undefined : reached,
     progress: progressAt(total),
-    reviews: [...kept, counted].filter(({ kind }) => kind === 'review').length
+    reviews: [...kept, counted].filter(({ kind }) => kind === 'review').length,
+    badge: toldAfter(kept, counted)
   };
 };
 
@@ -101,7 +111,8 @@ const gainOf =
       kind: contribution.kind,
       place: contribution.place,
       day,
-      points: SCALE[contribution.kind] * (onTheSpot ? ON_THE_SPOT_FACTOR : 1)
+      points: SCALE[contribution.kind] * (onTheSpot ? ON_THE_SPOT_FACTOR : 1),
+      ...whereOf(contribution)
     };
     return keepContribution(counted).pipe(
       take(1),
@@ -131,7 +142,10 @@ export {
   type KeptContributions,
   LEVELS,
   type Level,
+  levelAt,
   type Progress,
+  progressAt,
+  SCALE,
   THRESHOLDS,
   totalOf
 };

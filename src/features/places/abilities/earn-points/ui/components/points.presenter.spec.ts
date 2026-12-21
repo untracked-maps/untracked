@@ -25,7 +25,8 @@ const EARNED: Earned = {
   total: 5,
   reached: 'ferryman',
   progress: { level: 'lookout', missing: 15, share: 0 },
-  reviews: 0
+  reviews: 0,
+  badge: undefined
 };
 
 afterEach(() => {

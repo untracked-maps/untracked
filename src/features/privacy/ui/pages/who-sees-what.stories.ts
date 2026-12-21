@@ -167,11 +167,20 @@ export const SaysTheReportsStayOnTheDeviceForThirtyDays: Story = {
   }
 };
 
-const POINTS_KEPT = /Your points and the colour of your position stay on this device: nothing is sent, there is no ranking/u;
+const POINTS_KEPT =
+  /Your points, your badges and the colour of your position stay on this device: nothing is sent, there is no ranking/u;
 
 export const SaysThePointsStayOnTheDevice: Story = {
   play: async ({ canvas }) => {
     await expect(within(canvas.getByRole('region', { name: 'Your points' })).getByText(POINTS_KEPT)).toBeVisible();
+  }
+};
+
+const PLACE_KEPT = /For the badges, each contribution counted keeps the category and the address of the place/u;
+
+export const SaysWhatTheBadgesKeep: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Your points' })).getByText(PLACE_KEPT)).toBeVisible();
   }
 };
 
