@@ -69,7 +69,7 @@
           {version}
           {placesDate}
           onInstall={onMap && $installation.way !== undefined ? install : undefined}
-          onImport={browser ? importGoogle : undefined}
+          onImport={browser && onMap ? importGoogle : undefined}
         >
           {#snippet languages()}
             <LanguageLinks path={page.url.pathname} />
