@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('the summary of « Mes contributions »', () => {
-  it('in French tells the level and the reviews, as the former app', () => {
+  it('in French reads the level, then the number of reviews', () => {
     overwriteGetLocale(() => 'fr');
     expect(summaryText(SHOWN)).toBe(`Passeur · 6${NO_BREAK}avis`);
   });
@@ -53,7 +53,7 @@ describe('the level card', () => {
     expect(stillText({ level: 'lookout', missing, share: 0 })).toBe(text);
   });
 
-  it('in French tells what is missing as the former app', () => {
+  it('in French reads Encore, the points missing and the next level', () => {
     overwriteGetLocale(() => 'fr');
     expect(stillText({ level: 'lookout', missing: 14, share: 0 })).toBe(`Encore 14${NO_BREAK}points pour devenir Vigie`);
   });

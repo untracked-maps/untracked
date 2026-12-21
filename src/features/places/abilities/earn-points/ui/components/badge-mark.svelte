@@ -87,22 +87,18 @@
   const { badge, earned }: Props = $props();
 
   const drawing = $derived(DRAWINGS[badge]);
+
+  const ink = $derived(earned ? drawing.ink : 'var(--text-muted)');
 </script>
 
 <svg class={['mark', { earned }]} viewBox="0 0 48 48" aria-hidden="true">
   <circle cx="24" cy="24" r="23" fill={earned ? drawing.disc : 'var(--surface-sunken)'} />
-  <g
-    fill="none"
-    stroke={earned ? drawing.ink : 'var(--text-muted)'}
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
+  <g fill="none" stroke={ink} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     {#each drawing.strokes as stroke, index (index)}
       <path d={stroke} />
     {/each}
     {#each drawing.fills as fill, index (index)}
-      <path d={fill} fill={earned ? drawing.ink : 'var(--text-muted)'} />
+      <path d={fill} fill={ink} />
     {/each}
   </g>
 </svg>

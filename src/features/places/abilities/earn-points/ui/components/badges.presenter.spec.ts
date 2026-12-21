@@ -33,7 +33,7 @@ describe('a badge', () => {
     ]);
   });
 
-  it('in French bears the name of the former app', () => {
+  it('in French, the guardian is called Gardien des horaires', () => {
     overwriteGetLocale(() => 'fr');
     expect(badgeName('guardian')).toBe('Gardien des horaires');
   });
@@ -57,7 +57,7 @@ describe('a badge', () => {
     expect(stateText(progress('guardian', 4, 10))).toBe(`4${NO_BREAK}/${NO_BREAK}10${NO_BREAK}horaires`);
   });
 
-  it('earned reads so', () => {
+  it('earned reads Earned', () => {
     expect(stateText(progress('gourmet', 10, 10))).toBe('Earned');
   });
 

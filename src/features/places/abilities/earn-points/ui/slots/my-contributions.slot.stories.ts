@@ -9,6 +9,7 @@ import MyContributions from './my-contributions.slot.svelte';
 const BADGES: readonly BadgeProgress[] = [
   { badge: 'guardian', count: 4, goal: 10, earned: false },
   { badge: 'coffee', count: 5, goal: 5, earned: true },
+  { badge: 'explorer', count: 1, goal: 5, earned: false },
   { badge: 'neighbourhood', count: 5, goal: 5, earned: true, area: { city: 'Paris', arrondissement: 11 } }
 ];
 
@@ -118,5 +119,12 @@ export const ShowsOnlyItsTitleBeforeItIsRead: Story = {
   args: { contributions: NEVER },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'My contributions' })).toHaveTextContent(TITLE_ALONE);
+  }
+};
+
+export const ChecksTheClassicColourBeforeItIsRead: Story = {
+  args: { colour: NEVER },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('radio', { name: 'Classic' })).toBeChecked();
   }
 };
