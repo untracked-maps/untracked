@@ -13,9 +13,9 @@ import {
 } from 'rxjs';
 import { LIST_COLOURS, type ListIcon } from '../../../../domain/place-lists';
 import type { MyPlacesPalette } from '../../domain/name-colours';
-import type { MyPlace } from '../../domain/show-my-places';
 import { MY_PLACE_NAMES_LAYER, MY_PLACES_LAYER } from './my-place-layers';
 import {
+  type Look,
   MY_PLACES_SOURCE,
   type MyPlacesShown,
   myPlaceImageOf,
@@ -39,14 +39,14 @@ const hasStyle = (map: MapLibreMap): boolean => {
   return style !== undefined;
 };
 
-const pictureOf = (look: Pick<MyPlace, 'icon' | 'colour'>): Observable<HTMLImageElement> => {
+const pictureOf = (look: Look): Observable<HTMLImageElement> => {
   const picture = new Image(IMAGE_SIZE, IMAGE_SIZE);
   picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(myPlaceSvg(look))}`;
   return from(picture.decode()).pipe(mapEach(() => picture));
 };
 
-const imagesOn = (map: MapLibreMap): Observable<MapLibreMap> =>
-  forkJoin(LOOKS.map((look) => pictureOf(look).pipe(mapEach((picture) => ({ look, picture }))))).pipe(
+const imagesOn = (map: MapLibreMap, looks: readonly Look[]): Observable<MapLibreMap> =>
+  forkJoin([...LOOKS, ...looks].map((look) => pictureOf(look).pipe(mapEach((picture) => ({ look, picture }))))).pipe(
     mapEach((pictures) =>
       pictures
         .filter(({ look }) => !map.hasImage(myPlaceImageOf(look)))
@@ -75,10 +75,10 @@ const layersOn = (map: MapLibreMap, palette: MyPlacesPalette): Observable<MapLib
     };
   });
 
-const drawMyPlaces = (map: MapLibreMap, { places, open, palette }: MyPlacesShown): Observable<never> =>
+const drawMyPlaces = (map: MapLibreMap, { places, open, palette, looks = [] }: MyPlacesShown): Observable<never> =>
   combineLatest([fromEvent(map, 'style.load').pipe(startWith(undefined)), palette]).pipe(
     switchMap(([, shownIn]) =>
-      imagesOn(map).pipe(
+      imagesOn(map, looks).pipe(
         switchMap((ready) => layersOn(ready, shownIn)),
         switchMap((drawn) =>
           combineLatest([places, open]).pipe(mapEach(([shown, opened]) => ({ drawn, shown, opened, shownIn })))

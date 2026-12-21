@@ -6,15 +6,16 @@ import { type MyPlacesPalette, nameColourOf } from '../../domain/name-colours';
 import type { MyPlace } from '../../domain/show-my-places';
 import { MY_PLACE_NAMES_LAYER, MY_PLACES_LAYER } from './my-place-layers';
 
+type Look = Pick<MyPlace, 'icon' | 'colour'>;
+
 type MyPlacesShown = {
   readonly places: Observable<readonly MyPlace[]>;
   readonly open: Observable<string | undefined>;
   readonly palette: Observable<MyPlacesPalette>;
+  readonly looks?: readonly Look[];
 };
 
 type MyPlacesData = Extract<GeoJSONSourceSpecification['data'], { readonly type: 'FeatureCollection' }>;
-
-type Look = Pick<MyPlace, 'icon' | 'colour'>;
 
 const MY_PLACES_SOURCE = 'my-places';
 
@@ -85,4 +86,4 @@ const SQUARES: SymbolLayerSpecification = {
 
 const myPlacesLayers = (palette: MyPlacesPalette): readonly SymbolLayerSpecification[] => [namesLayer(palette), SQUARES];
 
-export { MY_PLACES_SOURCE, type MyPlacesShown, myPlaceImageOf, myPlaceSvg, myPlacesData, myPlacesLayers };
+export { type Look, MY_PLACES_SOURCE, type MyPlacesShown, myPlaceImageOf, myPlaceSvg, myPlacesData, myPlacesLayers };
