@@ -29,6 +29,4 @@ const whenOf = (published: string, today: string, locale: string): string => {
 
 const authorName = (author: string | undefined): string => author ?? m.place_reviews_anonymous();
 
-const simulatedText = (yours: boolean): string => (yours ? m.place_reviews_simulated_yours() : m.place_reviews_simulated());
-
-export { authorName, averageLabel, averageText, countText, filledStars, simulatedText, whenOf };
+export { authorName, averageLabel, averageText, countText, filledStars, whenOf };

@@ -8,7 +8,7 @@
   import type { ReviewsView } from '../../domain/show-reviews';
   import ReviewItem from '../components/review-item.svelte';
   import ReviewStars from '../components/review-stars.svelte';
-  import { averageLabel, averageText, countText, simulatedText } from '../components/reviews.presenter';
+  import { averageLabel, averageText, countText } from '../components/reviews.presenter';
 
   type Props = {
     readonly reviews: Observable<ReviewsView>;
@@ -31,7 +31,6 @@
       <ReviewStars rating={$reviews.average} label={averageLabel($reviews.average, locale)} large />
       <p class="count">{countText($reviews.count)}</p>
     </div>
-    <p class="simulated">{simulatedText($reviews.yours !== undefined)}</p>
     {#if $reviews.yours !== undefined}
       <article class="yours" aria-labelledby="{uid}-yours">
         <div class="yours-head">
@@ -93,13 +92,6 @@
   .count {
     margin: 0;
     font-size: 0.875rem;
-    color: var(--text-muted);
-  }
-
-  .simulated {
-    margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
-    line-height: 1.45;
     color: var(--text-muted);
   }
 

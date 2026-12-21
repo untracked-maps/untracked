@@ -141,15 +141,6 @@ export const MarksTheStepUnderWayAmongTheSteps: Story = {
   }
 };
 
-export const SaysTheGuidanceIsSimulated: Story = {
-  play: async () => {
-    await userEvent.click(grip());
-    await expect(bar()).toHaveTextContent(
-      'Guidance simulated for the trial: the arrow moves on when you pass the steps, not with your position. The arrival time is the one planned at the last calculation.'
-    );
-  }
-};
-
 const finishes: string[] = [];
 
 export const FinishesTheGuidance: Story = {
@@ -610,14 +601,6 @@ export const ListsTheStopsPassedWithTheOneNotServed: Story = {
   play: async () => {
     await userEvent.click(grip());
     await expect(screen.getByRole('list', { name: 'Stops passed' })).toHaveTextContent('RennesSèvres · not served');
-  }
-};
-
-export const SaysTheLinesAndTimesAreFictitious: Story = {
-  args: { directions: of(ridden(0)) },
-  play: async () => {
-    await userEvent.click(grip());
-    await expect(bar()).toHaveTextContent('Lines, times and transfers are fictitious.');
   }
 };
 

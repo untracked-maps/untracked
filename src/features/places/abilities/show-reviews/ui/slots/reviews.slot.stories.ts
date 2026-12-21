@@ -87,14 +87,6 @@ export const FillsTheStarsOfTheAverage: Story = {
   }
 };
 
-export const SaysTheReviewsAreSimulated: Story = {
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText('Reviews simulated for the trial: ratings, texts, nicknames and photos are made up.')
-    ).toBeVisible();
-  }
-};
-
 export const ListsEveryReviewInTheGivenOrder: Story = {
   play: ({ canvas }) => {
     expect(
@@ -204,15 +196,6 @@ export const EditsTheVisitorsReviewInTheWindow: Story = {
   play: ({ canvas }) => {
     const button = canvas.getByRole('button', { name: 'Edit' });
     expect([button.getAttribute('commandfor'), button.dataset['rating']]).toEqual(['review-window', undefined]);
-  }
-};
-
-export const SaysTheVisitorsReviewStaysOnTheDevice: Story = {
-  args: { reviews: of(YOURS) },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText('Reviews simulated for the trial: the others are made up, yours stays on this device.')
-    ).toBeVisible();
   }
 };
 
