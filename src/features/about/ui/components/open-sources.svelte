@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { m } from '#i18n/messages';
+  import '#libraries/design/item-list.css';
 
   type Name = {
     readonly name: string;
@@ -86,8 +87,8 @@
 <p class="intro">{m.about_sources_intro()}</p>
 
 <section aria-labelledby="{uid}-data">
-  <h4 id="{uid}-data">{m.about_data()}</h4>
-  <ul>
+  <h4 class="item-list-heading" id="{uid}-data">{m.about_data()}</h4>
+  <ul class="item-list">
     {@render rows(dataSources())}
     <li class="item">
       <span>{m.about_opening_hours_license()}</span>
@@ -101,8 +102,43 @@
 </section>
 
 <section aria-labelledby="{uid}-services">
-  <h4 id="{uid}-services">{m.about_services()}</h4>
-  <ul>
+  <h4 class="item-list-heading" id="{uid}-services">{m.about_services()}</h4>
+  <ul class="item-list">
     {@render rows(services())}
   </ul>
 </section>
+
+<style>
+  .back {
+    justify-self: start;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-2);
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .screen {
+    margin: 0;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
+    color: var(--text);
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .item a {
+    font-weight: var(--font-weight-strong);
+    color: var(--accent);
+  }
+
+  .links a {
+    font-weight: normal;
+  }
+</style>
