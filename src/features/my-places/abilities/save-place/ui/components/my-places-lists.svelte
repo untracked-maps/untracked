@@ -15,13 +15,14 @@
     readonly onEdit: (edit: ListEdit) => void;
     readonly onOpen: (id: string) => void;
     readonly customise?: Snippet | undefined;
+    readonly contributions?: Snippet | undefined;
     readonly transfer?: string | undefined;
     readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
     readonly restore?: string | undefined;
     readonly importing?: string | undefined;
   };
 
-  const { lists, onEdit, onOpen, customise, transfer, backup, restore, importing }: Props = $props();
+  const { lists, onEdit, onOpen, customise, contributions, transfer, backup, restore, importing }: Props = $props();
 
   const uid = $props.id();
 
@@ -63,6 +64,7 @@
   {/if}
   <NewListForm onMake={made} />
 </section>
+{@render contributions?.()}
 <section aria-labelledby="{uid}-data">
   <h3 id="{uid}-data">{m.my_places_your_data()}</h3>
   <p>{m.my_places_on_device()}</p>

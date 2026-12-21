@@ -141,6 +141,7 @@
   import type { Colour } from '#features/places/abilities/earn-points/domain/colour';
   import type { Kind } from '#features/places/abilities/earn-points/domain/counted';
   import type { Contribution, Earned, Gain } from '#features/places/abilities/earn-points/domain/earn-points';
+  import type { Contributions } from '#features/places/abilities/earn-points/domain/my-contributions';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
@@ -1752,7 +1753,19 @@
 
   const contributionTo = (kind: Kind, id: string): readonly Contribution[] => {
     const place = openedPlaceOf($placeSheetState);
-    return place?.id === id ? [{ kind, place: id, coordinates: place.coordinates }] : [];
+    return place?.id === id
+      ? [
+          {
+            kind,
+            place: id,
+            coordinates: place.coordinates,
+            ...(place.kind === undefined ? {} : { category: place.kind }),
+            ...(place.address === undefined
+              ? {}
+              : { address: { postalCode: place.address.postalCode, addressLocality: place.address.addressLocality } })
+          }
+        ]
+      : [];
   };
 
   const contributions: Observable<Contribution> = $derived(
@@ -1771,10 +1784,36 @@
 
   const colourChoices = new Subject<Colour>();
 
+  const contributionOpenings = new Subject<void>();
+
+  const contributionsShown: Observable<Contributions> = $derived(
+    myPlacesOpen.pipe(
+      filter(Boolean),
+      take(1),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/earn-points/domain/my-contributions'),
+          import('#features/places/abilities/earn-points/implementation/browser/device-points')
+        ])
+      ),
+      switchMap(([{ myContributions }, { devicePoints }]) =>
+        myContributions(devicePoints(localStorage))({ changes: gains, openings: contributionOpenings })
+      ),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const seeBadges = (): void => {
+    data.places.close();
+    openMyPlaces();
+    contributionOpenings.next();
+  };
+
   const colourModule = $derived(
     merge(
       position.pipe(filter((here) => here !== undefined)),
-      data.places.sheet.pipe(filter((shown) => openedPlaceOf(shown) !== undefined))
+      data.places.sheet.pipe(filter((shown) => openedPlaceOf(shown) !== undefined)),
+      myPlacesOpen.pipe(filter(Boolean))
     ).pipe(
       first(),
       switchMap(() => import('#features/places/abilities/earn-points/implementation/browser/device-colour')),
@@ -1783,8 +1822,10 @@
   );
 
   const pointsModules = $derived(
-    data.places.sheet.pipe(
-      filter((shown) => openedPlaceOf(shown) !== undefined),
+    merge(
+      data.places.sheet.pipe(filter((shown) => openedPlaceOf(shown) !== undefined)),
+      myPlacesOpen.pipe(filter(Boolean))
+    ).pipe(
       first(),
       switchMap(() =>
         Promise.all([
@@ -2064,7 +2105,26 @@
         backupClosable={data.closing.of('backup window')}
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
+        {contributionOpenings}
       >
+        {#snippet contributions()}
+          {#await import(
+            '#features/places/abilities/earn-points/ui/slots/contributions-line.slot.svelte'
+          ) then { default: ContributionsLine }}
+            <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
+          {/await}
+        {/snippet}
+        {#snippet contributionsScreen()}
+          {#await import(
+            '#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte'
+          ) then { default: MyContributions }}
+            <MyContributions
+              contributions={contributionsShown}
+              colour={shownColour}
+              onChoose={(colour: Colour): void => colourChoices.next(colour)}
+            />
+          {/await}
+        {/snippet}
         {#snippet shortcuts()}
           <ShortcutRow
             shortcuts={keptShortcuts}
@@ -2190,7 +2250,7 @@
                 {#await import(
                   '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
                 ) then { default: PointsGain }}
-                  <PointsGain gain={$correctionGain} />
+                  <PointsGain gain={$correctionGain} closes={CORRECTION_WINDOW} onBadges={seeBadges} />
                 {/await}
               {/snippet}
             </CorrectionWindow>
@@ -2212,7 +2272,7 @@
                 {#await import(
                   '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
                 ) then { default: PointsGain }}
-                  <PointsGain gain={$reportGain} />
+                  <PointsGain gain={$reportGain} closes={REPORT_WINDOW} onBadges={seeBadges} />
                 {/await}
               {/snippet}
             </ReportWindow>

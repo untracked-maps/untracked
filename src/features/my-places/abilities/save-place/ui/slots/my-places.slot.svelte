@@ -60,6 +60,9 @@
     readonly backupClosable?: Closable;
     readonly restoreClosable?: Closable;
     readonly importClosable?: Closable;
+    readonly contributions?: Snippet;
+    readonly contributionsScreen?: Snippet;
+    readonly contributionOpenings?: Observable<unknown>;
   };
 
   const {
@@ -86,7 +89,10 @@
     backup,
     backupClosable = NEVER_ASKED,
     restoreClosable = NEVER_ASKED,
-    importClosable = NEVER_ASKED
+    importClosable = NEVER_ASKED,
+    contributions,
+    contributionsScreen,
+    contributionOpenings = NEVER
   }: Props = $props();
 
   const uid = $props.id();
@@ -94,6 +100,8 @@
   const openedId = new BehaviorSubject<string | undefined>(undefined);
 
   const listStop = new BehaviorSubject<'peek' | 'full'>('peek');
+
+  const onContributions = new BehaviorSubject(false);
 
   const shownLists = $derived($lists ?? []);
 
@@ -114,7 +122,17 @@
       ),
       openings
     ).subscribe((id) => (id === undefined ? openedId.next(undefined) : openList(id)));
-    return (): void => subscription.unsubscribe();
+    const screen = merge(
+      open.pipe(
+        filter((isOpen) => !isOpen),
+        map(() => false)
+      ),
+      contributionOpenings.pipe(map(() => true))
+    ).subscribe((shown) => onContributions.next(shown));
+    return (): void => {
+      subscription.unsubscribe();
+      screen.unsubscribe();
+    };
   });
 
   const toldTo = (closable: Closable, visible: BehaviorSubject<boolean>): Closable => ({
@@ -176,6 +194,9 @@
           {#await import('../components/transfer-received.svelte') then { default: TransferReceived }}
             <TransferReceived shown={$transferred} {onEdit} {onTransferred} onIgnore={closed} />
           {/await}
+        {:else if $onContributions && opened === undefined}
+          <button type="button" class="back" onclick={(): void => onContributions.next(false)}>{m.my_places_back()}</button>
+          {@render contributionsScreen?.()}
         {:else if opened === undefined}
           {@render shortcuts?.()}
           {#await import('../components/my-places-lists.svelte') then { default: MyPlacesLists }}
@@ -184,6 +205,7 @@
               {onEdit}
               onOpen={openList}
               {customise}
+              {contributions}
               transfer={transfer === undefined ? undefined : `${uid}-transfer`}
               backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup }}
               restore={backup === undefined ? undefined : `${uid}-restore`}
@@ -287,5 +309,22 @@
 
   .lists {
     grid-column: 1 / -1;
+  }
+
+  .back {
+    justify-self: start;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-4);
+    font: inherit;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .back::before {
+    margin-inline-end: var(--space-1);
+    font-size: var(--font-size-lead);
+    content: "‹" / "";
   }
 </style>

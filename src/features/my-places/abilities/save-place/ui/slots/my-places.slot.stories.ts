@@ -1426,3 +1426,40 @@ export const TellsWhatTheImportLeftOut: Story = {
     await expect(await screen.findByText('1 place not found, not added: Chez Janou')).toBeVisible();
   }
 };
+
+const CONTRIBUTIONS_LINE = createRawSnippet(() => ({ render: () => '<button type="button">My contributions</button>' }));
+
+const CONTRIBUTIONS_SCREEN = createRawSnippet(() => ({ render: () => '<p>Level 2 of 4</p>' }));
+
+export const ShowsTheContributionsUnderTheLists: Story = {
+  args: { contributions: CONTRIBUTIONS_LINE },
+  play: async () => {
+    await expect(await screen.findByRole('button', { name: 'My contributions' })).toBeVisible();
+  }
+};
+
+export const OpensTheContributionsWhenAsked: Story = {
+  args: { contributions: CONTRIBUTIONS_LINE, contributionsScreen: CONTRIBUTIONS_SCREEN, contributionOpenings: of('opened') },
+  play: async () => {
+    await expect(await screen.findByText('Level 2 of 4')).toBeVisible();
+  }
+};
+
+export const LeavesTheContributionsForTheLists: Story = {
+  args: { contributions: CONTRIBUTIONS_LINE, contributionsScreen: CONTRIBUTIONS_SCREEN, contributionOpenings: of('opened') },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Back to My places' }));
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const ShowsTheListsOnceMyPlacesIsReopened: Story = {
+  args: {
+    open: of(true, false, true).pipe(delay(0)),
+    contributionsScreen: CONTRIBUTIONS_SCREEN,
+    contributionOpenings: of('opened')
+  },
+  play: async () => {
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};

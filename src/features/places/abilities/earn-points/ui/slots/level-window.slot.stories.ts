@@ -13,7 +13,8 @@ const FERRYMAN: Earned = {
   total: 6,
   reached: 'ferryman',
   progress: { level: 'lookout', missing: 14, share: 1 / 15 },
-  reviews: 6
+  reviews: 6,
+  badge: undefined
 };
 
 const colour = new BehaviorSubject<Colour>('classic');

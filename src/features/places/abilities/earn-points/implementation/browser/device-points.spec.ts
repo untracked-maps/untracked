@@ -64,4 +64,38 @@ describe('the contributions kept on the device', () => {
   it('accept a contribution of a single point', async () => {
     expect(await contributionsIn([{ ...COUNTED, points: 1 }])).toStrictEqual([{ ...COUNTED, points: 1 }]);
   });
+
+  it('keep where a contribution was made and of what category', async () => {
+    const where = { category: 'cafe', postalCode: '75011', addressLocality: 'Paris' };
+    expect(await contributionsIn([{ ...COUNTED, ...where }])).toStrictEqual([{ ...COUNTED, ...where }]);
+  });
+
+  it('leave out a place of unreadable category or address', async () => {
+    expect(await contributionsIn([{ ...COUNTED, category: 1, postalCode: 75_011, addressLocality: null }])).toStrictEqual([
+      COUNTED
+    ]);
+  });
+});
+
+const seenIn = (stored: Readonly<Record<string, string>>): Promise<number> =>
+  firstValueFrom(devicePoints(shelfOf(stored)).keptSeen());
+
+describe('the contributions seen on the device', () => {
+  it('are none on a first visit', async () => {
+    expect(await seenIn({})).toBe(0);
+  });
+
+  it('are as many as kept the last time', async () => {
+    const points = devicePoints(shelfOf({}));
+    await firstValueFrom(points.keepSeen(7));
+    expect(await firstValueFrom(points.keptSeen())).toBe(7);
+  });
+
+  it.each(['-2', '1.5', 'many'])('are none when %s is kept', async (seen) => {
+    expect(await seenIn({ 'untracked-contributions-seen': seen })).toBe(0);
+  });
+
+  it('are one when one is kept', async () => {
+    expect(await seenIn({ 'untracked-contributions-seen': '1' })).toBe(1);
+  });
 });

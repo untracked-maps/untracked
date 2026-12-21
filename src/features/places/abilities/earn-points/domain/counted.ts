@@ -7,6 +7,9 @@ type Counted = {
   readonly place: string;
   readonly day: string;
   readonly points: number;
+  readonly category?: string;
+  readonly postalCode?: string;
+  readonly addressLocality?: string;
 };
 
 export { type Counted, KINDS, type Kind };
