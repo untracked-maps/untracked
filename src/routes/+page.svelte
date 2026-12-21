@@ -57,6 +57,7 @@
   import type { Suggestion } from '#features/directions/abilities/suggest-mode/domain/suggest-mode';
   import type { Bike } from '#features/directions/domain/bike';
   import type { Mode } from '#features/directions/domain/mode';
+  import { isWayToInstall } from '#features/installation/abilities/install-app/domain/way';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
   import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';
@@ -158,6 +159,7 @@
     placesOpenedAt,
     type SheetPlace
   } from '#features/places/abilities/open-place/domain/open-place';
+  import { clipboardCopy } from '#features/places/abilities/open-place/implementation/browser/clipboard';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import type { Reason, Ask as ReportAsk, Reporting } from '#features/places/abilities/report-place/domain/report-place';
@@ -227,6 +229,8 @@
   import { type Found, isAddress } from '#features/search/domain/found';
   import { m } from '#i18n/messages';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
+  import IconButton from '#libraries/design/icon-button.svelte';
+  import InstallIcon from '#libraries/design/install-icon.svelte';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
@@ -1453,6 +1457,9 @@
       data.hours.preloaded(views),
       position,
       howWasIt,
+      installExplained,
+      installDone,
+      installReminder,
       correctionsSent,
       backFromOpenStreetMap
     ).subscribe();
@@ -1550,6 +1557,38 @@
       map(([shown, sheetOpen, list, myPlaces]) => shown && !sheetOpen && !myPlaces && list.status === 'closed')
     )
   );
+
+  const installation = $derived(data.install.installation);
+
+  const installable: Observable<boolean> = $derived(installation.pipe(map(({ way }) => isWayToInstall(way))));
+
+  const installExplained = $derived(
+    data.install.happenings.pipe(
+      filter(({ happened }) => happened === 'explained'),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const installDone = $derived(
+    data.install.happenings.pipe(
+      filter(({ happened }) => happened === 'installed'),
+      tap(() => data.notices.tell({ text: m.install_app_done() }))
+    )
+  );
+
+  const hasPlaces: Observable<boolean> = combineLatest([placeLists, keptShortcuts]).pipe(
+    map(
+      ([lists, { home, work, own }]) =>
+        lists.some(({ places }) => places.length > 0) || own.length > 0 || home !== undefined || work !== undefined
+    )
+  );
+
+  const copyLink = (): Observable<unknown> => clipboardCopy(navigator.clipboard)(location.href);
+
+  const installFromWelcome = (): void => {
+    welcomeCard.acknowledge();
+    data.install.ask();
+  };
 
   type Resume = { readonly place: string; readonly changes: Lines };
 
@@ -1977,6 +2016,56 @@
   const destinationOf = (end: Endpoint): readonly Destination[] =>
     end.kind === 'point' && end.id !== undefined ? [{ identifier: end.id, name: end.name, geo: end.at }] : [];
 
+  const installReminderAnswers = new Subject<void>();
+
+  const installReminder: Observable<boolean> = $derived(
+    browser
+      ? defer(() =>
+          Promise.all([
+            import('#features/installation/abilities/remind-to-install/domain/remind-to-install'),
+            import('#features/installation/abilities/remind-to-install/implementation/browser/device-reminder'),
+            import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'),
+            import('#features/directions/abilities/find-route/domain/guidance-ends'),
+            import('#features/my-places/abilities/save-place/implementation/browser/device-day')
+          ])
+        ).pipe(
+          switchMap(([{ remindToInstall }, { deviceReminder }, { appReturns }, { guidanceEnds }, { dayOf }]) =>
+            remindToInstall({ ...deviceReminder(localStorage), today: () => dayOf(new Date()) })({
+              returns: appReturns(document),
+              signs: merge(
+                listEdits.pipe(
+                  filter(
+                    (edit) =>
+                      ['touched', 'received', 'transferred'].includes(edit.kind) ||
+                      (edit.kind === 'made' && edit.place !== undefined)
+                  )
+                ),
+                shortcutEdits.pipe(filter(({ kind }) => ['chosen', 'touched', 'added'].includes(kind))),
+                categoryEdits.pipe(filter(({ kind }) => ['shown', 'moved', 'named', 'group'].includes(kind))),
+                guidanceEnds(routing)
+              ),
+              answers: installReminderAnswers,
+              free: combineLatest([welcomeCard.shown, data.closing.anythingOpen]).pipe(
+                map(([welcome, open]) => !(welcome || open))
+              ),
+              installable
+            })
+          ),
+          catchError(() => of(false)),
+          shareReplay({ bufferSize: 1, refCount: true })
+        )
+      : of(false)
+  );
+
+  const installFromReminder = (): void => {
+    installReminderAnswers.next();
+    data.install.ask();
+  };
+
+  const questionFree: Observable<boolean> = $derived(
+    combineLatest([nothingOpen, installReminder]).pipe(map(([free, reminded]) => free && !reminded))
+  );
+
   const howWasIt: Observable<Question> = $derived(
     browser
       ? defer(() =>
@@ -2003,7 +2092,7 @@
                 )
               ),
               returns: appReturns(document),
-              free: nothingOpen,
+              free: questionFree,
               answers: howWasItAnswers
             })
           ),
@@ -2014,7 +2103,10 @@
   );
 
   const howWasItShown: Observable<Question> = $derived(
-    combineLatest([howWasIt, nothingOpen]).pipe(map(([question, free]) => (free ? question : NOTHING_ASKED)))
+    combineLatest([howWasIt, questionFree]).pipe(
+      map(([question, free]) => (free ? question : NOTHING_ASKED)),
+      startWith(NOTHING_ASKED)
+    )
   );
 
   const rateHowItWas = ({ identifier }: AskedPlace, rating: number): void => {
@@ -2584,7 +2676,19 @@
       privacyHref={localizeHref(resolve('/(content)/privacy'))}
       onAcknowledge={welcomeCard.acknowledge}
       ready={browser}
+      onInstall={$installable ? installFromWelcome : undefined}
     />
+    {#if $installReminder}
+      {#await import(
+        '#features/installation/abilities/remind-to-install/ui/slots/install-reminder.slot.svelte'
+      ) then { default: InstallReminder }}
+        <InstallReminder
+          icon={resolve('/icons/[file]', { file: 'icon-192.png' })}
+          onLater={(): void => installReminderAnswers.next()}
+          onInstall={installFromReminder}
+        />
+      {/await}
+    {/if}
     {#if $howWasItShown.kind === 'asked'}
       {#await import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte') then { default: HowWasIt }}
         <HowWasIt question={howWasItShown} onRate={rateHowItWas} onClose={(): void => howWasItAnswers.next()} />
@@ -2602,7 +2706,26 @@
   {#snippet credits()}
     <MapCredit folded={creditMap({ moves: stopsByVisitor(views) })} />
   {/snippet}
+  {#snippet install()}
+    {#if !$directing && $installation.way !== undefined}
+      <IconButton label={m.install_app()} tone="strong" onclick={data.install.ask}><InstallIcon /></IconButton>
+    {/if}
+  {/snippet}
   {#snippet layersMenu()}
+    {#if $installExplained !== undefined}
+      {#await Promise.all([
+        import('#features/installation/abilities/install-app/ui/slots/install-steps.slot.svelte'),
+        import('#features/installation/abilities/install-app/implementation/browser/this-browser')
+      ]) then [{ default: InstallSteps }, { browserOf }]}
+        <InstallSteps
+          explained={installExplained}
+          system={browserOf(navigator, false).system}
+          {hasPlaces}
+          {copyLink}
+          closable={data.closing.of('install window')}
+        />
+      {/await}
+    {/if}
     {#if !$guiding}
       <LayersMenu
         transitLines={{ shown: $transitLinesShown, onToggle: layers.transitLines.keep }}

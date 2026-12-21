@@ -7,6 +7,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
+import { INSTALL_OFFER_BEFORE_START } from '#configuration/installation';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-path/base-path';
@@ -63,7 +64,12 @@ const config: ViteUserConfig = defineConfig({
         mode: 'hash',
         directives: {
           'default-src': ['self'],
-          'script-src': ['self', sha256(THEME_BEFORE_FIRST_PAINT), sha256(WELCOME_BEFORE_FIRST_PAINT)],
+          'script-src': [
+            'self',
+            sha256(THEME_BEFORE_FIRST_PAINT),
+            sha256(WELCOME_BEFORE_FIRST_PAINT),
+            sha256(INSTALL_OFFER_BEFORE_START)
+          ],
           'style-src': ['self'],
           'style-src-attr': ['unsafe-hashes', sha256(SVELTEKIT_ANNOUNCER_STYLE)],
           'img-src': ['self', 'data:'],

@@ -67,6 +67,13 @@ export const DrawsItsIconInTheTextColourWhenNeutral: Story = {
   }
 };
 
+export const DrawsItsIconOnTheAccentColourWhenStrong: Story = {
+  args: { label: 'Install the app', tone: 'strong', onclick: nothing },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button')).toHaveStyle({ color: 'rgb(255, 255, 255)' });
+  }
+};
+
 export const TellsItOpensDialogWhenItOpensOne: Story = {
   args: { label: 'Settings', opens: 'settings' },
   play: async ({ canvas }) => {

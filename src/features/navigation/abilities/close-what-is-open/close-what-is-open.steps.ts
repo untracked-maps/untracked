@@ -19,6 +19,7 @@ type Visit = {
 
 const ELEMENTS: Readonly<Record<string, Closable>> = {
   about: 'about',
+  'install window': 'install window',
   'photo viewer': 'photo viewer',
   'shortcut window': 'shortcut window',
   'save window': 'save window',

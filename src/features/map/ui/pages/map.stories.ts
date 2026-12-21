@@ -16,6 +16,7 @@ const SLOTS = [
   'welcome',
   'streetView',
   'credits',
+  'install',
   'layersMenu',
   'zoom',
   'locate'
@@ -39,6 +40,7 @@ const slots: Readonly<Record<Slot, Snippet>> = {
   welcome: slotted('welcome'),
   streetView: slotted('streetView'),
   credits: slotted('credits'),
+  install: slotted('install'),
   layersMenu: slotted('layersMenu'),
   zoom: slotted('zoom'),
   locate: slotted('locate')
@@ -90,7 +92,7 @@ export const PutsTheNoticesUnderTheKinds: Story = {
 
 export const StacksTheControlsOverTheSheets: Story = {
   play: ({ canvasElement }) => {
-    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['layersMenu', 'zoom', 'locate']);
+    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['install', 'layersMenu', 'zoom', 'locate']);
   }
 };
 
@@ -109,5 +111,20 @@ export const KeepsTheKindsWithinNarrowPhoneScreen: Story = {
         document.documentElement.clientWidth
       )
     );
+  }
+};
+
+const card = createRawSnippet(() => ({ render: (): string => '<section data-offers-install>Welcome</section>' }));
+
+export const LeavesTheInstallationToTheCardThatOffersIt: Story = {
+  args: { welcome: card },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('install')).not.toBeVisible();
+  }
+};
+
+export const KeepsTheButtonToInstallBesideAnotherCard: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('install')).toBeVisible();
   }
 };

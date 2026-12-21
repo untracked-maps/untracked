@@ -1,4 +1,5 @@
-import { BehaviorSubject, filter, NEVER, type Observable, of, Subject, share } from 'rxjs';
+import { BehaviorSubject, defer, filter, NEVER, type Observable, of, Subject, share, switchMap } from 'rxjs';
+import { INSTALL_OFFER } from '#configuration/installation';
 import { THEME_STORAGE_KEY } from '#configuration/theme';
 import {
   type ColourScheme,
@@ -7,10 +8,12 @@ import {
 } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { localThemeChoice } from '#features/appearance/abilities/choose-theme/implementation/browser/local-theme-choice';
 import { browserPreferredColourScheme } from '#features/appearance/abilities/choose-theme/implementation/browser/preferred-colour-scheme';
+import type { Installation } from '#features/installation/abilities/install-app/domain/install-app';
 import { suggestLanguage } from '#features/languages/abilities/suggest-language/domain/suggest-language';
 import { localDismissal } from '#features/languages/abilities/suggest-language/implementation/browser/local-dismissal';
 import { browserPreferredLanguages } from '#features/languages/abilities/suggest-language/implementation/browser/preferred-languages';
 import {
+  anythingOpen,
   type Closable,
   closeWhatIsOpen,
   type Report
@@ -92,16 +95,53 @@ const googleImport = (): GoogleImport => {
   return { asked, ask: () => asked.next() };
 };
 
+type Install = {
+  readonly installation: Observable<Installation>;
+  readonly happenings: Observable<Installation>;
+  readonly ask: () => void;
+};
+
+const NOT_INSTALLABLE: Installation = {};
+
+const installOnThisDevice = (): Install => {
+  const asks = new Subject<void>();
+  const installation = new BehaviorSubject(NOT_INSTALLABLE);
+  const happenings = new Subject<Installation>();
+  happenings.subscribe(installation);
+  defer(() =>
+    Promise.all([
+      import('#features/installation/abilities/install-app/domain/install-app'),
+      import('#features/installation/abilities/install-app/implementation/browser/installation-in-browser')
+    ])
+  )
+    .pipe(
+      switchMap(([{ installApp }, { installationInBrowser }]) =>
+        installApp(installationInBrowser(globalThis, INSTALL_OFFER))({ asks })
+      )
+    )
+    .subscribe(happenings);
+  return { installation, happenings, ask: () => asks.next() };
+};
+
+const installWhilePrerendering: Install = {
+  installation: of(NOT_INSTALLABLE),
+  happenings: NEVER,
+  ask: () => undefined
+};
+
 type Closing = {
   readonly of: (element: Closable) => ClosableElement;
   readonly closings: Observable<Closable>;
   readonly steps: Observable<unknown>;
+  readonly anythingOpen: Observable<boolean>;
 };
 
 const addHistoryEntry = (): Promise<void> => goto(location.href, { shallow: true });
 
 const closingInThisBrowser = (): Closing => {
   const reports = new Subject<Report>();
+  const isAnythingOpen = new BehaviorSubject(false);
+  anythingOpen(reports).subscribe(isAnythingOpen);
   const steps = historySteps(globalThis).pipe(share());
   const closings = closeWhatIsOpen({ entry: historyEntry(addHistoryEntry, history) })({
     reports,
@@ -114,14 +154,16 @@ const closingInThisBrowser = (): Closing => {
       closings: closings.pipe(filter((closing) => closing === element))
     }),
     closings,
-    steps
+    steps,
+    anythingOpen: isAnythingOpen
   };
 };
 
 const closingWhilePrerendering: Closing = {
   of: () => NEVER_ASKED,
   closings: NEVER,
-  steps: NEVER
+  steps: NEVER,
+  anythingOpen: of(false)
 };
 
 export const prerender = true;
@@ -133,7 +175,9 @@ export const load: LayoutLoad = (): {
   readonly trip: TripShown;
   readonly closing: Closing;
   readonly googleImport: GoogleImport;
+  readonly install: Install;
 } => ({
+  install: browser ? installOnThisDevice() : installWhilePrerendering,
   googleImport: googleImport(),
   closing: browser ? closingInThisBrowser() : closingWhilePrerendering,
   sheets: bottomSheets(),

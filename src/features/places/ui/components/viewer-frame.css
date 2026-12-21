@@ -23,7 +23,7 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 1;
-  padding: 1.0625rem 4rem 2rem 1rem;
+  padding: calc(1.0625rem + env(safe-area-inset-top)) 4rem 2rem calc(1rem + env(safe-area-inset-left));
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -62,15 +62,15 @@
 }
 
 .viewer-close {
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.75rem;
+  inset-block-start: calc(0.5rem + env(safe-area-inset-top));
+  inset-inline-end: calc(0.75rem + env(safe-area-inset-right));
 }
 
 .viewer-credit {
   position: absolute;
   inset-block-end: 0;
   inset-inline: 0;
-  padding: 2rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  padding: 2rem 1rem calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
   margin: 0;
   font-size: 0.78125rem;
   color: rgb(255 255 255 / 0.85);

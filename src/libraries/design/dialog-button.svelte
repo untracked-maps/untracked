@@ -10,7 +10,7 @@
   type Props = {
     readonly label?: string;
     readonly title: string;
-    readonly description?: string;
+    readonly description?: string | undefined;
     readonly closeLabel: string;
     readonly icon?: Snippet | undefined;
     readonly badge?: Snippet | undefined;

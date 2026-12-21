@@ -11,15 +11,16 @@
     readonly privacyHref: string;
     readonly onAcknowledge: () => void;
     readonly ready: boolean;
+    readonly onInstall?: (() => void) | undefined;
   };
 
-  const { welcome, privacyHref, onAcknowledge, ready }: Props = $props();
+  const { welcome, privacyHref, onAcknowledge, ready, onInstall }: Props = $props();
 
   const uid = $props.id();
 </script>
 
 {#if $welcome}
-  <section aria-labelledby="{uid}-title">
+  <section aria-labelledby="{uid}-title" data-offers-install={onInstall === undefined ? undefined : true}>
     <Floating>
       <h2 id="{uid}-title"><LockIcon />{m.welcome_title()}</h2>
       <p>{m.welcome_text()}</p>
@@ -29,8 +30,13 @@
         <li>{m.welcome_open_source()}</li>
       </ul>
       <div class="actions">
-        <p class="more">{m.welcome_learn_more()} <a href={privacyHref}>{m.privacy_title()}</a></p>
-        <Button tone="strong" onclick={onAcknowledge} disabled={!ready}>{m.welcome_acknowledge()}</Button>
+        {#if onInstall === undefined}
+          <p class="more">{m.welcome_learn_more()} <a href={privacyHref}>{m.privacy_title()}</a></p>
+          <Button tone="strong" onclick={onAcknowledge} disabled={!ready}>{m.welcome_acknowledge()}</Button>
+        {:else}
+          <Button onclick={onAcknowledge}>{m.install_reminder_later()}</Button>
+          <Button tone="strong" onclick={onInstall}>{m.install_app()}</Button>
+        {/if}
       </div>
     </Floating>
   </section>

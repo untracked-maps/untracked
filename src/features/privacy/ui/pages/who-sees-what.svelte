@@ -52,6 +52,11 @@
   <p>{m.privacy_arrivals()}</p>
 </section>
 
+<section aria-labelledby="installation">
+  <h2 id="installation">{m.privacy_installation_title()}</h2>
+  <p>{m.privacy_installation()}</p>
+</section>
+
 <section aria-labelledby="corrections">
   <h2 id="corrections">{m.privacy_corrections_title()}</h2>
   <p>{m.privacy_corrections()}</p>

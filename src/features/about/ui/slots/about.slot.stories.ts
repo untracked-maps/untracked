@@ -6,6 +6,8 @@ import About from './about.slot.svelte';
 
 const imports: string[] = [];
 
+const installs: string[] = [];
+
 const meta: Meta<typeof About> = {
   component: About,
   args: {
@@ -16,6 +18,9 @@ const meta: Meta<typeof About> = {
     version: '1.2.3',
     placesDate: of(undefined),
     locale: 'en',
+    onInstall: (): void => {
+      installs.push('app');
+    },
     onImport: (): void => {
       imports.push('Google');
     },
@@ -158,6 +163,21 @@ export const AsksToImportTheGooglePlaces: Story = {
     const before = imports.length;
     await userEvent.click(canvas.getByRole('button', { name: 'Import my Google places' }));
     await waitFor(() => expect(imports.length).toBe(before + 1));
+  }
+};
+
+export const AsksToInstallTheApp: Story = {
+  play: async ({ canvas }) => {
+    const before = installs.length;
+    await userEvent.click(canvas.getByRole('button', { name: 'Install the app on the home screen' }));
+    await waitFor(() => expect(installs.length).toBe(before + 1));
+  }
+};
+
+export const OffersNoInstallationWhereTheBrowserCannotInstall: Story = {
+  args: { onInstall: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Install the app on the home screen' })).not.toBeInTheDocument();
   }
 };
 

@@ -40,6 +40,15 @@
     dataset: prerenderedDataset((url) => fetch(url), resolve('/data/dataset.json'))
   })({ opened: aboutOpen });
 
+  const installation = $derived(data.install.installation);
+
+  const onMap = $derived(page.route.id === '/');
+
+  const install = (): void => {
+    aboutLeft.next();
+    data.install.ask();
+  };
+
   const importGoogle = (): void => {
     aboutLeft.next();
     data.googleImport.ask();
@@ -59,6 +68,7 @@
           releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
           {version}
           {placesDate}
+          onInstall={onMap && $installation.way !== undefined ? install : undefined}
           onImport={browser ? importGoogle : undefined}
         >
           {#snippet languages()}

@@ -197,3 +197,13 @@ export const SaysTheToDoNearbyStaysOnTheDevice: Story = {
     await expect(canvas.getByRole('region', { name: 'Your points' })).toHaveTextContent('you” is made on this device');
   }
 };
+
+const INVITATION_KEPT = /keeps on this device the days you opened it, three at most, .* Nothing is sent/u;
+
+export const SaysWhatTheInvitationToInstallKeeps: Story = {
+  play: async ({ canvas }) => {
+    await expect(
+      within(canvas.getByRole('region', { name: 'Invitation to install' })).getByText(INVITATION_KEPT)
+    ).toBeVisible();
+  }
+};

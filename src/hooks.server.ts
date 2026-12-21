@@ -1,4 +1,5 @@
 import type { Handle, ResolveOptions } from '@sveltejs/kit/hooks';
+import { INSTALL_OFFER_BEFORE_START } from '#configuration/installation';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { getTextDirection } from '#i18n/runtime';
@@ -14,10 +15,11 @@ const handleParaglide: Handle = ({ event, resolve }) =>
         preload: preloadFontsToo,
         transformPageChunk: ({ html }) =>
           html
-            .replace('%paraglide.lang%', locale)
+            .replaceAll('%paraglide.lang%', locale)
             .replace('%paraglide.dir%', getTextDirection(locale))
             .replace('%theme.script%', `<script>${THEME_BEFORE_FIRST_PAINT}</script>`)
             .replace('%welcome.script%', `<script>${WELCOME_BEFORE_FIRST_PAINT}</script>`)
+            .replace('%installation.script%', `<script>${INSTALL_OFFER_BEFORE_START}</script>`)
       }
     )
   );
