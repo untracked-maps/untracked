@@ -365,7 +365,7 @@ export const OpensItsDialogAsModalWhenAskedTo: Story = {
   }
 };
 
-export const TellsItsDialogIsOpenWhenOpenAsItStarts: Story = {
+export const TellsAgainItsDialogIsOpenOnceItStartsOpen: Story = {
   ...MAIN_STORY,
   args: {
     ...MAIN_STORY.args,
