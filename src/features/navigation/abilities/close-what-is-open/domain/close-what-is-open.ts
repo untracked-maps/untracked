@@ -1,7 +1,8 @@
-import { concat, concatMap, EMPTY, ignoreElements, map, merge, type Observable, of, scan } from 'rxjs';
+import { concat, concatMap, distinctUntilChanged, EMPTY, ignoreElements, map, merge, type Observable, of, scan } from 'rxjs';
 
 const CLOSING_ORDER = [
   'about',
+  'install window',
   'photo viewer',
   'shortcut window',
   'save window',
@@ -133,4 +134,11 @@ const closeWhatIsOpen =
       concatMap(applied(entry))
     );
 
-export { type Closable, closeWhatIsOpen, type HistoryEntry, type Report };
+const anythingOpen = (reports: Observable<Report>): Observable<boolean> =>
+  reports.pipe(
+    scan(openAfter, NOTHING_OPEN.open),
+    map((open) => open.length > 0),
+    distinctUntilChanged()
+  );
+
+export { anythingOpen, type Closable, closeWhatIsOpen, type HistoryEntry, type Report };

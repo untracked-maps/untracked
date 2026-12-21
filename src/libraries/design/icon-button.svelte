@@ -10,7 +10,7 @@
   type Props = Action & {
     readonly children: Snippet;
     readonly label: string;
-    readonly tone?: 'accent' | 'neutral';
+    readonly tone?: 'accent' | 'neutral' | 'strong';
     readonly disabled?: boolean;
   };
 
@@ -58,5 +58,10 @@
 
   .neutral {
     color: var(--text);
+  }
+
+  .strong {
+    color: var(--text-on-accent);
+    background: var(--accent-strong);
   }
 </style>

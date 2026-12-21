@@ -15,6 +15,7 @@
     readonly welcome: Snippet;
     readonly streetView: Snippet;
     readonly credits: Snippet;
+    readonly install: Snippet;
     readonly layersMenu: Snippet;
     readonly zoom: Snippet;
     readonly locate: Snippet;
@@ -33,6 +34,7 @@
     welcome,
     streetView,
     credits,
+    install,
     layersMenu,
     zoom,
     locate
@@ -69,6 +71,9 @@
       {@render credits()}
     </div>
     <div class="controls" data-sheet-stack>
+      <div class="install">
+        {@render install()}
+      </div>
       {@render layersMenu()}
       {@render zoom()}
       {@render locate()}
@@ -211,6 +216,17 @@
 
   :global(main:has([data-guiding])) .credit {
     margin-block-end: 0;
+  }
+
+  .install:empty,
+  .corner:has(:global([data-offers-install])) .install {
+    display: none;
+  }
+
+  @media (height < 43.75rem) {
+    :global(main:has([data-sheet-open])) .install {
+      display: none;
+    }
   }
 
   .controls {

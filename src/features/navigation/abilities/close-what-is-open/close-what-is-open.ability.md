@@ -1,7 +1,7 @@
 # Feature: Close what is open
 
 > The Escape key and the back button close what is open, one element at each
-> press, the one on top first: the "About" window, the map menu, the field
+> press, the one on top first: the "About" window, the window to install the app, the map menu, the field
 > of directions being typed in, the editor of the categories, the window
 > opened from a place, the directions, the sheet of a spot, the sheet of a place, the menu of
 > the moments, the list of a kind of places, then the search. The
@@ -100,6 +100,13 @@
 - And the visitor has opened the "map menu"
 - When the visitor presses Escape
 - Then the "about" is closed
+
+### Scenario: The window to install the app closes before the map menu
+
+- Given the visitor has opened the "map menu"
+- And the visitor has opened the "install window"
+- When the visitor presses Escape
+- Then the "map menu" is still open
 
 ### Scenario: The map menu closes before a sheet
 

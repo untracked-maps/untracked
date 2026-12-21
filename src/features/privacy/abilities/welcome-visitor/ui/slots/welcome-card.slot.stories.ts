@@ -15,6 +15,8 @@ type Story = StoryObj<typeof WelcomeCard>;
 
 const LEARN_MORE = /^Learn more:/u;
 
+const answer = new BehaviorSubject('none');
+
 const acknowledged = new BehaviorSubject(false);
 
 export const NamesItsRegionAfterItsTitle: Story = {
@@ -69,5 +71,30 @@ export const KeepsItsAcknowledgementUnavailableUntilThePageCanAnswerIt: Story = 
   args: { ready: false },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Got it' })).toBeDisabled();
+  }
+};
+
+const INSTALLABLE = { onAcknowledge: (): void => answer.next('later'), onInstall: (): void => answer.next('install') };
+
+export const InstallsTheAppWhereTheBrowserCan: Story = {
+  args: INSTALLABLE,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Install the app' }));
+    expect(answer.value).toBe('install');
+  }
+};
+
+export const CanPutOffTheInstallation: Story = {
+  args: INSTALLABLE,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Later' }));
+    expect(answer.value).toBe('later');
+  }
+};
+
+export const LeavesTheLinkToAboutThisMapWhenItInstalls: Story = {
+  args: INSTALLABLE,
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('link', { name: 'Who sees what' })).not.toBeInTheDocument();
   }
 };

@@ -14,6 +14,7 @@
     readonly releaseHref: string;
     readonly version: string;
     readonly placesDate: Observable<string | undefined>;
+    readonly onInstall?: (() => void) | undefined;
     readonly onImport?: (() => void) | undefined;
     readonly languages: Snippet;
     readonly locale?: string;
@@ -26,6 +27,7 @@
     releaseHref,
     version,
     placesDate,
+    onInstall,
     onImport,
     languages,
     locale = getLocale()
@@ -87,6 +89,13 @@
     <section>
       <h3 class="item-list-heading">{m.about_help()}</h3>
       <ul class="item-list">
+        {#if onInstall !== undefined}
+          <li>
+            <button type="button" class="item" onclick={onInstall}>
+              <span>{m.install_app_on_home_screen()}</span>
+            </button>
+          </li>
+        {/if}
         <li>
           <a class="item" href="https://www.openstreetmap.org/fixthemap" rel="external"><span>{m.about_report()}</span></a>
         </li>

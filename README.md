@@ -32,7 +32,8 @@ The project restarted on 2026-11-15 in this repository; the map, search and rout
 - A button that centres the map on the visitor's position, for now a fake one drawn at build time
 - A click, a long press or Enter on the map that marks the spot and gives its nearest address, for now a fake one, with a link to report a mistake there on OpenStreetMap
 - The view of the map kept in the address, so that a reload or a shared link opens the same place
-- A card that welcomes a first visit, says the map does not track the visitor and links to who sees what, never shown again once acknowledged
+- A card that welcomes a first visit, says the map does not track the visitor and links to who sees what, or offers to install the app where the browser can, never shown again once acknowledged
+- The app installed on the home screen, from the map or « About this map »: the window of the browser where it opens one, the steps to follow on an iPhone or in Firefox, and a reminder after some use, which never insists
 - English and French, at `/` and `/fr`, with a language switcher
 - A banner that suggests the page in the visitor's language, without redirecting
 - A light, a dark or the system theme, kept on the device, for the interface and the map

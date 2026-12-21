@@ -592,7 +592,7 @@
       }
     },
     {
-      "includes": ["playwright.config.ts"],
+      "includes": ["playwright.config.ts", "src/libraries/web-app-manifest/web-app-manifest.ts"],
       "linter": {
         "rules": {
           "style": {

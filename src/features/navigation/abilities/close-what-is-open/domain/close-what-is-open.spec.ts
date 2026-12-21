@@ -1,7 +1,7 @@
-import { EMPTY } from 'rxjs';
+import { EMPTY, from, lastValueFrom, toArray } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { type Closable, closeWhatIsOpen, type Report } from './close-what-is-open';
+import { anythingOpen, type Closable, closeWhatIsOpen, type Report } from './close-what-is-open';
 
 const REPORTS: Readonly<Record<string, Report>> = {
   a: { element: 'about', open: true },
@@ -106,5 +106,18 @@ describe('a step back in the history', () => {
 
   it('closes the element on top again after a step of the app', () => {
     expectClosings({ reports: 'stl', steps: '---x-x' }, '-----l');
+  });
+});
+
+describe('whether anything is open', () => {
+  it('changes with the first element opened and the last one closed', async () => {
+    const reports: readonly Report[] = [
+      { element: 'spot', open: true },
+      { element: 'map menu', open: true },
+      { element: 'spot', open: false },
+      { element: 'map menu', open: false }
+    ];
+
+    expect(await lastValueFrom(anythingOpen(from(reports)).pipe(toArray()))).toEqual([true, false]);
   });
 });

@@ -68,6 +68,16 @@ export const BUILD_TIME_DEPENDENCIES: readonly {
     allowed: ['@basemaps/sprites']
   },
   {
+    name: 'app-icon-dependencies',
+    from: '^src/libraries/app-icon/',
+    allowed: ['sharp']
+  },
+  {
+    name: 'web-app-manifest-dependencies',
+    from: '^src/libraries/web-app-manifest/',
+    allowed: ['@types/web-app-manifest', 'web-app-manifest']
+  },
+  {
     name: 'architecture-docs-dependencies',
     from: '^src/libraries/architecture-docs/',
     allowed: ['yaml']
