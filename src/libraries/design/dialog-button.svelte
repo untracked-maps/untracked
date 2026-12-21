@@ -41,6 +41,12 @@
 
   const shown = (dialog: HTMLDialogElement): void => dialog.showModal();
 
+  const toldIfOpen = (dialog: HTMLDialogElement): void => {
+    if (dialog.open) {
+      closable.onToggle(true);
+    }
+  };
+
   const PHONE = '(width <= 699px) and (orientation: portrait), (width <= 559px)';
 
   const FIELDS = 'input, select, textarea';
@@ -114,6 +120,7 @@
   ontouchcancel={released}
   {@attach closedWhenAsked(closable.closings, closed)}
   {@attach followed(openings, shown)}
+  {@attach toldIfOpen}
   {@attach closedWhenAsked(swipeClosed(swipe, closingDelay), closed)}
 >
   <div class="handle" data-dialog-handle aria-hidden="true"></div>

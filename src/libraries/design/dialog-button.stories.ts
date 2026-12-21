@@ -1,5 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { expect, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import { cdp, commands, page, userEvent as realUser } from 'vitest/browser';
@@ -28,6 +28,8 @@ const heard: string[] = [];
 const closings = new Subject<void>();
 
 const openings = new Subject<void>();
+
+const openAtStart: boolean[] = [];
 
 const closeButton = ({ canvas }: Context): Element => canvas.getByRole('button', { name: 'Close' });
 
@@ -360,6 +362,23 @@ export const OpensItsDialogAsModalWhenAskedTo: Story = {
   play: async ({ canvas }) => {
     openings.next();
     await waitFor(() => expect(canvas.getByRole('dialog').matches(':modal')).toBe(true));
+  }
+};
+
+export const TellsItsDialogIsOpenWhenOpenAsItStarts: Story = {
+  ...MAIN_STORY,
+  args: {
+    ...MAIN_STORY.args,
+    openings: new BehaviorSubject<void>(undefined),
+    closable: {
+      ...NEVER_ASKED,
+      onToggle: (open: boolean): void => {
+        openAtStart.push(open);
+      }
+    }
+  },
+  play: async () => {
+    await waitFor(() => expect(openAtStart).toEqual([true, true]));
   }
 };
 
