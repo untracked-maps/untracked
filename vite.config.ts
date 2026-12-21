@@ -8,6 +8,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
 import { INSTALL_OFFER_BEFORE_START } from '#configuration/installation';
+import { SHARED_TEXT_BEFORE_START } from '#configuration/share';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-path/base-path';
@@ -57,6 +58,7 @@ const config: ViteUserConfig = defineConfig({
       },
       adapter: adapter(),
       prerender: { entries: ['*', ...translatedPages] },
+      serviceWorker: { register: false },
       version: { name: version },
       inlineStyleThreshold: 1024,
       paths: { relative: false, base: kitBasePath(basePath) },
@@ -68,7 +70,8 @@ const config: ViteUserConfig = defineConfig({
             'self',
             sha256(THEME_BEFORE_FIRST_PAINT),
             sha256(WELCOME_BEFORE_FIRST_PAINT),
-            sha256(INSTALL_OFFER_BEFORE_START)
+            sha256(INSTALL_OFFER_BEFORE_START),
+            sha256(SHARED_TEXT_BEFORE_START)
           ],
           'style-src': ['self'],
           'style-src-attr': ['unsafe-hashes', sha256(SVELTEKIT_ANNOUNCER_STYLE)],

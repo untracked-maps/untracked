@@ -1038,6 +1038,8 @@
   "privacy_reviews": "Vos avis restent sur cet appareil\u00a0: rien n’est envoyé. Effacer les données du site dans le navigateur les efface.",
   "privacy_reviews_title": "Vos avis",
   "privacy_sees": "Ce qu’il voit",
+  "privacy_shared": "Pour vous éviter de recopier un lien, l’app installée, sur Android par exemple, reçoit ce que vous lui partagez. Elle le lit sur cet appareil et ne le garde pas ; l’historique du navigateur peut en garder la trace. Un texte à chercher est cherché comme si vous l’aviez tapé. Si vous avez effacé les données du site, rouvrez l’app avant de lui partager un texte : sinon, le site le recevrait.",
+  "privacy_shared_title": "Textes partagés à l’app",
   "privacy_title": "Qui voit quoi",
   "privacy_voice": "Les consignes du guidage sont lues par une voix installée sur votre appareil. L’app n’utilise pas les voix en ligne\u00a0: rien n’est envoyé.",
   "privacy_voice_title": "Voix du guidage",

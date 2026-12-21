@@ -785,6 +785,17 @@ export const TheFieldTakesTheFocusWhenAsked: Story = {
   }
 };
 
+const searchTypings = new Subject<string>();
+
+export const TheFieldTakesTheTextItIsGiven: Story = {
+  args: { typings: searchTypings },
+  play: async () => {
+    const searchField = await screen.findByRole('combobox', { name: 'Search a place, an address' });
+    searchTypings.next('louvre');
+    await waitFor(() => expect(searchField).toHaveValue('louvre'));
+  }
+};
+
 const RESTOS = { name: 'Restos', icon: 'utensils', colour: '#E0862F' };
 
 const SAVED: SearchState = { ...FOUND, saved: new Map([[LOUVRE.id, RESTOS]]) };

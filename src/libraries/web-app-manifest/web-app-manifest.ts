@@ -6,18 +6,26 @@ type App = {
   readonly home: string;
   readonly start: string;
   readonly icon: (file: string) => string;
+  readonly share: (start: string) => object;
+};
+
+type SharedManifest = WebAppManifest & {
+  readonly share_target: object;
 };
 
 const WHITE = '#ffffff';
 
 const LAST_SLASH = /\/$/u;
 
-const webAppManifest = ({ name, lang, home, start, icon }: App): WebAppManifest => ({
+const servedAt = (start: string, home: string): string => (start === home ? home : start.replace(LAST_SLASH, ''));
+
+const webAppManifest = ({ name, lang, home, start, icon, share }: App): SharedManifest => ({
   id: home,
   name,
   short_name: name,
   lang,
-  start_url: start === home ? home : start.replace(LAST_SLASH, ''),
+  start_url: servedAt(start, home),
+  share_target: share(servedAt(start, home)),
   scope: home,
   display: 'standalone',
   background_color: WHITE,

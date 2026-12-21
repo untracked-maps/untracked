@@ -31,6 +31,7 @@ export const TEST_TOOL_PATHS: readonly string[] = TEST_TOOLS.map((name) => `node
 export const ENTRY_POINTS: string[] = [
   '^src/routes/',
   '^src/hooks(?:[.]server)?[.]ts$',
+  '^src/service-worker[.]ts$',
   '^src/libraries/[^/]+/cli[.]ts$',
   '^[^/]+[.]config[.]ts$',
   '^[.]size-limit[.]ts$'

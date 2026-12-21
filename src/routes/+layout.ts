@@ -1,4 +1,4 @@
-import { BehaviorSubject, defer, filter, NEVER, type Observable, of, Subject, share, switchMap } from 'rxjs';
+import { BehaviorSubject, defer, filter, merge, NEVER, type Observable, of, Subject, share, switchMap } from 'rxjs';
 import { INSTALL_OFFER } from '#configuration/installation';
 import { THEME_STORAGE_KEY } from '#configuration/theme';
 import {
@@ -25,6 +25,7 @@ import { getLocale, locales } from '#i18n/runtime';
 import { type Closable as ClosableElement, NEVER_ASKED } from '#libraries/design/closable';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import type { LayoutLoad } from './$types';
 
 type Theme = {
@@ -111,13 +112,17 @@ const installOnThisDevice = (): Install => {
   defer(() =>
     Promise.all([
       import('#features/installation/abilities/install-app/domain/install-app'),
-      import('#features/installation/abilities/install-app/implementation/browser/installation-in-browser')
+      import('#features/installation/abilities/install-app/implementation/browser/installation-in-browser'),
+      import('#features/installation/abilities/receive-share/domain/receive-share'),
+      import('#features/installation/abilities/receive-share/implementation/browser/share-worker-in-browser')
     ])
   )
     .pipe(
-      switchMap(([{ installApp }, { installationInBrowser }]) =>
-        installApp(installationInBrowser(globalThis, INSTALL_OFFER))({ asks })
-      )
+      switchMap(([{ installApp }, { installationInBrowser }, { prepareToReceive }, { shareWorkerInBrowser }]) => {
+        const ports = installationInBrowser(globalThis, INSTALL_OFFER);
+        const prepare = shareWorkerInBrowser(navigator.serviceWorker, resolve('/'));
+        return merge(installApp(ports)({ asks }), prepareToReceive({ ...ports, prepare })());
+      })
     )
     .subscribe(happenings);
   return { installation, happenings, ask: () => asks.next() };

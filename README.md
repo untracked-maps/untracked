@@ -34,6 +34,7 @@ The project restarted on 2026-11-15 in this repository; the map, search and rout
 - The view of the map kept in the address, so that a reload or a shared link opens the same place
 - A card that welcomes a first visit, says the map does not track the visitor and links to who sees what, or offers to install the app where the browser can, never shown again once acknowledged
 - The app installed on the home screen, from the map or « About this map »: the window of the browser where it opens one, the steps to follow on an iPhone or in Firefox, and a reminder after some use, which never insists
+- On Android, the installed app in the « Share » menu of the phone: a shared Google Maps or Apple Maps link opens its place, another text is searched, and the text stays on the device
 - English and French, at `/` and `/fr`, with a language switcher
 - A banner that suggests the page in the visitor's language, without redirecting
 - A light, a dark or the system theme, kept on the device, for the interface and the map

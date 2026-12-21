@@ -699,3 +699,14 @@ export const AskedToFocusItFocusesTheField: Story = {
     await expect(field()).toHaveFocus();
   }
 };
+
+const typings = new Subject<string>();
+
+export const GivenSomeTextItTypesIt: Story = {
+  args: { typings },
+  play: async () => {
+    await waitFor(() => expect(field()).toBeVisible());
+    typings.next('ap');
+    await waitFor(() => expect(field()).toHaveValue('ap'));
+  }
+};

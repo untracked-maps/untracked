@@ -207,3 +207,9 @@ export const SaysWhatTheInvitationToInstallKeeps: Story = {
     ).toBeVisible();
   }
 };
+
+export const SaysWhatHappensToSharedText: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Texts shared to the app' })).toHaveTextContent('reads it on this device');
+  }
+};

@@ -26,5 +26,6 @@
     "vitest.browser-setup.ts",
     ".dependency-cruiser.ts",
     ".dependency-cruiser"
-  ]
+  ],
+  "exclude": ["src/service-worker.ts"]
 }

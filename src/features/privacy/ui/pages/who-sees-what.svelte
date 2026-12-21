@@ -57,6 +57,11 @@
   <p>{m.privacy_installation()}</p>
 </section>
 
+<section aria-labelledby="shared">
+  <h2 id="shared">{m.privacy_shared_title()}</h2>
+  <p>{m.privacy_shared()}</p>
+</section>
+
 <section aria-labelledby="corrections">
   <h2 id="corrections">{m.privacy_corrections_title()}</h2>
   <p>{m.privacy_corrections()}</p>

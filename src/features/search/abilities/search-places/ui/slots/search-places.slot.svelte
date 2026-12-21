@@ -31,6 +31,7 @@
     readonly onOpen?: (open: boolean) => void;
     readonly closings?: Observable<unknown>;
     readonly focusings?: Observable<unknown>;
+    readonly typings?: Observable<string>;
     readonly locale?: string;
     readonly typedHints?: (field: HTMLInputElement) => Observable<string>;
     readonly mark?: Snippet<[SavedList]>;
@@ -51,6 +52,7 @@
     onOpen = (): void => undefined,
     closings = NEVER,
     focusings = NEVER,
+    typings = NEVER,
     locale = getLocale(),
     typedHints = (): Observable<string> => NEVER,
     mark,
@@ -123,6 +125,7 @@
     {onOpen}
     {closings}
     {focusings}
+    {typings}
     {typedHints}
   >
     {#snippet option(place: Found, active: boolean)}
