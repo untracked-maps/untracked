@@ -4,7 +4,7 @@ import type { MyPlace } from '../../domain/show-my-places';
 import type { MyPlacesShown } from './my-places-style';
 
 const myPlacesOverlay =
-  ({ places, open, palette }: MyPlacesShown) =>
+  ({ places, ...drawn }: MyPlacesShown) =>
   (target: MapLibreMap): Observable<never> =>
     places.pipe(
       connect(
@@ -13,7 +13,7 @@ const myPlacesOverlay =
             filter((shown) => shown.length > 0),
             take(1),
             switchMap(() => from(import('./my-places-on-map'))),
-            switchMap(({ drawMyPlaces }) => drawMyPlaces(target, { places: places$, open, palette }))
+            switchMap(({ drawMyPlaces }) => drawMyPlaces(target, { ...drawn, places: places$ }))
           ),
         { connector: () => new ReplaySubject<readonly MyPlace[]>(1) }
       )
