@@ -1307,6 +1307,13 @@ export const OpensTheImportWindowFromItsRow: Story = {
   }
 };
 
+export const OpensTheImportWindowWhenAskedTo: Story = {
+  args: { backup: backupWith(), open: of(false), importOpenings: of(undefined) },
+  play: async () => {
+    await expect(await screen.findByRole('dialog', { name: IMPORT_WINDOW })).toBeVisible();
+  }
+};
+
 export const TellsTheWindowOfImportIsOpen: Story = {
   args: {
     backup: backupWith(),

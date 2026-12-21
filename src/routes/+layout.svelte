@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { BehaviorSubject, merge, Subject } from 'rxjs';
+  import { dateThePlaces } from '#features/about/abilities/date-the-places/domain/date-the-places';
+  import { prerenderedDataset } from '#features/about/abilities/date-the-places/implementation/prerendered/prerendered-dataset';
   import AppLayout from '#features/about/ui/layouts/app.layout.svelte';
-  import About from '#features/about/ui/slots/about.slot.svelte';
   import LanguageLinks from '#features/languages/ui/slots/language-links.slot.svelte';
   import { localizeHref } from '#i18n/runtime';
-  import { version } from '$app/env';
+  import type { Closable } from '#libraries/design/closable';
+  import { browser, version } from '$app/env';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';
@@ -18,20 +21,51 @@
     const subscription = data.closing.closings.subscribe();
     return (): void => subscription.unsubscribe();
   });
+
+  const aboutOpen = new BehaviorSubject(false);
+
+  const aboutLeft = new Subject<void>();
+
+  const aboutClosing = $derived(data.closing.of('about'));
+
+  const aboutClosable: Closable = $derived({
+    onToggle: (open: boolean): void => {
+      aboutClosing.onToggle(open);
+      aboutOpen.next(open);
+    },
+    closings: merge(aboutClosing.closings, aboutLeft)
+  });
+
+  const placesDate = dateThePlaces({
+    dataset: prerenderedDataset((url) => fetch(url), resolve('/data/dataset.json'))
+  })({ opened: aboutOpen });
+
+  const importGoogle = (): void => {
+    aboutLeft.next();
+    data.googleImport.ask();
+  };
 </script>
 
-<AppLayout sheetHeight={$sheetHeight} aboutShown={!$tripShown} aboutClosable={data.closing.of('about')}>
+<AppLayout sheetHeight={$sheetHeight} aboutShown={!$tripShown} {aboutClosable}>
   {@render children()}
 
   {#snippet about()}
-    <About
-      privacyHref={localizeHref(resolve('/(content)/privacy'))}
-      licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}
-      deliveredSourceHref={`https://github.com/untracked-maps/untracked/tree/v${version}`}
-    >
-      {#snippet languages()}
-        <LanguageLinks path={page.url.pathname} />
-      {/snippet}
-    </About>
+    {#if $aboutOpen}
+      {#await import('#features/about/ui/slots/about.slot.svelte') then { default: About }}
+        <About
+          privacyHref={localizeHref(resolve('/(content)/privacy'))}
+          licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}
+          deliveredSourceHref={`https://github.com/untracked-maps/untracked/tree/v${version}`}
+          releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
+          {version}
+          {placesDate}
+          onImport={browser ? importGoogle : undefined}
+        >
+          {#snippet languages()}
+            <LanguageLinks path={page.url.pathname} />
+          {/snippet}
+        </About>
+      {/await}
+    {/if}
   {/snippet}
 </AppLayout>

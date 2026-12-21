@@ -21,8 +21,11 @@
     "OpenMapTiles",
     "OpenStreetMap",
     "ORTHO",
+    "Overture",
     "Takeout",
+    "Transitous",
     "Untracked",
+    "Valhalla",
     "Vélib"
   ]
 }

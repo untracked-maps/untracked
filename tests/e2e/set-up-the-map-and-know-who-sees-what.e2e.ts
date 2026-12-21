@@ -16,6 +16,8 @@ const mapType = (page: Page): Locator => page.getByRole('dialog', { name: 'Map t
 
 const categories = (page: Page): Locator => page.getByRole('dialog', { name: 'Categories' });
 
+const OTHER_SOURCES = /^Other open sources/u;
+
 const aboutButton = (page: Page): Locator => page.getByRole('button', { name: 'About this map' });
 
 journey.use({ colorScheme: 'light' });
@@ -63,6 +65,7 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
 
   await journey.step('reads the texts of the licences from About', async () => {
     await aboutButton(page).click();
+    await about(page).getByRole('button', { name: OTHER_SOURCES }).click();
     await about(page).getByRole('link', { name: 'License texts' }).click();
     await expect(page.locator('body')).toContainText('GNU LESSER GENERAL PUBLIC LICENSE');
   });

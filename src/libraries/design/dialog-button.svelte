@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Subject } from 'rxjs';
+  import { NEVER, type Observable, Subject } from 'rxjs';
   import type { Snippet } from 'svelte';
-  import { type Closable, closedWhenAsked, NEVER_ASKED, toggleTold } from './closable';
+  import { type Closable, closedWhenAsked, followed, NEVER_ASKED, toggleTold } from './closable';
   import CloseButton from './close-button.svelte';
   import { backdropShare, releasedAt, type SwipeEvent, swipeClosed, swipeOf, swipeOffset } from './dialog-swipe';
   import IconButton from './icon-button.svelte';
@@ -13,8 +13,10 @@
     readonly description?: string;
     readonly closeLabel: string;
     readonly icon?: Snippet | undefined;
+    readonly badge?: Snippet | undefined;
     readonly children: Snippet;
     readonly closable?: Closable;
+    readonly openings?: Observable<unknown>;
     readonly trigger?: 'round' | 'inline' | 'none';
     readonly id?: string;
   };
@@ -27,13 +29,17 @@
     description,
     closeLabel,
     icon,
+    badge,
     children,
     closable = NEVER_ASKED,
+    openings = NEVER,
     trigger = 'round',
     id = `${uid}-dialog`
   }: Props = $props();
 
   const closed = (dialog: HTMLDialogElement): void => dialog.close();
+
+  const shown = (dialog: HTMLDialogElement): void => dialog.showModal();
 
   const PHONE = '(width <= 699px) and (orientation: portrait), (width <= 559px)';
 
@@ -107,10 +113,14 @@
   ontouchend={released}
   ontouchcancel={released}
   {@attach closedWhenAsked(closable.closings, closed)}
+  {@attach followed(openings, shown)}
   {@attach closedWhenAsked(swipeClosed(swipe, closingDelay), closed)}
 >
   <div class="handle" data-dialog-handle aria-hidden="true"></div>
-  <div class="heading">
+  <div class={['heading', badge !== undefined && 'badged']}>
+    {#if badge !== undefined}
+      <span class="badge">{@render badge()}</span>
+    {/if}
     <hgroup>
       <h2 id="{uid}-title">{title}</h2>
       {#if description !== undefined}
@@ -186,6 +196,23 @@
   .heading {
     padding-inline-end: calc(2rem + var(--space-2));
     margin-block-end: var(--space-4);
+  }
+
+  .badged {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .badge {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 50%;
   }
 
   .close {

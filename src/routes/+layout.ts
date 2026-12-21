@@ -82,6 +82,16 @@ const tripShown = (): TripShown => {
   return { shown, show: (now) => shown.next(now) };
 };
 
+type GoogleImport = {
+  readonly asked: Observable<void>;
+  readonly ask: () => void;
+};
+
+const googleImport = (): GoogleImport => {
+  const asked = new Subject<void>();
+  return { asked, ask: () => asked.next() };
+};
+
 type Closing = {
   readonly of: (element: Closable) => ClosableElement;
   readonly closings: Observable<Closable>;
@@ -122,7 +132,9 @@ export const load: LayoutLoad = (): {
   readonly sheets: BottomSheets;
   readonly trip: TripShown;
   readonly closing: Closing;
+  readonly googleImport: GoogleImport;
 } => ({
+  googleImport: googleImport(),
   closing: browser ? closingInThisBrowser() : closingWhilePrerendering,
   sheets: bottomSheets(),
   trip: tripShown(),

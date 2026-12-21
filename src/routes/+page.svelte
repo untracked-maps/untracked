@@ -2198,6 +2198,7 @@
         backupClosable={data.closing.of('backup window')}
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
+        importOpenings={data.googleImport.asked}
         {contributionOpenings}
       >
         {#snippet contributions()}

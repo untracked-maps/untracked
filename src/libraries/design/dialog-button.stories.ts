@@ -27,6 +27,8 @@ const heard: string[] = [];
 
 const closings = new Subject<void>();
 
+const openings = new Subject<void>();
+
 const closeButton = ({ canvas }: Context): Element => canvas.getByRole('button', { name: 'Close' });
 
 type Point = readonly [x: number, y: number];
@@ -337,6 +339,27 @@ export const TellsWhenItsDialogCloses: Story = {
   play: async (context) => {
     await closedWithItsButton(context);
     await waitFor(() => expect(toggles).toEqual([true, false]));
+  }
+};
+
+export const ShowsItsBadgeBesideItsTitle: Story = {
+  ...MAIN_STORY,
+  args: {
+    ...MAIN_STORY.args,
+    badge: createRawSnippet(() => ({ render: (): string => '<span role="img" aria-label="Lock">L</span>' }))
+  },
+  play: async (context) => {
+    const dialog = await opened(context);
+    await expect(within(dialog).getByRole('img', { name: 'Lock' })).toBeVisible();
+  }
+};
+
+export const OpensItsDialogAsModalWhenAskedTo: Story = {
+  ...MAIN_STORY,
+  args: { ...MAIN_STORY.args, openings },
+  play: async ({ canvas }) => {
+    openings.next();
+    await waitFor(() => expect(canvas.getByRole('dialog').matches(':modal')).toBe(true));
   }
 };
 
