@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import adapter from '@sveltejs/adapter-static';
@@ -28,6 +28,15 @@ const locales: Locales = JSON.parse(readFileSync('./project.inlang/settings.json
 const urlPatterns = localeUrlPatterns(basePath, locales);
 const { version }: { readonly version: string } = JSON.parse(readFileSync('./package.json', 'utf8'));
 const OUTSIDE_THE_PAGE = -1;
+const pages: readonly string[] = [
+  '',
+  ...readdirSync('./src/routes/(content)', { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => name)
+];
+const translatedPages: `/${string}`[] = locales.locales
+  .filter((locale) => locale !== locales.baseLocale)
+  .flatMap((locale) => pages.map((name): `/${string}` => `/${locale}/${name}`));
 
 const parkPointer: BrowserCommand<[]> = async ({ page }) => {
   await page.mouse.move(OUTSIDE_THE_PAGE, OUTSIDE_THE_PAGE);
@@ -46,6 +55,7 @@ const config: ViteUserConfig = defineConfig({
           !(code === 'a11y_no_noninteractive_tabindex' && SCROLLABLE_REGIONS.some((region) => filename.endsWith(region)))
       },
       adapter: adapter(),
+      prerender: { entries: ['*', ...translatedPages] },
       version: { name: version },
       inlineStyleThreshold: 1024,
       paths: { relative: false, base: kitBasePath(basePath) },
