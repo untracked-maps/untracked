@@ -1,3 +1,9 @@
+# [1.98.0](https://github.com/untracked-maps/untracked/compare/v1.97.0...v1.98.0) (2026-12-21)
+
+### Features
+
+* earn badges and follow them in « Mes contributions » ([72b6671](https://github.com/untracked-maps/untracked/commit/72b66714295189eb01933a363ab0251c122ad4cb))
+
 # [1.97.0](https://github.com/untracked-maps/untracked/compare/v1.96.0...v1.97.0) (2026-12-20)
 
 ### Bug Fixes
