@@ -159,3 +159,42 @@ contributions.
 - Given the visitor gave opening hours 9 times
 - When the visitor gives opening hours
 - Then nothing is new
+
+## Rule: What is to do nearby is the five nearest places within 300 metres missing their opening hours or a review
+
+Only the places around the position dot shown on the map are to do: the
+position is never asked for. A place whose opening hours are expected and
+unknown asks for them, as they earn the most; any other place without a
+review asks for one.
+
+### Scenario: Places around the position dot
+
+- When these places are around the position dot
+  | place | metres | kind  | opening hours | reviews | to do     |
+  | ----- | ------ | ----- | ------------- | ------- | --------- |
+  | A     | 40     | cafe  | unknown       | 0       | hours +5  |
+  | B     | 60     | cafe  | unknown       | 3       | hours +5  |
+  | C     | 80     | cafe  | known         | 0       | review +1 |
+  | D     | 100    | cafe  | known         | 2       | nothing   |
+  | E     | 120    | bench | unknown       | 0       | review +1 |
+  | F     | 140    | cafe  | known         | 0       | review +1 |
+  | G     | 160    | cafe  | known         | 0       | nothing   |
+  | H     | 320    | cafe  | unknown       | 0       | nothing   |
+- Then each place is to do as written
+
+### Scenario: No position dot
+
+- When no position dot is shown
+- Then nothing is to do nearby
+
+## Rule: The visitor's reviews are the places they still review, each with its rating
+
+### Scenario: A review removed
+
+- Given the visitor reviewed these places
+  | place | rating |
+  | ----- | ------ |
+  | A     | 4      |
+  | B     | 5      |
+- When the visitor removes the review of B
+- Then the visitor's reviews are A rated 4

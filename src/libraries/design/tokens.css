@@ -21,6 +21,7 @@
   --closed: light-dark(rgb(197 34 31), rgb(255 107 97));
   --disrupted: light-dark(rgb(178 89 0), rgb(255 166 77));
   --exit: rgb(46 139 87);
+  --reviewed: rgb(201 130 15);
   --grip: light-dark(rgb(216 216 220), rgb(74 79 87));
   --accent: light-dark(rgb(42 91 215), rgb(107 155 255));
   --accent-strong: light-dark(rgb(42 91 215), rgb(58 111 224));

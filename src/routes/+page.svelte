@@ -142,6 +142,8 @@
   import type { Kind } from '#features/places/abilities/earn-points/domain/counted';
   import type { Contribution, Earned, Gain } from '#features/places/abilities/earn-points/domain/earn-points';
   import type { Contributions } from '#features/places/abilities/earn-points/domain/my-contributions';
+  import type { RatedPlace } from '#features/places/abilities/earn-points/domain/my-reviews';
+  import type { ToDo } from '#features/places/abilities/earn-points/domain/to-do-nearby';
   import { type Glance, glanceAtPlace } from '#features/places/abilities/glance-at-place/domain/glance-at-place';
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
@@ -1803,6 +1805,97 @@
     )
   );
 
+  const nearbyModules = $derived(
+    contributionOpenings.pipe(
+      take(1),
+      switchMap(() =>
+        Promise.all([
+          import('#features/places/abilities/earn-points/domain/to-do-nearby'),
+          import('#features/places/abilities/earn-points/domain/my-reviews'),
+          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews'),
+          import('#features/places/abilities/review-place/implementation/browser/device-reviews'),
+          import('#features/places/abilities/earn-points/implementation/prerendered/tagged-places')
+        ])
+      ),
+      shareReplay(1)
+    )
+  );
+
+  const toDoShown: Observable<readonly ToDo[] | undefined> = $derived(
+    nearbyModules.pipe(
+      switchMap(([{ toDoNearby }, , { fakeReviews }, { deviceReviews }, { taggedPlaces }]) => {
+        const loadReviews = fakeReviews({
+          now,
+          failingAt: [],
+          yours: deviceReviews(browser ? indexedDB : undefined).yours
+        });
+        return toDoNearby({
+          places: taggedPlaces(data.places.known),
+          reviewed: ({ id, kind, coordinates }) =>
+            loadReviews({ id, coordinates, ...(kind === undefined ? {} : { kind }) }).pipe(
+              map(({ aggregateRating }) => aggregateRating.reviewCount > 0)
+            )
+        })({ positions: position, changes: gains });
+      }),
+      startWith(undefined),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const reviewsShown: Observable<readonly RatedPlace[]> = $derived(
+    nearbyModules.pipe(
+      switchMap(([, { myReviews }, , { deviceReviews }, { taggedPlaces }]) =>
+        myReviews({
+          places: taggedPlaces(data.places.known),
+          keptRatings: () =>
+            deviceReviews(browser ? indexedDB : undefined)
+              .kept()
+              .pipe(map((kept) => kept.map(({ id, review }) => ({ place: id, rating: review.reviewRating.ratingValue }))))
+        })({ changes: reviewing })
+      ),
+      startWith([]),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const REVIEWED_LOOK = { icon: 'star', colour: '#C9820F' } as const;
+
+  const reviewsAsked = new Subject<boolean>();
+
+  const reviewsWanted: Observable<boolean> = $derived(
+    merge(reviewsAsked, contributionOpenings.pipe(map(() => false))).pipe(
+      startWith(false),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const reviewsOnMap: Observable<readonly RatedPlace[]> = $derived(
+    combineLatest([reviewsWanted, myPlacesOpen, reviewsShown]).pipe(
+      map(([wanted, open, rated]) => (wanted && open ? rated : []))
+    )
+  );
+
+  const reviewedOnMap: Observable<readonly MyPlace[]> = $derived(
+    reviewsOnMap.pipe(
+      map((rated) =>
+        rated.map(({ place: { id, name, coordinates } }) => ({ id, name, coordinates, listId: 'reviews', ...REVIEWED_LOOK }))
+      )
+    )
+  );
+
+  const drawnOnMap: Observable<readonly MyPlace[]> = $derived(
+    combineLatest([myPlacesOnMap, reviewedOnMap]).pipe(map(([mine, reviewed]) => [...mine, ...reviewed]))
+  );
+
+  const reviewsFramed: Observable<readonly [Coordinates, ...Coordinates[]]> = $derived(
+    reviewsWanted.pipe(
+      filter(Boolean),
+      switchMap(() => reviewsOnMap.pipe(take(1))),
+      map((rated) => rated.map(({ place }) => place.coordinates)),
+      filter((framed): framed is [Coordinates, ...Coordinates[]] => framed.length > 0)
+    )
+  );
+
   const seeBadges = (): void => {
     data.places.close();
     openMyPlaces();
@@ -2115,15 +2208,31 @@
           {/await}
         {/snippet}
         {#snippet contributionsScreen()}
-          {#await import(
-            '#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte'
-          ) then { default: MyContributions }}
-            <MyContributions
-              contributions={contributionsShown}
-              colour={shownColour}
-              onChoose={(colour: Colour): void => colourChoices.next(colour)}
-            />
-          {/await}
+          {#if $reviewsWanted}
+            {#await import(
+              '#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte'
+            ) then { default: MyReviews }}
+              <MyReviews
+                reviews={reviewsShown}
+                onBack={(): void => reviewsAsked.next(false)}
+                onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
+              />
+            {/await}
+          {:else}
+            {#await import(
+              '#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte'
+            ) then { default: MyContributions }}
+              <MyContributions
+                contributions={contributionsShown}
+                colour={shownColour}
+                onChoose={(colour: Colour): void => colourChoices.next(colour)}
+                toDo={toDoShown}
+                reviews={reviewsShown}
+                onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
+                onSeeReviews={(): void => reviewsAsked.next(true)}
+              />
+            {/await}
+          {/if}
         {/snippet}
         {#snippet shortcuts()}
           <ShortcutRow
@@ -2426,9 +2535,10 @@
         (): Observable<unknown> => openingView,
         kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
-          places: myPlacesOnMap,
+          places: drawnOnMap,
           open: openPlaceId,
-          palette: data.theme.colourScheme
+          palette: data.theme.colourScheme,
+          looks: [REVIEWED_LOOK]
         }),
         hiddenLayersOverlay(otherPlacesHidden(kindOnMap), [STATION_LAYER]),
         dimmedLayersOverlay(directing, [...PLACE_DOTS_LAYERS, STATION_LAYER]),
@@ -2438,7 +2548,7 @@
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
           viewsOpened: viewsShared,
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),

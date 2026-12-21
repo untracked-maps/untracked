@@ -191,3 +191,9 @@ export const SaysThePositionIsNotKeptForTheBonus: Story = {
     await expect(within(canvas.getByRole('region', { name: 'Your points' })).getByText(POSITION_NOT_KEPT)).toBeVisible();
   }
 };
+
+export const SaysTheToDoNearbyStaysOnTheDevice: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Your points' })).toHaveTextContent('you” is made on this device');
+  }
+};

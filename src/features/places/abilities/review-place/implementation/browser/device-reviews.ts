@@ -9,8 +9,14 @@ import {
   type Review
 } from '../../domain/review-place';
 
+type KeptReview = {
+  readonly id: string;
+  readonly review: Review;
+};
+
 type DeviceReviews = {
   readonly yours: (id: string) => Observable<Review | undefined>;
+  readonly kept: () => Observable<readonly KeptReview[]>;
   readonly publishReview: PublishReview;
   readonly removeReview: RemoveReview;
 };
@@ -91,14 +97,37 @@ const doneIn = <Answer>(
         })
       );
 
+const keptOf = (keys: readonly IDBValidKey[], values: readonly unknown[]): readonly KeptReview[] =>
+  keys.flatMap((id, index) => {
+    const review = reviewOf(values[index]);
+    return typeof id === 'string' && review !== undefined ? [{ id, review }] : [];
+  });
+
+const everyReviewIn = (factory: IDBFactory | undefined): Observable<readonly KeptReview[]> =>
+  factory === undefined
+    ? of([])
+    : databaseOf(factory).pipe(
+        switchMap((database) => {
+          const transaction = database.transaction(STORE, 'readonly');
+          const store = transaction.objectStore(STORE);
+          const keys = store.getAllKeys();
+          return completed(transaction, store.getAll()).pipe(
+            map((values) => keptOf(keys.result, values)),
+            finalize(() => database.close())
+          );
+        }),
+        catchError(() => of([]))
+      );
+
 const deviceReviews = (factory: IDBFactory | undefined): DeviceReviews => ({
   yours: (id) =>
     doneIn<unknown>(factory, 'readonly', (store) => store.get(id)).pipe(
       map(reviewOf),
       catchError(() => of(undefined))
     ),
+  kept: () => everyReviewIn(factory),
   publishReview: (id, review) => doneIn(factory, 'readwrite', (store) => store.put(review, id)),
   removeReview: (id) => doneIn(factory, 'readwrite', (store) => store.delete(id))
 });
 
-export { deviceReviews };
+export { deviceReviews, type KeptReview };
