@@ -1379,6 +1379,7 @@
   "shortcuts_type_work": "Tapez l’adresse de votre travail",
   "shortcuts_work": "Travail",
   "shortcuts_work_taken_out": "Travail retiré",
+  "show_transit_lines_none_here": "Aucune ligne de transports à afficher ici pour le moment.",
   "station_all_exits": "Toutes les sorties ({count})",
   "station_at_platform": "à quai",
   "station_departures": "Prochains passages",

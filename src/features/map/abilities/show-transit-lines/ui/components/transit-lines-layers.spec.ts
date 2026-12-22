@@ -1,6 +1,7 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, it } from 'vitest';
 import type { TransitLine } from '../../domain/show-transit-lines';
+import { badgePictures } from './badge-pictures';
 import { transitLinesLayers } from './transit-lines-layers';
 import { loadTransitLinesLayers } from './transit-lines-overlay';
 
@@ -9,9 +10,9 @@ const PATH = [
   [2.4485, 48.8445]
 ] as const;
 
-const METRO_1: TransitLine = { mode: 'metro', colour: '#ffcd00', path: PATH };
+const METRO_1: TransitLine = { mode: 'metro', number: '1', colour: '#ffcd00', path: PATH };
 
-const TER: TransitLine = { mode: 'train', colour: undefined, path: PATH };
+const TER: TransitLine = { mode: 'train', number: undefined, colour: undefined, path: PATH };
 
 const sourcesOf = (lines: readonly TransitLine[]): unknown => transitLinesLayers(lines).sources;
 
@@ -26,19 +27,38 @@ describe('transit lines layers', () => {
     });
   });
 
-  it('tell the mode and the official colour of each line', () => {
+  it('tell the mode, the official colour and the number of each line, with a legible ink', () => {
     expect(sourcesOf([METRO_1])).toHaveProperty(['idfm-transit-lines', 'data', 'features', 0, 'properties'], {
       mode: 'metro',
-      colour: '#ffcd00'
+      colour: '#ffcd00',
+      number: '1',
+      ink: '#000000'
     });
   });
 
-  it('leave the colour of a line without an official colour to the style', () => {
-    expect(sourcesOf([TER])).not.toHaveProperty(['idfm-transit-lines', 'data', 'features', 0, 'properties', 'colour']);
+  it('draw a line without an official colour nor a number in grey, without a badge', () => {
+    expect(sourcesOf([TER])).toHaveProperty(['idfm-transit-lines', 'data', 'features', 0, 'properties'], {
+      mode: 'train',
+      colour: '#8c9096'
+    });
   });
 
-  it('tell the mode of a line without an official colour', () => {
-    expect(sourcesOf([TER])).toHaveProperty(['idfm-transit-lines', 'data', 'features', 0, 'properties', 'mode'], 'train');
+  it('count the badges of the RER D, whose tracks other lines share, from the other end', () => {
+    expect(sourcesOf([{ ...METRO_1, mode: 'rer', number: 'D' }])).toHaveProperty(
+      ['idfm-transit-lines', 'data', 'features', 0, 'geometry', 'coordinates'],
+      METRO_1.path.toReversed()
+    );
+  });
+
+  it('write the number in white on a dark colour', () => {
+    expect(sourcesOf([{ ...METRO_1, colour: '#00643c' }])).toHaveProperty(
+      ['idfm-transit-lines', 'data', 'features', 0, 'properties', 'ink'],
+      '#ffffff'
+    );
+  });
+
+  it('come with the pictures of the badges', () => {
+    expect(transitLinesLayers([]).pictures).toStrictEqual(badgePictures());
   });
 
   it('make a GeoJSON feature collection', () => {

@@ -6,6 +6,8 @@ const ONLY_ITS_OWN_SCRIPTS = /script-src 'self' 'sha256-/u;
 const ONLY_DECLARED_SERVICES =
   /connect-src 'self' https:\/\/tiles[.]openfreemap[.]org https:\/\/data[.]geopf[.]fr https:\/\/data[.]iledefrance-mobilites[.]fr(?:;|$)/u;
 
+const SEEN_FROM_FARTHER = /#map=13[.]5\//u;
+
 const DARK_SURFACE = 'rgb(28, 31, 36)';
 
 const ROW_WITH_BAKERIES = /My places\s*Restaurants\s*Cafés\s*Metro\s*Pharmacies\s*Bakeries/u;
@@ -42,6 +44,8 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
   await journey.step('shows the transit lines instead', async () => {
     await mapType(page).getByRole('radio', { name: 'Transit' }).check();
     await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).not.toBeChecked();
+    await expect(page.getByText('No transit lines to show here right now.')).toBeVisible();
+    await expect(page).toHaveURL(SEEN_FROM_FARTHER);
   });
 
   await journey.step('chooses the dark theme', async () => {

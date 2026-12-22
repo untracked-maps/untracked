@@ -5,7 +5,7 @@ type FetchFile = (url: string) => Promise<Response>;
 type Position = TransitLine['path'][number];
 
 const IDFM_TRANSIT_LINES =
-  'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/traces-du-reseau-ferre-idf/exports/geojson?select=geo_shape,mode,colourweb_hexa';
+  'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/traces-du-reseau-ferre-idf/exports/geojson?select=geo_shape,mode,colourweb_hexa,res_com';
 
 const MODES: ReadonlyMap<unknown, TransitMode> = new Map([
   ['METRO', 'metro'],
@@ -16,6 +16,8 @@ const MODES: ReadonlyMap<unknown, TransitMode> = new Map([
 ]);
 
 const WEB_COLOUR = /^[0-9a-f]{6}$/iu;
+
+const NUMBERED_LINE = /^(?:METRO|RER|TRAIN|(?<tram>T)RAM) (?<number>\w+)$/u;
 
 const isPosition = (value: unknown): value is Position =>
   Array.isArray(value) && typeof value[0] === 'number' && typeof value[1] === 'number';
@@ -33,8 +35,14 @@ const pathOf = (geometry: unknown): readonly Position[] =>
 const colourOf = (colour: unknown): string | undefined =>
   typeof colour === 'string' && WEB_COLOUR.test(colour) ? `#${colour}` : undefined;
 
+const numberOf = (name: unknown): string | undefined => {
+  const { tram = '', number } = (typeof name === 'string' ? NUMBERED_LINE.exec(name)?.groups : undefined) ?? {};
+  return number === undefined ? undefined : `${tram}${number}`;
+};
+
 const lineOf = (properties: object, path: readonly Position[]): TransitLine => ({
   mode: MODES.get(Reflect.get(properties, 'mode')) ?? 'other',
+  number: numberOf(Reflect.get(properties, 'res_com')),
   colour: colourOf(Reflect.get(properties, 'colourweb_hexa')),
   path
 });

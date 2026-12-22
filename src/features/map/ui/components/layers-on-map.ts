@@ -1,10 +1,19 @@
-import type { LayerSpecification, Map as MapLibreMap, SourceSpecification, StyleSpecification } from 'maplibre-gl';
+import type {
+  LayerSpecification,
+  Map as MapLibreMap,
+  SourceSpecification,
+  StyleImageInterface,
+  StyleSpecification
+} from 'maplibre-gl';
 import { defer, EMPTY, Observable, switchMap } from 'rxjs';
 
 type MapLayers = {
   readonly sources: Readonly<Record<string, SourceSpecification>>;
   readonly layers: readonly LayerSpecification[];
+  readonly pictures?: Readonly<Record<string, Pick<StyleImageInterface, 'width' | 'height' | 'data'>>>;
 };
+
+const DRAWN_HERE = { underLabels: true };
 
 const loadedStyle = (map: MapLibreMap): StyleSpecification | undefined => {
   const style: StyleSpecification | undefined = map.getStyle();
@@ -12,12 +21,17 @@ const loadedStyle = (map: MapLibreMap): StyleSpecification | undefined => {
 };
 
 const firstAbove = ({ layers }: StyleSpecification, keptAbove: string | undefined): string | undefined =>
-  layers.find(({ id, type }) => type === 'symbol' || id === keptAbove)?.id;
+  layers.find(({ id, type, metadata }) => (type === 'symbol' && metadata === undefined) || id === keptAbove)?.id;
 
-const addMissing = (map: MapLibreMap, { sources, layers }: MapLayers, above: string | undefined): MapLibreMap =>
+const addPictures = (map: MapLibreMap, pictures: MapLayers['pictures']): MapLibreMap =>
+  Object.entries(pictures ?? {})
+    .filter(([id]) => !map.hasImage(id))
+    .reduce((drawn, [id, picture]) => drawn.addImage(id, picture, { sdf: true }), map);
+
+const addMissing = (map: MapLibreMap, { sources, layers, pictures }: MapLayers, above: string | undefined): MapLibreMap =>
   layers.reduce(
-    (drawn, layer) => drawn.addLayer(layer, above),
-    Object.entries(sources).reduce((drawn, [id, source]) => drawn.addSource(id, source), map)
+    (drawn, layer) => drawn.addLayer({ ...layer, metadata: DRAWN_HERE }, above),
+    Object.entries(sources).reduce((drawn, [id, source]) => drawn.addSource(id, source), addPictures(map, pictures))
   );
 
 const removeAll = (map: MapLibreMap, { sources, layers }: MapLayers): MapLibreMap =>

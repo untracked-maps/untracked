@@ -1342,6 +1342,7 @@
   "shortcuts_type_work": "Type your work address",
   "shortcuts_work": "Work",
   "shortcuts_work_taken_out": "Work removed",
+  "show_transit_lines_none_here": "No transit lines to show here right now.",
   "station_all_exits": "All exits ({count})",
   "station_at_platform": "at platform",
   "station_departures": "Next departures",
