@@ -56,6 +56,7 @@ journey('a visitor wants to explore what is around them', async ({ page }) => {
     await page.getByRole('button', { name: DIRECTIONS_WITH_TIME }).click();
     await expect(page.getByRole('tab', { name: WALK_TIME })).toBeVisible();
     await expect(page).toHaveURL(TRIP_FROM_POSITION);
+    await expect(page.getByRole('link', { name: 'OpenFreeMap' })).toBeInViewport({ ratio: 1 });
     await page.keyboard.press('Escape');
     await expect(page.getByRole('tab', { name: WALK_TIME })).toBeHidden();
     await expect(page.getByRole('heading', { name: NOEL })).toBeVisible();
