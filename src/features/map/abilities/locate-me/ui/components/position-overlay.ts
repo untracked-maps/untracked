@@ -10,7 +10,7 @@ type FollowedView = Followed['view'];
 const MOVES: Readonly<Record<Followed['move'], (map: MapLibreMap, camera: CameraOptions) => unknown>> = {
   flight: (map, camera) => map.flyTo(camera),
   jump: (map, camera) => map.jumpTo(camera),
-  glide: (map, camera) => map.easeTo(camera)
+  glide: (map, camera) => (map.isZooming() ? map : map.easeTo(camera))
 };
 
 const cameraOf = ({ center, zoom, bearing }: FollowedView): CameraOptions => ({
