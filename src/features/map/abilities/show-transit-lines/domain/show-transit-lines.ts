@@ -4,6 +4,7 @@ type TransitMode = 'metro' | 'rer' | 'train' | 'tram' | 'other';
 
 type TransitLine = {
   readonly mode: TransitMode;
+  readonly number: string | undefined;
   readonly colour: string | undefined;
   readonly path: readonly (readonly [longitude: number, latitude: number])[];
 };
@@ -25,7 +26,7 @@ const showTransitLines = ({
   return () =>
     shownTransitLines().pipe(
       distinctUntilChanged(),
-      switchMap((shown: boolean) => (shown ? lines$.pipe(catchError(() => of(undefined))) : of(undefined)))
+      switchMap((shown: boolean) => (shown ? lines$.pipe(catchError(() => of([]))) : of(undefined)))
     );
 };
 

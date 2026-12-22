@@ -6,6 +6,7 @@ const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => e
 
 const METRO_1: TransitLine = {
   mode: 'metro',
+  number: '1',
   colour: '#ffbe00',
   path: [
     [2.2389, 48.8918],
@@ -80,7 +81,7 @@ describe('show transit lines', () => {
         loadTransitLines: () => cold<readonly TransitLine[]>('#')
       })();
 
-      expectObservable(lines$).toBe('n', { n: undefined });
+      expectObservable(lines$).toBe('n', { n: [] });
     });
   });
 

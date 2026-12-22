@@ -60,6 +60,7 @@
   import type { Mode } from '#features/directions/domain/mode';
   import { isWayToInstall } from '#features/installation/abilities/install-app/domain/way';
   import LanguageSuggestion from '#features/languages/abilities/suggest-language/ui/slots/language-suggestion.slot.svelte';
+  import type { Basemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
   import BasemapSwitcher from '#features/map/abilities/choose-basemap/ui/slots/basemap-switcher.slot.svelte';
   import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';
   import MapCredit from '#features/map/abilities/credit-map/ui/slots/map-credit.slot.svelte';
@@ -94,6 +95,7 @@
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
   import MapCanvas from '#features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte';
   import ZoomButtons from '#features/map/abilities/show-map/ui/slots/zoom-buttons.slot.svelte';
+  import { chooseTransitLines } from '#features/map/abilities/show-transit-lines/domain/choose-transit-lines';
   import { loadTransitLinesLayers } from '#features/map/abilities/show-transit-lines/ui/components/transit-lines-overlay';
   import { layersOverlay } from '#features/map/ui/components/layers-on-map';
   import MapPage from '#features/map/ui/pages/map.svelte';
@@ -371,6 +373,20 @@
   const pinsShared = new Subject<FramedView['at']>();
 
   const viewsShared = new Subject<FramedView>();
+
+  const basemapChoices = new Subject<Basemap>();
+
+  const chooseBasemap = (chosen: Basemap): void => {
+    layers.basemap.keep(chosen);
+    basemapChoices.next(chosen);
+  };
+
+  const transitLinesChosen = $derived(
+    chooseTransitLines({ linesOnMap: () => layers.transitLinesOnMap })({
+      chosen: basemapChoices.pipe(map((chosen) => chosen === 'transit')),
+      view: views
+    })
+  );
 
   const mapLink = readMapLink({ loadLinkFinder: lazyLinkFinder(() => data.search.loadPlaces()) })({
     query: searchQueries,
@@ -1483,6 +1499,7 @@
       myPlacesOpen.pipe(tap(data.closing.of('my places').onToggle)),
       districtSheetState.pipe(tap(({ status }) => data.closing.of('district').onToggle(status === 'open'))),
       data.links.followed,
+      transitLinesChosen.noLinesHere.pipe(tap(() => data.notices.tell({ text: m.show_transit_lines_none_here() }))),
       data.hours.preloaded(views),
       position,
       howWasIt,
@@ -2734,7 +2751,7 @@
         stationExitsOverlay(data.station.view, data.station.touched),
         framingOverlay({
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
-          viewsOpened: viewsShared,
+          viewsOpened: merge(viewsShared, transitLinesChosen.overviews),
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
@@ -2833,7 +2850,7 @@
     {#if !$guiding}
       <LayersMenu closable={data.closing.of('map menu')}>
         {#snippet basemap()}
-          <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={layers.basemap.keep} />
+          <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={chooseBasemap} />
         {/snippet}
         {#snippet myPlaces()}
           <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />

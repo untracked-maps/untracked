@@ -5,7 +5,7 @@ import { idfmTransitLines } from './idfm-transit-lines';
 import { transitLinesFrom } from './transit-lines-file';
 
 const EXPORT_URL =
-  'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/traces-du-reseau-ferre-idf/exports/geojson?select=geo_shape,mode,colourweb_hexa';
+  'https://data.iledefrance-mobilites.fr/api/explore/v2.1/catalog/datasets/traces-du-reseau-ferre-idf/exports/geojson?select=geo_shape,mode,colourweb_hexa,res_com';
 
 const PATH = [
   [2.2389, 48.8918],
@@ -30,10 +30,12 @@ const linesFrom = (body: unknown, status?: number): Promise<readonly TransitLine
 
 const COLOUR = 'colourweb_hexa';
 
+const NAME = 'res_com';
+
 describe('transit lines of Île-de-France Mobilités', () => {
   it('turns a metro trace into a metro line in its official colour', async () => {
     expect(await linesFrom(exportOf(trace({ mode: 'METRO', [COLOUR]: 'ffcd00' })))).toStrictEqual([
-      { mode: 'metro', colour: '#ffcd00', path: PATH }
+      { mode: 'metro', number: undefined, colour: '#ffcd00', path: PATH }
     ]);
   });
 
@@ -68,6 +70,26 @@ describe('transit lines of Île-de-France Mobilités', () => {
   it('leaves to the map a colour longer than a web colour', async () => {
     expect((await linesFrom(exportOf(trace({ [COLOUR]: 'ffcd00a' }))))[0]?.colour).toBeUndefined();
   });
+});
+
+describe('transit lines of Île-de-France Mobilités, by their number', () => {
+  it.each([
+    ['METRO 6', '6'],
+    ['METRO 3bis', '3bis'],
+    ['RER A', 'A'],
+    ['TRAIN H', 'H'],
+    ['TRAM 3a', 'T3a'],
+    ['TRAM 11', 'T11']
+  ])('reads the number of %s as %s', async (name, number) => {
+    expect((await linesFrom(exportOf(trace({ [NAME]: name }))))[0]?.number).toBe(number);
+  });
+
+  it.each([['TER CENTRE-VDL'], ['TER'], ['CDGVAL'], ['CABLE 1'], ['LE METRO 6'], ['TRAIN H ET K'], [null]])(
+    'gives no number to %s',
+    async (name) => {
+      expect((await linesFrom(exportOf(trace({ [NAME]: name }))))[0]?.number).toBeUndefined();
+    }
+  );
 });
 
 describe('transit lines of Île-de-France Mobilités, from their traces', () => {
