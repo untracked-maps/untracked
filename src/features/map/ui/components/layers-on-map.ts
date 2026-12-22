@@ -11,15 +11,14 @@ const loadedStyle = (map: MapLibreMap): StyleSpecification | undefined => {
   return style;
 };
 
-const firstLabelOf = ({ layers }: StyleSpecification): string | undefined => layers.find(({ type }) => type === 'symbol')?.id;
+const firstAbove = ({ layers }: StyleSpecification, keptAbove: string | undefined): string | undefined =>
+  layers.find(({ id, type }) => type === 'symbol' || id === keptAbove)?.id;
 
-const addMissing = (map: MapLibreMap, { sources, layers }: MapLayers, style: StyleSpecification): MapLibreMap => {
-  const firstLabel = firstLabelOf(style);
-  return layers.reduce(
-    (drawn, layer) => drawn.addLayer(layer, firstLabel),
+const addMissing = (map: MapLibreMap, { sources, layers }: MapLayers, above: string | undefined): MapLibreMap =>
+  layers.reduce(
+    (drawn, layer) => drawn.addLayer(layer, above),
     Object.entries(sources).reduce((drawn, [id, source]) => drawn.addSource(id, source), map)
   );
-};
 
 const removeAll = (map: MapLibreMap, { sources, layers }: MapLayers): MapLibreMap =>
   Object.keys(sources)
@@ -29,12 +28,12 @@ const removeAll = (map: MapLibreMap, { sources, layers }: MapLayers): MapLibreMa
       layers.filter(({ id }) => map.getLayer(id) !== undefined).reduce((cleared, { id }) => cleared.removeLayer(id), map)
     );
 
-const layersOnMap = (map: MapLibreMap, drawn: MapLayers): Observable<never> =>
+const layersOnMap = (map: MapLibreMap, drawn: MapLayers, keptAbove: string | undefined): Observable<never> =>
   new Observable<never>(() => {
     const draw = (): void => {
       const style = loadedStyle(map);
       if (style !== undefined) {
-        addMissing(map, drawn, style);
+        addMissing(map, drawn, firstAbove(style, keptAbove));
       }
     };
     draw();
@@ -46,11 +45,13 @@ const layersOnMap = (map: MapLibreMap, drawn: MapLayers): Observable<never> =>
   });
 
 const layersOverlay =
-  <Drawn>(drawn$: Observable<Drawn | undefined>, layersOf: (drawn: Drawn) => Promise<MapLayers>) =>
+  <Drawn>(drawn$: Observable<Drawn | undefined>, layersOf: (drawn: Drawn) => Promise<MapLayers>, keptAbove?: string) =>
   (map: MapLibreMap): Observable<never> =>
     drawn$.pipe(
       switchMap((drawn) =>
-        drawn === undefined ? EMPTY : defer(() => layersOf(drawn)).pipe(switchMap((layers) => layersOnMap(map, layers)))
+        drawn === undefined
+          ? EMPTY
+          : defer(() => layersOf(drawn)).pipe(switchMap((layers) => layersOnMap(map, layers, keptAbove)))
       )
     );
 

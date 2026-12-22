@@ -50,7 +50,7 @@
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
   import type { Follow } from '#features/directions/abilities/find-route/ui/components/guidance.presenter';
-  import { routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
+  import { OTHER_ROUTE_LAYER, routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
   import { loadRouteLayers } from '#features/directions/abilities/find-route/ui/components/route-overlay';
   import type { Voice } from '#features/directions/abilities/speak-guidance/domain/speak-guidance';
@@ -2743,8 +2743,8 @@
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
         zoomOverlay(zooms),
-        layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers),
-        layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers),
+        layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),
+        layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers, OTHER_ROUTE_LAYER),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
         guidanceOnMap,
