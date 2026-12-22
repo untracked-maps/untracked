@@ -101,6 +101,38 @@ describe('layers overlay', () => {
   });
 });
 
+describe('layers overlay, with a layer kept above', () => {
+  const Route: MapLayers = { sources: DRAWN.sources, layers: [{ id: 'route', type: 'line', source: 'lines' }] };
+
+  const drawnAfterTheRoute = async (map: MapLibreMap): Promise<void> => {
+    layersOverlay(of(true), async () => Route)(map).subscribe();
+    await settled();
+    const transit = {
+      sources: { transit: { type: 'geojson', data: NO_FEATURES } },
+      layers: [{ id: 'transit', type: 'line', source: 'transit' }]
+    } as const;
+    layersOverlay(of(true), async () => transit, 'route')(map).subscribe();
+    await settled();
+  };
+
+  it('draws its layers under it, though they come after it', async () => {
+    const map = await loadedMap();
+
+    await drawnAfterTheRoute(map);
+
+    expect(layerIds(map)).toStrictEqual(['land', 'transit', 'route', 'labels']);
+  });
+
+  it('draws its layers under it again when the map changes its style', async () => {
+    const map = await loadedMap();
+    await drawnAfterTheRoute(map);
+
+    await restyle(map);
+
+    expect(layerIds(map)).toStrictEqual(['water', 'land', 'transit', 'route', 'labels']);
+  });
+});
+
 describe('layers overlay, once it stops', () => {
   it('removes its layers once it stops', async () => {
     const map = await loadedMap();
