@@ -1,3 +1,9 @@
+# [1.103.0](https://github.com/untracked-maps/untracked/compare/v1.102.0...v1.103.0) (2026-12-22)
+
+### Features
+
+* move to a new version of the app without losing anything open ([2f7688c](https://github.com/untracked-maps/untracked/commit/2f7688cb85623c80b6f2571af5a320fe8869c5c0)), closes [#465](https://github.com/untracked-maps/untracked/issues/465)
+
 # [1.102.0](https://github.com/untracked-maps/untracked/compare/v1.101.0...v1.102.0) (2026-12-21)
 
 ### Features
