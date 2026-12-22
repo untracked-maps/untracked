@@ -14,6 +14,9 @@ const policy = (page: Page): Locator => page.locator('meta[http-equiv="content-s
 
 const mapType = (page: Page): Locator => page.getByRole('dialog', { name: 'Map type' });
 
+const hiddenHeight = (menu: Locator): Promise<number> =>
+  menu.locator('[data-menu-panel]').evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight);
+
 const categories = (page: Page): Locator => page.getByRole('dialog', { name: 'Categories' });
 
 const OTHER_SOURCES = /^Other open sources/u;
@@ -36,9 +39,9 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).toBeChecked();
   });
 
-  await journey.step('shows the transit lines', async () => {
-    await mapType(page).getByRole('checkbox', { name: 'Transit lines' }).check();
-    await expect(mapType(page).getByRole('checkbox', { name: 'Transit lines' })).toBeChecked();
+  await journey.step('shows the transit lines instead', async () => {
+    await mapType(page).getByRole('radio', { name: 'Transit' }).check();
+    await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).not.toBeChecked();
   });
 
   await journey.step('chooses the dark theme', async () => {
@@ -59,7 +62,13 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await page.reload();
     await expect(page.getByRole('button', { name: 'Bakeries' })).toBeVisible();
     await page.getByRole('button', { name: 'Map type' }).click();
-    await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).toBeChecked();
+    await expect(mapType(page).getByRole('radio', { name: 'Transit' })).toBeChecked();
+  });
+
+  await journey.step('sees the whole menu on a low screen', async () => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await expect.poll(() => hiddenHeight(mapType(page))).toBe(0);
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.keyboard.press('Escape');
   });
 

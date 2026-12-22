@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
-  import Checkbox from '#libraries/design/checkbox.svelte';
+  import Switch from '#libraries/design/switch.svelte';
+  import '#libraries/design/tokens.css';
 
   type Props = {
     readonly shown: boolean | undefined;
@@ -8,6 +9,27 @@
   };
 
   const { shown, onToggle }: Props = $props();
+
+  const uid = $props.id();
 </script>
 
-<Checkbox label={m.my_places_on_map()} checked={shown} {onToggle} />
+<div>
+  <label for="{uid}-switch">{m.my_places_on_map()}</label>
+  <Switch id="{uid}-switch" on={shown} onSwitch={onToggle} />
+</div>
+
+<style>
+  div {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  label {
+    flex: 1;
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+  }
+</style>

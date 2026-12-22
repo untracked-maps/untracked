@@ -1,9 +1,10 @@
 # Feature: Show the transit lines
 
-> The visitor shows or hides the metro, RER, train and tram lines of
-> Île-de-France, drawn in their official colours under the labels of the map.
-> They come from Île-de-France Mobilités, and are fetched only once the visitor
-> shows them. The choice is kept on this device.
+> The visitor shows the metro, RER, train and tram lines of Île-de-France by
+> choosing the transit map, and hides them by choosing another one. They are
+> drawn in their official colours under the labels of the map. They come from
+> Île-de-France Mobilités, and are fetched only once the visitor shows them.
+> The choice is kept on this device.
 
 ## Rule: The transit lines are hidden until the visitor shows them
 

@@ -8,7 +8,9 @@ type BasemapOption = {
 
 const LABELS: Readonly<Record<Basemap, () => string>> = {
   plan: m.basemap_plan,
-  satellite: m.basemap_satellite
+  transit: m.basemap_transit,
+  satellite: m.basemap_satellite,
+  bike: m.basemap_bike
 };
 
 const basemapOptions = (): readonly BasemapOption[] => BASEMAPS.map((value) => ({ value, label: LABELS[value]() }));

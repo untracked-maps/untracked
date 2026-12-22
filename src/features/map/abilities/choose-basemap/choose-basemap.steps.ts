@@ -9,6 +9,8 @@ type BasemapWorld = World & {
   chosen: BehaviorSubject<Basemap>;
   fetches: number;
   drawn: string | undefined;
+  transitLines: boolean;
+  bikeLanes: boolean;
 };
 
 const basemap = (name: string): Basemap => BASEMAPS.find((choice) => choice === name) ?? 'plan';
@@ -26,15 +28,22 @@ Given(
 
 When('the map is drawn', function theMapIsDrawn(this: BasemapWorld) {
   this.fetches = 0;
-  chooseBasemap({
+  const { satelliteImagery, transitLinesShown, bikeLanesShown } = chooseBasemap({
     chosenBasemap: () => this.chosen.asObservable(),
     loadSatelliteImagery: () =>
       defer(() => {
         this.fetches += 1;
         return of(AERIAL_PHOTOS);
       })
-  })().subscribe((imagery) => {
+  })();
+  satelliteImagery.subscribe((imagery) => {
     this.drawn = imagery;
+  });
+  transitLinesShown.subscribe((shown) => {
+    this.transitLines = shown;
+  });
+  bikeLanesShown.subscribe((shown) => {
+    this.bikeLanes = shown;
   });
 });
 
@@ -52,4 +61,20 @@ Then('the map draws the aerial photos', function theMapDrawsThePhotos(this: Base
 
 Then('no aerial photos are fetched', function noPhotosAreFetched(this: BasemapWorld) {
   assert.equal(this.fetches, 0);
+});
+
+Then('the transit lines are shown on the basemap', function theTransitLinesAreShown(this: BasemapWorld) {
+  assert.equal(this.transitLines, true);
+});
+
+Then('the transit lines are not shown on the basemap', function theTransitLinesAreNotShown(this: BasemapWorld) {
+  assert.equal(this.transitLines, false);
+});
+
+Then('the bike lanes are shown on the basemap', function theBikeLanesAreShown(this: BasemapWorld) {
+  assert.equal(this.bikeLanes, true);
+});
+
+Then('the bike lanes are not shown on the basemap', function theBikeLanesAreNotShown(this: BasemapWorld) {
+  assert.equal(this.bikeLanes, false);
 });

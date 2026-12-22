@@ -145,10 +145,10 @@
   .panel {
     position: absolute;
     box-sizing: border-box;
-    inline-size: min(20rem, 100% - 1rem);
+    inline-size: min(20.625rem, 100% - 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
     box-shadow: var(--shadow-float);
   }
 

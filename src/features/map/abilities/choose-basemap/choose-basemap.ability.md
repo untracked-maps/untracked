@@ -1,10 +1,12 @@
 # Feature: Choose the basemap
 
-> The visitor chooses between the plan and the satellite view. The satellite
-> view draws aerial photos under the labels of the plan, and they are fetched
-> only once the visitor chooses it. The choice is kept on this device.
+> The visitor chooses one map among four: the plan, the transit lines, the
+> satellite view or the bike lanes. Each of the last three is drawn on the
+> plan, which stays when its source does not answer. The satellite view draws
+> aerial photos under the labels of the plan, and they are fetched only once
+> the visitor chooses it. The choice is kept on this device.
 
-## Rule: The plan is drawn until the visitor chooses the satellite view
+## Rule: The plan is drawn until the visitor chooses another map
 
 ### Scenario: A first visit
 
@@ -28,6 +30,38 @@
 - When the map is drawn
 - And the visitor chooses the "plan" basemap
 - Then the map draws no aerial photos
+
+## Rule: One map is drawn at a time
+
+### Scenario: The visitor chooses the transit lines
+
+- Given a visitor who never chose a basemap
+- When the map is drawn
+- And the visitor chooses the "transit" basemap
+- Then the transit lines are shown on the basemap
+
+### Scenario: The satellite view replaces the transit lines
+
+- Given a visitor who chose the "transit" basemap on an earlier visit
+- When the map is drawn
+- And the visitor chooses the "satellite" basemap
+- Then the map draws the aerial photos
+- And the transit lines are not shown on the basemap
+
+### Scenario: The bike lanes replace the aerial photos
+
+- Given a visitor who chose the "satellite" basemap on an earlier visit
+- When the map is drawn
+- And the visitor chooses the "bike" basemap
+- Then the bike lanes are shown on the basemap
+- And the map draws no aerial photos
+
+### Scenario: The plan replaces the bike lanes
+
+- Given a visitor who chose the "bike" basemap on an earlier visit
+- When the map is drawn
+- And the visitor chooses the "plan" basemap
+- Then the bike lanes are not shown on the basemap
 
 ## Rule: The choice is kept on this device
 

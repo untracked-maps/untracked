@@ -406,6 +406,14 @@ export const ScrollsWhenItIsTooTall: Story = {
   }
 };
 
+export const IsAtMost330PixelsWide: Story = {
+  ...PLACE_STORY,
+  play: async (context) => {
+    await openedPlace(context);
+    expect(box(panel(context)).width).toBe(330);
+  }
+};
+
 export const Stays8PixelsFromTheRight: Story = {
   ...PLACE_STORY,
   play: async (context) => {

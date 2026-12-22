@@ -20,22 +20,29 @@ export default meta;
 
 type Story = StoryObj<typeof MyPlacesSwitch>;
 
-export const TicksMyPlacesShown: Story = {
+export const OnWhileMyPlacesAreShown: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('checkbox', MY_PLACES)).toBeChecked();
+    await expect(canvas.getByRole('switch', MY_PLACES)).toBeChecked();
   }
 };
 
-export const LeavesMyPlacesHiddenUnticked: Story = {
+export const OffWhileMyPlacesAreHidden: Story = {
   args: { shown: false },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('checkbox', MY_PLACES)).not.toBeChecked();
+    await expect(canvas.getByRole('switch', MY_PLACES)).not.toBeChecked();
   }
 };
 
-export const HidesMyPlacesWhenUnticked: Story = {
+export const HidesMyPlacesWhenSwitchedOff: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole('checkbox', MY_PLACES));
+    await userEvent.click(canvas.getByRole('switch', MY_PLACES));
+    expect(toggles.at(-1)).toBe(false);
+  }
+};
+
+export const HidesMyPlacesWhenItsTextIsTouched: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByText('My places on the map'));
     expect(toggles.at(-1)).toBe(false);
   }
 };

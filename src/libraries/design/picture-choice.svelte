@@ -54,9 +54,10 @@
   }
 
   .picture {
+    box-sizing: border-box;
     display: block;
     inline-size: 100%;
-    block-size: 4.375rem;
+    block-size: var(--picture-height);
     overflow: hidden;
     border: 2px solid transparent;
     border-radius: var(--radius-s);

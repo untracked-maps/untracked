@@ -111,12 +111,8 @@ import type { PageLoad } from './$types';
 
 type MapLayers = {
   readonly basemap: KeptOnDevice<Basemap>;
-  readonly transitLines: KeptOnDevice<boolean>;
-  readonly bikeLanes: KeptOnDevice<boolean>;
   readonly myPlaces: KeptOnDevice<boolean>;
   readonly myPlacesShown: Observable<boolean>;
-  readonly transitLinesShown: Observable<boolean>;
-  readonly bikeLanesShown: Observable<boolean>;
   readonly satelliteImagery: Observable<BasemapImagery | undefined>;
   readonly transitLinesOnMap: Observable<readonly TransitLine[] | undefined>;
   readonly bikeLanesOnMap: Observable<ColourScheme | undefined>;
@@ -225,8 +221,6 @@ const spotsInspected = (
 };
 
 type Chosen = (place: RecentPlace, from: ChoiceOrigin) => void;
-
-const SHOWN_OR_HIDDEN = [false, true] as const;
 
 const SHOWN_FIRST = [true, false] as const;
 
@@ -406,23 +400,18 @@ type Loaded = SheetSections & {
 
 const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
   const basemap = keptChoice('untracked-maps.basemap', BASEMAPS);
-  const transitLines = keptChoice('untracked-maps.transit-lines', SHOWN_OR_HIDDEN);
-  const bikeLanes = keptChoice('untracked-maps.bike-lanes', SHOWN_OR_HIDDEN);
   const myPlaces = keptChoice('untracked-maps.my-places-on-map', SHOWN_FIRST);
+  const drawn = chooseBasemap({ chosenBasemap: basemap.kept, loadSatelliteImagery: ignOrthophotos })();
   return {
     basemap,
-    transitLines,
-    bikeLanes,
     myPlaces,
     myPlacesShown: myPlaces.kept(),
-    transitLinesShown: transitLines.kept(),
-    bikeLanesShown: bikeLanes.kept(),
-    satelliteImagery: chooseBasemap({ chosenBasemap: basemap.kept, loadSatelliteImagery: ignOrthophotos })(),
+    satelliteImagery: drawn.satelliteImagery,
     transitLinesOnMap: showTransitLines({
-      shownTransitLines: transitLines.kept,
+      shownTransitLines: () => drawn.transitLinesShown,
       loadTransitLines: idfmTransitLines((url) => fetch(url))
     })(),
-    bikeLanesOnMap: showBikeLanes({ shownBikeLanes: bikeLanes.kept })(colourScheme)
+    bikeLanesOnMap: showBikeLanes({ shownBikeLanes: () => drawn.bikeLanesShown })(colourScheme)
   };
 };
 
