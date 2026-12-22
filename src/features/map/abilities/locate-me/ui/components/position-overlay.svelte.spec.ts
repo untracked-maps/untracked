@@ -162,6 +162,16 @@ describe('position overlay, as the visitor turns', () => {
     expect(map.getZoom()).toBe(13);
   });
 
+  it('lets a zoom end while it follows the visitor', async () => {
+    const map = parisMap();
+
+    const settled = settledOf(map.zoomTo(11, { duration: 200 }));
+    showing(positionOverlay(lastly(TURNED_TO_THE_EAST), NEVER)(map));
+    await settled;
+
+    expect(map.getZoom()).toBe(11);
+  });
+
   it('shows the heading of the visitor once it is known', async () => {
     const map = parisMap();
 
