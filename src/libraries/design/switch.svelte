@@ -50,6 +50,27 @@
     box-shadow: 0 0 0 1px var(--text-muted);
   }
 
+  @media (forced-colors: active) {
+    input {
+      forced-color-adjust: none;
+      background: SelectedItem;
+    }
+
+    input::before {
+      background: SelectedItemText;
+    }
+
+    input:not(:checked) {
+      background: ButtonFace;
+      box-shadow: inset 0 0 0 1px ButtonText;
+    }
+
+    input:not(:checked)::before {
+      background: ButtonText;
+      box-shadow: none;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     input::before {
       transition: inset-inline-start 0.15s;
