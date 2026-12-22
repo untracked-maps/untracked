@@ -33,7 +33,7 @@ export default meta;
 type Story = StoryObj<typeof About>;
 
 const EVERY_SOURCE =
-  /\(ODbL\) · OpenFreeMap · © OpenMapTiles · Orthophotos © IGN – BD ORTHO®, Géoplateforme · Transit lines © Île-de-France Mobilités \(Licence Ouverte 2[.]0\) · Bike lanes from OpenStreetMap \(January 2024\), served by IGN · © Overture Maps Foundation · Transitous · Photon · Valhalla/u;
+  /\(ODbL\) · OpenFreeMap · © OpenMapTiles · Orthophotos © IGN – BD ORTHO®, Géoplateforme · Transit lines © Île-de-France Mobilités \(Licence Ouverte 2[.]0\) · Cycling facilities from OpenStreetMap, completed by Île-de-France Mobilités \(ODbL\) · © Overture Maps Foundation · Transitous · Photon · Valhalla/u;
 
 export const SaysWhatUntrackedMapsKeepsAboutTheVisitor: Story = {
   play: async ({ canvas }) => {

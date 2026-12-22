@@ -1,6 +1,7 @@
+import { of, ReplaySubject } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { chooseBasemap } from './choose-basemap';
+import { type Basemap, chooseBasemap } from './choose-basemap';
 
 const scheduler = (): TestScheduler => new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
 
@@ -12,7 +13,7 @@ describe('choose basemap', () => {
       const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('p', { p: 'plan' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
-      })();
+      })({ bikeRoute: of(false) });
 
       expectObservable(satelliteImagery).toBe('n', { n: undefined });
     });
@@ -23,7 +24,7 @@ describe('choose basemap', () => {
       const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('p-s', { p: 'plan', s: 'satellite' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
-      })();
+      })({ bikeRoute: of(false) });
 
       expectObservable(satelliteImagery).toBe('n-i', { n: undefined, i: PHOTOS });
     });
@@ -35,7 +36,7 @@ describe('choose basemap', () => {
       chooseBasemap({
         chosenBasemap: () => cold('p-s', { p: 'plan', s: 'satellite' }),
         loadSatelliteImagery: () => photos
-      })().satelliteImagery.subscribe();
+      })({ bikeRoute: of(false) }).satelliteImagery.subscribe();
 
       expectSubscriptions(photos.subscriptions).toBe('--^');
     });
@@ -47,7 +48,7 @@ describe('choose basemap', () => {
       chooseBasemap({
         chosenBasemap: () => cold('s-s', { s: 'satellite' }),
         loadSatelliteImagery: () => photos
-      })().satelliteImagery.subscribe();
+      })({ bikeRoute: of(false) }).satelliteImagery.subscribe();
 
       expectSubscriptions(photos.subscriptions).toBe('^');
     });
@@ -58,7 +59,7 @@ describe('choose basemap', () => {
       const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('s-p', { s: 'satellite', p: 'plan' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
-      })();
+      })({ bikeRoute: of(false) });
 
       expectObservable(satelliteImagery).toBe('i-n', { n: undefined, i: PHOTOS });
     });
@@ -73,7 +74,7 @@ describe('what is drawn on the basemap', () => {
       const { transitLinesShown } = chooseBasemap({
         chosenBasemap: () => cold('ptsb', EveryChoice),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
-      })();
+      })({ bikeRoute: of(false) });
 
       expectObservable(transitLinesShown).toBe('hsh', { h: false, s: true });
     });
@@ -84,9 +85,48 @@ describe('what is drawn on the basemap', () => {
       const { bikeLanesShown } = chooseBasemap({
         chosenBasemap: () => cold('ptsbp', EveryChoice),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
-      })();
+      })({ bikeRoute: of(false) });
 
       expectObservable(bikeLanesShown).toBe('h--sh', { h: false, s: true });
+    });
+  });
+});
+
+describe('the basemap during a bike route', () => {
+  const Choices = { p: 'plan', t: 'transit', b: 'bike' } as const;
+
+  const Followed = { y: true, n: false } as const;
+
+  it.each([
+    ['is the cycling map', 'p', 'n-y', 'p-b'],
+    ['is the chosen one again once the route is left', 't', 'n-y-n', 't-b-t'],
+    ['is the one the visitor chooses on the way', 'p---t', 'n-y', 'p-b-t'],
+    ['is the plan when the visitor chooses it on the way, chosen before or not', 'p---p', 'n-y', 'p-b-p'],
+    ['stays the one chosen on the way once the route is left', 'p---t', 'n-y---n', 'p-b-t'],
+    ['stays the one chosen on the way while the same route goes on', 'p---t', 'n-y---y', 'p-b-t'],
+    ['stays the cycling map when it was chosen before', 'b', 'n-y-n', 'b']
+  ])('%s', (_, chosen, bikeRoute, expected) => {
+    scheduler().run(({ hot, cold, expectObservable }) => {
+      const kept = new ReplaySubject<Basemap>(1);
+      hot(chosen, Choices).subscribe(kept);
+      const { shown } = chooseBasemap({ chosenBasemap: () => kept, loadSatelliteImagery: () => of(PHOTOS) })({
+        bikeRoute: cold(bikeRoute, Followed)
+      });
+
+      expectObservable(shown).toBe(expected, Choices);
+    });
+  });
+
+  it('tells a late reader the map chosen on the way', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      const kept = new ReplaySubject<Basemap>(1);
+      cold('p-t', Choices).subscribe(kept);
+      const { shown } = chooseBasemap({ chosenBasemap: () => kept, loadSatelliteImagery: () => of(PHOTOS) })({
+        bikeRoute: cold('y', Followed)
+      });
+
+      shown.subscribe();
+      expectObservable(shown, '----^').toBe('----t', Choices);
     });
   });
 });

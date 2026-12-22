@@ -34,8 +34,13 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(policy(page)).toHaveAttribute('content', ONLY_DECLARED_SERVICES);
   });
 
-  await journey.step('chooses the satellite view', async () => {
+  await journey.step('reads the legend of the cycling map, then chooses the satellite view', async () => {
     await page.getByRole('button', { name: 'Show my position', disabled: false }).waitFor();
+    await page.getByRole('button', { name: 'Got it' }).click();
+    await page.getByRole('button', { name: 'Map type' }).click();
+    await mapType(page).getByRole('radio', { name: 'Cycling' }).check();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('region', { name: 'Legend of the cycling map' })).toContainText('Bike track');
     await page.getByRole('button', { name: 'Map type' }).click();
     await mapType(page).getByRole('radio', { name: 'Satellite' }).check();
     await expect(mapType(page).getByRole('radio', { name: 'Satellite' })).toBeChecked();

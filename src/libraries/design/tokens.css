@@ -21,6 +21,9 @@
   --closed: light-dark(rgb(197 34 31), rgb(255 107 97));
   --disrupted: light-dark(rgb(178 89 0), rgb(255 166 77));
   --exit: rgb(46 139 87);
+  --bike-track: light-dark(rgb(28 139 60), rgb(90 209 127));
+  --bike-lane: light-dark(rgb(108 192 122), rgb(142 224 166));
+  --bike-shared: light-dark(rgb(63 163 92), rgb(90 209 127));
   --reviewed: rgb(201 130 15);
   --grip: light-dark(rgb(216 216 220), rgb(74 79 87));
   --accent: light-dark(rgb(42 91 215), rgb(107 155 255));

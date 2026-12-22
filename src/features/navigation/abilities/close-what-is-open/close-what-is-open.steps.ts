@@ -33,6 +33,7 @@ const ELEMENTS: Readonly<Record<string, Closable>> = {
   'correction window': 'correction window',
   'guidance bar': 'guidance bar',
   guidance: 'guidance',
+  'bike map window': 'bike map window',
   'map menu': 'map menu',
   'trip time window': 'trip time window',
   'directions field': 'directions field',

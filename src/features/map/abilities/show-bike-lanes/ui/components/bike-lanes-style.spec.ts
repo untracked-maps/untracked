@@ -1,74 +1,113 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
+import { firstValueFrom, NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { BikeLane } from '../../domain/show-bike-lanes';
 import { loadBikeLanesLayers } from './bike-lanes-overlay';
-import { bikeLanesLayers } from './bike-lanes-style';
+import { type BikeLanesLayers, type BikeLanesPalette, bikeLanesLayers } from './bike-lanes-style';
 
-const styleOf = (palette: 'light' | 'dark'): Parameters<typeof validateStyleMin>[0] => {
-  const { sources, layers } = bikeLanesLayers(palette);
-  return { version: 8, sources: { ...sources }, layers: [...layers] };
+const layersIn = (palette: BikeLanesPalette, lanes: Observable<readonly BikeLane[]> = NEVER): BikeLanesLayers =>
+  bikeLanesLayers({ palette, lanes, basemapSource: 'streets' });
+
+const styleOf = (palette: BikeLanesPalette): Parameters<typeof validateStyleMin>[0] => {
+  const { sources, layers } = layersIn(palette);
+  return {
+    version: 8,
+    sources: { streets: { type: 'vector', url: 'https://example.org/tiles.json' }, ...sources },
+    layers: [...layers]
+  };
 };
 
+const TRACK_WIDTH = [11, 1.2, 14, 2, 18, 5];
+
+const LANE_WIDTH = [11, 1, 14, 1.6, 18, 4];
+
+const DASHED_WIDTH = [11, 1, 14, 1.4, 18, 3.5];
+
+const widths = (stops: readonly number[]): readonly unknown[] => ['interpolate', ['linear'], ['zoom'], ...stops];
+
+const TRACK = { cap: 'round', dashes: undefined, width: widths(TRACK_WIDTH) };
+
+const DASHED = { cap: 'butt', dashes: [2, 1.5], width: widths(DASHED_WIDTH) };
+
 describe('bike lanes layers', () => {
-  it('make a valid MapLibre style', () => {
-    expect(validateStyleMin(styleOf('light'))).toStrictEqual([]);
+  it.each([['light'], ['dark']] as const)('make a valid MapLibre style in the %s palette', (palette) => {
+    expect(validateStyleMin(styleOf(palette))).toStrictEqual([]);
   });
 
-  it('make a valid MapLibre style in the dark palette', () => {
-    expect(validateStyleMin(styleOf('dark'))).toStrictEqual([]);
+  it('draw more kinds of bike lane as the visitor comes closer, the tracks on top', () => {
+    expect(
+      layersIn('light').layers.map(({ id, minzoom, layout, paint }) => ({
+        id,
+        from: minzoom,
+        cap: layout?.['line-cap'],
+        dashes: paint?.['line-dasharray'],
+        width: paint?.['line-width']
+      }))
+    ).toStrictEqual([
+      { id: 'basemap-bike-tracks', from: 13, ...TRACK },
+      { id: 'idfm-bike-lanes-shared', from: 15.5, ...DASHED },
+      { id: 'idfm-bike-lanes-contraflow', from: 13, ...DASHED },
+      { id: 'idfm-bike-lanes-lane', from: 11, cap: 'round', dashes: undefined, width: widths(LANE_WIDTH) },
+      { id: 'idfm-bike-lanes-track', from: 11, ...TRACK }
+    ]);
   });
 
-  it('come from the bike lanes the Géoplateforme serves', () => {
-    expect(bikeLanesLayers('light').sources).toHaveProperty(
-      ['ign-bike-lanes', 'tiles'],
-      ['https://data.geopf.fr/tms/1.0.0/OSM.PISTECYCLABLE/{z}/{x}/{y}.pbf']
+  it.each([
+    ['light', ['#1c8b3c', '#3fa35c', '#3fa35c', '#6cc07a', '#1c8b3c']],
+    ['dark', ['#5ad17f', '#5ad17f', '#5ad17f', '#8ee0a6', '#5ad17f']]
+  ] as const)('have their colours in the %s palette', (palette, colours) => {
+    expect(layersIn(palette).layers.map(({ paint }) => paint?.['line-color'])).toStrictEqual(colours);
+  });
+
+  it('round the joints of every line', () => {
+    expect(new Set(layersIn('light').layers.map(({ layout }) => layout?.['line-join']))).toStrictEqual(new Set(['round']));
+  });
+
+  it('take the separate tracks from the basemap', () => {
+    expect(layersIn('light').layers[0]).toMatchObject({
+      source: 'streets',
+      'source-layer': 'transportation',
+      filter: ['==', ['get', 'subclass'], 'cycleway']
+    });
+  });
+
+  it('draw each kind of bike lane in its own layer', () => {
+    expect(
+      layersIn('light')
+        .layers.slice(1)
+        .map(({ source, filter }) => ({ source, filter }))
+    ).toStrictEqual(
+      ['shared', 'contraflow', 'lane', 'track'].map((kind) => ({
+        source: 'idfm-bike-lanes',
+        filter: ['==', ['get', 'kind'], kind]
+      }))
     );
   });
 
-  it('draw each of the four kinds of bike lane in its own layer', () => {
-    expect(bikeLanesLayers('light').layers.map(({ filter }) => filter)).toStrictEqual([
-      ['==', ['get', 'symbol'], 'voie_partage'],
-      ['==', ['get', 'symbol'], 'trottoir_cyclable'],
-      ['==', ['get', 'symbol'], 'bande_cyclable'],
-      ['==', ['get', 'symbol'], 'piste_cyclable']
-    ]);
-  });
+  it('are loaded when the bike lanes are first shown', async () => {
+    const { layers } = await loadBikeLanesLayers({ palette: 'dark', lanes: NEVER, basemapSource: 'streets' });
 
-  it('ask for tiles over metropolitan France only', () => {
-    expect(bikeLanesLayers('light').sources).toHaveProperty(['ign-bike-lanes', 'bounds'], [-4.93, 41.43, 9.85, 51.28]);
-  });
-
-  it('name each layer after its kind of bike lane', () => {
-    expect(bikeLanesLayers('light').layers.map(({ id }) => id)).toStrictEqual([
-      'ign-bike-lanes-voie_partage',
-      'ign-bike-lanes-trottoir_cyclable',
-      'ign-bike-lanes-bande_cyclable',
-      'ign-bike-lanes-piste_cyclable'
-    ]);
+    expect(layers).toStrictEqual(layersIn('dark').layers);
   });
 });
 
-describe('bike lanes layers, by kind', () => {
-  it('dash the lanes shared with other traffic', () => {
-    expect(bikeLanesLayers('light').layers[0]).toHaveProperty(['paint', 'line-dasharray'], [2, 1.5]);
+describe('bike lanes data', () => {
+  it('start empty', () => {
+    expect(layersIn('light').sources).toStrictEqual({
+      'idfm-bike-lanes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
+    });
   });
 
-  it('draw the separate bike tracks as a solid line', () => {
-    expect(bikeLanesLayers('light').layers[3]?.paint).not.toHaveProperty('line-dasharray');
-  });
+  it('take in the bike lanes as they come', async () => {
+    const path = [
+      [2.31, 48.86],
+      [2.32, 48.87]
+    ] as const;
+    const { updates } = layersIn('light', of([{ kind: 'lane', path }]));
 
-  it('round the ends of solid lines', () => {
-    expect(bikeLanesLayers('light').layers[3]).toHaveProperty(['layout', 'line-cap'], 'round');
-  });
-
-  it('keep the ends of dashes square', () => {
-    expect(bikeLanesLayers('light').layers[0]).toHaveProperty(['layout', 'line-cap'], 'butt');
-  });
-
-  it('draw in lighter colours on the dark palette', () => {
-    expect(bikeLanesLayers('dark').layers[3]).toHaveProperty(['paint', 'line-color'], '#5ad17f');
-  });
-
-  it('are loaded when the bike lanes are first shown', async () => {
-    expect(await loadBikeLanesLayers('dark')).toStrictEqual(bikeLanesLayers('dark'));
+    expect(await firstValueFrom(updates['idfm-bike-lanes'] ?? NEVER)).toStrictEqual({
+      type: 'FeatureCollection',
+      features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: path }, properties: { kind: 'lane' } }]
+    });
   });
 });

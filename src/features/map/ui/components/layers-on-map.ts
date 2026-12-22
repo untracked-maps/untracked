@@ -1,16 +1,21 @@
 import type {
+  GeoJSONSource,
+  GeoJSONSourceSpecification,
   LayerSpecification,
   Map as MapLibreMap,
   SourceSpecification,
   StyleImageInterface,
   StyleSpecification
 } from 'maplibre-gl';
-import { defer, EMPTY, Observable, switchMap } from 'rxjs';
+import { combineLatest, defer, EMPTY, fromEvent, ignoreElements, merge, Observable, startWith, switchMap, tap } from 'rxjs';
+
+type LayersData = Extract<GeoJSONSourceSpecification['data'], { readonly type: 'FeatureCollection' }>;
 
 type MapLayers = {
   readonly sources: Readonly<Record<string, SourceSpecification>>;
   readonly layers: readonly LayerSpecification[];
   readonly pictures?: Readonly<Record<string, Pick<StyleImageInterface, 'width' | 'height' | 'data'>>>;
+  readonly updates?: Readonly<Record<string, Observable<LayersData>>>;
 };
 
 const DRAWN_HERE = { underLabels: true };
@@ -58,6 +63,16 @@ const layersOnMap = (map: MapLibreMap, drawn: MapLayers, keptAbove: string | und
     };
   });
 
+const updatesOnMap = (map: MapLibreMap, { updates = {} }: MapLayers): Observable<never> =>
+  merge(
+    ...Object.entries(updates).map(([id, data$]) =>
+      combineLatest([data$, fromEvent(map, 'style.load').pipe(startWith(undefined))]).pipe(
+        tap(([data]) => map.getSource<GeoJSONSource>(id)?.setData(data)),
+        ignoreElements()
+      )
+    )
+  );
+
 const layersOverlay =
   <Drawn>(drawn$: Observable<Drawn | undefined>, layersOf: (drawn: Drawn) => Promise<MapLayers>, keptAbove?: string) =>
   (map: MapLibreMap): Observable<never> =>
@@ -65,7 +80,9 @@ const layersOverlay =
       switchMap((drawn) =>
         drawn === undefined
           ? EMPTY
-          : defer(() => layersOf(drawn)).pipe(switchMap((layers) => layersOnMap(map, layers, keptAbove)))
+          : defer(() => layersOf(drawn)).pipe(
+              switchMap((layers) => merge(layersOnMap(map, layers, keptAbove), updatesOnMap(map, layers)))
+            )
       )
     );
 

@@ -15,6 +15,7 @@
     readonly update: Snippet;
     readonly welcome: Snippet;
     readonly streetView: Snippet;
+    readonly legend: Snippet;
     readonly credits: Snippet;
     readonly install: Snippet;
     readonly layersMenu: Snippet;
@@ -35,6 +36,7 @@
     update,
     welcome,
     streetView,
+    legend,
     credits,
     install,
     layersMenu,
@@ -72,6 +74,9 @@
       {@render streetView()}
       <div class="update">
         {@render update()}
+      </div>
+      <div class="legend">
+        {@render legend()}
       </div>
       {@render credits()}
     </div>
@@ -228,6 +233,7 @@
     margin-block-end: 0;
   }
 
+  .legend:empty,
   .install:empty,
   .corner:has(:global([data-offers-install])) .install {
     display: none;
@@ -249,8 +255,14 @@
 
   @media (width >= 700px) {
     .corner {
+      position: relative;
       grid-template-areas: "credit welcome controls";
       grid-template-columns: auto 1fr auto;
+    }
+
+    .legend {
+      position: absolute;
+      inset: auto calc(var(--control-size) + var(--space-3)) calc(-1 * (var(--control-size) + var(--space-3))) auto;
     }
 
     .welcome {
