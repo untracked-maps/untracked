@@ -1,3 +1,14 @@
+# [1.104.0](https://github.com/untracked-maps/untracked/compare/v1.103.0...v1.104.0) (2026-12-22)
+
+### Bug Fixes
+
+* keep a route above the transit lines and the bike lanes ([ed95f90](https://github.com/untracked-maps/untracked/commit/ed95f909399c10635efcf1975e227515bbf603c7))
+* show the switches in high contrast ([7a1a6d9](https://github.com/untracked-maps/untracked/commit/7a1a6d903694c0191abf4f0be7a49c30fb84b80b))
+
+### Features
+
+* choose the map among four drawn thumbnails, one at a time ([8356000](https://github.com/untracked-maps/untracked/commit/835600073d57beaca25f6d54e34843b0c1983c0f))
+
 # [1.103.0](https://github.com/untracked-maps/untracked/compare/v1.102.0...v1.103.0) (2026-12-22)
 
 ### Features
