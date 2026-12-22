@@ -1,7 +1,7 @@
 import { validateStyleMin } from '@maplibre/maplibre-gl-style-spec';
 import { describe, expect, it } from 'vitest';
+import { badgePictures } from '../../../../ui/components/badge-pictures';
 import type { TransitLine } from '../../domain/show-transit-lines';
-import { badgePictures } from './badge-pictures';
 import { transitLinesLayers } from './transit-lines-layers';
 import { loadTransitLinesLayers } from './transit-lines-overlay';
 

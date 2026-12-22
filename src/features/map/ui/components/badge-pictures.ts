@@ -53,7 +53,7 @@ const pictureOf = (outline: Outline): BadgePicture => {
   };
 };
 
-const badgePictureId = (shape: BadgeShape): string => `idfm-transit-badge-${shape}`;
+const badgePictureId = (shape: BadgeShape): string => `badge-${shape}`;
 
 const badgePictures = (): Readonly<Record<string, BadgePicture>> => ({
   [badgePictureId('circle')]: pictureOf(OUTLINES.circle),
