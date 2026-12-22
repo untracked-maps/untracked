@@ -81,6 +81,12 @@
   import { mapLibreBasemapEvents } from '#features/map/abilities/report-basemap-outage/implementation/maplibre/basemap-events';
   import BasemapOutage from '#features/map/abilities/report-basemap-outage/ui/slots/basemap-outage.slot.svelte';
   import { loadBikeLanesLayers } from '#features/map/abilities/show-bike-lanes/ui/components/bike-lanes-overlay';
+  import type { TouchedStation } from '#features/map/abilities/show-bike-stations/domain/show-bike-stations';
+  import {
+    bikeStationAt,
+    bikeStationsAboveAll,
+    loadBikeStationsLayers
+  } from '#features/map/abilities/show-bike-stations/ui/components/bike-stations-on-map';
   import type { FramedView } from '#features/map/abilities/show-map/domain/frame-map';
   import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
@@ -383,6 +389,25 @@
   };
 
   const bikeLanes = $derived(layers.bikeLanesIn(views));
+
+  const bikeStationsDrawn = $derived(
+    bikeLanes.palette.pipe(
+      map((palette) => (palette === undefined ? undefined : 'drawn')),
+      distinctUntilChanged()
+    )
+  );
+
+  const bikeStationsTouched = new Subject<string>();
+
+  const bikeStations = $derived(layers.bikeStationsIn(views, bikeStationsTouched));
+
+  const tellBikeStation = async (touched: TouchedStation): Promise<void> => {
+    const { bikeStationTold } = await import(
+      '#features/map/abilities/show-bike-stations/ui/components/bike-station-told.presenter'
+    );
+    const { text, open, url } = bikeStationTold(touched);
+    data.notices.tell({ text, action: { label: open, run: (): unknown => window.open(url, '_blank', 'noopener') } });
+  };
 
   const transitLinesChosen = $derived(
     chooseTransitLines({ linesOnMap: () => layers.transitLinesOnMap })({
@@ -1510,6 +1535,8 @@
       districtSheetState.pipe(tap(({ status }) => data.closing.of('district').onToggle(status === 'open'))),
       data.links.followed,
       transitLinesChosen.noLinesHere.pipe(tap(() => data.notices.tell({ text: m.show_transit_lines_none_here() }))),
+      bikeStations.outages.pipe(tap(() => data.notices.tell({ text: m.bike_stations_down() }))),
+      bikeStations.touched.pipe(tap(tellBikeStation)),
       data.hours.preloaded(views),
       position,
       howWasIt,
@@ -2800,11 +2827,18 @@
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
         guidanceOnMap,
-        routeBubblesOverlay(routing, { onChoose: chooseRoute, onStep: (step): void => stepFrames.next(step) }),
+        routeBubblesOverlay(routing, {
+          onChoose: chooseRoute,
+          onStep: (step): void => stepFrames.next(step),
+          takenAt: (target, point) => bikeStationAt(target, point) !== undefined
+        }),
+        layersOverlay(bikeStationsDrawn, () => loadBikeStationsLayers(bikeStations.stations)),
+        bikeStationsAboveAll,
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
           placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),
-          claimedAt: (target, point) => routeClaims($routing, target, point),
+          bikeStationAt,
+          claimedAt: (target, point) => bikeStationAt(target, point) === undefined && routeClaims($routing, target, point),
           vibrate: data.places.vibrate,
           sheetOpen: data.spots.sheetOpen,
           picking: fieldPicking,
@@ -2813,7 +2847,8 @@
           onInspect: data.spots.inspect,
           onClose: data.spots.closeSheets,
           onTakeSpot: (spot): void => spotsTaken.next(spot),
-          onTakePlace: (place): void => placesTaken.next(place)
+          onTakePlace: (place): void => placesTaken.next(place),
+          onBikeStation: (id): void => bikeStationsTouched.next(id)
         })
       ]}
     />

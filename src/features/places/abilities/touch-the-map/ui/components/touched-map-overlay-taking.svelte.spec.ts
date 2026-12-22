@@ -86,3 +86,22 @@ describe('touching the map while the visitor follows directions', () => {
     expect(await touchedWith({ directing: of(true) })).toEqual([{ taken: AT_THE_CENTRE }]);
   });
 });
+
+describe('touching a bike station on the map', () => {
+  const Rivoli: Taking = { bikeStationAt: () => 'rivoli', placeAt: () => FLORE };
+
+  it('tells of the station and takes nothing', async () => {
+    const told: string[] = [];
+    const done = await touchedWith({
+      ...Rivoli,
+      onBikeStation: (id) => {
+        told.push(id);
+      }
+    });
+    expect([told, done]).toEqual([['rivoli'], []]);
+  });
+
+  it('does nothing else when nothing hears it', async () => {
+    expect(await touchedWith({ ...Rivoli, picking: of(false) })).toEqual([]);
+  });
+});

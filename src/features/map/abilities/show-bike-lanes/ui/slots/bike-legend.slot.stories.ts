@@ -20,10 +20,10 @@ const folds: boolean[] = [];
 
 const toggles: boolean[] = [];
 
-export const NamesTheThreeKindsOfLine: Story = {
+export const NamesTheLinesAndTheSharedBikes: Story = {
   play: ({ canvas }) => {
     const lines = canvas.getAllByRole('listitem').map(({ textContent }) => textContent);
-    expect(lines).toEqual(['Bike track', 'Bike or bus lane', 'Contraflow, bikes allowed']);
+    expect(lines).toEqual(['Bike track', 'Bike or bus lane', 'Contraflow, bikes allowed', '3 Shared bikes (number available)']);
   }
 };
 

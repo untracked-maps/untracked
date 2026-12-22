@@ -20,7 +20,9 @@ const TOUCHES: Readonly<Record<string, Touch>> = {
   j: { press: 'long press', spot: LOUVRE, directing: true },
   k: { press: 'touch', spot: LOUVRE, directing: true },
   m: { press: 'touch', spot: LOUVRE, place: FLORE, picking: true, directing: true },
-  q: { press: 'touch', spot: LOUVRE, place: FLORE, directing: false }
+  q: { press: 'touch', spot: LOUVRE, place: FLORE, directing: false },
+  r: { press: 'touch', spot: LOUVRE, place: FLORE, bikeStation: 'rivoli', picking: true, directing: true },
+  u: { press: 'long press', spot: LOUVRE, place: FLORE, bikeStation: 'rivoli' }
 };
 
 const OUTCOMES: Readonly<Record<string, TouchOutcome>> = {
@@ -29,7 +31,8 @@ const OUTCOMES: Readonly<Record<string, TouchOutcome>> = {
   c: { kind: 'close sheet' },
   s: { kind: 'take spot', spot: LOUVRE },
   f: { kind: 'take place', name: 'Café de Flore', at: FLORE_AT },
-  z: { kind: 'nothing' }
+  z: { kind: 'nothing' },
+  v: { kind: 'tell bike station', id: 'rivoli' }
 };
 
 const OPEN: Readonly<Record<string, boolean>> = { y: true, n: false };
@@ -43,6 +46,14 @@ const expectOutcomes = (touched: string, sheetOpen: string, expected: string): v
   });
 
 describe('touchTheMap', () => {
+  it('tells of the bike station touched before anything else', () => {
+    expectOutcomes('-r', 'y', '-v');
+  });
+
+  it('opens the place under a bike station long-pressed', () => {
+    expectOutcomes('-u', 'y', '-o');
+  });
+
   it('opens the place of a dot touched', () => {
     expectOutcomes('-d', 'y', '-o');
   });

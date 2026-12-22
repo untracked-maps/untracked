@@ -69,14 +69,15 @@ const drawnMap = async (): Promise<MapLibreMap> => {
   return map;
 };
 
-const framedAfterTouch = async (directions: Directions, x: number): Promise<readonly (number | undefined)[]> => {
+const framedAfterTouch = async (directions: Directions, x: number, taken = false): Promise<readonly (number | undefined)[]> => {
   const map = await drawnMap();
   const framed: (number | undefined)[] = [];
   const shown = bubblesOnMap(map, directions, {
     onChoose: () => undefined,
     onStep: (step) => {
       framed.push(step);
-    }
+    },
+    takenAt: () => taken
   }).subscribe();
   onTestFinished(() => shown.unsubscribe());
   const { left, top } = map.getContainer().getBoundingClientRect();
@@ -96,5 +97,9 @@ describe('a step touched on the map', () => {
   it('frames nothing while the detail is closed', async () => {
     const { detail: _, ...closed } = OPENED;
     expect(await framedAfterTouch(closed, 0)).toEqual([]);
+  });
+
+  it('frames nothing when something above the route takes the touch', async () => {
+    expect(await framedAfterTouch(OPENED, 0, true)).toEqual([]);
   });
 });

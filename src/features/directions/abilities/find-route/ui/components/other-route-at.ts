@@ -33,4 +33,4 @@ const stepTouched = (directions: Directions, map: MapLibreMap, point: ScreenPoin
 const routeClaims = (directions: Directions, map: MapLibreMap, point: ScreenPoint): boolean =>
   otherRouteAt(map, point) !== undefined || stepTouched(directions, map, point);
 
-export { legAt, OTHER_ROUTE_LAYER, otherRouteAt, routeClaims };
+export { legAt, OTHER_ROUTE_LAYER, otherRouteAt, routeClaims, type ScreenPoint };
