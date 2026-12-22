@@ -1,4 +1,4 @@
-import { EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
+import { BehaviorSubject, EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { BIKES, type Bike } from '#features/directions/domain/bike';
 import { MODES, type Mode } from '#features/directions/domain/mode';
@@ -9,7 +9,9 @@ import { type LinkTarget, linkTo } from '#features/map/abilities/keep-view-in-ur
 import { locationFragment } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
 import type { OpeningNotice } from '#features/map/abilities/locate-me/domain/locate-at-opening';
 import type { Located } from '#features/map/abilities/locate-me/domain/locate-me';
-import { showBikeLanes } from '#features/map/abilities/show-bike-lanes/domain/show-bike-lanes';
+import { type BikeLanesShown, showBikeLanes } from '#features/map/abilities/show-bike-lanes/domain/show-bike-lanes';
+import { idfmBikeLanes } from '#features/map/abilities/show-bike-lanes/implementation/idfm/idfm-bike-lanes';
+import type { MapMove } from '#features/map/abilities/show-map/domain/visitor-stops';
 import type { BasemapImagery } from '#features/map/abilities/show-map/implementation/openfreemap/basemap-style';
 import { showTransitLines, type TransitLine } from '#features/map/abilities/show-transit-lines/domain/show-transit-lines';
 import { idfmTransitLines } from '#features/map/abilities/show-transit-lines/implementation/idfm/idfm-transit-lines';
@@ -111,11 +113,14 @@ import type { PageLoad } from './$types';
 
 type MapLayers = {
   readonly basemap: KeptOnDevice<Basemap>;
+  readonly basemapShown: Observable<Basemap>;
+  readonly followBikeRoute: (followed: boolean) => void;
+  readonly bikeLegend: KeptOnDevice<boolean>;
   readonly myPlaces: KeptOnDevice<boolean>;
   readonly myPlacesShown: Observable<boolean>;
   readonly satelliteImagery: Observable<BasemapImagery | undefined>;
   readonly transitLinesOnMap: Observable<readonly TransitLine[] | undefined>;
-  readonly bikeLanesOnMap: Observable<ColourScheme | undefined>;
+  readonly bikeLanesIn: (views: Observable<MapMove>) => BikeLanesShown<ColourScheme>;
 };
 
 type CoveredPlaces = {
@@ -401,9 +406,13 @@ type Loaded = SheetSections & {
 const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
   const basemap = keptChoice('untracked-maps.basemap', BASEMAPS);
   const myPlaces = keptChoice('untracked-maps.my-places-on-map', SHOWN_FIRST);
-  const drawn = chooseBasemap({ chosenBasemap: basemap.kept, loadSatelliteImagery: ignOrthophotos })();
+  const bikeRoute = new BehaviorSubject(false);
+  const drawn = chooseBasemap({ chosenBasemap: basemap.kept, loadSatelliteImagery: ignOrthophotos })({ bikeRoute });
   return {
     basemap,
+    basemapShown: drawn.shown,
+    followBikeRoute: (followed): void => bikeRoute.next(followed),
+    bikeLegend: keptChoice('untracked-maps.bike-legend-unfolded', SHOWN_FIRST),
     myPlaces,
     myPlacesShown: myPlaces.kept(),
     satelliteImagery: drawn.satelliteImagery,
@@ -411,7 +420,11 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
       shownTransitLines: () => drawn.transitLinesShown,
       loadTransitLines: idfmTransitLines((url) => fetch(url))
     })(),
-    bikeLanesOnMap: showBikeLanes({ shownBikeLanes: () => drawn.bikeLanesShown })(colourScheme)
+    bikeLanesIn: (views) =>
+      showBikeLanes({
+        shownBikeLanes: () => drawn.bikeLanesShown,
+        loadBikeLanesIn: idfmBikeLanes((url) => fetch(url))
+      })({ palette: colourScheme, views })
   };
 };
 

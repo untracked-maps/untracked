@@ -56,7 +56,7 @@ export const SaysWhyTheAppCallsTheProviderOfTheBasemap: Story = {
   }
 };
 
-export const NamesTheProviderOfTheSatellitePhotosAndTheBikeLanes: Story = {
+export const NamesTheProviderOfTheSatellitePhotos: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'IGN Géoplateforme' })).toBeVisible();
   }
@@ -64,9 +64,7 @@ export const NamesTheProviderOfTheSatellitePhotosAndTheBikeLanes: Story = {
 
 export const SaysThatIgnIsAskedForNothingUntilTheVisitorChoosesWhatItDraws: Story = {
   play: async ({ canvas }) => {
-    await expect(
-      canvas.getByText('Only once you choose the satellite view or show the bike lanes', { exact: false })
-    ).toBeVisible();
+    await expect(canvas.getByText('Only once you choose the satellite view; otherwise', { exact: false })).toBeVisible();
   }
 };
 
@@ -82,21 +80,25 @@ export const HeadsWhenTheAppCallsEachServiceAndWhatItSaysAboutItsAccessLogs: Sto
   }
 };
 
-export const NamesTheProviderOfTheTransitLines: Story = {
+export const NamesTheProviderOfTheTransitLinesAndTheBikeLanes: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Île-de-France Mobilités' })).toBeVisible();
   }
 };
 
-export const SaysThatIleDeFranceMobilitesDoesNotSeeTheAreaTheVisitorLooksAt: Story = {
+export const SaysThatIleDeFranceMobilitesSeesTheAreaOfTheCyclingMap: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('so it does not tell the area you look at', { exact: false })).toBeVisible();
+    await expect(
+      canvas.getByText('squares of about 6 km, which tell the area you are looking at', { exact: false })
+    ).toBeVisible();
   }
 };
 
-export const SaysThatIleDeFranceMobilitesIsAskedForNothingUntilTheVisitorShowsTheTransitLines: Story = {
+export const SaysThatIleDeFranceMobilitesIsAskedForNothingUntilTheVisitorShowsWhatItDraws: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Only once you show the transit lines', { exact: false })).toBeVisible();
+    await expect(
+      canvas.getByText('Only once you show the transit lines, the cycling map or directions by bike', { exact: false })
+    ).toBeVisible();
   }
 };
 

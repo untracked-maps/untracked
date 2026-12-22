@@ -4,7 +4,8 @@
 > satellite view or the bike lanes. Each of the last three is drawn on the
 > plan, which stays when its source does not answer. The satellite view draws
 > aerial photos under the labels of the plan, and they are fetched only once
-> the visitor chooses it. The choice is kept on this device.
+> the visitor chooses it. The choice is kept on this device. Directions by bike
+> show the cycling map as long as they last, without changing the choice.
 
 ## Rule: The plan is drawn until the visitor chooses another map
 
@@ -62,6 +63,33 @@
 - When the map is drawn
 - And the visitor chooses the "plan" basemap
 - Then the bike lanes are not shown on the basemap
+
+## Rule: Directions by bike show the cycling map until they end
+
+### Scenario: The visitor asks for directions by bike
+
+- Given a visitor who never chose a basemap
+- When the map is drawn
+- And the visitor asks for directions by bike
+- Then the bike lanes are shown on the basemap
+
+### Scenario: The chosen map comes back after the directions
+
+- Given a visitor who chose the "transit" basemap on an earlier visit
+- When the map is drawn
+- And the visitor asks for directions by bike
+- And the visitor leaves the directions by bike
+- Then the transit lines are shown on the basemap
+- And the bike lanes are not shown on the basemap
+
+### Scenario: The visitor chooses another map on the way
+
+- Given a visitor who never chose a basemap
+- When the map is drawn
+- And the visitor asks for directions by bike
+- And the visitor chooses the "satellite" basemap
+- And the visitor leaves the directions by bike
+- Then the map draws the aerial photos
 
 ## Rule: The choice is kept on this device
 

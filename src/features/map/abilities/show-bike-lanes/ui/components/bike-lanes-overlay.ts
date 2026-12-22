@@ -1,6 +1,6 @@
-import type { BikeLanesLayers, BikeLanesPalette } from './bike-lanes-style';
+import type { BikeLanesDrawn, BikeLanesLayers } from './bike-lanes-style';
 
-const loadBikeLanesLayers = async (palette: BikeLanesPalette): Promise<BikeLanesLayers> =>
-  (await import('./bike-lanes-style')).bikeLanesLayers(palette);
+const loadBikeLanesLayers = async (drawn: BikeLanesDrawn): Promise<BikeLanesLayers> =>
+  (await import('./bike-lanes-style')).bikeLanesLayers(drawn);
 
 export { loadBikeLanesLayers };

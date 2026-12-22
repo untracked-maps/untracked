@@ -17,6 +17,7 @@ const CLOSING_ORDER = [
   'correction window',
   'guidance bar',
   'guidance',
+  'bike map window',
   'map menu',
   'trip time window',
   'directions field',

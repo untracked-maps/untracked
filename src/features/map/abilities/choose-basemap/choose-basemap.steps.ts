@@ -7,6 +7,7 @@ const AERIAL_PHOTOS = 'aerial photos';
 
 type BasemapWorld = World & {
   chosen: BehaviorSubject<Basemap>;
+  bikeRoute: BehaviorSubject<boolean>;
   fetches: number;
   drawn: string | undefined;
   transitLines: boolean;
@@ -28,6 +29,7 @@ Given(
 
 When('the map is drawn', function theMapIsDrawn(this: BasemapWorld) {
   this.fetches = 0;
+  this.bikeRoute = new BehaviorSubject(false);
   const { satelliteImagery, transitLinesShown, bikeLanesShown } = chooseBasemap({
     chosenBasemap: () => this.chosen.asObservable(),
     loadSatelliteImagery: () =>
@@ -35,7 +37,7 @@ When('the map is drawn', function theMapIsDrawn(this: BasemapWorld) {
         this.fetches += 1;
         return of(AERIAL_PHOTOS);
       })
-  })();
+  })({ bikeRoute: this.bikeRoute });
   satelliteImagery.subscribe((imagery) => {
     this.drawn = imagery;
   });
@@ -45,6 +47,14 @@ When('the map is drawn', function theMapIsDrawn(this: BasemapWorld) {
   bikeLanesShown.subscribe((shown) => {
     this.bikeLanes = shown;
   });
+});
+
+When('the visitor asks for directions by bike', function theVisitorAsksForDirections(this: BasemapWorld) {
+  this.bikeRoute.next(true);
+});
+
+When('the visitor leaves the directions by bike', function theVisitorLeavesTheDirections(this: BasemapWorld) {
+  this.bikeRoute.next(false);
 });
 
 When('the visitor chooses the {string} basemap', function theVisitorChooses(this: BasemapWorld, name: string) {

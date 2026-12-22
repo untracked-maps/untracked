@@ -231,6 +231,7 @@
   import { type CategoryKey, MY_PLACES } from '#features/search/domain/categories';
   import { type Found, isAddress } from '#features/search/domain/found';
   import { m } from '#i18n/messages';
+  import type { Closable } from '#libraries/design/closable';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
   import IconButton from '#libraries/design/icon-button.svelte';
   import InstallIcon from '#libraries/design/install-icon.svelte';
@@ -380,6 +381,8 @@
     layers.basemap.keep(chosen);
     basemapChoices.next(chosen);
   };
+
+  const bikeLanes = $derived(layers.bikeLanesIn(views));
 
   const transitLinesChosen = $derived(
     chooseTransitLines({ linesOnMap: () => layers.transitLinesOnMap })({
@@ -1155,6 +1158,13 @@
     map(({ kind }) => kind !== 'closed'),
     distinctUntilChanged()
   );
+
+  $effect(() => {
+    const subscription = routing
+      .pipe(map((shown) => shown.kind !== 'closed' && shown.mode === 'bike'))
+      .subscribe(layers.followBikeRoute);
+    return (): void => subscription.unsubscribe();
+  });
 
   const isGuided = (shown: Directions): boolean => shown.kind === 'routed' && shown.guidance?.kind === 'guided';
 
@@ -2155,19 +2165,44 @@
     )
   );
 
-  const mapFree: Observable<boolean> = $derived(
+  const mapBare: Observable<boolean> = $derived(
     combineLatest([
       data.closing.anythingOpen,
-      data.notices.shown,
       welcomeCard.shown,
       installReminder.pipe(startWith(false)),
       howWasItShown,
       correctionResumes
     ]).pipe(
       map(
-        ([open, notice, welcome, reminded, { kind }, resume]) =>
-          !(open || notice || welcome || reminded || kind === 'asked' || resume !== undefined)
+        ([open, welcome, reminded, { kind }, resume]) =>
+          !(open || welcome || reminded || kind === 'asked' || resume !== undefined)
       ),
+      distinctUntilChanged()
+    )
+  );
+
+  const mapFree: Observable<boolean> = $derived(
+    combineLatest([mapBare, data.notices.shown]).pipe(
+      map(([bare, notice]) => bare && !notice),
+      distinctUntilChanged()
+    )
+  );
+
+  const bikeWindowOpen = new BehaviorSubject(false);
+
+  const bikeWindowClosing = $derived(data.closing.of('bike map window'));
+
+  const bikeWindowClosable: Closable = $derived({
+    onToggle: (open: boolean): void => {
+      bikeWindowOpen.next(open);
+      bikeWindowClosing.onToggle(open);
+    },
+    closings: bikeWindowClosing.closings
+  });
+
+  const bikeLegendShown: Observable<boolean> = $derived(
+    combineLatest([layers.basemapShown, mapBare, bikeWindowOpen]).pipe(
+      map(([shown, bare, open]) => shown === 'bike' && (bare || open)),
       distinctUntilChanged()
     )
   );
@@ -2757,7 +2792,11 @@
         }),
         zoomOverlay(zooms),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),
-        layersOverlay(layers.bikeLanesOnMap, loadBikeLanesLayers, OTHER_ROUTE_LAYER),
+        layersOverlay(
+          bikeLanes.palette,
+          (palette) => loadBikeLanesLayers({ palette, lanes: bikeLanes.lanes, basemapSource: openMapTilesId }),
+          OTHER_ROUTE_LAYER
+        ),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
         guidanceOnMap,
@@ -2824,6 +2863,13 @@
       closable={data.closing.of('photo viewer')}
     />
   {/snippet}
+  {#snippet legend()}
+    {#if $bikeLegendShown}
+      {#await import('#features/map/abilities/show-bike-lanes/ui/slots/bike-legend.slot.svelte') then { default: BikeLegend }}
+        <BikeLegend unfolded={layers.bikeLegend.kept()} onUnfold={layers.bikeLegend.keep} closable={bikeWindowClosable} />
+      {/await}
+    {/if}
+  {/snippet}
   {#snippet credits()}
     <MapCredit folded={creditMap({ moves: stopsByVisitor(views) })} />
   {/snippet}
@@ -2850,7 +2896,7 @@
     {#if !$guiding}
       <LayersMenu closable={data.closing.of('map menu')}>
         {#snippet basemap()}
-          <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={chooseBasemap} />
+          <BasemapSwitcher basemap={layers.basemapShown} onChoose={chooseBasemap} />
         {/snippet}
         {#snippet myPlaces()}
           <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />
