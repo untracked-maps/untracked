@@ -1,3 +1,13 @@
+# [1.105.0](https://github.com/untracked-maps/untracked/compare/v1.104.0...v1.105.0) (2026-12-22)
+
+### Bug Fixes
+
+* let a zoom end while the map follows the visitor ([8e33228](https://github.com/untracked-maps/untracked/commit/8e332282b1baa508663d3226c0cbd22110bbdc41)), closes [#471](https://github.com/untracked-maps/untracked/issues/471)
+
+### Features
+
+* show the line numbers on the transit map and step back to it ([d6c3d2e](https://github.com/untracked-maps/untracked/commit/d6c3d2e954bcd2f0d32bf886aa491f2ab3fc21b3)), closes [#471](https://github.com/untracked-maps/untracked/issues/471)
+
 # [1.104.0](https://github.com/untracked-maps/untracked/compare/v1.103.0...v1.104.0) (2026-12-22)
 
 ### Bug Fixes
