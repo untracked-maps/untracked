@@ -50,6 +50,13 @@
       {#each LINES as { kind, name } (kind)}
         <li>{@render stroke(kind)}{name}</li>
       {/each}
+      <li>
+        <svg viewBox="0 0 26 20" aria-hidden="true" focusable="false">
+          <circle cx="13" cy="10" r="10" fill="var(--bike-station)" stroke="none" />
+          <text x="13" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="white" stroke="none">3</text>
+        </svg>
+        <span>{m.bike_legend_stations()}</span>
+      </li>
     </ul>
     <button type="button" class="more" aria-haspopup="dialog" commandfor="{uid}-window" command="show-modal">
       {m.bike_legend_more()}<InfoIcon />

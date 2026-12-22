@@ -11,6 +11,11 @@ import type { OpeningNotice } from '#features/map/abilities/locate-me/domain/loc
 import type { Located } from '#features/map/abilities/locate-me/domain/locate-me';
 import { type BikeLanesShown, showBikeLanes } from '#features/map/abilities/show-bike-lanes/domain/show-bike-lanes';
 import { idfmBikeLanes } from '#features/map/abilities/show-bike-lanes/implementation/idfm/idfm-bike-lanes';
+import { type BikeStationsShown, showBikeStations } from '#features/map/abilities/show-bike-stations/domain/show-bike-stations';
+import {
+  FAKE_BIKE_AREA,
+  fakeBikeNetwork
+} from '#features/map/abilities/show-bike-stations/implementation/fake/fake-bike-network';
 import type { MapMove } from '#features/map/abilities/show-map/domain/visitor-stops';
 import type { BasemapImagery } from '#features/map/abilities/show-map/implementation/openfreemap/basemap-style';
 import { showTransitLines, type TransitLine } from '#features/map/abilities/show-transit-lines/domain/show-transit-lines';
@@ -121,6 +126,7 @@ type MapLayers = {
   readonly satelliteImagery: Observable<BasemapImagery | undefined>;
   readonly transitLinesOnMap: Observable<readonly TransitLine[] | undefined>;
   readonly bikeLanesIn: (views: Observable<MapMove>) => BikeLanesShown<ColourScheme>;
+  readonly bikeStationsIn: (views: Observable<MapMove>, touched: Observable<string>) => BikeStationsShown;
 };
 
 type CoveredPlaces = {
@@ -424,7 +430,17 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
       showBikeLanes({
         shownBikeLanes: () => drawn.bikeLanesShown,
         loadBikeLanesIn: idfmBikeLanes((url) => fetch(url))
-      })({ palette: colourScheme, views })
+      })({ palette: colourScheme, views }),
+    bikeStationsIn: (views, touched) =>
+      showBikeStations({
+        shownBikeStations: () => drawn.bikeLanesShown,
+        loadBikeNetwork: fakeBikeNetwork,
+        area: FAKE_BIKE_AREA
+      })({
+        views,
+        appShown: pageShown(browser ? document : undefined),
+        touched
+      })
   };
 };
 

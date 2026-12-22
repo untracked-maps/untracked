@@ -1,12 +1,28 @@
 # Feature: Touch the map
 
-> A touch on the map does the first of these that applies: on the dot of a
-> place, it opens the place; on an empty spot, it closes the sheet open, or opens
+> A touch on the map does the first of these that applies: on a bike station, it
+> tells what the station has and changes nothing else; on the dot of a place, it
+> opens the place; on an empty spot, it closes the sheet open, or opens
 > the sheet of the spot when no sheet is open. A long press, or a right click,
 > opens the place under it, or the sheet of the spot even when a sheet is open.
 > While the visitor chooses a point of a trip, a touch or a long press takes
 > the place or the spot under it for the trip instead. While the visitor
 > follows directions, a touch or a long press opens nothing.
+
+## Rule: A touch on a bike station tells what it has, whatever else is under it or open
+
+### Scenario: The visitor touches a bike station over a place, whatever is open
+
+- Given a sheet is open
+- And the visitor follows directions
+- And the visitor is choosing a point of a trip
+- When the visitor touches the bike station "rivoli" over the dot of "flore"
+- Then the bikes of the station "rivoli" are told and nothing else changes
+
+### Scenario: The visitor long-presses a bike station over a place
+
+- When the visitor long-presses the bike station "rivoli" over the dot of "flore"
+- Then the place "flore" opens
 
 ## Rule: A touch on the dot of a place opens the place
 

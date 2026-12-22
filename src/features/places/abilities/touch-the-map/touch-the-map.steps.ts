@@ -71,6 +71,25 @@ When(
   }
 );
 
+const overThePlace = (press: Touch['press'], bikeStation: string, place: string): Touch => {
+  const spot = { longitude: 2.3325, latitude: 48.8541 };
+  return { press, spot, place: { id: place, name: place, at: spot }, bikeStation };
+};
+
+When(
+  'the visitor touches the bike station {string} over the dot of {string}',
+  function theVisitorTouchesTheStation(this: TouchTheMapWorld, station: string, place: string) {
+    touch(this, overThePlace('touch', station, place));
+  }
+);
+
+When(
+  'the visitor long-presses the bike station {string} over the dot of {string}',
+  function theVisitorLongPressesTheStation(this: TouchTheMapWorld, station: string, place: string) {
+    touch(this, overThePlace('long press', station, place));
+  }
+);
+
 When(
   'the visitor touches the map at longitude {float} and latitude {float}',
   function theVisitorTouchesTheMap(this: TouchTheMapWorld, longitude: number, latitude: number) {
@@ -93,6 +112,13 @@ Then(
   'the sheet of the spot at longitude {float} and latitude {float} opens',
   function theSheetOfTheSpotOpens(this: TouchTheMapWorld, longitude: number, latitude: number) {
     assert.deepEqual(this.outcome, { kind: 'inspect spot', spot: { longitude, latitude } });
+  }
+);
+
+Then(
+  'the bikes of the station {string} are told and nothing else changes',
+  function theBikesAreTold(this: TouchTheMapWorld, id: string) {
+    assert.deepEqual(this.outcome, { kind: 'tell bike station', id });
   }
 );
 

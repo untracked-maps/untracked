@@ -17,11 +17,13 @@ type Touch = {
   readonly press: Press;
   readonly spot: Coordinates;
   readonly place?: TouchedPlace | undefined;
+  readonly bikeStation?: string | undefined;
   readonly picking?: boolean;
   readonly directing?: boolean;
 };
 
 type TouchOutcome =
+  | { readonly kind: 'tell bike station'; readonly id: string }
   | { readonly kind: 'open place'; readonly id: string }
   | { readonly kind: 'inspect spot'; readonly spot: Coordinates }
   | { readonly kind: 'close sheet' }
@@ -38,7 +40,10 @@ const taken = ({ spot, place }: Touch): TouchOutcome =>
   place === undefined ? { kind: 'take spot', spot } : { kind: 'take place', name: place.name, at: place.at };
 
 const outcomeOf = ([touch, sheetOpen]: readonly [Touch, boolean]): TouchOutcome => {
-  const { press, spot, place, picking, directing } = touch;
+  const { press, spot, place, bikeStation, picking, directing } = touch;
+  if (press === 'touch' && bikeStation !== undefined) {
+    return { kind: 'tell bike station', id: bikeStation };
+  }
   if (picking === true) {
     return taken(touch);
   }

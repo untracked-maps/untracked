@@ -3,7 +3,7 @@ import { distinctUntilChanged, EMPTY, merge, Observable, switchMap } from 'rxjs'
 import { getLocale } from '#i18n/runtime';
 import type { Directions } from '../../domain/find-route';
 import type { Coordinates } from '../../domain/trip';
-import { legAt, otherRouteAt } from './other-route-at';
+import { legAt, otherRouteAt, type ScreenPoint } from './other-route-at';
 import { type Bubble, bubblesOf } from './route-bubbles.presenter';
 import { routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
 import { routeWords } from './route-words.presenter';
@@ -71,11 +71,19 @@ const stopsOf = (directions: Directions): readonly Coordinates[] => {
 type RouteTouches = {
   readonly onChoose: (rank: number) => void;
   readonly onStep?: (step: number | undefined) => void;
+  readonly takenAt?: (map: MapLibreMap, point: ScreenPoint) => boolean;
 };
 
-const linesTouched = (map: MapLibreMap, directions: Directions, { onChoose, onStep }: RouteTouches): Observable<never> =>
+const linesTouched = (
+  map: MapLibreMap,
+  directions: Directions,
+  { onChoose, onStep, takenAt }: RouteTouches
+): Observable<never> =>
   new Observable<never>(() => {
     const touched = ({ point }: MapMouseEvent): void => {
+      if (takenAt?.(map, point) === true) {
+        return;
+      }
       const rank = otherRouteAt(map, point);
       if (rank !== undefined) {
         onChoose(rank);

@@ -19,12 +19,15 @@ type PlaceAt = (map: MapLibreMap, point: ScreenPoint) => TouchedPlace | undefine
 
 type TakenPlace = Pick<TouchedPlace, 'name' | 'at'>;
 
+type BikeStationAt = (map: MapLibreMap, point: ScreenPoint) => string | undefined;
+
 type ClaimedAt = (map: MapLibreMap, point: ScreenPoint) => boolean;
 
 type MapTouchPorts = {
   readonly placeAt: PlaceAt;
   readonly vibrate: Vibrate;
   readonly claimedAt?: ClaimedAt;
+  readonly bikeStationAt?: BikeStationAt;
 };
 
 type MapTouchActions = MapTouchPorts & {
@@ -36,6 +39,7 @@ type MapTouchActions = MapTouchPorts & {
   readonly onClose: () => void;
   readonly onTakeSpot?: (spot: Coordinates) => void;
   readonly onTakePlace?: (place: TakenPlace) => void;
+  readonly onBikeStation?: (id: string) => void;
 };
 
 const mouseEvents =
@@ -55,13 +59,14 @@ const pointOf = (target: MapLibreMap, { clientX, clientY }: PointerEvent): Scree
 };
 
 const touchAt =
-  (target: MapLibreMap, { placeAt }: MapTouchPorts, press: Press) =>
+  (target: MapLibreMap, { placeAt, bikeStationAt }: MapTouchPorts, press: Press) =>
   (point: ScreenPoint): Touch => {
     const { lng, lat } = target.unproject([point.x, point.y]).wrap();
     return {
       press,
       spot: { longitude: lng, latitude: lat },
-      place: placeAt(target, point)
+      place: placeAt(target, point),
+      bikeStation: bikeStationAt?.(target, point)
     };
   };
 
@@ -116,6 +121,9 @@ const followed =
   (actions: MapTouchActions) =>
   (outcome: TouchOutcome): void => {
     switch (outcome.kind) {
+      case 'tell bike station':
+        actions.onBikeStation?.(outcome.id);
+        break;
       case 'take spot':
       case 'take place':
         takenForTrip(actions, outcome);
