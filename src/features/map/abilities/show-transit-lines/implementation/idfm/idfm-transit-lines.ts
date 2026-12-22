@@ -1,6 +1,6 @@
 import { defer, type Observable, switchMap } from 'rxjs';
+import type { FetchFile } from '../../../../implementation/idfm/idfm-export';
 import type { LoadTransitLines, TransitLine } from '../../domain/show-transit-lines';
-import type { FetchFile } from './transit-lines-file';
 
 const idfmTransitLines =
   (fetchFile: FetchFile): LoadTransitLines =>
