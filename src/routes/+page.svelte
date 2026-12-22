@@ -2800,7 +2800,7 @@
         layersOverlay(data.districts.outlined, districtOutlineLayers),
         layersOverlay(routesOnMap, loadRouteLayers),
         guidanceOnMap,
-        routeBubblesOverlay(routing, chooseRoute, (step): void => stepFrames.next(step)),
+        routeBubblesOverlay(routing, { onChoose: chooseRoute, onStep: (step): void => stepFrames.next(step) }),
         inspectedSpotOverlay(inspectedSpotState, { onInspect: data.spots.inspect }),
         touchedMapOverlay({
           placeAt: (target, point) => myPlaceAt(target, point) ?? categoryPinAt(target, point) ?? placeDotAt(target, point),

@@ -72,14 +72,12 @@ const drawnMap = async (): Promise<MapLibreMap> => {
 const framedAfterTouch = async (directions: Directions, x: number): Promise<readonly (number | undefined)[]> => {
   const map = await drawnMap();
   const framed: (number | undefined)[] = [];
-  const shown = bubblesOnMap(
-    map,
-    directions,
-    () => undefined,
-    (step) => {
+  const shown = bubblesOnMap(map, directions, {
+    onChoose: () => undefined,
+    onStep: (step) => {
       framed.push(step);
     }
-  ).subscribe();
+  }).subscribe();
   onTestFinished(() => shown.unsubscribe());
   const { left, top } = map.getContainer().getBoundingClientRect();
   map.fire(new MapMouseEvent('click', map, new MouseEvent('click', { clientX: left + MIDDLE.x + x, clientY: top + MIDDLE.y })));

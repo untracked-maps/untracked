@@ -55,10 +55,14 @@ const pointOf = (target: MapLibreMap, { clientX, clientY }: PointerEvent): Scree
 };
 
 const touchAt =
-  (target: MapLibreMap, placeAt: PlaceAt, press: Press) =>
+  (target: MapLibreMap, { placeAt }: MapTouchPorts, press: Press) =>
   (point: ScreenPoint): Touch => {
     const { lng, lat } = target.unproject([point.x, point.y]).wrap();
-    return { press, spot: { longitude: lng, latitude: lat }, place: placeAt(target, point) };
+    return {
+      press,
+      spot: { longitude: lng, latitude: lat },
+      place: placeAt(target, point)
+    };
   };
 
 const longPressesOf = (target: MapLibreMap, vibrate: Vibrate, down: PointerEvent | undefined): Observable<ScreenPoint> =>
@@ -70,13 +74,13 @@ const longPressesOf = (target: MapLibreMap, vibrate: Vibrate, down: PointerEvent
   );
 
 const firstOfGesture =
-  (target: MapLibreMap, { placeAt, vibrate, claimedAt }: MapTouchPorts) =>
+  (target: MapLibreMap, ports: MapTouchPorts) =>
   (down: PointerEvent | undefined): Observable<Touch> =>
     merge(
-      longPressesOf(target, vibrate, down).pipe(map(touchAt(target, placeAt, 'long press'))),
+      longPressesOf(target, ports.vibrate, down).pipe(map(touchAt(target, ports, 'long press'))),
       mouseEvents(target)('click').pipe(
-        filter((point) => claimedAt?.(target, point) !== true),
-        map(touchAt(target, placeAt, 'touch'))
+        filter((point) => ports.claimedAt?.(target, point) !== true),
+        map(touchAt(target, ports, 'touch'))
       )
     ).pipe(take(1));
 
@@ -97,28 +101,35 @@ const touchesOf = (target: MapLibreMap, ports: MapTouchPorts, { picking, directi
     )
   );
 
-const IGNORED = (): void => undefined;
+const takenForTrip = (
+  { onTakeSpot, onTakePlace }: MapTouchActions,
+  outcome: Extract<TouchOutcome, { readonly kind: 'take spot' | 'take place' }>
+): void => {
+  if (outcome.kind === 'take spot') {
+    onTakeSpot?.(outcome.spot);
+  } else {
+    onTakePlace?.({ name: outcome.name, at: outcome.at });
+  }
+};
 
 const followed =
-  ({ onOpenPlace, onInspect, onClose, onTakeSpot = IGNORED, onTakePlace = IGNORED }: MapTouchActions) =>
+  (actions: MapTouchActions) =>
   (outcome: TouchOutcome): void => {
     switch (outcome.kind) {
       case 'take spot':
-        onTakeSpot(outcome.spot);
-        break;
       case 'take place':
-        onTakePlace({ name: outcome.name, at: outcome.at });
+        takenForTrip(actions, outcome);
         break;
       case 'open place':
-        onOpenPlace(outcome.id);
+        actions.onOpenPlace(outcome.id);
         break;
       case 'inspect spot':
-        onInspect(outcome.spot);
+        actions.onInspect(outcome.spot);
         break;
       case 'nothing':
         break;
       default:
-        onClose();
+        actions.onClose();
     }
   };
 

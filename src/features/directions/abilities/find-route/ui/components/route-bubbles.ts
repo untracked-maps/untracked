@@ -68,23 +68,19 @@ const stopsOf = (directions: Directions): readonly Coordinates[] => {
   return stop === undefined ? [] : [stop.at];
 };
 
-type StepFraming = (step: number | undefined) => void;
+type RouteTouches = {
+  readonly onChoose: (rank: number) => void;
+  readonly onStep?: (step: number | undefined) => void;
+};
 
-const NO_FRAMING: StepFraming = () => undefined;
-
-const linesTouched = (
-  map: MapLibreMap,
-  directions: Directions,
-  onChoose: (rank: number) => void,
-  onStep: StepFraming
-): Observable<never> =>
+const linesTouched = (map: MapLibreMap, directions: Directions, { onChoose, onStep }: RouteTouches): Observable<never> =>
   new Observable<never>(() => {
     const touched = ({ point }: MapMouseEvent): void => {
       const rank = otherRouteAt(map, point);
       if (rank !== undefined) {
         onChoose(rank);
       } else if (directions.kind === 'routed' && directions.detail === true) {
-        onStep(legAt(map, point));
+        onStep?.(legAt(map, point));
       }
     };
     map.on('click', touched);
@@ -93,29 +89,17 @@ const linesTouched = (
     };
   });
 
-const bubblesOnMap = (
-  map: MapLibreMap,
-  directions: Directions,
-  onChoose: (rank: number) => void,
-  onStep: StepFraming = NO_FRAMING
-): Observable<never> =>
+const bubblesOnMap = (map: MapLibreMap, directions: Directions, touches: RouteTouches): Observable<never> =>
   merge(
-    linesTouched(map, directions, onChoose, onStep),
-    ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, onChoose)),
+    linesTouched(map, directions, touches),
+    ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, touches.onChoose)),
     ...stopsOf(directions).map((at) => markerOn(map, stopSquare(), at, 'center'))
   );
 
-const bubblesFollowing = (
-  map: MapLibreMap,
-  directions$: Observable<Directions>,
-  onChoose: (rank: number) => void,
-  onStep: StepFraming
-): Observable<never> =>
+const bubblesFollowing = (map: MapLibreMap, directions$: Observable<Directions>, touches: RouteTouches): Observable<never> =>
   directions$.pipe(
     distinctUntilChanged((before, after) => sameRoutesOnMap(routesOnMapOf(before), routesOnMapOf(after))),
-    switchMap((directions) =>
-      routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, onChoose, onStep)
-    )
+    switchMap((directions) => (routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, touches)))
   );
 
-export { bubblesFollowing, bubblesOnMap };
+export { bubblesFollowing, bubblesOnMap, type RouteTouches };

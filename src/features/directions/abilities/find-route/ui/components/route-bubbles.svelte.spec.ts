@@ -55,8 +55,10 @@ describe('the bubbles of the routes on the map', () => {
   it('choose the other route touched', async () => {
     const map = await shownMap();
     const chosen: number[] = [];
-    const shown = bubblesOnMap(map, DIRECTIONS, (rank) => {
-      chosen.push(rank);
+    const shown = bubblesOnMap(map, DIRECTIONS, {
+      onChoose: (rank) => {
+        chosen.push(rank);
+      }
     }).subscribe();
     onTestFinished(() => shown.unsubscribe());
     bubbleButtons(map)[0]?.click();
@@ -65,7 +67,7 @@ describe('the bubbles of the routes on the map', () => {
 
   it('leave the map once the routes are gone', async () => {
     const map = await shownMap();
-    bubblesOnMap(map, DIRECTIONS, () => undefined)
+    bubblesOnMap(map, DIRECTIONS, { onChoose: () => undefined })
       .subscribe()
       .unsubscribe();
     expect(map.getContainer().querySelectorAll('.route-bubble')).toHaveLength(0);
@@ -76,7 +78,7 @@ describe('the stop of the route on the map', () => {
   it('is marked by a square', async () => {
     const map = await shownMap();
     const walk = { ...routeOf(18, 0.001), stop: { at: { longitude: 0.001, latitude: 0.002 }, after: 1, resumes: DEPARTURE } };
-    const shown = bubblesOnMap(map, { ...DIRECTIONS, routes: { walk }, others: [] }, () => undefined).subscribe();
+    const shown = bubblesOnMap(map, { ...DIRECTIONS, routes: { walk }, others: [] }, { onChoose: () => undefined }).subscribe();
     onTestFinished(() => shown.unsubscribe());
     expect(map.getContainer().querySelectorAll('.route-stop')).toHaveLength(1);
   });
