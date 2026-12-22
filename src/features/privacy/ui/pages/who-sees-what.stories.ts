@@ -213,3 +213,9 @@ export const SaysWhatHappensToSharedText: Story = {
     await expect(canvas.getByRole('region', { name: 'Texts shared to the app' })).toHaveTextContent('reads it on this device');
   }
 };
+
+export const SaysWhoIsAskedForNewVersions: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'New versions' })).toHaveTextContent('asks this site, and no one else');
+  }
+};
