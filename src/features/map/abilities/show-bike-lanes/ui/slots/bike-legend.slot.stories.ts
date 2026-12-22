@@ -72,7 +72,7 @@ export const TellsMoreInWindow: Story = {
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Learn more' }));
-    await expect(canvas.getByRole('dialog', { name: 'Cycling map' })).toHaveTextContent('Dark green: bike tracks');
+    await expect(canvas.getByRole('dialog', { name: 'Cycling map' })).toHaveTextContent('Deep green: bike tracks');
   }
 };
 
