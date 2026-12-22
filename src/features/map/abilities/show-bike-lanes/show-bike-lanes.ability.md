@@ -1,10 +1,11 @@
 # Feature: Show the bike lanes
 
-> The visitor shows or hides the bike lanes of France, in the colours of the
-> map. They come from OpenStreetMap, as of January 2024, through the tiles of
-> the Géoplateforme of IGN, which are fetched only once the visitor shows them,
-> and only when the map is zoomed in close enough to read them. The choice is
-> kept on this device.
+> The visitor shows the bike lanes of France by choosing the cycling map, and
+> hides them by choosing another one. They are drawn in the colours of the map.
+> They come from OpenStreetMap, as of January 2024, through the tiles of the
+> Géoplateforme of IGN, which are fetched only once the visitor shows them, and
+> only when the map is zoomed in close enough to read them. The choice is kept
+> on this device.
 
 ## Rule: The bike lanes are hidden until the visitor shows them
 

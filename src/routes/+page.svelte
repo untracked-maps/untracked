@@ -252,11 +252,7 @@
 
   const layers = $derived(data.layers);
 
-  const [transitLinesShown, bikeLanesShown, myPlacesShown] = $derived([
-    layers.transitLinesShown,
-    layers.bikeLanesShown,
-    layers.myPlacesShown
-  ]);
+  const myPlacesShown = $derived(layers.myPlacesShown);
 
   const scene: Observable<MapScene<StyleSpecification>> = $derived(
     browser
@@ -2835,15 +2831,11 @@
       {/await}
     {/if}
     {#if !$guiding}
-      <LayersMenu
-        transitLines={{ shown: $transitLinesShown, onToggle: layers.transitLines.keep }}
-        bikeLanes={{ shown: $bikeLanesShown, onToggle: layers.bikeLanes.keep }}
-        closable={data.closing.of('map menu')}
-      >
+      <LayersMenu closable={data.closing.of('map menu')}>
         {#snippet basemap()}
           <BasemapSwitcher basemap={layers.basemap.kept()} onChoose={layers.basemap.keep} />
         {/snippet}
-        {#snippet otherOverlays()}
+        {#snippet myPlaces()}
           <MyPlacesSwitch shown={$myPlacesShown} onToggle={layers.myPlaces.keep} />
         {/snippet}
         {#snippet theme()}

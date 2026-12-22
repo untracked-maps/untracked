@@ -2,19 +2,20 @@
   import './tokens.css';
 
   type Props = {
-    readonly label: string;
+    readonly id?: string;
+    readonly label?: string;
     readonly on: boolean | undefined;
     readonly onSwitch: (on: boolean) => void;
   };
 
-  const { label, on, onSwitch }: Props = $props();
+  const { id, label, on, onSwitch }: Props = $props();
 
   type Checking = Event & { readonly currentTarget: HTMLInputElement };
 
   const switched = (event: Checking): void => onSwitch(event.currentTarget.checked);
 </script>
 
-<input type="checkbox" role="switch" checked={on} aria-checked={on} aria-label={label} onchange={switched} />
+<input {id} type="checkbox" role="switch" checked={on} aria-checked={on} aria-label={label} onchange={switched} />
 
 <style>
   input {

@@ -9,23 +9,23 @@ const PHOTOS = 'aerial photos';
 describe('choose basemap', () => {
   it('draws no imagery on the plan', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const imagery$ = chooseBasemap({
+      const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('p', { p: 'plan' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
       })();
 
-      expectObservable(imagery$).toBe('n', { n: undefined });
+      expectObservable(satelliteImagery).toBe('n', { n: undefined });
     });
   });
 
   it('draws the satellite imagery once the satellite is chosen', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const imagery$ = chooseBasemap({
+      const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('p-s', { p: 'plan', s: 'satellite' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
       })();
 
-      expectObservable(imagery$).toBe('n-i', { n: undefined, i: PHOTOS });
+      expectObservable(satelliteImagery).toBe('n-i', { n: undefined, i: PHOTOS });
     });
   });
 
@@ -35,7 +35,7 @@ describe('choose basemap', () => {
       chooseBasemap({
         chosenBasemap: () => cold('p-s', { p: 'plan', s: 'satellite' }),
         loadSatelliteImagery: () => photos
-      })().subscribe();
+      })().satelliteImagery.subscribe();
 
       expectSubscriptions(photos.subscriptions).toBe('--^');
     });
@@ -47,7 +47,7 @@ describe('choose basemap', () => {
       chooseBasemap({
         chosenBasemap: () => cold('s-s', { s: 'satellite' }),
         loadSatelliteImagery: () => photos
-      })().subscribe();
+      })().satelliteImagery.subscribe();
 
       expectSubscriptions(photos.subscriptions).toBe('^');
     });
@@ -55,12 +55,38 @@ describe('choose basemap', () => {
 
   it('stops drawing the imagery once the plan is chosen again', () => {
     scheduler().run(({ cold, expectObservable }) => {
-      const imagery$ = chooseBasemap({
+      const { satelliteImagery } = chooseBasemap({
         chosenBasemap: () => cold('s-p', { s: 'satellite', p: 'plan' }),
         loadSatelliteImagery: () => cold('i', { i: PHOTOS })
       })();
 
-      expectObservable(imagery$).toBe('i-n', { n: undefined, i: PHOTOS });
+      expectObservable(satelliteImagery).toBe('i-n', { n: undefined, i: PHOTOS });
+    });
+  });
+});
+
+describe('what is drawn on the basemap', () => {
+  const EveryChoice = { p: 'plan', t: 'transit', s: 'satellite', b: 'bike' } as const;
+
+  it('shows the transit lines while the transit map is chosen', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      const { transitLinesShown } = chooseBasemap({
+        chosenBasemap: () => cold('ptsb', EveryChoice),
+        loadSatelliteImagery: () => cold('i', { i: PHOTOS })
+      })();
+
+      expectObservable(transitLinesShown).toBe('hsh', { h: false, s: true });
+    });
+  });
+
+  it('shows the bike lanes while the cycling map is chosen', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      const { bikeLanesShown } = chooseBasemap({
+        chosenBasemap: () => cold('ptsbp', EveryChoice),
+        loadSatelliteImagery: () => cold('i', { i: PHOTOS })
+      })();
+
+      expectObservable(bikeLanesShown).toBe('h--sh', { h: false, s: true });
     });
   });
 });
