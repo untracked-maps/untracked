@@ -3,7 +3,7 @@ import type {
   LineLayerSpecification,
   SymbolLayerSpecification
 } from '@maplibre/maplibre-gl-style-spec';
-import { badgePictureId } from './badge-pictures';
+import { badgePictureId } from '../../../../ui/components/badge-pictures';
 
 type WidthByMode = {
   readonly zoom: number;

@@ -3,9 +3,9 @@ import type {
   LineLayerSpecification,
   SymbolLayerSpecification
 } from '@maplibre/maplibre-gl-style-spec';
+import { type BadgePicture, badgePictures } from '../../../../ui/components/badge-pictures';
 import { inkOn } from '../../domain/ink-on';
 import type { TransitLine } from '../../domain/show-transit-lines';
-import { type BadgePicture, badgePictures } from './badge-pictures';
 import { OTHER_LINE_COLOUR, TRANSIT_LINES_SOURCE, transitLinesStyle } from './transit-lines-style';
 
 type TransitLinesLayers = {
