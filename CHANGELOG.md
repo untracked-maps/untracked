@@ -1,3 +1,9 @@
+# [1.106.0](https://github.com/untracked-maps/untracked/compare/v1.105.0...v1.106.0) (2026-12-22)
+
+### Features
+
+* draw the cycling map from zoom 11, with its legend ([ad64d9f](https://github.com/untracked-maps/untracked/commit/ad64d9f7e2edc4eae499f8cfb3093a141a003637)), closes [#474](https://github.com/untracked-maps/untracked/issues/474)
+
 # [1.105.0](https://github.com/untracked-maps/untracked/compare/v1.104.0...v1.105.0) (2026-12-22)
 
 ### Bug Fixes
