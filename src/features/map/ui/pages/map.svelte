@@ -229,7 +229,7 @@
     margin-block-end: calc(-1 * (var(--control-size) + var(--space-3)));
   }
 
-  :global(main:has([data-guiding])) .credit {
+  :global(main:not(:has(+ footer > *))) .credit {
     margin-block-end: 0;
   }
 
