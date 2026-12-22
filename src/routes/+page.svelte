@@ -22,6 +22,7 @@
     of,
     pairwise,
     ReplaySubject,
+    retry,
     Subject,
     share,
     shareReplay,
@@ -239,10 +240,10 @@
   import { receiveShare } from '#features/installation/abilities/receive-share/domain/receive-share';
   import { sharedTextInBrowser } from '#features/installation/abilities/receive-share/implementation/browser/shared-text-in-browser';
   import { getLocale, localizeHref } from '#i18n/runtime';
-  import { browser } from '$app/env';
+  import { browser, version } from '$app/env';
   import { replaceState } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { page } from '$app/state';
+  import { page, updated } from '$app/state';
   import type { PageProps } from './$types';
 
   const { data }: PageProps = $props();
@@ -322,6 +323,8 @@
 
   const sharedText = sharedTextInBrowser(globalThis, SHARED_FRAGMENT);
 
+  const textArrived = sharedText.sharedText() !== undefined;
+
   const openingOnVisitor = browser
     ? locateAtOpening({
         readPermission: allowedPermission,
@@ -335,14 +338,13 @@
       )
     : NEVER;
 
-  const openingView =
-    sharedText.sharedText() === undefined
-      ? openingOnVisitor
-      : defer(() => mapLink.received).pipe(
-          take(1),
-          filter(({ kind }) => kind !== 'opened'),
-          switchMap(() => openingOnVisitor)
-        );
+  const openingView = textArrived
+    ? defer(() => mapLink.received).pipe(
+        take(1),
+        filter(({ kind }) => kind !== 'opened'),
+        switchMap(() => openingOnVisitor)
+      )
+    : openingOnVisitor;
 
   const position = locatedPosition(located);
 
@@ -2140,6 +2142,71 @@
     )
   );
 
+  const mapFree: Observable<boolean> = $derived(
+    combineLatest([
+      data.closing.anythingOpen,
+      data.notices.shown,
+      welcomeCard.shown,
+      installReminder.pipe(startWith(false)),
+      howWasItShown,
+      correctionResumes
+    ]).pipe(
+      map(
+        ([open, notice, welcome, reminded, { kind }, resume]) =>
+          !(open || notice || welcome || reminded || kind === 'asked' || resume !== undefined)
+      ),
+      distinctUntilChanged()
+    )
+  );
+
+  const UPDATE_RETRY = 60_000;
+
+  const updateAsks = new Subject<void>();
+
+  const askForUpdate = (): void => updateAsks.next();
+
+  const updateModules = browser
+    ? defer(() =>
+        Promise.all([
+          import('#features/updates/abilities/update-app/domain/update-app'),
+          import('#features/updates/abilities/update-app/implementation/browser/update-in-browser'),
+          import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns')
+        ])
+      ).pipe(
+        map(([{ updateApp, updateNow }, { updateInBrowser }, { appReturns }]) => {
+          const inBrowser = updateInBrowser(globalThis, version);
+          return {
+            offered: (free: Observable<boolean>): Observable<boolean> =>
+              updateApp({
+                ...inBrowser,
+                newVersion: () => defer(() => updated.check()),
+                textArrived: () => textArrived
+              })({ ...inBrowser, returns: appReturns(document), free }),
+            refused: updateNow(inBrowser)(updateAsks)
+          };
+        }),
+        retry({ delay: UPDATE_RETRY }),
+        shareReplay(1)
+      )
+    : EMPTY;
+
+  const updateOffered: Observable<boolean> = $derived(
+    updateModules.pipe(
+      switchMap(({ offered }) => offered(mapFree)),
+      shareReplay({ bufferSize: 1, refCount: true })
+    )
+  );
+
+  const updateRefused: Observable<unknown> = updateModules.pipe(
+    switchMap(({ refused }) => refused),
+    tap(() => data.notices.tell({ text: m.update_unreachable() }))
+  );
+
+  $effect(() => {
+    const subscription = updateRefused.subscribe();
+    return (): void => subscription.unsubscribe();
+  });
+
   const rateHowItWas = ({ identifier }: AskedPlace, rating: number): void => {
     howWasItAnswers.next();
     data.places.open({ id: identifier, from: 'link' });
@@ -2701,6 +2768,15 @@
   {/snippet}
   {#snippet outage()}
     <BasemapOutage outage={basemapOutage} />
+  {/snippet}
+  {#snippet update()}
+    {#if $updateOffered !== undefined}
+      {#await import(
+        '#features/updates/abilities/update-app/ui/slots/update-banner.slot.svelte'
+      ) then { default: UpdateBanner }}
+        <UpdateBanner offered={updateOffered} onUpdate={askForUpdate} />
+      {/await}
+    {/if}
   {/snippet}
   {#snippet welcome()}
     <WelcomeCard

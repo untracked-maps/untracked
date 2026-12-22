@@ -12,6 +12,7 @@
     readonly languageSuggestion: Snippet;
     readonly map: Snippet;
     readonly outage: Snippet;
+    readonly update: Snippet;
     readonly welcome: Snippet;
     readonly streetView: Snippet;
     readonly credits: Snippet;
@@ -31,6 +32,7 @@
     languageSuggestion,
     map,
     outage,
+    update,
     welcome,
     streetView,
     credits,
@@ -68,6 +70,9 @@
     </div>
     <div class="credit">
       {@render streetView()}
+      <div class="update">
+        {@render update()}
+      </div>
       {@render credits()}
     </div>
     <div class="controls" data-sheet-stack>
@@ -183,6 +188,11 @@
     gap: var(--space-3);
     translate: 0 calc(var(--lift) * -1px);
     transition: translate 0.2s ease;
+  }
+
+  :global([data-floats-hidden]) .update {
+    visibility: visible;
+    translate: 0 calc(var(--lift) * 1px);
   }
 
   .corner {

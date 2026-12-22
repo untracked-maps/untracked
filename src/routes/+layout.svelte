@@ -6,6 +6,7 @@
   import LanguageLinks from '#features/languages/ui/slots/language-links.slot.svelte';
   import { localizeHref } from '#i18n/runtime';
   import type { Closable } from '#libraries/design/closable';
+  import { APP_STARTED } from '#libraries/start-recovery/start-recovery';
   import { browser, version } from '$app/env';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
@@ -20,6 +21,10 @@
   $effect(() => {
     const subscription = data.closing.closings.subscribe();
     return (): void => subscription.unsubscribe();
+  });
+
+  $effect(() => {
+    document.documentElement.dataset[APP_STARTED] = '';
   });
 
   const aboutOpen = new BehaviorSubject(false);

@@ -12,6 +12,7 @@ import { SHARED_TEXT_BEFORE_START } from '#configuration/share';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-path/base-path';
+import { RECOVER_BEFORE_START } from '#libraries/start-recovery/start-recovery';
 
 const PATH_SEPARATOR = /[/\\]/u;
 
@@ -68,6 +69,7 @@ const config: ViteUserConfig = defineConfig({
           'default-src': ['self'],
           'script-src': [
             'self',
+            sha256(RECOVER_BEFORE_START),
             sha256(THEME_BEFORE_FIRST_PAINT),
             sha256(WELCOME_BEFORE_FIRST_PAINT),
             sha256(INSTALL_OFFER_BEFORE_START),
