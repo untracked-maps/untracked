@@ -1,10 +1,10 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
+import type { FakeBikeStation } from '#libraries/fake-bike-stations/fake-bike-stations';
 import type { Itinerary, Leg, PlanQuery } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { lengthAlong } from './fake-geometry';
 import { rentalLegs } from './fake-rental';
-import type { FakeStation } from './fake-stations';
 import { staircaseEngine } from './staircase-engine';
 
 const found = ([first]: readonly Itinerary[]): Itinerary => first ?? expect.unreachable('no route');
@@ -21,13 +21,16 @@ const rented = async (query: PlanQuery = SHARED): Promise<Itinerary> =>
 
 const legsOf = async (): Promise<readonly Leg[]> => (await rented()).legs;
 
-const emptyAround = (at: Coordinates): readonly FakeStation[] => [
-  { name: 'Quai', at, renting: true, vehicles: 0, electric: 0, docks: 5 }
-];
-
-const fullAround = (at: Coordinates): readonly FakeStation[] => [
-  { name: 'Quai', at, renting: true, vehicles: 3, electric: 0, docks: 0 }
-];
+const stationAt = (at: Coordinates, counts: Partial<FakeBikeStation> = {}): FakeBikeStation => ({
+  id: 'quai',
+  name: 'Quai',
+  at,
+  renting: true,
+  vehicles: 3,
+  electric: 1,
+  docks: 5,
+  ...counts
+});
 
 describe('a fake route on a Vélib’', () => {
   it('walks to a station, rides to another, then walks', async () => {
@@ -57,8 +60,8 @@ describe('a fake route on a Vélib’', () => {
     expect((await legsOf())[1]?.rental).toEqual({
       systemName: 'Vélib’',
       url: 'https://www.velib-metropole.fr/',
-      from: { name: 'Quai Bernard', vehiclesAvailable: 3, electricAvailable: 0, docksAvailable: 12 },
-      to: { name: 'Place Carnot', vehiclesAvailable: 4, electricAvailable: 2, docksAvailable: 2 }
+      from: { name: 'Square Durand - Place Carnot', vehiclesAvailable: 9, electricAvailable: 1, docksAvailable: 15 },
+      to: { name: 'Quai Bernard - Rue des Peupliers', vehiclesAvailable: 20, electricAvailable: 2, docksAvailable: 20 }
     });
   });
 
@@ -69,11 +72,11 @@ describe('a fake route on a Vélib’', () => {
   });
 
   it('times each part at its own speed', async () => {
-    expect((await legsOf()).map(({ duration }) => duration)).toEqual([117, 1327, 117]);
+    expect((await legsOf()).map(({ duration }) => duration)).toEqual([168, 1428, 58]);
   });
 
   it('measures each walk', async () => {
-    expect((await legsOf()).map(({ distance }) => distance)).toEqual([156, undefined, 156]);
+    expect((await legsOf()).map(({ distance }) => distance)).toEqual([224, undefined, 78]);
   });
 
   it('gives the turns of the ride', async () => {
@@ -100,7 +103,7 @@ describe('a fake route without a Vélib’', () => {
 
 describe('a fake Vélib’ of use', () => {
   it('is taken when it takes as many minutes as walking', async () => {
-    const asLong = { longitude: 2.3525, latitude: 48.851_75 };
+    const asLong = { longitude: 2.354, latitude: 48.855 };
     expect(found(await firstValueFrom(staircaseEngine(START, asLong, 'bike', SHARED))).legs).toHaveLength(3);
   });
 });
@@ -123,10 +126,18 @@ describe('a fake Vélib’ of no use', () => {
 
 describe('the legs of a fake Vélib’', () => {
   it('are none without a station to take a bike', () => {
-    expect(rentalLegs(START, END, emptyAround)).toBeUndefined();
+    expect(rentalLegs(START, END, [stationAt(START, { vehicles: 0 }), stationAt(END)])).toBeUndefined();
   });
 
   it('are none without a station to leave the bike', () => {
-    expect(rentalLegs(START, END, fullAround)).toBeUndefined();
+    expect(rentalLegs(START, END, [stationAt(START), stationAt(END, { docks: 0 })])).toBeUndefined();
+  });
+
+  it('leave out the counts a station does not tell', () => {
+    const { electric: _, docks: __, ...untold } = stationAt(START);
+    expect(rentalLegs(START, END, [untold, stationAt(END)])?.[1]?.rental?.from).toStrictEqual({
+      name: 'Quai',
+      vehiclesAvailable: 3
+    });
   });
 });

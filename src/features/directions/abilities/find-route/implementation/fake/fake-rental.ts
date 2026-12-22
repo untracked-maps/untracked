@@ -1,19 +1,15 @@
+import { FAKE_BIKE_SHARE, type FakeBikeStation, fakeBikeStations } from '#libraries/fake-bike-stations/fake-bike-stations';
 import type { Leg, Rental, RentalStation } from '../../domain/itinerary';
 import type { Coordinates } from '../../domain/trip';
 import { lengthAlong } from './fake-geometry';
-import { endStation, type FakeStation, startStation, stationsAround } from './fake-stations';
+import { endStation, startStation } from './fake-stations';
 import { stepsAlong } from './fake-steps';
 
-type Around = (point: Coordinates) => readonly FakeStation[];
-
-const SYSTEM_NAME = 'Vélib’';
-const SITE = 'https://www.velib-metropole.fr/';
-
-const rentalStationOf = ({ name, vehicles, electric, docks }: FakeStation): RentalStation => ({
+const rentalStationOf = ({ name, vehicles, electric, docks }: FakeBikeStation): RentalStation => ({
   name,
   vehiclesAvailable: vehicles,
-  electricAvailable: electric,
-  docksAvailable: docks
+  ...(electric === undefined ? {} : { electricAvailable: electric }),
+  ...(docks === undefined ? {} : { docksAvailable: docks })
 });
 
 const ridden = (path: Leg['path'], rental: Rental): Leg => ({ mode: 'bike', path, rental, steps: stepsAlong(path) });
@@ -23,17 +19,17 @@ const walkAlong = (path: Leg['path']): Leg => ({ mode: 'walk', path, distance: M
 const rentalLegs = (
   from: Coordinates,
   to: Coordinates,
-  around: Around = stationsAround
+  stations: readonly FakeBikeStation[] = fakeBikeStations()
 ): readonly [Leg, ...Leg[]] | undefined => {
-  const start = startStation(around(from), from);
-  const end = endStation(around(to), to);
+  const start = startStation(stations, from);
+  const end = endStation(stations, to);
   return start === undefined || end === undefined
     ? undefined
     : [
         walkAlong([from, start.at]),
         ridden([start.at, { longitude: end.at.longitude, latitude: start.at.latitude }, end.at], {
-          systemName: SYSTEM_NAME,
-          url: SITE,
+          systemName: FAKE_BIKE_SHARE.name,
+          url: FAKE_BIKE_SHARE.url,
           from: rentalStationOf(start),
           to: rentalStationOf(end)
         }),
