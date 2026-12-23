@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
+  import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import { goodToKnowOf } from '../../domain/good-to-know';
   import type { SheetPlace } from '../../domain/open-place';
@@ -17,7 +18,7 @@
 </script>
 
 {#if facts.length > 0}
-  <section aria-labelledby="{uid}-good-to-know">
+  <section class="sheet-section" aria-labelledby="{uid}-good-to-know">
     <h3 id="{uid}-good-to-know">{m.place_sheet_good_to_know()}</h3>
     <ul>
       {#each facts as { fact, sign } (fact)}
@@ -37,17 +38,6 @@
 {/if}
 
 <style>
-  section {
-    margin-block-start: 1.375rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
   ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -79,10 +69,10 @@
   }
 
   .yes {
-    color: light-dark(rgb(24 132 61), rgb(76 196 107));
+    color: var(--open);
   }
 
   .no {
-    color: light-dark(rgb(197 34 31), rgb(255 107 97));
+    color: var(--closed);
   }
 </style>

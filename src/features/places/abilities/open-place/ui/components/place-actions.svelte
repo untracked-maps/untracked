@@ -62,7 +62,7 @@
     color: var(--accent);
     white-space: nowrap;
     text-decoration: none;
-    background: light-dark(rgb(232 238 252), rgb(34 48 74));
+    background: var(--surface-action);
     border-radius: 0.875rem;
   }
 

@@ -3,6 +3,7 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import LineBadge from '#libraries/design/line-badge.svelte';
+  import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import type { StationView } from '../../domain/show-station';
   import type { Coordinates } from '../../domain/station-exits';
@@ -26,7 +27,7 @@
 
 {#if $station.status === 'open'}
   {#if $station.departures.status !== 'asked'}
-    <section aria-labelledby="{uid}-departures">
+    <section class="sheet-section" aria-labelledby="{uid}-departures">
       <h3 id="{uid}-departures">{m.station_departures()}</h3>
       {#if $station.departures.status === 'unavailable'}
         <p class="empty">{m.station_departures_unavailable()}</p>
@@ -63,7 +64,7 @@
     </section>
   {/if}
   {#if $station.exits.length > 0}
-    <section aria-labelledby="{uid}-exits">
+    <section class="sheet-section" aria-labelledby="{uid}-exits">
       <h3 id="{uid}-exits">{m.station_exits()}</h3>
       <ul class="exits">
         {#each exitsShown($station.exits, $station.id, $allExitsOf) as exit, index (index)}
@@ -86,17 +87,6 @@
 {/if}
 
 <style>
-  section {
-    margin-block-start: 1.375rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
   ul {
     padding: 0;
     margin: 0;

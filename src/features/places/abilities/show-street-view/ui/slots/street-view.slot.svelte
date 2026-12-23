@@ -140,7 +140,7 @@
     pointer-events: auto;
     cursor: pointer;
     background: var(--surface-sunken);
-    border: 2.5px solid rgb(255 255 255);
+    border: 2.5px solid var(--text-on-accent);
     border-radius: 14px;
     box-shadow: var(--shadow-float);
     animation: appear-thumb 200ms ease-out;
@@ -177,14 +177,14 @@
     inline-size: 16px;
     block-size: 16px;
     fill: none;
-    stroke: rgb(255 255 255);
+    stroke: var(--text-on-accent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .badge .solid {
-    fill: rgb(255 255 255);
+    fill: var(--text-on-accent);
     stroke: none;
   }
 

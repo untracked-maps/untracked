@@ -2,6 +2,7 @@
   import { Subject, startWith } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
+  import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import type { SheetPlace } from '../../domain/open-place';
   import { textOf } from '../../domain/place-text';
@@ -30,7 +31,7 @@
 </script>
 
 {#if about !== undefined}
-  <section aria-labelledby="{uid}-about">
+  <section class="sheet-section" aria-labelledby="{uid}-about">
     <h3 id="{uid}-about">{m.place_sheet_about()}</h3>
     <p {@attach focusedOnceWhole} class={cut ? 'cut' : undefined} tabindex="-1">{about.text}</p>
     {#if cut}
@@ -40,17 +41,6 @@
 {/if}
 
 <style>
-  section {
-    margin-block-start: 1.375rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
   p {
     margin: 0;
     font-size: 0.90625rem;

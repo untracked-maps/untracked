@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
+  import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import RateStars from '../../../../ui/components/rate-stars.svelte';
   import type { ReviewsView } from '../../domain/show-reviews';
@@ -24,7 +25,7 @@
 </script>
 
 {#if $reviews.status === 'rated'}
-  <section id="place-reviews" aria-labelledby="{uid}-reviews">
+  <section class="sheet-section" id="place-reviews" aria-labelledby="{uid}-reviews">
     <h3 id="{uid}-reviews">{m.place_reviews()}</h3>
     <div class="summary">
       <p class="average" aria-hidden="true">{averageText($reviews.average, locale)}</p>
@@ -56,7 +57,7 @@
     {/if}
   </section>
 {:else if $reviews.status === 'unrated' && $reviews.invitation === 'section'}
-  <section id="place-reviews" aria-labelledby="{uid}-reviews">
+  <section class="sheet-section" id="place-reviews" aria-labelledby="{uid}-reviews">
     <h3 id="{uid}-reviews">{m.place_reviews()}</h3>
     <p class="first">{m.place_reviews_first()}</p>
     <RateStars {opens} label={m.place_review_your_rating()} />
@@ -65,15 +66,7 @@
 
 <style>
   section {
-    margin-block-start: 1.375rem;
     scroll-margin-block-start: 2.5rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    color: var(--text);
   }
 
   .summary {
