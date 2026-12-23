@@ -1,3 +1,14 @@
+## [1.108.1](https://github.com/untracked-maps/untracked/compare/v1.108.0...v1.108.1) (2026-12-23)
+
+### Bug Fixes
+
+* cut no name on a narrow screen ([31af384](https://github.com/untracked-maps/untracked/commit/31af384cfd6359954a9625de82fb935d8d40021b)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+* give each fact of a place the width of its word ([b2adb46](https://github.com/untracked-maps/untracked/commit/b2adb467a36b0898207ecb6de7bae4f5a1f7e243)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+* keep the buttons of the map whole or absent ([ef53ba5](https://github.com/untracked-maps/untracked/commit/ef53ba524c81f5e95a161bb08898ae9893c47c34)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+* make every target 24 pixels and every colour legible ([7014513](https://github.com/untracked-maps/untracked/commit/7014513ede15ead7f482d2e6b8410cd6126256e7)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+* move the buttons above a sheet when the window narrows ([0482ef7](https://github.com/untracked-maps/untracked/commit/0482ef7a862721b0e5e8e4ae456d6b84ce175f19)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+* move the last fact of a place to a new line when room is short ([c5b0a97](https://github.com/untracked-maps/untracked/commit/c5b0a97831809b414d1655d7155502e54281ed98)), closes [#482](https://github.com/untracked-maps/untracked/issues/482)
+
 # [1.108.0](https://github.com/untracked-maps/untracked/compare/v1.107.0...v1.108.0) (2026-12-23)
 
 ### Bug Fixes
