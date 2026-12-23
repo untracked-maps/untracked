@@ -98,6 +98,15 @@ export const CountsWhatThePageStacksAboveTheFooter: Story = {
   }
 };
 
+export const HidesOnceWhatThePageStacksGrowsTooTall: Story = {
+  ...overSheet,
+  args: { ...overSheet.args, children: main(block(10, 'data-sheet-stack data-testid="stack"')), sheetHeight: 150 },
+  play: async ({ canvas, canvasElement }) => {
+    canvas.getByTestId('stack').style.setProperty('block-size', '640px');
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ visibility: 'hidden' }));
+  }
+};
+
 export const LeavesRoomForTheTopBarThePageMarks: Story = {
   ...overSheet,
   args: { ...overSheet.args, children: main(topBar(700)), sheetHeight: 150 },

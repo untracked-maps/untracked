@@ -11,6 +11,8 @@
 
   const { children, bottom, sheetHeight = 0 }: Props = $props();
 
+  const MEASURED = '[data-sheet-stack], [data-sheet-top]';
+
   const boxesOf = (frame: HTMLElement, selector: string): readonly DOMRect[] =>
     [...frame.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
 
@@ -26,10 +28,15 @@
 
   const lifted =
     (height: number) =>
-    (frame: HTMLElement): void => {
-      const { offset, hidden } = floatLift(height, measuresOf(frame));
-      frame.style.setProperty('--lift', `${offset}`);
-      frame.toggleAttribute('data-floats-hidden', hidden);
+    (frame: HTMLElement): (() => void) => {
+      const lift = (): void => {
+        const { offset, hidden } = floatLift(height, measuresOf(frame));
+        frame.style.setProperty('--lift', `${offset}`);
+        frame.toggleAttribute('data-floats-hidden', hidden);
+      };
+      const observer = new ResizeObserver(lift);
+      [frame, ...frame.querySelectorAll(MEASURED)].map((element) => observer.observe(element));
+      return observer.disconnect.bind(observer);
     };
 </script>
 

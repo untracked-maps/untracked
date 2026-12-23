@@ -48,6 +48,7 @@
     flex-direction: column;
     inline-size: 100%;
     max-inline-size: 26rem;
+    max-block-size: 100%;
   }
 
   :global(:root[data-welcomed]) section {
@@ -95,11 +96,16 @@
   }
 
   .actions {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--space-4));
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-3);
     align-items: center;
     justify-content: space-between;
+    padding-block-end: var(--space-4);
+    margin-block-end: calc(-1 * var(--space-4));
+    background: var(--surface);
   }
 
   .more {

@@ -415,4 +415,10 @@
       mask-image: none;
     }
   }
+
+  @media (width <= 699px) and (orientation: portrait), (width <= 559px) {
+    :global(main:has([data-sheet-at-top])) .row {
+      clip-path: inset(50%);
+    }
+  }
 </style>
