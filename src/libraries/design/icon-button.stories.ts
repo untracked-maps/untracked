@@ -67,6 +67,13 @@ export const DrawsItsIconInTheTextColourWhenNeutral: Story = {
   }
 };
 
+export const LeavesItsBackgroundToTheButtonsItIsJoinedTo: Story = {
+  args: { label: 'Zoom in', tone: 'joined', onclick: nothing },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button')).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
+  }
+};
+
 export const DrawsItsIconOnTheAccentColourWhenStrong: Story = {
   args: { label: 'Install the app', tone: 'strong', onclick: nothing },
   play: async ({ canvas }) => {

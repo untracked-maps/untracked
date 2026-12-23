@@ -59,3 +59,9 @@ export const ZoomsOutOnceTheMinusButtonIsPressed: Story = {
     expect(zoomedOut).toEqual(['out']);
   }
 };
+
+export const JoinsBothButtonsInOnePillAsWideAsTheRoundButtons: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Zoom in' }).parentElement).toHaveStyle({ width: '48px', height: '96px' });
+  }
+};
