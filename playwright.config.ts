@@ -4,8 +4,10 @@ import { kitBasePath } from '#libraries/base-path/base-path';
 const basePath = kitBasePath(process.env['BASE_PATH'] ?? '');
 
 const config: PlaywrightTestConfig = defineConfig({
-  testDir: 'tests/e2e',
-  testMatch: '**/*.e2e.ts',
+  projects: [
+    { name: 'journeys', testDir: 'tests/e2e', testMatch: '**/*.e2e.ts' },
+    { name: 'screens', testDir: 'tests/screens', testMatch: '**/*.screens.ts', use: { locale: 'fr-FR' } }
+  ],
   forbidOnly: process.env['CI'] !== undefined,
   retries: 0,
   workers: 4,

@@ -26,6 +26,7 @@ rules:
       - "static/*"
       - "tests/*"
       - "tests/e2e/*"
+      - "tests/screens/*"
       - ".grit/*"
       - ".dependency-cruiser/*"
       - ".storybook/*"
@@ -36,7 +37,7 @@ rules:
       - "!.claude/{agents,skills}"
       - "!.claude/skills/*"
       - "!docs/decisions"
-      - "!tests/e2e"
+      - "!tests/{e2e,screens}"
 
   - id: zones-of-src
     kind: dir_absent
@@ -144,17 +145,19 @@ rules:
   - id: category-in-its-folder
     kind: file_absent
     level: error
-    message: "A category lives only in the folder of its role: slots in ui/slots, layouts in ui/layouts, scenarios and steps at the root of an ability, journeys in tests/e2e"
+    message: "A category lives only in the folder of its role: slots in ui/slots, layouts in ui/layouts, scenarios and steps at the root of an ability, journeys in tests/e2e, checks of the screens in tests/screens"
     paths:
       - "src/**/*.slot.*"
       - "src/**/*.layout.*"
       - "src/**/*.ability.md"
       - "src/**/*.steps.ts"
       - "**/*.e2e.ts"
+      - "**/*.screens.ts"
       - "!src/features/**/ui/slots/*"
       - "!src/features/**/ui/layouts/*"
       - "!src/features/*/abilities/*/*.{ability.md,steps.ts}"
       - "!tests/e2e/*.e2e.ts"
+      - "!tests/screens/*.screens.ts"
 
   - id: no-barrel
     kind: file_absent
@@ -165,7 +168,7 @@ rules:
   - id: tests-that-run
     kind: file_absent
     level: error
-    message: "A test is named .spec.ts or .stories.ts, a journey .e2e.ts: Vitest and Playwright run nothing else"
+    message: "A test is named .spec.ts or .stories.ts, a journey .e2e.ts, a check of the screens .screens.ts: Vitest and Playwright run nothing else"
     paths:
       - "src/**/*.test.{ts,js}"
       - "src/**/*.{spec,stories}.{js,svelte}"
@@ -227,8 +230,8 @@ rules:
   - id: journeys
     kind: dir_only_contains
     level: error
-    message: "tests/e2e/ holds only the journeys and their fixtures"
-    select: "tests/e2e"
+    message: "tests/e2e/ holds only the journeys and their fixtures, tests/screens/ only the checks of the screens and their measures"
+    select: "tests/{e2e,screens}"
     allow: ["*.ts"]
 
   - id: files-of-a-route

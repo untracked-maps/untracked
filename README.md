@@ -69,6 +69,7 @@ Every release is published to GitHub Pages, with its documentation under `/docs`
 - [messages](messages): the texts of the interface, one file per language.
 - [static](static): files served as they are, such as the icon.
 - [tests/e2e](tests/e2e): end-to-end tests, run with [Playwright](https://playwright.dev) on the built site.
+- [tests/screens](tests/screens): the shared screens measured at each size, run the same way.
 - [docs/decisions](docs/decisions): the architecture decisions.
 - [.github](.github): the workflows that check, release and publish the app.
 

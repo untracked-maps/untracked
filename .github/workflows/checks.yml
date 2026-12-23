@@ -139,7 +139,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e --project=journeys
         env:
           BASE_PATH: /untracked
 
