@@ -17,6 +17,7 @@
     readonly streetView: Snippet;
     readonly legend: Snippet;
     readonly credits: Snippet;
+    readonly compass: Snippet;
     readonly install: Snippet;
     readonly layersMenu: Snippet;
     readonly zoom: Snippet;
@@ -38,6 +39,7 @@
     streetView,
     legend,
     credits,
+    compass,
     install,
     layersMenu,
     zoom,
@@ -81,6 +83,7 @@
       {@render credits()}
     </div>
     <div class="controls" data-sheet-stack>
+      {@render compass()}
       <div class="install">
         {@render install()}
       </div>

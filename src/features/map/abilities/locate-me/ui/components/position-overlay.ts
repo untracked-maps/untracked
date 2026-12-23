@@ -1,5 +1,5 @@
 import { type CameraOptions, type Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { defer, filter, finalize, merge, type Observable, tap } from 'rxjs';
+import { defer, filter, finalize, merge, type Observable, scan, tap } from 'rxjs';
 import { m } from '#i18n/messages';
 import type { Followed } from '../../domain/follow-visitor';
 import { isFollowed, type LocateMeStatus } from '../../domain/locate-me';
@@ -7,17 +7,29 @@ import './position-overlay.css';
 
 type FollowedView = Followed['view'];
 
-const MOVES: Readonly<Record<Followed['move'], (map: MapLibreMap, camera: CameraOptions) => unknown>> = {
-  flight: (map, camera) => map.flyTo(camera),
-  jump: (map, camera) => map.jumpTo(camera),
-  glide: (map, camera) => (map.isZooming() ? map : map.easeTo(camera))
-};
+type Shown = { readonly now: Followed; readonly before: Followed | undefined };
+
+const isStraightening = (map: MapLibreMap): boolean => map.isRotating() || (map.isMoving() && map.getPitch() !== 0);
+
+const isLeftToFinish = (map: MapLibreMap, turn: Followed['turn'], before: Followed['turn'] | undefined): boolean =>
+  map.isZooming() || (turn !== 'heading' && turn === before && isStraightening(map));
 
 const cameraOf = ({ center, zoom, bearing }: FollowedView): CameraOptions => ({
   center: [center.longitude, center.latitude],
   ...(zoom === undefined ? {} : { zoom }),
   ...(bearing === undefined ? {} : { bearing })
 });
+
+const moved = (map: MapLibreMap, { move, turn, view }: Followed, before: Followed | undefined): void => {
+  const camera = cameraOf(view);
+  if (move === 'flight') {
+    map.flyTo(camera);
+  } else if (move === 'jump') {
+    map.jumpTo(camera);
+  } else if (!isLeftToFinish(map, turn, before?.turn)) {
+    map.easeTo(camera);
+  }
+};
 
 const span = (className: string): HTMLElement => {
   const element = document.createElement('span');
@@ -44,9 +56,10 @@ const positionOverlay =
       return merge(
         status$.pipe(
           filter(isFollowed),
-          tap(({ move, view }) => {
-            marker.setLngLat([view.center.longitude, view.center.latitude]).addTo(map);
-            MOVES[move](map, cameraOf(view));
+          scan<Followed, Shown, undefined>((shown, now) => ({ now, before: shown?.now }), undefined),
+          tap(({ now, before }) => {
+            marker.setLngLat([now.view.center.longitude, now.view.center.latitude]).addTo(map);
+            moved(map, now, before);
           })
         ),
         heading$.pipe(

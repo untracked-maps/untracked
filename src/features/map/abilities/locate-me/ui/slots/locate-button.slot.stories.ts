@@ -26,7 +26,7 @@ const facing60 = (): Observable<number | undefined> => of(60);
 const pressed = (): void => requests.next(13);
 
 const locatedBy = (result: LocateResult, interruptions: Observable<unknown> = NEVER): Observable<LocateMeStatus> =>
-  locateMe({ locate: () => of(result), heading: facing60 })({ requests, interruptions, openings: NEVER });
+  locateMe({ locate: () => of(result), heading: facing60 })({ requests, norths: NEVER, interruptions, openings: NEVER });
 
 const pressableAtNotreDame = (): { status: Observable<LocateMeStatus>; onLocate: () => void } => ({
   status: locatedBy(NOTRE_DAME),

@@ -26,10 +26,12 @@ type Marbles = Pick<RunHelpers, 'cold' | 'hot'>;
 const pressedAtNotreDame = (
   { cold, hot }: Marbles,
   presses: string,
-  heading: () => Observable<number | undefined>
+  heading: () => Observable<number | undefined>,
+  norths = ''
 ): Observable<LocateMeStatus> =>
   locateMe({ locate: () => cold('-p', { p: AT_NOTRE_DAME }), heading })({
     requests: hot(presses, { r: 13 }),
+    norths: hot(norths),
     interruptions: NEVER,
     openings: NEVER
   });
@@ -43,6 +45,7 @@ describe('follow the visitor', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-p-n', { p: AT_NOTRE_DAME, n: AT_POINT_NEUF }), heading: facing(60) })({
         requests: hot('-r', { r: 13 }),
+        norths: NEVER,
         interruptions: NEVER,
         openings: NEVER
       });
@@ -72,6 +75,27 @@ describe('follow the visitor', () => {
     });
   });
 
+  it('puts north back up once with the compass, however often it is pressed, then turns the map again', () => {
+    scheduler().run((helpers) => {
+      const status$ = pressedAtNotreDame(helpers, '-r-r----r', facing(60), '----nnn');
+
+      helpers.expectObservable(status$).toBe('-lfhn---h', {
+        l: LOCATING,
+        f: FLOWN,
+        h: glide('heading', 60),
+        n: glide('north', 0)
+      });
+    });
+  });
+
+  it('keeps the way the map is turned when the compass is pressed before the heading is asked', () => {
+    scheduler().run((helpers) => {
+      const status$ = pressedAtNotreDame(helpers, '-r---r', facing(60), '---n');
+
+      helpers.expectObservable(status$).toBe('-lf--h', { l: LOCATING, f: FLOWN, h: glide('heading', 60) });
+    });
+  });
+
   it('turns the map as the heading of the visitor changes', () => {
     scheduler().run((helpers) => {
       const heading$ = helpers.cold('a-b', { a: 60, b: 90 });
@@ -88,6 +112,7 @@ describe('follow the visitor', () => {
       const heading$ = cold('a', { a: 60 });
       locateMe({ locate: () => cold('-p', { p: AT_NOTRE_DAME }), heading: () => heading$ })({
         requests: hot('-r-rr', { r: 13 }),
+        norths: NEVER,
         interruptions: NEVER,
         openings: NEVER
       }).subscribe();
@@ -102,6 +127,7 @@ describe('follow the visitor, until something else moves the map', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-p--n', { p: AT_NOTRE_DAME, n: AT_POINT_NEUF }), heading: facing(60) })({
         requests: hot('-r', { r: 13 }),
+        norths: NEVER,
         interruptions: hot('---m', { m: undefined }),
         openings: NEVER
       });
@@ -114,6 +140,7 @@ describe('follow the visitor, until something else moves the map', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-p', { p: AT_NOTRE_DAME }), heading: facing(60) })({
         requests: hot('-r--r', { r: 13 }),
+        norths: NEVER,
         interruptions: hot('---m', { m: undefined }),
         openings: NEVER
       });
@@ -128,6 +155,7 @@ describe('follow the visitor the map opened on', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('--n', { n: AT_POINT_NEUF }), heading: facing(60) })({
         requests: NEVER,
+        norths: NEVER,
         interruptions: NEVER,
         openings: hot('-o', { o: OPENING })
       });
@@ -140,6 +168,7 @@ describe('follow the visitor the map opened on', () => {
     scheduler().run(({ hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => NEVER, heading: facing(60) })({
         requests: hot('--r', { r: 13 }),
+        norths: NEVER,
         interruptions: NEVER,
         openings: hot('-o', { o: OPENING })
       });

@@ -18,6 +18,7 @@ const SLOTS = [
   'update',
   'legend',
   'credits',
+  'compass',
   'install',
   'layersMenu',
   'zoom',
@@ -44,6 +45,7 @@ const slots: Readonly<Record<Slot, Snippet>> = {
   streetView: slotted('streetView'),
   legend: slotted('legend'),
   credits: slotted('credits'),
+  compass: slotted('compass'),
   install: slotted('install'),
   layersMenu: slotted('layersMenu'),
   zoom: slotted('zoom'),
@@ -96,7 +98,7 @@ export const PutsTheNoticesUnderTheKinds: Story = {
 
 export const StacksTheControlsOverTheSheets: Story = {
   play: ({ canvasElement }) => {
-    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['install', 'layersMenu', 'zoom', 'locate']);
+    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['compass', 'install', 'layersMenu', 'zoom', 'locate']);
   }
 };
 

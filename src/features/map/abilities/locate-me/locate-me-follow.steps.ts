@@ -23,6 +23,10 @@ When('the visitor asks to be located again', function theVisitorAsksAgain(this: 
   pressed(this, ZOOM_BEFORE);
 });
 
+When('the visitor puts north back up with the compass', function theVisitorUsesTheCompass(this: LocateMeWorld) {
+  this.norths?.next();
+});
+
 When(
   'the visitor walks to longitude {float} and latitude {float}',
   function theVisitorWalks(this: LocateMeWorld, longitude: number, latitude: number) {

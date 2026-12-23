@@ -1,4 +1,15 @@
-import { combineLatest, map, type Observable, of, scan, startWith, switchMap, takeUntil } from 'rxjs';
+import {
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  merge,
+  type Observable,
+  of,
+  scan,
+  startWith,
+  switchMap,
+  takeUntil
+} from 'rxjs';
 
 type Coordinates = {
   readonly longitude: number;
@@ -36,6 +47,7 @@ type Turned = { readonly turn: Turn; readonly bearing: number | undefined };
 
 type FollowInputs = {
   readonly presses: Observable<unknown>;
+  readonly norths: Observable<unknown>;
   readonly interruptions: Observable<unknown>;
 };
 
@@ -46,6 +58,15 @@ const KEPT: Turn = 'kept';
 const NEXT_TURN: Readonly<Record<Turn, Turn>> = { kept: 'heading', heading: 'north', north: 'heading' };
 
 const nextTurn = (turn: Turn): Turn => NEXT_TURN[turn];
+
+const northUp = (turn: Turn): Turn => (turn === 'heading' ? 'north' : turn);
+
+const turnsOf = ({ presses, norths }: FollowInputs): Observable<Turn> =>
+  merge(presses.pipe(map(() => nextTurn)), norths.pipe(map(() => northUp))).pipe(
+    scan((turn: Turn, turned: (before: Turn) => Turn) => turned(turn), KEPT),
+    startWith(KEPT),
+    distinctUntilChanged()
+  );
 
 const turnedBy =
   (heading: Heading) =>
@@ -58,11 +79,11 @@ const toldOf = ({ lost }: Sighting, { turn, bearing }: Turned): FollowedTold | u
   lost ?? (turn === 'heading' && bearing === undefined ? 'heading-unavailable' : undefined);
 
 const followVisitor =
-  (heading: Heading, { presses, interruptions }: FollowInputs): Follow =>
+  (heading: Heading, inputs: FollowInputs): Follow =>
   (first: Followed, sightings: Observable<Sighting>): Observable<Followed> =>
     combineLatest([
       sightings.pipe(startWith({ center: first.view.center })),
-      presses.pipe(scan(nextTurn, KEPT), startWith(KEPT), switchMap(turnedBy(heading)))
+      turnsOf(inputs).pipe(switchMap(turnedBy(heading)))
     ]).pipe(
       map(
         ([sighting, turned], index): Followed =>
@@ -76,7 +97,7 @@ const followVisitor =
                 told: toldOf(sighting, turned)
               }
       ),
-      takeUntil(interruptions)
+      takeUntil(inputs.interruptions)
     );
 
 export { type Coordinates, type Follow, type Followed, followVisitor, type Heading, KEPT, type Lost, type Sighting };
