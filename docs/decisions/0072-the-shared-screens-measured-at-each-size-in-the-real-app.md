@@ -40,14 +40,14 @@ It completes [0026](0026-tests-without-mocks-each-suite-proving-one-thing.md), w
 - **What is accepted**: what is reached by scrolling, what an open sheet, list or window covers, and a shortened text whose button opens the whole of it. What a sheet covers by half is refused.
 - **A screen opened once, then resized**: opening the app is what takes time. At each size, the measure waits for the screen to be there and the animations to end, and repeats until it reads twice the same.
 - **A closed list of screens and sizes**: those of the plan. A new screen joins the list when it is shared by several features, not because it exists.
-- **It blocks**: it runs in the job of the journeys, on the same build. The external services are refused or answered with an empty map.
+- **It blocks**: it runs in the job of the journeys, on the same build, once they have passed: run together, the screens slow a journey past its time. The external services are refused or answered with an empty map.
 
 ### Consequences
 
 - Good, because a feature that pushes or covers another fails its pull request.
 - Good, because the message names the element, the screen and the size.
 - Good, because dark, which stories check on a few components only, is checked on the screens most seen.
-- Bad, because the job of the journeys lasts longer.
+- Bad, because the job of the journeys lasts about three minutes longer in CI, and becomes one of the slowest.
 - Bad, because the measure is code to maintain, and can be wrong in both directions.
 - Bad, because a state outside the nine screens is not measured: the first visit, the basemap out of order, the turned map, the sheet fully open, the guidance.
 - Neutral, because only Chromium is measured: neither Safari, nor a real phone, nor the largest fonts of the system.
