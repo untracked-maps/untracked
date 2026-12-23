@@ -53,6 +53,19 @@ describe('the usual traffic of the fake service', () => {
   it('is not known on a trip outside Paris', () => {
     expect(trafficBetween(SAINT_DENIS, CRETEIL, new Date('2026-12-08T10:15Z'))).toEqual({ kind: 'free-flow' });
   });
+
+  it.each([
+    ['on the west limit of', 'usual', { longitude: 2.22, latitude: 48.85 }],
+    ['on the east limit of', 'usual', { longitude: 2.47, latitude: 48.85 }],
+    ['on the south limit of', 'usual', { longitude: 2.35, latitude: 48.81 }],
+    ['on the north limit of', 'usual', { longitude: 2.35, latitude: 48.91 }],
+    ['west of', 'free-flow', { longitude: 2.21, latitude: 48.85 }],
+    ['east of', 'free-flow', { longitude: 2.48, latitude: 48.85 }],
+    ['south of', 'free-flow', { longitude: 2.35, latitude: 48.8 }],
+    ['north of', 'free-flow', { longitude: 2.35, latitude: 48.92 }]
+  ])('of a trip %s Paris is %s', (_, kind, place) => {
+    expect(trafficBetween(place, place, new Date('2026-12-08T10:15Z')).kind).toBe(kind);
+  });
 });
 
 describe('the time lost in the usual traffic', () => {
