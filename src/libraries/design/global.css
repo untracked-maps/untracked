@@ -53,6 +53,9 @@ p {
 }
 
 a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
   color: var(--accent);
   text-underline-offset: 0.18em;
 }

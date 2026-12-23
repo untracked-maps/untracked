@@ -1398,7 +1398,7 @@ export const DrawsSignsWithoutFill: Story = {
 export const DrawsTicksInGreen: Story = {
   args: shownGoodToKnow(FLORE_GOODTOKNOW).args,
   play: async () => {
-    await waitFor(() => expect(styleOfGoodToKnow(listGoodToKnow()?.querySelector('svg.yes'))?.color).toBe('rgb(24, 132, 61)'));
+    await waitFor(() => expect(styleOfGoodToKnow(listGoodToKnow()?.querySelector('svg.yes'))?.color).toBe('rgb(22, 126, 58)'));
   }
 };
 

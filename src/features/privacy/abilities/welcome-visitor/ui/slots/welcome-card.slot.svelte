@@ -114,10 +114,7 @@
     color: var(--text-muted);
   }
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 1.5rem;
+  .more a {
     font-weight: var(--font-weight-strong);
   }
 </style>

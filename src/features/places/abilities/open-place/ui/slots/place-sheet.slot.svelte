@@ -202,7 +202,7 @@
   hgroup p {
     margin: 0;
     font-size: 0.9375rem;
-    color: light-dark(rgb(108 112 119), rgb(154 160 167));
+    color: var(--text-muted);
   }
 
   hgroup p::first-letter {

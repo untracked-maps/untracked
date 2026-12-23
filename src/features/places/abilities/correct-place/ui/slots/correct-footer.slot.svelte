@@ -34,6 +34,7 @@
   }
 
   button {
+    min-block-size: 1.5rem;
     padding: 0;
     font: inherit;
     color: var(--accent);

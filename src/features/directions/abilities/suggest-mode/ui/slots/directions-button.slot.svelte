@@ -49,7 +49,7 @@
 <style>
   button {
     color: white;
-    background: var(--accent);
+    background: var(--accent-strong);
   }
 
   button:focus-visible {

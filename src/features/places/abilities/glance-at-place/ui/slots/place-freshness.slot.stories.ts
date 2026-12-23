@@ -37,7 +37,7 @@ export const DrawsCheckBeforeVerifiedInformation: Story = {
 
 export const WritesVerifiedInformationInGreen: Story = {
   play: ({ canvasElement }) => {
-    expect(getComputedStyle(lineIn(canvasElement) ?? canvasElement).color).toBe('rgb(24, 132, 61)');
+    expect(getComputedStyle(lineIn(canvasElement) ?? canvasElement).color).toBe('rgb(22, 126, 58)');
   }
 };
 

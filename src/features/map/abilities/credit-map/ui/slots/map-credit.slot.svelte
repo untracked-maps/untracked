@@ -29,9 +29,6 @@
   }
 
   p :global(a) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 1.5rem;
     color: inherit;
     text-decoration: none;
   }
