@@ -115,5 +115,5 @@ export const CONFINED_PACKAGES: readonly {
   { name: 'storybook', places: STORIES },
   { name: '@storybook/sveltekit', places: STORIES },
   { name: '@cucumber/cucumber', places: ['[.]steps[.]ts$'] },
-  { name: '@playwright/test', places: ['^tests/e2e/', ROOT_FILES] }
+  { name: '@playwright/test', places: ['^tests/(?:e2e|screens)/', ROOT_FILES] }
 ];

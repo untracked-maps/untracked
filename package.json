@@ -106,6 +106,7 @@
     "@types/web-app-manifest": "1.0.9",
     "@vitest/browser-playwright": "5.1.1",
     "@vitest/coverage-v8": "5.1.1",
+    "axe-core": "4.14.0",
     "cspell": "10.5.2",
     "dependency-cruiser": "18.8.0",
     "fake-indexeddb": "6.2.9",

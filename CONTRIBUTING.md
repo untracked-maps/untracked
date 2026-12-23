@@ -98,7 +98,7 @@ pnpm preview
 | `pnpm test:component`            | Runs the component tests, in Chromium                                              |
 | `pnpm test:stories`              | Runs the Storybook stories, in Chromium, with coverage file by file                |
 | `pnpm test:cucumber`             | Runs the abilities' Gherkin scenarios                                              |
-| `pnpm test:e2e`                  | Builds the site and runs the end-to-end tests                                      |
+| `pnpm test:e2e`                  | Builds the site, runs the end-to-end tests and measures the screens                |
 | `pnpm test:mutation`             | Runs mutation testing                                                              |
 | `pnpm test:mutation:incremental` | Same, retesting only the mutants whose code or tests changed since the last run    |
 | `pnpm test:size`                 | Checks the weight of the code and of the data, after `pnpm build`                  |

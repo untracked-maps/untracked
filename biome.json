@@ -632,7 +632,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts", "**/*.stories.ts", "**/*.story.ts", "tests/e2e/**"],
+      "includes": ["**/*.spec.ts", "**/*.stories.ts", "**/*.story.ts", "tests/{e2e,screens}/**"],
       "linter": {
         "rules": {
           "complexity": {
@@ -645,7 +645,7 @@
       }
     },
     {
-      "includes": ["src/libraries/map-glyphs/**", "src/libraries/license-texts/**"],
+      "includes": ["src/libraries/map-glyphs/**", "src/libraries/license-texts/**", "tests/screens/in-page.ts"],
       "linter": {
         "rules": {
           "correctness": {
