@@ -1,3 +1,9 @@
+## [1.108.2](https://github.com/untracked-maps/untracked/compare/v1.108.1...v1.108.2) (2026-12-23)
+
+### Bug Fixes
+
+* keep following a visitor located right after a gesture ([a8c48d6](https://github.com/untracked-maps/untracked/commit/a8c48d6b68319efc84924f923f750e26621f6f01)), closes [#485](https://github.com/untracked-maps/untracked/issues/485)
+
 ## [1.108.1](https://github.com/untracked-maps/untracked/compare/v1.108.0...v1.108.1) (2026-12-23)
 
 ### Bug Fixes
