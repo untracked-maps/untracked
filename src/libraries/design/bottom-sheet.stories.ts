@@ -471,6 +471,18 @@ export const TellsNoHeightOnLargeScreen: Story = {
   }
 };
 
+const narrowedHeights: number[] = [];
+
+export const TellsItsHeightOnceTheWindowBecomesAsNarrowAsPhone: Story = {
+  ...LIFE_STORY,
+  args: { ...LIFE_STORY.args, onHeight: recorded(narrowedHeights) },
+  globals: { ...LIFE_STORY.globals, viewport: { value: 'desktop' } },
+  play: async () => {
+    await page.viewport(390, 800);
+    await waitFor(() => expect(narrowedHeights.at(-1)).toBeGreaterThan(0));
+  }
+};
+
 export const TellsNoHeightWhileAnotherSheetCoversIt: Story = {
   ...LIFE_STORY,
   args: { ...LIFE_STORY.args, onHeight: recorded(coveredHeights), covered: true },

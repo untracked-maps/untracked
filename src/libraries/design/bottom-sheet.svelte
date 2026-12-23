@@ -61,10 +61,12 @@
 
   const heightOnPhone = (visible: number): number => (matchMedia(PHONE).matches ? visible : 0);
 
+  const heightTold = $derived(heightOnPhone(covered ? 0 : sheetHeight($sheet)));
+
   $effect(() => reopen(opening, subject));
 
   $effect(() => {
-    onHeight?.(heightOnPhone(covered ? 0 : height));
+    onHeight?.(heightTold);
     return (): void => onHeight?.(0);
   });
 
