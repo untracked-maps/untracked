@@ -66,6 +66,7 @@
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
+    container-type: inline-size;
     border-block-end: 1px solid var(--line);
   }
 
@@ -107,6 +108,12 @@
     gap: var(--space-1);
     align-items: center;
     font-weight: var(--font-weight-strong);
+  }
+
+  @container (inline-size < 23rem) {
+    .label :global(svg) {
+      display: none;
+    }
   }
 
   .panel {

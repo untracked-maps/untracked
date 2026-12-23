@@ -74,10 +74,7 @@
   }
 
   .details {
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
-    white-space: nowrap;
   }
 </style>

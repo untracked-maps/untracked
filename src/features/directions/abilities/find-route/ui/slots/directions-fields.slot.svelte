@@ -32,14 +32,14 @@
         <button type="button" class="end" onclick={(): void => onEdit('from')}>
           <span class="mark start" aria-hidden="true"></span>
           <span class="visually-hidden">{m.directions_from()}</span>
-          {nameOf(trip.from, m.directions_your_position())}
+          <span class="name">{nameOf(trip.from, m.directions_your_position())}</span>
         </button>
         {#if trip.via !== undefined}
           <div class="stop">
             <button type="button" class="end" onclick={(): void => onEdit('via')}>
               <span class="mark stop-mark" aria-hidden="true"></span>
               <span class="visually-hidden">{m.directions_stop()}</span>
-              {nameOf(trip.via, m.directions_your_position())}
+              <span class="name">{nameOf(trip.via, m.directions_your_position())}</span>
             </button>
             <button type="button" class="remove" aria-label={m.directions_remove_stop()} onclick={onRemoveStop}>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -49,7 +49,7 @@
         <button type="button" class="end" onclick={(): void => onEdit('to')}>
           <span class="mark destination" aria-hidden="true"></span>
           <span class="visually-hidden">{m.directions_to()}</span>
-          {nameOf(trip.to, m.directions_your_position())}
+          <span class="name">{nameOf(trip.to, m.directions_your_position())}</span>
         </button>
       </div>
       <button type="button" class="swap" aria-label={m.directions_swap()} onclick={onSwap}>
@@ -83,6 +83,7 @@
 
   .ends {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .map-hint {
@@ -108,15 +109,18 @@
     align-items: center;
     min-block-size: 2.5rem;
     padding-inline: var(--space-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
     font: inherit;
     color: var(--text);
     text-align: start;
-    white-space: nowrap;
     cursor: pointer;
     background: none;
     border: 0;
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mark {
