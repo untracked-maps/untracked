@@ -28,7 +28,7 @@
   button {
     inline-size: 100%;
     color: var(--accent);
-    background: light-dark(rgb(232 238 252), rgb(34 48 74));
+    background: var(--surface-action);
   }
 
   .saved svg {
