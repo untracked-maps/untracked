@@ -10,7 +10,7 @@
   type Props = Action & {
     readonly children: Snippet;
     readonly label: string;
-    readonly tone?: 'accent' | 'neutral' | 'strong';
+    readonly tone?: 'accent' | 'joined' | 'neutral' | 'strong';
     readonly disabled?: boolean;
   };
 
@@ -58,6 +58,13 @@
 
   .neutral {
     color: var(--text);
+  }
+
+  .joined {
+    color: var(--text);
+    outline-offset: -3px;
+    background: none;
+    box-shadow: none;
   }
 
   .strong {

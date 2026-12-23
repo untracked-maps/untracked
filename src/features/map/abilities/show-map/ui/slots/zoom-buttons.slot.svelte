@@ -14,16 +14,19 @@
 </script>
 
 <div>
-  <IconButton label={m.zoom_in()} tone="neutral" disabled={!ready} onclick={(): void => onZoom('in')}><PlusIcon /></IconButton>
-  <IconButton label={m.zoom_out()} tone="neutral" disabled={!ready} onclick={(): void => onZoom('out')}
+  <IconButton label={m.zoom_in()} tone="joined" disabled={!ready} onclick={(): void => onZoom('in')}><PlusIcon /></IconButton>
+  <IconButton label={m.zoom_out()} tone="joined" disabled={!ready} onclick={(): void => onZoom('out')}
     ><MinusIcon /></IconButton
   >
 </div>
 
 <style>
   div {
-    display: grid;
-    gap: var(--space-3);
+    display: inline-grid;
+    outline: 1px solid transparent;
+    background: var(--surface);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-float);
   }
 
   @media not ((hover: hover) and (pointer: fine)) {
