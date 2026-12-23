@@ -32,7 +32,7 @@ Chosen option: « Each file and each tile asked again at the return of the netwo
 
 The architecture holds four points:
 
-- **One function waits for the network**: every module loaded on demand and every file the app fetches goes through it. It asks at once, whatever the browser says of the network, since a file may be in its cache. A failure is final only when the browser was online from the request to the failure.
+- **One function waits for the network**: every module loaded on demand and every file the app fetches goes through it. It asks at once, whatever the browser says of the network, since a file may be in its cache. A failure is final when the browser was online from the request to the failure; after a return, which the browser may tell before the network answers, a few more tries come first.
 - **A style sheet that did not load leaves the page**: the bundler would otherwise take it for loaded, and the component would come back without its style.
 - **The map remembers the tiles it missed**: the library of the map asks a drawn tile in error again only when it is given by name, and a photo only with its whole source.
 - **What must be told without network is part of the start**: the two messages about the connection load with the page.
@@ -65,7 +65,7 @@ The unit tests of the library cover the failures before, during and after the lo
 
 ## More Information
 
-- [The offer of a new version](0068-a-new-version-found-by-the-open-app-itself-with-nothing-kept-across-the-reload.md)
+- [The ability that tells the connection](../../src/features/notices/abilities/tell-connection/tell-connection.ability.md)
 - [Navigator.onLine in the HTML standard](https://html.spec.whatwg.org/multipage/system-state.html#dom-navigator-online)
 - [Load error handling in Vite](https://vite.dev/guide/build#load-error-handling)
 

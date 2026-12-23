@@ -170,6 +170,8 @@
   "category_toys": "Toys",
   "category_vets": "Vets",
   "category_wine": "Wine shops",
+  "connection_lost": "No connection. Search and directions will resume as soon as the network is back.",
+  "connection_restored": "Connection restored",
   "contributions_back": "Back to My contributions",
   "contributions_corrections_many": "corrections",
   "contributions_corrections_one": "correction",
