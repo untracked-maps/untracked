@@ -1,3 +1,15 @@
+# [1.108.0](https://github.com/untracked-maps/untracked/compare/v1.107.0...v1.108.0) (2026-12-23)
+
+### Bug Fixes
+
+* load what was asked without network once it is back ([2873b6d](https://github.com/untracked-maps/untracked/commit/2873b6d28af647893ab5d99eb32222134b51a28f)), closes [#479](https://github.com/untracked-maps/untracked/issues/479)
+
+### Features
+
+* join the zoom buttons in one pill ([6fbf928](https://github.com/untracked-maps/untracked/commit/6fbf92804a6387b7fa7ffe05fe5454bc41ee72d0)), closes [#479](https://github.com/untracked-maps/untracked/issues/479)
+* put a turned or tilted map straight with a compass ([16f8294](https://github.com/untracked-maps/untracked/commit/16f829454690a819e65bf0fd0365e0aa046477f0)), closes [#479](https://github.com/untracked-maps/untracked/issues/479)
+* tell when the connection leaves and when it returns ([7b28366](https://github.com/untracked-maps/untracked/commit/7b283665cb12c2fea70e41ea633ec836070be059)), closes [#479](https://github.com/untracked-maps/untracked/issues/479)
+
 # [1.107.0](https://github.com/untracked-maps/untracked/compare/v1.106.0...v1.107.0) (2026-12-23)
 
 ### Bug Fixes
