@@ -1,3 +1,15 @@
+# [1.107.0](https://github.com/untracked-maps/untracked/compare/v1.106.0...v1.107.0) (2026-12-23)
+
+### Bug Fixes
+
+* keep the credit of the map in sight during directions ([b4403f6](https://github.com/untracked-maps/untracked/commit/b4403f629441267623ba9b2a598ffff3b25e7c17))
+* name the greens of the cycling map in words true in the dark ([c545020](https://github.com/untracked-maps/untracked/commit/c54502006aaeea2ce5488bf43d357f1e2cbca7df))
+* send every simulated Vélib' trip to stations of one network ([795694c](https://github.com/untracked-maps/untracked/commit/795694c3e4b1cc389176591165c38c30dc88e875))
+
+### Features
+
+* show the bikes to take at each station on the cycling map ([1dff8f4](https://github.com/untracked-maps/untracked/commit/1dff8f40259a691ad1976b6502c78b9ebdfa9ef6))
+
 # [1.106.0](https://github.com/untracked-maps/untracked/compare/v1.105.0...v1.106.0) (2026-12-22)
 
 ### Features
