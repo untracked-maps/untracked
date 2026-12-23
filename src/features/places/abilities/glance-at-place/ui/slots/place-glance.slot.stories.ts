@@ -86,3 +86,15 @@ export const WritesValueLargerThanItsName: Story = {
     expect(getComputedStyle(canvasElement.querySelector('dd') ?? canvasElement).fontSize).toBe('16px');
   }
 };
+
+export const HoldsEveryFactInTheWidthOfSmallPhone: Story = {
+  args: {
+    glance: of({ columns: [...EVERYTHING.columns, { kind: 'rating', average: 4.25, count: 4 }] }),
+    locale: 'fr'
+  },
+  play: ({ canvasElement }) => {
+    const strip = canvasElement.querySelector('dl') ?? canvasElement;
+    strip.style.inlineSize = '269px';
+    expect(strip.scrollWidth).toBe(269);
+  }
+};
