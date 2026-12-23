@@ -6,7 +6,13 @@ const basePath = kitBasePath(process.env['BASE_PATH'] ?? '');
 const config: PlaywrightTestConfig = defineConfig({
   projects: [
     { name: 'journeys', testDir: 'tests/e2e', testMatch: '**/*.e2e.ts' },
-    { name: 'screens', testDir: 'tests/screens', testMatch: '**/*.screens.ts', use: { locale: 'fr-FR' } }
+    {
+      name: 'screens',
+      testDir: 'tests/screens',
+      testMatch: '**/*.screens.ts',
+      dependencies: ['journeys'],
+      use: { locale: 'fr-FR' }
+    }
   ],
   forbidOnly: process.env['CI'] !== undefined,
   retries: 0,
