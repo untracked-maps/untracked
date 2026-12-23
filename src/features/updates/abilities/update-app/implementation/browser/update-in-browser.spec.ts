@@ -77,23 +77,13 @@ describe('the time since the opening', () => {
 });
 
 describe('the network', () => {
-  it('is followed as it goes and comes back', () => {
-    const states = [true, false, true];
-    const browser = browserWith({
-      navigator: {
-        get onLine(): boolean {
-          return states.shift() === true;
-        }
-      }
-    });
+  it('is the one the browser tells', () => {
     const seen: boolean[] = [];
-    updateInBrowser(browser, '1.0.0').online.subscribe((online) => {
+    updateInBrowser(browserWith({ navigator: { onLine: false } }), '1.0.0').online.subscribe((online) => {
       seen.push(online);
     });
-    browser.dispatchEvent(new Event('offline'));
-    browser.dispatchEvent(new Event('online'));
 
-    expect(seen).toEqual([true, false, true]);
+    expect(seen).toEqual([false]);
   });
 });
 

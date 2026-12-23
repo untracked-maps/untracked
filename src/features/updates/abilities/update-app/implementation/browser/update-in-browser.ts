@@ -1,4 +1,5 @@
-import { catchError, defer, fromEvent, map, merge, type Observable, of, startWith } from 'rxjs';
+import { catchError, defer, fromEvent, map, type Observable, of } from 'rxjs';
+import { onlineIn } from '#libraries/network/network';
 import type { UpdateAppInputs, UpdateAppPorts, UpdateNowPorts } from '../../domain/update-app';
 
 type Host = EventTarget & {
@@ -19,10 +20,7 @@ const RELOADED_FROM = 'untracked-maps.reloaded-from.';
 
 const updateInBrowser = (host: Host, version: string): UpdateInBrowser => ({
   missing: fromEvent(host, 'vite:preloadError'),
-  online: merge(fromEvent(host, 'online'), fromEvent(host, 'offline')).pipe(
-    startWith(undefined),
-    map(() => host.navigator.onLine)
-  ),
+  online: onlineIn(host),
   openedFor: (): number => host.performance.now(),
   remembersReload: (): boolean => {
     const key = `${RELOADED_FROM}${version}`;
