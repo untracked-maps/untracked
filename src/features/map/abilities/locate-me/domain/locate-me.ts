@@ -49,6 +49,7 @@ type OpeningView = {
 
 type LocateMeInputs = {
   readonly requests: Observable<number>;
+  readonly norths: Observable<unknown>;
   readonly interruptions: Observable<unknown>;
   readonly openings: Observable<OpeningView>;
 };
@@ -111,9 +112,9 @@ const isChange = ([before, after]: readonly [LocateMeStatus, LocateMeStatus]): b
 
 const locateMe =
   (ports: LocateMePorts) =>
-  ({ requests, interruptions, openings }: LocateMeInputs): Observable<LocateMeStatus> => {
+  ({ requests, norths, interruptions, openings }: LocateMeInputs): Observable<LocateMeStatus> => {
     const presses = requests.pipe(share());
-    const follow = followVisitor(ports.heading, { presses, interruptions });
+    const follow = followVisitor(ports.heading, { presses, norths, interruptions });
     return merge(
       merge(
         presses.pipe(map((zoom) => (): Observable<LocateMeStatus> => located(ports, follow)(zoom))),

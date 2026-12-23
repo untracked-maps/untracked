@@ -12,6 +12,7 @@ type LocateMeWorld = World & {
   facing?: BehaviorSubject<number | undefined>;
   asked?: number;
   requests?: Subject<number>;
+  norths?: Subject<void>;
   status: LocateMeStatus;
   moves: Subject<void>;
   permission: PermissionState;
@@ -37,8 +38,10 @@ const watched = (world: LocateMeWorld, openings: Observable<Opening>): Subject<n
   const requests = new Subject<number>();
   const facing = new BehaviorSubject(world.heading);
   world.facing = facing;
+  world.norths = new Subject<void>();
   locateMe({ locate: () => asked(world), heading: () => facing })({
     requests,
+    norths: world.norths,
     interruptions: world.moves,
     openings: openings.pipe(
       map(({ view }) => view),

@@ -3,6 +3,7 @@ import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import { type Located, type LocateMeStatus, type LocateResult, locateMe } from './locate-me';
 
+const LEFT_ALONE = { norths: NEVER, interruptions: NEVER, openings: NEVER };
 const NOTRE_DAME: Located = { kind: 'located', position: { longitude: 2.3499, latitude: 48.853 } };
 const LOCATING: LocateMeStatus = { kind: 'locating' };
 const flownToNotreDame = (zoom: number): LocateMeStatus => ({
@@ -26,8 +27,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('p|', { p: NOTRE_DAME }), heading: noHeading })({
         requests: hot('---'),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('---');
@@ -38,8 +38,7 @@ describe('locate me', () => {
     scheduler().run(({ hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => hot('---'), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-l', { l: LOCATING });
@@ -50,8 +49,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('--p', { p: NOTRE_DAME }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-l-c', { l: LOCATING, c: C });
@@ -62,8 +60,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-p', { p: NOTRE_DAME }), heading: noHeading })({
         requests: hot('-r', { r: 18 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-lc', { l: LOCATING, c: flownToNotreDame(18) });
@@ -74,8 +71,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-d|', { d: DENIED }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-ld', { l: LOCATING, d: DENIED });
@@ -86,8 +82,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-u|', { u: UNAVAILABLE }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-lu', { l: LOCATING, u: UNAVAILABLE });
@@ -98,8 +93,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-t|', { t: TIMEOUT }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-lt', { l: LOCATING, t: TIMEOUT });
@@ -110,8 +104,7 @@ describe('locate me', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-d|', { d: DENIED }), heading: noHeading })({
         requests: hot('-r--r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$).toBe('-ld-ld', { l: LOCATING, d: DENIED });
@@ -123,8 +116,7 @@ describe('locate me', () => {
       const position$ = cold('---p', { p: NOTRE_DAME });
       locateMe({ locate: () => position$, heading: noHeading })({
         requests: hot('-rr', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       }).subscribe();
 
       expectSubscriptions(position$.subscriptions).toBe('-^');
@@ -136,8 +128,7 @@ describe('locate me', () => {
       const position$ = cold('-p|', { p: NOTRE_DAME });
       const status$ = locateMe({ locate: () => position$, heading: noHeading })({
         requests: hot('-r', { r: 13 }),
-        interruptions: NEVER,
-        openings: NEVER
+        ...LEFT_ALONE
       });
 
       expectObservable(status$);
@@ -153,6 +144,7 @@ describe('locate me, as something else moves the map', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('p|', { p: NOTRE_DAME }), heading: noHeading })({
         requests: hot('---'),
+        norths: NEVER,
         interruptions: hot('-m', { m: undefined }),
         openings: NEVER
       });
@@ -165,6 +157,7 @@ describe('locate me, as something else moves the map', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-p', { p: NOTRE_DAME }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
+        norths: NEVER,
         interruptions: hot('---m', { m: undefined }),
         openings: NEVER
       });
@@ -177,6 +170,7 @@ describe('locate me, as something else moves the map', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('-d|', { d: DENIED }), heading: noHeading })({
         requests: hot('-r', { r: 13 }),
+        norths: NEVER,
         interruptions: hot('---mm', { m: undefined }),
         openings: NEVER
       });
@@ -190,6 +184,7 @@ describe('locate me, as something else moves the map', () => {
       const position$ = hot('----p', { p: NOTRE_DAME });
       const status$ = locateMe({ locate: () => position$, heading: noHeading })({
         requests: hot('-r', { r: 13 }),
+        norths: NEVER,
         interruptions: hot('--m', { m: undefined }),
         openings: NEVER
       });

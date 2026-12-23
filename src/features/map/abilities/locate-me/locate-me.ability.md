@@ -202,6 +202,15 @@
 - Then the map turns to 0 degrees
 - And the map follows the visitor
 
+### Scenario: The visitor puts north back up with the compass
+
+- Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees
+- When the visitor asks to be located
+- And the visitor asks to be located again
+- And the visitor puts north back up with the compass
+- Then the map turns to 0 degrees
+- And the map follows the visitor
+
 ### Scenario: The visitor turns the map to their heading once more
 
 - Given the visitor stands at longitude 2.3499 and latitude 48.853, facing 60 degrees

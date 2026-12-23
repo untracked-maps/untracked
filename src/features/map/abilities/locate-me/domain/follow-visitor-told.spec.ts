@@ -47,6 +47,7 @@ const followed = (
 ): Observable<LocateMeStatus> =>
   locateMe({ locate: () => cold(positions, RESULTS), heading })({
     requests: hot(presses, { r: 13 }),
+    norths: NEVER,
     interruptions: hot(moves, { m: undefined }),
     openings: NEVER
   });
@@ -141,6 +142,7 @@ describe('tell the visitor what goes wrong while the map follows them', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const status$ = locateMe({ locate: () => cold('--t', RESULTS), heading: facing(60) })({
         requests: NEVER,
+        norths: NEVER,
         interruptions: NEVER,
         openings: hot('-o', { o: OPENING })
       });

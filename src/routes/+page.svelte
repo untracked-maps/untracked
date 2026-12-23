@@ -87,6 +87,8 @@
     bikeStationsAboveAll,
     loadBikeStationsLayers
   } from '#features/map/abilities/show-bike-stations/ui/components/bike-stations-on-map';
+  import { showCompass } from '#features/map/abilities/show-compass/domain/show-compass';
+  import { mapLibreOrientation } from '#features/map/abilities/show-compass/implementation/maplibre/map-orientation';
   import type { FramedView } from '#features/map/abilities/show-map/domain/frame-map';
   import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
@@ -281,6 +283,17 @@
 
   const basemap = mapLibreBasemapEvents(openMapTilesId);
 
+  const orientation = mapLibreOrientation();
+
+  const compassPresses = new Subject<void>();
+
+  const norths = new Subject<void>();
+
+  const pressCompass = (): void => {
+    norths.next();
+    compassPresses.next();
+  };
+
   const connection = browser ? tellConnection({ online: () => onlineIn(globalThis) })() : NEVER;
 
   const CONNECTION_TEXTS = { lost: m.connection_lost, restored: m.connection_restored } as const;
@@ -317,6 +330,7 @@
       ),
       map(([, zoom]) => zoom)
     ),
+    norths,
     interruptions: defer(() =>
       merge(stopsByVisitor(views), sheetOpened(), entries, kindChoices, pageLeft(), guidanceAsked.pipe(filter(Boolean)))
     ),
@@ -1209,6 +1223,8 @@
   const guiding: Observable<boolean> = routing.pipe(map(isGuided), distinctUntilChanged());
 
   const guidedIfKnown: Observable<boolean> = guiding.pipe(catchError(() => of(false)));
+
+  const compassNorth = showCompass(orientation)({ presses: compassPresses, guided: guidedIfKnown });
 
   const basemapOutage: Observable<boolean> = $derived(
     reportBasemapOutage({ basemapEvents: basemap.basemapEvents })({
@@ -2825,7 +2841,10 @@
     <MapCanvas
       {scene}
       label={m.map_label()}
-      onMap={basemap.watch}
+      onMap={(shown): void => {
+        basemap.watch(shown);
+        orientation.watch(shown);
+      }}
       protocol={openFreeMapProtocol((url, init) => whenOnline(() => fetch(url, init)))}
       onViewChange={(view): void => views.next(view)}
       overlays={[
@@ -2947,6 +2966,15 @@
   {/snippet}
   {#snippet credits()}
     <MapCredit folded={creditMap({ moves: stopsByVisitor(views) })} />
+  {/snippet}
+  {#snippet compass()}
+    {#if $compassNorth !== undefined}
+      {#await whenOnline(() => import('#libraries/design/compass-icon.svelte')) then { default: CompassIcon }}
+        <IconButton label={m.locate_me_north()} tone="neutral" onclick={pressCompass}>
+          <CompassIcon north={$compassNorth} />
+        </IconButton>
+      {/await}
+    {/if}
   {/snippet}
   {#snippet install()}
     {#if !$directing && $installation.way !== undefined}
