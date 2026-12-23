@@ -57,3 +57,13 @@ describe('position overlay, as the map is put straight', () => {
     expect(map.getBearing()).toBe(0);
   });
 });
+
+describe('position overlay, as the visitor has just moved the map', () => {
+  it('says that its flight takes over from their gesture', async () => {
+    const { map, statuses } = mapThatFollows(KEPT);
+    const started = firstValueFrom(fromEvent(map, 'movestart'));
+    statuses.next({ kind: 'located', move: 'flight', turn: 'kept', view: { center: { longitude: 2.36, latitude: 48.86 } } });
+
+    expect(await started).toMatchObject({ takesOver: true });
+  });
+});
