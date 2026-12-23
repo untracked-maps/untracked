@@ -36,15 +36,17 @@
 
 <style>
   dl {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
     margin: 0.875rem 0 0;
     color: var(--text);
     text-align: center;
   }
 
   dl > :global(div) {
+    box-sizing: border-box;
+    flex: 1 1 1.5rem;
     padding: 0 0.375rem;
   }
 
