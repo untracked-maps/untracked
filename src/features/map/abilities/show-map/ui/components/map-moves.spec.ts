@@ -1,6 +1,7 @@
-import { Subject, type Subscription } from 'rxjs';
+import { map, Subject, type Subscription } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import type { MapMove } from '../../domain/visitor-stops';
+import { type MapMove, stopsByVisitor } from '../../domain/visitor-stops';
 import { BY_VISITOR, movesOf } from './map-moves';
 
 type Fired = { readonly type: string; readonly event: object };
@@ -43,6 +44,25 @@ const movesAfter = (start: object): readonly MapMove[] => {
   return moves;
 };
 
+const GESTURE: Fired = { type: 'movestart', event: BY_VISITOR };
+
+const LOCATING_FLIGHT: Fired = { type: 'movestart', event: { takesOver: true } };
+
+const GLIDE_OF_THE_APP: Fired = { type: 'movestart', event: { takesOver: 'no' } };
+
+const END: Fired = { type: 'moveend', event: {} };
+
+const FIRED = { g: GESTURE, f: LOCATING_FLIGHT, a: GLIDE_OF_THE_APP, e: END };
+
+const expectStops = (marbles: string, stops: string): void => {
+  new TestScheduler((actual, expected) => expect(actual).toEqual(expected)).run(({ cold, expectObservable }) => {
+    const fired = new Subject<Fired>();
+    const stops$ = stopsByVisitor(movesOf(fakeMap(fired))).pipe(map(() => 's'));
+    expectObservable(stops$).toBe(stops);
+    cold(marbles, FIRED).subscribe((event) => fired.next(event));
+  });
+};
+
 describe('moves of the map', () => {
   it('are told once the map has moved, with its view and bounds', () => {
     expect(movesAfter({})).toEqual([
@@ -65,5 +85,13 @@ describe('moves of the map', () => {
 
   it('are not the visitor’s when they carry another mark', () => {
     expect(movesAfter({ byVisitor: 'yes' }).map(({ byVisitor }) => byVisitor)).toEqual([false]);
+  });
+
+  it('are no stop of the visitor once the flight to them takes over', () => {
+    expectStops('g 99ms (ef) 896ms e', '');
+  });
+
+  it('stay a stop of the visitor when the app follows them in the middle of their gesture', () => {
+    expectStops('g 99ms (ea) 496ms e', '450ms s');
   });
 });

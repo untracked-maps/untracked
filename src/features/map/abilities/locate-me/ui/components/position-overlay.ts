@@ -9,6 +9,8 @@ type FollowedView = Followed['view'];
 
 type Shown = { readonly now: Followed; readonly before: Followed | undefined };
 
+const TAKING_OVER = { takesOver: true } as const;
+
 const isStraightening = (map: MapLibreMap): boolean => map.isRotating() || (map.isMoving() && map.getPitch() !== 0);
 
 const isLeftToFinish = (map: MapLibreMap, turn: Followed['turn'], before: Followed['turn'] | undefined): boolean =>
@@ -23,7 +25,7 @@ const cameraOf = ({ center, zoom, bearing }: FollowedView): CameraOptions => ({
 const moved = (map: MapLibreMap, { move, turn, view }: Followed, before: Followed | undefined): void => {
   const camera = cameraOf(view);
   if (move === 'flight') {
-    map.flyTo(camera);
+    map.flyTo(camera, TAKING_OVER);
   } else if (move === 'jump') {
     map.jumpTo(camera);
   } else if (!isLeftToFinish(map, turn, before?.turn)) {

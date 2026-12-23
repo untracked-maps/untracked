@@ -1,10 +1,11 @@
-import { fromEvent, map, type Observable, switchMap, take } from 'rxjs';
+import { EMPTY, fromEvent, map, merge, type Observable, of, switchMap, take } from 'rxjs';
 import type { MapMove } from '../../domain/visitor-stops';
 import { viewOf } from './camera.presenter';
 
 type MoveStart = {
   readonly originalEvent?: unknown;
   readonly byVisitor?: unknown;
+  readonly takesOver?: unknown;
 };
 
 type MoveListener = (event: MoveStart) => void;
@@ -38,9 +39,12 @@ const moveOf = (on: MovingMap, byVisitor: boolean): MapMove => {
 const movesOf = (on: MovingMap): Observable<MapMove> =>
   fromEvent<MoveStart>(on, 'movestart').pipe(
     switchMap((start) =>
-      fromEvent(on, 'moveend').pipe(
-        take(1),
-        map(() => moveOf(on, isByVisitor(start)))
+      merge(
+        start.takesOver === true ? of(moveOf(on, false)) : EMPTY,
+        fromEvent(on, 'moveend').pipe(
+          take(1),
+          map(() => moveOf(on, isByVisitor(start)))
+        )
       )
     )
   );
