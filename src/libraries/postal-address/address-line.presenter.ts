@@ -1,4 +1,5 @@
 import { defer, map, type Observable, shareReplay } from 'rxjs';
+import { whenOnline } from '#libraries/network/when-online';
 
 type PostalAddress = {
   readonly houseNumber?: string;
@@ -31,7 +32,7 @@ const lineWith =
       { output: 'array', appendCountry: false }
     ).join(LINE_SEPARATOR);
 
-const addressLine: Observable<AddressLine> = defer(() => import('./address-formatter.presenter')).pipe(
+const addressLine: Observable<AddressLine> = defer(() => whenOnline(() => import('./address-formatter.presenter'))).pipe(
   map(({ format }) => lineWith(format)),
   shareReplay(1)
 );

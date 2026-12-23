@@ -41,7 +41,10 @@ export const DOMAIN_PACKAGES: readonly string[] = ['rxjs', 'colorjs.io', 'openin
 
 export const DOMAIN_PACKAGE_PATHS: readonly string[] = DOMAIN_PACKAGES.map((name) => `node_modules/${name}/`);
 
-export const LIBRARY_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {};
+export const LIBRARY_DEPENDENCIES: Readonly<Record<string, readonly string[]>> = {
+  design: ['network'],
+  'postal-address': ['network']
+};
 
 export const BUILD_TIME_DEPENDENCIES: readonly {
   readonly name: string;

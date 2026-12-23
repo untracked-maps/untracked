@@ -6,9 +6,9 @@
   import Button from '#libraries/design/button.svelte';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/form-controls.css';
   import Thanks from '#libraries/design/thanks.svelte';
-  import '#libraries/design/tokens.css';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
   import { LINES, type Line, type Lines, type Refusal } from '../../domain/typed-lines';
   import CorrectionLine from '../components/correction-line.svelte';
@@ -201,7 +201,7 @@
 </script>
 
 {#snippet hoursEditor()}
-  {#await import('../components/hours-editor.svelte') then { default: HoursEditor }}
+  {#await whenOnline(() => import('../components/hours-editor.svelte')) then { default: HoursEditor }}
     <HoursEditor
       name={place.name}
       value={$draft.openingHours}

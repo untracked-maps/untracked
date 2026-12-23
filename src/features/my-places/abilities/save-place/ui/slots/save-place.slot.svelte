@@ -1,5 +1,6 @@
 <script lang="ts">
   import { type Observable, of } from 'rxjs';
+  import { whenOnline } from '#libraries/network/when-online';
   import type { PlaceLists, SavedPlace } from '../../../../domain/place-lists';
 
   type Props = {
@@ -14,11 +15,11 @@
 </script>
 
 {#if look === 'button'}
-  {#await import('../components/save-action.svelte') then { default: SaveAction }}
+  {#await whenOnline(() => import('../components/save-action.svelte')) then { default: SaveAction }}
     <SaveAction {lists} {place} {opens} {shortcuts} />
   {/await}
 {:else}
-  {#await import('../components/saved-pill.svelte') then { default: SavedPill }}
+  {#await whenOnline(() => import('../components/saved-pill.svelte')) then { default: SavedPill }}
     <SavedPill {lists} {place} {opens} {shortcuts} />
   {/await}
 {/if}

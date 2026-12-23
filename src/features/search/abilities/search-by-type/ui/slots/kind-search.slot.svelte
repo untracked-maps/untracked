@@ -3,6 +3,7 @@
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseIcon from '#libraries/design/close-icon.svelte';
   import Suggestion from '#libraries/design/suggestion.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { NEVER, type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -139,7 +140,7 @@
   {#if filters === undefined}
     {fallback}
   {:else}
-    {#await import('../components/filtered-line.svelte')}
+    {#await whenOnline(() => import('../components/filtered-line.svelte'))}
       {fallback}
     {:then { default: FilteredLine }}
       <FilteredLine {filters} clock={$clock} {fallback} />
@@ -196,7 +197,7 @@
           </button>
         {/if}
         {#if filters !== undefined}
-          {#await import('../components/list-filters.svelte') then { default: ListFilters }}
+          {#await whenOnline(() => import('../components/list-filters.svelte')) then { default: ListFilters }}
             <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
           {/await}
         {/if}
@@ -230,7 +231,7 @@
             {/each}
           </ul>
           {#if filters !== undefined}
-            {#await import('../components/apart-button.svelte') then { default: ApartButton }}
+            {#await whenOnline(() => import('../components/apart-button.svelte')) then { default: ApartButton }}
               <ApartButton {filters} {onApart} />
             {/await}
           {/if}

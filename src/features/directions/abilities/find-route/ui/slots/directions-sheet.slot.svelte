@@ -5,6 +5,7 @@
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { type Closable, closedWhenAsked } from '#libraries/design/closable';
   import Tabs from '#libraries/design/tabs.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import type { Bike } from '../../../../domain/bike';
   import type { Mode } from '../../../../domain/mode';
@@ -185,7 +186,7 @@
             <BikeChoice bike={shown.bike} {onBike} />
           {/if}
           {#if shown.kind === 'routed' && shown.mode === 'transit'}
-            {#await import('./transit-modes.slot.svelte') then { default: TransitModes }}
+            {#await whenOnline(() => import('./transit-modes.slot.svelte')) then { default: TransitModes }}
               <TransitModes chosen={shown.lineKinds} {onKind} />
             {/await}
           {/if}
@@ -242,11 +243,11 @@
               {/if}
             </div>
             {#if detailed}
-              {#await import('./transit-detail.slot.svelte') then { default: TransitDetail }}
+              {#await whenOnline(() => import('./transit-detail.slot.svelte')) then { default: TransitDetail }}
                 <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} {onStep} />
               {/await}
             {:else if proposing}
-              {#await import('./transit-proposals.slot.svelte') then { default: TransitProposals }}
+              {#await whenOnline(() => import('./transit-proposals.slot.svelte')) then { default: TransitProposals }}
                 <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} onRoute={onDetail} />
               {/await}
             {/if}

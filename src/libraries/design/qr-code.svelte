@@ -1,5 +1,6 @@
 <script lang="ts">
   import { defer, map, type Observable } from 'rxjs';
+  import { whenOnline } from '#libraries/network/when-online';
   import { type QrDrawing, qrDrawing } from './qr-code.presenter';
   import './tokens.css';
 
@@ -11,7 +12,7 @@
   const { text, label }: Props = $props();
 
   const drawing: Observable<QrDrawing> = $derived(
-    defer(async () => import('lean-qr/nano')).pipe(map(({ generate }) => qrDrawing(generate(text))))
+    defer(async () => whenOnline(() => import('lean-qr/nano'))).pipe(map(({ generate }) => qrDrawing(generate(text))))
   );
 </script>
 

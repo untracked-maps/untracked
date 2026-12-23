@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/item-list.css';
   import '#libraries/design/tokens.css';
   import { openStreetMapDetail } from '../components/about.presenter';
@@ -46,7 +47,7 @@
 
 <div class="about">
   {#if $screen === 'sources'}
-    {#await import('../components/open-sources.svelte') then { default: OpenSources }}
+    {#await whenOnline(() => import('../components/open-sources.svelte')) then { default: OpenSources }}
       <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={(): void => screen.next('back')} />
     {/await}
   {:else}

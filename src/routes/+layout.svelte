@@ -6,6 +6,8 @@
   import LanguageLinks from '#features/languages/ui/slots/language-links.slot.svelte';
   import { localizeHref } from '#i18n/runtime';
   import type { Closable } from '#libraries/design/closable';
+  import { forgetMissedStyles } from '#libraries/network/network';
+  import { whenOnline } from '#libraries/network/when-online';
   import { APP_STARTED } from '#libraries/start-recovery/start-recovery';
   import { browser, version } from '$app/env';
   import { resolve } from '$app/paths';
@@ -20,6 +22,11 @@
 
   $effect(() => {
     const subscription = data.closing.closings.subscribe();
+    return (): void => subscription.unsubscribe();
+  });
+
+  $effect(() => {
+    const subscription = forgetMissedStyles(document).subscribe();
     return (): void => subscription.unsubscribe();
   });
 
@@ -42,7 +49,7 @@
   });
 
   const placesDate = dateThePlaces({
-    dataset: prerenderedDataset((url) => fetch(url), resolve('/data/dataset.json'))
+    dataset: prerenderedDataset((url) => whenOnline(() => fetch(url)), resolve('/data/dataset.json'))
   })({ opened: aboutOpen });
 
   const installation = $derived(data.install.installation);
@@ -65,7 +72,7 @@
 
   {#snippet about()}
     {#if $aboutOpen}
-      {#await import('#features/about/ui/slots/about.slot.svelte') then { default: About }}
+      {#await whenOnline(() => import('#features/about/ui/slots/about.slot.svelte')) then { default: About }}
         <About
           privacyHref={localizeHref(resolve('/(content)/privacy'))}
           licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}

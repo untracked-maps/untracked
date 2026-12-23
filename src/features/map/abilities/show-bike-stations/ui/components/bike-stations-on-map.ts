@@ -1,5 +1,6 @@
 import type { MapGeoJSONFeature, Map as MapLibreMap } from 'maplibre-gl';
 import { filter, fromEvent, ignoreElements, type Observable, tap } from 'rxjs';
+import { whenOnline } from '#libraries/network/when-online';
 import type { BikeStation } from '../../domain/show-bike-stations';
 import type { BikeStationsLayers } from './bike-stations-style';
 
@@ -10,7 +11,7 @@ const BIKE_STATIONS_LAYER = 'bike-stations';
 const REACH = 20;
 
 const loadBikeStationsLayers = async (stations: Observable<readonly BikeStation[]>): Promise<BikeStationsLayers> =>
-  (await import('./bike-stations-style')).bikeStationsLayers(stations);
+  (await whenOnline(() => import('./bike-stations-style'))).bikeStationsLayers(stations);
 
 const bikeStationsAboveAll = (map: MapLibreMap): Observable<never> =>
   fromEvent(map, 'styledata').pipe(

@@ -2,6 +2,7 @@
   import { combineLatest, from, map, type Observable, of, switchMap } from 'rxjs';
   import { m } from '#i18n/messages';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import { type CategoryChoice, MY_PLACES } from '../../../../domain/categories';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
@@ -43,7 +44,7 @@
   };
 
   const askedRowOf = (chosen: NamedCategory, name: string, now: WallClock): Observable<Row> =>
-    from(import('../components/named-title.presenter')).pipe(
+    from(whenOnline(() => import('../components/named-title.presenter'))).pipe(
       map(({ askedTitleOf, askedDetailsOf }) => ({
         chosen,
         name: askedTitleOf(chosen, name, now),

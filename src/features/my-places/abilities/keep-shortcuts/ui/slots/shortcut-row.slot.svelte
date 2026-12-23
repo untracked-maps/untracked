@@ -3,6 +3,7 @@
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import { longPress, type Vibrate } from '#libraries/design/long-press';
   import { menuPlace } from '#libraries/design/menu-place';
+  import { whenOnline } from '#libraries/network/when-online';
   import type { SavedPlace } from '../../../../domain/place-lists';
   import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
@@ -21,7 +22,7 @@
 </script>
 
 {#if $shortcuts !== undefined}
-  {#await import('../components/shortcut-row.svelte') then { default: ShortcutRow }}
+  {#await whenOnline(() => import('../components/shortcut-row.svelte')) then { default: ShortcutRow }}
     <ShortcutRow
       shortcuts={$shortcuts}
       {onEdit}

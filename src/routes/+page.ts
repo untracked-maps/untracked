@@ -112,6 +112,7 @@ import { prerenderedPlaces } from '#features/search/implementation/prerendered/p
 import { getLocale } from '#i18n/runtime';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
+import { whenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
 import { resolve } from '$app/paths';
 import type { PageLoad } from './$types';
@@ -240,7 +241,7 @@ const NOT_TOLD_YET = [false, true] as const;
 const keptChoice = <Value>(key: string, values: readonly [Value, ...Value[]]): KeptOnDevice<Value> =>
   browser ? keptOnDevice(localStorage, key, values) : keptInMemory(values);
 
-const fetchFile = (url: string): Promise<Response> => fetch(url);
+const fetchFile = (url: string): Promise<Response> => whenOnline(() => fetch(url));
 
 const now = (): number => Date.now();
 
@@ -424,12 +425,12 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
     satelliteImagery: drawn.satelliteImagery,
     transitLinesOnMap: showTransitLines({
       shownTransitLines: () => drawn.transitLinesShown,
-      loadTransitLines: idfmTransitLines((url) => fetch(url))
+      loadTransitLines: idfmTransitLines(fetchFile)
     })(),
     bikeLanesIn: (views) =>
       showBikeLanes({
         shownBikeLanes: () => drawn.bikeLanesShown,
-        loadBikeLanesIn: idfmBikeLanes((url) => fetch(url))
+        loadBikeLanesIn: idfmBikeLanes(fetchFile)
       })({ palette: colourScheme, views }),
     bikeStationsIn: (views, touched) =>
       showBikeStations({
