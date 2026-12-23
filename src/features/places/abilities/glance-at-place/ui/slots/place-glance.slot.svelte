@@ -37,7 +37,7 @@
 <style>
   dl {
     display: grid;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: 1fr;
     grid-auto-flow: column;
     margin: 0.875rem 0 0;
     color: var(--text);
@@ -45,7 +45,6 @@
   }
 
   dl > :global(div) {
-    min-inline-size: 0;
     padding: 0 0.375rem;
   }
 
