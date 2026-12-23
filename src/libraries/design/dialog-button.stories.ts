@@ -782,19 +782,19 @@ export const InlineOpensItsDialog: Story = {
   }
 };
 
-export const InlineIs22PixelsWideAndHigh: Story = {
+export const InlineIs24PixelsWideAndHigh: Story = {
   ...TRIGGER_STORY,
   args: { ...TRIGGER_STORY.args, trigger: 'inline' },
   play: ({ canvas }) => {
-    expect(sizeOf(canvas.getByRole('button', { name: NAME }))).toEqual([22, 22]);
+    expect(sizeOf(canvas.getByRole('button', { name: NAME }))).toEqual([24, 24]);
   }
 };
 
-export const InlineIsTouchedFrom11PixelsAroundIt: Story = {
+export const InlineIsTouchedFrom10PixelsAroundIt: Story = {
   ...TRIGGER_STORY,
   args: { ...TRIGGER_STORY.args, trigger: 'inline' },
   play: ({ canvas }) => {
-    expect(getComputedStyle(canvas.getByRole('button', { name: NAME }), '::after').inset).toBe('-11px');
+    expect(getComputedStyle(canvas.getByRole('button', { name: NAME }), '::after').inset).toBe('-10px');
   }
 };
 

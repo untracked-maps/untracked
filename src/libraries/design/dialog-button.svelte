@@ -147,9 +147,10 @@
   .inline {
     position: relative;
     display: inline-grid;
+    flex: none;
     place-items: center;
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     padding: 0;
     vertical-align: middle;
     color: var(--text-muted);
@@ -161,7 +162,7 @@
 
   .inline::after {
     position: absolute;
-    inset: -0.6875rem;
+    inset: -0.625rem;
     content: "";
   }
 

@@ -30,6 +30,7 @@
     flex: 1;
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-strong);
+    line-height: 1.5rem;
     cursor: pointer;
   }
 </style>

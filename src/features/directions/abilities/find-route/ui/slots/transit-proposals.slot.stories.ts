@@ -95,7 +95,7 @@ export const ReadsEachProposal: Story = {
 
 export const ShowsTheLabelOfEachProposalInGreen: Story = {
   play: async () => {
-    await waitFor(() => expect(getComputedStyle(screen.getByText('Simplest')).color).toBe('rgb(24, 132, 61)'));
+    await waitFor(() => expect(getComputedStyle(screen.getByText('Simplest')).color).toBe('rgb(22, 126, 58)'));
   }
 };
 

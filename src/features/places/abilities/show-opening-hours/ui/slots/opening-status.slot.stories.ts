@@ -48,7 +48,7 @@ export const SaysClosedPlaceWithNoChangeAheadInOneWord: Story = {
 export const WritesAnOpenPlaceInGreen: Story = {
   args: { hours: of(OPEN) },
   play: ({ canvasElement }) => {
-    expect(colourOf(canvasElement)).toBe('rgb(24, 132, 61)');
+    expect(colourOf(canvasElement)).toBe('rgb(22, 126, 58)');
   }
 };
 
