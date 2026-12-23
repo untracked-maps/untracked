@@ -3,6 +3,7 @@
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -193,7 +194,7 @@
       <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
       <div class="lists">
         {#if $transferred !== undefined}
-          {#await import('../components/transfer-received.svelte') then { default: TransferReceived }}
+          {#await whenOnline(() => import('../components/transfer-received.svelte')) then { default: TransferReceived }}
             <TransferReceived shown={$transferred} {onEdit} {onTransferred} onIgnore={closed} />
           {/await}
         {:else if $onContributions && opened === undefined}
@@ -201,7 +202,7 @@
           {@render contributionsScreen?.()}
         {:else if opened === undefined}
           {@render shortcuts?.()}
-          {#await import('../components/my-places-lists.svelte') then { default: MyPlacesLists }}
+          {#await whenOnline(() => import('../components/my-places-lists.svelte')) then { default: MyPlacesLists }}
             <MyPlacesLists
               lists={shownLists}
               {onEdit}
@@ -215,7 +216,7 @@
             />
           {/await}
         {:else}
-          {#await import('../components/opened-list.svelte') then { default: OpenedList }}
+          {#await whenOnline(() => import('../components/opened-list.svelte')) then { default: OpenedList }}
             <OpenedList
               list={opened}
               lists={shownLists}
@@ -244,7 +245,7 @@
     closable={transferTold}
   >
     {#if $transferOpen}
-      {#await import('../components/transfer-window.svelte') then { default: TransferWindow }}
+      {#await whenOnline(() => import('../components/transfer-window.svelte')) then { default: TransferWindow }}
         <TransferWindow link={transfer.link} onSend={transfer.onSend} />
       {/await}
     {/if}
@@ -259,7 +260,7 @@
     closable={backupTold}
   >
     {#if $backupOpen}
-      {#await import('../components/backup-window.svelte') then { default: BackupWindow }}
+      {#await whenOnline(() => import('../components/backup-window.svelte')) then { default: BackupWindow }}
         <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={backup.onSaved} />
       {/await}
     {/if}
@@ -272,7 +273,7 @@
     closable={restoreTold}
   >
     {#if $restoreOpen}
-      {#await import('../components/restore-window.svelte') then { default: RestoreWindow }}
+      {#await whenOnline(() => import('../components/restore-window.svelte')) then { default: RestoreWindow }}
         <RestoreWindow restore={backup.restore} />
       {/await}
     {/if}
@@ -286,7 +287,7 @@
     openings={importOpenings}
   >
     {#if $importOpen}
-      {#await import('../components/import-window.svelte') then { default: ImportWindow }}
+      {#await whenOnline(() => import('../components/import-window.svelte')) then { default: ImportWindow }}
         <ImportWindow importPlaces={backup.importPlaces} />
       {/await}
     {/if}

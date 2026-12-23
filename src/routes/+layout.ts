@@ -23,6 +23,7 @@ import { historyEntry } from '#features/navigation/abilities/close-what-is-open/
 import { historySteps } from '#features/navigation/abilities/close-what-is-open/implementation/browser/history-steps';
 import { getLocale, locales } from '#i18n/runtime';
 import { type Closable as ClosableElement, NEVER_ASKED } from '#libraries/design/closable';
+import { whenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
@@ -111,10 +112,10 @@ const installOnThisDevice = (): Install => {
   happenings.subscribe(installation);
   defer(() =>
     Promise.all([
-      import('#features/installation/abilities/install-app/domain/install-app'),
-      import('#features/installation/abilities/install-app/implementation/browser/installation-in-browser'),
-      import('#features/installation/abilities/receive-share/domain/receive-share'),
-      import('#features/installation/abilities/receive-share/implementation/browser/share-worker-in-browser')
+      whenOnline(() => import('#features/installation/abilities/install-app/domain/install-app')),
+      whenOnline(() => import('#features/installation/abilities/install-app/implementation/browser/installation-in-browser')),
+      whenOnline(() => import('#features/installation/abilities/receive-share/domain/receive-share')),
+      whenOnline(() => import('#features/installation/abilities/receive-share/implementation/browser/share-worker-in-browser'))
     ])
   )
     .pipe(

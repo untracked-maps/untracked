@@ -3,6 +3,7 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
   import type { WindowMode } from '../components/shortcuts.presenter';
@@ -50,7 +51,7 @@
 
 <DialogButton {id} trigger="none" title={TITLES[asked.mode.kind]()} closeLabel={m.shortcuts_close()} closable={told}>
   {#if $open}
-    {#await import('../components/shortcut-form.svelte') then { default: ShortcutForm }}
+    {#await whenOnline(() => import('../components/shortcut-form.svelte')) then { default: ShortcutForm }}
       <ShortcutForm mode={asked.mode} {onEdit} addressLine={$addressLine} />
     {/await}
   {/if}

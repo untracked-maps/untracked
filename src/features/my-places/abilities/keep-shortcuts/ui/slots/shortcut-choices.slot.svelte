@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
+  import { whenOnline } from '#libraries/network/when-online';
   import type { SavedPlace } from '../../../../domain/place-lists';
   import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
@@ -16,7 +17,7 @@
 </script>
 
 {#if $shortcuts !== undefined}
-  {#await import('../components/shortcut-choices.svelte') then { default: ShortcutChoices }}
+  {#await whenOnline(() => import('../components/shortcut-choices.svelte')) then { default: ShortcutChoices }}
     <ShortcutChoices {place} shortcuts={$shortcuts} {dialog} {onEdit} {onOther} />
   {/await}
 {/if}

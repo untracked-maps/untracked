@@ -98,6 +98,7 @@
   import { dimmedLayersOverlay } from '#features/map/abilities/show-map/ui/components/dimmed-layers-overlay';
   import { framingOverlay } from '#features/map/abilities/show-map/ui/components/framing-overlay';
   import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
+  import { missedTilesOverlay } from '#features/map/abilities/show-map/ui/components/missed-tiles-overlay';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
   import MapCanvas from '#features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte';
   import ZoomButtons from '#features/map/abilities/show-map/ui/slots/zoom-buttons.slot.svelte';
@@ -243,6 +244,8 @@
   import InstallIcon from '#libraries/design/install-icon.svelte';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
+  import { onlineIn } from '#libraries/network/network';
+  import { whenOnline } from '#libraries/network/when-online';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
   import { SHARED_FRAGMENT } from '#configuration/share';
@@ -402,8 +405,8 @@
   const bikeStations = $derived(layers.bikeStationsIn(views, bikeStationsTouched));
 
   const tellBikeStation = async (touched: TouchedStation): Promise<void> => {
-    const { bikeStationTold } = await import(
-      '#features/map/abilities/show-bike-stations/ui/components/bike-station-told.presenter'
+    const { bikeStationTold } = await whenOnline(
+      () => import('#features/map/abilities/show-bike-stations/ui/components/bike-station-told.presenter')
     );
     const { text, open, url } = bikeStationTold(touched);
     data.notices.tell({ text, action: { label: open, run: (): unknown => window.open(url, '_blank', 'noopener') } });
@@ -492,10 +495,10 @@
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
         const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, sharedName, toldNotice }] = await Promise.all([
-          import('#features/my-places/abilities/save-place/domain/save-place'),
-          import('#features/my-places/abilities/save-place/implementation/browser/local-lists'),
-          import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
-          import('#features/my-places/abilities/save-place/ui/components/list-names.presenter')
+          whenOnline(() => import('#features/my-places/abilities/save-place/domain/save-place')),
+          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/local-lists')),
+          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day')),
+          whenOnline(() => import('#features/my-places/abilities/save-place/ui/components/list-names.presenter'))
         ]);
         const ports = {
           ...localLists(localStorage),
@@ -534,9 +537,9 @@
   const shownShortcuts: Observable<ShownShortcuts> = browser
     ? defer(async () => {
         const [{ keepShortcuts }, { localShortcuts }, { shownShortcuts: shownOf }] = await Promise.all([
-          import('#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts'),
-          import('#features/my-places/abilities/keep-shortcuts/implementation/browser/local-shortcuts'),
-          import('#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter')
+          whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts')),
+          whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/implementation/browser/local-shortcuts')),
+          whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter'))
         ]);
         return keepShortcuts(localShortcuts(localStorage))({ edits: shortcutEdits }).pipe(map(shownOf));
       }).pipe(
@@ -612,7 +615,7 @@
   const myPlacesOnMap: Observable<readonly MyPlace[]> = $derived(
     myPlacesWanted.pipe(
       take(1),
-      switchMap(() => import('#features/my-places/abilities/show-my-places/domain/show-my-places')),
+      switchMap(() => whenOnline(() => import('#features/my-places/abilities/show-my-places/domain/show-my-places'))),
       switchMap(({ showMyPlaces }) =>
         showMyPlaces({
           lists: placeLists,
@@ -628,7 +631,9 @@
 
   const myPlacesLoaded: Observable<readonly SearchedPlace[]> = myPlacesWanted.pipe(
     take(1),
-    switchMap(() => import('#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter')),
+    switchMap(() =>
+      whenOnline(() => import('#features/my-places/abilities/show-my-places/ui/components/searched-places.presenter'))
+    ),
     switchMap(({ searchedPlaces }) => searchedPlaces(placeLists)),
     catchError(() => of([]))
   );
@@ -673,12 +678,12 @@
       { incompleteText, favouritesName },
       { takenText }
     ] = await Promise.all([
-      import('#features/my-places/abilities/share-list/domain/share-list'),
-      import('#features/my-places/abilities/share-list/domain/transfer-places'),
-      import('#features/my-places/abilities/share-list/implementation/browser/list-link'),
-      import('#features/my-places/abilities/share-list/implementation/browser/transfer-link'),
-      import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
-      import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+      whenOnline(() => import('#features/my-places/abilities/share-list/domain/share-list')),
+      whenOnline(() => import('#features/my-places/abilities/share-list/domain/transfer-places')),
+      whenOnline(() => import('#features/my-places/abilities/share-list/implementation/browser/list-link')),
+      whenOnline(() => import('#features/my-places/abilities/share-list/implementation/browser/transfer-link')),
+      whenOnline(() => import('#features/my-places/abilities/share-list/ui/components/list-link.presenter')),
+      whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter'))
     ]);
     const fragment = location.hash.slice(1);
     return {
@@ -723,12 +728,12 @@
   const backups = defer(async () => {
     const [{ backUpPlaces, holdsPlaces, restoreBackup }, adapters, { dayOf }, { favouritesName }, presenters, { takenText }] =
       await Promise.all([
-        import('#features/my-places/abilities/share-list/domain/back-up-places'),
-        import('#features/my-places/abilities/share-list/implementation/browser/backup-file'),
-        import('#features/my-places/abilities/save-place/implementation/browser/device-day'),
-        import('#features/my-places/abilities/share-list/ui/components/list-link.presenter'),
-        import('#features/my-places/abilities/save-place/ui/components/backup.presenter'),
-        import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+        whenOnline(() => import('#features/my-places/abilities/share-list/domain/back-up-places')),
+        whenOnline(() => import('#features/my-places/abilities/share-list/implementation/browser/backup-file')),
+        whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day')),
+        whenOnline(() => import('#features/my-places/abilities/share-list/ui/components/list-link.presenter')),
+        whenOnline(() => import('#features/my-places/abilities/save-place/ui/components/backup.presenter')),
+        whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter'))
       ]);
     return {
       ...adapters,
@@ -806,10 +811,10 @@
 
   const imports = defer(async () => {
     const [{ importPlaces }, { takeoutFiles, takeoutRead }, presenters, { takenText }] = await Promise.all([
-      import('#features/my-places/abilities/import-places/domain/import-places'),
-      import('#features/my-places/abilities/import-places/implementation/browser/takeout-archive'),
-      import('#features/my-places/abilities/import-places/ui/components/google-import.presenter'),
-      import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter')
+      whenOnline(() => import('#features/my-places/abilities/import-places/domain/import-places')),
+      whenOnline(() => import('#features/my-places/abilities/import-places/implementation/browser/takeout-archive')),
+      whenOnline(() => import('#features/my-places/abilities/import-places/ui/components/google-import.presenter')),
+      whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter'))
     ]);
     return {
       ...presenters,
@@ -1146,7 +1151,7 @@
 
   const routing: Observable<Directions> = tripRequests.pipe(
     first((trip) => trip !== undefined),
-    switchMap(() => import('#features/directions/abilities/find-route/domain/find-route')),
+    switchMap(() => whenOnline(() => import('#features/directions/abilities/find-route/domain/find-route'))),
     switchMap(({ findRoute }) =>
       findRoute({
         locate: () => inMemoryLocate(data.position)(),
@@ -1227,7 +1232,7 @@
     });
 
   const suggestionTo = (destination: TripPoint): Observable<Suggestion> =>
-    defer(() => import('#features/directions/abilities/suggest-mode/domain/suggest-mode')).pipe(
+    defer(() => whenOnline(() => import('#features/directions/abilities/suggest-mode/domain/suggest-mode'))).pipe(
       switchMap(({ suggestMode }) => suggestMode({ keptMode, keptBike })({ positions: position, destination }))
     );
 
@@ -1347,17 +1352,17 @@
 
   const routesOnMap = routing.pipe(
     first(({ kind }) => kind === 'routed'),
-    switchMap(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter')),
+    switchMap(() => whenOnline(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter'))),
     switchMap(({ routesOnMapOf, sameRoutesOnMap }) => routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap)))
   );
 
   const directionsSheet = (): Promise<
     typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
-  > => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte');
+  > => whenOnline(() => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte'));
 
   const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routing.pipe(
     first(({ kind }) => kind === 'routed'),
-    switchMap(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter')),
+    switchMap(() => whenOnline(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter'))),
     switchMap(({ routesOnMapOf, sameRoutesOnMap }) =>
       routing.pipe(
         filter((shown) => !isGuided(shown)),
@@ -1378,7 +1383,9 @@
       distinctUntilChanged(),
       switchMap((on) =>
         on
-          ? defer(() => import('#features/directions/abilities/find-route/ui/components/guidance-overlay')).pipe(
+          ? defer(() =>
+              whenOnline(() => import('#features/directions/abilities/find-route/ui/components/guidance-overlay'))
+            ).pipe(
               switchMap(({ guidanceOverlay }) =>
                 guidanceOverlay({
                   follows: guidanceFollows.pipe(
@@ -1399,10 +1406,10 @@
   const voiceAloud = (): Observable<Voice> =>
     defer(() =>
       Promise.all([
-        import('#features/directions/abilities/speak-guidance/domain/speak-guidance'),
-        import('#features/directions/abilities/speak-guidance/implementation/browser/device-voice'),
-        import('#features/directions/abilities/find-route/ui/components/guidance-spoken.presenter'),
-        import('#features/directions/abilities/find-route/ui/components/guidance-words.presenter')
+        whenOnline(() => import('#features/directions/abilities/speak-guidance/domain/speak-guidance')),
+        whenOnline(() => import('#features/directions/abilities/speak-guidance/implementation/browser/device-voice')),
+        whenOnline(() => import('#features/directions/abilities/find-route/ui/components/guidance-spoken.presenter')),
+        whenOnline(() => import('#features/directions/abilities/find-route/ui/components/guidance-words.presenter'))
       ])
     ).pipe(
       switchMap(([{ speakGuidance }, { deviceVoice }, { sameSpoken, spokenOf }, { guidanceWords }]) =>
@@ -1447,7 +1454,7 @@
     distinctUntilChanged(),
     switchMap((on) =>
       on
-        ? defer(() => import('#features/directions/implementation/browser/screen-awake')).pipe(
+        ? defer(() => whenOnline(() => import('#features/directions/implementation/browser/screen-awake'))).pipe(
             switchMap(({ screenAwake }) => screenAwake('wakeLock' in navigator ? navigator.wakeLock : undefined, document))
           )
         : EMPTY
@@ -1513,8 +1520,8 @@
       gains.pipe(
         filter(({ kind }) => kind === 'review'),
         switchMap((gain) =>
-          import('#features/places/abilities/earn-points/ui/components/points.presenter').then(({ reviewThanks }) =>
-            reviewThanks(gain.status === 'earned' ? gain : undefined)
+          whenOnline(() => import('#features/places/abilities/earn-points/ui/components/points.presenter')).then(
+            ({ reviewThanks }) => reviewThanks(gain.status === 'earned' ? gain : undefined)
           )
         ),
         tap((text) => data.notices.tell({ text }))
@@ -1567,11 +1574,11 @@
       first((place) => place !== undefined),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/show-reviews/domain/show-reviews'),
-          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews'),
-          import('#features/places/abilities/review-place/domain/review-place'),
-          import('#features/places/abilities/review-place/implementation/browser/device-reviews'),
-          import('#features/my-places/abilities/save-place/implementation/browser/device-day')
+          whenOnline(() => import('#features/places/abilities/show-reviews/domain/show-reviews')),
+          whenOnline(() => import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews')),
+          whenOnline(() => import('#features/places/abilities/review-place/domain/review-place')),
+          whenOnline(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews')),
+          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day'))
         ])
       ),
       shareReplay(1)
@@ -1622,7 +1629,9 @@
   const typedHints = (field: HTMLInputElement): Observable<string> =>
     welcomeCard.shown.pipe(
       first((shown) => !shown),
-      switchMap(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field')),
+      switchMap(() =>
+        whenOnline(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field'))
+      ),
       switchMap(({ typedExamplesIn }) =>
         typedExamplesIn({
           field,
@@ -1687,9 +1696,9 @@
       first((place) => place !== undefined),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/correct-place/domain/correct-place'),
-          import('#features/places/abilities/correct-place/domain/corrected-place'),
-          import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap')
+          whenOnline(() => import('#features/places/abilities/correct-place/domain/correct-place')),
+          whenOnline(() => import('#features/places/abilities/correct-place/domain/corrected-place')),
+          whenOnline(() => import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap'))
         ])
       ),
       map(
@@ -1797,8 +1806,8 @@
           ? EMPTY
           : defer(() =>
               Promise.all([
-                import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap'),
-                import('#features/places/domain/nicknames')
+                whenOnline(() => import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap')),
+                whenOnline(() => import('#features/places/domain/nicknames'))
               ])
             ).pipe(
               tap(([{ fakeOpenStreetMap }, { nicknameOf }]) => {
@@ -1825,8 +1834,8 @@
       first((place) => place !== undefined),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/report-place/domain/report-place'),
-          import('#features/places/abilities/report-place/implementation/browser/device-reports')
+          whenOnline(() => import('#features/places/abilities/report-place/domain/report-place')),
+          whenOnline(() => import('#features/places/abilities/report-place/implementation/browser/device-reports'))
         ])
       ),
       map(([domain, { deviceReports }]) => {
@@ -1916,8 +1925,8 @@
       take(1),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/earn-points/domain/my-contributions'),
-          import('#features/places/abilities/earn-points/implementation/browser/device-points')
+          whenOnline(() => import('#features/places/abilities/earn-points/domain/my-contributions')),
+          whenOnline(() => import('#features/places/abilities/earn-points/implementation/browser/device-points'))
         ])
       ),
       switchMap(([{ myContributions }, { devicePoints }]) =>
@@ -1932,11 +1941,11 @@
       take(1),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/earn-points/domain/to-do-nearby'),
-          import('#features/places/abilities/earn-points/domain/my-reviews'),
-          import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews'),
-          import('#features/places/abilities/review-place/implementation/browser/device-reviews'),
-          import('#features/places/abilities/earn-points/implementation/prerendered/tagged-places')
+          whenOnline(() => import('#features/places/abilities/earn-points/domain/to-do-nearby')),
+          whenOnline(() => import('#features/places/abilities/earn-points/domain/my-reviews')),
+          whenOnline(() => import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews')),
+          whenOnline(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews')),
+          whenOnline(() => import('#features/places/abilities/earn-points/implementation/prerendered/tagged-places'))
         ])
       ),
       shareReplay(1)
@@ -2031,7 +2040,7 @@
       myPlacesOpen.pipe(filter(Boolean))
     ).pipe(
       first(),
-      switchMap(() => import('#features/places/abilities/earn-points/implementation/browser/device-colour')),
+      switchMap(() => whenOnline(() => import('#features/places/abilities/earn-points/implementation/browser/device-colour'))),
       shareReplay(1)
     )
   );
@@ -2044,10 +2053,10 @@
       first(),
       switchMap(() =>
         Promise.all([
-          import('#features/places/abilities/earn-points/domain/earn-points'),
-          import('#features/places/abilities/earn-points/domain/position-colour'),
-          import('#features/places/abilities/earn-points/implementation/browser/device-points'),
-          import('#features/my-places/abilities/save-place/implementation/browser/device-day')
+          whenOnline(() => import('#features/places/abilities/earn-points/domain/earn-points')),
+          whenOnline(() => import('#features/places/abilities/earn-points/domain/position-colour')),
+          whenOnline(() => import('#features/places/abilities/earn-points/implementation/browser/device-points')),
+          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day'))
         ])
       ),
       shareReplay(1)
@@ -2105,11 +2114,13 @@
     browser
       ? defer(() =>
           Promise.all([
-            import('#features/installation/abilities/remind-to-install/domain/remind-to-install'),
-            import('#features/installation/abilities/remind-to-install/implementation/browser/device-reminder'),
-            import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'),
-            import('#features/directions/abilities/find-route/domain/guidance-ends'),
-            import('#features/my-places/abilities/save-place/implementation/browser/device-day')
+            whenOnline(() => import('#features/installation/abilities/remind-to-install/domain/remind-to-install')),
+            whenOnline(
+              () => import('#features/installation/abilities/remind-to-install/implementation/browser/device-reminder')
+            ),
+            whenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns')),
+            whenOnline(() => import('#features/directions/abilities/find-route/domain/guidance-ends')),
+            whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day'))
           ])
         ).pipe(
           switchMap(([{ remindToInstall }, { deviceReminder }, { appReturns }, { guidanceEnds }, { dayOf }]) =>
@@ -2153,17 +2164,19 @@
     browser
       ? defer(() =>
           Promise.all([
-            import('#features/places/abilities/ask-how-it-was/domain/ask-how-it-was'),
-            import('#features/places/abilities/ask-how-it-was/implementation/browser/device-arrivals'),
-            import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'),
-            import('#features/directions/abilities/find-route/domain/guidance-ends')
+            whenOnline(() => import('#features/places/abilities/ask-how-it-was/domain/ask-how-it-was')),
+            whenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/device-arrivals')),
+            whenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns')),
+            whenOnline(() => import('#features/directions/abilities/find-route/domain/guidance-ends'))
           ])
         ).pipe(
           switchMap(([{ askHowItWas }, { deviceArrivals }, { appReturns }, { guidanceEnds }]) =>
             askHowItWas({
               ...deviceArrivals(localStorage),
               rated: (id) =>
-                defer(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews')).pipe(
+                defer(() =>
+                  whenOnline(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews'))
+                ).pipe(
                   switchMap(({ deviceReviews }) => deviceReviews(indexedDB).yours(id)),
                   map((review) => review !== undefined)
                 ),
@@ -2243,9 +2256,9 @@
   const updateModules = browser
     ? defer(() =>
         Promise.all([
-          import('#features/updates/abilities/update-app/domain/update-app'),
-          import('#features/updates/abilities/update-app/implementation/browser/update-in-browser'),
-          import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns')
+          whenOnline(() => import('#features/updates/abilities/update-app/domain/update-app')),
+          whenOnline(() => import('#features/updates/abilities/update-app/implementation/browser/update-in-browser')),
+          whenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'))
         ])
       ).pipe(
         map(([{ updateApp, updateNow }, { updateInBrowser }, { appReturns }]) => {
@@ -2292,7 +2305,9 @@
 <MapPage>
   {#snippet search()}
     {#if $guiding}
-      {#await import('#features/directions/abilities/find-route/ui/slots/guidance.slot.svelte') then { default: Guidance }}
+      {#await whenOnline(
+        () => import('#features/directions/abilities/find-route/ui/slots/guidance.slot.svelte')
+      ) then { default: Guidance }}
         <Guidance
           directions={routing}
           onFinish={(): void => guidanceAsked.next(false)}
@@ -2311,8 +2326,8 @@
         />
       {/await}
     {:else if $directing}
-      {#await import(
-        '#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte'
+      {#await whenOnline(
+        () => import('#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte')
       ) then { default: DirectionsFields }}
         <DirectionsFields
           directions={routing}
@@ -2468,16 +2483,16 @@
         {contributionOpenings}
       >
         {#snippet contributions()}
-          {#await import(
-            '#features/places/abilities/earn-points/ui/slots/contributions-line.slot.svelte'
+          {#await whenOnline(
+            () => import('#features/places/abilities/earn-points/ui/slots/contributions-line.slot.svelte')
           ) then { default: ContributionsLine }}
             <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
           {/await}
         {/snippet}
         {#snippet contributionsScreen()}
           {#if $reviewsWanted}
-            {#await import(
-              '#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte'
+            {#await whenOnline(
+              () => import('#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte')
             ) then { default: MyReviews }}
               <MyReviews
                 reviews={reviewsShown}
@@ -2486,8 +2501,8 @@
               />
             {/await}
           {:else}
-            {#await import(
-              '#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte'
+            {#await whenOnline(
+              () => import('#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte')
             ) then { default: MyContributions }}
               <MyContributions
                 contributions={contributionsShown}
@@ -2575,8 +2590,8 @@
       {/snippet}
       {#snippet hours()}
         {#snippet addHours()}
-          {#await import(
-            '#features/places/abilities/correct-place/ui/slots/add-hours-button.slot.svelte'
+          {#await whenOnline(
+            () => import('#features/places/abilities/correct-place/ui/slots/add-hours-button.slot.svelte')
           ) then { default: AddHoursButton }}
             <AddHoursButton opens={CORRECTION_WINDOW} />
           {/await}
@@ -2584,27 +2599,27 @@
         <OpeningHours hours={correctedHours} add={isOutOfArea($correctedSheet) ? undefined : addHours} />
       {/snippet}
       {#snippet buttons()}
-        {#await import(
-          '#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte')
         ) then { default: ReviewsLink }}
           <ReviewsLink reviews={placeReviews} />
         {/await}
       {/snippet}
       {#snippet correct()}
-        {#await import(
-          '#features/places/abilities/correct-place/ui/slots/correct-button.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/correct-place/ui/slots/correct-button.slot.svelte')
         ) then { default: CorrectButton }}
           <CorrectButton opens={CORRECTION_WINDOW} />
         {/await}
       {/snippet}
       {#snippet footer()}
-        {#await import(
-          '#features/places/abilities/correct-place/ui/slots/correct-footer.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/correct-place/ui/slots/correct-footer.slot.svelte')
         ) then { default: CorrectFooter }}
           <CorrectFooter opens={CORRECTION_WINDOW} dateModified={FAKE_DATA_DATE} locale={getLocale()} />
         {/await}
-        {#await import(
-          '#features/places/abilities/correct-place/ui/slots/correction-window.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/correct-place/ui/slots/correction-window.slot.svelte')
         ) then { default: CorrectionWindow }}
           {#if correctedPlace !== undefined}
             <CorrectionWindow
@@ -2623,8 +2638,8 @@
               onResumed={(): void => correctionResumes.next(undefined)}
             >
               {#snippet gained()}
-                {#await import(
-                  '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
+                {#await whenOnline(
+                  () => import('#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte')
                 ) then { default: PointsGain }}
                   <PointsGain gain={$correctionGain} closes={CORRECTION_WINDOW} onBadges={seeBadges} />
                 {/await}
@@ -2632,8 +2647,8 @@
             </CorrectionWindow>
           {/if}
         {/await}
-        {#await import(
-          '#features/places/abilities/report-place/ui/slots/report-window.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/report-place/ui/slots/report-window.slot.svelte')
         ) then { default: ReportWindow }}
           {#if correctedPlace !== undefined}
             <ReportWindow
@@ -2645,8 +2660,8 @@
               closable={data.closing.of('report window')}
             >
               {#snippet gained()}
-                {#await import(
-                  '#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'
+                {#await whenOnline(
+                  () => import('#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte')
                 ) then { default: PointsGain }}
                   <PointsGain gain={$reportGain} closes={REPORT_WINDOW} onBadges={seeBadges} />
                 {/await}
@@ -2656,19 +2671,21 @@
         {/await}
       {/snippet}
       {#snippet secondary()}
-        {#await import(
-          '#features/places/abilities/report-place/ui/slots/report-reminder.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/report-place/ui/slots/report-reminder.slot.svelte')
         ) then { default: ReportReminder }}
           <ReportReminder reportedOn={$recalledReport} locale={getLocale()} />
         {/await}
-        {#await import(
-          '#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte')
         ) then { default: NearbyReview }}
           <NearbyReview reviews={placeReviews} opens={REVIEW_WINDOW} />
         {/await}
       {/snippet}
       {#snippet reviews()}
-        {#await import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte') then { default: Reviews }}
+        {#await whenOnline(
+          () => import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte')
+        ) then { default: Reviews }}
           <Reviews reviews={placeReviews} opens={REVIEW_WINDOW} today={$reviewDay ?? ''}>
             {#snippet photos(paths: readonly string[])}
               <PhotoStrip
@@ -2680,8 +2697,8 @@
             {/snippet}
           </Reviews>
         {/await}
-        {#await import(
-          '#features/places/abilities/review-place/ui/slots/review-window.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/review-place/ui/slots/review-window.slot.svelte')
         ) then { default: ReviewWindow }}
           <ReviewWindow
             opens={REVIEW_WINDOW}
@@ -2695,8 +2712,8 @@
             onAsked={(): void => ratingAsks.next(undefined)}
           />
         {/await}
-        {#await import(
-          '#features/places/abilities/earn-points/ui/slots/level-window.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/places/abilities/earn-points/ui/slots/level-window.slot.svelte')
         ) then { default: LevelWindow }}
           <LevelWindow
             opens={LEVEL_WINDOW}
@@ -2724,8 +2741,8 @@
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
       {#snippet directions(place: SheetPlace)}
-        {#await import(
-          '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
           <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(reviewable(place))} />
         {/await}
@@ -2763,8 +2780,8 @@
       closings={data.closing.of('spot').closings}
     >
       {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
-        {#await import(
-          '#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte'
+        {#await whenOnline(
+          () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
           <DirectionsButton suggestion={shownSuggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
         {/await}
@@ -2791,7 +2808,7 @@
       {scene}
       label={m.map_label()}
       onMap={basemap.watch}
-      protocol={openFreeMapProtocol((url, init) => fetch(url, init))}
+      protocol={openFreeMapProtocol((url, init) => whenOnline(() => fetch(url, init)))}
       onViewChange={(view): void => views.next(view)}
       overlays={[
         placeDotsOverlay(
@@ -2818,6 +2835,7 @@
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
         zoomOverlay(zooms),
+        missedTilesOverlay(onlineIn(globalThis).pipe(skipWhile(Boolean), filter(Boolean))),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),
         layersOverlay(
           bikeLanes.palette,
@@ -2858,8 +2876,8 @@
   {/snippet}
   {#snippet update()}
     {#if $updateOffered !== undefined}
-      {#await import(
-        '#features/updates/abilities/update-app/ui/slots/update-banner.slot.svelte'
+      {#await whenOnline(
+        () => import('#features/updates/abilities/update-app/ui/slots/update-banner.slot.svelte')
       ) then { default: UpdateBanner }}
         <UpdateBanner offered={updateOffered} onUpdate={askForUpdate} />
       {/await}
@@ -2874,8 +2892,8 @@
       onInstall={$installable ? installFromWelcome : undefined}
     />
     {#if $installReminder}
-      {#await import(
-        '#features/installation/abilities/remind-to-install/ui/slots/install-reminder.slot.svelte'
+      {#await whenOnline(
+        () => import('#features/installation/abilities/remind-to-install/ui/slots/install-reminder.slot.svelte')
       ) then { default: InstallReminder }}
         <InstallReminder
           icon={resolve('/icons/[file]', { file: 'icon-192.png' })}
@@ -2885,7 +2903,9 @@
       {/await}
     {/if}
     {#if $howWasItShown.kind === 'asked'}
-      {#await import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte') then { default: HowWasIt }}
+      {#await whenOnline(
+        () => import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte')
+      ) then { default: HowWasIt }}
         <HowWasIt question={howWasItShown} onRate={rateHowItWas} onClose={(): void => howWasItAnswers.next()} />
       {/await}
     {/if}
@@ -2900,7 +2920,9 @@
   {/snippet}
   {#snippet legend()}
     {#if $bikeLegendShown}
-      {#await import('#features/map/abilities/show-bike-lanes/ui/slots/bike-legend.slot.svelte') then { default: BikeLegend }}
+      {#await whenOnline(
+        () => import('#features/map/abilities/show-bike-lanes/ui/slots/bike-legend.slot.svelte')
+      ) then { default: BikeLegend }}
         <BikeLegend unfolded={layers.bikeLegend.kept()} onUnfold={layers.bikeLegend.keep} closable={bikeWindowClosable} />
       {/await}
     {/if}
@@ -2916,8 +2938,8 @@
   {#snippet layersMenu()}
     {#if $installExplained !== undefined}
       {#await Promise.all([
-        import('#features/installation/abilities/install-app/ui/slots/install-steps.slot.svelte'),
-        import('#features/installation/abilities/install-app/implementation/browser/this-browser')
+        whenOnline(() => import('#features/installation/abilities/install-app/ui/slots/install-steps.slot.svelte')),
+        whenOnline(() => import('#features/installation/abilities/install-app/implementation/browser/this-browser'))
       ]) then [{ default: InstallSteps }, { browserOf }]}
         <InstallSteps
           explained={installExplained}

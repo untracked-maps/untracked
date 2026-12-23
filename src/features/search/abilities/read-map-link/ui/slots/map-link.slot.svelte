@@ -2,6 +2,7 @@
   import { from, map, type Observable, of, switchMap } from 'rxjs';
   import PinIcon from '#libraries/design/pin-icon.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import type { SharedLink } from '../../domain/linked-place';
 
@@ -19,7 +20,7 @@
       switchMap((shared) =>
         shared === undefined
           ? of(undefined)
-          : from(import('../components/map-link-line.presenter')).pipe(map(({ lineOf }) => lineOf(shared)))
+          : from(whenOnline(() => import('../components/map-link-line.presenter'))).pipe(map(({ lineOf }) => lineOf(shared)))
       )
     )
   );

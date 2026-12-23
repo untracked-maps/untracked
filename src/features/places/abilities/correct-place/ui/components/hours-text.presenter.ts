@@ -1,5 +1,6 @@
 import { combineLatest, distinctUntilChanged, from, map, type Observable, startWith, switchMap } from 'rxjs';
 import { m } from '#i18n/messages';
+import { whenOnline } from '#libraries/network/when-online';
 import type { Week } from '../../domain/opening-week';
 import type { Lines } from '../../domain/typed-lines';
 import { type Group, previewOf, type Range } from '../../domain/written-week';
@@ -63,7 +64,7 @@ const hoursTextOf = async (value: string | undefined, country: string | undefine
   if (value === undefined) {
     return undefined;
   }
-  const { readWeek } = await import('../../domain/read-week');
+  const { readWeek } = await whenOnline(() => import('../../domain/read-week'));
   const { week, readable } = readWeek(value, country);
   return readable ? previewTextOf(week) : m.hours_editor_unreadable();
 };

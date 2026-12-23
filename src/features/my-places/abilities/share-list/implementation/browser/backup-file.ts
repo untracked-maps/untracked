@@ -1,4 +1,5 @@
 import { catchError, defer, map, type Observable, of } from 'rxjs';
+import { whenOnline } from '#libraries/network/when-online';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { Lock, Opened, ReadBackup, Unlock, WriteBackup } from '../../domain/back-up-places';
 import { isIncomplete } from './list-link';
@@ -62,20 +63,26 @@ const wrongPassword = (error: unknown): undefined =>
   fieldsOf(error)['code'] === DECRYPTION_FAILED ? undefined : isIncomplete();
 
 const locked = async (content: string, password: string): Promise<string> => {
-  const { FlattenedEncrypt, base64url } = await import('jose');
+  const [Encryption, { encode }] = await whenOnline(() =>
+    import('jose').then(({ FlattenedEncrypt, base64url }) => [FlattenedEncrypt, base64url] as const)
+  );
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const key = await sealingKey(password, salt, 'encrypt');
-  const sealed = await new FlattenedEncrypt(new TextEncoder().encode(content))
-    .setProtectedHeader({ ...ENCRYPTION, argon2id: { ...ARGON2ID, salt: base64url.encode(salt) } })
+  const sealed = await new Encryption(new TextEncoder().encode(content))
+    .setProtectedHeader({ ...ENCRYPTION, argon2id: { ...ARGON2ID, salt: encode(salt) } })
     .encrypt(key);
   return JSON.stringify(sealed, undefined, INDENT);
 };
 
 const unlocked = async (content: string, password: string): Promise<string | undefined> => {
-  const { base64url, decodeProtectedHeader, flattenedDecrypt } = await import('jose');
+  const [{ decode }, headerOf, decrypted] = await whenOnline(() =>
+    import('jose').then(
+      ({ base64url, decodeProtectedHeader, flattenedDecrypt }) => [base64url, decodeProtectedHeader, flattenedDecrypt] as const
+    )
+  );
   const sealed = sealedOf(content);
-  const key = await sealingKey(password, saltOf(decodeProtectedHeader(sealed), base64url.decode), 'decrypt');
-  return flattenedDecrypt(sealed, key).then(({ plaintext }) => new TextDecoder().decode(plaintext), wrongPassword);
+  const key = await sealingKey(password, saltOf(headerOf(sealed), decode), 'decrypt');
+  return decrypted(sealed, key).then(({ plaintext }) => new TextDecoder().decode(plaintext), wrongPassword);
 };
 
 const passwordLock: Lock = (content, password): Observable<string> => defer(() => locked(content, password));

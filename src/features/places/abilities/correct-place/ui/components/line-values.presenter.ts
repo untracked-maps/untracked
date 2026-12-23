@@ -1,3 +1,4 @@
+import { whenOnline } from '#libraries/network/when-online';
 import {
   ACCESSES,
   type Checked,
@@ -62,7 +63,7 @@ const asLine =
 
 const checkedLine = async (line: Line, typed: Typed): Promise<Checked<Lines>> => {
   if (line === 'phone') {
-    const { checkedPhone } = await import('../../domain/typed-phone');
+    const { checkedPhone } = await whenOnline(() => import('../../domain/typed-phone'));
     return asLine((phone: string) => ({ phone }))(checkedPhone(typed.text));
   }
   if (line === 'address') {

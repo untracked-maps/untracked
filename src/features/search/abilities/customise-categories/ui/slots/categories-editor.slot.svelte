@@ -1,5 +1,6 @@
 <script lang="ts">
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { type Observable, of } from 'rxjs';
   import { m } from '#i18n/messages';
@@ -28,7 +29,7 @@
   {closable}
 >
   {#if $open}
-    {#await import('../components/category-editor.svelte') then { default: CategoryEditor }}
+    {#await whenOnline(() => import('../components/category-editor.svelte')) then { default: CategoryEditor }}
       <CategoryEditor {choice} {onEdit} {onTell} />
     {/await}
   {/if}

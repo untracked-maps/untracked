@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, combineLatest, type Observable, startWith, take } from 'rxjs';
   import { onMount, untrack } from 'svelte';
@@ -79,7 +80,7 @@
     {/if}
   </div>
   {#if $editing}
-    {#await import('./list-editor.svelte') then { default: ListEditor }}
+    {#await whenOnline(() => import('./list-editor.svelte')) then { default: ListEditor }}
       <div class="editing" {@attach raised}>
         <ListEditor {list} {lists} {onEdit} onDone={(): void => editing.next(false)} />
       </div>

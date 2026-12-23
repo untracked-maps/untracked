@@ -4,6 +4,7 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import { whenOnline } from '#libraries/network/when-online';
   import type { PlaceLists, SavedPlace } from '../../../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
 
@@ -31,7 +32,7 @@
 
 <DialogButton {id} trigger="none" title={m.save_place_title()} closeLabel={m.save_place_close()} closable={told}>
   {#if $open && place !== undefined}
-    {#await import('../components/save-choices.svelte') then { default: SaveChoices }}
+    {#await whenOnline(() => import('../components/save-choices.svelte')) then { default: SaveChoices }}
       <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />
     {/await}
     {@render also?.(place)}

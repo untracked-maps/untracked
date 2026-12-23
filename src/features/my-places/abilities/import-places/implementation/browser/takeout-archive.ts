@@ -1,4 +1,5 @@
 import { defer, type Observable } from 'rxjs';
+import { whenOnline } from '#libraries/network/when-online';
 import type { Takeout, TakeoutFile } from '../../domain/import-places';
 import { isTakeoutEntry, type ParseRows, type TakeoutEntry, takeoutOf } from './takeout-files';
 
@@ -55,8 +56,8 @@ const takeoutIn = (files: readonly TakeoutFile[], { unzip, parseRows }: Readers)
 
 const readers = async (): Promise<Readers> => {
   const [unzip, parseRows] = await Promise.all([
-    import('fflate').then(({ unzipSync }) => unzipSync),
-    import('d3-dsv').then(({ csvParseRows }) => csvParseRows)
+    whenOnline(() => import('fflate').then(({ unzipSync }) => unzipSync)),
+    whenOnline(() => import('d3-dsv').then(({ csvParseRows }) => csvParseRows))
   ]);
   return { unzip, parseRows };
 };

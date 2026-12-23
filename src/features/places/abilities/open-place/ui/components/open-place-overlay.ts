@@ -1,6 +1,7 @@
 import { type Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { combineLatest, distinctUntilChanged, from, map, NEVER, Observable, switchMap } from 'rxjs';
 import { m } from '#i18n/messages';
+import { whenOnline } from '#libraries/network/when-online';
 import DRAWINGS from '../../../../ui/components/place-dot-drawings.json' with { type: 'json' };
 import COLOURS from '../../../../ui/components/place-name-colours.json' with { type: 'json' };
 import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
@@ -117,7 +118,7 @@ const openPlaceOverlay =
       switchMap((shown) =>
         shown[0]?.drawing === undefined
           ? marked(mapLibre, String)(shown)
-          : from(import('#libraries/place-dots/place-dot')).pipe(
+          : from(whenOnline(() => import('#libraries/place-dots/place-dot'))).pipe(
               switchMap(({ pictogramPath }) => marked(mapLibre, pictogramPath)(shown))
             )
       )
