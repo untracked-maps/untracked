@@ -37,3 +37,19 @@
 - When 3 tiles of the basemap fail in a row
 - And a tile of the basemap loads
 - Then the visitor is told nothing
+
+## Rule: The message never competes with a notice or with the guidance
+
+### Scenario: The visitor reads a notice when the tiles stop loading
+
+- Given the map is open
+- When 3 tiles of the basemap fail in a row
+- And a notice shows
+- Then the visitor is told nothing
+
+### Scenario: The visitor is guided when the tiles stop loading
+
+- Given the map is open
+- When 3 tiles of the basemap fail in a row
+- And the visitor is guided
+- Then the visitor is told nothing

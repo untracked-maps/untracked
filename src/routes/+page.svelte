@@ -138,6 +138,7 @@
   import type { Shortcuts } from '#features/my-places/domain/shortcuts';
   import type { Transfer } from '#features/my-places/domain/transfer';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
+  import { tellConnection } from '#features/notices/abilities/tell-connection/domain/tell-connection';
   import type {
     Place as AskedPlace,
     Destination,
@@ -280,7 +281,14 @@
 
   const basemap = mapLibreBasemapEvents(openMapTilesId);
 
-  const basemapOutage: Observable<boolean> = reportBasemapOutage({ basemapEvents: basemap.basemapEvents })();
+  const connection = browser ? tellConnection({ online: () => onlineIn(globalThis) })() : NEVER;
+
+  const CONNECTION_TEXTS = { lost: m.connection_lost, restored: m.connection_restored } as const;
+
+  $effect(() => {
+    const subscription = connection.subscribe((told) => data.notices.tell({ text: CONNECTION_TEXTS[told]() }));
+    return (): void => subscription.unsubscribe();
+  });
 
   const now = (): number => Date.now();
 
@@ -1199,6 +1207,16 @@
   const isGuided = (shown: Directions): boolean => shown.kind === 'routed' && shown.guidance?.kind === 'guided';
 
   const guiding: Observable<boolean> = routing.pipe(map(isGuided), distinctUntilChanged());
+
+  const guidedIfKnown: Observable<boolean> = guiding.pipe(catchError(() => of(false)));
+
+  const basemapOutage: Observable<boolean> = $derived(
+    reportBasemapOutage({ basemapEvents: basemap.basemapEvents })({
+      busy: combineLatest([data.notices.shown, guidedIfKnown]).pipe(
+        map(([notice, isGuidedNow]) => notice !== undefined || isGuidedNow)
+      )
+    })
+  );
 
   const isOnTheWay = (shown: Directions): boolean =>
     shown.kind === 'routed' && shown.guidance?.kind === 'guided' && !shown.guidance.arrived;
@@ -2835,7 +2853,7 @@
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
         zoomOverlay(zooms),
-        missedTilesOverlay(onlineIn(globalThis).pipe(skipWhile(Boolean), filter(Boolean))),
+        missedTilesOverlay(connection.pipe(filter((told) => told === 'restored'))),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),
         layersOverlay(
           bikeLanes.palette,

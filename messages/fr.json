@@ -170,6 +170,8 @@
   "category_toys": "Jouets",
   "category_vets": "Vétérinaires",
   "category_wine": "Cavistes",
+  "connection_lost": "Pas de connexion. La recherche et les itinéraires reprendront dès le retour du réseau.",
+  "connection_restored": "Connexion rétablie",
   "contributions_back": "Retour à Mes contributions",
   "contributions_corrections_many": "corrections",
   "contributions_corrections_one": "correction",
