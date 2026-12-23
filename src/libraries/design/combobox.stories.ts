@@ -364,6 +364,13 @@ export const TheStatusIsOnlyAnnouncedWhileTheOptionsAreShown: Story = {
   }
 };
 
+export const TheListIsMarkedOpenForThePageAroundIt: Story = {
+  play: async ({ canvasElement }) => {
+    field().focus();
+    await waitFor(() => expect(canvasElement.querySelector('[data-list-open]')).toContainElement(field()));
+  }
+};
+
 export const TheLeadShowsWhileTheFieldIsOpen: Story = {
   args: { lead: panelSnippet('Lead') },
   play: async () => {

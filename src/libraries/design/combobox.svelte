@@ -191,6 +191,7 @@
 
 <div
   class="combobox"
+  data-list-open={$combobox.open || undefined}
   onfocusout={leave}
   {@attach closedWhenAsked(closings, closeNow)}
   {@attach followed(focusings, focusField)}
