@@ -1,4 +1,4 @@
-import { concat, NEVER, of } from 'rxjs';
+import { concat, EMPTY, NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { OwnShortcut, Shortcuts } from '../../../domain/shortcuts';
@@ -19,7 +19,8 @@ const NONE: Shortcuts = { own: [] };
 const lastAfter = (stored: Shortcuts, edits: readonly ShortcutEdit[]): KeptShortcuts | undefined => {
   const shown: KeptShortcuts[] = [];
   keepShortcuts({ storedShortcuts: () => of(stored), storeShortcuts: () => of(undefined) })({
-    edits: concat(of(...edits), NEVER)
+    edits: concat(of(...edits), NEVER),
+    elsewhere: EMPTY
   }).subscribe((kept) => {
     shown.push(kept);
   });

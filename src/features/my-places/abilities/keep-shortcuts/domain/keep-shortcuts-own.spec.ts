@@ -1,4 +1,4 @@
-import { from, lastValueFrom } from 'rxjs';
+import { EMPTY, from, lastValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { OwnShortcut, Shortcuts } from '../../../domain/shortcuts';
@@ -17,7 +17,10 @@ const OTHER: OwnShortcut = { id: 'shortcut-1', name: '1', icon: 'sport', place: 
 
 const lastAfter = (stored: Shortcuts, edits: readonly ShortcutEdit[]): Promise<KeptShortcuts> =>
   lastValueFrom(
-    keepShortcuts({ storedShortcuts: () => from([stored]), storeShortcuts: () => from([undefined]) })({ edits: from(edits) })
+    keepShortcuts({ storedShortcuts: () => from([stored]), storeShortcuts: () => from([undefined]) })({
+      edits: from(edits),
+      elsewhere: EMPTY
+    })
   );
 
 const shortcutsAfter = async (stored: Shortcuts, edits: readonly ShortcutEdit[]): Promise<Shortcuts> =>

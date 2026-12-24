@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceLists } from '../../../../domain/place-lists';
-import { localLists } from './local-lists';
+import { listsElsewhere, localLists } from './local-lists';
 
 const KEY = 'untracked-maps.my-places';
 
@@ -160,5 +160,17 @@ describe('the saved places kept by another version', () => {
       used: 1,
       addedOn: '2026-12-04'
     });
+  });
+});
+
+describe('the lists kept by another tab', () => {
+  it('are told once written', () => {
+    const host = new EventTarget();
+    const told: unknown[] = [];
+    listsElsewhere(host).subscribe((written) => {
+      told.push(written);
+    });
+    host.dispatchEvent(Object.assign(new Event('storage'), { key: KEY }));
+    expect(told).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-import { concat, NEVER, type Observable, of } from 'rxjs';
+import { concat, EMPTY, NEVER, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import { type ListEdit, type SavedLists, type StoreLists, savePlace } from './save-place';
@@ -33,7 +33,7 @@ const shownAfter = (stored: PlaceLists, edits: readonly ListEdit[], options: Opt
     favouritesName: 'Favoris',
     sharedName: String,
     today: () => TODAY
-  })({ edits: concat(of(...edits), NEVER) }).subscribe((saved) => {
+  })({ edits: concat(of(...edits), NEVER), elsewhere: EMPTY }).subscribe((saved) => {
     shown.push(saved);
   });
   return shown;

@@ -125,6 +125,11 @@ const abandoned = (step: Step): Step => (step.waiting === undefined ? quiet(step
 
 const undone = (step: Step): Step => ({ shortcuts: step.before ?? step.shortcuts });
 
+const refreshed = ({ waiting }: Step, shortcuts: Shortcuts): Step =>
+  waiting === undefined || (waiting.kind === 'moved' && ownShortcut(shortcuts, waiting.id) === undefined)
+    ? { shortcuts }
+    : { shortcuts, waiting };
+
 export {
   type Asked,
   abandoned,
@@ -133,6 +138,7 @@ export {
   chosen,
   deleted,
   ownAdded,
+  refreshed,
   type ShortcutTold,
   type Step,
   touched,

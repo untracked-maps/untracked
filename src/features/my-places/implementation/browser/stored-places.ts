@@ -1,3 +1,4 @@
+import { filter, fromEvent, type Observable } from 'rxjs';
 import type { Coordinates, PostalAddress, SavedPlace } from '../../domain/place-lists';
 
 type PlaceStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -55,4 +56,7 @@ const parsed = (text: string | null): unknown => {
   }
 };
 
-export { fieldsOf, type PlaceStorage, parsed, placeOf };
+const writtenElsewhere = (host: EventTarget, key: string): Observable<unknown> =>
+  fromEvent<StorageEvent>(host, 'storage').pipe(filter(({ key: written }) => written === key || written === null));
+
+export { fieldsOf, type PlaceStorage, parsed, placeOf, writtenElsewhere };

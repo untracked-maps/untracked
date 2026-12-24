@@ -15,6 +15,7 @@ type KeepShortcutsWorld = World & {
   keptShortcuts: readonly KeptShortcuts[];
   shortcutEdits: Subject<ShortcutEdit> | undefined;
   shortcutsWatched: Subscription | undefined;
+  shortcutsElsewhere: Subject<void>;
 };
 
 const FIXED_NAMES: ReadonlyMap<string, FixedShortcut> = new Map([
@@ -71,8 +72,7 @@ const visiting = (world: KeepShortcutsWorld): Subject<ShortcutEdit> => {
     return world.shortcutEdits;
   }
   const edits = new Subject<ShortcutEdit>();
-  world.shortcutEdits = edits;
-  world.keptShortcuts = [];
+  Object.assign(world, { shortcutEdits: edits, keptShortcuts: [], shortcutsElsewhere: new Subject<void>() });
   world.shortcutsWatched = keepShortcuts({
     storedShortcuts: () => world.shortcutsRead ?? of(world.storedShortcuts),
     storeShortcuts: (shortcuts) => {
@@ -82,7 +82,7 @@ const visiting = (world: KeepShortcutsWorld): Subject<ShortcutEdit> => {
       world.storedShortcuts = shortcuts;
       return of(undefined);
     }
-  })({ edits }).subscribe((kept) => {
+  })({ edits, elsewhere: world.shortcutsElsewhere }).subscribe((kept) => {
     world.keptShortcuts = [...world.keptShortcuts, kept];
   });
   return edits;

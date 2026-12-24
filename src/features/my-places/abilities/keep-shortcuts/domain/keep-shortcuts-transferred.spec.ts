@@ -1,4 +1,4 @@
-import { from, lastValueFrom } from 'rxjs';
+import { EMPTY, from, lastValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { OwnShortcut, Shortcuts } from '../../../domain/shortcuts';
@@ -18,7 +18,8 @@ const FULL: Shortcuts = {
 const lastAfter = (stored: Shortcuts, sent: SentShortcuts): Promise<KeptShortcuts> =>
   lastValueFrom(
     keepShortcuts({ storedShortcuts: () => from([stored]), storeShortcuts: () => from([undefined]) })({
-      edits: from([{ kind: 'transferred', shortcuts: sent } as const])
+      edits: from([{ kind: 'transferred', shortcuts: sent } as const]),
+      elsewhere: EMPTY
     })
   );
 

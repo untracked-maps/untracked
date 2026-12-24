@@ -1,4 +1,4 @@
-import { concat, NEVER, of } from 'rxjs';
+import { concat, EMPTY, NEVER, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import type { ListInUse } from './lists-in-use';
@@ -16,7 +16,8 @@ const PARKS: PlaceList = { ...MUSEUMS, id: 'list-3', name: 'Parcs' };
 const inUseAfter = (stored: PlaceLists, edits: readonly ListEdit[], today = TODAY): readonly ListInUse[] => {
   const shown: (readonly ListInUse[])[] = [];
   savePlace({ storedLists: () => of(stored), storeLists: () => of(undefined), ...NAMES, today: () => today })({
-    edits: concat(of(...edits), NEVER)
+    edits: concat(of(...edits), NEVER),
+    elsewhere: EMPTY
   }).subscribe(({ inUse }) => {
     shown.push(inUse);
   });
