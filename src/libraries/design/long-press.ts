@@ -1,4 +1,4 @@
-import { filter, fromEvent, map, merge, type Observable, switchMap, takeUntil, tap, timer } from 'rxjs';
+import { EMPTY, filter, fromEvent, map, merge, type Observable, switchMap, takeUntil, tap, timer } from 'rxjs';
 
 type Vibrate = (milliseconds: number) => void;
 
@@ -26,11 +26,13 @@ const releasesOf = (element: HTMLElement, start: PointerEvent): Observable<unkno
   );
 
 const heldFrom = (element: HTMLElement, start: PointerEvent, vibrate: Vibrate): Observable<PointerEvent> =>
-  timer(PRESS_DURATION).pipe(
-    takeUntil(releasesOf(element, start)),
-    tap(() => vibrate(VIBRATION)),
-    map(() => start)
-  );
+  start.isPrimary
+    ? timer(PRESS_DURATION).pipe(
+        takeUntil(releasesOf(element, start)),
+        tap(() => vibrate(VIBRATION)),
+        map(() => start)
+      )
+    : EMPTY;
 
 const longPress =
   ({ onPress, vibrate }: LongPress) =>

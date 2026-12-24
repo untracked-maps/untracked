@@ -7,6 +7,8 @@ import { touchedMapOverlay } from './touched-map-overlay';
 
 const FLORE = { id: 'flore', name: 'Café de Flore', at: { longitude: 2.3325, latitude: 48.8541 } };
 
+type Ports = Pick<Parameters<typeof touchedMapOverlay>[0], 'placeAt' | 'claimedAt'>;
+
 const shiftedMap = (): MapLibreMap => {
   setWorkerUrl(workerUrl);
   const shifted = document.createElement('div');
@@ -20,11 +22,10 @@ const shiftedMap = (): MapLibreMap => {
   return map;
 };
 
-it('finds the place where the finger went down on a map away from the corner of the page', async () => {
-  const map = shiftedMap();
+const openedOn = (map: MapLibreMap, ports: Ports): readonly string[] => {
   const opened: string[] = [];
   const subscription = touchedMapOverlay({
-    placeAt: (_, { x, y }) => (x === 200 && y === 150 ? FLORE : undefined),
+    ...ports,
     vibrate: () => undefined,
     sheetOpen: of(false),
     onOpenPlace: (id) => {
@@ -34,32 +35,44 @@ it('finds the place where the finger went down on a map away from the corner of 
     onClose: () => undefined
   })(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
+  return opened;
+};
 
-  map.getCanvasContainer().dispatchEvent(new PointerEvent('pointerdown', { clientX: 250, clientY: 190, bubbles: true }));
-  await new Promise((resolve) => {
+const fingerDown = (map: MapLibreMap, clientX: number, isPrimary: boolean): void => {
+  map.getCanvasContainer().dispatchEvent(new PointerEvent('pointerdown', { clientX, clientY: 190, bubbles: true, isPrimary }));
+};
+
+const held = (): Promise<void> =>
+  new Promise((resolve) => {
     setTimeout(resolve, 600);
   });
+
+it('finds the place where the finger went down on a map away from the corner of the page', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: (_, { x, y }) => (x === 200 && y === 150 ? FLORE : undefined) });
+
+  fingerDown(map, 250, true);
+  await held();
 
   expect(opened).toEqual(['flore']);
 });
 
+it('opens nothing when two fingers are down', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: () => FLORE });
+
+  fingerDown(map, 250, true);
+  fingerDown(map, 350, false);
+  await held();
+
+  expect(opened).toEqual([]);
+});
+
 it('leaves a touch to what is drawn there when it claims it', async () => {
   const map = shiftedMap();
-  const done: string[] = [];
-  const subscription = touchedMapOverlay({
-    placeAt: () => FLORE,
-    claimedAt: (touched) => touched === map,
-    vibrate: () => undefined,
-    sheetOpen: of(false),
-    onOpenPlace: (id) => {
-      done.push(id);
-    },
-    onInspect: () => undefined,
-    onClose: () => undefined
-  })(map).subscribe();
-  onTestFinished(() => subscription.unsubscribe());
+  const opened = openedOn(map, { placeAt: () => FLORE, claimedAt: (touched) => touched === map });
 
   await userEvent.click(map.getCanvas(), { position: { x: 200, y: 150 } });
 
-  expect(done).toEqual([]);
+  expect(opened).toEqual([]);
 });

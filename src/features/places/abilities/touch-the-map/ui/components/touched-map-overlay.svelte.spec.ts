@@ -23,7 +23,7 @@ const NO_PLACE: PlaceAt = () => undefined;
 const FLORE = { id: 'flore', name: 'Café de Flore', at: { longitude: 2.3325, latitude: 48.8541 } };
 const NO_SHEET = new BehaviorSubject(false);
 
-const MIDDLE = { clientX: 200, clientY: 150, bubbles: true };
+const MIDDLE = { clientX: 200, clientY: 150, bubbles: true, isPrimary: true };
 
 const containerOnScreen = (): HTMLElement => {
   const container = document.createElement('div');

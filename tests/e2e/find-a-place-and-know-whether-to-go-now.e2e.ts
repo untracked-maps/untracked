@@ -52,7 +52,7 @@ journey('a visitor wants to find a place and know whether they can go there now'
   });
 
   await journey.step('copies its address with a long press', async () => {
-    await louvreSheet(page).getByText('Rue de Rivoli, 75001 Paris').dispatchEvent('pointerdown');
+    await louvreSheet(page).getByText('Rue de Rivoli, 75001 Paris').dispatchEvent('pointerdown', { isPrimary: true });
     await expect.poll(() => copied(page)).toBe('Rue de Rivoli, 75001 Paris');
   });
 
