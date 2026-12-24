@@ -635,6 +635,8 @@
 
   const transferReceived = new BehaviorSubject<TransferShown | undefined>(undefined);
 
+  const linkFollowed = browser ? location.hash.slice(1) : '';
+
   const listLinkKept = new BehaviorSubject(listLinked);
 
   const listOpenings = new Subject<string>();
@@ -1555,7 +1557,7 @@
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
         views,
         data.closing.steps,
-        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => place || list)),
+        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
         tripInUrl
       ),
       fieldClosed,
