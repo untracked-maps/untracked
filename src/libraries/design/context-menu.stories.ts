@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { NEVER, Subject } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { page, userEvent as realUser } from 'vitest/browser';
 import ContextMenu from './context-menu.story.svelte';
 
 const meta: Meta<typeof ContextMenu> = {
@@ -66,6 +67,55 @@ export const GivesTheFocusBackToItsAnchor: Story = {
   play: async ({ canvasElement }) => {
     (await opened(canvasElement)).hidePopover();
     await waitFor(async () => expect(await anchorIn(canvasElement)).toHaveFocus());
+  }
+};
+
+export const ClosesOnOnePressOutside: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement);
+    await page.elementLocator(document.body).click({ position: { x: 300, y: 500 } });
+    await noMenu();
+  }
+};
+
+export const ClosesOnOnePressOnItsAnchor: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement);
+    await page.elementLocator(await anchorIn(canvasElement)).click();
+    await noMenu();
+  }
+};
+
+export const ClosesWithEscape: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement);
+    await realUser.keyboard('{Escape}');
+    await noMenu();
+  }
+};
+
+const escapes: string[] = [];
+
+export const KeepsEscapeFromWhatIsUnderIt: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement);
+    document.addEventListener(
+      'keydown',
+      ({ key }) => {
+        escapes.push(key);
+      },
+      { once: true }
+    );
+    await realUser.keyboard('{Escape}');
+    expect(escapes).toEqual([]);
+  }
+};
+
+export const StaysOpenOnAnotherKey: Story = {
+  play: async ({ canvasElement }) => {
+    const menu = await opened(canvasElement);
+    await realUser.keyboard('{Tab}');
+    await expect(menu).toBeVisible();
   }
 };
 

@@ -119,6 +119,7 @@
     onAddress={(): void => onEdit(asked(item.shortcut))}
     onDelete={(): void => onEdit({ kind: 'deleted', shortcut: item.key })}
     onClose={(): void => {
+      held.now = false;
       menu.shown = undefined;
     }}
   />
