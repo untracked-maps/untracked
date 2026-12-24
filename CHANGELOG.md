@@ -1,3 +1,9 @@
+## [1.108.13](https://github.com/untracked-maps/untracked/compare/v1.108.12...v1.108.13) (2026-12-24)
+
+### Bug Fixes
+
+* keep every detail of the hours when a visitor corrects them ([#630](https://github.com/untracked-maps/untracked/issues/630)) ([5308c2a](https://github.com/untracked-maps/untracked/commit/5308c2a17a122f097de7ddcf6a3a2da00bf8eacd)), closes [#584](https://github.com/untracked-maps/untracked/issues/584) [#585](https://github.com/untracked-maps/untracked/issues/585) [#586](https://github.com/untracked-maps/untracked/issues/586) [#587](https://github.com/untracked-maps/untracked/issues/587) [#588](https://github.com/untracked-maps/untracked/issues/588) [#590](https://github.com/untracked-maps/untracked/issues/590)
+
 ## [1.108.12](https://github.com/untracked-maps/untracked/compare/v1.108.11...v1.108.12) (2026-12-24)
 
 ### Bug Fixes
