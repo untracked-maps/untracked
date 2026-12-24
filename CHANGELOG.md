@@ -1,3 +1,9 @@
+## [1.108.11](https://github.com/untracked-maps/untracked/compare/v1.108.10...v1.108.11) (2026-12-24)
+
+### Bug Fixes
+
+* open nothing by mistake when moving or zooming the map ([#628](https://github.com/untracked-maps/untracked/issues/628)) ([91a11b3](https://github.com/untracked-maps/untracked/commit/91a11b338b72020c7a580ff2940190bdfdfdb75f)), closes [#494](https://github.com/untracked-maps/untracked/issues/494) [#495](https://github.com/untracked-maps/untracked/issues/495) [#493](https://github.com/untracked-maps/untracked/issues/493) [#536](https://github.com/untracked-maps/untracked/issues/536) [#536](https://github.com/untracked-maps/untracked/issues/536) [#603](https://github.com/untracked-maps/untracked/issues/603) [#614](https://github.com/untracked-maps/untracked/issues/614)
+
 ## [1.108.10](https://github.com/untracked-maps/untracked/compare/v1.108.9...v1.108.10) (2026-12-24)
 
 ### Bug Fixes
