@@ -91,7 +91,7 @@ const shares = (duration: number): Observable<number> =>
         takeWhile((share) => share < 1, true)
       );
 
-type Gesture = 'dragstart' | 'zoomstart' | 'rotatestart' | 'pitchstart';
+type Gesture = 'movestart' | 'zoomstart' | 'rotatestart' | 'pitchstart';
 
 const gesturesOf =
   (mapLibre: MapLibreMap) =>
@@ -109,7 +109,7 @@ const gesturesOf =
     });
 
 const touches = (mapLibre: MapLibreMap): Observable<unknown> =>
-  merge(...(['dragstart', 'zoomstart', 'rotatestart', 'pitchstart'] as const).map(gesturesOf(mapLibre)));
+  merge(...(['movestart', 'zoomstart', 'rotatestart', 'pitchstart'] as const).map(gesturesOf(mapLibre)));
 
 const glided: OperatorFunction<Follow, Glide> = scan<Follow, Glide, undefined>(
   (previous, to) => ({ from: previous?.to, to }),

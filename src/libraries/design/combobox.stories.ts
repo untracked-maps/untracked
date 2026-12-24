@@ -289,6 +289,33 @@ export const PressingAnOptionChoosesIt: Story = {
   }
 };
 
+const mouseAt = (type: 'mousedown' | 'click', clientX: number): MouseEvent =>
+  new MouseEvent(type, { clientX, clientY: 10, bubbles: true, cancelable: true });
+
+const heardElsewhere = async (canvasElement: HTMLElement, clientX: number): Promise<readonly string[]> => {
+  const heard: string[] = [];
+  const elsewhere = elsewhereIn(canvasElement);
+  elsewhere.addEventListener('click', () => {
+    heard.push('clicked');
+  });
+  await typed();
+  screen.getByRole('option', { name: 'Apricot' }).dispatchEvent(mouseAt('mousedown', 10));
+  elsewhere.dispatchEvent(mouseAt('click', clientX));
+  return heard;
+};
+
+export const TheSecondTouchOnAnOptionTouchesNothingUnderTheListClosed: Story = {
+  play: async ({ canvasElement }) => {
+    expect(await heardElsewhere(canvasElement, 12)).toEqual([]);
+  }
+};
+
+export const TouchFarFromTheOptionChosenIsHeard: Story = {
+  play: async ({ canvasElement }) => {
+    expect(await heardElsewhere(canvasElement, 60)).toEqual(['clicked']);
+  }
+};
+
 export const TheChosenOptionFillsTheField: Story = {
   play: async () => {
     await typed();
@@ -399,6 +426,18 @@ export const TheSuggestionsWaitForTheirParentToOfferThem: Story = {
   play: async () => {
     field().focus();
     await expect(screen.queryByRole('region', { name: 'Suggestions' })).not.toBeInTheDocument();
+  }
+};
+
+const settledByTouch = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelTouchedLeavesTheFieldOnceItSettles: Story = {
+  args: { suggestions: panelSnippet('Suggestions', settledByTouch) },
+  play: async () => {
+    field().focus();
+    await userEvent.pointer({ keys: '[TouchA]', target: await screen.findByRole('region', { name: 'Suggestions' }) });
+    (await firstValueFrom(settledByTouch)).settle('Apricot');
+    await expect(field()).not.toHaveFocus();
   }
 };
 
@@ -539,6 +578,35 @@ export const PressingAnOptionKeepsTheFocusInTheField: Story = {
   play: async () => {
     await typed();
     await userEvent.click(screen.getByRole('option', { name: 'Apricot' }));
+    await expect(field()).toHaveFocus();
+  }
+};
+
+const touchedOption = async (name: string): Promise<void> => {
+  await userEvent.pointer({ keys: '[TouchA]', target: screen.getByRole('option', { name }) });
+};
+
+export const TouchingOneOptionLeavesTheField: Story = {
+  play: async () => {
+    await typed();
+    await touchedOption('Apricot');
+    await expect(field()).not.toHaveFocus();
+  }
+};
+
+export const TouchingOneOptionChoosesIt: Story = {
+  play: async () => {
+    await typed();
+    await touchedOption('Apricot');
+    await expect(field()).toHaveValue('Apricot');
+  }
+};
+
+export const EnterKeepsTheFocusInTheFieldOnceTouched: Story = {
+  play: async () => {
+    await userEvent.pointer({ keys: '[TouchA]', target: field() });
+    await userEvent.keyboard('a{ArrowUp}');
+    await userEvent.keyboard('{Enter}');
     await expect(field()).toHaveFocus();
   }
 };

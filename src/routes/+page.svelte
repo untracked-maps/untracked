@@ -103,6 +103,7 @@
   import { framingOverlay } from '#features/map/abilities/show-map/ui/components/framing-overlay';
   import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
   import { missedTilesOverlay } from '#features/map/abilities/show-map/ui/components/missed-tiles-overlay';
+  import { trackpadOverlay } from '#features/map/abilities/show-map/ui/components/trackpad-moves';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
   import MapCanvas from '#features/map/abilities/show-map/ui/slots/map-canvas.slot.svelte';
   import ZoomButtons from '#features/map/abilities/show-map/ui/slots/zoom-buttons.slot.svelte';
@@ -2959,6 +2960,7 @@
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
         }),
         zoomOverlay(zooms),
+        trackpadOverlay,
         missedTilesOverlay(connection.pipe(filter((told) => told === 'restored'))),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),
         layersOverlay(

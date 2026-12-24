@@ -48,6 +48,9 @@ const touchedWith = async (taking: Taking, map: MapLibreMap = mapOnScreen()): Pr
   })(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
   await userEvent.click(map.getCanvas());
+  await new Promise((resolve) => {
+    setTimeout(resolve, 400);
+  });
   return done;
 };
 

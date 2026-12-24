@@ -60,7 +60,7 @@ const guided = (): Guided => {
 const settled = (map: MapLibreMap, read: () => unknown): unknown => (map.isMoving() ? undefined : read());
 
 const touched = (map: MapLibreMap): void => {
-  map.fire('dragstart', { originalEvent: new MouseEvent('mousedown') });
+  map.panBy([40, 0], { duration: 0 }, { originalEvent: new WheelEvent('wheel') });
 };
 
 const TRANSLATION = /translate\((?<x>-?[\d.]+)px, (?<y>-?[\d.]+)px\)/u;

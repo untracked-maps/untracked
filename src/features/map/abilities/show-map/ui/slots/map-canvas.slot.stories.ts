@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
+import { GPUInitializationError, type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl';
 import { Observable, of } from 'rxjs';
 import { expect } from 'storybook/test';
 import MapCanvas from './map-canvas.slot.svelte';
@@ -37,5 +37,17 @@ export const LetsOverlaysDrawOnTheMap: Story = {
   args: { label: 'Map', overlays: [noteOverlay] },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('Drawn by an overlay')).toBeVisible();
+  }
+};
+
+export const ExplainsWhyTheMapIsMissingWhereTheBrowserCannotDrawIt: Story = {
+  args: {
+    label: 'Map',
+    drawMap: () => {
+      throw new GPUInitializationError({}, null);
+    }
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('alert')).toHaveTextContent('This browser cannot show the map.');
   }
 };
