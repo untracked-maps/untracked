@@ -1,11 +1,15 @@
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { NEVER, Subject, type Subscription } from 'rxjs';
+import { animationFrames, lastValueFrom, NEVER, Subject, type Subscription, take } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Follow } from './guidance.presenter';
 import { guidanceOverlay } from './guidance-overlay';
 
 const START: Follow = { at: { longitude: 2.35, latitude: 48.85 }, heading: 90, zoom: 17.6 };
+
+const FAR: Follow = { ...START, at: { longitude: 2.37, latitude: 48.85 } };
+
+const LONGEST_GLIDE = 2000;
 
 const placed = (style: string, name: `data-${string}` = 'data-map'): HTMLElement => {
   const box = Object.assign(document.createElement('div'), { style: `position: fixed; ${style}` });
@@ -15,7 +19,12 @@ const placed = (style: string, name: `data-${string}` = 'data-map'): HTMLElement
   return box;
 };
 
-type Followed = { readonly map: MapLibreMap; readonly panel: HTMLElement; readonly guidance: Subscription };
+type Followed = {
+  readonly map: MapLibreMap;
+  readonly panel: HTMLElement;
+  readonly follows: Subject<Follow>;
+  readonly guidance: Subscription;
+};
 
 const followed = async (): Promise<Followed> => {
   setWorkerUrl(workerUrl);
@@ -29,10 +38,44 @@ const followed = async (): Promise<Followed> => {
   });
   follows.next(START);
   await vi.waitUntil(() => map.getPadding().top !== 0);
-  return { map, panel, guidance };
+  return { map, panel, follows, guidance };
+};
+
+const framesDrawn = (): Promise<unknown> => lastValueFrom(animationFrames().pipe(take(10)));
+
+const glideWhilePanelGrows = async ({ map, panel, follows }: Followed): Promise<number> => {
+  const start = performance.now();
+  follows.next(FAR);
+  await framesDrawn();
+  panel.style.blockSize = '300px';
+  await framesDrawn();
+  await vi.waitUntil(() => !map.isMoving(), { timeout: 8000 });
+  return performance.now() - start;
 };
 
 describe('the framing of the guidance', () => {
+  it('follows the panel once it grows', async () => {
+    const { map, panel } = await followed();
+
+    panel.style.blockSize = '300px';
+
+    await expect.poll(() => map.getPadding().top).toBe(300);
+  });
+
+  it('keeps the view of the visitor who moved the map once the panel grows', async () => {
+    const { map, panel } = await followed();
+    map.fire('dragstart', { originalEvent: new MouseEvent('mousedown') });
+
+    panel.style.blockSize = '300px';
+    await framesDrawn();
+
+    expect(map.getPadding().top).toBe(200);
+  });
+
+  it('keeps the pace of the arrow once the panel grows on the way', async () => {
+    expect(await glideWhilePanelGrows(await followed())).toBeGreaterThan(LONGEST_GLIDE * 0.9);
+  });
+
   it('gives the whole map back to what is framed after it', async () => {
     const { map, guidance } = await followed();
 
