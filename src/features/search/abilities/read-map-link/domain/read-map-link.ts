@@ -34,8 +34,6 @@ const ANY_LINK = /\S*(?:https?:\/\/|goo\.gl|maps\.apple)\S*/giu;
 
 const isRead = (text: string): boolean => LOOKS_LIKE_A_LINK.test(text) || COORDINATES.test(text);
 
-const FINDS_NOTHING: FindLink = () => undefined;
-
 const withItsWords = (text: string, link: SharedLink | undefined): SharedLink | undefined => {
   const name = text.replaceAll(ANY_LINK, '').trim();
   return link?.kind === 'short' && name !== '' ? { kind: 'name', name } : link;
@@ -52,12 +50,14 @@ const enteredOf = (text: string, link: SharedLink | undefined): LinkEntered => {
 };
 
 const readMapLink = ({ loadLinkFinder }: ReadMapLinkPorts): ((inputs: ReadMapLinkInputs) => ReadMapLink) => {
-  const finder = defer(loadLinkFinder).pipe(
-    catchError(() => of(FINDS_NOTHING)),
-    shareReplay(1)
-  );
+  const finder = defer(loadLinkFinder).pipe(shareReplay(1));
   const linkIn = (text: string): Observable<SharedLink | undefined> =>
-    isRead(text) ? finder.pipe(map((find) => withItsWords(text, find(text)))) : of(undefined);
+    isRead(text)
+      ? finder.pipe(
+          map((find) => withItsWords(text, find(text))),
+          catchError(() => of(undefined))
+        )
+      : of(undefined);
   const read = (text: string): Observable<LinkEntered> => linkIn(text).pipe(map((link) => enteredOf(text, link)));
   return ({ query, entered, received }: ReadMapLinkInputs): ReadMapLink => ({
     link: query.pipe(switchMap(linkIn), startWith(undefined), shareReplay({ bufferSize: 1, refCount: true })),

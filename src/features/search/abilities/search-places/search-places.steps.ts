@@ -93,6 +93,16 @@ Given('the places to search cannot be loaded', function thePlacesCannotBeLoaded(
 });
 
 Given(
+  'the places to search cannot be loaded for the first text',
+  function thePlacesCannotBeLoadedAtFirst(this: SearchPlacesWorld) {
+    const missed = ['before the text', 'for the first text'];
+    const { loadPlaces } = this;
+    this.loadPlaces = (): Observable<readonly Place[]> =>
+      missed.shift() === undefined ? loadPlaces() : throwError(() => new Error('The places file answered 503.'));
+  }
+);
+
+Given(
   'the visitor looks at the map around longitude {float} and latitude {float}',
   function theVisitorLooksAround(this: SearchPlacesWorld, longitude: number, latitude: number) {
     this.mapView = of({ center: { longitude, latitude } });

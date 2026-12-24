@@ -1,4 +1,4 @@
-import { catchError, combineLatest, map, type Observable, of, shareReplay, startWith, switchMap, take } from 'rxjs';
+import { catchError, combineLatest, EMPTY, exhaustMap, map, type Observable, shareReplay, startWith, take } from 'rxjs';
 import type { Where } from '../../../domain/zone';
 import type { FindWhere } from './where';
 
@@ -20,9 +20,8 @@ const nameZone =
   ({ wake, query }: NameZoneInputs): Observable<Where | undefined> =>
     combineLatest([
       wake.pipe(
+        exhaustMap(() => loadWhereFinder().pipe(catchError(() => EMPTY))),
         take(1),
-        switchMap(() => loadWhereFinder().pipe(take(1))),
-        catchError(() => of(FINDS_NOTHING)),
         startWith(FINDS_NOTHING)
       ),
       query

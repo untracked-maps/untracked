@@ -70,14 +70,11 @@ const CENTRE_OF_PARIS: Coordinates = { longitude: 2.3522, latitude: 48.8566 };
 
 const IDLE: SearchState = { kind: 'idle' };
 
-const NO_INDEX: Index = { kind: 'unavailable' };
-
 const UNAVAILABLE: SearchState = { kind: 'unavailable' };
 
 const readyIndex =
   (places: readonly Place[]) =>
   ([findPlaces, bearsEveryWord]: readonly [FindPlaces, BearsEveryWord]): Index => ({
-    kind: 'ready',
     findPlaces,
     bearsEveryWord,
     known: new Map(places.map((place) => [place.id, place]))
@@ -107,9 +104,6 @@ const stateWith =
 const answeredWith =
   (query: string, online$: Observable<AskOnline> | undefined) =>
   ([[index, mine], ...seen]: readonly [Ready, ...Seen]): Observable<SearchState> => {
-    if (index.kind === 'unavailable') {
-      return of(UNAVAILABLE);
-    }
     const [reference, category, where] = seen;
     const stateOf = stateWith(query, mine, seen);
     const local = index.findPlaces(query, reference);
@@ -131,13 +125,19 @@ const answeredWith =
 const indexOnWake = ({ loadPlaces, indexPlaces, loadBearing }: SearchPlacesPorts, wake: Observable<void>): Observable<Index> =>
   wake.pipe(
     take(1),
+    shareReplay(1),
     switchMap(() =>
       loadPlaces().pipe(
         switchMap((places) => combineLatest([indexPlaces(places), loadBearing()]).pipe(map(readyIndex(places))))
       )
     ),
-    catchError(() => of(NO_INDEX)),
     shareReplay(1)
+  );
+
+const loadedAhead = (index$: Observable<Index>): Observable<never> =>
+  index$.pipe(
+    ignoreElements(),
+    catchError(() => EMPTY)
   );
 
 const referenceOf = (mapView: Observable<{ readonly center: Coordinates }>): Observable<Coordinates> =>
@@ -157,7 +157,8 @@ const answerWith =
         switchMap(() => index$),
         take(1),
         withLatestFrom(...sources),
-        switchMap(answeredWith(typed, online$))
+        switchMap(answeredWith(typed, online$)),
+        catchError(() => of(UNAVAILABLE))
       )
     );
 
@@ -184,7 +185,7 @@ const searchPlaces =
       switchMap((typed) => (isSearched(typed) ? answerTo(typed) : of(IDLE))),
       startWith(IDLE)
     );
-    const told$ = merge(index$.pipe(ignoreElements()), states$).pipe(shareReplay({ bufferSize: 1, refCount: true }));
+    const told$ = merge(loadedAhead(index$), states$).pipe(shareReplay({ bufferSize: 1, refCount: true }));
     return {
       states: told$,
       entered: enteredOn(index$, [category$, reference$, where$, told$], isSearched)(entered),

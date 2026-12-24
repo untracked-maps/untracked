@@ -477,6 +477,12 @@
 - When the visitor searches for "louvre"
 - Then the visitor is told that the search is unavailable
 
+### Scenario: The places missed are asked again for the next text
+
+- Given the places to search cannot be loaded for the first text
+- When the visitor searches for "louvre" then for "eiffel"
+- Then the first place found is "Tour Eiffel"
+
 ## Rule: The places found online join the places the app knows
 
 ### Background:

@@ -76,7 +76,7 @@ describe('examples of the search field', () => {
 
   it('are none when the words of the categories cannot be loaded', () => {
     scheduler().run((helpers) => {
-      helpers.expectObservable(examplesOf(helpers)({ recents: 'f', finder: '#' })).toBe('(nn)', { n: [] });
+      helpers.expectObservable(examplesOf(helpers)({ recents: 'f', finder: '#' })).toBe('n', { n: [] });
     });
   });
 

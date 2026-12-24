@@ -1,4 +1,4 @@
-import { filter, map, type Observable, share, switchMap, take, withLatestFrom } from 'rxjs';
+import { catchError, EMPTY, filter, map, type Observable, share, switchMap, take, withLatestFrom } from 'rxjs';
 import type { RowKey } from '../../../domain/categories';
 import type { Found } from '../../../domain/found';
 import type { Coordinates } from '../../../domain/place';
@@ -25,9 +25,6 @@ const enteredWith =
     index$.pipe(
       take(1),
       map((index) => {
-        if (index.kind === 'unavailable') {
-          return;
-        }
         const zoned = zonedWhereOf(category, where);
         return zoned === undefined
           ? enteredOf({
@@ -38,7 +35,8 @@ const enteredWith =
               bears: index.bearsEveryWord(query)
             })
           : enteredInZone(query, zoned.what, zoned.zone)(index.findPlaces, index.bearsEveryWord(zoned.what));
-      })
+      }),
+      catchError(() => EMPTY)
     );
 
 type EnteredSources = readonly [

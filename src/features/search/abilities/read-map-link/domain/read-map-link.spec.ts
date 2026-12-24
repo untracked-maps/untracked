@@ -101,6 +101,19 @@ describe('the link read in the search', () => {
     });
   });
 
+  it('is read once the reading of links missed is asked again, for the next link typed', () => {
+    expected(({ cold, expectObservable }) => {
+      const answers = ['#', 'f'];
+      expectObservable(
+        readMapLink({ loadLinkFinder: () => cold(answers.shift() ?? '#', { f: findsPin }) })({
+          query: cold('-ll', { l: LINK }),
+          entered: NEVER,
+          received: NEVER
+        }).link
+      ).toBe('uup', { u: undefined, p: PIN });
+    });
+  });
+
   it('is shared between its viewers', () => {
     const query = new Subject<string>();
     const { link } = reading(query);

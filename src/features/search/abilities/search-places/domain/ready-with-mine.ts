@@ -6,7 +6,7 @@ type Ready = readonly [Index, Mine];
 const NONE: Mine = { lead: () => (places) => ({ places }) };
 
 const mineIn = (index: Index, saved: readonly SavedPlace[], indexMine: IndexMine | undefined): Observable<Mine> =>
-  index.kind === 'unavailable' || indexMine === undefined || saved.length === 0 ? of(NONE) : indexMine(index.known, saved);
+  indexMine === undefined || saved.length === 0 ? of(NONE) : indexMine(index.known, saved);
 
 const readyOf = (
   index$: Observable<Index>,

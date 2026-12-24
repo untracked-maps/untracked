@@ -2,12 +2,13 @@ import {
   catchError,
   combineLatest,
   distinctUntilChanged,
+  EMPTY,
+  exhaustMap,
   map,
   type Observable,
   of,
   shareReplay,
   startWith,
-  switchMap,
   take
 } from 'rxjs';
 import { type CategoryChoice, type CategoryKey, MY_PLACES } from '../../../domain/categories';
@@ -53,9 +54,8 @@ const FINDS_NOTHING: FindCategory = () => undefined;
 
 const loadedOnWake = <Finder>(load: () => Observable<Finder>, wake: Observable<void>, nothing: Finder): Observable<Finder> =>
   wake.pipe(
+    exhaustMap(() => load().pipe(catchError(() => EMPTY))),
     take(1),
-    switchMap(() => load().pipe(take(1))),
-    catchError(() => of(nothing)),
     startWith(nothing)
   );
 

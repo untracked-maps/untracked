@@ -37,6 +37,16 @@ describe('zone named in a search', () => {
       ).toBe('nn', { n: undefined });
     });
   });
+
+  it('is found once the zones missed are asked again, when the search wakes again', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      const answers = ['#', 'f'];
+      const loadWhereFinder: LoadWhereFinder = () => cold(answers.shift() ?? '#', { f: findWhere });
+      expectObservable(
+        nameZone({ loadWhereFinder })({ wake: cold('w--w', { w: undefined }), query: cold('-q', { q: 'pizza à rennes' }) })
+      ).toBe('nn-w', { n: undefined, w: UNKNOWN });
+    });
+  });
 });
 
 describe('zone named while watched', () => {
