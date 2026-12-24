@@ -1,3 +1,9 @@
+## [1.108.15](https://github.com/untracked-maps/untracked/compare/v1.108.14...v1.108.15) (2026-12-24)
+
+### Bug Fixes
+
+* keep « Mes lieux » whole, quick and readable ([#632](https://github.com/untracked-maps/untracked/issues/632)) ([bffb11a](https://github.com/untracked-maps/untracked/commit/bffb11aaaf82a6c3fe19b26c0da987f156e26e07)), closes [#538](https://github.com/untracked-maps/untracked/issues/538) [#542](https://github.com/untracked-maps/untracked/issues/542) [#540](https://github.com/untracked-maps/untracked/issues/540) [#541](https://github.com/untracked-maps/untracked/issues/541) [#543](https://github.com/untracked-maps/untracked/issues/543) [#545](https://github.com/untracked-maps/untracked/issues/545) [#618](https://github.com/untracked-maps/untracked/issues/618) [#618](https://github.com/untracked-maps/untracked/issues/618)
+
 ## [1.108.14](https://github.com/untracked-maps/untracked/compare/v1.108.13...v1.108.14) (2026-12-24)
 
 ### Bug Fixes
