@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { keptInMemory, keptOnDevice } from './kept-on-device';
+import { keptOnDevice } from './kept-on-device';
 
 const KEY = 'choice';
 
@@ -48,19 +48,5 @@ describe('kept on device', () => {
     keptOnDevice(storage, KEY, TOGGLE).keep(true);
 
     expect(await firstValueFrom(keptOnDevice(storage, KEY, TOGGLE).kept())).toBe(true);
-  });
-});
-
-describe('kept in memory', () => {
-  it('is the first value at first', async () => {
-    expect(await firstValueFrom(keptInMemory(CHOICES).kept())).toBe('plan');
-  });
-
-  it('is the value just kept', async () => {
-    const kept = keptInMemory(CHOICES);
-
-    kept.keep('satellite');
-
-    expect(await firstValueFrom(kept.kept())).toBe('satellite');
   });
 });
