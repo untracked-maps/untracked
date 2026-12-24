@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, of } from 'rxjs';
 import { expect, screen, waitFor } from 'storybook/test';
+import { page } from 'vitest/browser';
 import type { Ask, Reviewing } from '../../domain/review-place';
 import ReviewWindow from './review-window.slot.svelte';
 
@@ -422,6 +423,15 @@ export const SaysThePhotosStayOnTheDevice: Story = {
   play: async ({ canvasElement }) => {
     await opened(canvasElement, 4);
     await expect(screen.getByText('Reduced and without its GPS position. It stays on this device.')).toBeVisible();
+  }
+};
+
+export const KeepsItsMarginOnNarrowPhone: Story = {
+  play: async ({ canvasElement }) => {
+    await page.viewport(320, 568);
+    const dialog = await opened(canvasElement, 4);
+    const margin = dialog.getBoundingClientRect().right - button('Generate').getBoundingClientRect().right;
+    expect(margin).toBeGreaterThanOrEqual(20);
   }
 };
 
