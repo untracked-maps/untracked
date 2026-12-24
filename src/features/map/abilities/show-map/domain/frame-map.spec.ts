@@ -1,6 +1,7 @@
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type CameraMove, type FramingInputs, frameMap, type MapMeasures } from './frame-map';
+import { type CameraMove, type FramingInputs, frameMap } from './frame-map';
+import type { MapMeasures } from './map-measures';
 import type { Coordinates } from './show-map';
 
 const LOUVRE = { longitude: 2.337_64, latitude: 48.860_61 };

@@ -1,4 +1,5 @@
 import { EMPTY, map, merge, type Observable, switchMap } from 'rxjs';
+import { DISTRICT_MARGINS, type MapMeasures, offsetOf, type Padding, PLACES_MARGINS, paddingOf } from './map-measures';
 import type { Coordinates } from './show-map';
 
 type FramedDistrict = {
@@ -25,31 +26,11 @@ type FramingInputs = {
   readonly viewsOpened?: Observable<FramedView>;
 };
 
-type SheetCover =
-  | { readonly layout: 'bottom'; readonly height: number }
-  | { readonly layout: 'side'; readonly width: number; readonly end: number };
-
-type MapMeasures = {
-  readonly width: number;
-  readonly height: number;
-  readonly zoom: number;
-  readonly topBarBottom: number;
-  readonly aboveSheet?: number;
-  readonly sheet: SheetCover;
-};
-
 type Bounds = {
   readonly west: number;
   readonly south: number;
   readonly east: number;
   readonly north: number;
-};
-
-type Padding = {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
 };
 
 type CameraMove =
@@ -82,28 +63,9 @@ const FLIGHT_DURATION = 800;
 
 const DISTRICT_DURATION = 900;
 
-const DISTRICT_MARGIN = 40;
-
 const FIT_DURATION = 700;
 
 const FIT_MOST_ZOOM = 17;
-
-const PHONE_MARGIN = { block: 24, inline: 36 };
-
-const LARGE_SCREEN_MARGIN = 60;
-
-const SHEET_MOST_SHARE = 0.6;
-
-const HALF = 2;
-
-const leftCovered = ({ sheet }: MapMeasures): number => (sheet.layout === 'side' ? sheet.end : 0);
-
-const bottomCovered = ({ sheet }: MapMeasures): number => (sheet.layout === 'bottom' ? sheet.height : 0);
-
-const offsetOf = (measures: MapMeasures): { readonly right: number; readonly down: number } => ({
-  right: Math.round((leftCovered(measures) + measures.width) / HALF - measures.width / HALF),
-  down: Math.round((measures.topBarBottom + measures.height - bottomCovered(measures)) / HALF - measures.height / HALF)
-});
 
 const pointBounds = ({ longitude, latitude }: Coordinates): Bounds => ({
   west: longitude,
@@ -121,38 +83,6 @@ const widened = (bounds: Bounds, { longitude, latitude }: Coordinates): Bounds =
 
 const boundsOf = ([first, ...others]: readonly [Coordinates, ...Coordinates[]]): Bounds =>
   others.reduce(widened, pointBounds(first));
-
-type Margins = {
-  readonly phone: { readonly block: number; readonly inline: number };
-  readonly large: number;
-};
-
-const PLACES_MARGINS: Margins = { phone: PHONE_MARGIN, large: LARGE_SCREEN_MARGIN };
-
-const DISTRICT_MARGINS: Margins = { phone: { block: DISTRICT_MARGIN, inline: DISTRICT_MARGIN }, large: DISTRICT_MARGIN };
-
-const besideThePanel = (width: number, margin: number): Padding => ({
-  top: margin,
-  right: margin,
-  bottom: margin,
-  left: width + margin
-});
-
-const aboveTheSheet = (
-  { height, topBarBottom, aboveSheet = 0 }: MapMeasures,
-  sheetHeight: number,
-  margin: { readonly block: number; readonly inline: number }
-): Padding => ({
-  top: topBarBottom + margin.block,
-  right: margin.inline,
-  bottom: Math.min(sheetHeight, Math.round(height * SHEET_MOST_SHARE)) + aboveSheet + margin.block,
-  left: margin.inline
-});
-
-const paddingOf = (measures: MapMeasures, margins: Margins): Padding =>
-  measures.sheet.layout === 'side'
-    ? besideThePanel(measures.sheet.width, margins.large)
-    : aboveTheSheet(measures, measures.sheet.height, margins.phone);
 
 const fitOf = (at: readonly [Coordinates, ...Coordinates[]], padding: Padding, framing: 'places' | 'outline'): CameraMove => ({
   kind: 'fit',
@@ -197,4 +127,4 @@ const frameMap =
       placesListed.pipe(map((at): Framed => ({ kind: 'places', at })))
     ).pipe(switchMap((framed) => measure().pipe(map((measures) => moveOf(framed, measures)))));
 
-export { type CameraMove, type FramedView, type FramingInputs, frameMap, type MapMeasures };
+export { type CameraMove, type FramedView, type FramingInputs, frameMap };
