@@ -28,9 +28,18 @@ type ReadMapLink = {
 
 const LOOKS_LIKE_A_LINK = /\bmaps\b|goo\.gl/iu;
 
-const ANY_LINK = /https?:\/\/\S+/giu;
+const COORDINATES = /^ *-?\d+\.\d+, *-?\d+\.\d+ *$/u;
+
+const ANY_LINK = /\S*(?:https?:\/\/|goo\.gl|maps\.apple)\S*/giu;
+
+const isRead = (text: string): boolean => LOOKS_LIKE_A_LINK.test(text) || COORDINATES.test(text);
 
 const FINDS_NOTHING: FindLink = () => undefined;
+
+const withItsWords = (text: string, link: SharedLink | undefined): SharedLink | undefined => {
+  const name = text.replaceAll(ANY_LINK, '').trim();
+  return link?.kind === 'short' && name !== '' ? { kind: 'name', name } : link;
+};
 
 const enteredOf = (text: string, link: SharedLink | undefined): LinkEntered => {
   if (link === undefined) {
@@ -42,26 +51,18 @@ const enteredOf = (text: string, link: SharedLink | undefined): LinkEntered => {
   return link.kind === 'short' ? link : { kind: 'opened', link };
 };
 
-const receivedOf = (text: string, link: SharedLink | undefined): LinkEntered => {
-  const words = text.replaceAll(ANY_LINK, '').trim();
-  return link?.kind === 'short' && words !== '' ? { kind: 'searched', text: words } : enteredOf(text, link);
-};
-
 const readMapLink = ({ loadLinkFinder }: ReadMapLinkPorts): ((inputs: ReadMapLinkInputs) => ReadMapLink) => {
   const finder = defer(loadLinkFinder).pipe(
     catchError(() => of(FINDS_NOTHING)),
     shareReplay(1)
   );
   const linkIn = (text: string): Observable<SharedLink | undefined> =>
-    LOOKS_LIKE_A_LINK.test(text) ? finder.pipe(map((find) => find(text))) : of(undefined);
-  const read =
-    (outcomeOf: typeof enteredOf) =>
-    (text: string): Observable<LinkEntered> =>
-      linkIn(text).pipe(map((link) => outcomeOf(text, link)));
+    isRead(text) ? finder.pipe(map((find) => withItsWords(text, find(text)))) : of(undefined);
+  const read = (text: string): Observable<LinkEntered> => linkIn(text).pipe(map((link) => enteredOf(text, link)));
   return ({ query, entered, received }: ReadMapLinkInputs): ReadMapLink => ({
     link: query.pipe(switchMap(linkIn), startWith(undefined), shareReplay({ bufferSize: 1, refCount: true })),
-    entered: entered.pipe(switchMap(read(enteredOf))),
-    received: received.pipe(switchMap(read(receivedOf)))
+    entered: entered.pipe(switchMap(read)),
+    received: received.pipe(switchMap(read))
   });
 };
 

@@ -56,7 +56,7 @@ type KindSearch =
       readonly filters?: Filters;
       readonly timetabled?: readonly string[];
     }
-  | { readonly status: 'none-near'; readonly category: CategoryKey }
+  | { readonly status: 'none-near'; readonly category: CategoryKey; readonly dish?: string }
   | { readonly status: 'unavailable'; readonly category: CategoryKey };
 
 type Asked = {
@@ -127,7 +127,7 @@ const loadedOf: LoadedOf = ({ choice: _, ...asked }, { category, zone, dish }, p
   const nearest = places.toSorted(nearestTo(zone?.center ?? asked.area.center));
   return isNotEmpty(nearest)
     ? { ...asked, category, places: nearest, most: MOST_PLACES, zone, dish }
-    : { status: 'none-near', category };
+    : { status: 'none-near', category, ...(dish === undefined ? {} : { dish }) };
 };
 
 const namedLoadedOf = ({ choice: _, ...asked }: Asked, named: NamedList): Loaded | KindSearch => {

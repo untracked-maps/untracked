@@ -3,7 +3,8 @@
 > The visitor adds a zone to what they look for: "pharmacie 11e", "café près de
 > bastille". The zones are the 20 arrondissements of Paris and the stations. The
 > search then tells what the visitor looks for, and where: a zone it knows, or a
-> place it does not know, written after « à », « près de » or « dans ».
+> place it does not know, written after « à », « près de » or « dans », or their
+> English words.
 
 ## Background:
 
@@ -52,6 +53,11 @@
 - When the visitor searches "pharmacie 11e arrondissement"
 - Then the search looks for "pharmacie" in "Paris 11e Arrondissement"
 
+### Scenario: The visitor writes the number in English
+
+- When the visitor searches "pharmacy 11th"
+- Then the search looks for "pharmacy" in "Paris 11e Arrondissement"
+
 ### Scenario: The visitor writes the number in letters
 
 - When the visitor searches "pharmacie onzième"
@@ -98,6 +104,11 @@
 - When the visitor searches "pharmacie dans le 11e"
 - Then the search looks for "pharmacie" in "Paris 11e Arrondissement"
 
+### Scenario: The visitor looks in an arrondissement, in English
+
+- When the visitor searches "pharmacy in the 11e"
+- Then the search looks for "pharmacy" in "Paris 11e Arrondissement"
+
 ### Scenario: The visitor looks near a station
 
 - When the visitor searches "café près de bastille"
@@ -124,6 +135,11 @@
 
 - When the visitor searches "boulangerie à saint-malo"
 - Then the search looks for "boulangerie" in the unknown place "saint-malo"
+
+### Scenario: The visitor looks for bakeries in another town, in English
+
+- When the visitor searches "bakery in saint-malo"
+- Then the search looks for "bakery" in the unknown place "saint-malo"
 
 ### Scenario: The visitor writes the town with no joining word
 

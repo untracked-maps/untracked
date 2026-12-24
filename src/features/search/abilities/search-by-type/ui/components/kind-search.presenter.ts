@@ -47,7 +47,9 @@ const titleOf = (search: KindSearch, choice: CategoryChoice): string => {
   return 'category' in search && search.category !== 'named' ? nameIn(choice)(search.category) : '';
 };
 
+const dishOf = (search: KindSearch): string | undefined => ('dish' in search ? search.dish : undefined);
+
 const timetableOf = (search: KindSearch, place: Place): boolean | undefined =>
   search.status === 'found' && search.timetabled !== undefined ? search.timetabled.includes(place.id) : undefined;
 
-export { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf, titleOf };
+export { addableIn, categoryShownOf, categoryToggled, dishOf, distanceOf, timetableOf, titleOf };

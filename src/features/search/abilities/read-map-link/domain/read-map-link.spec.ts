@@ -1,4 +1,4 @@
-import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { FindLink, SharedLink } from './linked-place';
@@ -19,6 +19,12 @@ const reading = (
   find: FindLink = findsPin
 ): ReturnType<ReturnType<typeof readMapLink>> =>
   readMapLink({ loadLinkFinder: () => of(find) })({ query, entered, received: entered });
+
+const linkIn = (text: string, find: FindLink = (): SharedLink => PIN): unknown => {
+  const seen = new BehaviorSubject<unknown>(undefined);
+  reading(of(text), NEVER, find).link.subscribe(seen);
+  return seen.value;
+};
 
 describe('the link read in the search', () => {
   it('is none before anything is typed', () => {
@@ -109,6 +115,31 @@ describe('the link read in the search', () => {
   });
 });
 
+describe('two coordinates pasted alone', () => {
+  it.each(['48.8606, 2.3376', ' -48.8606,-2.3376 ', '8.5,122.25'])('are read as a link: "%s"', (text) => {
+    expect(linkIn(text)).toEqual(PIN);
+  });
+
+  it.each(['48, 2', '48.8606', '48.8606, 2', '48, 2.3376', 'n48.8606, 2.3376', '48.8606, 2.3376n'])(
+    'are not read from other numbers: "%s"',
+    (text) => {
+      expect(linkIn(text)).toBeUndefined();
+    }
+  );
+});
+
+describe('a short link pasted', () => {
+  const findsShort: FindLink = () => ({ kind: 'short' });
+
+  it('is the name written before it', () => {
+    expect(linkIn('Café de Flore https://maps.app.goo.gl/a', findsShort)).toEqual({ kind: 'name', name: 'Café de Flore' });
+  });
+
+  it('is short with no other word', () => {
+    expect(linkIn('https://maps.app.goo.gl/a', findsShort)).toEqual({ kind: 'short' });
+  });
+});
+
 describe('the link read once nobody looks', () => {
   it('stops reading the search', () => {
     const query = new Subject<string>();
@@ -139,6 +170,12 @@ describe('pressing Enter on a link', () => {
 
   it('does nothing with a short link', () => {
     expect(entered(LINK, () => ({ kind: 'short' }))).toEqual([{ kind: 'short' }]);
+  });
+
+  it('searches the words written with a short link', () => {
+    expect(entered('Café de Flore https://maps.app.goo.gl/a', () => ({ kind: 'short' }))).toEqual([
+      { kind: 'searched', text: 'Café de Flore' }
+    ]);
   });
 
   it('searches a text that is no link', () => {

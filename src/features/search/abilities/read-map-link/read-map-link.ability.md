@@ -87,6 +87,11 @@
 - When the visitor pastes "https://maps.apple.com/?address=Place%20Bellecour,%2069002%20Lyon&ll=45.75778,4.83194"
 - Then the link gives a shared position at 45.75778, 4.83194 named "Place Bellecour, 69002 Lyon"
 
+### Scenario: The visitor pastes coordinates alone
+
+- When the visitor pastes "48.8606, 2.3376"
+- Then the link gives a shared position at 48.8606, 2.3376 with no name
+
 ## Rule: A link to a view moves the map there
 
 ### Scenario: The visitor pastes a link to a view
@@ -123,6 +128,13 @@
 - When the visitor pastes "https://maps.apple/p/AbCdEf123"
 - Then the link is short
 
+### Scenario: The visitor pastes a short link with a text
+
+> The words that come with a short link say more than the link.
+
+- When the visitor pastes "Café de Flore https://maps.app.goo.gl/AbCdEf123"
+- Then the link searches "Café de Flore"
+
 ## Rule: Other texts are searched as they are
 
 ### Scenario: A geo link is not read
@@ -138,6 +150,11 @@
 ### Scenario: The coordinates are impossible
 
 - When the visitor pastes "https://www.google.com/maps?q=120,2.33"
+- Then the text is not a map link
+
+### Scenario: The coordinates pasted alone are impossible
+
+- When the visitor pastes "120.5, 2.3376"
 - Then the text is not a map link
 
 ### Scenario: The link is not a map link
@@ -161,6 +178,11 @@
 
 - When the visitor presses Enter on "https://maps.app.goo.gl/AbCdEf123"
 - Then Enter does nothing
+
+### Scenario: The visitor presses Enter on a short link with a text
+
+- When the visitor presses Enter on "Café de Flore https://maps.app.goo.gl/AbCdEf123"
+- Then Enter searches "Café de Flore"
 
 ### Scenario: The visitor presses Enter on another text
 

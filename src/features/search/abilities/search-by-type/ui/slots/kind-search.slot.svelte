@@ -32,6 +32,7 @@
     addableIn,
     categoryShownOf,
     categoryToggled,
+    dishOf,
     distanceOf,
     timetableOf,
     titleOf
@@ -148,6 +149,18 @@
   {/if}
 {/snippet}
 
+{#snippet titled(title: string, dish: string | undefined)}
+  {#if dish === undefined}
+    {title}
+  {:else}
+    {#await whenOnline(() => import('../components/named-title.presenter'))}
+      {title}
+    {:then { servedOf }}
+      {servedOf(title, dish)}
+    {/await}
+  {/if}
+{/snippet}
+
 <div class="kind-search">
   <div class="row">
     <ul class="kinds" aria-label={m.search_by_type_kinds()}>
@@ -185,7 +198,7 @@
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>
         <div class="heading">
-          <h2 id="{uid}-title">{titleOf($search, $choice)}</h2>
+          <h2 id="{uid}-title">{@render titled(titleOf($search, $choice), dishOf($search))}</h2>
           <button type="button" class="close" aria-label={m.search_by_type_close()} onclick={close(shownCategory)}>
             <CloseIcon />
           </button>

@@ -98,6 +98,16 @@ describe('a text that is no map link', () => {
   });
 });
 
+describe('two coordinates alone', () => {
+  it('are the point they give', () => {
+    expect(mapLinkIn(' 48.85404, 2.33263 ')).toEqual({ kind: 'point', at: FLORE });
+  });
+
+  it('are no point when they are impossible', () => {
+    expect(mapLinkIn('120.5, 2.33263')).toBeUndefined();
+  });
+});
+
 describe('the links read', () => {
   it('reads an Apple Plans link', () => {
     expect(mapLinkIn('https://maps.apple.com/?ll=48.85404,2.33263')).toEqual({ kind: 'point', at: FLORE });

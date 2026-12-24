@@ -41,6 +41,13 @@ const VOCABULARIES: readonly Vocabulary[] = ROW_KEYS.map((category) => ({
   words: new Set(PHRASES[category].flatMap(wordsOf).filter(isMeaningful))
 }));
 
+const TOGETHER: Readonly<Partial<Record<RowKey, readonly string[]>>> = CATEGORY_WORDS.together;
+
+const phraseOf = (words: readonly string[]): string => words.filter(isMeaningful).join(' ');
+
+const namedTogether = (typed: string): RowKey | undefined =>
+  ROW_KEYS.find((category) => TOGETHER[category]?.some((phrase) => phraseOf(wordsOf(phrase)) === typed));
+
 const withNamesIn =
   (choice: CategoryChoice) =>
   ({ category, words }: Vocabulary): Vocabulary => {
@@ -61,12 +68,11 @@ const isNamedIn =
   ({ words }: Vocabulary): boolean =>
     typed.some((word) => words.has(word)) && typed.every((word) => words.has(word) || FILLERS.has(word));
 
-const categoryOf = (words: readonly string[], choice: CategoryChoice, dish: string | undefined): RowKey | undefined => {
-  const named = inOrderOf(choice).find(isNamedIn(words))?.category;
-  if (dish === undefined) {
-    return named;
-  }
-  return (named ?? (words.every(isFiller) ? DISH_CATEGORY : undefined)) === DISH_CATEGORY ? DISH_CATEGORY : undefined;
+const categoryOf = ({ rest, dish, criteria }: Typed, choice: CategoryChoice): RowKey | undefined => {
+  const named = namedTogether(phraseOf(rest)) ?? inOrderOf(choice).find(isNamedIn(rest))?.category;
+  const served = dish !== undefined || criteria.includes('vegetarian');
+  const category = named ?? (served && rest.every(isFiller) ? DISH_CATEGORY : undefined);
+  return dish === undefined || category === DISH_CATEGORY ? category : undefined;
 };
 
 const CATEGORY_WORDS_ALL: ReadonlySet<string> = new Set(VOCABULARIES.flatMap(({ words }) => Array.from(words)));
@@ -90,9 +96,9 @@ const requestOf = (category: RowKey, { moment, criteria, dish }: Typed, clock: W
 const categoryNamedIn: FindCategory = (query, choice, clock = SUNDAY_MIDNIGHT) => {
   const words = wordsOf(query);
   const kept = typedOf(words, isCategoryWord);
-  const keptCategory = categoryOf(kept.rest, choice, kept.dish);
+  const keptCategory = categoryOf(kept, choice);
   const typed = keptCategory === undefined ? typedOf(words, isNothing) : kept;
-  const category = keptCategory ?? categoryOf(typed.rest, choice, typed.dish);
+  const category = keptCategory ?? categoryOf(typed, choice);
   return category === undefined ? undefined : requestOf(category, typed, clock);
 };
 

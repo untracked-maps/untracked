@@ -43,4 +43,4 @@ const askedTitleOf = (named: NamedCategory, name: string, clock: WallClock): str
 const askedDetailsOf = (named: NamedCategory, details: string): string =>
   named.when === undefined ? details : m.search_by_type_known_hours({ lieu: details });
 
-export { askedDetailsOf, askedTitleOf };
+export { askedDetailsOf, askedTitleOf, servedOf };

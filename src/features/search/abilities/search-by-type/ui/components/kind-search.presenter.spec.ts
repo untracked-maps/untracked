@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
-import { addableIn, categoryShownOf, categoryToggled, distanceOf, timetableOf, titleOf } from './kind-search.presenter';
+import { addableIn, categoryShownOf, categoryToggled, dishOf, distanceOf, timetableOf, titleOf } from './kind-search.presenter';
 
 const NARROW_SPACE = String.fromCodePoint(0x20_2f);
 
@@ -141,6 +141,20 @@ describe('timetable of a place listed', () => {
 
   it('is unknown while the search goes on', () => {
     expect(timetableOf({ status: 'searching', category: 'metro' }, placeNorth(0))).toBeUndefined();
+  });
+});
+
+describe('dish of a list', () => {
+  it('is the dish asked', () => {
+    expect(dishOf({ ...FROM_THE_VISITOR, dish: 'italian' })).toBe('italian');
+  });
+
+  it('is the dish asked when no place near serves it', () => {
+    expect(dishOf({ status: 'none-near', category: 'restaurants', dish: 'greek' })).toBe('greek');
+  });
+
+  it('is none when none is asked', () => {
+    expect(dishOf(FROM_THE_VISITOR)).toBeUndefined();
   });
 });
 
