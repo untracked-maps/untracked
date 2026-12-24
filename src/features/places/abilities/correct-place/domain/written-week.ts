@@ -70,11 +70,15 @@ const writtenRange = ({ from = 0, to = 0 }: Range): string => `${clockOf(from)}-
 
 const ruleOf = (group: Group): string => `${daysOf(group)} ${group.ranges.map(writtenRange).join(',')}`;
 
+const endsAfterMidnight = ({ from = 0, to = 0 }: Range): boolean => endOf(from, to) > MIDNIGHT;
+
+const followsNight = (previous: Group | undefined): boolean => previous?.ranges.some(endsAfterMidnight) === true;
+
 const writtenWeek = (week: Week): string =>
   groupsOf(week.days)
-    .filter(({ ranges }) => ranges.length > 0)
-    .map(ruleOf)
-    .join('; ');
+    .map((group, at, groups) => ({ group, separator: followsNight(groups[at - 1]) ? ', ' : '; ' }))
+    .filter(({ group }) => group.ranges.length > 0)
+    .reduce((written, { group, separator }) => `${written}${written === '' ? '' : separator}${ruleOf(group)}`, '');
 
 const checkedWeek = (week: Week): Checked<string> => {
   if (week.allDay) {
@@ -92,4 +96,4 @@ const checkedWeek = (week: Week): Checked<string> => {
 
 const previewOf = (week: Week): readonly Group[] => groupsOf(week.days);
 
-export { checkedWeek, type Group, previewOf, type Range };
+export { checkedWeek, type Group, previewOf, type Range, writtenWeek };

@@ -205,6 +205,7 @@
     <HoursEditor
       name={place.name}
       value={$draft.openingHours}
+      original={base.openingHours}
       country={place.address?.addressCountry}
       refusals={REFUSALS}
       onConfirm={hoursConfirmed}

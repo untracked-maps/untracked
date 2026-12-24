@@ -61,16 +61,22 @@
 ### Scenario: Opening hours read
 
 - When the visitor opens the opening hours of these places
-  | opening hours                     | kept                               |
-  | --------------------------------- | ---------------------------------- |
-  | Mo-Sa 07:00-20:00; Su 08:00-19:00 | Mo-Sa 07:00-20:00; Su 08:00-19:00  |
-  | Fr,Sa 19:00-02:00                 | Fr,Sa 19:00-02:00                  |
-  | Mo 00:00-24:00                    | Mo 00:00-24:00                     |
-  | 24/7                              | 24/7                               |
-  | Mo-Sa 10:00-19:00; Su unknown     | Mo-Sa 10:00-19:00                  |
-  | Mo-Sa 10:00-19:00; PH off         | Mo-Sa 10:00-19:00 without holidays |
-  | 9h-18h sauf dimanche              | unreadable                         |
-  |                                   | nothing                            |
+  | opening hours                            | kept                                               |
+  | ---------------------------------------- | -------------------------------------------------- |
+  | Mo-Sa 07:00-20:00; Su 08:00-19:00        | Mo-Sa 07:00-20:00; Su 08:00-19:00                  |
+  | Fr,Sa 19:00-02:00                        | Fr,Sa 19:00-02:00                                  |
+  | Mo-Su 07:00-02:00                        | Mo-Su 07:00-02:00                                  |
+  | Mo 00:00-24:00                           | Mo 00:00-24:00                                     |
+  | Sa 00:00-24:00; Su 00:00-09:00           | Sa 00:00-24:00; Su 00:00-09:00                     |
+  | 24/7                                     | 24/7                                               |
+  | Mo-Sa 10:00-19:00; Su unknown            | Mo-Sa 10:00-19:00 without details                  |
+  | Mo-Sa 10:00-19:00; PH off                | Mo-Sa 10:00-19:00 without holidays                 |
+  | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 | Mo-Su 10:00-18:00 without details                  |
+  | Mo-Su 10:00-18:00; May 01 off            | Mo-Su 10:00-18:00 without details                  |
+  | Mo-Sa 10:00-19:00; PH off; May 02 off    | Mo-Sa 10:00-19:00 without holidays without details |
+  | Mo 08:00-09:00,10:00-11:00,12:00-13:00   | Mo 08:00-09:00,10:00-11:00 without details         |
+  | 9h-18h sauf dimanche                     | unreadable                                         |
+  |                                          | nothing                                            |
 - Then each line reads as kept
 
 ## Rule: A closed day opened takes the hours of the nearest open day before it, else after it
@@ -109,7 +115,8 @@
   | monday 9:00-12:00, 14:00-19:00         | Mo 09:00-12:00,14:00-19:00     |
   | monday 9:00-19:00; tuesday 9:00-19:00  | Mo,Tu 09:00-19:00              |
   | friday 19:00-2:00                      | Fr 19:00-02:00                 |
-  | friday 19:00-2:00; saturday 1:00-12:00 | Fr 19:00-02:00; Sa 01:00-12:00 |
+  | friday 19:00-2:00; saturday 19:00-3:00 | Fr 19:00-02:00, Sa 19:00-03:00 |
+  | friday 19:00-2:00; saturday 1:00-12:00 | Fr 19:00-02:00, Sa 01:00-12:00 |
   | monday 22:00-0:00                      | Mo 22:00-24:00                 |
   | monday 0:00-24:00                      | Mo 00:00-24:00                 |
   |                                        | refused as closed week         |
@@ -126,6 +133,17 @@
 - When the visitor corrects the phone to "+33 1 45 51 00 00"
 - And the visitor corrects the name to "Café des Lilas et du Canal"
 - Then the visitor sends 1 correction
+
+### Scenario: The same opening hours confirmed
+
+- When the visitor confirms the opening hours of these places after these changes
+  | opening hours                            | touched        | kept                                     |
+  | ---------------------------------------- | -------------- | ---------------------------------------- |
+  | Mo-Sa 10:00-19:00; PH off                |                | Mo-Sa 10:00-19:00; PH off                |
+  | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 |                | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 |
+  | Tu-Su 10:00-18:00; PH off                | sunday, sunday | Tu-Su 10:00-18:00; PH off                |
+  | Tu-Su 10:00-18:00; PH off                | sunday         | Tu-Sa 10:00-18:00                        |
+- Then each line reads as kept
 
 ## Rule: A correction is sent with an OpenStreetMap account
 

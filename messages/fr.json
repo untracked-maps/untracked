@@ -556,6 +556,7 @@
   "hours_editor_preview": "Aperçu",
   "hours_editor_range": "{ouverture}–{fermeture}",
   "hours_editor_saturday": "Sam",
+  "hours_editor_simplified": "Seule une semaine type est reprise ici, sans les saisons, les dates de fermeture ni les autres précisions.",
   "hours_editor_subtitle": "Ce que vous voyez sur place",
   "hours_editor_sunday": "Dim",
   "hours_editor_thursday": "Jeu",

@@ -1,6 +1,7 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, screen, waitFor, within } from 'storybook/test';
+import { userEvent as keyboard } from 'vitest/browser';
 import type { Account, Ask, Correcting, Place } from '../../domain/correct-place';
 import type { Lines } from '../../domain/typed-lines';
 import CorrectionWindow from './correction-window.slot.svelte';
@@ -398,6 +399,8 @@ export const FoldsWhatMayHaveHappenedWhenReopened: Story = {
   }
 };
 
+const TYPICAL_WEEK = /Only a typical week is kept here/u;
+
 const HOURS_PLACE: Place = {
   ...PLACE,
   address: { ...PLACE.address, addressCountry: 'FR' },
@@ -530,6 +533,14 @@ export const SaysPublicHolidaysAreNotKept: Story = {
   }
 };
 
+export const SaysOnlyTypicalWeekIsKept: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await expect(within(editor).getByText(TYPICAL_WEEK)).toBeVisible();
+  }
+};
+
 export const KeepsMinutesOffTheQuarterAmongTheQuarters: Story = {
   args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo 07:05-24:00' } } },
   play: async ({ canvasElement, userEvent }) => {
@@ -606,6 +617,28 @@ export const KeepsTheNewHours: Story = {
   }
 };
 
+export const SendsNothingWhenTheHoursStayTheSame: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo-Sa 10:00-19:00; PH off' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('OK'));
+    expect(screen.queryByRole('button', { name: 'Send 1 correction' })).toBeNull();
+  }
+};
+
+export const SendsNothingWhenTheHoursComeBack: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo-Su 10:00-19:00; PH off' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Sun: open or closed on Sunday'));
+    await userEvent.click(button('OK'));
+    await userEvent.click(button('Change: Opening hours'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sun: open or closed on Sunday' }));
+    await userEvent.click(button('OK'));
+    expect(screen.queryByRole('button', { name: 'Send 1 correction' })).toBeNull();
+  }
+};
+
 export const CancelsTheHours: Story = {
   args: { place: HOURS_PLACE },
   play: async ({ canvasElement, userEvent }) => {
@@ -647,8 +680,35 @@ export const KeepsTheWindowOnEscapeInTheHours: Story = {
   play: async ({ canvasElement, userEvent }) => {
     await editedHours(canvasElement, userEvent);
     await userEvent.click(button('Mon: open or closed on Monday'));
-    await userEvent.keyboard('{Escape}');
+    await keyboard.keyboard('{Escape}');
     await expect(screen.getByRole('dialog', { name: WINDOW })).toBeVisible();
+  }
+};
+
+export const KeepsTheWindowOnEscapeAsSoonAsTheHoursOpen: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await keyboard.keyboard('{Escape}');
+    await expect(screen.getByRole('dialog', { name: WINDOW })).toBeVisible();
+  }
+};
+
+export const KeepsTheWindowOnEscapeOnceTheBreakIsAdded: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(screen.getAllByRole('button', { name: '+ break' })[0] ?? canvasElement);
+    await keyboard.keyboard('{Escape}');
+    await expect(screen.getByRole('dialog', { name: WINDOW })).toBeVisible();
+  }
+};
+
+export const ClosesTheWindowOnEscapeOnceTheHoursAreLeft: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Cancel'));
+    await keyboard.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: WINDOW })).toBeNull());
   }
 };
 

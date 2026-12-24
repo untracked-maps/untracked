@@ -7,6 +7,7 @@
   import { type Closable, followed, NEVER_ASKED } from '#libraries/design/closable';
   import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
+  import { confirmedWeek } from '../../domain/confirmed-week';
   import {
     allDayToggled,
     type End,
@@ -24,12 +25,12 @@
   } from '../../domain/opening-week';
   import { readWeek } from '../../domain/read-week';
   import type { Refusal } from '../../domain/typed-lines';
-  import { checkedWeek } from '../../domain/written-week';
   import { dayNameOf, previewTextOf, shortDayOf } from './hours-text.presenter';
 
   type Props = {
     readonly name: string;
     readonly value: string | undefined;
+    readonly original: string | undefined;
     readonly country: string | undefined;
     readonly onConfirm: (openingHours: string) => void;
     readonly onCancel: () => void;
@@ -37,7 +38,7 @@
     readonly closable?: Closable;
   };
 
-  const { name, value, country, onConfirm, onCancel, refusals, closable = NEVER_ASKED }: Props = $props();
+  const { name, value, original, country, onConfirm, onCancel, refusals, closable = NEVER_ASKED }: Props = $props();
 
   const uid = $props.id();
 
@@ -86,7 +87,7 @@
 
   const confirmed = (event: SubmitEvent): void => {
     event.preventDefault();
-    const result = checkedWeek(week.value);
+    const result = confirmedWeek(week.value, [original, value], country);
     if (result.status === 'refused') {
       refusal.next(result.why);
       return;
@@ -103,7 +104,7 @@
   const reported = (element: HTMLElement): (() => void) => {
     closable.onToggle(true);
     const closing = followed(closable.closings, () => onCancel())(element);
-    const keys = on(element, 'keydown', escaped);
+    const keys = on(element.ownerDocument, 'keydown', escaped);
     return (): void => {
       keys();
       closing();
@@ -146,6 +147,9 @@
   </hgroup>
   {#if read.holidays}
     <p class="note">{m.hours_editor_holidays()}</p>
+  {/if}
+  {#if read.simplified}
+    <p class="note">{m.hours_editor_simplified()}</p>
   {/if}
   <div class="tools">
     <Button onclick={(): void => changed(mondayCopied)}>{m.hours_editor_copy_monday()}</Button>

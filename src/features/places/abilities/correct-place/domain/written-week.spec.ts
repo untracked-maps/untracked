@@ -24,7 +24,11 @@ describe('a written week', () => {
     { days: { 5: [span([9, 5], [12, 30]), span([14], [16, 45])] }, written: 'Sa 09:05-12:30,14:00-16:45' },
     { days: { 6: [span([22], [0])] }, written: 'Su 22:00-24:00' },
     { days: { 6: [span([0], [24])] }, written: 'Su 00:00-24:00' },
-    { days: { 4: [span([19], [2])] }, written: 'Fr 19:00-02:00' }
+    { days: { 4: [span([19], [2])] }, written: 'Fr 19:00-02:00' },
+    { days: { 4: [span([19], [2])], 5: [span([19], [3])] }, written: 'Fr 19:00-02:00, Sa 19:00-03:00' },
+    { days: { 0: [span([9], [12]), span([19], [2])], 1: DAY }, written: 'Mo 09:00-12:00,19:00-02:00, Tu 09:00-19:00' },
+    { days: { 4: [span([19], [2])], 6: DAY }, written: 'Fr 19:00-02:00; Su 09:00-19:00' },
+    { days: { 4: [span([19], [0])], 5: DAY }, written: 'Fr 19:00-24:00; Sa 09:00-19:00' }
   ])('is $written', ({ days, written }) => {
     expect(checkedWeek(weekWith(days))).toStrictEqual({ status: 'checked', value: written });
   });
