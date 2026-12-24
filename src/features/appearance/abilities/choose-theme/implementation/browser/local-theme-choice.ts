@@ -1,4 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 import { type ChosenTheme, THEME_CHOICES, type ThemeChoice } from '../../domain/choose-theme';
 
 type ThemeChoiceOnDevice = {
@@ -13,7 +14,7 @@ const localThemeChoice = (storage: Pick<Storage, 'getItem' | 'setItem'>, key: st
   return {
     chosenTheme: () => chosen$.asObservable(),
     choose: (choice: ThemeChoice): void => {
-      storage.setItem(key, choice);
+      keepIfPossible(storage, key, choice);
       chosen$.next(choice);
     }
   };

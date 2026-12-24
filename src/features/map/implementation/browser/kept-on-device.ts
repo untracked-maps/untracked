@@ -1,4 +1,5 @@
 import { BehaviorSubject, type Observable } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 
 type KeptOnDevice<Value> = {
   readonly kept: () => Observable<Value>;
@@ -17,7 +18,7 @@ const keptOnDevice = <Value>(
   return {
     kept: () => kept$.asObservable(),
     keep: (value: Value): void => {
-      storage.setItem(key, String(value));
+      keepIfPossible(storage, key, String(value));
       kept$.next(value);
     }
   };

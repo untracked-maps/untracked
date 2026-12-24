@@ -1,4 +1,5 @@
 import { defer, type Observable, of } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 import { ADDRESS_KINDS, type AddressKind } from '../../../../domain/found';
 import { type Coordinates, isPostalAddress, PLACE_KINDS, type PlaceKind } from '../../../../domain/place';
 import type { RecentPlaces, StoredRecents, StoreRecents } from '../../domain/recent-searches';
@@ -50,8 +51,8 @@ const recentsIn = (text: string | null): RecentPlaces => {
   return Array.isArray(value) ? value.flatMap(recentPlaceOf) : [];
 };
 
-const kept = (storage: RecentsStorage, recents: RecentPlaces): void =>
-  recents.length === 0 ? storage.removeItem(RECENTS_KEY) : storage.setItem(RECENTS_KEY, JSON.stringify(recents));
+const kept = (storage: RecentsStorage, recents: RecentPlaces): unknown =>
+  recents.length === 0 ? storage.removeItem(RECENTS_KEY) : keepIfPossible(storage, RECENTS_KEY, JSON.stringify(recents));
 
 const localRecents = (storage: RecentsStorage): LocalRecents => ({
   storedRecents: (): Observable<RecentPlaces> => defer(() => of(recentsIn(storage.getItem(RECENTS_KEY)))),

@@ -1,4 +1,5 @@
 import { defer, type Observable, of } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 import { type CategoryChoice, ROW_KEYS, type RowKey } from '../../../../domain/categories';
 import type { StoreChoice, StoredChoice } from '../../domain/customise-categories';
 
@@ -42,7 +43,7 @@ const localCategoryChoice = (storage: ChoiceStorage): LocalCategoryChoice => ({
   storedChoice: (): Observable<CategoryChoice> => defer(() => of(choiceIn(storage.getItem(CHOICE_KEY)))),
   storeChoice: (choice): Observable<void> =>
     defer(() => {
-      storage.setItem(CHOICE_KEY, JSON.stringify(choice));
+      keepIfPossible(storage, CHOICE_KEY, JSON.stringify(choice));
       return of(undefined);
     })
 });
