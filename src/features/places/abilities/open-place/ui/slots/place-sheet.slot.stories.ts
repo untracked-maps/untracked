@@ -123,6 +123,22 @@ export const FollowsPlaceOpened: Story = {
   }
 };
 
+const chosenOneAfterTheOther = new BehaviorSubject<PlaceSheet>(openedShown(LUIGI_SHOWN));
+
+const panel = (): Element => document.querySelector('.sheet') ?? document.body;
+
+export const OpensNextPlaceAtTheTopOfItsPanelOnComputer: Story = {
+  args: { sheet: chosenOneAfterTheOther, ...recordingShown() },
+  play: async () => {
+    await page.viewport(1000, 220);
+    await waitFor(() => expect(getComputedStyle(panel()).overflowY).toBe('auto'));
+    panel().scrollTo({ top: 60 });
+    chosenOneAfterTheOther.next(openedShown({ ...LUIGI_SHOWN, id: 'mario', name: 'Chez Mario' }));
+    await screen.findByRole('heading', { name: 'Chez Mario' });
+    expect(panel().scrollTop).toBe(0);
+  }
+};
+
 export const AreRegionNamedDetails: Story = {
   args: renderedShown(openedShown(LUIGI_SHOWN)).args,
   play: async () => {

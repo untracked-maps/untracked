@@ -723,6 +723,18 @@ export const PanelIsNoTallerThanItsContent: Story = {
   }
 };
 
+export const PanelStaysWhereItIsWhenAskedDown: Story = {
+  ...PANEL_STORY,
+  args: { ...PANEL_STORY.args, lowerings },
+  play: async (context) => {
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '704px' }));
+    sheetPanel(context).scrollTo({ top: 300 });
+    lowerings.next();
+    await waited(100);
+    expect(sheetPanel(context).scrollTop).toBe(300);
+  }
+};
+
 export const PanelRoundsItsCornersBy20Pixels: Story = {
   ...PANEL_STORY,
   play: async (context) => {

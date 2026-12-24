@@ -132,6 +132,11 @@
       element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight));
     };
 
+  const atTopOf =
+    (_content: unknown) =>
+    (panel: HTMLElement): void =>
+      panel.scrollTo({ top: 0 });
+
   const unscrolled =
     (scrolls: boolean) =>
     (scroller: HTMLElement): void => {
@@ -145,6 +150,7 @@
   class={['sheet', isDragged($sheet) && 'dragged', $sheet.closing && 'closing', covered && 'covered', height === 0 && 'shut']}
   data-sheet-open={!covered || undefined}
   {@attach sized(height, covered)}
+  {@attach atTopOf(subject)}
   {@attach followed(lowerings, lower)}
 >
   <div
