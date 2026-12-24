@@ -78,6 +78,7 @@
     {:else}
       <button type="button" onclick={onAdd}>{m.my_places_add_shared()}</button>
     {/if}
+    <div class="peek-end" data-sheet-actions></div>
   </div>
   {#if $editing}
     {#await whenOnline(() => import('./list-editor.svelte')) then { default: ListEditor }}
@@ -155,9 +156,15 @@
   }
 
   .actions {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .peek-end {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-4));
   }
 
   .actions button {
