@@ -32,7 +32,7 @@
           {lang}
           aria-current={current ? 'page' : undefined}
           data-sveltekit-reload={reload ? '' : 'off'}
-          onclick={keepsFragment ? (event): void => keepFragment(location)(event) : undefined}
+          onclick={(event): void => keepFragment(location, keepsFragment)(event)}
           >{text}</a
         >
       </li>

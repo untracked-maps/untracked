@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect } from 'storybook/test';
+import { keepsTheFragment } from './button-link.story';
 import SegmentedLinks from './segmented-links.svelte';
 
 const meta: Meta<typeof SegmentedLinks> = {
@@ -70,4 +71,9 @@ export const LetsTheRouterFollowTheLinksByDefault: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Français' })).toHaveAttribute('data-sveltekit-reload', 'off');
   }
+};
+
+export const KeepsTheFragmentOfThePageWhenAsked: Story = {
+  args: { keepsFragment: true },
+  play: ({ canvas, userEvent }) => keepsTheFragment(canvas.getByRole('link', { name: 'Français' }), userEvent)
 };

@@ -3,9 +3,11 @@ type WithFragment = Pick<URL, 'hash'>;
 type LinkClick = { readonly currentTarget: WithFragment };
 
 const keepFragment =
-  (page: Readonly<WithFragment>) =>
+  (page: Readonly<WithFragment>, kept: boolean) =>
   ({ currentTarget }: LinkClick): void => {
-    currentTarget.hash = page.hash;
+    if (kept) {
+      currentTarget.hash = page.hash;
+    }
   };
 
 export { keepFragment };

@@ -30,7 +30,7 @@
   {hreflang}
   rel={external ? 'external' : undefined}
   data-sveltekit-reload={reload ? '' : 'off'}
-  onclick={keepsFragment ? (event): void => keepFragment(location)(event) : undefined}
+  onclick={(event): void => keepFragment(location, keepsFragment)(event)}
   >{@render children()}</a
 >
 
