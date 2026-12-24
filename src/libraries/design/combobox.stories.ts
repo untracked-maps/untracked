@@ -429,6 +429,18 @@ export const TheSuggestionsWaitForTheirParentToOfferThem: Story = {
   }
 };
 
+const settledByTouch = new ReplaySubject<ComboboxPanel>(1);
+
+export const ThePanelTouchedLeavesTheFieldOnceItSettles: Story = {
+  args: { suggestions: panelSnippet('Suggestions', settledByTouch) },
+  play: async () => {
+    field().focus();
+    await userEvent.pointer({ keys: '[TouchA]', target: await screen.findByRole('region', { name: 'Suggestions' }) });
+    (await firstValueFrom(settledByTouch)).settle('Apricot');
+    await expect(field()).not.toHaveFocus();
+  }
+};
+
 const settled = new ReplaySubject<ComboboxPanel>(1);
 
 export const ThePanelSettlesTheFieldOnText: Story = {
@@ -566,6 +578,35 @@ export const PressingAnOptionKeepsTheFocusInTheField: Story = {
   play: async () => {
     await typed();
     await userEvent.click(screen.getByRole('option', { name: 'Apricot' }));
+    await expect(field()).toHaveFocus();
+  }
+};
+
+const touchedOption = async (name: string): Promise<void> => {
+  await userEvent.pointer({ keys: '[TouchA]', target: screen.getByRole('option', { name }) });
+};
+
+export const TouchingOneOptionLeavesTheField: Story = {
+  play: async () => {
+    await typed();
+    await touchedOption('Apricot');
+    await expect(field()).not.toHaveFocus();
+  }
+};
+
+export const TouchingOneOptionChoosesIt: Story = {
+  play: async () => {
+    await typed();
+    await touchedOption('Apricot');
+    await expect(field()).toHaveValue('Apricot');
+  }
+};
+
+export const EnterKeepsTheFocusInTheFieldOnceTouched: Story = {
+  play: async () => {
+    await userEvent.pointer({ keys: '[TouchA]', target: field() });
+    await userEvent.keyboard('a{ArrowUp}');
+    await userEvent.keyboard('{Enter}');
     await expect(field()).toHaveFocus();
   }
 };

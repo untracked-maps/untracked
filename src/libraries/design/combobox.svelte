@@ -1,5 +1,5 @@
 <script lang="ts" generics="Option">
-  import { NEVER, type Observable, Subject } from 'rxjs';
+  import { BehaviorSubject, NEVER, type Observable, Subject } from 'rxjs';
   import { on } from 'svelte/events';
   import { closedWhenAsked, followed } from './closable';
   import CloseIcon from './close-icon.svelte';
@@ -17,6 +17,7 @@
     OPEN,
     optionIdOf
   } from './combobox.presenter';
+  import { fingerWatched } from './finger-used';
   import { fittedHint } from './fitted-hint';
   import SearchIcon from './search-icon.svelte';
   import { secondTouchDropped } from './second-touch';
@@ -88,7 +89,11 @@
     onQuery(text);
   };
 
-  const focusField = (): void => document.querySelector<HTMLElement>(`#${CSS.escape(fieldId)}`)?.focus();
+  const fieldShown = (): HTMLElement | null => document.querySelector<HTMLElement>(`#${CSS.escape(fieldId)}`);
+
+  const focusField = (): void => fieldShown()?.focus();
+
+  const fingerUsed = new BehaviorSubject(false);
 
   const settleUnfocused = (text: string): void => {
     events.next({ kind: 'chosen', text });
@@ -96,7 +101,11 @@
   };
 
   const settle = (text: string): void => {
-    focusField();
+    if (fingerUsed.value) {
+      fieldShown()?.blur();
+    } else {
+      focusField();
+    }
     settleUnfocused(text);
   };
 
@@ -198,6 +207,7 @@
   {@attach followed(focusings, focusField)}
   {@attach followed(typings, typeInto)}
   {@attach secondTouchDropped(globalThis)}
+  {@attach fingerWatched(fingerUsed)}
 >
   <label for={fieldId}>{labels.field}</label>
   <span class="field">
