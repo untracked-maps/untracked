@@ -1,3 +1,9 @@
+## [1.108.14](https://github.com/untracked-maps/untracked/compare/v1.108.13...v1.108.14) (2026-12-24)
+
+### Bug Fixes
+
+* understand the everyday words of the search ([#631](https://github.com/untracked-maps/untracked/issues/631)) ([6a81a16](https://github.com/untracked-maps/untracked/commit/6a81a165031cf8184a7225adc5538b6a13438362)), closes [#523](https://github.com/untracked-maps/untracked/issues/523) [#524](https://github.com/untracked-maps/untracked/issues/524) [#271](https://github.com/untracked-maps/untracked/issues/271) [#526](https://github.com/untracked-maps/untracked/issues/526) [#520](https://github.com/untracked-maps/untracked/issues/520) [#271](https://github.com/untracked-maps/untracked/issues/271) [#521](https://github.com/untracked-maps/untracked/issues/521)
+
 ## [1.108.13](https://github.com/untracked-maps/untracked/compare/v1.108.12...v1.108.13) (2026-12-24)
 
 ### Bug Fixes
