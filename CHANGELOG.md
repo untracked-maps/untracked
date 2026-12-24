@@ -1,3 +1,9 @@
+## [1.108.4](https://github.com/untracked-maps/untracked/compare/v1.108.3...v1.108.4) (2026-12-24)
+
+### Bug Fixes
+
+* show the corrected opening hours in the sheet of the place ([#620](https://github.com/untracked-maps/untracked/issues/620)) ([b17fed0](https://github.com/untracked-maps/untracked/commit/b17fed0a9b5d12751ac0ae41d41f32f15e65b7ca)), closes [#583](https://github.com/untracked-maps/untracked/issues/583)
+
 ## [1.108.3](https://github.com/untracked-maps/untracked/compare/v1.108.2...v1.108.3) (2026-12-24)
 
 ### Bug Fixes
