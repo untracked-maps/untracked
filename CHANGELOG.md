@@ -1,3 +1,9 @@
+## [1.108.3](https://github.com/untracked-maps/untracked/compare/v1.108.2...v1.108.3) (2026-12-24)
+
+### Bug Fixes
+
+* close the places on New Year's Day in France ([#619](https://github.com/untracked-maps/untracked/issues/619)) ([987b330](https://github.com/untracked-maps/untracked/commit/987b33046a0b7ff7b7d541559492e3cf03528e9f)), closes [#505](https://github.com/untracked-maps/untracked/issues/505) [#618](https://github.com/untracked-maps/untracked/issues/618) [#618](https://github.com/untracked-maps/untracked/issues/618)
+
 ## [1.108.2](https://github.com/untracked-maps/untracked/compare/v1.108.1...v1.108.2) (2026-12-23)
 
 ### Bug Fixes
