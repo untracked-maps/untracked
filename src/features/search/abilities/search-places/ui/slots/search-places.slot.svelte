@@ -146,4 +146,8 @@
     inline-size: min(27.5rem, 100%);
     pointer-events: auto;
   }
+
+  search:has(:global([data-list-open])) {
+    z-index: 4;
+  }
 </style>
