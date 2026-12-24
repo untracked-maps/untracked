@@ -1,3 +1,9 @@
+## [1.108.5](https://github.com/untracked-maps/untracked/compare/v1.108.4...v1.108.5) (2026-12-24)
+
+### Bug Fixes
+
+* let back close the trip again once the guidance is finished ([#621](https://github.com/untracked-maps/untracked/issues/621)) ([d9d37fc](https://github.com/untracked-maps/untracked/commit/d9d37fc68fe8d28c070f1abf4406b7074c70d830)), closes [#570](https://github.com/untracked-maps/untracked/issues/570)
+
 ## [1.108.4](https://github.com/untracked-maps/untracked/compare/v1.108.3...v1.108.4) (2026-12-24)
 
 ### Bug Fixes
