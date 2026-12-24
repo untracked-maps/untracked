@@ -17,6 +17,7 @@
   import BikeChoice from '../components/bike-choice.svelte';
   import { sheetSubjectOf, tabsOf, walkingTimeOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
+  import { type FocusAsked, focusedOn } from '../components/focus-asked';
   import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
   import { othersOf } from '../components/route-choice.presenter';
@@ -45,6 +46,7 @@
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
+    readonly focusings?: Observable<FocusAsked>;
     readonly locale?: string;
   };
 
@@ -67,6 +69,7 @@
     onClose,
     onSheetHeight,
     closings = NEVER,
+    focusings = NEVER,
     locale = getLocale()
   }: Props = $props();
 
@@ -210,10 +213,18 @@
                   <p class="gone" role="status">{m.directions_departure_gone()}</p>
                   <button type="button" class="go" onclick={(): void => onTime(undefined)}>{m.directions_refresh()}</button>
                 {:else if shown.kind === 'routed' && shown.guidance !== undefined}
-                  <button type="button" class="go" onclick={onGo}>{m.directions_go()}</button>
+                  <button type="button" class="go" onclick={onGo} {@attach focusedOn(focusings, 'go')}>
+                    {m.directions_go()}
+                  </button>
                 {/if}
                 {#if shown.trip.via === undefined}
-                  <button type="button" class="add-stop" aria-label={m.directions_add_stop_label()} onclick={onStop}>
+                  <button
+                    type="button"
+                    class="add-stop"
+                    aria-label={m.directions_add_stop_label()}
+                    onclick={onStop}
+                    {@attach focusedOn(focusings, 'via')}
+                  >
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
                     {m.directions_add_stop()}
                   </button>

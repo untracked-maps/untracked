@@ -4,6 +4,7 @@ import { expect, screen, userEvent } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import type { Directions } from '../../domain/find-route';
 import type { Field } from '../../domain/trip';
+import type { FocusAsked } from '../components/focus-asked';
 import DirectionsFields from './directions-fields.slot.svelte';
 
 const TO_BAKERY: Directions = {
@@ -192,5 +193,39 @@ export const RemovesTheStop: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove the stop' }));
     expect(removed).toEqual(['removed']);
+  }
+};
+
+export const TakesTheFocusOnItsFirstButtonWhenItOpens: Story = {
+  args: { focusings: of<FocusAsked>('back') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Back to the place' })).toHaveFocus();
+  }
+};
+
+export const TakesTheFocusBackOnTheStartOnceTyped: Story = {
+  args: { focusings: of<FocusAsked>('from') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Start Your position' })).toHaveFocus();
+  }
+};
+
+export const TakesTheFocusBackOnTheStopOnceTyped: Story = {
+  args: { directions: of(VIA_GARE), focusings: of<FocusAsked>('via') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Stop Gare de Lyon' })).toHaveFocus();
+  }
+};
+
+export const TakesTheFocusBackOnTheDestinationOnceTyped: Story = {
+  args: { focusings: of<FocusAsked>('to') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Destination Boulangerie Lune' })).toHaveFocus();
+  }
+};
+
+export const LeavesTheFocusWhereItIsWhenNotAsked: Story = {
+  play: () => {
+    expect(document.body).toHaveFocus();
   }
 };

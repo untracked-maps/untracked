@@ -86,3 +86,10 @@ export const OpensTheDirectionsWithoutMode: Story = {
     expect(opened).toEqual([undefined]);
   }
 };
+
+export const TakesTheFocusBackWhenAsked: Story = {
+  args: { focusings: of('closed') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Directions' })).toHaveFocus();
+  }
+};

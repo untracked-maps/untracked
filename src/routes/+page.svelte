@@ -50,6 +50,7 @@
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
+  import type { FocusAsked } from '#features/directions/abilities/find-route/ui/components/focus-asked';
   import type { Follow } from '#features/directions/abilities/find-route/ui/components/guidance.presenter';
   import { OTHER_ROUTE_LAYER, routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
@@ -298,6 +299,8 @@
   };
 
   const connection = browser ? tellConnection({ online: () => onlineIn(globalThis) })() : NEVER;
+
+  const FOCUS_WAIT_MILLIS = 2000;
 
   const CONNECTION_TEXTS = { lost: m.connection_lost, restored: m.connection_restored } as const;
 
@@ -1137,6 +1140,8 @@
 
   const fieldOpenings = new Subject<boolean>();
 
+  const isFocusLost = (): boolean => document.activeElement === document.body;
+
   const fieldWakes = new Subject<void>();
 
   const fieldQueries = new Subject<string>();
@@ -1219,6 +1224,13 @@
   const directing: Observable<boolean> = routing.pipe(
     map(({ kind }) => kind !== 'closed'),
     distinctUntilChanged()
+  );
+
+  const directionsLeft: Observable<unknown> = directing.pipe(
+    pairwise(),
+    filter(([was, is]) => was && !is),
+    delay(0),
+    filter(isFocusLost)
   );
 
   const openPlaceOnMap: Observable<string | undefined> = $derived(
@@ -1410,6 +1422,34 @@
     delay(0)
   );
 
+  const fieldLeft: Observable<Field> = fieldEdits.pipe(
+    pairwise(),
+    filter(([, field]) => field === undefined),
+    map(([field]) => field),
+    filter((field) => field !== undefined)
+  );
+
+  const focusAsked = new ReplaySubject<FocusAsked>(1, FOCUS_WAIT_MILLIS);
+
+  const focusesAsked: Observable<unknown> = merge(
+    tripRequests.pipe(
+      pairwise(),
+      filter(([, trip]) => trip !== undefined),
+      map((): FocusAsked => 'back')
+    ),
+    fieldLeft,
+    guiding.pipe(
+      pairwise(),
+      filter(([was, is]) => was && !is),
+      map((): FocusAsked => 'go')
+    )
+  ).pipe(tap((asked) => focusAsked.next(asked)));
+
+  const directionsFocused: Observable<FocusAsked> = focusAsked.pipe(
+    delay(0),
+    filter((asked) => asked === 'back' || isFocusLost())
+  );
+
   const routesOnMap = routing.pipe(
     first(({ kind }) => kind === 'routed'),
     switchMap(() => whenOnline(() => import('#features/directions/abilities/find-route/ui/components/route-choice.presenter'))),
@@ -1560,6 +1600,7 @@
         combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
         tripInUrl
       ),
+      focusesAsked,
       fieldClosed,
       firstChosen,
       spotsChosen,
@@ -2396,6 +2437,7 @@
           onSwap={(): void => tripSwaps.next()}
           onRemoveStop={(): void => stopRemovals.next()}
           onClose={closeDirections}
+          focusings={directionsFocused}
         >
           {#snippet editor(field)}
             <SearchPlaces
@@ -2632,6 +2674,7 @@
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}
           closings={data.closing.of('directions').closings}
+          focusings={directionsFocused}
         />
       {/await}
     {/if}
@@ -2806,7 +2849,11 @@
         {#await whenOnline(
           () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(reviewable(place))} />
+          <DirectionsButton
+            suggestion={shownSuggestionTo(place.coordinates)}
+            onOpen={openDirections(reviewable(place))}
+            focusings={directionsLeft}
+          />
         {/await}
       {/snippet}
       {#snippet saved(place: SavedPlace)}
@@ -2845,7 +2892,11 @@
         {#await whenOnline(
           () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={shownSuggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+          <DirectionsButton
+            suggestion={shownSuggestionTo(destination.coordinates)}
+            onOpen={openDirections(destination)}
+            focusings={directionsLeft}
+          />
         {/await}
       {/snippet}
     </SpotCard>

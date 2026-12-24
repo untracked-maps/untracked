@@ -1,5 +1,6 @@
 <script lang="ts">
   import { NEVER, type Observable, of } from 'rxjs';
+  import { onMount } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
@@ -51,6 +52,8 @@
   const view = $derived(guidanceViewOf($directions, guidanceWords, { locale, timeZone }));
 
   const follow = $derived(view?.follow);
+
+  onMount(() => document.querySelector<HTMLElement>('[data-guiding] .passes button:last-child')?.focus());
 
   $effect(() => {
     if (follow !== undefined) {
