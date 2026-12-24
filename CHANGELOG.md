@@ -1,3 +1,9 @@
+## [1.108.10](https://github.com/untracked-maps/untracked/compare/v1.108.9...v1.108.10) (2026-12-24)
+
+### Bug Fixes
+
+* show where the trip goes and keep its fields usable ([#627](https://github.com/untracked-maps/untracked/issues/627)) ([cf7e560](https://github.com/untracked-maps/untracked/commit/cf7e5602ec21dab3b2a17eda3057b8a110708aeb)), closes [#552](https://github.com/untracked-maps/untracked/issues/552) [#553](https://github.com/untracked-maps/untracked/issues/553) [#554](https://github.com/untracked-maps/untracked/issues/554) [#556](https://github.com/untracked-maps/untracked/issues/556) [#605](https://github.com/untracked-maps/untracked/issues/605) [#609](https://github.com/untracked-maps/untracked/issues/609)
+
 ## [1.108.9](https://github.com/untracked-maps/untracked/compare/v1.108.8...v1.108.9) (2026-12-24)
 
 ### Bug Fixes
