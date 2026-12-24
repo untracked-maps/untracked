@@ -108,8 +108,6 @@
 
   const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
 
-  const subject = $derived(shown.kind === 'closed' ? undefined : sheetSubjectOf(shown.trip, detailed));
-
   const stepsFramed = $derived(
     directions.pipe(
       map(stepOf),
@@ -158,7 +156,7 @@
 >
   {#if shown.kind !== 'closed'}
     <BottomSheet
-      {subject}
+      subject={sheetSubjectOf(shown.trip, detailed)}
       lowerings={stepsFramed}
       opening="peek"
       growLabel={m.sheet_grow()}

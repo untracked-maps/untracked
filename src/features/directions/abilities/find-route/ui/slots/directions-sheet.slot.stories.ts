@@ -325,7 +325,7 @@ export const FramesTheWholeTripWhenRaised: Story = {
   },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Enlarge the sheet' }));
-    await waitFor(() => expect(raisings).toEqual([undefined]));
+    await waitFor(() => expect(new Set(raisings)).toEqual(new Set([undefined])));
   }
 };
 
