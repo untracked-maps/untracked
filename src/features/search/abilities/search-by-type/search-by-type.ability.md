@@ -34,6 +34,16 @@
 - When the visitor types "dab"
 - Then the search field offers the category "cash-machines"
 
+### Scenario: The visitor types what they need
+
+- When the visitor types "colis"
+- Then the search field offers the category "post-offices"
+
+### Scenario: Two words say another category than each alone
+
+- When the visitor types "bar à vin"
+- Then the search field offers the category "bars"
+
 ### Scenario: The visitor types the name of a place
 
 - When the visitor types "boulangerie garcia"
@@ -590,6 +600,16 @@
 - When the visitor types "restaurant végétarien accessible en fauteuil"
 - Then the search field offers the category "restaurants" with the filters "vegetarian, wheelchair"
 
+### Scenario: The visitor asks for vegetarian places without a category
+
+- When the visitor types "veggie"
+- Then the search field offers the category "restaurants" with the filters "vegetarian"
+
+### Scenario: The visitor asks for a wheelchair access
+
+- When the visitor types "restaurant pmr"
+- Then the search field offers the category "restaurants" with the filters "wheelchair"
+
 ## Rule: A cuisine, or vegan, names the restaurants that serve it
 
 ### Scenario: The visitor names a cuisine alone
@@ -605,6 +625,11 @@
 ### Scenario: The visitor asks for vegan restaurants
 
 - When the visitor types "restaurant vegan"
+- Then the search field offers the category "restaurants" serving "vegan"
+
+### Scenario: The visitor asks for vegan restaurants with another word
+
+- When the visitor types "végétalien"
 - Then the search field offers the category "restaurants" serving "vegan"
 
 ### Scenario: A cuisine our places do not tell names nothing

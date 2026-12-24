@@ -88,7 +88,8 @@
     "to go": "takeaway",
     "wheelchair access": "wheelchair",
     "veggie": "vegetarian",
-    "veggies": "vegetarian"
+    "veggies": "vegetarian",
+    "pmr": "wheelchair"
   },
   "dishes": {
     "italien": "italian",
@@ -140,6 +141,10 @@
     "vegan": "vegan",
     "vegans": "vegan",
     "vegane": "vegan",
-    "veganes": "vegan"
+    "veganes": "vegan",
+    "vegetalien": "vegan",
+    "vegetalienne": "vegan",
+    "vegetaliens": "vegan",
+    "vegetaliennes": "vegan"
   }
 }
