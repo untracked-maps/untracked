@@ -15,13 +15,14 @@ const noting = (calls: string[], call: () => string) => (): Observable<never> =>
     return EMPTY;
   });
 
-const entryCallsOf = (reports: string, steps = '', escapes = ''): readonly string[] => {
+const entryCallsOf = (reports: string, steps = '', escapes = '', departures = ''): readonly string[] => {
   const calls: string[] = [];
   new TestScheduler(() => undefined).run(({ hot }) => {
     closeWhatIsOpen({ entry: { add: noting(calls, () => 'add'), leave: noting(calls, () => 'leave') } })({
       reports: hot(reports, OPENED_THEN_CLOSED),
       escapes: hot(escapes),
-      steps: hot(steps)
+      steps: hot(steps),
+      departures: hot(departures)
     }).subscribe();
   });
   return calls;
@@ -87,6 +88,24 @@ describe('the history entry, after a step back', () => {
   });
 });
 
+describe('the history entry, when the visitor goes to another page', () => {
+  it('is left', () => {
+    expect(entryCallsOf('s', '', '', '-x')).toEqual(['add', 'leave']);
+  });
+
+  it('is left once only when the element then closes', () => {
+    expect(entryCallsOf('s-t', '', '', '-x')).toEqual(['add', 'leave']);
+  });
+
+  it('is left once only when the app was already stepping back', () => {
+    expect(entryCallsOf('st', '', '', '--x')).toEqual(['add', 'leave']);
+  });
+
+  it('is untouched while nothing is open', () => {
+    expect(entryCallsOf('', '', '', 'x')).toEqual([]);
+  });
+});
+
 describe('a change of the history entry', () => {
   it('waits for the change before it', () => {
     const calls: string[] = [];
@@ -97,7 +116,7 @@ describe('a change of the history entry', () => {
           add: () => cold('5ms |'),
           leave: noting(calls, () => `left at ${scheduler.now()}`)
         }
-      })({ reports: hot('st', OPENED_THEN_CLOSED), escapes: hot(''), steps: hot('') });
+      })({ reports: hot('st', OPENED_THEN_CLOSED), escapes: hot(''), steps: hot(''), departures: hot('') });
 
       expectObservable(closings$).toBe('');
     });
@@ -110,7 +129,8 @@ describe('a change of the history entry', () => {
       const closings$ = closeWhatIsOpen({ entry: { add: () => cold('5ms |'), leave: () => EMPTY } })({
         reports: hot('ls', OPENED_THEN_CLOSED),
         escapes: hot(''),
-        steps: hot('--x')
+        steps: hot('--x'),
+        departures: hot('')
       });
 
       expectObservable(closings$).toBe('5ms -----s', { s: 'spot' });

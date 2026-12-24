@@ -3,7 +3,7 @@ import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { EMPTY, type Observable, Subject } from 'rxjs';
 import { type Closable, closeWhatIsOpen, type Report } from './domain/close-what-is-open';
 
-type Press = { readonly press: 'Escape' | 'back' };
+type Press = { readonly press: 'Escape' | 'back' | 'link to another page' };
 
 type Action = Report | Press;
 
@@ -67,6 +67,7 @@ type Browser = {
   readonly reports: Subject<Report>;
   readonly escapes: Subject<void>;
   readonly steps: Subject<void>;
+  readonly departures: Subject<void>;
 };
 
 const report =
@@ -103,6 +104,8 @@ const act =
       report(browser)(action);
     } else if (action.press === 'Escape') {
       browser.escapes.next();
+    } else if (action.press === 'link to another page') {
+      browser.departures.next();
     } else {
       pressBack(browser);
     }
@@ -122,7 +125,8 @@ const visitOf = ({ actions = [] }: ClosingWorld): Visit => {
     left: [],
     reports: new Subject(),
     escapes: new Subject(),
-    steps: new Subject()
+    steps: new Subject(),
+    departures: new Subject()
   };
   closeWhatIsOpen({ entry: { add: addEntry(browser), leave: stepBack(browser) } })(browser).subscribe((element) =>
     report(browser)({ element, open: false })
@@ -141,6 +145,10 @@ When('the visitor presses Escape', function theVisitorPressesEscape(this: Closin
 
 When('the visitor presses the back button', function theVisitorPressesTheBackButton(this: ClosingWorld) {
   did(this, { press: 'back' });
+});
+
+When('the visitor goes to another page', function theVisitorGoesToAnotherPage(this: ClosingWorld) {
+  did(this, { press: 'link to another page' });
 });
 
 When(

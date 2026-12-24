@@ -28,14 +28,16 @@ type Marbles = {
   readonly reports?: string;
   readonly escapes?: string;
   readonly steps?: string;
+  readonly departures?: string;
 };
 
-const expectClosings = ({ reports = '', escapes = '', steps = '' }: Marbles, expected: string): void =>
+const expectClosings = ({ reports = '', escapes = '', steps = '', departures = '' }: Marbles, expected: string): void =>
   new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ hot, expectObservable }) => {
     const closings$ = closeWhatIsOpen({ entry: { add: () => EMPTY, leave: () => EMPTY } })({
       reports: hot(reports, REPORTS),
       escapes: hot(escapes),
-      steps: hot(steps)
+      steps: hot(steps),
+      departures: hot(departures)
     });
 
     expectObservable(closings$).toBe(expected, CLOSINGS);
@@ -106,6 +108,20 @@ describe('a step back in the history', () => {
 
   it('closes the element on top again after a step of the app', () => {
     expectClosings({ reports: 'stl', steps: '---x-x' }, '-----l');
+  });
+});
+
+describe('going to another page', () => {
+  it('closes the element on top', () => {
+    expectClosings({ reports: 'sa', departures: '--x' }, '--a');
+  });
+
+  it('closes nothing while nothing is open', () => {
+    expectClosings({ departures: 'x' }, '');
+  });
+
+  it('forgets what was open on the page left', () => {
+    expectClosings({ reports: 'sa', departures: '--x', escapes: '---x' }, '--a');
   });
 });
 

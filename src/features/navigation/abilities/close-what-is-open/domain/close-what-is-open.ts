@@ -66,12 +66,14 @@ type CloseWhatIsOpenInputs = {
   readonly reports: Observable<Report>;
   readonly escapes: Observable<unknown>;
   readonly steps: Observable<unknown>;
+  readonly departures: Observable<unknown>;
 };
 
 type Happening =
   | { readonly kind: 'reported'; readonly report: Report }
   | { readonly kind: 'escaped' }
-  | { readonly kind: 'stepped' };
+  | { readonly kind: 'stepped' }
+  | { readonly kind: 'departed' };
 
 type EntryChange = keyof HistoryEntry;
 
@@ -90,6 +92,8 @@ const NOTHING_OPEN: State = { open: [], entryAdded: false, leaving: false };
 const ESCAPED: Happening = { kind: 'escaped' };
 
 const STEPPED: Happening = { kind: 'stepped' };
+
+const DEPARTED: Happening = { kind: 'departed' };
 
 const reported = (report: Report): Happening => ({ kind: 'reported', report });
 
@@ -124,9 +128,14 @@ const afterStep = ({ open, leaving }: Kept): State => {
   return withEntryFor(state, without(open, state.closing));
 };
 
+const afterDeparture = (kept: Kept): State => ({ ...closingTop(kept), ...afterReport(kept, NOTHING_OPEN.open) });
+
 const next = ({ open, entryAdded, leaving }: State, happening: Happening): State => {
   if (happening.kind === 'reported') {
     return afterReport({ open, entryAdded, leaving }, openAfter(open, happening.report));
+  }
+  if (happening.kind === 'departed') {
+    return afterDeparture({ open, entryAdded, leaving });
   }
   return happening.kind === 'escaped' ? closingTop({ open, entryAdded, leaving }) : afterStep({ open, entryAdded, leaving });
 };
@@ -141,11 +150,13 @@ const applied =
 
 const closeWhatIsOpen =
   ({ entry }: CloseWhatIsOpenPorts) =>
-  ({ reports, escapes, steps }: CloseWhatIsOpenInputs): Observable<Closable> =>
-    merge(reports.pipe(map(reported)), escapes.pipe(map(() => ESCAPED)), steps.pipe(map(() => STEPPED))).pipe(
-      scan(next, NOTHING_OPEN),
-      concatMap(applied(entry))
-    );
+  ({ reports, escapes, steps, departures }: CloseWhatIsOpenInputs): Observable<Closable> =>
+    merge(
+      reports.pipe(map(reported)),
+      escapes.pipe(map(() => ESCAPED)),
+      steps.pipe(map(() => STEPPED)),
+      departures.pipe(map(() => DEPARTED))
+    ).pipe(scan(next, NOTHING_OPEN), concatMap(applied(entry)));
 
 const anythingOpen = (reports: Observable<Report>): Observable<boolean> =>
   reports.pipe(

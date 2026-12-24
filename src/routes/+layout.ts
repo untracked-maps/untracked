@@ -1,4 +1,4 @@
-import { BehaviorSubject, defer, filter, merge, NEVER, type Observable, of, Subject, share, switchMap } from 'rxjs';
+import { BehaviorSubject, defer, filter, merge, NEVER, type Observable, of, Subject, share, switchMap, take } from 'rxjs';
 import { INSTALL_OFFER } from '#configuration/installation';
 import { THEME_STORAGE_KEY } from '#configuration/theme';
 import {
@@ -154,13 +154,17 @@ type Closing = {
   readonly closings: Observable<Closable>;
   readonly steps: Observable<unknown>;
   readonly openings: Observable<Closable>;
+  readonly leaveFor: (page: URL) => void;
   readonly anythingOpen: Observable<boolean>;
 };
 
 const addHistoryEntry = (): Promise<void> => goto(location.href, { shallow: true });
 
+const goTo = (page: URL): Promise<void> => goto(page, { replace: page.href === location.href });
+
 const closingInThisBrowser = (): Closing => {
   const reports = new Subject<Report>();
+  const departures = new Subject<void>();
   const isAnythingOpen = new BehaviorSubject(false);
   anythingOpen(reports).subscribe(isAnythingOpen);
   const opened = new Subject<Closable>();
@@ -169,7 +173,8 @@ const closingInThisBrowser = (): Closing => {
   const closings = closeWhatIsOpen({ entry: historyEntry(addHistoryEntry, history) })({
     reports,
     escapes: escapePresses(globalThis),
-    steps
+    steps,
+    departures
   }).pipe(share());
   return {
     of: (element) => ({
@@ -179,6 +184,10 @@ const closingInThisBrowser = (): Closing => {
     closings,
     steps,
     openings: opened,
+    leaveFor: (page): void => {
+      steps.pipe(take(1)).subscribe(() => goTo(page));
+      departures.next();
+    },
     anythingOpen: isAnythingOpen
   };
 };
@@ -188,6 +197,7 @@ const closingWhilePrerendering: Closing = {
   closings: NEVER,
   steps: NEVER,
   openings: NEVER,
+  leaveFor: () => undefined,
   anythingOpen: of(false)
 };
 

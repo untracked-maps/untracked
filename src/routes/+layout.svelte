@@ -10,6 +10,7 @@
   import { whenOnline } from '#libraries/network/when-online';
   import { APP_STARTED } from '#libraries/start-recovery/start-recovery';
   import { browser, version } from '$app/env';
+  import { beforeNavigate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';
@@ -46,6 +47,13 @@
       aboutOpen.next(open);
     },
     closings: merge(aboutClosing.closings, aboutLeft)
+  });
+
+  beforeNavigate(({ willUnload, type, to, cancel }) => {
+    if (aboutOpen.getValue() && type === 'link' && !willUnload && to !== null) {
+      cancel();
+      data.closing.leaveFor(to.url);
+    }
   });
 
   const placesDate = dateThePlaces({

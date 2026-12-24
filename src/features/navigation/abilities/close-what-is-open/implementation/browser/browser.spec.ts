@@ -1,4 +1,4 @@
-import { EMPTY, lastValueFrom } from 'rxjs';
+import { EMPTY, firstValueFrom, lastValueFrom, takeUntil, tap, timer, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { escapePresses } from './escape-presses';
 import { historyEntry } from './history-entry';
@@ -19,15 +19,26 @@ const pressesOf = (events: readonly Event[]): number => {
   return presses.length;
 };
 
-const stepsOf = (events: readonly Event[]): number => {
-  const steps: unknown[] = [];
+const stepsOf = async (events: readonly Event[]): Promise<number> => {
   const target = new EventTarget();
-  const subscription = historySteps(target).subscribe((step) => {
-    steps.push(step);
-  });
+  const steps = lastValueFrom(historySteps(target).pipe(takeUntil(timer(10)), toArray()));
   events.map((event) => target.dispatchEvent(event));
-  subscription.unsubscribe();
-  return steps.length;
+  return (await steps).length;
+};
+
+const listenersInOrder = async (): Promise<readonly string[]> => {
+  const order: string[] = [];
+  const target = new EventTarget();
+  const told = (): void => {
+    order.push('app');
+  };
+  const step = firstValueFrom(historySteps(target).pipe(tap(told)));
+  target.addEventListener('popstate', () => {
+    order.push('router');
+  });
+  target.dispatchEvent(historyStep({}));
+  await step;
+  return order;
 };
 
 const callsOf = async (change: 'add' | 'leave' | 'none'): Promise<readonly string[]> => {
@@ -62,16 +73,20 @@ describe('presses of the Escape key', () => {
 });
 
 describe('history steps', () => {
-  it('tell each step to an entry the app knows', () => {
-    expect(stepsOf([historyStep({}), historyStep({})])).toBe(2);
+  it('tell each step to an entry the app knows', async () => {
+    expect(await stepsOf([historyStep({}), historyStep({})])).toBe(2);
   });
 
-  it('ignore an address typed or pasted, which comes without a state', () => {
-    expect(stepsOf([historyStep(null)])).toBe(0);
+  it('ignore an address typed or pasted, which comes without a state', async () => {
+    expect(await stepsOf([historyStep(null)])).toBe(0);
   });
 
-  it('ignore what is not a step in the history', () => {
-    expect(stepsOf([new Event('popstate')])).toBe(0);
+  it('ignore what is not a step in the history', async () => {
+    expect(await stepsOf([new Event('popstate')])).toBe(0);
+  });
+
+  it('are told once the router, which listens after the app, knows where it is', async () => {
+    expect(await listenersInOrder()).toEqual(['router', 'app']);
   });
 });
 
