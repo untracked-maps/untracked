@@ -52,6 +52,15 @@
 - When the visitor publishes their review
 - Then the service keeps a review of 1000 characters, signed with 40, with 4 photos
 
+## Rule: A review holds each photo once
+
+### Scenario: The same photo added twice
+
+- Given the visitor rates the place 5 stars
+- And the visitor adds the same photo 2 times
+- When the visitor publishes their review
+- Then the service keeps a review with 1 photo
+
 ## Rule: A review is dated the day it is published
 
 ### Scenario: A review published on 17 December 2026

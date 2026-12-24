@@ -98,7 +98,7 @@ const shownWith =
     published: datePublished,
     ...(reviewBody === undefined ? {} : { text: reviewBody }),
     ...(author === undefined ? {} : { author: author.name }),
-    photos: image?.filter((path) => photo.test(path)) ?? []
+    photos: [...new Set(image?.filter((path) => photo.test(path)))]
   });
 
 const invitationOf = (reviewed: boolean, near: boolean): Invitation => {

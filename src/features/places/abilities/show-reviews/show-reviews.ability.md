@@ -99,6 +99,19 @@
 - Then its rating is 4 out of 5 reviews
 - And the visitor's review is rated 3
 
+## Rule: A review shows each of its photos once
+
+### Scenario: The visitor's review was kept with the same photo twice
+
+- Given a place whose reviews average 5 out of 1 review
+- And the visitor's review rated 5, published 2026-12-17
+- And the visitor's review holds the photos
+  | data:image/jpeg;base64,/9j/4AAQ |
+  | data:image/jpeg;base64,/9j/4AAQ |
+- When the visitor opens its reviews
+- Then the visitor's review shows the photos
+  | data:image/jpeg;base64,/9j/4AAQ |
+
 ## Rule: A place the visitor has not reviewed invites a review, once
 
 > Within 100 m of the place, the visitor is invited on the spot; farther,

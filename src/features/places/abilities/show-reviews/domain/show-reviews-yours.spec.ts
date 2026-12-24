@@ -57,6 +57,10 @@ describe("the visitor's own review", () => {
     const view = await viewAt(reviewedOf(2, { ...YOURS, image: [path] }));
     expect(view.status === 'rated' ? view.yours?.photos : ['none']).toEqual([]);
   });
+  it('shows a photo kept twice once', async () => {
+    const view = await viewAt(reviewedOf(2, { ...YOURS, image: [PHOTO, PHOTO] }));
+    expect(view.status === 'rated' ? view.yours?.photos : []).toEqual([PHOTO]);
+  });
   it('keeps no photo of the visitor among the other reviews', async () => {
     const view = await viewAt({ ...reviewedOf(1), review: [{ ...YOURS, image: [PHOTO] }] });
     expect(view.status === 'rated' ? view.reviews.flatMap(({ photos }) => photos) : ['none']).toEqual([]);

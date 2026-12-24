@@ -68,6 +68,13 @@ Given(/^the visitor adds (?<count>\d+) photos$/u, function theVisitorAddsPhotos(
   this.draft = { ...draftOf(this), photos: Array.from({ length: Number(count) }, (_, index) => `${PHOTO}${index}`) };
 });
 
+Given(
+  /^the visitor adds the same photo (?<count>\d+) times$/u,
+  function theVisitorAddsTheSame(this: ReviewWorld, count: string) {
+    this.draft = { ...draftOf(this), photos: Array.from({ length: Number(count) }, () => PHOTO) };
+  }
+);
+
 Given(/^the day is (?<day>\S+)$/u, function theDayIs(this: ReviewWorld, day: string) {
   this.today = day;
 });
@@ -128,6 +135,13 @@ Then(
       [this.kept?.reviewBody?.length, this.kept?.author?.name.length, this.kept?.image?.length],
       [Number(text), Number(name), Number(photos)]
     );
+  }
+);
+
+Then(
+  /^the service keeps a review with (?<photos>\d+) photo$/u,
+  function theServiceKeepsPhotos(this: ReviewWorld, photos: string) {
+    assert.equal(this.kept?.image?.length, Number(photos));
   }
 );
 
