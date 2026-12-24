@@ -1,3 +1,9 @@
+## [1.108.6](https://github.com/untracked-maps/untracked/compare/v1.108.5...v1.108.6) (2026-12-24)
+
+### Bug Fixes
+
+* keep a photo added twice to a review only once ([#622](https://github.com/untracked-maps/untracked/issues/622)) ([ff9cd78](https://github.com/untracked-maps/untracked/commit/ff9cd785ba2fb82ba50905c9b596613c27b80e41)), closes [#582](https://github.com/untracked-maps/untracked/issues/582)
+
 ## [1.108.5](https://github.com/untracked-maps/untracked/compare/v1.108.4...v1.108.5) (2026-12-24)
 
 ### Bug Fixes
