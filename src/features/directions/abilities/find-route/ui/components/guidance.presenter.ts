@@ -6,6 +6,7 @@ import { type Manoeuvre, manoeuvresOf } from '../../domain/manoeuvres';
 import type { Rerouting } from '../../domain/rerouting';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { lengthText, nameOf } from './directions.presenter';
+import { headingAt } from './guidance-heading.presenter';
 import { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf } from './guidance-legs.presenter';
 import { clockText } from './trip-time.presenter';
 
@@ -63,16 +64,6 @@ type GuidanceView = {
 const NOW_UNDER_METRES = 30;
 
 const ZOOMS: Readonly<Record<Mode, number>> = { walk: 17.6, bike: 17, transit: 16.5, car: 16.3 };
-
-const DEGREES_PER_HALF_TURN = 180;
-
-const headingOf = (from: Coordinates, to: Coordinates): number =>
-  (Math.atan2(
-    (to.longitude - from.longitude) * Math.cos((from.latitude * Math.PI) / DEGREES_PER_HALF_TURN),
-    to.latitude - from.latitude
-  ) *
-    DEGREES_PER_HALF_TURN) /
-  Math.PI;
 
 type Worded = Manoeuvre & { readonly instruction: string };
 
@@ -172,7 +163,7 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     mode,
     rented: route.legs.some(({ rental }) => rental !== undefined),
     steps: manoeuvres.map(lineOf(words, clock, current)),
-    follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingOf(shown.from, shown.at), zoom: ZOOMS[mode] },
+    follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingAt(manoeuvres, shown), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
     duration: durationIn(minutesOf(route), words),
     distance: lengthText(route.distance, clock.locale)

@@ -56,6 +56,12 @@ const viewAt = (current: number, route: Itinerary = ROUTE): ReturnType<typeof gu
 
 const saidAt = (current: number): string | undefined => spokenOf(routed(current), guidanceWords, CLOCK)?.sentence;
 
+describe('the map of a Vélib’ route', () => {
+  it('turns the map the way of the ride where the Vélib’ is taken', () => {
+    expect(viewAt(1)?.follow.heading).toBeCloseTo(90, 1);
+  });
+});
+
 describe('the panel of a Vélib’ route', () => {
   it('walks to the station first', () => {
     expect(viewAt(0)?.panel.instruction).toBe(words.walkToStation('Lilas'));
