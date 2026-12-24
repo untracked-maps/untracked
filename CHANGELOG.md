@@ -1,3 +1,10 @@
+## [1.108.8](https://github.com/untracked-maps/untracked/compare/v1.108.7...v1.108.8) (2026-12-24)
+
+### Bug Fixes
+
+* keep what another tab saved in the lists and the shortcuts ([#624](https://github.com/untracked-maps/untracked/issues/624)) ([b12bdbc](https://github.com/untracked-maps/untracked/commit/b12bdbc674923c25b8b0472776b482c9ff396b89)), closes [#537](https://github.com/untracked-maps/untracked/issues/537)
+* restore a backup even when a place it names no longer exists ([#625](https://github.com/untracked-maps/untracked/issues/625)) ([024e3a2](https://github.com/untracked-maps/untracked/commit/024e3a24f8bafcbdac5632153b786755dc3eddf1)), closes [#325](https://github.com/untracked-maps/untracked/issues/325) [#539](https://github.com/untracked-maps/untracked/issues/539) [#624](https://github.com/untracked-maps/untracked/issues/624) [#624](https://github.com/untracked-maps/untracked/issues/624)
+
 ## [1.108.7](https://github.com/untracked-maps/untracked/compare/v1.108.6...v1.108.7) (2026-12-24)
 
 ### Bug Fixes
