@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Given, Then, When, type World } from '@cucumber/cucumber';
-import { firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { firstValueFrom, lastValueFrom, map, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { linkInUrl, linkKept } from './domain/followed-link';
 import { keepViewInUrl, viewInUrl } from './domain/keep-view-in-url';
@@ -28,13 +28,20 @@ When('the visitor follows the link', async function theVisitorFollowsTheLink(thi
   this.followed = await firstValueFrom(linkInUrl({ readFragment: () => of(this.hash) })(), { defaultValue: undefined });
 });
 
-const linkFollowedThen = (closing: string, view: MapView): readonly string[] => {
+const LINK = 'map=17/48.8606/2.3376&place=paris-0001';
+
+type Followed = { readonly view: MapView; readonly link?: string; readonly closing?: string; readonly trip?: string };
+
+const linkFollowedThen = ({ view, link = LINK, closing = '', trip = '' }: Followed): readonly string[] => {
   const written: string[] = [];
   new TestScheduler(() => undefined).run(({ cold, hot }) => {
     keepViewInUrl({ writeFragment: (fragment) => of(fragment) })(
       hot('v', { v: view }),
       hot(''),
-      linkKept(cold('(l|)', { l: { kind: 'place', id: 'paris-0001' } }), hot(`t ${closing}`, { t: true, f: false }))
+      linkKept(cold('(l|)', { l: { kind: 'place', id: 'paris-0001' } }), hot(`t ${closing}`, { t: true, f: false })).pipe(
+        map((kept: boolean) => (kept ? link : undefined))
+      ),
+      hot('n 1s t 1s n', { n: '', t: trip })
     ).subscribe((fragment) => {
       written.push(fragment);
     });
@@ -45,14 +52,21 @@ const linkFollowedThen = (closing: string, view: MapView): readonly string[] => 
 When(
   'the visitor follows a link to a place, its sheet opens and the map moves to zoom level {float} on {float}, {float}',
   function theVisitorFollowsLinkAndMoves(this: UrlWorld, zoom: number, latitude: number, longitude: number) {
-    this.writtenHashes = linkFollowedThen('', { center: { longitude, latitude }, zoom });
+    this.writtenHashes = linkFollowedThen({ view: { center: { longitude, latitude }, zoom } });
   }
 );
 
 When(
   'the visitor follows a link to a place, its sheet opens and the map moves to zoom level {float} on {float}, {float}, then the sheet closes',
   function theVisitorFollowsLinkMovesAndCloses(this: UrlWorld, zoom: number, latitude: number, longitude: number) {
-    this.writtenHashes = linkFollowedThen('1s f', { center: { longitude, latitude }, zoom });
+    this.writtenHashes = linkFollowedThen({ view: { center: { longitude, latitude }, zoom }, closing: '1s f' });
+  }
+);
+
+When(
+  'the visitor follows the link {string}, asks for the trip {string}, then closes it',
+  function theVisitorFollowsLinkAndClosesTheTrip(this: UrlWorld, link: string, trip: string) {
+    this.writtenHashes = linkFollowedThen({ view: { center: { longitude: 2.3376, latitude: 48.8606 }, zoom: 17 }, link, trip });
   }
 );
 
@@ -150,4 +164,8 @@ Then('the URL hash is not written', function theUrlHashIsNotWritten(this: UrlWor
 
 Then('the URL hash is written as {string}', function theUrlHashIsWrittenAs(this: UrlWorld, hash: string) {
   assert.deepEqual(this.writtenHashes, [hash]);
+});
+
+Then('the URL hash ends as {string}', function theUrlHashEndsAs(this: UrlWorld, hash: string) {
+  assert.equal(this.writtenHashes.at(-1), hash);
 });

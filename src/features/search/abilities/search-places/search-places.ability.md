@@ -424,6 +424,32 @@
 - When the visitor enters "xyzzy"
 - Then nothing happens on Enter
 
+## Rule: Enter takes the first place found when the visitor chooses an end of a trip
+
+### Background:
+
+- Given these places to search
+  | name               | longitude | latitude |
+  | ------------------ | --------- | -------- |
+  | Boulangerie Garcia | 2.36      | 48.85    |
+  | Boulangerie Garcia | 2.44      | 48.90    |
+  | Musée d'Orsay      | 2.3266    | 48.86    |
+
+### Scenario: Several places bear the name
+
+- When the visitor takes the first place for "boulangerie garcia"
+- Then "Boulangerie Garcia" at longitude 2.36 is taken
+
+### Scenario: The visitor presses Enter before the places are found
+
+- When the visitor types "musee dorsay" and takes the first place at once
+- Then "Musée d'Orsay" at longitude 2.3266 is taken
+
+### Scenario: No place is found
+
+- When the visitor takes the first place for "xyzzy"
+- Then no place is taken
+
 ## Rule: The visitor knows how the search goes
 
 ### Background:

@@ -136,3 +136,8 @@
 
 - When the visitor follows a link to a place, its sheet opens and the map moves to zoom level 16 on 48.8606, 2.3376, then the sheet closes
 - Then the URL hash is written as "map=16/48.8606/2.3376"
+
+### Scenario: The visitor closes the directions opened from the sheet of the link
+
+- When the visitor follows the link "map=17/48.8606/2.3376&place=paris-0001", asks for the trip "from=position", then closes it
+- Then the URL hash ends as "map=17/48.8606/2.3376&place=paris-0001"

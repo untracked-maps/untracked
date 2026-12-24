@@ -90,6 +90,17 @@ describe('inspected spot overlay, on the map', () => {
     await expect.element(spotMark()).not.toBeInTheDocument();
   });
 
+  it('gives way to the ends of the route during directions', async () => {
+    const main = document.body.appendChild(document.createElement('main'));
+    main.innerHTML = '<section data-directing></section>';
+    onTestFinished(() => main.remove());
+    const map = mapCentredOn(CENTRE.longitude);
+    listening(inspectedSpotOverlay(new BehaviorSubject<InspectedSpot>(RIVOLI), NO_ACTION)(map));
+    main.append(map.getContainer());
+
+    await expect.element(page.getByRole('img', { name: 'Selected spot', includeHidden: true })).not.toBeVisible();
+  });
+
   it('gives the focus back to the map once the spot is dismissed', () => {
     const spot = new BehaviorSubject<InspectedSpot>(RIVOLI);
     const map = mapCentredOn(CENTRE.longitude);

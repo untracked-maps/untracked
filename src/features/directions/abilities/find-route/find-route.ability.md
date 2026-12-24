@@ -657,7 +657,7 @@
   | lines | warning |
   | M 22 | |
 
-## Rule: A ride tells where to enter, where to board and where to leave, when the service knows, and a short transfer stays in the station
+## Rule: A ride tells where to enter, where to board and where to leave, when the service knows, and a short transfer stays in the station unless the visitor stops on the way
 
 ### Scenario: A ride tells its best entrance, the car where to board and its best exit
 
@@ -690,6 +690,24 @@
   | line | entrance | exit | car | stays |
   | M 21 | 1 | | 5 of 5 | yes |
   | M 22 | | 3 · Mail des Sorbiers | 1 of 5 | no |
+
+### Scenario: A stop between two rides leaves the station
+
+- Given the visitor last chose the "transit"
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the routes by transit are:
+  | leaves | minutes | lines | transfer |
+  | 1 | 30 | M 21 > M 22 | 9 |
+- And the service gives these stations:
+  | line | entrance | exit | car | cars |
+  | M 21 | 1 | 4 | 5 | 5 |
+  | M 22 | 2 | 3 | 1 | 5 |
+- When the visitor asks for directions to "Boulangerie Lune" at longitude 2.36 and latitude 48.86
+- And the visitor chooses to stop at "Gare" at longitude 2.3734 and latitude 48.8443
+- Then the rides tell their stations:
+  | line | entrance | exit | car | stays |
+  | M 21 | 1 | 4 | 5 of 5 | no |
+  | M 22 | 2 | 3 | 1 of 5 | no |
 
 ### Scenario: A transfer of ten minutes of walk or more leaves the station
 

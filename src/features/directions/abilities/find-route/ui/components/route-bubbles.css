@@ -42,3 +42,48 @@
   border-radius: 2px;
   box-shadow: var(--shadow-float);
 }
+
+.route-start,
+.route-position {
+  box-sizing: border-box;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  pointer-events: none;
+  background: rgb(255 255 255);
+  border: 4px solid rgb(31 32 35);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(255 255 255);
+}
+
+.route-position {
+  background: var(--position);
+  border: 2.5px solid rgb(255 255 255);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+.route-arrival {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 2.25rem;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 30%));
+}
+
+.route-arrival::before {
+  box-sizing: border-box;
+  grid-area: 1 / 1;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  content: "";
+  background: radial-gradient(circle, rgb(255 255 255) 5px, rgb(217 58 47) 5.5px);
+  border: 2px solid rgb(255 255 255);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+main:has([data-guiding]) .route-start,
+main:has([data-guiding], [data-own-position]) .route-position {
+  visibility: hidden;
+}

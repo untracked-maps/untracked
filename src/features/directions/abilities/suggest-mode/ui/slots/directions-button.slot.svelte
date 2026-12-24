@@ -1,6 +1,7 @@
 <script lang="ts">
-  import type { Observable } from 'rxjs';
+  import { NEVER, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
+  import { followed } from '#libraries/design/closable';
   import '#libraries/design/sheet-action.css';
   import '#libraries/design/tokens.css';
   import type { Mode } from '../../../../domain/mode';
@@ -11,9 +12,10 @@
   type Props = {
     readonly suggestion: Observable<Suggestion>;
     readonly onOpen: (mode: Mode | undefined) => void;
+    readonly focusings?: Observable<unknown>;
   };
 
-  const { suggestion, onOpen }: Props = $props();
+  const { suggestion, onOpen, focusings = NEVER }: Props = $props();
 
   const byMode: Readonly<Record<Mode, () => string>> = {
     walk: m.directions_by_walk,
@@ -31,10 +33,18 @@
     openBy: (by, duration) => m.directions_open_by({ mode: by, temps: duration })
   };
 
+  const focused = (button: HTMLElement): void => button.focus();
+
   const text = $derived(buttonTextOf($suggestion, words));
 </script>
 
-<button type="button" class="sheet-action" aria-label={text.name} onclick={(): void => onOpen(text.mode)}>
+<button
+  type="button"
+  class="sheet-action"
+  aria-label={text.name}
+  onclick={(): void => onOpen(text.mode)}
+  {@attach followed(focusings, focused)}
+>
   {#if text.mode === undefined}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M12 2.8 21.2 12 12 21.2 2.8 12z" />

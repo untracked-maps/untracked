@@ -7,6 +7,7 @@ import type { Directions } from '../../domain/find-route';
 import type { Itinerary, LineKind, RentalStation } from '../../domain/itinerary';
 import type { WithoutRental } from '../../domain/route-choice';
 import type { Trip, TripTime } from '../../domain/trip';
+import type { FocusAsked } from '../components/focus-asked';
 import DirectionsSheet from './directions-sheet.slot.svelte';
 
 const LUNE = { longitude: 2.36, latitude: 48.86 };
@@ -899,5 +900,19 @@ export const AsksTheRoutesAgainLeavingNow: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(refreshes).toEqual([undefined]);
+  }
+};
+
+export const TakesTheFocusBackOnGoOnceTheGuidanceEnds: Story = {
+  args: { directions: of({ ...routed('walk'), guidance: { kind: 'ready' } }), focusings: of<FocusAsked>('go') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Go' })).toHaveFocus();
+  }
+};
+
+export const TakesTheFocusBackOnTheStopToAddOnceLeft: Story = {
+  args: { focusings: of<FocusAsked>('via') },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Add a stop' })).toHaveFocus();
   }
 };

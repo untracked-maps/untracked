@@ -67,6 +67,12 @@ const bar = (): HTMLElement => screen.getByRole('region', { name: 'Guidance opti
 
 const grip = (): HTMLElement => screen.getByRole('button', { name: 'Guidance options' });
 
+export const TakesTheFocusOnTheNextStepWhenItOpens: Story = {
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Next step' })).toHaveFocus();
+  }
+};
+
 export const ShowsTheNextTurn: Story = {
   play: async () => {
     await expect(panel()).toHaveTextContent('350 m Turn left');

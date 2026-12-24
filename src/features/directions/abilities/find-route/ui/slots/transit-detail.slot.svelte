@@ -247,7 +247,8 @@
 
   .framing {
     min-block-size: 2.75rem;
-    padding: 0;
+    padding-block: 0.6875rem;
+    padding-inline: 0;
     margin-block: -0.6875rem;
     font: inherit;
     color: inherit;

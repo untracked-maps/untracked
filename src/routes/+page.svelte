@@ -50,6 +50,7 @@
   import { fragmentOfTrip, tripOfFragment } from '#features/directions/abilities/find-route/domain/trip-fragment';
   import { lazyPlan } from '#features/directions/abilities/find-route/implementation/lazy/lazy-plan';
   import { routePointsOf, tripOf } from '#features/directions/abilities/find-route/ui/components/directions.presenter';
+  import type { FocusAsked } from '#features/directions/abilities/find-route/ui/components/focus-asked';
   import type { Follow } from '#features/directions/abilities/find-route/ui/components/guidance.presenter';
   import { OTHER_ROUTE_LAYER, routeClaims } from '#features/directions/abilities/find-route/ui/components/other-route-at';
   import { routeBubblesOverlay } from '#features/directions/abilities/find-route/ui/components/route-bubbles-overlay';
@@ -298,6 +299,8 @@
   };
 
   const connection = browser ? tellConnection({ online: () => onlineIn(globalThis) })() : NEVER;
+
+  const FOCUS_WAIT_MILLIS = 2000;
 
   const CONNECTION_TEXTS = { lost: m.connection_lost, restored: m.connection_restored } as const;
 
@@ -634,6 +637,8 @@
   const listsReceived = new BehaviorSubject<SharedList | undefined>(undefined);
 
   const transferReceived = new BehaviorSubject<TransferShown | undefined>(undefined);
+
+  const linkFollowed = browser ? location.hash.slice(1) : '';
 
   const listLinkKept = new BehaviorSubject(listLinked);
 
@@ -1135,9 +1140,13 @@
 
   const fieldOpenings = new Subject<boolean>();
 
+  const isFocusLost = (): boolean => document.activeElement === document.body;
+
   const fieldWakes = new Subject<void>();
 
   const fieldQueries = new Subject<string>();
+
+  const fieldEntries = new Subject<string>();
 
   const keptMode = (): Observable<Mode | undefined> =>
     data.directionsMode.kept().pipe(map((kept) => (kept === 'none' ? undefined : kept)));
@@ -1217,6 +1226,17 @@
     distinctUntilChanged()
   );
 
+  const directionsLeft: Observable<unknown> = directing.pipe(
+    pairwise(),
+    filter(([was, is]) => was && !is),
+    delay(0),
+    filter(isFocusLost)
+  );
+
+  const openPlaceOnMap: Observable<string | undefined> = $derived(
+    combineLatest([openPlaceId, directing]).pipe(map(([id, on]) => (on ? undefined : id)))
+  );
+
   $effect(() => {
     const subscription = routing
       .pipe(map((shown) => shown.kind !== 'closed' && shown.mode === 'bike'))
@@ -1246,7 +1266,13 @@
   const kindOnMap = $derived(searchOnMap(kindSearch, directing));
 
   const fieldSearch = $derived(
-    searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
+    searchPlaces(data.search)({
+      wake: fieldWakes,
+      query: fieldQueries,
+      taking: fieldEntries,
+      mapView: views,
+      saved: myPlacesSearched
+    })
   );
 
   type Destined = {
@@ -1344,6 +1370,12 @@
       fieldEdits.next(undefined);
     };
 
+  const firstChosen: Observable<unknown> = $derived(
+    fieldEdits.pipe(
+      switchMap((field) => (field === undefined ? NEVER : fieldSearch.taken.pipe(take(1), tap(chooseFound(field)))))
+    )
+  );
+
   const chooseOwnPosition = (field: Field) => (): void => {
     endChoices.next({ field, end: { kind: 'position' } });
     fieldEdits.next(undefined);
@@ -1388,6 +1420,40 @@
   const fieldFocused: Observable<unknown> = fieldEdits.pipe(
     filter((field) => field !== undefined),
     delay(0)
+  );
+
+  const fieldLeft: Observable<Field> = fieldEdits.pipe(
+    pairwise(),
+    filter(([, field]) => field === undefined),
+    map(([field]) => field),
+    filter((field) => field !== undefined)
+  );
+
+  const focusAsked = new ReplaySubject<FocusAsked>(1, FOCUS_WAIT_MILLIS);
+
+  const focusesAsked: Observable<unknown> = merge(
+    tripRequests.pipe(
+      pairwise(),
+      filter(([, trip]) => trip !== undefined),
+      map((): FocusAsked => 'back')
+    ),
+    fieldLeft,
+    guiding.pipe(
+      pairwise(),
+      filter(([was, is]) => was && !is),
+      map((): FocusAsked => 'go')
+    ),
+    routing.pipe(
+      map((shown) => shown.kind === 'routed' && shown.guidance?.kind === 'missed'),
+      distinctUntilChanged(),
+      filter(Boolean),
+      map((): FocusAsked => 'go')
+    )
+  ).pipe(tap((asked) => focusAsked.next(asked)));
+
+  const directionsFocused: Observable<FocusAsked> = focusAsked.pipe(
+    delay(0),
+    filter((asked) => asked === 'back' || isFocusLost())
   );
 
   const routesOnMap = routing.pipe(
@@ -1537,10 +1603,12 @@
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
         views,
         data.closing.steps,
-        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => place || list)),
+        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
         tripInUrl
       ),
+      focusesAsked,
       fieldClosed,
+      firstChosen,
       spotsChosen,
       placesChosen,
       startAsked,
@@ -2375,6 +2443,7 @@
           onSwap={(): void => tripSwaps.next()}
           onRemoveStop={(): void => stopRemovals.next()}
           onClose={closeDirections}
+          focusings={directionsFocused}
         >
           {#snippet editor(field)}
             <SearchPlaces
@@ -2383,6 +2452,7 @@
               onWake={(): void => fieldWakes.next()}
               onQuery={(query): void => fieldQueries.next(query)}
               onChoose={chooseFound(field)}
+              onEnter={(text): void => fieldEntries.next(text)}
               ready={browser}
               onOpen={(open): void => fieldOpenings.next(open)}
               closings={data.closing.of('directions field').closings}
@@ -2418,6 +2488,7 @@
       <SearchPlaces
         state={placeSearch.states}
         onEnter={enter}
+        onShowPlaces={enter}
         leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')), shortcutChosen)}
         onWake={wakeSearch}
         onQuery={searchFor}
@@ -2610,6 +2681,7 @@
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}
           closings={data.closing.of('directions').closings}
+          focusings={directionsFocused}
         />
       {/await}
     {/if}
@@ -2784,7 +2856,11 @@
         {#await whenOnline(
           () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={shownSuggestionTo(place.coordinates)} onOpen={openDirections(reviewable(place))} />
+          <DirectionsButton
+            suggestion={shownSuggestionTo(place.coordinates)}
+            onOpen={openDirections(reviewable(place))}
+            focusings={directionsLeft}
+          />
         {/await}
       {/snippet}
       {#snippet saved(place: SavedPlace)}
@@ -2823,7 +2899,11 @@
         {#await whenOnline(
           () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
         ) then { default: DirectionsButton }}
-          <DirectionsButton suggestion={shownSuggestionTo(destination.coordinates)} onOpen={openDirections(destination)} />
+          <DirectionsButton
+            suggestion={shownSuggestionTo(destination.coordinates)}
+            onOpen={openDirections(destination)}
+            focusings={directionsLeft}
+          />
         {/await}
       {/snippet}
     </SpotCard>
@@ -2863,7 +2943,7 @@
         kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
           places: drawnOnMap,
-          open: openPlaceId,
+          open: openPlaceOnMap,
           palette: data.theme.colourScheme,
           looks: [REVIEWED_LOOK]
         }),

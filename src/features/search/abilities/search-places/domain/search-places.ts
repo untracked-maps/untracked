@@ -29,6 +29,7 @@ import { type Entered, isPlace } from './entered-search';
 import type { AskOnline } from './online-answers';
 import { type Ready, readyOf } from './ready-with-mine';
 import type { FindPlaces, Index, IndexMine, Mine, SavedPlace, SearchState, Told } from './search-state';
+import { takenOn } from './taken-on';
 
 type IndexPlaces = (places: readonly Place[]) => Observable<FindPlaces>;
 
@@ -49,6 +50,7 @@ type SearchPlacesInputs = {
   readonly query: Observable<string>;
   readonly mapView: Observable<{ readonly center: Coordinates }>;
   readonly entered?: Observable<string>;
+  readonly taking?: Observable<string>;
   readonly category?: Observable<RowKey | undefined>;
   readonly where?: Observable<Where | undefined>;
   readonly saved?: Observable<readonly SavedPlace[]>;
@@ -57,6 +59,7 @@ type SearchPlacesInputs = {
 type SearchPlaces = {
   readonly states: Observable<SearchState>;
   readonly entered: Observable<Entered>;
+  readonly taken: Observable<Found>;
 };
 
 const SHORTEST_QUERY = 2;
@@ -163,10 +166,12 @@ const isSearched = (typed: string): boolean => typed.length >= SHORTEST_QUERY;
 const onlineOf = (loadOnline: LoadOnline | undefined): Observable<AskOnline> | undefined =>
   loadOnline === undefined ? undefined : defer(loadOnline).pipe(take(1), shareReplay(1));
 
+const NOT_GIVEN = { entered: of(), taking: of(), category: of(undefined), where: of(undefined), saved: of([]) };
+
 const searchPlaces =
   (ports: SearchPlacesPorts) =>
   (inputs: SearchPlacesInputs): SearchPlaces => {
-    const { wake, query, mapView, entered = of(), category = of(undefined), where = of(undefined), saved = of([]) } = inputs;
+    const { wake, query, mapView, entered, taking, category, where, saved } = { ...NOT_GIVEN, ...inputs };
     const index$ = indexOnWake(ports, wake);
     const ready$ = readyOf(index$, saved, ports.indexMine).pipe(shareReplay(1));
     const reference$ = referenceOf(mapView);
@@ -182,7 +187,8 @@ const searchPlaces =
     const told$ = merge(index$.pipe(ignoreElements()), states$).pipe(shareReplay({ bufferSize: 1, refCount: true }));
     return {
       states: told$,
-      entered: enteredOn(index$, [category$, reference$, where$, told$], isSearched)(entered)
+      entered: enteredOn(index$, [category$, reference$, where$, told$], isSearched)(entered),
+      taken: takenOn(told$)(taking)
     };
   };
 

@@ -5,6 +5,10 @@
   block-size: 44px;
 }
 
+main:has([data-directing], [data-guiding]) .open-place-mark {
+  visibility: hidden;
+}
+
 .open-place-mark svg {
   display: block;
   overflow: visible;

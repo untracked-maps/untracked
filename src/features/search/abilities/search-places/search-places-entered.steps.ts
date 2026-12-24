@@ -19,6 +19,7 @@ type EnteredWorld = World & {
   category?: CategoryKey;
   where?: Where;
   entered: readonly Entered[];
+  taken: readonly Found[];
   searchOnline?: SearchOnline;
 };
 
@@ -28,30 +29,44 @@ const KEYS: ReadonlySet<string> = new Set(ROW_KEYS.filter((key) => key !== MY_PL
 
 const isCategoryKey = (key: string): key is CategoryKey => KEYS.has(key);
 
+type SearchPlaces = ReturnType<ReturnType<typeof searchPlaces>>;
+
+type Cold = Parameters<Parameters<TestScheduler['run']>[0]>[0]['cold'];
+
+const searchOf = (world: EnteredWorld, pressed: string, query: string, cold: Cold): SearchPlaces => {
+  const { searchOnline } = world;
+  return searchPlaces({
+    loadPlaces: world.loadPlaces,
+    indexPlaces: () => of(world.findPlaces),
+    loadBearing: () => of(bearsEveryWord),
+    ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => true })) })
+  })({
+    wake: of(undefined),
+    query: cold('-q', { q: query }),
+    mapView: world.mapView ?? NEVER,
+    entered: cold(pressed, { e: query }),
+    taking: cold(pressed, { e: query }),
+    category: of(world.category),
+    where: of(world.where)
+  });
+};
+
 const enter = (world: EnteredWorld, pressed: string, query: string): void => {
   const entered: Entered[] = [];
-  const { searchOnline } = world;
+  const taken: Found[] = [];
   new TestScheduler(assert.deepEqual).run(({ cold, flush }) => {
-    const search = searchPlaces({
-      loadPlaces: world.loadPlaces,
-      indexPlaces: () => of(world.findPlaces),
-      loadBearing: () => of(bearsEveryWord),
-      ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => true })) })
-    })({
-      wake: of(undefined),
-      query: cold('-q', { q: query }),
-      mapView: world.mapView ?? NEVER,
-      entered: cold(pressed, { e: query }),
-      category: of(world.category),
-      where: of(world.where)
-    });
+    const search = searchOf(world, pressed, query, cold);
     search.states.subscribe();
     search.entered.subscribe((outcome) => {
       entered.push(outcome);
     });
+    search.taken.subscribe((found) => {
+      taken.push(found);
+    });
     flush();
   });
   world.entered = entered;
+  world.taken = taken;
 };
 
 const listedIn = (world: EnteredWorld, query: string): readonly Place[] => {
@@ -157,3 +172,5 @@ Then('{string} opens', function opens(this: EnteredWorld, name: string) {
 Then('nothing happens on Enter', function nothingHappensOnEnter(this: EnteredWorld) {
   assert.deepEqual(this.entered, []);
 });
+
+export { type EnteredWorld, enter };

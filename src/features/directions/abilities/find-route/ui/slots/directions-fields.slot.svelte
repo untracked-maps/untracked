@@ -1,11 +1,12 @@
 <script lang="ts">
-  import type { Observable } from 'rxjs';
+  import { NEVER, type Observable } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
   import type { Field } from '../../domain/trip';
   import { nameOf } from '../components/directions.presenter';
+  import { type FocusAsked, focusedOn } from '../components/focus-asked';
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -15,9 +16,10 @@
     readonly onSwap: () => void;
     readonly onRemoveStop: () => void;
     readonly onClose: () => void;
+    readonly focusings?: Observable<FocusAsked>;
   };
 
-  const { directions, editing, editor, onEdit, onSwap, onRemoveStop, onClose }: Props = $props();
+  const { directions, editing, editor, onEdit, onSwap, onRemoveStop, onClose, focusings = NEVER }: Props = $props();
 
   const trip = $derived($directions.kind === 'closed' ? undefined : $directions.trip);
 </script>
@@ -25,18 +27,24 @@
 {#if trip !== undefined}
   {#if $editing === undefined}
     <search class="fields" aria-label={m.directions_fields()}>
-      <button type="button" class="back" aria-label={m.directions_back()} onclick={onClose}>
+      <button
+        type="button"
+        class="back"
+        aria-label={m.directions_back()}
+        onclick={onClose}
+        {@attach focusedOn(focusings, 'back')}
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
       <div class="ends">
-        <button type="button" class="end" onclick={(): void => onEdit('from')}>
+        <button type="button" class="end" onclick={(): void => onEdit('from')} {@attach focusedOn(focusings, 'from')}>
           <span class="mark start" aria-hidden="true"></span>
           <span class="visually-hidden">{m.directions_from()}</span>
           <span class="name">{nameOf(trip.from, m.directions_your_position())}</span>
         </button>
         {#if trip.via !== undefined}
           <div class="stop">
-            <button type="button" class="end" onclick={(): void => onEdit('via')}>
+            <button type="button" class="end" onclick={(): void => onEdit('via')} {@attach focusedOn(focusings, 'via')}>
               <span class="mark stop-mark" aria-hidden="true"></span>
               <span class="visually-hidden">{m.directions_stop()}</span>
               <span class="name">{nameOf(trip.via, m.directions_your_position())}</span>
@@ -46,7 +54,7 @@
             </button>
           </div>
         {/if}
-        <button type="button" class="end" onclick={(): void => onEdit('to')}>
+        <button type="button" class="end" onclick={(): void => onEdit('to')} {@attach focusedOn(focusings, 'to')}>
           <span class="mark destination" aria-hidden="true"></span>
           <span class="visually-hidden">{m.directions_to()}</span>
           <span class="name">{nameOf(trip.to, m.directions_your_position())}</span>

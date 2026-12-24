@@ -114,7 +114,7 @@ describe('keep view in URL, while a link is kept', () => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
         hot('v', { v: EIFFEL_TOWER }),
         hot('400ms s'),
-        hot('k', { k: true })
+        hot('k', { k: 'place=paris-0001' })
       );
 
       expectObservable(kept$).toBe('');
@@ -126,7 +126,7 @@ describe('keep view in URL, while a link is kept', () => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
         hot('v', { v: EIFFEL_TOWER }),
         hot(''),
-        hot('k 500ms g', { k: true, g: false })
+        hot('k 500ms g', { k: 'place=paris-0001', g: undefined })
       );
 
       expectObservable(kept$).toBe('501ms f', { f: 'map=17/48.85837/2.29448' });
