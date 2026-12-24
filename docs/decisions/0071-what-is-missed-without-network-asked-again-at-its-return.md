@@ -28,7 +28,7 @@ How does the app take up again what was asked, once the network is back, without
 
 ## Decision Outcome
 
-Chosen option: « Each file and each tile asked again at the return of the network », because the features then only see an answer that took longer, and need no rule of their own.
+Chosen option: « Each file and each tile asked again at the return of the network », because the features then only see an answer that took longer, and need no rule of their own to resume. Giving up a trip that the visitor no longer waits for is a rule of the directions.
 
 The architecture holds four points:
 
@@ -42,7 +42,7 @@ The network is the one the browser tells. A browser that is wrong about it chang
 ### Consequences
 
 - Good, because a module added later needs nothing more than to be loaded through that function.
-- Good, because the search typed, the trip asked for and the missing streets come by themselves.
+- Good, because the search typed, the trip still waited for and the missing streets come by themselves.
 - Bad, because a file asked for without network shows as still loading, for as long as the network is missing.
 - Bad, because nothing yet refuses a module loaded without that function.
 - Neutral, because opening the app without network still shows the error page of the browser (decision 0066).
