@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isSecondTouch, secondTouchDropped, type Touch } from './second-touch';
+import { isSecondTouch, secondTouchDropped } from './second-touch';
+
+type Touch = Parameters<typeof isSecondTouch>[0];
 
 const FIRST: Touch = { timeStamp: 1000, clientX: 100, clientY: 200 };
 

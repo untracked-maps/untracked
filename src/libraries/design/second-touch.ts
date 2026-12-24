@@ -31,4 +31,4 @@ const secondTouchDropped =
     return (): void => subscription.unsubscribe();
   };
 
-export { isSecondTouch, secondTouchDropped, type Touch };
+export { isSecondTouch, secondTouchDropped };
