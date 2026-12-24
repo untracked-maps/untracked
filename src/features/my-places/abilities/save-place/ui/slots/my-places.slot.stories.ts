@@ -478,6 +478,18 @@ export const EditsTheListWhenAsked: Story = {
   }
 };
 
+export const ShowsTheButtonsOfTheListInThePeekOnPhone: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await openSunday();
+    const hide = await screen.findByRole('button', { name: 'Hide on the map' });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    expect(hide.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  }
+};
+
 export const OpensTheSheetWholeWhileTheListIsEdited: Story = {
   globals: { viewport: { value: 'phone' } },
   play: async () => {

@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-04
+date: 2026-12-24
 decision-makers:
   - oertio
   - marc-gavanier
@@ -22,13 +22,13 @@ How does the first view keep its paint when each new component brings its own sm
 
 ## Considered Options
 
-- The stylesheets under 1 kB written in the page by SvelteKit, each allowed by its hash
+- The stylesheets under 2 kB written in the page by SvelteKit, each allowed by its hash
 - The stylesheets kept linked, and the budget of the largest paint raised
 - The components loaded on demand grouped in one chunk, so that they share one stylesheet
 
 ## Decision Outcome
 
-Chosen option: « The stylesheets under 1 kB written in the page by SvelteKit, each allowed by its hash », because it brought the largest paint back to that of `main`, 1 211 ms on `/` and 1 368 ms on `/fr`, for no rule to follow by hand. SvelteKit's `inlineStyleThreshold` is 1 024 bytes; SvelteKit computes the hash of the styles it writes and adds it to `style-src`, as it does for the pre-paint scripts.
+Chosen option: « The stylesheets under 2 kB written in the page by SvelteKit, each allowed by its hash », because writing the small stylesheets in the page brings the largest paint back under its budget, for no rule to follow by hand. Up to 1 kB, it went from 1 514 to 1 368 ms on `/fr` when « Mes lieux » came. With the fixes of #618 it was 1 519 ms again, and 1 215 ms once written up to 2 kB. SvelteKit's `inlineStyleThreshold` is 2 048 bytes; SvelteKit computes the hash of the styles it writes and adds it to `style-src`, as it does for the pre-paint scripts.
 
 This amends [0019](0019-a-strict-content-security-policy-built-from-hashes.md) and [0024](0024-interface-built-on-native-elements-and-a-design-library-of-the-project.md): inline styles are allowed when SvelteKit writes them from the site's own stylesheets, by their hash, and only then. A `style` attribute and raw HTML stay forbidden.
 
@@ -36,8 +36,8 @@ This amends [0019](0019-a-strict-content-security-policy-built-from-hashes.md) a
 
 - Good, because a small component adds no request before the first paint.
 - Good, because the policy still allows only the exact text the site wrote.
-- Bad, because the styles of components loaded on demand, 4,7 kB in all at this step, are sent with every page, and cached with it rather than on their own.
-- Neutral, because a stylesheet over 1 kB is still linked: a large component still costs a request.
+- Bad, because the styles of components loaded on demand are sent with every page, and cached with it rather than on their own.
+- Neutral, because a stylesheet over 2 kB is still linked: a large component still costs a request.
 
 ### Confirmation
 
@@ -52,3 +52,10 @@ No change to the build, but every new component would push the paint a little la
 ### The components loaded on demand grouped in one chunk, so that they share one stylesheet
 
 Tried with a group of Rolldown's code splitting: the group drew in the modules its components import, the design tokens and the dot of a list among them, which the first view needs, and the start-up code grew from 151,97 kB to 154,81 kB.
+
+## More Information
+
+### History
+
+- 2026-12-04, oertio: first writing.
+- 2026-12-24, oertio: the threshold raised from 1 kB to 2 kB.

@@ -1,7 +1,8 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { animationFrames, last, map, type Observable, take, tap } from 'rxjs';
 import { mapCoversOf } from '#libraries/design/map-covers';
-import { type CameraMove, type FramingInputs, frameMap, type MapMeasures } from '../../domain/frame-map';
+import { type CameraMove, type FramingInputs, frameMap } from '../../domain/frame-map';
+import type { MapMeasures } from '../../domain/map-measures';
 
 const FRAMES_UNTIL_SHEETS_KNOW_THEIR_HEIGHT = 2;
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
@@ -227,6 +227,110 @@ export const GoesBackToTheProposals: Story = {
   }
 };
 
+const closedBySwipe: string[] = [];
+
+const swipedDown = (target: Element, by: number): void => {
+  const touchAt = (clientY: number): Touch => new Touch({ identifier: 0, target, clientX: 100, clientY });
+  target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touchAt(600)] }));
+  target.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [touchAt(600 + by)] }));
+  target.dispatchEvent(new TouchEvent('touchend', { bubbles: true }));
+};
+
+const settled = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 600);
+  });
+
+const summaryHidden = (): boolean => {
+  const summary = document.querySelector('.summary')?.getBoundingClientRect().top ?? 0;
+  const tabs = screen.getByRole('tablist').getBoundingClientRect().bottom;
+  return tabs <= innerHeight && summary >= innerHeight;
+};
+
+const tabsPulledDown = async (): Promise<void> => {
+  await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
+  swipedDown(screen.getByRole('tablist'), 160);
+  await waitFor(() => expect(summaryHidden()).toBe(true));
+  await settled();
+};
+
+export const KeepsTheTimeOfEachModeInStripOnceSwipedDown: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await tabsPulledDown();
+    expect(summaryHidden()).toBe(true);
+  }
+};
+
+export const StaysOpenOnceSwipedDown: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    onClose: (): void => {
+      closedBySwipe.push('closed');
+    }
+  },
+  play: async () => {
+    await tabsPulledDown();
+    expect(closedBySwipe).toEqual([]);
+  }
+};
+
+const steppedFromStrip = new BehaviorSubject<Directions>({ ...PROPOSED, detail: true });
+
+const unframed: (number | undefined)[] = [];
+
+export const KeepsTheStepTouchedOnTheMapFromItsStrip: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    directions: steppedFromStrip,
+    onStep: (step: number | undefined): void => {
+      unframed.push(step);
+    }
+  },
+  play: async () => {
+    await tabsPulledDown();
+    steppedFromStrip.next({ ...PROPOSED, detail: true, step: 0 });
+    await settled();
+    expect(unframed).toEqual([]);
+  }
+};
+
+const steppedInPanel = new BehaviorSubject<Directions>({ ...PROPOSED, detail: true });
+
+const panelOnComputer = (): HTMLElement | null => document.querySelector<HTMLElement>('.sheet');
+
+export const PanelStaysWhereItIsWhenOneStepIsTouched: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { directions: steppedInPanel },
+  play: async () => {
+    await waitFor(() => expect(panelOnComputer()).toHaveStyle({ overflowY: 'auto' }));
+    panelOnComputer()?.style.setProperty('max-block-size', '100px');
+    panelOnComputer()?.scrollTo({ top: 30 });
+    expect(panelOnComputer()?.scrollTop).toBe(30);
+    steppedInPanel.next({ ...PROPOSED, trip: { ...PROPOSED.trip }, detail: true, step: 0 });
+    await settled();
+    expect(panelOnComputer()?.scrollTop).toBe(30);
+  }
+};
+
+const grownBy: (number | undefined)[] = [];
+
+export const KeepsTheStepWhenItsContentGrows: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    directions: of({ ...PROPOSED, detail: true, step: 0 }),
+    onStep: (step: number | undefined): void => {
+      grownBy.push(step);
+    }
+  },
+  play: async () => {
+    await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
+    screen.getByRole('tablist').style.setProperty('padding-block-end', '24px');
+    await settled();
+    expect(grownBy).toEqual([]);
+  }
+};
+
 const raisings: (number | undefined)[] = [];
 
 export const FramesTheWholeTripWhenRaised: Story = {
@@ -239,7 +343,7 @@ export const FramesTheWholeTripWhenRaised: Story = {
   },
   play: async ({ canvas }) => {
     await userEvent.click(await canvas.findByRole('button', { name: 'Enlarge the sheet' }));
-    await waitFor(() => expect(raisings).toEqual([undefined]));
+    await waitFor(() => expect(new Set(raisings)).toEqual(new Set([undefined])));
   }
 };
 

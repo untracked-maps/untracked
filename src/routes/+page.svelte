@@ -2623,6 +2623,7 @@
       vibrate={data.places.vibrate}
       onSheetHeight={data.sheetHeights.of('place')}
       closings={data.closing.of('place').closings}
+      lowerings={data.station.touched}
     >
       {#snippet first()}
         <StationSections station={data.station.view} onExit={data.station.touch} timeZone={data.zone.timeZone} />
@@ -2869,9 +2870,10 @@
         hiddenLayersOverlay(otherPlacesHidden(kindOnMap), [STATION_LAYER]),
         dimmedLayersOverlay(directing, [...PLACE_DOTS_LAYERS, STATION_LAYER]),
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
-        stationExitsOverlay(data.station.view, data.station.touched),
+        stationExitsOverlay(data.station.view),
         framingOverlay({
           placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
+          exitsTouched: data.station.touched,
           viewsOpened: merge(viewsShared, transitLinesChosen.overviews),
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)

@@ -118,6 +118,28 @@ export const ResultsTellTheKindAndTheAddressOfEachPlace: Story = {
   }
 };
 
+const sheetOverThePage = (): (() => void) => {
+  const sheet = document.createElement('div');
+  sheet.setAttribute('style', 'position: fixed; inset: 0; z-index: 3');
+  document.body.append(sheet);
+  return (): void => sheet.remove();
+};
+
+const touchedAt = (target: Element): Element | null => {
+  const { x, y, width, height } = target.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2);
+};
+
+export const ResultsStayInReachOverOpenSheet: Story = {
+  args: { state: of(FOUND) },
+  beforeEach: sheetOverThePage,
+  play: async () => {
+    await typed();
+    const museum = await screen.findByRole('option', { name: MUSEUM });
+    expect(museum.contains(touchedAt(museum))).toBe(true);
+  }
+};
+
 export const ResultsAreListedUnderName: Story = {
   args: { state: of(FOUND) },
   play: async () => {

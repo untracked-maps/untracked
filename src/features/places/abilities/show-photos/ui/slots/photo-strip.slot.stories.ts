@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, screen, waitFor } from 'storybook/test';
 import { commands, page } from 'vitest/browser';
 import { NEVER_ASKED } from '#libraries/design/closable';
@@ -431,3 +431,16 @@ export const LeaveTheOtherKeysAlone: Story = touching({
     expect(keyed('a').defaultPrevented).toBe(false);
   }
 });
+
+const ofAnotherPlace = new BehaviorSubject<Photos>(THREE);
+
+export const StartsAgainFromTheFirstPhotoOfAnotherPlace: Story = {
+  args: { photos: ofAnotherPlace },
+  play: async ({ canvas }) => {
+    const strip = canvas.getByRole('list');
+    strip.scrollTo({ left: strip.scrollWidth, behavior: 'instant' });
+    expect(strip.scrollLeft).toBeGreaterThan(0);
+    ofAnotherPlace.next(['photos/musee-01.svg', 'photos/musee-02.svg', 'photos/musee-03.svg']);
+    await waitFor(() => expect(strip.scrollLeft).toBe(0));
+  }
+};

@@ -1,12 +1,7 @@
 import type { GeoJSONSource, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
-import { combineLatest, fromEvent, ignoreElements, merge, Observable, startWith, switchMap, tap } from 'rxjs';
+import { combineLatest, fromEvent, ignoreElements, Observable, startWith, switchMap, tap } from 'rxjs';
 import type { StationView } from '../../domain/show-station';
-import type { Coordinates } from '../../domain/station-exits';
 import { exitsData, STATION_EXITS_SOURCE, stationExitsLayers } from './station-exits-style';
-
-const CLOSEST_ZOOM = 17;
-
-const EASING = 600;
 
 const hasStyle = (map: MapLibreMap): boolean => {
   const style: StyleSpecification | undefined = map.getStyle();
@@ -31,26 +26,16 @@ const layersOn = (map: MapLibreMap): Observable<MapLibreMap> =>
     };
   });
 
-const easedTo =
-  (map: MapLibreMap) =>
-  ({ longitude, latitude }: Coordinates): void => {
-    map.easeTo({ center: [longitude, latitude], zoom: Math.max(CLOSEST_ZOOM, map.getZoom()), duration: EASING });
-  };
-
-const drawStationExits = (
-  map: MapLibreMap,
-  station$: Observable<StationView>,
-  touched$: Observable<Coordinates>
-): Observable<never> =>
-  merge(
-    combineLatest([
-      fromEvent(map, 'style.load').pipe(
-        startWith(undefined),
-        switchMap(() => layersOn(map))
-      ),
-      station$
-    ]).pipe(tap(([drawn, view]) => drawn.getSource<GeoJSONSource>(STATION_EXITS_SOURCE)?.setData(exitsData(view)))),
-    touched$.pipe(tap(easedTo(map)))
-  ).pipe(ignoreElements());
+const drawStationExits = (map: MapLibreMap, station$: Observable<StationView>): Observable<never> =>
+  combineLatest([
+    fromEvent(map, 'style.load').pipe(
+      startWith(undefined),
+      switchMap(() => layersOn(map))
+    ),
+    station$
+  ]).pipe(
+    tap(([drawn, view]) => drawn.getSource<GeoJSONSource>(STATION_EXITS_SOURCE)?.setData(exitsData(view))),
+    ignoreElements()
+  );
 
 export { drawStationExits };

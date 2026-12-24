@@ -1,4 +1,4 @@
-type SheetStop = 'peek' | 'half' | 'full';
+type SheetStop = 'strip' | 'peek' | 'half' | 'full';
 
 type SheetHeights = Readonly<Record<SheetStop, number>>;
 
@@ -6,10 +6,11 @@ type SheetMeasures = {
   readonly content: number;
   readonly viewport: number;
   readonly peekEnd?: number | undefined;
+  readonly stripEnd?: number | undefined;
   readonly noticeEnd?: number | undefined;
 };
 
-const SHEET_STOPS: readonly SheetStop[] = ['peek', 'half', 'full'];
+const SHEET_STOPS: readonly SheetStop[] = ['strip', 'peek', 'half', 'full'];
 
 const MAP_STRIP = 80;
 
@@ -22,9 +23,16 @@ const fullHeight = (content: number, viewport: number, noticeEnd: number): numbe
   return content > viewport - noticeEnd ? reachingTop : Math.min(content, reachingTop);
 };
 
-const sheetHeights = ({ content, viewport, peekEnd = DEFAULT_PEEK, noticeEnd = 0 }: SheetMeasures): SheetHeights => {
+const sheetHeights = ({
+  content,
+  viewport,
+  peekEnd = DEFAULT_PEEK,
+  stripEnd = peekEnd,
+  noticeEnd = 0
+}: SheetMeasures): SheetHeights => {
   const half = Math.min(content, Math.round(viewport * HALF_SHARE), viewport - noticeEnd);
-  return { peek: Math.min(half, peekEnd), half, full: fullHeight(content, viewport, noticeEnd) };
+  const peek = Math.min(half, peekEnd);
+  return { strip: Math.min(peek, stripEnd), peek, half, full: fullHeight(content, viewport, noticeEnd) };
 };
 
 const stopAbove = (stop: SheetStop, heights: SheetHeights): SheetStop =>
@@ -42,7 +50,11 @@ const reachesTop = (height: number, viewport: number): boolean => height >= view
 
 const hasGrip = (heights: SheetHeights): boolean => heights.full > heights.peek;
 
-const settledStop = (stop: SheetStop, heights: SheetHeights): SheetStop =>
-  stop === 'full' && heights.full <= heights.half ? 'half' : stop;
+const settledStop = (stop: SheetStop, heights: SheetHeights): SheetStop => {
+  if (stop === 'strip' && heights.strip === heights.peek) {
+    return 'peek';
+  }
+  return stop === 'full' && heights.full <= heights.half ? 'half' : stop;
+};
 
 export { hasGrip, nearestStop, reachesTop, type SheetHeights, type SheetStop, settledStop, sheetHeights, stopAbove, stopBelow };

@@ -625,6 +625,18 @@ export const FiltersOfferOpenNowOpenAtAndTheTableFiltersFound: Story = {
   }
 };
 
+export const FiltersAreWholeInThePeekOnPhone: Story = {
+  args: { search: of(TERRACE_OFFERED), choice: of([{ category: 'cafes', hidden: true }]) },
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    const filter = within(await filtersRow()).getByRole('button', { name: 'Open now' });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    expect(filter.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  }
+};
+
 export const FiltersAreNotOfferedForListWithoutThem: Story = {
   args: { search: of(FOUND) },
   play: async () => {

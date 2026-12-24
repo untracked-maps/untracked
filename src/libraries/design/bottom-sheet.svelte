@@ -1,21 +1,19 @@
 <script lang="ts">
-  import { type Observable, Subject } from 'rxjs';
+  import { filter, NEVER, type Observable, Subject } from 'rxjs';
   import type { Snippet } from 'svelte';
+  import { followed } from './closable';
   import {
-    isDragged,
     SHEET_GRIPPED,
     SHEET_WHEELED,
-    type Sheet,
     type SheetEvent,
-    sheetClosed,
-    sheetHeight,
+    sheetLowered,
     sheetMeasured,
     sheetMoved,
-    sheetOf,
     sheetOpened,
     sheetReleased,
     sheetTouched
-  } from './sheet-gesture';
+  } from './sheet-events';
+  import { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf, sheetRaised } from './sheet-gesture';
   import { hasGrip, reachesTop, type SheetStop, sheetHeights } from './sheet-heights';
   import './tokens.css';
 
@@ -26,8 +24,10 @@
     readonly contentLabel: string;
     readonly opening?: SheetStop;
     readonly subject?: unknown;
+    readonly lowerings?: Observable<unknown>;
     readonly covered?: boolean;
     readonly onHeight?: ((height: number) => void) | undefined;
+    readonly onRaised?: () => void;
     readonly onClose?: () => void;
   };
 
@@ -40,8 +40,10 @@
     contentLabel,
     opening = 'half',
     subject,
+    lowerings = NEVER,
     covered = false,
     onHeight,
+    onRaised,
     onClose
   }: Props = $props();
 
@@ -59,9 +61,18 @@
 
   const reopen = (stop: SheetStop, _content: unknown): void => events.next(sheetOpened(stop));
 
+  const lower = (): void => events.next(sheetLowered(opening));
+
   const heightOnPhone = (visible: number): number => (matchMedia(PHONE).matches ? visible : 0);
 
   const heightTold = $derived(heightOnPhone(covered ? 0 : sheetHeight($sheet)));
+
+  $effect(() => {
+    const raising = sheetRaised(events)
+      .pipe(filter(() => matchMedia(PHONE).matches))
+      .subscribe(() => onRaised?.());
+    return raising.unsubscribe.bind(raising);
+  });
 
   $effect(() => reopen(opening, subject));
 
@@ -75,13 +86,19 @@
     return closing.unsubscribe.bind(closing);
   });
 
+  const endOf = (content: HTMLElement, mark: string): number | undefined => {
+    const marked = content.querySelector(mark);
+    return marked === null ? undefined : marked.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
+  };
+
   const measure = (content: HTMLElement) => (): void => {
-    const actions = content.querySelector('[data-sheet-actions]');
-    const peekEnd =
-      actions === null ? undefined : actions.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
+    const peekEnd = endOf(content, '[data-sheet-actions]');
+    const stripEnd = endOf(content, '[data-sheet-strip]');
     const bar = document.querySelector('[data-notice-under]');
     const noticeEnd = bar === null ? 0 : bar.getBoundingClientRect().bottom + NOTICE_ROOM;
-    events.next(sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, noticeEnd })));
+    events.next(
+      sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, stripEnd, noticeEnd }))
+    );
   };
 
   const measured = (content: HTMLElement): (() => void) => {
@@ -130,6 +147,11 @@
       element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight));
     };
 
+  const atTopOf =
+    (_content: unknown) =>
+    (panel: HTMLElement): void =>
+      panel.scrollTo({ top: 0 });
+
   const unscrolled =
     (scrolls: boolean) =>
     (scroller: HTMLElement): void => {
@@ -143,6 +165,8 @@
   class={['sheet', isDragged($sheet) && 'dragged', $sheet.closing && 'closing', covered && 'covered', height === 0 && 'shut']}
   data-sheet-open={!covered || undefined}
   {@attach sized(height, covered)}
+  {@attach atTopOf(subject)}
+  {@attach followed(lowerings, lower)}
 >
   <div
     class={['scroller', $sheet.stop === 'full' && 'scrolls']}

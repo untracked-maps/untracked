@@ -1,4 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
+import { Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet, mount as mountComponent, unmount as unmountComponent } from 'svelte';
 import { page } from 'vitest/browser';
@@ -453,6 +454,21 @@ export const ThatCannotBeClosedGoesBackToItsPeekOnceSwipedDown: Story = {
   }
 };
 
+const WITH_STRIP = sheetContent(
+  2000,
+  '<p style="block-size: 60px; margin: 0">Details</p><p data-sheet-strip style="margin: 0">Summary</p>'
+);
+
+export const ReducesToTheStripItsContentMarksOnceSwipedDown: Story = {
+  ...LIFE_STORY,
+  args: { ...LIFE_STORY.args, children: WITH_STRIP, opening: 'peek' },
+  play: async (context) => {
+    await tallLife(context, '150px');
+    swipeDown(context, 60);
+    await tallLife(context, '84px');
+  }
+};
+
 export const TellsTheHeightItShowsOnPhone: Story = {
   ...LIFE_STORY,
   args: { ...LIFE_STORY.args, onHeight: recorded(shownHeights) },
@@ -547,6 +563,19 @@ export const GoesBackToItsOpeningHeightWhenItsSubjectChanges: Story = {
     await context.userEvent.click(await context.canvas.findByRole('button', { name: 'Enlarge the sheet' }));
     await mount(BottomSheet, { props: { ...context.args, subject: 'Orsay' } });
     await tallLife({ mount, ...context }, '388px');
+  }
+};
+
+const lowerings = new Subject<void>();
+
+export const GoesDownToItsOpeningHeightWhenAsked: Story = {
+  ...LIFE_STORY,
+  args: { ...LIFE_STORY.args, lowerings },
+  play: async (context) => {
+    await context.userEvent.click(await context.canvas.findByRole('button', { name: 'Enlarge the sheet' }));
+    await tallLife(context, '764px');
+    lowerings.next();
+    await tallLife(context, '388px');
   }
 };
 
@@ -706,6 +735,18 @@ export const PanelIsNoTallerThanItsContent: Story = {
   args: { ...PANEL_STORY.args, children: content(200) },
   play: async (context) => {
     await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '200px' }));
+  }
+};
+
+export const PanelStaysWhereItIsWhenAskedDown: Story = {
+  ...PANEL_STORY,
+  args: { ...PANEL_STORY.args, lowerings },
+  play: async (context) => {
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '704px' }));
+    sheetPanel(context).scrollTo({ top: 300 });
+    lowerings.next();
+    await waited(100);
+    expect(sheetPanel(context).scrollTop).toBe(300);
   }
 };
 

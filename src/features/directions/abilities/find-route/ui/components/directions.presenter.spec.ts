@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary } from '../../domain/itinerary';
 import type { Endpoint, Side, Trip } from '../../domain/trip';
-import { nameOf, routePointsOf, tabsOf, tripOf, type Words, walkingTimeOf } from './directions.presenter';
+import { nameOf, routePointsOf, sheetSubjectOf, tabsOf, tripOf, type Words, walkingTimeOf } from './directions.presenter';
 
 const WORDS: Words = {
   minutes: (minutes) => `${minutes} min`,
@@ -134,6 +134,28 @@ describe('the points of a step framed', () => {
 
   it('follow the whole trip beyond the legs of the route', () => {
     expect(routePointsOf({ chosen: TRANSIT, others: [], step: 2 })).toEqual([START, CORNER, CORNER, STATION]);
+  });
+});
+
+describe('the subject of the sheet of the directions', () => {
+  const Lune = { longitude: 2.36, latitude: 48.86 };
+
+  const to = { kind: 'point', name: 'Lune', at: Lune } as const;
+
+  it('stays the same when the name of a point arrives', () => {
+    expect(sheetSubjectOf({ ...TRIP, to: { ...to, name: 'Point sélectionné' } }, false)).toBe(
+      sheetSubjectOf({ ...TRIP, to }, false)
+    );
+  });
+
+  it('changes with each point of the trip', () => {
+    const point = { ...to, at: { longitude: 2.31, latitude: 48.81 } };
+    const trips = [TRIP, { ...TRIP, from: point }, { ...TRIP, via: point }, { ...TRIP, to: point }];
+    expect(new Set(trips.map((trip) => sheetSubjectOf(trip, false))).size).toBe(4);
+  });
+
+  it('tells the position, the lack of a stop, the coordinates of a point and the detail', () => {
+    expect(sheetSubjectOf({ from: { kind: 'position' }, to }, true)).toBe('position undefined 2.36,48.86 true');
   });
 });
 

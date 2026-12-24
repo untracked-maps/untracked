@@ -1,6 +1,7 @@
 import { from, lastValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { isDragged, type Sheet, type SheetEvent, sheetHeight, sheetOf } from './sheet-gesture';
+import type { SheetEvent } from './sheet-events';
+import { isDragged, type Sheet, sheetHeight, sheetOf } from './sheet-gesture';
 import type { SheetHeights, SheetStop } from './sheet-heights';
 
 type Gesture = {
@@ -16,8 +17,8 @@ type Options = {
   readonly heights?: SheetHeights;
 };
 
-const TALL: SheetHeights = { peek: 150, half: 388, full: 780 };
-const SHORT: SheetHeights = { peek: 150, half: 300, full: 300 };
+const TALL: SheetHeights = { strip: 150, peek: 150, half: 388, full: 780 };
+const SHORT: SheetHeights = { strip: 150, peek: 150, half: 300, full: 300 };
 const SLOW = 1000;
 
 const gesture = ({ dx = 0, dy, from: start = 0, to = SLOW }: Gesture): readonly SheetEvent[] => [
@@ -121,6 +122,22 @@ describe('a flick', () => {
 
   it('leaves at its peek a sheet that cannot be closed', async () => {
     await expect(stopLeft({ dy: 30, to: 50 })).resolves.toBe('peek');
+  });
+});
+
+describe('a sheet that marks a strip', () => {
+  const Stripped: SheetHeights = { ...TALL, strip: 92 };
+
+  it('is reduced to its strip when left close to it', async () => {
+    await expect(stopLeft({ dy: 120 }, { heights: Stripped })).resolves.toBe('strip');
+  });
+
+  it('is reduced to its strip when flicked down from its peek', async () => {
+    await expect(stopLeft({ dy: 30, to: 50 }, { heights: Stripped })).resolves.toBe('strip');
+  });
+
+  it('goes back to its peek when flicked up from its strip', async () => {
+    await expect(stopLeft({ dy: -30, to: 50 }, { heights: Stripped, opening: 'strip' })).resolves.toBe('peek');
   });
 });
 

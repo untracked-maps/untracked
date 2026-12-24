@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { distinctUntilChanged, filter, map, NEVER, type Observable, pairwise, Subject, startWith, switchMap } from 'rxjs';
+  import { distinctUntilChanged, filter, map, NEVER, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
@@ -15,7 +15,7 @@
   import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
-  import { tabsOf, tripOf, walkingTimeOf } from '../components/directions.presenter';
+  import { sheetSubjectOf, tabsOf, walkingTimeOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
@@ -108,40 +108,19 @@
 
   const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
 
-  const subjectsOf = (directions$: Observable<Directions>): Observable<unknown> =>
-    directions$.pipe(
-      map(tripOf),
+  const stepsFramed = $derived(
+    directions.pipe(
+      map(stepOf),
       distinctUntilChanged(),
-      switchMap((trip) =>
-        directions$.pipe(
-          map(stepOf),
-          distinctUntilChanged(),
-          filter((step) => step !== undefined),
-          map((step) => ({ trip, step })),
-          startWith(trip)
-        )
-      )
-    );
-
-  const sheetSubjects = $derived(subjectsOf(directions));
-
-  const sheetHeights = new Subject<number>();
-
-  const raised: Observable<unknown> = sheetHeights.pipe(
-    filter((height) => height > 0),
-    pairwise(),
-    filter(([before, after]) => after > before)
+      filter((step) => step !== undefined)
+    )
   );
 
-  const heightTold = (height: number): void => {
-    onSheetHeight?.(height);
-    sheetHeights.next(height);
+  const wholeTripFramed = (): void => {
+    if (framed) {
+      onStep(undefined);
+    }
   };
-
-  $effect(() => {
-    const unframing = raised.pipe(filter(() => framed)).subscribe(() => onStep(undefined));
-    return unframing.unsubscribe.bind(unframing);
-  });
 
   const noneTexts: Readonly<Record<Mode, () => string>> = {
     walk: m.directions_none_walk,
@@ -165,19 +144,21 @@
 >
   {#if shown.kind !== 'closed'}
     <BottomSheet
-      subject={$sheetSubjects}
+      subject={sheetSubjectOf(shown.trip, detailed)}
+      lowerings={stepsFramed}
       opening="peek"
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
-      {onClose}
-      onHeight={heightTold}
+      onHeight={onSheetHeight}
+      onRaised={wholeTripFramed}
     >
       <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
         <Tabs label={m.directions_modes()} {tabs} selected={shown.mode} onSelect={onMode}>
           {#snippet pictogram(mode: Mode)}
             <ModePictogram {mode} />
           {/snippet}
+          <div data-sheet-strip></div>
           {#if framed}
             <div data-sheet-actions></div>
           {/if}

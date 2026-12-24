@@ -1,6 +1,7 @@
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { type CameraMove, type FramingInputs, frameMap, type MapMeasures } from './frame-map';
+import { type CameraMove, type FramingInputs, frameMap } from './frame-map';
+import type { MapMeasures } from './map-measures';
 import type { Coordinates } from './show-map';
 
 const LOUVRE = { longitude: 2.337_64, latitude: 48.860_61 };
@@ -52,6 +53,18 @@ describe('the flight to one place', () => {
 
   it('sets the place in the middle of what the top bar and a bottom sheet leave visible', async () => {
     expect(await moveOf({ kind: 'place', at: LOUVRE }, PHONE)).toMatchObject({ offset: { right: 0, down: -148 } });
+  });
+
+  it('keeps free the room a bottom sheet takes once filled', async () => {
+    expect(await moveOf({ kind: 'place', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 110 } })).toMatchObject({
+      offset: { down: -148 }
+    });
+  });
+
+  it('sets the place above a bottom sheet taller than that', async () => {
+    expect(await moveOf({ kind: 'place', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 400 } })).toMatchObject({
+      offset: { down: -164 }
+    });
   });
 
   it('sets the place in the middle of what the top bar and a side panel leave visible', async () => {
@@ -148,6 +161,12 @@ describe('the frame of a district without an outline', () => {
 
   it('flies in 900 ms', async () => {
     expect(await moveOf({ kind: 'district', at: LOUVRE }, PHONE)).toMatchObject({ duration: 900 });
+  });
+
+  it('sets the district right above a short sheet', async () => {
+    expect(
+      await moveOf({ kind: 'district', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 110 } })
+    ).toMatchObject({ offset: { down: -19 } });
   });
 });
 

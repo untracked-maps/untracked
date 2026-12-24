@@ -199,6 +199,7 @@
         {#if filters !== undefined}
           {#await whenOnline(() => import('../components/list-filters.svelte')) then { default: ListFilters }}
             <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
+            <div data-sheet-actions></div>
           {/await}
         {/if}
         {#if $search.status === 'found'}
