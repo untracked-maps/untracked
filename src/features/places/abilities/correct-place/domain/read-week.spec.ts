@@ -29,6 +29,44 @@ describe('the opening hours of a place read as a week', () => {
   });
 });
 
+describe('the nights of the end of a week', () => {
+  it('stay on the Sunday they began', () => {
+    expect(readWeek('Mo-Su 07:00-02:00', 'FR').week.days[6]).toStrictEqual([{ from: at(7), to: at(2) }]);
+  });
+
+  it('are left out of the Monday they end on', () => {
+    expect(readWeek('Mo-Su 07:00-02:00', 'FR').week.days[0]).toStrictEqual([{ from: at(7), to: at(2) }]);
+  });
+});
+
+describe('the opening hours of a place that run a whole day or more', () => {
+  it('leave its hours to the day after a whole day', () => {
+    expect(readWeek('Sa 00:00-24:00; Su 00:00-09:00', 'FR').week.days.slice(5)).toStrictEqual([
+      [{ from: at(0), to: at(24) }],
+      [{ from: at(0), to: at(9) }]
+    ]);
+  });
+
+  it('leave the day after a whole day closed', () => {
+    expect(readWeek('Sa 00:00-24:00', 'FR').week.days[6]).toStrictEqual([]);
+  });
+
+  it('leave its hours to the Monday after a whole Sunday', () => {
+    expect(readWeek('Su 00:00-24:00; Mo 00:00-09:00', 'FR').week.days[0]).toStrictEqual([{ from: at(0), to: at(9) }]);
+  });
+
+  it('close at 24 on the day before a whole day', () => {
+    expect(readWeek('Fr 20:00-24:00; Sa 00:00-24:00', 'FR').week.days[4]).toStrictEqual([{ from: at(20), to: at(24) }]);
+  });
+
+  it('are cut at midnight when a night ends once the next day has opened', () => {
+    expect(readWeek('Fr 09:00-02:00, Sa 01:00-09:00', 'FR').week.days.slice(4, 6)).toStrictEqual([
+      [{ from: at(9), to: at(24) }],
+      [{ from: at(0), to: at(9) }]
+    ]);
+  });
+});
+
 describe('the opening hours of a place read as whole days', () => {
   it('close at 24 at midnight', () => {
     expect(readWeek('Sa 20:00-24:00', 'FR').week.days[5]).toStrictEqual([{ from: at(20), to: at(24) }]);
