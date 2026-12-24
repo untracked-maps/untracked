@@ -15,6 +15,7 @@ import {
   withLatestFrom
 } from 'rxjs';
 import { heldFrom, type Vibrate } from '#libraries/design/long-press';
+import { isSecondTouch } from '#libraries/design/second-touch';
 import {
   type Coordinates,
   type Press,
@@ -58,8 +59,6 @@ type MapTouchActions = MapTouchPorts & {
 
 const SECOND_TOUCH_WITHIN = 300;
 
-const SECOND_TOUCH_NEAR = 30;
-
 const mouseEvents =
   (target: MapLibreMap) =>
   (type: 'click' | 'contextmenu'): Observable<MapMouseEvent> =>
@@ -74,14 +73,6 @@ const mouseEvents =
 const pointOf = (target: MapLibreMap, { clientX, clientY }: PointerEvent): ScreenPoint => {
   const { left, top } = target.getCanvasContainer().getBoundingClientRect();
   return { x: clientX - left, y: clientY - top };
-};
-
-const isSecondTouch = (target: MapLibreMap, down: PointerEvent, last: MapMouseEvent): boolean => {
-  const { x, y } = pointOf(target, down);
-  return (
-    down.timeStamp - last.originalEvent.timeStamp < SECOND_TOUCH_WITHIN &&
-    Math.hypot(x - last.point.x, y - last.point.y) <= SECOND_TOUCH_NEAR
-  );
 };
 
 const touchAt =
@@ -120,7 +111,9 @@ const firstOfGesture = (
 ): Observable<Touch> =>
   merge(
     longPressesOf(target, ports.vibrate, down).pipe(map(touchAt(target, ports, 'long press'))),
-    down !== undefined && last !== undefined && isSecondTouch(target, down, last) ? EMPTY : singleTouchesOf(target, ports)
+    down !== undefined && last !== undefined && isSecondTouch(last.originalEvent, down, SECOND_TOUCH_WITHIN)
+      ? EMPTY
+      : singleTouchesOf(target, ports)
   ).pipe(take(1));
 
 type Modes = {
