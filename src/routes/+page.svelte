@@ -1442,6 +1442,12 @@
       pairwise(),
       filter(([was, is]) => was && !is),
       map((): FocusAsked => 'go')
+    ),
+    routing.pipe(
+      map((shown) => shown.kind === 'routed' && shown.guidance?.kind === 'missed'),
+      distinctUntilChanged(),
+      filter(Boolean),
+      map((): FocusAsked => 'go')
     )
   ).pipe(tap((asked) => focusAsked.next(asked)));
 
@@ -2482,6 +2488,7 @@
       <SearchPlaces
         state={placeSearch.states}
         onEnter={enter}
+        onShowPlaces={enter}
         leavings={merge(placeSearch.entered, linkEntered.pipe(filter(({ kind }) => kind === 'opened')), shortcutChosen)}
         onWake={wakeSearch}
         onQuery={searchFor}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Mode } from '../../../../domain/mode';
 import type { Directions } from '../../domain/find-route';
 import type { Endpoint, Trip } from '../../domain/trip';
 import { endMarksOf } from './route-ends.presenter';
@@ -15,9 +16,9 @@ const HOUSE: Endpoint = { kind: 'point', name: 'Maison', at: HOME };
 
 const locating = (trip: Trip): Directions => ({ kind: 'locating', mode: 'walk', trip });
 
-const routed = (trip: Trip): Directions => ({
+const routed = (trip: Trip, mode: Mode = 'walk'): Directions => ({
   kind: 'routed',
-  mode: 'walk',
+  mode,
   bike: 'regular',
   lineKinds: [],
   trip,
@@ -53,6 +54,13 @@ describe('the ends of the trip marked on the map', () => {
     expect(endMarksOf(routed({ from: HOUSE, to: POSITION }))).toEqual([
       { kind: 'start', at: HOME },
       { kind: 'position', at: LUNE }
+    ]);
+  });
+
+  it('are still the position of the visitor when only another mode has a route', () => {
+    expect(endMarksOf(routed({ from: POSITION, to: BAKERY }, 'transit'))).toEqual([
+      { kind: 'position', at: HOME },
+      { kind: 'arrival', at: LUNE }
     ]);
   });
 

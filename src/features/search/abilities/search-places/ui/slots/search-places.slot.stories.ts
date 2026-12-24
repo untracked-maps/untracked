@@ -505,17 +505,26 @@ const brandButton = (): Promise<HTMLElement> => screen.findByRole('button', { na
 const brandEntered: string[] = [];
 
 export const BrandOffersToShowItsPlaces: Story = {
-  args: { state: of(BRANDED) },
+  args: { state: of(BRANDED), onShowPlaces: (): void => undefined },
   play: async () => {
     await typed();
     await expect(await brandButton()).toBeVisible();
   }
 };
 
+export const BrandIsNotOfferedWhereItsPlacesCannotBeShown: Story = {
+  args: { state: of(BRANDED) },
+  play: async () => {
+    await typed();
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(2));
+    expect(screen.queryByRole('button', { name: 'Hôtel du Louvre Show the places' })).toBeNull();
+  }
+};
+
 export const BrandChosenEntersItsName: Story = {
   args: {
     state: of(BRANDED),
-    onEnter: (text: string): void => {
+    onShowPlaces: (text: string): void => {
       brandEntered.push(text);
     }
   },
@@ -527,7 +536,7 @@ export const BrandChosenEntersItsName: Story = {
 };
 
 export const BrandChosenShowsItsNameInTheField: Story = {
-  args: { state: of(BRANDED) },
+  args: { state: of(BRANDED), onShowPlaces: (): void => undefined },
   play: async () => {
     await typed();
     await userEvent.click(await brandButton());

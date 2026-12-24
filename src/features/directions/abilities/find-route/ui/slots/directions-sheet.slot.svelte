@@ -211,7 +211,9 @@
               <div class="actions">
                 {#if shown.kind === 'routed' && shown.guidance?.kind === 'missed'}
                   <p class="gone" role="status">{m.directions_departure_gone()}</p>
-                  <button type="button" class="go" onclick={(): void => onTime(undefined)}>{m.directions_refresh()}</button>
+                  <button type="button" class="go" onclick={(): void => onTime(undefined)} {@attach focusedOn(focusings, 'go')}>
+                    {m.directions_refresh()}
+                  </button>
                 {:else if shown.kind === 'routed' && shown.guidance !== undefined}
                   <button type="button" class="go" onclick={onGo} {@attach focusedOn(focusings, 'go')}>
                     {m.directions_go()}

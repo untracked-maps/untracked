@@ -23,6 +23,7 @@
     readonly onQuery: (query: string) => void;
     readonly onChoose: (place: Found) => void;
     readonly onEnter?: (text: string) => void;
+    readonly onShowPlaces?: (name: string) => void;
     readonly leavings?: Observable<unknown>;
     readonly lead?: Snippet<[ComboboxPanel]>;
     readonly answered?: Observable<boolean>;
@@ -44,6 +45,7 @@
     onQuery,
     onChoose,
     onEnter = (): void => undefined,
+    onShowPlaces,
     leavings = NEVER,
     lead,
     answered = of(false),
@@ -76,16 +78,16 @@
   const brand = $derived(brandOf($search));
 
   const showPlaces =
-    ({ settle }: ComboboxPanel, name: string) =>
+    ({ settle }: ComboboxPanel, name: string, onShow: (name: string) => void) =>
     (): void => {
       settle(name);
-      onEnter(name);
+      onShow(name);
     };
 </script>
 
 {#snippet leadOf(panel: ComboboxPanel)}
-  {#if brand !== undefined}
-    <SuggestionButton name={brand} details={m.search_places_show_places()} onclick={showPlaces(panel, brand)}>
+  {#if brand !== undefined && onShowPlaces !== undefined}
+    <SuggestionButton name={brand} details={m.search_places_show_places()} onclick={showPlaces(panel, brand, onShowPlaces)}>
       {#snippet icon()}
         <SearchIcon />
       {/snippet}
