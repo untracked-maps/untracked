@@ -153,7 +153,7 @@
       onHeight={onSheetHeight}
       onRaised={wholeTripFramed}
     >
-      <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
+      <section aria-label={m.directions_sheet()} data-directing {@attach closedWhenAsked(closings, onClose)}>
         <Tabs label={m.directions_modes()} {tabs} selected={shown.mode} onSelect={onMode}>
           {#snippet pictogram(mode: Mode)}
             <ModePictogram {mode} />

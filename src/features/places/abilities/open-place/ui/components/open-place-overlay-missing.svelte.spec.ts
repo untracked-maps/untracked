@@ -87,3 +87,15 @@ describe('a place opened again while it is open', () => {
     expect(page.getByRole('img', { name: 'Café de Flore' }).element()).toBe(before);
   });
 });
+
+describe('the mark of the place open, during directions', () => {
+  it('gives way to the ends of the route', async () => {
+    const main = document.body.appendChild(document.createElement('main'));
+    const directions = document.createElement('section');
+    directions.dataset['directing'] = '';
+    onTestFinished(() => main.remove());
+    main.append(shown(of({ status: 'missing', at: LINKED_POINT })).getContainer(), directions);
+
+    await expect.element(page.getByRole('img', { name: 'Place not found', includeHidden: true })).not.toBeVisible();
+  });
+});

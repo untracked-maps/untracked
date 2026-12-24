@@ -44,6 +44,7 @@ const positionMark = (fan: HTMLElement): HTMLElement => {
   dot.setAttribute('role', 'img');
   dot.setAttribute('aria-label', m.locate_me_position());
   const mark = span('locate-me-mark');
+  mark.dataset['ownPosition'] = '';
   mark.append(fan, dot);
   return mark;
 };

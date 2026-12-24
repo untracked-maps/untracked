@@ -8,7 +8,7 @@ const routeBubblesOverlay =
   (directions$: Observable<Directions>, touches: RouteTouches) =>
   (map: MapLibreMap): Observable<never> =>
     directions$.pipe(
-      first(({ kind }) => kind === 'routed'),
+      first(({ kind }) => kind !== 'closed'),
       switchMap(() => whenOnline(() => import('./route-bubbles'))),
       switchMap(({ bubblesFollowing }) => bubblesFollowing(map, directions$, touches))
     );

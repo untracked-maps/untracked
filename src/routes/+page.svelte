@@ -1217,6 +1217,10 @@
     distinctUntilChanged()
   );
 
+  const openPlaceOnMap: Observable<string | undefined> = $derived(
+    combineLatest([openPlaceId, directing]).pipe(map(([id, on]) => (on ? undefined : id)))
+  );
+
   $effect(() => {
     const subscription = routing
       .pipe(map((shown) => shown.kind !== 'closed' && shown.mode === 'bike'))
@@ -2863,7 +2867,7 @@
         kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap),
         myPlacesOverlay({
           places: drawnOnMap,
-          open: openPlaceId,
+          open: openPlaceOnMap,
           palette: data.theme.colourScheme,
           looks: [REVIEWED_LOOK]
         }),

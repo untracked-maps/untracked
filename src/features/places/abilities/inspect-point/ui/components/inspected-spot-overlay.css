@@ -30,3 +30,7 @@
   background: white;
   border-radius: 50%;
 }
+
+main:has([data-directing], [data-guiding]) .inspect-point-spot {
+  visibility: hidden;
+}

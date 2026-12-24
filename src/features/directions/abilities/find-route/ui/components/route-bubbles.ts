@@ -1,11 +1,12 @@
 import { type Map as MapLibreMap, type MapMouseEvent, Marker } from 'maplibre-gl';
-import { distinctUntilChanged, EMPTY, merge, Observable, switchMap } from 'rxjs';
+import { distinctUntilChanged, EMPTY, map as mapped, merge, Observable, switchMap } from 'rxjs';
 import { getLocale } from '#i18n/runtime';
 import type { Directions } from '../../domain/find-route';
 import type { Coordinates } from '../../domain/trip';
 import { legAt, otherRouteAt, type ScreenPoint } from './other-route-at';
 import { type Bubble, bubblesOf } from './route-bubbles.presenter';
 import { routesOnMapOf, sameRoutesOnMap } from './route-choice.presenter';
+import { type EndMark, endMarksOf } from './route-ends.presenter';
 import { routeWords } from './route-words.presenter';
 import './route-bubbles.css';
 
@@ -38,11 +39,11 @@ const otherBubble = (text: string, label: string, choose: () => void): HTMLEleme
 const elementOf = ({ rank, text, label }: Bubble, onChoose: (rank: number) => void): HTMLElement =>
   rank === undefined ? chosenBubble(text) : otherBubble(text, label, () => onChoose(rank));
 
-const stopSquare = (): HTMLElement => {
-  const square = document.createElement('div');
-  square.className = 'route-stop';
-  square.setAttribute('aria-hidden', 'true');
-  return square;
+const pointMark = (kind: 'stop' | EndMark['kind']): HTMLElement => {
+  const mark = document.createElement('div');
+  mark.className = `route-${kind}`;
+  mark.setAttribute('aria-hidden', 'true');
+  return mark;
 };
 
 const markerOn = (
@@ -101,13 +102,25 @@ const bubblesOnMap = (map: MapLibreMap, directions: Directions, touches: RouteTo
   merge(
     linesTouched(map, directions, touches),
     ...bubblesOf(directions, routeWords, getLocale()).map(bubbleOnMap(map, touches.onChoose)),
-    ...stopsOf(directions).map((at) => markerOn(map, stopSquare(), at, 'center'))
+    ...stopsOf(directions).map((at) => markerOn(map, pointMark('stop'), at, 'center'))
+  );
+
+const endsOnMap = (map: MapLibreMap, directions$: Observable<Directions>): Observable<never> =>
+  directions$.pipe(
+    mapped(endMarksOf),
+    distinctUntilChanged((before, after) => JSON.stringify(before) === JSON.stringify(after)),
+    switchMap((ends) =>
+      merge(...ends.map(({ kind, at }) => markerOn(map, pointMark(kind), at, kind === 'arrival' ? 'bottom' : 'center')))
+    )
   );
 
 const bubblesFollowing = (map: MapLibreMap, directions$: Observable<Directions>, touches: RouteTouches): Observable<never> =>
-  directions$.pipe(
-    distinctUntilChanged((before, after) => sameRoutesOnMap(routesOnMapOf(before), routesOnMapOf(after))),
-    switchMap((directions) => (routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, touches)))
+  merge(
+    endsOnMap(map, directions$),
+    directions$.pipe(
+      distinctUntilChanged((before, after) => sameRoutesOnMap(routesOnMapOf(before), routesOnMapOf(after))),
+      switchMap((directions) => (routesOnMapOf(directions) === undefined ? EMPTY : bubblesOnMap(map, directions, touches)))
+    )
   );
 
 export { bubblesFollowing, bubblesOnMap, type RouteTouches };
