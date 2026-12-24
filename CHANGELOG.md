@@ -1,3 +1,9 @@
+## [1.108.17](https://github.com/untracked-maps/untracked/compare/v1.108.16...v1.108.17) (2026-12-24)
+
+### Bug Fixes
+
+* make « Qui voit quoi » readable and the notices reachable ([#634](https://github.com/untracked-maps/untracked/issues/634)) ([e0a0e45](https://github.com/untracked-maps/untracked/commit/e0a0e4599e7173c7324c39a04e7e98dd29816915)), closes [#597](https://github.com/untracked-maps/untracked/issues/597) [#598](https://github.com/untracked-maps/untracked/issues/598) [#599](https://github.com/untracked-maps/untracked/issues/599) [#519](https://github.com/untracked-maps/untracked/issues/519) [#601](https://github.com/untracked-maps/untracked/issues/601) [#616](https://github.com/untracked-maps/untracked/issues/616) [#492](https://github.com/untracked-maps/untracked/issues/492)
+
 ## [1.108.16](https://github.com/untracked-maps/untracked/compare/v1.108.15...v1.108.16) (2026-12-24)
 
 ### Bug Fixes
