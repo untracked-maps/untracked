@@ -54,12 +54,7 @@ describe('the link read in the search', () => {
   });
 
   it('looks like a link with maps in it', () => {
-    expected(({ cold, expectObservable }) => {
-      expectObservable(reading(cold('-l', { l: 'maps.apple.com/?ll=1,2' }), NEVER, () => PIN).link).toBe('up', {
-        u: undefined,
-        p: PIN
-      });
-    });
+    expect(linkIn('maps.apple.com/?ll=1,2')).toBe(PIN);
   });
 
   it('looks like a link with goo.gl in it', () => {
