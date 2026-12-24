@@ -20,7 +20,7 @@ import type { MapMove } from '#features/map/abilities/show-map/domain/visitor-st
 import type { BasemapImagery } from '#features/map/abilities/show-map/implementation/openfreemap/basemap-style';
 import { showTransitLines, type TransitLine } from '#features/map/abilities/show-transit-lines/domain/show-transit-lines';
 import { idfmTransitLines } from '#features/map/abilities/show-transit-lines/implementation/idfm/idfm-transit-lines';
-import { type KeptOnDevice, keptInMemory, keptOnDevice } from '#features/map/implementation/browser/kept-on-device';
+import { type KeptOnDevice, keptOnDevice } from '#features/map/implementation/browser/kept-on-device';
 import { type Notices, noticeBoard } from '#features/notices/abilities/show-notice/ui/components/notice-board';
 import {
   type InspectedSpot,
@@ -111,6 +111,7 @@ import { prerenderedOutlines } from '#features/search/implementation/prerendered
 import { prerenderedPlaces } from '#features/search/implementation/prerendered/prerendered-places';
 import { getLocale } from '#i18n/runtime';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
+import type { DeviceStorage } from '#libraries/device-storage/device-storage';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
 import { whenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
@@ -237,9 +238,6 @@ type Chosen = (place: RecentPlace, from: ChoiceOrigin) => void;
 const SHOWN_FIRST = [true, false] as const;
 
 const NOT_TOLD_YET = [false, true] as const;
-
-const keptChoice = <Value>(key: string, values: readonly [Value, ...Value[]]): KeptOnDevice<Value> =>
-  browser ? keptOnDevice(localStorage, key, values) : keptInMemory(values);
 
 const fetchFile = (url: string): Promise<Response> => whenOnline(() => fetch(url));
 
@@ -410,16 +408,16 @@ type Loaded = SheetSections & {
   readonly placesShown: (zoom$: Observable<number>, hidden$: Observable<boolean>) => Observable<readonly PlaceDot[]>;
 };
 
-const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
-  const basemap = keptChoice('untracked-maps.basemap', BASEMAPS);
-  const myPlaces = keptChoice('untracked-maps.my-places-on-map', SHOWN_FIRST);
+const mapLayers = (local: DeviceStorage, colourScheme: Observable<ColourScheme>): MapLayers => {
+  const basemap = keptOnDevice(local, 'untracked-maps.basemap', BASEMAPS);
+  const myPlaces = keptOnDevice(local, 'untracked-maps.my-places-on-map', SHOWN_FIRST);
   const bikeRoute = new BehaviorSubject(false);
   const drawn = chooseBasemap({ chosenBasemap: basemap.kept, loadSatelliteImagery: ignOrthophotos })({ bikeRoute });
   return {
     basemap,
     basemapShown: drawn.shown,
     followBikeRoute: (followed): void => bikeRoute.next(followed),
-    bikeLegend: keptChoice('untracked-maps.bike-legend-unfolded', SHOWN_FIRST),
+    bikeLegend: keptOnDevice(local, 'untracked-maps.bike-legend-unfolded', SHOWN_FIRST),
     myPlaces,
     myPlacesShown: myPlaces.kept(),
     satelliteImagery: drawn.satelliteImagery,
@@ -445,9 +443,9 @@ const mapLayers = (colourScheme: Observable<ColourScheme>): MapLayers => {
   };
 };
 
-const openingNotices = (): Loaded['openingNotices'] => ({
-  'position-stays-on-device': keptChoice('untracked-maps.position-stays-on-device-told', NOT_TOLD_YET),
-  'tap-to-locate': keptChoice('untracked-maps.tap-to-locate-told', NOT_TOLD_YET)
+const openingNotices = (local: DeviceStorage): Loaded['openingNotices'] => ({
+  'position-stays-on-device': keptOnDevice(local, 'untracked-maps.position-stays-on-device-told', NOT_TOLD_YET),
+  'tap-to-locate': keptOnDevice(local, 'untracked-maps.tap-to-locate-told', NOT_TOLD_YET)
 });
 
 const placesShownBeside = ({ fetchPlaces, areas }: CoveredPlaces, places: PlaceSheets): Loaded['placesShown'] => {
@@ -459,7 +457,7 @@ const placesShownBeside = ({ fetchPlaces, areas }: CoveredPlaces, places: PlaceS
 };
 
 export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
-  const { theme } = await parent();
+  const { storages, theme } = await parent();
   const covered: CoveredPlaces = { fetchPlaces: fetchedOnce(fetchFile, resolve('/data/places.json')), areas: data.areas };
   const notices = noticeBoard();
   const dismissed = new Subject<void>();
@@ -483,10 +481,10 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     openChosen: chosenOpened({ spot: spots.locate, district: alone.opening('district', districts.open), place: places.open }),
     links: sharedLinks(places, spots, notices),
     placesShown: placesShownBeside(covered, places),
-    layers: mapLayers(theme.colourScheme),
-    openingNotices: openingNotices(),
-    directionsMode: keptChoice('untracked-maps.directions-mode', ['none', ...MODES]),
-    directionsBike: keptChoice('untracked-maps.directions-bike', ['none', ...BIKES]),
-    guidanceVoice: keptChoice('untracked-maps.guidance-voice', SHOWN_FIRST)
+    layers: mapLayers(storages.local, theme.colourScheme),
+    openingNotices: openingNotices(storages.local),
+    directionsMode: keptOnDevice(storages.local, 'untracked-maps.directions-mode', ['none', ...MODES]),
+    directionsBike: keptOnDevice(storages.local, 'untracked-maps.directions-bike', ['none', ...BIKES]),
+    guidanceVoice: keptOnDevice(storages.local, 'untracked-maps.guidance-voice', SHOWN_FIRST)
   };
 };

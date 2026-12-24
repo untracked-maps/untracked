@@ -23,11 +23,24 @@ import { historyEntry } from '#features/navigation/abilities/close-what-is-open/
 import { historySteps } from '#features/navigation/abilities/close-what-is-open/implementation/browser/history-steps';
 import { getLocale, locales } from '#i18n/runtime';
 import { type Closable as ClosableElement, NEVER_ASKED } from '#libraries/design/closable';
+import { type DeviceStorage, deviceStorage, storageInMemory } from '#libraries/device-storage/device-storage';
 import { whenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { LayoutLoad } from './$types';
+
+type DeviceStorages = {
+  readonly local: DeviceStorage;
+  readonly session: DeviceStorage;
+};
+
+const storagesOnThisDevice = (): DeviceStorages => ({
+  local: deviceStorage(() => localStorage),
+  session: deviceStorage(() => sessionStorage)
+});
+
+const storagesWhilePrerendering = (): DeviceStorages => ({ local: storageInMemory(), session: storageInMemory() });
 
 type Theme = {
   readonly choice: Observable<ThemeChoice>;
@@ -35,8 +48,8 @@ type Theme = {
   readonly colourScheme: Observable<ColourScheme>;
 };
 
-const themeOnThisDevice = (): Theme => {
-  const themeChoice = localThemeChoice(localStorage, THEME_STORAGE_KEY);
+const themeOnThisDevice = (local: DeviceStorage): Theme => {
+  const themeChoice = localThemeChoice(local, THEME_STORAGE_KEY);
   return {
     choice: themeChoice.chosenTheme(),
     choose: themeChoice.choose,
@@ -52,8 +65,8 @@ type LanguageSuggestion = {
   readonly dismiss: () => void;
 };
 
-const languageSuggestionOnThisDevice = (): LanguageSuggestion => {
-  const dismissal = localDismissal(localStorage);
+const languageSuggestionOnThisDevice = (local: DeviceStorage): LanguageSuggestion => {
+  const dismissal = localDismissal(local);
   return {
     suggestion: suggestLanguage({ preferredLanguages: browserPreferredLanguages(navigator), dismissed: dismissal.dismissed })(
       locales,
@@ -175,6 +188,7 @@ const closingWhilePrerendering: Closing = {
 export const prerender = true;
 
 export const load: LayoutLoad = (): {
+  readonly storages: DeviceStorages;
   readonly theme: Theme;
   readonly languageSuggestion: LanguageSuggestion;
   readonly sheets: BottomSheets;
@@ -182,12 +196,16 @@ export const load: LayoutLoad = (): {
   readonly closing: Closing;
   readonly googleImport: GoogleImport;
   readonly install: Install;
-} => ({
-  install: browser ? installOnThisDevice() : installWhilePrerendering,
-  googleImport: googleImport(),
-  closing: browser ? closingInThisBrowser() : closingWhilePrerendering,
-  sheets: bottomSheets(),
-  trip: tripShown(),
-  theme: browser ? themeOnThisDevice() : themeWhilePrerendering,
-  languageSuggestion: browser ? languageSuggestionOnThisDevice() : languageSuggestionWhilePrerendering
-});
+} => {
+  const storages = browser ? storagesOnThisDevice() : storagesWhilePrerendering();
+  return {
+    storages,
+    install: browser ? installOnThisDevice() : installWhilePrerendering,
+    googleImport: googleImport(),
+    closing: browser ? closingInThisBrowser() : closingWhilePrerendering,
+    sheets: bottomSheets(),
+    trip: tripShown(),
+    theme: browser ? themeOnThisDevice(storages.local) : themeWhilePrerendering,
+    languageSuggestion: browser ? languageSuggestionOnThisDevice(storages.local) : languageSuggestionWhilePrerendering
+  };
+};

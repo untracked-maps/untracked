@@ -23,12 +23,4 @@ const keptOnDevice = <Value>(
   };
 };
 
-const keptInMemory = <Value>([first]: readonly [Value, ...Value[]]): KeptOnDevice<Value> => {
-  const kept$ = new BehaviorSubject(first);
-  return {
-    kept: () => kept$.asObservable(),
-    keep: (value: Value): void => kept$.next(value)
-  };
-};
-
-export { type KeptOnDevice, keptInMemory, keptOnDevice };
+export { type KeptOnDevice, keptOnDevice };

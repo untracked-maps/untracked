@@ -33,6 +33,7 @@
     tap,
     withLatestFrom
   } from 'rxjs';
+  import { untrack } from 'svelte';
   import { FAKE_CONFLICTS, FAKE_DATA_DATE } from '#configuration/fake-openstreetmap';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
@@ -263,6 +264,8 @@
 
   const { data }: PageProps = $props();
 
+  const { local, session } = untrack(() => data.storages);
+
   const replaceUrl = (url: string): Promise<void> => Promise.resolve(replaceState(url, page.state));
 
   const layers = $derived(data.layers);
@@ -475,7 +478,7 @@
   const categoryEdits = new Subject<CategoryEdit>();
 
   const categoryChoice = browser
-    ? customiseCategories(localCategoryChoice(localStorage))({ edits: categoryEdits })
+    ? customiseCategories(localCategoryChoice(local))({ edits: categoryEdits })
     : of(ORIGINAL_CHOICE);
 
   const categoriesEditorOpen = new BehaviorSubject(false);
@@ -523,7 +526,7 @@
           whenOnline(() => import('#features/my-places/abilities/save-place/ui/components/list-names.presenter'))
         ]);
         const ports = {
-          ...localLists(localStorage),
+          ...localLists(local),
           favouritesName: favouritesName(),
           sharedName,
           today: () => dayOf(new Date())
@@ -563,7 +566,7 @@
           whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/implementation/browser/local-shortcuts')),
           whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter'))
         ]);
-        return keepShortcuts(localShortcuts(localStorage))({ edits: shortcutEdits }).pipe(map(shownOf));
+        return keepShortcuts(localShortcuts(local))({ edits: shortcutEdits }).pipe(map(shownOf));
       }).pipe(
         switchMap((shortcuts) => shortcuts),
         shareReplay({ bufferSize: 1, refCount: true })
@@ -620,7 +623,7 @@
     data.places.sheet.pipe(map((sheet) => openedPlaceOf(sheet)?.id))
   );
 
-  const listsAtStart = browser && listsKept(localStorage);
+  const listsAtStart = browser && listsKept(local);
 
   const listLinked = browser && holdsLink(location.hash.slice(1));
 
@@ -785,7 +788,7 @@
     last: backups.pipe(
       switchMap(({ lastBackupRead, lastBackupText, today }) =>
         backupDays.pipe(
-          startWith(lastBackupRead(localStorage)),
+          startWith(lastBackupRead(local)),
           map((day) => lastBackupText(day, today()))
         )
       )
@@ -807,7 +810,7 @@
       backups.pipe(switchMap(({ fileSharing, backupTitle }) => fileSharing(navigator)(file, backupTitle()))),
     onSaved: (): void => {
       backups.subscribe(({ lastBackupKept, today, backupMadeText }) => {
-        lastBackupKept(localStorage, today());
+        lastBackupKept(local, today());
         backupDays.next(today());
         data.notices.tell({ text: backupMadeText() });
       });
@@ -1048,7 +1051,7 @@
   };
 
   const recents = browser
-    ? recentSearches(localRecents(localStorage))({ chosen: chosenPlaces, cleared: clearedRecents, restored: restoredRecents })
+    ? recentSearches(localRecents(local))({ chosen: chosenPlaces, cleared: clearedRecents, restored: restoredRecents })
     : of([]);
 
   const chooseRecent =
@@ -1653,7 +1656,7 @@
     showPhotos({ opened: data.places.sheet.pipe(map(openedPlaceOf)), reviewed: placeReviews.pipe(map(photosIn)) })
   );
 
-  const acknowledgement = browser ? localAcknowledgement(localStorage, WELCOME_STORAGE_KEY) : undefined;
+  const acknowledgement = browser ? localAcknowledgement(local, WELCOME_STORAGE_KEY) : undefined;
 
   const welcomeCard = {
     shown: acknowledgement === undefined ? of(true) : welcomeVisitor({ acknowledged: acknowledgement.acknowledged })(),
@@ -1820,8 +1823,7 @@
 
   const openStreetMapService = (
     fakeOpenStreetMap: typeof import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap').fakeOpenStreetMap
-  ): ReturnType<typeof fakeOpenStreetMap> =>
-    fakeOpenStreetMap({ local: localStorage, session: sessionStorage, conflictsAt: FAKE_CONFLICTS });
+  ): ReturnType<typeof fakeOpenStreetMap> => fakeOpenStreetMap({ local, session, conflictsAt: FAKE_CONFLICTS });
 
   const resumeCorrection = (draft: Resume | undefined): void => {
     const url = new URL(location.href);
@@ -1874,7 +1876,7 @@
       ),
       map(([domain, { deviceReports }]) => {
         const today = (): Date => new Date();
-        return [domain, { ...deviceReports({ local: localStorage, now: today }), now: today }] as const;
+        return [domain, { ...deviceReports({ local, now: today }), now: today }] as const;
       }),
       shareReplay({ bufferSize: 1, refCount: true })
     )
@@ -1964,7 +1966,7 @@
         ])
       ),
       switchMap(([{ myContributions }, { devicePoints }]) =>
-        myContributions(devicePoints(localStorage))({ changes: gains, openings: contributionOpenings })
+        myContributions(devicePoints(local))({ changes: gains, openings: contributionOpenings })
       ),
       shareReplay({ bufferSize: 1, refCount: true })
     )
@@ -2100,7 +2102,7 @@
   const gains: Observable<Gain> = $derived(
     pointsModules.pipe(
       switchMap(([{ earnPoints }, , { devicePoints }, { dayOf }]) =>
-        earnPoints({ ...devicePoints(localStorage), today: () => dayOf(new Date()) })({ contributions, positions: position })
+        earnPoints({ ...devicePoints(local), today: () => dayOf(new Date()) })({ contributions, positions: position })
       ),
       share()
     )
@@ -2108,10 +2110,10 @@
 
   const shownColour: Observable<Colour> = $derived(
     merge(
-      colourModule.pipe(switchMap(({ deviceColour }) => deviceColour(localStorage).keptColour())),
+      colourModule.pipe(switchMap(({ deviceColour }) => deviceColour(local).keptColour())),
       combineLatest([colourModule, pointsModules]).pipe(
         switchMap(([{ deviceColour }, [, { positionColour }, { devicePoints }]]) =>
-          positionColour({ ...deviceColour(localStorage), ...devicePoints(localStorage) })({ choices: colourChoices })
+          positionColour({ ...deviceColour(local), ...devicePoints(local) })({ choices: colourChoices })
         )
       )
     ).pipe(distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: true }))
@@ -2158,7 +2160,7 @@
           ])
         ).pipe(
           switchMap(([{ remindToInstall }, { deviceReminder }, { appReturns }, { guidanceEnds }, { dayOf }]) =>
-            remindToInstall({ ...deviceReminder(localStorage), today: () => dayOf(new Date()) })({
+            remindToInstall({ ...deviceReminder(local), today: () => dayOf(new Date()) })({
               returns: appReturns(document),
               signs: merge(
                 listEdits.pipe(
@@ -2206,7 +2208,7 @@
         ).pipe(
           switchMap(([{ askHowItWas }, { deviceArrivals }, { appReturns }, { guidanceEnds }]) =>
             askHowItWas({
-              ...deviceArrivals(localStorage),
+              ...deviceArrivals(local),
               rated: (id) =>
                 defer(() =>
                   whenOnline(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews'))
