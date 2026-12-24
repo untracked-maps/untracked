@@ -83,6 +83,16 @@ describe('my places on the map', () => {
     expect(shown.hasImage('my-place-star-E0862F')).toBe(true);
   });
 
+  it.each(['heart', 'flag', 'star', 'utensils', 'cup', 'bed', 'tree', 'bag', 'ticket', 'book'] as const)(
+    'have a square when the pictogram of their list is %s',
+    async (icon) => {
+      const shown = await mapShowing(of([{ ...LOUVRE, icon }]));
+      await namesSoon(shown);
+
+      expect(shown.hasImage(`my-place-${icon}-E0862F`)).toBe(true);
+    }
+  );
+
   it('draw nothing while there is none', async () => {
     const shown = await mapShowing(of([]));
     const idle = shown.once('idle');

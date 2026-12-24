@@ -11,7 +11,7 @@ import {
   switchMap,
   tap
 } from 'rxjs';
-import { LIST_COLOURS, type ListIcon } from '../../../../domain/place-lists';
+import { LIST_COLOURS, LIST_ICONS } from '../../../../domain/place-lists';
 import type { MyPlacesPalette } from '../../domain/name-colours';
 import { MY_PLACE_NAMES_LAYER, MY_PLACES_LAYER } from './my-place-layers';
 import {
@@ -30,9 +30,7 @@ const SQUARE_SIZE = 17;
 
 const IMAGE_SIZE = SQUARE_SIZE * PIXEL_RATIO;
 
-const ICONS: readonly ListIcon[] = ['heart', 'star'];
-
-const LOOKS = ICONS.flatMap((icon) => LIST_COLOURS.map((colour) => ({ icon, colour })));
+const LOOKS = LIST_ICONS.flatMap((icon) => LIST_COLOURS.map((colour) => ({ icon, colour })));
 
 const hasStyle = (map: MapLibreMap): boolean => {
   const style: StyleSpecification | undefined = map.getStyle();
