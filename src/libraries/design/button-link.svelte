@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { keepFragment } from './keep-fragment';
   import './tokens.css';
 
   type Props = {
@@ -7,14 +8,29 @@
     readonly href: string;
     readonly hreflang?: string;
     readonly reload?: boolean;
+    readonly keepsFragment?: boolean;
     readonly external?: boolean;
     readonly tone?: 'soft' | 'strong';
   };
 
-  const { children, href, hreflang, reload = false, external = false, tone = 'strong' }: Props = $props();
+  const {
+    children,
+    href,
+    hreflang,
+    reload = false,
+    keepsFragment = false,
+    external = false,
+    tone = 'strong'
+  }: Props = $props();
 </script>
 
-<a class={tone} {href} {hreflang} rel={external ? 'external' : undefined} data-sveltekit-reload={reload ? '' : 'off'}
+<a
+  class={tone}
+  {href}
+  {hreflang}
+  rel={external ? 'external' : undefined}
+  data-sveltekit-reload={reload ? '' : 'off'}
+  onclick={keepsFragment ? (event): void => keepFragment(location)(event) : undefined}
   >{@render children()}</a
 >
 
