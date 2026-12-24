@@ -1,3 +1,9 @@
+## [1.108.16](https://github.com/untracked-maps/untracked/compare/v1.108.15...v1.108.16) (2026-12-24)
+
+### Bug Fixes
+
+* ask again for what a passing failure of the network missed ([#633](https://github.com/untracked-maps/untracked/issues/633)) ([af617bc](https://github.com/untracked-maps/untracked/commit/af617bc95a3fda6b2e69934306c3ba9224badc47)), closes [#517](https://github.com/untracked-maps/untracked/issues/517) [#507](https://github.com/untracked-maps/untracked/issues/507) [#555](https://github.com/untracked-maps/untracked/issues/555) [#604](https://github.com/untracked-maps/untracked/issues/604) [#583](https://github.com/untracked-maps/untracked/issues/583)
+
 ## [1.108.15](https://github.com/untracked-maps/untracked/compare/v1.108.14...v1.108.15) (2026-12-24)
 
 ### Bug Fixes
