@@ -3,6 +3,7 @@
   import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { type Observable, of } from 'rxjs';
+  import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import type { CategoryChoice } from '../../../../domain/categories';
@@ -15,9 +16,10 @@
     readonly onTell: (text: string) => void;
     readonly open?: Observable<boolean> | undefined;
     readonly closable?: Closable;
+    readonly notice?: Snippet | undefined;
   };
 
-  const { id, choice, onEdit, onTell, open = of(false), closable = NEVER_ASKED }: Props = $props();
+  const { id, choice, onEdit, onTell, open = of(false), closable = NEVER_ASKED, notice }: Props = $props();
 </script>
 
 <DialogButton
@@ -32,5 +34,25 @@
     {#await whenOnline(() => import('../components/category-editor.svelte')) then { default: CategoryEditor }}
       <CategoryEditor {choice} {onEdit} {onTell} />
     {/await}
+    {#if notice !== undefined}
+      <div class="notice" data-window-notice>
+        <div>{@render notice()}</div>
+      </div>
+    {/if}
   {/if}
 </DialogButton>
+
+<style>
+  .notice {
+    position: sticky;
+    inset-block-end: max(var(--edge), env(safe-area-inset-bottom));
+    z-index: 1;
+    block-size: 0;
+    margin-block-start: calc(var(--space-4) * -1);
+  }
+
+  .notice > div {
+    position: absolute;
+    inset: auto 0 0;
+  }
+</style>

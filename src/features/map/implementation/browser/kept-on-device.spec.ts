@@ -18,6 +18,13 @@ const CHOICES = ['plan', 'satellite'] as const;
 
 const TOGGLE = [false, true] as const;
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('kept on device', () => {
   it('is the first value on a first visit', async () => {
     expect(await firstValueFrom(keptOnDevice(storageHolding(), KEY, CHOICES).kept())).toBe('plan');
@@ -48,5 +55,13 @@ describe('kept on device', () => {
     keptOnDevice(storage, KEY, TOGGLE).keep(true);
 
     expect(await firstValueFrom(keptOnDevice(storage, KEY, TOGGLE).kept())).toBe(true);
+  });
+
+  it('is the value just kept, for the visit, when the storage is full', async () => {
+    const kept = keptOnDevice(fullStorage, KEY, CHOICES);
+
+    kept.keep('satellite');
+
+    expect(await firstValueFrom(kept.kept())).toBe('satellite');
   });
 });

@@ -22,6 +22,12 @@ export const IsTitledAfterTheQuestionItAnswers: Story = {
   }
 };
 
+export const LeadsBackToTheMap: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Back to the map' })).toHaveAttribute('href', '/');
+  }
+};
+
 export const NamesTheProviderOfTheBasemap: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'OpenFreeMap' })).toBeVisible();

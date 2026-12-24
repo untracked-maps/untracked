@@ -21,6 +21,13 @@ describe('browser preferred languages', () => {
   });
 });
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('local dismissal', () => {
   it('is not dismissed on a first visit', async () => {
     expect(await firstValueFrom(localDismissal(fakeStorage()).dismissed())).toBe(false);
@@ -45,5 +52,13 @@ describe('local dismissal', () => {
     localDismissal(storage).dismiss();
 
     expect(await firstValueFrom(localDismissal(storage).dismissed())).toBe(true);
+  });
+
+  it('is dismissed for the visit when the storage is full', async () => {
+    const dismissal = localDismissal(fullStorage);
+
+    dismissal.dismiss();
+
+    expect(await firstValueFrom(dismissal.dismissed())).toBe(true);
   });
 });

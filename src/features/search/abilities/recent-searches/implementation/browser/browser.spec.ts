@@ -34,6 +34,13 @@ const storedWith = (value: unknown): FakeStorage => fakeStorage({ [KEY]: JSON.st
 const readFrom = (storage: FakeStorage): Promise<readonly RecentPlace[]> =>
   firstValueFrom(localRecents(storage).storedRecents());
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('local recent searches', () => {
   it('are none on a first visit', async () => {
     expect(await readFrom(fakeStorage())).toEqual([]);
@@ -49,6 +56,12 @@ describe('local recent searches', () => {
     storage.setItem(KEY, JSON.stringify([LOUVRE]));
 
     expect(await firstValueFrom(recents$)).toEqual([LOUVRE]);
+  });
+
+  it('stand for the visit when the storage is full', async () => {
+    const storage = { ...fullStorage, removeItem: (): void => undefined };
+
+    expect(await firstValueFrom(localRecents(storage).storeRecents([LOUVRE]))).toBeUndefined();
   });
 });
 

@@ -229,3 +229,11 @@ export const AddsWhatElseCanHoldThePlace: Story = {
     await expect(within(await opened(context)).getByText('Also for Grand Palais')).toBeVisible();
   }
 };
+
+export const WritesTheNameOfListsIn16PxSoThatThePhoneDoesNotZoomIn: Story = {
+  play: async (context) => {
+    const dialog = await opened(context);
+    dialog.style.fontSize = 'var(--font-size-body)';
+    await expect(within(dialog).getByRole('textbox')).toHaveStyle({ fontSize: '16px' });
+  }
+};

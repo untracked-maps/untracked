@@ -1632,7 +1632,7 @@
         tap(tellShortcuts)
       ),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
-      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
+      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl, () => location.pathname === page.url.pathname) })(
         views,
         data.closing.steps,
         combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
@@ -2441,6 +2441,10 @@
   };
 </script>
 
+{#snippet noticeCard()}
+  <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />
+{/snippet}
+
 <MapPage>
   {#snippet search()}
     {#if $guiding}
@@ -2686,11 +2690,14 @@
         onTell={tellCategoriesChanged}
         open={categoriesEditorOpen}
         closable={categoriesEditor}
+        notice={noticeCard}
       />
     {/if}
   {/snippet}
   {#snippet notice()}
-    <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />
+    {#if !$categoriesEditorOpen}
+      {@render noticeCard()}
+    {/if}
   {/snippet}
   {#snippet placeSheet()}
     {#if $directing && !$guiding}

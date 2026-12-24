@@ -1,4 +1,5 @@
 import { defer, type Observable, of } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 import { COLOURS, type Colour } from '../../domain/colour';
 
 type DeviceStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -16,7 +17,7 @@ const deviceColour = (local: DeviceStorage): DeviceColour => ({
   keptColour: () => defer(() => of(colourIn(local))),
   keepColour: (colour) =>
     defer(() => {
-      local.setItem(COLOUR_KEY, colour);
+      keepIfPossible(local, COLOUR_KEY, colour);
       return of(colour);
     })
 });

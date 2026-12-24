@@ -1,8 +1,10 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
+  import { localizeHref } from '#i18n/runtime';
   import '#libraries/design/tokens.css';
 </script>
 
+<a class="back" href={localizeHref('/')}>{m.privacy_back()}</a>
 <h1>{m.privacy_title()}</h1>
 <p>{m.privacy_intro()}</p>
 
@@ -83,6 +85,18 @@
 </section>
 
 <style>
+  .back {
+    gap: var(--space-1);
+    min-block-size: 2.75rem;
+    margin-block-start: calc(var(--space-3) * -1);
+    text-decoration: none;
+  }
+
+  .back::before {
+    font-size: var(--font-size-lead);
+    content: "‹" / "";
+  }
+
   section {
     padding-block-start: var(--space-4);
     margin-block-start: var(--space-4);

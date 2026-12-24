@@ -52,6 +52,13 @@ describe('browser preferred colour scheme', () => {
   });
 });
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('local theme choice', () => {
   it('follows the system on a first visit', async () => {
     expect(await firstValueFrom(localThemeChoice(storageHolding(), THEME_KEY).chosenTheme())).toBe('system');
@@ -82,5 +89,13 @@ describe('local theme choice', () => {
     localThemeChoice(storage, THEME_KEY).choose('dark');
 
     expect(await firstValueFrom(localThemeChoice(storage, THEME_KEY).chosenTheme())).toBe('dark');
+  });
+
+  it('is the theme just chosen, for the visit, when the storage is full', async () => {
+    const choice = localThemeChoice(fullStorage, THEME_KEY);
+
+    choice.choose('dark');
+
+    expect(await firstValueFrom(choice.chosenTheme())).toBe('dark');
   });
 });

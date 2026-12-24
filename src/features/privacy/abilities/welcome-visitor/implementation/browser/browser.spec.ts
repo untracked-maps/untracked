@@ -13,6 +13,13 @@ const keptIn = (values: Map<string, string>): Pick<Storage, 'getItem' | 'setItem
 
 const fakeStorage = (): Pick<Storage, 'getItem' | 'setItem'> => keptIn(new Map());
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('local acknowledgement', () => {
   it('is not acknowledged on a first visit', async () => {
     expect(await firstValueFrom(localAcknowledgement(fakeStorage(), KEY).acknowledged())).toBe(false);
@@ -37,5 +44,13 @@ describe('local acknowledgement', () => {
     localAcknowledgement(storage, KEY).acknowledge();
 
     expect(await firstValueFrom(localAcknowledgement(storage, KEY).acknowledged())).toBe(true);
+  });
+
+  it('is acknowledged for the visit when the storage is full', async () => {
+    const acknowledgement = localAcknowledgement(fullStorage, KEY);
+
+    acknowledgement.acknowledge();
+
+    expect(await firstValueFrom(acknowledgement.acknowledged())).toBe(true);
   });
 });

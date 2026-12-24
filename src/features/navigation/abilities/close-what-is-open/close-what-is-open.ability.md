@@ -344,3 +344,17 @@
 - And the visitor has opened the "map menu"
 - When the visitor presses the back button
 - Then the app has added 1 entry to the history
+
+## Rule: Going to another page closes the window it was asked from
+
+### Scenario: The "About" window leads to another page
+
+- Given the visitor has opened the "about"
+- When the visitor goes to another page
+- Then the "about" is closed
+
+### Scenario: The entry of the window goes with it
+
+- Given the visitor has opened the "about"
+- When the visitor goes to another page
+- Then the app has added 0 entry to the history

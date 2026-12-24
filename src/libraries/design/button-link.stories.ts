@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
+import { keepsTheFragment } from './button-link.story';
 import ButtonLink from './button-link.svelte';
 
 const NAME = 'Read it in French';
@@ -64,4 +65,9 @@ export const StandsOutSoftlyWhenAsked: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link')).toHaveStyle({ backgroundColor: 'rgb(245, 248, 255)' });
   }
+};
+
+export const KeepsTheFragmentOfThePageWhenAsked: Story = {
+  args: { keepsFragment: true },
+  play: ({ canvas, userEvent }) => keepsTheFragment(canvas.getByRole('link', { name: NAME }), userEvent)
 };

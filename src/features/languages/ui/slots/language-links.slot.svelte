@@ -10,4 +10,4 @@
   const { path }: Props = $props();
 </script>
 
-<SegmentedLinks label={m.language_switcher_label()} links={languageLinksOf(path)} reload />
+<SegmentedLinks label={m.language_switcher_label()} links={languageLinksOf(path)} reload keepsFragment />

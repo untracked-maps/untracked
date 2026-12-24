@@ -27,6 +27,13 @@ const CHOICE: CategoryChoice = [
   { category: 'bakeries', hidden: true }
 ];
 
+const fullStorage: Pick<Storage, 'getItem' | 'setItem'> = {
+  getItem: () => null,
+  setItem: () => {
+    throw new DOMException('The storage is full.', 'QuotaExceededError');
+  }
+};
+
 describe('the local choice of categories', () => {
   it('is none on a first visit', async () => {
     expect(await readFrom(fakeStorage())).toEqual([]);
@@ -56,6 +63,10 @@ describe('the local choice of categories', () => {
     localCategoryChoice(storage).storeChoice(CHOICE);
 
     expect(storage.values.size).toBe(0);
+  });
+
+  it('lets the choice stand for the visit when the storage is full', async () => {
+    expect(await firstValueFrom(localCategoryChoice(fullStorage).storeChoice(CHOICE))).toBeUndefined();
   });
 });
 

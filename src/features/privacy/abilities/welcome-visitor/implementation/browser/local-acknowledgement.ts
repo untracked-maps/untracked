@@ -1,4 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
 import type { Acknowledged } from '../../domain/welcome-visitor';
 
 export type Acknowledgement = {
@@ -11,7 +12,7 @@ export const localAcknowledgement = (storage: Pick<Storage, 'getItem' | 'setItem
   return {
     acknowledged: () => acknowledged$.asObservable(),
     acknowledge: (): void => {
-      storage.setItem(key, 'true');
+      keepIfPossible(storage, key, 'true');
       acknowledged$.next(true);
     }
   };

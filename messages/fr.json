@@ -1043,6 +1043,7 @@
   "points_thanks_one": "Merci pour votre avis.",
   "privacy_arrivals": "Quand un guidage vous mène à un lieu, l’app retient sur cet appareil ce lieu et l’heure d’arrivée, pour vous demander plus tard comment c’était. Rien n’est envoyé. Effacer les données du site dans le navigateur les efface.",
   "privacy_arrivals_title": "Vos arrivées",
+  "privacy_back": "Retour à la carte",
   "privacy_corrections": "Vos corrections restent 7 jours sur cet appareil\u00a0: rien n’est envoyé, pas même à OpenStreetMap. Le compte OpenStreetMap est un compte d’essai simulé. Effacer les données du site dans le navigateur les efface.",
   "privacy_corrections_title": "Vos corrections",
   "privacy_idfm_logs": "Île-de-France Mobilités ne publie rien sur la durée pendant laquelle son portail de données ouvertes, opéré par Opendatasoft, garde les journaux d’accès.",

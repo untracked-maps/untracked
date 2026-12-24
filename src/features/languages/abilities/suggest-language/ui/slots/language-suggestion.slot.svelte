@@ -22,7 +22,7 @@
     <Floating>
       <p>{m.language_suggestion({}, { locale })}</p>
       <div class="actions">
-        <ButtonLink href={localizeHref(path, { locale })} hreflang={locale} reload>
+        <ButtonLink href={localizeHref(path, { locale })} hreflang={locale} reload keepsFragment>
           {m.language_suggestion_link({}, { locale })}
         </ButtonLink>
         <Button onclick={onDismiss}>{m.language_suggestion_dismiss({}, { locale })}</Button>

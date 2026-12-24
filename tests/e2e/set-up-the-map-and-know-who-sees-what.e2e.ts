@@ -99,5 +99,6 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await page.getByRole('button', { name: 'À propos de cette carte' }).click();
     await page.getByRole('dialog').getByRole('link', { name: 'Qui voit quoi' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qui voit quoi');
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 });

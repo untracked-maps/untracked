@@ -59,3 +59,15 @@ export const DisappearsOnceDismissed: Story = {
     await waitFor(() => expect(canvas.queryByRole('complementary')).not.toBeInTheDocument());
   }
 };
+
+const VIEW = '#map=17/48.8606/2.3377';
+
+export const LeadsToTheViewOfThePageAtTheClick: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const link = canvas.getByRole<HTMLAnchorElement>('link', { name: 'La lire en français' });
+    link.addEventListener('click', (event) => event.preventDefault());
+    location.hash = VIEW;
+    await userEvent.click(link);
+    expect(link.hash).toBe(VIEW);
+  }
+};

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keepFragment } from './keep-fragment';
   import './tokens.css';
 
   type Link = {
@@ -12,9 +13,10 @@
     readonly label: string;
     readonly links: readonly Link[];
     readonly reload?: boolean;
+    readonly keepsFragment?: boolean;
   };
 
-  const { label, links, reload = false }: Props = $props();
+  const { label, links, reload = false, keepsFragment = false }: Props = $props();
 
   const uid = $props.id();
 </script>
@@ -24,7 +26,13 @@
   <ul>
     {#each links as { href, text, current, lang } (href)}
       <li>
-        <a {href} hreflang={lang} {lang} aria-current={current ? 'page' : undefined} data-sveltekit-reload={reload ? '' : 'off'}
+        <a
+          {href}
+          hreflang={lang}
+          {lang}
+          aria-current={current ? 'page' : undefined}
+          data-sveltekit-reload={reload ? '' : 'off'}
+          onclick={(event): void => keepFragment(location, keepsFragment)(event)}
           >{text}</a
         >
       </li>
