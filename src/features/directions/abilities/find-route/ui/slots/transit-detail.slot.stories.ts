@@ -406,3 +406,31 @@ export const StaysInTheStationForTheTransfer: Story = {
     await expect(screen.getByText('Stay in the station for the transfer')).toBeVisible();
   }
 };
+
+const textBoxOf = (element: Element): DOMRect => {
+  const text = document.createRange();
+  text.selectNodeContents(element);
+  return text.getBoundingClientRect();
+};
+
+export const KeepsLongTitlesAboveWhereToBoard: Story = {
+  args: { directions: STATIONS },
+  play: async ({ canvasElement }) => {
+    canvasElement.style.setProperty('inline-size', '15rem');
+    const title = screen.getByText('Metro 21 towards Val-Fleuri, from Les Tilleuls');
+    await waitFor(() =>
+      expect(textBoxOf(title).bottom).toBeLessThanOrEqual(
+        title.closest('p')?.nextElementSibling?.getBoundingClientRect().top ?? 0
+      )
+    );
+  }
+};
+
+export const KeepsShortTitlesEasyToTouch: Story = {
+  args: { directions: STATIONS },
+  play: () => {
+    expect(screen.getByRole('button', { name: 'Walk to Les Tilleuls' }).getBoundingClientRect().height).toBeGreaterThanOrEqual(
+      44
+    );
+  }
+};
