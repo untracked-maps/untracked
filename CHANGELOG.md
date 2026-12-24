@@ -1,3 +1,9 @@
+## [1.108.9](https://github.com/untracked-maps/untracked/compare/v1.108.8...v1.108.9) (2026-12-24)
+
+### Bug Fixes
+
+* keep the sheets out of the way of what the visitor looks at ([#626](https://github.com/untracked-maps/untracked/issues/626)) ([245c5f5](https://github.com/untracked-maps/untracked/commit/245c5f591935f97cbfa22318da82767d4c116def)), closes [#506](https://github.com/untracked-maps/untracked/issues/506) [#518](https://github.com/untracked-maps/untracked/issues/518) [#510](https://github.com/untracked-maps/untracked/issues/510) [#551](https://github.com/untracked-maps/untracked/issues/551) [#532](https://github.com/untracked-maps/untracked/issues/532) [#546](https://github.com/untracked-maps/untracked/issues/546) [#509](https://github.com/untracked-maps/untracked/issues/509) [#508](https://github.com/untracked-maps/untracked/issues/508) [#618](https://github.com/untracked-maps/untracked/issues/618) [#618](https://github.com/untracked-maps/untracked/issues/618)
+
 ## [1.108.8](https://github.com/untracked-maps/untracked/compare/v1.108.7...v1.108.8) (2026-12-24)
 
 ### Bug Fixes
