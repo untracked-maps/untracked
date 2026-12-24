@@ -35,6 +35,7 @@ const written = (lists: readonly PlaceList[], password: string | undefined): Pro
   );
 
 type Read = {
+  readonly knownPlaces?: () => Observable<readonly SavedPlace[]>;
   readonly size?: number;
   readonly content?: () => Observable<string>;
   readonly password?: string;
@@ -43,6 +44,7 @@ type Read = {
 };
 
 const restored = ({
+  knownPlaces = (): Observable<readonly SavedPlace[]> => of([ORSAY]),
   size = 1,
   content = (): Observable<string> => of('file'),
   password,
@@ -51,7 +53,7 @@ const restored = ({
 }: Read): Promise<Restored> =>
   firstValueFrom(
     restoreBackup({
-      knownPlaces: () => of([ORSAY]),
+      knownPlaces,
       readBackup: (read) => of(opened.get(read) ?? LOCKED),
       unlock: () => of(unlocked)
     })(of({ size, content, password }))
@@ -154,5 +156,22 @@ describe('restoring a backup', () => {
 
   it('refuses a file over 10 MB', async () => {
     expect(await restored({ size: 10_000_001 })).toStrictEqual({ kind: 'not a backup' });
+  });
+});
+
+describe('restoring places the app may still know', () => {
+  it('gives back a place as the app knows it today', async () => {
+    const renamed = { ...ORSAY, name: "Musée d'Orsay" };
+    expect(await restored({ knownPlaces: () => of([renamed]) })).toStrictEqual({
+      ...RESTORED,
+      transfer: {
+        lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [renamed], favourites: true }],
+        shortcuts: { own: [] }
+      }
+    });
+  });
+
+  it('gives back the places of the file when those of the app cannot be loaded', async () => {
+    expect(await restored({ knownPlaces: () => throwError(() => new Error('Offline.')) })).toStrictEqual(RESTORED);
   });
 });

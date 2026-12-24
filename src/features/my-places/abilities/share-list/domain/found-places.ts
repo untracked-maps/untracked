@@ -1,7 +1,7 @@
-import { map, type Observable } from 'rxjs';
+import { catchError, map, type Observable, of } from 'rxjs';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { Transfer } from '../../../domain/transfer';
-import { isKnownIn, type KnownPlaces, knownFor, type LinkedPlace } from './linked-places';
+import { isKnownIn, isWhole, type KnownPlaces, type LinkedPlace } from './linked-places';
 import { placesLinkedIn, type TransferLink, transferOf } from './transfer-places';
 
 type MissingFrom = 'home' | 'work' | { readonly name: string };
@@ -38,21 +38,35 @@ const missingIn = (link: TransferLink, isKnown: (place: LinkedPlace) => boolean)
   };
 };
 
-const knownPartOf = ({ lists, home, work, own }: TransferLink, isKnown: (place: LinkedPlace) => boolean): TransferLink => ({
-  lists: lists.map((list) => ({ ...list, places: list.places.filter(isKnown) })),
-  ...(home !== undefined && isKnown(home) ? { home } : {}),
-  ...(work !== undefined && isKnown(work) ? { work } : {}),
-  own: own.filter(({ place }) => isKnown(place))
+type Matching = {
+  readonly isKnown: (place: LinkedPlace) => boolean;
+  readonly today: (place: LinkedPlace) => LinkedPlace;
+};
+
+const knownPartOf = ({ lists, home, work, own }: TransferLink, { isKnown, today }: Matching): TransferLink => ({
+  lists: lists.map((list) => ({ ...list, places: list.places.filter(isKnown).map(today) })),
+  ...(home !== undefined && isKnown(home) ? { home: today(home) } : {}),
+  ...(work !== undefined && isKnown(work) ? { work: today(work) } : {}),
+  own: own.filter(({ place }) => isKnown(place)).map(({ name, icon, place }) => ({ name, icon, place: today(place) }))
 });
 
 const foundOf =
   (link: TransferLink) =>
   (known: readonly SavedPlace[]): Found => {
     const isKnown = isKnownIn(known);
-    return { transfer: transferOf(knownPartOf(link, isKnown))(known), missing: missingIn(link, isKnown) };
+    const today = (place: LinkedPlace): LinkedPlace => known.find(({ id }) => id === place.id) ?? place;
+    return { transfer: transferOf(knownPartOf(link, { isKnown, today }))(known), missing: missingIn(link, isKnown) };
   };
 
 const transferFound = (link: TransferLink, knownPlaces: KnownPlaces): Observable<Found> =>
-  knownFor(placesLinkedIn(link), knownPlaces).pipe(map(foundOf(link)));
+  knownPlaces().pipe(
+    catchError((error: unknown) => {
+      if (placesLinkedIn(link).every(isWhole)) {
+        return of([]);
+      }
+      throw error;
+    }),
+    map(foundOf(link))
+  );
 
 export { type Missing, transferFound };

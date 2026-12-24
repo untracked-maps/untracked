@@ -112,6 +112,10 @@ When('the app now knows {string}', function theAppNowKnows(this: BackupWorld, na
   this.known = this.known.filter(({ name }) => kept.includes(name));
 });
 
+When('the app now names {string} {string}', function theAppNowNames(this: BackupWorld, before: string, after: string) {
+  this.known = this.known.map((place) => (place.name === before ? { ...place, name: after } : place));
+});
+
 When(
   'the visitor restores an earlier backup of {string} with {string} and the home {string}',
   async function theyRestoreEarlier(this: BackupWorld, name: string, places: string, home: string) {

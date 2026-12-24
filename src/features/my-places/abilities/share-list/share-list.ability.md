@@ -158,6 +158,15 @@
 - And they receive the home "Orsay" and the shortcut "Foot" to "Orsay"
 - And they are told no place is missing
 
+### Scenario: A place changed its name since the backup
+
+- Given the app knows "Louvre, Orsay"
+- And their list "Musées" holds "Louvre, Orsay"
+- When the visitor backs up their places on "2026-12-06"
+- And the app now names "Orsay" "Musée d'Orsay"
+- And they restore the backup on another device
+- Then the list "Musées" they receive holds "Louvre, Musée d'Orsay"
+
 ## Rule: An earlier backup, by identifiers alone, gives back what the app still knows
 
 ### Scenario: The places the app no longer knows are told

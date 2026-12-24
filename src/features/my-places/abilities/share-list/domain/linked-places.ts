@@ -31,4 +31,4 @@ const resolvedIn =
 const knownFor = (places: readonly LinkedPlace[], knownPlaces: KnownPlaces): Observable<readonly SavedPlace[]> =>
   places.every(isWhole) ? of([]) : knownPlaces();
 
-export { isKnownIn, type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn };
+export { isKnownIn, isWhole, type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn };
