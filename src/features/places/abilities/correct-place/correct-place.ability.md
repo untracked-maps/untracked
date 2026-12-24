@@ -134,6 +134,17 @@
 - And the visitor corrects the name to "Café des Lilas et du Canal"
 - Then the visitor sends 1 correction
 
+### Scenario: The same opening hours confirmed
+
+- When the visitor confirms the opening hours of these places after these changes
+  | opening hours                            | touched        | kept                                     |
+  | ---------------------------------------- | -------------- | ---------------------------------------- |
+  | Mo-Sa 10:00-19:00; PH off                |                | Mo-Sa 10:00-19:00; PH off                |
+  | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 |                | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 |
+  | Tu-Su 10:00-18:00; PH off                | sunday, sunday | Tu-Su 10:00-18:00; PH off                |
+  | Tu-Su 10:00-18:00; PH off                | sunday         | Tu-Sa 10:00-18:00                        |
+- Then each line reads as kept
+
 ## Rule: A correction is sent with an OpenStreetMap account
 
 ### Scenario: The visitor is signed in

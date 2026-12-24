@@ -1,4 +1,5 @@
 import { type DataTable, When, type World } from '@cucumber/cucumber';
+import { confirmedWeek } from './domain/confirmed-week';
 import {
   allDayToggled,
   type Day,
@@ -10,6 +11,7 @@ import {
   type Week
 } from './domain/opening-week';
 import { readWeek } from './domain/read-week';
+import type { Checked } from './domain/typed-lines';
 import { checkedWeek } from './domain/written-week';
 
 type Read = { readonly kept: string; readonly read: string };
@@ -31,10 +33,10 @@ const valueIn = (text: string | undefined): string | undefined => (text === unde
 
 const weekOf = (text: string | undefined): Week => readWeek(valueIn(text), 'FR').week;
 
-const keptOf = (week: Week): string => {
-  const checked = checkedWeek(week);
-  return checked.status === 'checked' ? checked.value : `refused as ${checked.why}`;
-};
+const keptAs = (checked: Checked<string>): string =>
+  checked.status === 'checked' ? checked.value : `refused as ${checked.why}`;
+
+const keptOf = (week: Week): string => keptAs(checkedWeek(week));
 
 const readOf = (text: string | undefined): string => {
   const value = valueIn(text);
@@ -89,6 +91,17 @@ When('the visitor touches these days', function theVisitorTouchesTheseDays(this:
     keptOf(openedOrClosed(weekOf(row['opening hours']), WEEKDAYS.indexOf(row['day'] ?? '')))
   );
 });
+
+When(
+  'the visitor confirms the opening hours of these places after these changes',
+  function theVisitorConfirmsTheHours(this: HoursWorld, table: DataTable) {
+    this.reads = readsOf(table, (row) => {
+      const hours = row['opening hours'];
+      const touched = (valueIn(row['touched'])?.split(', ') ?? []).map((day) => WEEKDAYS.indexOf(day));
+      return keptAs(confirmedWeek(touched.reduce(openedOrClosed, weekOf(hours)), [hours], 'FR'));
+    });
+  }
+);
 
 When('the visitor uses these tools', function theVisitorUsesTheseTools(this: HoursWorld, table: DataTable) {
   this.reads = readsOf(table, (row) => {

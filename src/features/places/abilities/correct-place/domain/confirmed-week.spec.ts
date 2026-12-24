@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { confirmedWeek } from './confirmed-week';
+import { EMPTY_WEEK, openedOrClosed, type Week } from './opening-week';
+import { readWeek } from './read-week';
+
+const SEASONS = 'Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00';
+
+const weekOf = (value: string): Week => readWeek(value, 'FR').week;
+
+describe('a confirmed week', () => {
+  it('keeps the opening hours it was read from', () => {
+    expect(confirmedWeek(weekOf(SEASONS), [SEASONS], 'FR')).toStrictEqual({ status: 'checked', value: SEASONS });
+  });
+
+  it('keeps the opening hours of a place never open', () => {
+    expect(confirmedWeek(weekOf('off'), ['off'], 'FR')).toStrictEqual({ status: 'checked', value: 'off' });
+  });
+
+  it('is written when it differs from them', () => {
+    expect(confirmedWeek(openedOrClosed(weekOf(SEASONS), 6), [SEASONS], 'FR')).toStrictEqual({
+      status: 'checked',
+      value: 'Mo-Sa 10:00-18:00'
+    });
+  });
+
+  it('takes back the first opening hours it equals', () => {
+    expect(confirmedWeek(weekOf('Mo-Su 10:00-18:00'), [SEASONS, 'Mo-Su 10:00-18:00'], 'FR')).toStrictEqual({
+      status: 'checked',
+      value: SEASONS
+    });
+  });
+
+  it('takes back the opening hours that need the country to be read', () => {
+    expect(confirmedWeek(weekOf('Mo 10:00-18:00'), ['Mo 10:00-18:00; PH off'], 'FR')).toStrictEqual({
+      status: 'checked',
+      value: 'Mo 10:00-18:00; PH off'
+    });
+  });
+
+  it('is refused when empty beside opening hours that cannot be read', () => {
+    expect(confirmedWeek(EMPTY_WEEK, ['9h-18h sauf dimanche'], 'FR')).toStrictEqual({ status: 'refused', why: 'closed week' });
+  });
+
+  it('is refused when empty without opening hours', () => {
+    expect(confirmedWeek(EMPTY_WEEK, [undefined], 'FR')).toStrictEqual({ status: 'refused', why: 'closed week' });
+  });
+});

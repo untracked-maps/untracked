@@ -616,6 +616,28 @@ export const KeepsTheNewHours: Story = {
   }
 };
 
+export const SendsNothingWhenTheHoursStayTheSame: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo-Sa 10:00-19:00; PH off' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('OK'));
+    expect(screen.queryByRole('button', { name: 'Send 1 correction' })).toBeNull();
+  }
+};
+
+export const SendsNothingWhenTheHoursComeBack: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Mo-Su 10:00-19:00; PH off' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Sun: open or closed on Sunday'));
+    await userEvent.click(button('OK'));
+    await userEvent.click(button('Change: Opening hours'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sun: open or closed on Sunday' }));
+    await userEvent.click(button('OK'));
+    expect(screen.queryByRole('button', { name: 'Send 1 correction' })).toBeNull();
+  }
+};
+
 export const CancelsTheHours: Story = {
   args: { place: HOURS_PLACE },
   play: async ({ canvasElement, userEvent }) => {
