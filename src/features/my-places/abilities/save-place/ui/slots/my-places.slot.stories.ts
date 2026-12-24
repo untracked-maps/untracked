@@ -19,7 +19,7 @@ const SUNDAY: PlaceList = {
   icon: 'star',
   colour: '#E0862F',
   places: [
-    { id: 'a', name: 'Chez A', coordinates: { longitude: 2.35, latitude: 48.86 }, kind: 'Restaurant' },
+    { id: 'a', name: 'Chez A', coordinates: { longitude: 2.35, latitude: 48.86 }, kind: 'restaurant' },
     { id: 'b', name: 'Chez B', coordinates: { longitude: 2.35, latitude: 48.87 } }
   ]
 };
@@ -60,6 +60,7 @@ const meta: Meta<typeof MyPlaces> = {
     },
     position: of(undefined),
     views: of({ center: { longitude: 2.35, latitude: 48.875 } }),
+    typeOf: (kind): string | undefined => (kind === 'restaurant' ? 'Eating place' : undefined),
     onOpenPlace: (place: SavedPlace): void => {
       placesOpened.push(place);
     },
@@ -374,7 +375,24 @@ export const SaysThePlacesAreNearestTheVisitorFirst: Story = {
 export const ShowsTheTypeOfPlace: Story = {
   play: async () => {
     await openSunday();
-    await expect(await screen.findByText('Restaurant')).toBeVisible();
+    await expect(await screen.findByText('Eating place')).toBeVisible();
+  }
+};
+
+export const ShowsTheNameAloneOfOnePlaceOfAnUnknownType: Story = {
+  args: {
+    lists: of([
+      {
+        list: {
+          ...SUNDAY,
+          places: [{ id: 'c', name: 'Château', coordinates: { longitude: 2.35, latitude: 48.86 }, kind: 'castle' }]
+        }
+      }
+    ])
+  },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByRole('button', { name: 'Château' })).toHaveAccessibleName('Château');
   }
 };
 

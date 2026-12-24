@@ -177,6 +177,7 @@
   } from '#features/places/abilities/open-place/domain/open-place';
   import { clipboardCopy } from '#features/places/abilities/open-place/implementation/browser/clipboard';
   import { openPlaceOverlay } from '#features/places/abilities/open-place/ui/components/open-place-overlay';
+  import { knownTypeOf } from '#features/places/abilities/open-place/ui/components/place-type.presenter';
   import PlaceSheetCard from '#features/places/abilities/open-place/ui/slots/place-sheet.slot.svelte';
   import type { Reason, Ask as ReportAsk, Reporting } from '#features/places/abilities/report-place/domain/report-place';
   import type { Ask, Reviewing } from '#features/places/abilities/review-place/domain/review-place';
@@ -2574,6 +2575,7 @@
         onClose={closeMyPlaces}
         {position}
         {views}
+        typeOf={knownTypeOf}
         onOpenPlace={(known): void => data.places.open({ id: known.id, from: 'map', known })}
         onFrame={(places): void => listsFramed.next(places)}
         covered={listsCovered}

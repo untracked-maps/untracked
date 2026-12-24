@@ -101,6 +101,11 @@ const CUISINES: ReadonlyMap<string | undefined, Label> = new Map<string | undefi
   ['mexican', m.place_sheet_cuisine_mexican]
 ]);
 
+const knownTypeOf = (kind: string | undefined): string | undefined => {
+  const label = TYPES.get(kind);
+  return label === undefined ? undefined : label();
+};
+
 const labelOf = ({ kind, tags }: Typed): Label => {
   const precise = preciseTypeOf(tags);
   return precise === undefined ? (TYPES.get(kind) ?? m.place_sheet_type_none) : PRECISE_TYPES[precise];
@@ -115,4 +120,4 @@ const typeOf = (place: Typed, searched?: string): string => {
   return cuisineName === undefined ? type : m.place_sheet_type_with_cuisine({ type, cuisine: cuisineName() });
 };
 
-export { typeOf };
+export { knownTypeOf, typeOf };

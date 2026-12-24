@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { typeOf } from './place-type.presenter';
+import { knownTypeOf, typeOf } from './place-type.presenter';
 
 describe('the type of a place', () => {
   it.each([
@@ -169,5 +169,15 @@ describe('the type shown on the sheet of a place', () => {
 
   it('is the type of the place otherwise', () => {
     expect(typeOf({ kind: 'bakery' }, undefined)).toBe('Bakery');
+  });
+});
+
+describe('the known type of a kind', () => {
+  it('is its name on the sheet', () => {
+    expect(knownTypeOf('museum')).toBe('Museum');
+  });
+
+  it('is none for a kind it does not know', () => {
+    expect(knownTypeOf('castle')).toBeUndefined();
   });
 });
