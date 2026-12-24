@@ -2,17 +2,19 @@
   import type { Snippet } from 'svelte';
   import '#libraries/design/tokens.css';
 
-  type Props = { readonly children: Snippet };
+  type Props = { readonly children: Snippet; readonly creditHeight: number };
 
-  const { children }: Props = $props();
+  const { children, creditHeight }: Props = $props();
 </script>
 
-<div class="notice">
+<div class="notice" style:--credit-height="{creditHeight}px">
   {@render children()}
 </div>
 
 <style>
   .notice {
+    --credit-height: 0;
+
     z-index: 4;
     justify-self: center;
     inline-size: min(26.25rem, 100%);
@@ -43,12 +45,22 @@
     }
   }
 
-  :global(main:has([data-guiding])) .notice {
+  :global(:has([data-guiding])) .notice {
+    --above-bar: max(var(--credit-height), 2.75rem);
+
     position: fixed;
-    inset: auto max(var(--edge), env(safe-area-inset-right)) calc(var(--lift) * 1px + var(--space-3))
+    inset: auto max(var(--edge), env(safe-area-inset-right))
+      calc(var(--lift) * 1px + max(var(--edge), env(safe-area-inset-bottom)) + var(--above-bar) + var(--space-2))
       max(var(--edge), env(safe-area-inset-left));
     inline-size: auto;
     max-inline-size: 26.25rem;
     margin-inline: auto;
+  }
+
+  @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
+    :global(:has([data-guiding])) .notice {
+      inset-inline-start: calc(max(var(--edge), env(safe-area-inset-left)) + min(25rem, 58vw - 1rem) + var(--space-4));
+      margin-inline: 0 auto;
+    }
   }
 </style>

@@ -134,3 +134,36 @@ export const KeepsTheButtonToInstallBesideAnotherCard: Story = {
     await expect(canvas.getByText('install')).toBeVisible();
   }
 };
+
+const guiding: Partial<Record<Slot, Snippet>> = {
+  search: createRawSnippet(() => ({ render: (): string => '<section data-guiding>Guidance</section>' }))
+};
+
+const EDGE = 12;
+
+const WIDE_EDGE = 16;
+
+const GAP = 8;
+
+const BAR_WIDTH = 400;
+
+const boxAround = (container: Element, name: Slot): DOMRect | undefined =>
+  container.querySelector(`[data-slot="${name}"]`)?.parentElement?.getBoundingClientRect();
+
+const roomUnder = (box: DOMRect | undefined): number => innerHeight - (box?.bottom ?? innerHeight);
+
+export const WritesTheNoticesAboveTheCreditsDuringTheGuidance: Story = {
+  args: guiding,
+  play: async ({ canvasElement }) => {
+    const credits = boxAround(canvasElement, 'credits')?.height ?? 0;
+    await waitFor(() => expect(roomUnder(boxAround(canvasElement, 'notice'))).toBeCloseTo(EDGE + credits + GAP, 0));
+  }
+};
+
+export const WritesTheNoticesBesideTheBarOfTheGuidanceOnPhoneOnItsSide: Story = {
+  args: guiding,
+  globals: { viewport: { value: 'sidewaysPhone' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(boxAround(canvasElement, 'notice')?.left).toBeCloseTo(WIDE_EDGE + BAR_WIDTH + GAP * 2, 0));
+  }
+};

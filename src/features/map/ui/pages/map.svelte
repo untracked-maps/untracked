@@ -46,6 +46,8 @@
     zoom,
     locate
   }: Props = $props();
+
+  const credit: { height: number } = $state({ height: 0 });
 </script>
 
 <h1>{m.app_name()}</h1>
@@ -55,7 +57,7 @@
   <div class="kinds" data-notice-under>
     {@render kinds()}
   </div>
-  <NoticePlace>{@render notice()}</NoticePlace>
+  <NoticePlace creditHeight={credit.height}>{@render notice()}</NoticePlace>
   {@render placeSheet()}
   {@render spotSheet()}
   {@render districtSheet()}
@@ -68,7 +70,7 @@
   <div class="welcome">
     {@render welcome()}
   </div>
-  <div class="credit">
+  <div class="credit" bind:offsetHeight={credit.height}>
     {@render streetView()}
     <div class="outage">
       {@render outage()}
