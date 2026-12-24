@@ -1,3 +1,9 @@
+## [1.108.7](https://github.com/untracked-maps/untracked/compare/v1.108.6...v1.108.7) (2026-12-24)
+
+### Bug Fixes
+
+* open the app when the browser refuses its storage ([#623](https://github.com/untracked-maps/untracked/issues/623)) ([4cf774d](https://github.com/untracked-maps/untracked/commit/4cf774dc5450405d413a814d5b3c8b0eb2bf160f)), closes [#492](https://github.com/untracked-maps/untracked/issues/492) [#616](https://github.com/untracked-maps/untracked/issues/616) [#491](https://github.com/untracked-maps/untracked/issues/491)
+
 ## [1.108.6](https://github.com/untracked-maps/untracked/compare/v1.108.5...v1.108.6) (2026-12-24)
 
 ### Bug Fixes
