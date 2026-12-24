@@ -135,7 +135,7 @@ const arrowMoved = (marker: Marker, mapLibre: MapLibreMap): OperatorFunction<Gli
 
 const flattened = (marker: Marker, mapLibre: MapLibreMap, onDrift: GuidanceInputs['onDrift']) => (): void => {
   marker.remove();
-  mapLibre.jumpTo({ pitch: 0, bearing: 0 });
+  mapLibre.jumpTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   onDrift(false);
 };
 
