@@ -1632,9 +1632,9 @@
         tap(tellShortcuts)
       ),
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
-      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
+      keepViewInUrl({ writeFragment: replacedFragment(replaceUrl, () => location.pathname === page.url.pathname) })(
         views,
-        data.closing.steps.pipe(filter(() => location.pathname === page.url.pathname)),
+        data.closing.steps,
         combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
         tripInUrl
       ),

@@ -1,4 +1,4 @@
-import { from, map, type Observable, of } from 'rxjs';
+import { defer, EMPTY, from, map, type Observable, of } from 'rxjs';
 import type { ReadFragment, WriteFragment } from '../../domain/keep-view-in-url';
 
 type ReplaceUrl = (url: string) => Promise<void>;
@@ -9,8 +9,8 @@ const locationFragment =
     of(location.hash.slice(1));
 
 const replacedFragment =
-  (replaceUrl: ReplaceUrl): WriteFragment =>
+  (replaceUrl: ReplaceUrl, isOnMap: () => boolean): WriteFragment =>
   (fragment: string): Observable<string> =>
-    from(replaceUrl(`#${fragment}`)).pipe(map(() => fragment));
+    defer(() => (isOnMap() ? from(replaceUrl(`#${fragment}`)).pipe(map(() => fragment)) : EMPTY));
 
 export { locationFragment, replacedFragment };
