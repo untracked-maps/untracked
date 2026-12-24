@@ -131,7 +131,20 @@
 
 - Given the places to open cannot be loaded
 - When the visitor opens "flore" from a link at 48.85404, 2.33263
-- Then the place is missing, at 48.85404, 2.33263
+- Then the place could not be read, at 48.85404, 2.33263
+
+### Scenario: A link without a view opens a place while the places cannot be loaded
+
+- Given the places to open cannot be loaded
+- When the visitor opens "flore" from a link without a position
+- Then the place could not be read, without a point
+
+### Scenario: A link opens a place while the details of the places cannot be loaded
+
+- Given the details of the places to open cannot be loaded
+- When the visitor opens "flore" from a link at 48.85404, 2.33263
+- Then the sheet of "Café de Flore" is open
+- And the sheet says the details of the place could not be read
 
 ## Rule: A place outside the cities covered says that only what the map knows is shown
 
@@ -178,6 +191,18 @@
 - Given the places to open cannot be loaded
 - When the visitor opens "flore" from the search
 - Then no sheet is open
+
+### Scenario: The places missed are asked again for the next place opened
+
+- Given these places to open
+  | id    | name          | kind |
+  | ----- | ------------- | ---- |
+  | flore | Café de Flore | cafe |
+- And the places to open cannot be loaded the first time
+- When the visitor opens "flore" from the search
+- And the visitor opens "flore" from the search
+- Then the sheet of "Café de Flore" is open
+- And the sheet does not say the details of the place could not be read
 
 ## Rule: The visitor copies the address shown
 

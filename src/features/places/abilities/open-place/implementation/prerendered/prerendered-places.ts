@@ -103,4 +103,9 @@ const prerenderedPlaces =
       Promise.all([files.places().then(contentOf('places')), files.details().then(contentOf('details'))] as const)
     ).pipe(map(placesIn));
 
-export { prerenderedPlaces };
+const listedPlaces =
+  (places: FetchFile): LoadPlaces =>
+  (): Observable<readonly SheetPlace[]> =>
+    defer(() => places().then(contentOf('places'))).pipe(map((listed) => placesIn([listed, undefined])));
+
+export { listedPlaces, prerenderedPlaces };

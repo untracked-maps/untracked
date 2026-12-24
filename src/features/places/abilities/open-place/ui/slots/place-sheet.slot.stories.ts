@@ -679,6 +679,57 @@ export const OffersNothingToShare: Story = {
   }
 };
 
+const UNREAD_TEXT = 'The details of this place could not be loaded. Try again later.';
+
+export const TitlesPlaceOfLinkThatCouldNotBeRead: Story = {
+  args: renderedShown({ status: 'unread' }).args,
+  play: async () => {
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Place details unavailable' })).toBeVisible());
+  }
+};
+
+export const SaysPlaceOfLinkCouldNotBeRead: Story = {
+  args: renderedShown({ status: 'unread' }).args,
+  play: async () => {
+    await waitFor(() => expect(screen.getByText(UNREAD_TEXT)).toBeVisible());
+  }
+};
+
+const partSnippet = (name: string): NonNullable<NonNullable<Story['args']>['footer']> =>
+  createRawSnippet(() => ({ render: (): string => `<p data-unread="${name}">${name}</p>` }));
+
+const unreadArgs = (sheet: PlaceSheet): NonNullable<Story['args']> => ({
+  ...renderedShown(sheet).args,
+  hours: partSnippet('hours'),
+  correct: partSnippet('correct'),
+  footer: partSnippet('footer')
+});
+
+const partsUnread = (): readonly (string | null)[] =>
+  [...document.querySelectorAll('[data-unread]')].map(({ textContent }) => textContent);
+
+export const SaysDetailsCouldNotBeRead: Story = {
+  args: unreadArgs({ status: 'open', place: LUIGI_SHOWN, from: 'link', unread: true }),
+  play: async () => {
+    await waitFor(() => expect(screen.getByText(UNREAD_TEXT)).toBeVisible());
+  }
+};
+
+export const NeitherTellsHoursNorAsksCorrectionOfDetailsThatCouldNotBeRead: Story = {
+  args: unreadArgs({ status: 'open', place: LUIGI_SHOWN, from: 'link', unread: true }),
+  play: async () => {
+    await screen.findByText(UNREAD_TEXT);
+    expect(partsUnread()).toEqual([]);
+  }
+};
+
+export const TellsHoursAndAsksCorrectionOfDetailsRead: Story = {
+  args: unreadArgs({ status: 'open', place: LUIGI_SHOWN, from: 'link' }),
+  play: async () => {
+    await waitFor(() => expect(partsUnread()).toEqual(['correct', 'hours', 'footer']));
+  }
+};
+
 const FACEBOOK_REACH = 'https://facebook.example';
 
 const WITHOUT_BUTTONS_REACH: SheetPlace = {

@@ -1,4 +1,4 @@
-import { type Observable, of, take, throwError } from 'rxjs';
+import { type Observable, of, take } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Area } from '../../../domain/coverage';
@@ -40,7 +40,11 @@ type Marbles = {
 const scheduler = (): TestScheduler => new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted));
 
 const sheetOf = (run: Run, marbles: Marbles): Observable<PlaceSheet> =>
-  openPlace({ loadPlaces: () => run.cold(marbles.places ?? 'p', { p: [FLORE, LUIGI], q: [] }), areas: EVERYWHERE })({
+  openPlace({
+    loadPlaces: () => run.cold(marbles.places ?? 'p', { p: [FLORE, LUIGI], q: [] }),
+    loadListed: () => of([]),
+    areas: EVERYWHERE
+  })({
     opened: run.cold(marbles.opened, OPENINGS),
     closed: run.cold(marbles.closed ?? '', { x: undefined })
   });
@@ -103,38 +107,21 @@ describe('the sheet of a place', () => {
   });
 });
 
+const expectLoads = (opened: string, expected: string): void =>
+  scheduler().run((run: Run) => {
+    const places$ = run.cold('p', { p: [FLORE] });
+    const sheets = openPlace({ loadPlaces: () => places$, loadListed: () => of([]), areas: EVERYWHERE });
+    run.expectObservable(sheets({ opened: run.cold(opened, OPENINGS), closed: run.cold('') }));
+    run.expectSubscriptions(places$.subscriptions).toBe(expected);
+  });
+
 describe('the places of the sheet', () => {
   it('are loaded once, however many places are chosen', () => {
-    scheduler().run((run: Run) => {
-      const places$ = run.cold('p', { p: [FLORE] });
-      run.expectObservable(
-        openPlace({ loadPlaces: () => places$, areas: EVERYWHERE })({ opened: run.cold('-ff', OPENINGS), closed: run.cold('') })
-      );
-      run.expectSubscriptions(places$.subscriptions).toBe('-(^!)');
-    });
+    expectLoads('-ff', '-(^!)');
   });
 
   it('are loaded only once a place is chosen', () => {
-    scheduler().run((run: Run) => {
-      const places$ = run.cold('p', { p: [FLORE] });
-      run.expectObservable(
-        openPlace({ loadPlaces: () => places$, areas: EVERYWHERE })({ opened: run.cold('--f', OPENINGS), closed: run.cold('') })
-      );
-      run.expectSubscriptions(places$.subscriptions).toBe('--(^!)');
-    });
-  });
-
-  it('leave every sheet closed when they cannot be loaded', () => {
-    scheduler().run((run: Run) => {
-      run
-        .expectObservable(
-          openPlace({ loadPlaces: () => throwError(() => new Error('The places file answered 500.')), areas: EVERYWHERE })({
-            opened: run.cold('-f', OPENINGS),
-            closed: run.cold('')
-          })
-        )
-        .toBe('cc', SHEETS);
-    });
+    expectLoads('--f', '--(^!)');
   });
 });
 

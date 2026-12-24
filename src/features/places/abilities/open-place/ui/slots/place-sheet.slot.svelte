@@ -9,7 +9,7 @@
   import '#libraries/design/tokens.css';
   import ShareButton from '#libraries/design/share-button.svelte';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
-  import { isOutOfArea, openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
+  import { isOutOfArea, isUnread, openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
   import { localNameOf } from '../../domain/place-text';
   import PlaceActions from '../components/place-actions.svelte';
   import { addressOf } from '../components/place-address.presenter';
@@ -76,6 +76,10 @@
 
   const place = $derived(openedPlaceOf($sheet));
 
+  const unread = $derived(isUnread($sheet));
+
+  const correctable = $derived(!(unread || isOutOfArea($sheet)));
+
   const address = $derived(addressOf($addressLine, place));
 </script>
 
@@ -83,6 +87,10 @@
   {#if name !== undefined}
     <p class="local">{m.place_sheet_local_name({ name })}</p>
   {/if}
+{/snippet}
+
+{#snippet unreadDetails()}
+  <p class="unread">{m.place_unread_why()}</p>
 {/snippet}
 
 <div class="place" aria-live="polite">
@@ -122,26 +130,26 @@
           <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
-          {#if buttons !== undefined || (correct !== undefined && !isOutOfArea($sheet))}
+          {#if buttons !== undefined || (correct !== undefined && correctable)}
             <div class="secondary">
               {@render buttons?.()}
-              {#if !isOutOfArea($sheet)}
+              {#if correctable}
                 {@render correct?.()}
               {/if}
             </div>
           {/if}
           {@render secondary?.()}
           {@render first?.()}
-          <PlaceSections {place} {address} {onCopy} {vibrate} {hours} {reviews} />
+          <PlaceSections {place} {address} {onCopy} {vibrate} hours={unread ? unreadDetails : hours} {reviews} />
           {#if isOutOfArea($sheet)}
             <p class="contrib">{m.place_out_of_area()}</p>
-          {:else}
+          {:else if correctable}
             {@render footer?.()}
           {/if}
         </Floating>
       </section>
     </BottomSheet>
-  {:else if $sheet.status === 'missing'}
+  {:else if $sheet.status === 'missing' || $sheet.status === 'unread'}
     <BottomSheet
       subject="missing"
       growLabel={m.sheet_grow()}
@@ -154,8 +162,8 @@
         <Floating>
           <div class="heading">
             <hgroup>
-              <h2 id="{uid}-missing">{m.place_missing()}</h2>
-              <p class="why">{m.place_missing_why()}</p>
+              <h2 id="{uid}-missing">{$sheet.status === 'missing' ? m.place_missing() : m.place_unread()}</h2>
+              <p class="why">{$sheet.status === 'missing' ? m.place_missing_why() : m.place_unread_why()}</p>
             </hgroup>
             <div class="close">
               <CloseButton label={m.place_sheet_close()} onclick={onClose} />
@@ -248,6 +256,13 @@
   .contrib {
     margin: 0.875rem 0 3.25rem;
     font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .unread {
+    margin: 0.875rem 0 0;
+    font-size: 0.9375rem;
     line-height: 1.45;
     color: var(--text-muted);
   }

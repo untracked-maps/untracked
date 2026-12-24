@@ -75,8 +75,21 @@ describe('the tags of the places listed, when the details file says nothing of t
   it('are none when the details file answers an error', async () => {
     expect(await tagsRead(answering([{ id: 'cafe', tags: SEATING }], 500))).toBeUndefined();
   });
+});
 
-  it('are read once for every list', async () => {
+describe('the details file read for the tags', () => {
+  it('is asked again for the next list once it was missed', async () => {
+    const statuses = [503];
+    const places = prerenderedPlaceTags(
+      () => of([CAFE]),
+      () => answering([{ id: 'cafe', tags: SEATING }], statuses.shift())()
+    );
+    await firstValueFrom(places());
+
+    expect((await firstValueFrom(places()))[0]?.tags).toEqual(SEATING);
+  });
+
+  it('is read once for every list', async () => {
     const asked: string[] = [];
     const places = prerenderedPlaceTags(
       () => of([CAFE]),

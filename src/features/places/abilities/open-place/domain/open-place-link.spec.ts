@@ -1,4 +1,4 @@
-import type { Observable } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { Area } from '../../../domain/coverage';
@@ -27,7 +27,11 @@ const scheduler = (): TestScheduler => new TestScheduler((actual, wanted) => exp
 
 const expectSheet = (places: string, opened: string, expected: string): void =>
   scheduler().run(({ cold, expectObservable }) => {
-    const sheet$: Observable<PlaceSheet> = openPlace({ loadPlaces: () => cold(places, { p: [FLORE] }), areas: EVERYWHERE })({
+    const sheet$: Observable<PlaceSheet> = openPlace({
+      loadPlaces: () => cold(places, { p: [FLORE] }),
+      loadListed: () => of([]),
+      areas: EVERYWHERE
+    })({
       opened: cold(opened, OPENINGS),
       closed: cold('')
     });
@@ -45,10 +49,6 @@ describe('the sheet of a place a link names', () => {
 
   it('tells the place is missing, without a point when the link has none', () => {
     expectSheet('p', '-n', 'cn');
-  });
-
-  it('tells the place is missing when the places cannot be loaded', () => {
-    expectSheet('#', '-f', 'cm');
   });
 
   it('does not tell the map where a missing place stands', () => {
@@ -75,7 +75,7 @@ const COVERED_SHEETS: Readonly<Record<string, PlaceSheet>> = {
 const expectCoveredSheet = (opened: Opening, expected: string): void =>
   scheduler().run(({ cold, expectObservable }) => {
     expectObservable(
-      openPlace({ loadPlaces: () => cold('p', { p: [FLORE, VERSAILLES] }), areas: [CITY] })({
+      openPlace({ loadPlaces: () => cold('p', { p: [FLORE, VERSAILLES] }), loadListed: () => of([]), areas: [CITY] })({
         opened: cold('-o', { o: opened }),
         closed: cold('')
       })

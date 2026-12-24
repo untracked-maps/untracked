@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { SheetPlace } from '../../domain/open-place';
-import { prerenderedPlaces } from './prerendered-places';
+import { listedPlaces, prerenderedPlaces } from './prerendered-places';
 
 const FACEBOOK = 'https://facebook.example';
 
@@ -144,6 +144,16 @@ describe('prerendered places of the sheet', () => {
 
   it('fails when the file cannot be served', async () => {
     await expect(placesServed([], 500)).rejects.toThrow('The places file answered 500.');
+  });
+});
+
+describe('the list of the places of the sheet, without their details', () => {
+  it('holds the places of the places file', async () => {
+    expect(await firstValueFrom(listedPlaces(answering([LUIGI]))())).toEqual([LUIGI]);
+  });
+
+  it('fails when the file cannot be served', async () => {
+    await expect(firstValueFrom(listedPlaces(answering([], 500))())).rejects.toThrow('The places file answered 500.');
   });
 });
 

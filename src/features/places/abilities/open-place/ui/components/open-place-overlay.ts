@@ -104,8 +104,8 @@ const openedMarkOf = (place: SheetPlace | undefined): Marked | undefined =>
   place === undefined ? undefined : markWith(place, DRAWN.get(familyOf(place)));
 
 const markedOf = (sheet: PlaceSheet): Marked | undefined =>
-  sheet.status === 'missing' && sheet.at !== undefined
-    ? { place: { name: m.place_missing(), coordinates: sheet.at } }
+  (sheet.status === 'missing' || sheet.status === 'unread') && sheet.at !== undefined
+    ? { place: { name: sheet.status === 'missing' ? m.place_missing() : m.place_unread(), coordinates: sheet.at } }
     : openedMarkOf(openedPlaceOf(sheet));
 
 const isSameMark = (before: Marked | undefined, after: Marked | undefined): boolean =>

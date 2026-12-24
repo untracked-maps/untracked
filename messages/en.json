@@ -1013,6 +1013,8 @@
   "place_sheet_when_tomorrow": "tomorrow at {heure}",
   "place_sheet_when_tonight": "tonight at {heure}",
   "place_sheet_when_weekday": "{jour} at {heure}",
+  "place_unread": "Place details unavailable",
+  "place_unread_why": "The details of this place could not be loaded. Try again later.",
   "points_choose_colour": "Choose my colour",
   "points_close": "Close",
   "points_colour_classic": "Classic",

@@ -49,6 +49,12 @@ describe('a place a link names that cannot be found', () => {
     ]);
   });
 
+  it('is not said "Place not found" by its pin when it could not be read', async () => {
+    shown(of({ status: 'unread', at: LINKED_POINT }));
+
+    await expect.element(page.getByRole('img', { name: 'Place details unavailable' })).toBeInTheDocument();
+  });
+
   it('is not marked when the link has no point', async () => {
     shown(of({ status: 'missing' }));
 
