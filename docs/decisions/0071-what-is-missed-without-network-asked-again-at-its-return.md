@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-23
+date: 2026-12-24
 decision-makers:
   - oertio
 ---
@@ -28,12 +28,12 @@ How does the app take up again what was asked, once the network is back, without
 
 ## Decision Outcome
 
-Chosen option: « Each file and each tile asked again at the return of the network », because the features then only see an answer that took longer, and need no rule of their own.
+Chosen option: « Each file and each tile asked again at the return of the network », because the features then only see an answer that took longer, and need no rule of their own to resume. Giving up a trip that the visitor no longer waits for is a rule of the directions.
 
 The architecture holds four points:
 
 - **One function waits for the network**: every module loaded on demand and every file the app fetches goes through it. It asks at once, whatever the browser says of the network, since a file may be in its cache. A failure is final when the browser was online from the request to the failure; after a return, which the browser may tell before the network answers, a few more tries come first.
-- **A style sheet that did not load leaves the page**: the bundler would otherwise take it for loaded, and the component would come back without its style.
+- **A style sheet that did not load leaves the page, and the memory of the bundler**: the bundler would otherwise take it for loaded, and the component would come back without its style. The build corrects the loading that the bundler writes, and stops if a new version of the bundler writes it otherwise.
 - **The map remembers the tiles it missed**: the library of the map asks a drawn tile in error again only when it is given by name, and a photo only with its whole source.
 - **What must be told without network is part of the start**: the two messages about the connection load with the page.
 
@@ -42,7 +42,7 @@ The network is the one the browser tells. A browser that is wrong about it chang
 ### Consequences
 
 - Good, because a module added later needs nothing more than to be loaded through that function.
-- Good, because the search typed, the trip asked for and the missing streets come by themselves.
+- Good, because the search typed, the trip still waited for and the missing streets come by themselves.
 - Bad, because a file asked for without network shows as still loading, for as long as the network is missing.
 - Bad, because nothing yet refuses a module loaded without that function.
 - Neutral, because opening the app without network still shows the error page of the browser (decision 0066).
@@ -72,3 +72,4 @@ The unit tests of the library cover the failures before, during and after the lo
 ### History
 
 - 2026-12-23, oertio: first writing.
+- 2026-12-24, oertio: the memory of the bundler corrected at build.

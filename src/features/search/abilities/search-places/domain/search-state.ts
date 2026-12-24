@@ -47,13 +47,10 @@ type SearchState =
   | (Told & { readonly kind: 'not-found'; readonly query: string })
   | { readonly kind: 'unavailable' };
 
-type Index =
-  | {
-      readonly kind: 'ready';
-      readonly findPlaces: FindPlaces;
-      readonly bearsEveryWord: BearsEveryWord;
-      readonly known: ReadonlyMap<string, Place>;
-    }
-  | { readonly kind: 'unavailable' };
+type Index = {
+  readonly findPlaces: FindPlaces;
+  readonly bearsEveryWord: BearsEveryWord;
+  readonly known: ReadonlyMap<string, Place>;
+};
 
 export type { FindPlaces, Index, IndexMine, Mine, SavedList, SavedPlace, SearchState, Shown, Told };

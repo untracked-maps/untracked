@@ -93,6 +93,16 @@ describe('kind named in the search field', () => {
     });
   });
 
+  it('is found once the words missed are asked again, when the search wakes again', () => {
+    scheduler().run((helpers) => {
+      const answers = ['#', 'f'];
+      const loadCategoryFinder: LoadCategoryFinder = () => helpers.cold(answers.shift() ?? '#', { f: findCategory });
+      helpers
+        .expectObservable(kindsOf(helpers)({ wake: 'w--w', query: '-b', loadCategoryFinder }))
+        .toBe('n--b', { n: undefined, b: 'bakeries' });
+    });
+  });
+
   it('is none before the search wakes', () => {
     scheduler().run((helpers) => {
       helpers.expectObservable(kindsOf(helpers)({ wake: '---', query: '-b' })).toBe('n', { n: undefined });

@@ -36,6 +36,7 @@ type Inputs = {
   readonly where?: Where;
   readonly text?: string;
   readonly loadOnline?: LoadOnline;
+  readonly findPlaces?: FindPlaces;
 };
 
 const enteredOf =
@@ -47,11 +48,12 @@ const enteredOf =
     loadPlaces = (): Observable<readonly Place[]> => of([]),
     where,
     text = typed,
-    loadOnline
+    loadOnline,
+    findPlaces = findingFrom
   }: Inputs): Observable<Entered> =>
     searchPlaces({
       loadPlaces,
-      indexPlaces: () => of(findingFrom),
+      indexPlaces: () => of(findPlaces),
       loadBearing: () => of(bearsEveryWord),
       ...(loadOnline === undefined ? {} : { loadOnline })
     })({
@@ -86,6 +88,12 @@ describe('enter in the search', () => {
   it('does nothing while the places cannot be loaded', () => {
     scheduler().run((helpers) => {
       helpers.expectObservable(enteredOf(helpers)({ entered: '-e', loadPlaces: () => helpers.cold('#') })).toBe('');
+    });
+  });
+
+  it('does nothing when no place bears the name', () => {
+    scheduler().run((helpers) => {
+      helpers.expectObservable(enteredOf(helpers)({ entered: '-e', findPlaces: () => [] })).toBe('');
     });
   });
 

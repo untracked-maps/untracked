@@ -45,7 +45,10 @@ import {
   type PlaceSheet
 } from '#features/places/abilities/open-place/domain/open-place';
 import { clipboardCopy } from '#features/places/abilities/open-place/implementation/browser/clipboard';
-import { prerenderedPlaces as prerenderedPlacesOfSheet } from '#features/places/abilities/open-place/implementation/prerendered/prerendered-places';
+import {
+  listedPlaces,
+  prerenderedPlaces as prerenderedPlacesOfSheet
+} from '#features/places/abilities/open-place/implementation/prerendered/prerendered-places';
 import { addressCopying } from '#features/places/abilities/open-place/ui/components/address-copying.presenter';
 import { shareSheet } from '#features/places/abilities/share-link/implementation/browser/share-sheet';
 import { linkSharing } from '#features/places/abilities/share-link/ui/components/link-sharing.presenter';
@@ -163,7 +166,7 @@ const placeSheets = ({ fetchPlaces, areas }: CoveredPlaces, notices: Notices, al
     details: async () => fetchFile(resolve('/data/place-details.json'))
   });
   return {
-    sheet: openPlace({ loadPlaces: known, areas })({ opened, closed }),
+    sheet: openPlace({ loadPlaces: known, loadListed: listedPlaces(fetchPlaces), areas })({ opened, closed }),
     known,
     open: alone.opening('place', (opening: Opening) => opened.next(opening)),
     close: () => closed.next(),

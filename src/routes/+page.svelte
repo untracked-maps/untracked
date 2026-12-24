@@ -30,6 +30,7 @@
     startWith,
     switchMap,
     take,
+    takeUntil,
     tap,
     withLatestFrom
   } from 'rxjs';
@@ -38,6 +39,7 @@
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
   import type { Directions, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
+  import { givenUpTrips, turnedElsewhere } from '#features/directions/abilities/find-route/domain/given-up-trip';
   import type { LineKind } from '#features/directions/abilities/find-route/domain/itinerary';
   import type { NamedPoint } from '#features/directions/abilities/find-route/domain/named-points';
   import type {
@@ -1317,9 +1319,27 @@
   const modeSuggested = (suggestion: Suggestion): Mode | undefined =>
     suggestion.kind === 'estimated' ? suggestion.mode : undefined;
 
+  const sheetShown: Observable<unknown> = defer(() =>
+    combineLatest([data.places.sheet, data.spots.spot, data.districts.sheet])
+  ).pipe(
+    map(
+      ([place, spot, district]) =>
+        openedPlaceOf(place)?.id ??
+        (spot.kind === 'none' ? undefined : spot.spot) ??
+        (district.status === 'open' ? district.district : undefined)
+    )
+  );
+
+  const SHOWN_WITH_A_TRIP: readonly string[] = ['place', 'spot', 'district', 'directions'];
+
+  const elsewhere = turnedElsewhere({
+    sheet: sheetShown,
+    opened: defer(() => data.closing.openings).pipe(filter((element) => !SHOWN_WITH_A_TRIP.includes(element)))
+  });
+
   const goBySuggestion = (name: string, at: TripPoint): void => {
     suggestionTo(at)
-      .pipe(take(1))
+      .pipe(take(1), takeUntil(elsewhere))
       .subscribe((suggestion) => goTo({ name, coordinates: at }, modeSuggested(suggestion)));
   };
 
@@ -1339,6 +1359,11 @@
     fieldEdits.next(undefined);
     tripRequests.next(undefined);
   };
+
+  $effect(() => {
+    const subscription = givenUpTrips({ trips: tripRequests, directing, elsewhere }).subscribe(closeDirections);
+    return (): void => subscription.unsubscribe();
+  });
 
   const chooseMode = (mode: Mode): void => {
     modeChoices.next(mode);

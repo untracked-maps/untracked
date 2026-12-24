@@ -6,6 +6,7 @@ import { type Opening, openPlace, type PlaceSheet, type SheetPlace } from './dom
 
 type LinkWorld = World & {
   places: Observable<readonly SheetPlace[]>;
+  listed?: Observable<readonly SheetPlace[]>;
   areas: readonly Area[];
   sheet: PlaceSheet;
 };
@@ -13,7 +14,11 @@ type LinkWorld = World & {
 const EARTH: Area = { west: -180, south: -90, east: 180, north: 90 };
 
 const openedFromLink = (world: LinkWorld, opening: Opening): void => {
-  openPlace({ loadPlaces: () => world.places ?? of([]), areas: world.areas ?? [EARTH] })({
+  openPlace({
+    loadPlaces: () => world.places ?? of([]),
+    loadListed: () => world.listed ?? world.places,
+    areas: world.areas ?? [EARTH]
+  })({
     opened: of(opening),
     closed: NEVER
   }).subscribe((sheet) => {
@@ -41,6 +46,17 @@ Then(
     assert.deepEqual(this.sheet, { status: 'missing', at: { longitude, latitude } });
   }
 );
+
+Then(
+  'the place could not be read, at {float}, {float}',
+  function thePlaceCouldNotBeReadAt(this: LinkWorld, latitude: number, longitude: number) {
+    assert.deepEqual(this.sheet, { status: 'unread', at: { longitude, latitude } });
+  }
+);
+
+Then('the place could not be read, without a point', function thePlaceCouldNotBeReadWithoutPoint(this: LinkWorld) {
+  assert.deepEqual(this.sheet, { status: 'unread' });
+});
 
 Then('the place is missing, without a point', function thePlaceIsMissingWithoutPoint(this: LinkWorld) {
   assert.deepEqual(this.sheet, { status: 'missing' });

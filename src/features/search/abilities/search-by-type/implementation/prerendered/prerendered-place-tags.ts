@@ -19,7 +19,12 @@ const tagsOf = (value: unknown): readonly (readonly [string, Tags])[] =>
 
 const tagsIn = (file: unknown): TagsById => new Map(Array.isArray(file) ? file.flatMap(tagsOf) : []);
 
-const contentOf = async (response: Response): Promise<unknown> => (response.ok ? await response.json() : undefined);
+const contentOf = async (response: Response): Promise<unknown> => {
+  if (!response.ok) {
+    throw new Error(response.statusText);
+  }
+  return await response.json();
+};
 
 const withTags =
   (tags: TagsById) =>
@@ -29,12 +34,11 @@ const withTags =
   };
 
 const prerenderedPlaceTags = (loadPlaces: LoadPlaces, fetchDetails: FetchDetails): LoadPlaces => {
-  const tags$: Observable<TagsById> = defer(async () => contentOf(await fetchDetails())).pipe(
-    map(tagsIn),
-    catchError(() => of(NO_TAGS)),
-    shareReplay(1)
-  );
-  return () => combineLatest([loadPlaces(), tags$]).pipe(map(([places, tags]) => places.map(withTags(tags))));
+  const tags$: Observable<TagsById> = defer(async () => contentOf(await fetchDetails())).pipe(map(tagsIn), shareReplay(1));
+  return () =>
+    combineLatest([loadPlaces(), tags$.pipe(catchError(() => of(NO_TAGS)))]).pipe(
+      map(([places, tags]) => places.map(withTags(tags)))
+    );
 };
 
 export { prerenderedPlaceTags };

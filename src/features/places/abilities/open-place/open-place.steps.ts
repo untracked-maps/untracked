@@ -56,7 +56,11 @@ const sheetStarted = (world: OpenPlaceWorld): void => {
   world.opened = new Subject<Opening>();
   world.closed = new Subject<void>();
   world.shownOnMap = [];
-  const sheet$ = openPlace({ loadPlaces: () => world.places ?? of([]), areas: world.areas ?? [EARTH] })({
+  const sheet$ = openPlace({
+    loadPlaces: () => world.places ?? of([]),
+    loadListed: () => world.places,
+    areas: world.areas ?? [EARTH]
+  })({
     opened: world.opened,
     closed: world.closed
   }).pipe(share());

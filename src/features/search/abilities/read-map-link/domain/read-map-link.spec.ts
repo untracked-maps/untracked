@@ -54,12 +54,7 @@ describe('the link read in the search', () => {
   });
 
   it('looks like a link with maps in it', () => {
-    expected(({ cold, expectObservable }) => {
-      expectObservable(reading(cold('-l', { l: 'maps.apple.com/?ll=1,2' }), NEVER, () => PIN).link).toBe('up', {
-        u: undefined,
-        p: PIN
-      });
-    });
+    expect(linkIn('maps.apple.com/?ll=1,2')).toBe(PIN);
   });
 
   it('looks like a link with goo.gl in it', () => {
@@ -98,6 +93,19 @@ describe('the link read in the search', () => {
           received: NEVER
         }).link
       ).toBe('uu', { u: undefined });
+    });
+  });
+
+  it('is read once the reading of links missed is asked again, for the next link typed', () => {
+    expected(({ cold, expectObservable }) => {
+      const answers = ['#', 'f'];
+      expectObservable(
+        readMapLink({ loadLinkFinder: () => cold(answers.shift() ?? '#', { f: findsPin }) })({
+          query: cold('-ll', { l: LINK }),
+          entered: NEVER,
+          received: NEVER
+        }).link
+      ).toBe('uup', { u: undefined, p: PIN });
     });
   });
 
