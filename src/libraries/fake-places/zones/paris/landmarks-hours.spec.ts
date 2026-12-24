@@ -2,7 +2,7 @@ import OpeningHours from 'opening_hours';
 import { describe, expect, it } from 'vitest';
 import { landmarks } from './landmarks';
 
-const IN_PARIS = { lat: '48.86', lon: '2.35', address: { ['country_code' as const]: 'fr', state: '' } };
+const IN_PARIS = { lat: 48.86, lon: 2.35, address: { ['country_code' as const]: 'fr', state: '' } };
 
 const HOURS: readonly string[] = landmarks().flatMap(({ tags }) => tags?.['opening_hours'] ?? []);
 

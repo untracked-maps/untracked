@@ -217,8 +217,8 @@ importers:
         specifier: 7.2.0
         version: 7.2.0
       opening_hours:
-        specifier: 3.16.0
-        version: 3.16.0(typescript@6.0.3)
+        specifier: 3.15.0
+        version: 3.15.0(typescript@6.0.3)
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
@@ -5518,8 +5518,8 @@ packages:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
 
-  opening_hours@3.16.0:
-    resolution: {integrity: sha512-OWe77vRpe0fOr0mpKINLiJ4TRTwznXI8avC4lxDwSvhNNRG35g5jHZ5U6B/zNzc8a7Y7zE3EOlR8znAPC1YBAQ==}
+  opening_hours@3.15.0:
+    resolution: {integrity: sha512-gSPN1YSLCcS4H4YL3Pc/0QRgoafuIhasQ44bM0U+62TABoEyIEeP9AuAIGSGHd9AWycq1eBwxbNfgkiCpx8bCQ==}
     engines: {node: '>=14'}
 
   ora@5.4.1:
@@ -11918,7 +11918,7 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  opening_hours@3.16.0(typescript@6.0.3):
+  opening_hours@3.15.0(typescript@6.0.3):
     dependencies:
       i18next: 26.7.2(typescript@6.0.3)
       suncalc: 2.1.4
