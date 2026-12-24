@@ -2,6 +2,7 @@ import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { animationFrames, lastValueFrom, NEVER, Subject, type Subscription, take } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import type { Follow } from './guidance.presenter';
 import { guidanceOverlay } from './guidance-overlay';
 
@@ -24,21 +25,30 @@ type Followed = {
   readonly panel: HTMLElement;
   readonly follows: Subject<Follow>;
   readonly guidance: Subscription;
+  readonly drifts: readonly boolean[];
+};
+
+const mapShown = (): MapLibreMap => {
+  setWorkerUrl(workerUrl);
+  return new MapLibreMap({ container: placed('inset: 0'), style: { version: 8, sources: {}, layers: [] } });
 };
 
 const followed = async (): Promise<Followed> => {
-  setWorkerUrl(workerUrl);
   const panel = placed('inset: 0 0 auto; block-size: 200px', 'data-sheet-top');
-  const map = new MapLibreMap({ container: placed('inset: 0'), style: { version: 8, sources: {}, layers: [] } });
+  const map = mapShown();
   const follows = new Subject<Follow>();
-  const guidance = guidanceOverlay({ follows, recentres: NEVER, onDrift: (): void => undefined })(map).subscribe();
+  const drifts: boolean[] = [];
+  const onDrift = (drifted: boolean): void => {
+    drifts.push(drifted);
+  };
+  const guidance = guidanceOverlay({ follows, recentres: NEVER, onDrift })(map).subscribe();
   onTestFinished(() => {
     guidance.unsubscribe();
     map.remove();
   });
   follows.next(START);
   await vi.waitUntil(() => map.getPadding().top !== 0);
-  return { map, panel, follows, guidance };
+  return { map, panel, follows, guidance, drifts };
 };
 
 const framesDrawn = (): Promise<unknown> => lastValueFrom(animationFrames().pipe(take(10)));
@@ -82,5 +92,24 @@ describe('the framing of the guidance', () => {
     guidance.unsubscribe();
 
     expect(map.getPadding()).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+  });
+});
+
+describe('the map moved without touching it', () => {
+  it('offers to re-centre once zoomed with the wheel', async () => {
+    const { map, drifts } = await followed();
+
+    map.getCanvas().dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -120 }));
+
+    await expect.poll(() => drifts.at(-1)).toBe(true);
+  });
+
+  it('offers to re-centre once moved with the arrow keys', async () => {
+    const { map, drifts } = await followed();
+    map.getCanvas().focus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+
+    await expect.poll(() => drifts.at(-1)).toBe(true);
   });
 });

@@ -96,7 +96,9 @@ const shares = (duration: number): Observable<number> =>
         takeWhile((share) => share < 1, true)
       );
 
-type Gesture = 'movestart' | 'zoomstart' | 'rotatestart' | 'pitchstart';
+const GESTURES = ['wheel', 'movestart', 'dragstart', 'zoomstart', 'rotatestart', 'pitchstart'] as const;
+
+type Gesture = (typeof GESTURES)[number];
 
 const gesturesOf =
   (mapLibre: MapLibreMap) =>
@@ -113,8 +115,7 @@ const gesturesOf =
       };
     });
 
-const touches = (mapLibre: MapLibreMap): Observable<unknown> =>
-  merge(...(['movestart', 'zoomstart', 'rotatestart', 'pitchstart'] as const).map(gesturesOf(mapLibre)));
+const touches = (mapLibre: MapLibreMap): Observable<unknown> => merge(...GESTURES.map(gesturesOf(mapLibre)));
 
 const coversResized = (): Observable<unknown> =>
   new Observable<unknown>((subscriber) => {
