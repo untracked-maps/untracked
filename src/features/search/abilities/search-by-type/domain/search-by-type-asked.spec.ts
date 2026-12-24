@@ -23,14 +23,14 @@ const MAP: MapArea = {
   bounds: { west: 2.29, south: 48.84, east: 2.31, north: 48.86 }
 };
 
-const SERVING: Readonly<Record<string, readonly Place[]>> = { italian: PLACES.slice(0, 1) };
+const SERVING: Readonly<Record<string, readonly Place[]>> = { italian: PLACES.slice(0, 1), greek: [] };
 
 const loadPlacesIn: LoadPlacesIn = ({ dish }) => of(SERVING[String(dish)] ?? PLACES);
 
-const lastOf = (choice: AskedCategory): KindSearch => {
+const lastOf = (choice: AskedCategory, load: LoadPlacesIn = loadPlacesIn): KindSearch => {
   const seen: KindSearch[] = [];
   new TestScheduler((actual, expected) => expect(actual).toEqual(expected)).run(({ cold, flush }) => {
-    searchByType({ loadPlacesIn })({ chosen: cold('-c', { c: choice }), mapView: of(MAP) }).subscribe((search) => {
+    searchByType({ loadPlacesIn: load })({ chosen: cold('-c', { c: choice }), mapView: of(MAP) }).subscribe((search) => {
       seen.push(search);
     });
     flush();
@@ -45,6 +45,18 @@ describe('search by type with a dish', () => {
 
   it('tells the dish of the list', () => {
     expect(lastOf({ category: 'restaurants', dish: 'italian' })).toMatchObject({ dish: 'italian' });
+  });
+
+  it('tells the dish no place near serves', () => {
+    expect(lastOf({ category: 'restaurants', dish: 'greek' })).toEqual({
+      status: 'none-near',
+      category: 'restaurants',
+      dish: 'greek'
+    });
+  });
+
+  it('tells no dish when none is asked and no place is near', () => {
+    expect('dish' in lastOf({ category: 'restaurants' }, () => of([]))).toBe(false);
   });
 
   it('tells no dish when none is asked', () => {
