@@ -160,6 +160,10 @@ describe('a change', () => {
     expect(undoableAfter([], SAVE, UNDO)).toBeUndefined();
   });
 
+  it('is told no more once undone', () => {
+    expect(Object.keys(shownIn({ stored: of([]), edits: of(SAVE, UNDO) }).at(-1) ?? {})).toStrictEqual(['lists', 'inUse']);
+  });
+
   it('can be undone no more once the place left another list without a word', () => {
     expect(undoableAfter([{ ...FAVOURITES, places: [PALAIS] }, SUNDAY], SAVE_IN_SUNDAY, SAVE)).toBeUndefined();
   });
