@@ -5,15 +5,17 @@
   type Props = { readonly children: Snippet; readonly creditHeight: number };
 
   const { children, creditHeight }: Props = $props();
+
+  const creditTold = (node: HTMLElement): void => node.style.setProperty('--credit-height', `${creditHeight}px`);
 </script>
 
-<div class="notice" style:--credit-height="{creditHeight}px">
+<div class="notice" {@attach creditTold}>
   {@render children()}
 </div>
 
 <style>
   .notice {
-    --credit-height: 0;
+    --credit-height: 2.75rem;
 
     z-index: 4;
     justify-self: center;
@@ -45,7 +47,7 @@
     }
   }
 
-  :global(:has([data-guiding])) .notice {
+  :global(:has([data-guiding])) div.notice {
     --above-bar: max(var(--credit-height), 2.75rem);
 
     position: fixed;
@@ -58,7 +60,7 @@
   }
 
   @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
-    :global(:has([data-guiding])) .notice {
+    :global(:has([data-guiding])) div.notice {
       inset-inline-start: calc(max(var(--edge), env(safe-area-inset-left)) + min(25rem, 58vw - 1rem) + var(--space-4));
       margin-inline: 0 auto;
     }
