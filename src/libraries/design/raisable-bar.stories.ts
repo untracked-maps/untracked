@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of, Subject } from 'rxjs';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
-import { createRawSnippet } from 'svelte';
+import { createRawSnippet, mount as mountComponent, unmount as unmountComponent } from 'svelte';
 import RaisableBar from './raisable-bar.svelte';
 
 const meta: Meta<typeof RaisableBar> = {
@@ -103,6 +103,29 @@ export const TellsItIsRaised: Story = {
   play: async () => {
     await userEvent.click(grip());
     expect(toggles).toEqual([true]);
+  }
+};
+
+const goneToggles: boolean[] = [];
+
+export const TellsItIsLoweredOnceGoneWhileRaised: Story = {
+  play: async ({ canvasElement, args }) => {
+    const mounted = mountComponent(RaisableBar, {
+      target: canvasElement,
+      props: {
+        ...args,
+        label: 'Passing options',
+        closable: {
+          onToggle: (open: boolean): void => {
+            goneToggles.push(open);
+          },
+          closings: of()
+        }
+      }
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Passing options' }));
+    await unmountComponent(mounted);
+    expect(goneToggles).toEqual([true, false]);
   }
 };
 

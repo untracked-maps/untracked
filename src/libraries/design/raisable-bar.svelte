@@ -24,6 +24,8 @@
     closable.onToggle(up);
   };
 
+  const loweredOnceGone = (): (() => void) => (): void => closable.onToggle(false);
+
   const swiped = (event: PointerEvent): void => {
     const from = bar.swipedFrom;
     bar.swipedFrom = undefined;
@@ -51,6 +53,7 @@
   data-bar
   data-sheet-open
   {@attach heightTold}
+  {@attach loweredOnceGone}
   {@attach closedWhenAsked(closable.closings, () => raise(false))}
   onpointerdown={(event): void => {
     bar.swipedFrom = event.clientY;
