@@ -37,11 +37,12 @@ type Click = { readonly prevented: boolean; readonly stopped: boolean };
 
 const HEARD: Click = { prevented: false, stopped: false };
 
-const eventAt = (type: 'mousedown' | 'click', { timeStamp, clientX, clientY }: Touch, path: readonly EventTarget[]): Event =>
+const eventAt = (type: string, { timeStamp, clientX, clientY }: Touch, path: readonly EventTarget[]): Event =>
   Object.defineProperties(new Event(type, { cancelable: true }), {
     timeStamp: { value: timeStamp },
-    clientX: { value: clientX },
-    clientY: { value: clientY },
+    ...(type.startsWith('touch')
+      ? { changedTouches: { value: [{ clientX, clientY }], configurable: true } }
+      : { clientX: { value: clientX }, clientY: { value: clientY } }),
     composedPath: { value: () => path }
   });
 
@@ -65,15 +66,40 @@ const watched = (): Watched => {
   return { page, root, left };
 };
 
-const clickedOn = (page: EventTarget, second: Partial<Touch>, path: readonly EventTarget[] = []): Click => {
-  const click = eventAt('click', { ...FIRST, timeStamp: 1499, ...second }, path);
-  page.dispatchEvent(click);
-  return { prevented: click.defaultPrevented, stopped: click.cancelBubble };
+const heardOn = (page: EventTarget, type: string, second: Partial<Touch>, path: readonly EventTarget[] = []): Click => {
+  const heard = eventAt(type, { ...FIRST, timeStamp: 1499, ...second }, path);
+  page.dispatchEvent(heard);
+  return { prevented: heard.defaultPrevented, stopped: heard.cancelBubble };
 };
+
+const clickedOn = (page: EventTarget, second: Partial<Touch>, path: readonly EventTarget[] = []): Click =>
+  heardOn(page, 'click', second, path);
 
 describe('a click that follows a press', () => {
   it('is kept from the page when it is the second touch, elsewhere', () => {
     expect(clickedOn(watched().page, {})).toEqual({ prevented: true, stopped: true });
+  });
+
+  it.each(['mousedown', 'mouseup', 'dblclick'])('is kept from the page with its %s', (type) => {
+    expect(heardOn(watched().page, type, {})).toEqual({ prevented: true, stopped: true });
+  });
+
+  it.each(['touchstart', 'touchend'])('is kept from the page with the %s of its finger', (type) => {
+    expect(heardOn(watched().page, type, {})).toEqual({ prevented: false, stopped: true });
+  });
+
+  it('is heard when its finger lands farther', () => {
+    expect(heardOn(watched().page, 'touchstart', { clientX: 400 })).toEqual(HEARD);
+  });
+
+  it('is heard when another finger lands farther with it', () => {
+    const { page } = watched();
+    const pinch = Object.defineProperty(eventAt('touchstart', { ...FIRST, timeStamp: 1499 }, []), 'changedTouches', {
+      value: [FIRST, { ...FIRST, clientX: 400 }]
+    });
+    page.dispatchEvent(pinch);
+
+    expect(pinch.cancelBubble).toBe(false);
   });
 
   it('is heard once half a second has passed', () => {
