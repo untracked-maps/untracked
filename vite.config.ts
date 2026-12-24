@@ -61,7 +61,7 @@ const config: ViteUserConfig = defineConfig({
       prerender: { entries: ['*', ...translatedPages] },
       serviceWorker: { register: false },
       version: { name: version },
-      inlineStyleThreshold: 1024,
+      inlineStyleThreshold: 2048,
       paths: { relative: false, base: kitBasePath(basePath) },
       csp: {
         mode: 'hash',
