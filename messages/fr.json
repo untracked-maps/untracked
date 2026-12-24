@@ -622,6 +622,7 @@
   "map_credit_openmaptiles": "© OpenMapTiles",
   "map_credit_openstreetmap": "© OpenStreetMap",
   "map_label": "Carte",
+  "map_missing": "Ce navigateur ne peut pas afficher la carte. Mettez-le à jour, vérifiez dans ses réglages que l’accélération graphique est activée, ou essayez un autre navigateur. Vous pouvez toujours chercher un lieu et lire sa fiche.",
   "my_places_add_shared": "Ajouter à Mes lieux",
   "my_places_added_days_ago": "Lieu ajouté il y a {count} jours",
   "my_places_added_today": "Lieu ajouté aujourd’hui",

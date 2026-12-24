@@ -1,9 +1,19 @@
 <script lang="ts">
-  import { type AddProtocolAction, addProtocol, Map as MapLibreMap, type StyleSpecification, setWorkerUrl } from 'maplibre-gl';
+  import {
+    type AddProtocolAction,
+    addProtocol,
+    GPUInitializationError,
+    Map as MapLibreMap,
+    type MapOptions,
+    type StyleSpecification,
+    setWorkerUrl
+  } from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import '#libraries/design/tokens.css';
   import { merge, type Observable, tap } from 'rxjs';
+  import { m } from '#i18n/messages';
+  import Floating from '#libraries/design/floating.svelte';
   import type { MapScene } from '../../domain/show-map';
   import type { MapMove } from '../../domain/visitor-stops';
   import { camerasOf } from '../components/camera.presenter';
@@ -23,16 +33,34 @@
     readonly onViewChange?: (move: MapMove) => void;
     readonly overlays?: readonly MapOverlay[];
     readonly protocol?: MapProtocol;
+    readonly drawMap?: (options: MapOptions) => MapLibreMap;
   };
 
-  const { scene, label, onMap, onViewChange, overlays = [], protocol }: Props = $props();
+  const {
+    scene,
+    label,
+    onMap,
+    onViewChange,
+    overlays = [],
+    protocol,
+    drawMap = (options): MapLibreMap => new MapLibreMap(options)
+  }: Props = $props();
 
-  const mountMap = (container: HTMLElement): (() => void) => {
-    setWorkerUrl(workerUrl);
-    if (protocol !== undefined) {
-      addProtocol(protocol.name, protocol.load);
+  const drawing = $state({ missing: false });
+
+  const drawnIn = (container: HTMLElement): MapLibreMap | undefined => {
+    try {
+      return drawMap({ container, attributionControl: false, locale: { 'Map.Title': label } });
+    } catch (error) {
+      if (error instanceof GPUInitializationError) {
+        drawing.missing = true;
+        return;
+      }
+      throw error;
     }
-    const map = new MapLibreMap({ container, attributionControl: false, locale: { 'Map.Title': label } });
+  };
+
+  const follow = (map: MapLibreMap): (() => void) => {
     onMap?.(map);
     const moved = movesOf(map).subscribe((move) => onViewChange?.(move));
     const subscription = scene
@@ -49,16 +77,44 @@
       map.remove();
     };
   };
+
+  const mountMap = (container: HTMLElement): (() => void) | undefined => {
+    setWorkerUrl(workerUrl);
+    if (protocol !== undefined) {
+      addProtocol(protocol.name, protocol.load);
+    }
+    const map = drawnIn(container);
+    return map === undefined ? undefined : follow(map);
+  };
 </script>
 
-<div {@attach mountMap}></div>
+{#if drawing.missing}
+  <div class="missing" role="alert">
+    <Floating>{m.map_missing()}</Floating>
+  </div>
+{:else}
+  <div class="map" {@attach mountMap}></div>
+{/if}
 
 <style>
-  div {
+  .map {
     position: absolute;
     inset: 0;
     font: var(--font-size-small) / var(--line-height-body) var(--font-ui);
     pointer-events: auto;
     isolation: isolate;
+  }
+
+  .missing {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: start center;
+    place-items: center;
+    padding: calc(2 * (var(--control-size) + var(--space-4))) var(--space-4) var(--space-4);
+  }
+
+  .missing > :global(*) {
+    max-inline-size: 26rem;
   }
 </style>

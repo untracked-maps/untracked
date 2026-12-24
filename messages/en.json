@@ -622,6 +622,7 @@
   "map_credit_openmaptiles": "© OpenMapTiles",
   "map_credit_openstreetmap": "© OpenStreetMap",
   "map_label": "Map",
+  "map_missing": "This browser cannot show the map. Update it, check in its settings that graphics acceleration is on, or try another browser. You can still search for a place and read its details.",
   "my_places_add_shared": "Add to My places",
   "my_places_added_days_ago": "Place added {count} days ago",
   "my_places_added_today": "Place added today",
