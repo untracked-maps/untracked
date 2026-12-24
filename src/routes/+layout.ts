@@ -16,6 +16,7 @@ import {
   anythingOpen,
   type Closable,
   closeWhatIsOpen,
+  openings,
   type Report
 } from '#features/navigation/abilities/close-what-is-open/domain/close-what-is-open';
 import { escapePresses } from '#features/navigation/abilities/close-what-is-open/implementation/browser/escape-presses';
@@ -152,6 +153,7 @@ type Closing = {
   readonly of: (element: Closable) => ClosableElement;
   readonly closings: Observable<Closable>;
   readonly steps: Observable<unknown>;
+  readonly openings: Observable<Closable>;
   readonly anythingOpen: Observable<boolean>;
 };
 
@@ -161,6 +163,8 @@ const closingInThisBrowser = (): Closing => {
   const reports = new Subject<Report>();
   const isAnythingOpen = new BehaviorSubject(false);
   anythingOpen(reports).subscribe(isAnythingOpen);
+  const opened = new Subject<Closable>();
+  openings(reports).subscribe(opened);
   const steps = historySteps(globalThis).pipe(share());
   const closings = closeWhatIsOpen({ entry: historyEntry(addHistoryEntry, history) })({
     reports,
@@ -174,6 +178,7 @@ const closingInThisBrowser = (): Closing => {
     }),
     closings,
     steps,
+    openings: opened,
     anythingOpen: isAnythingOpen
   };
 };
@@ -182,6 +187,7 @@ const closingWhilePrerendering: Closing = {
   of: () => NEVER_ASKED,
   closings: NEVER,
   steps: NEVER,
+  openings: NEVER,
   anythingOpen: of(false)
 };
 

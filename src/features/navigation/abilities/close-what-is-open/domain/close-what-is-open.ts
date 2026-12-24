@@ -1,4 +1,16 @@
-import { concat, concatMap, distinctUntilChanged, EMPTY, ignoreElements, map, merge, type Observable, of, scan } from 'rxjs';
+import {
+  concat,
+  concatMap,
+  distinctUntilChanged,
+  EMPTY,
+  filter,
+  ignoreElements,
+  map,
+  merge,
+  type Observable,
+  of,
+  scan
+} from 'rxjs';
 
 const CLOSING_ORDER = [
   'about',
@@ -142,4 +154,18 @@ const anythingOpen = (reports: Observable<Report>): Observable<boolean> =>
     distinctUntilChanged()
   );
 
-export { anythingOpen, type Closable, closeWhatIsOpen, type HistoryEntry, type Report };
+type Opened = Pick<State, 'open'> & { readonly opening?: Closable };
+
+const openedAfter = ({ open }: Opened, report: Report): Opened => {
+  const after = { open: openAfter(open, report) };
+  return report.open && !open.includes(report.element) ? { ...after, opening: report.element } : after;
+};
+
+const openings = (reports: Observable<Report>): Observable<Closable> =>
+  reports.pipe(
+    scan(openedAfter, NOTHING_OPEN),
+    map(({ opening }) => opening),
+    filter((opening) => opening !== undefined)
+  );
+
+export { anythingOpen, type Closable, closeWhatIsOpen, type HistoryEntry, openings, type Report };

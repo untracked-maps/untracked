@@ -28,6 +28,31 @@
 - Then the route starts at longitude 2.3499 and latitude 48.853
 - And the route ends at longitude 2.36 and latitude 48.86
 
+## Rule: A route asked for is given up when the visitor turns to something else before it opens
+
+> Without network, the route opens only once the network is back. By then, the
+> visitor may have gone on: nothing opens on its own over what they do.
+
+### Scenario: The visitor closes the sheet they asked from
+
+- Given the visitor has asked for directions from the sheet of "Boulangerie Lune", without network
+- When the visitor closes the sheet they asked from
+- And the network is back for the route
+- Then no route opens
+
+### Scenario: The visitor opens something else
+
+- Given the visitor has asked for directions from the sheet of "Boulangerie Lune", without network
+- When the visitor opens something else
+- And the network is back for the route
+- Then no route opens
+
+### Scenario: The visitor waits
+
+- Given the visitor has asked for directions from the sheet of "Boulangerie Lune", without network
+- When the network is back for the route
+- Then the route to "Boulangerie Lune" opens
+
 ## Rule: Without the position of the visitor, the visitor chooses where to start
 
 ### Scenario: The visitor refuses to share their position

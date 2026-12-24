@@ -1,7 +1,7 @@
 import { EMPTY, from, lastValueFrom, toArray } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { anythingOpen, type Closable, closeWhatIsOpen, type Report } from './close-what-is-open';
+import { anythingOpen, type Closable, closeWhatIsOpen, openings, type Report } from './close-what-is-open';
 
 const REPORTS: Readonly<Record<string, Report>> = {
   a: { element: 'about', open: true },
@@ -119,5 +119,19 @@ describe('whether anything is open', () => {
     ];
 
     expect(await lastValueFrom(anythingOpen(from(reports)).pipe(toArray()))).toEqual([true, false]);
+  });
+});
+
+describe('what opens', () => {
+  it('is each element told open that was not, again once it has closed', async () => {
+    const reports: readonly Report[] = [
+      { element: 'spot', open: true },
+      { element: 'spot', open: true },
+      { element: 'about', open: true },
+      { element: 'spot', open: false },
+      { element: 'spot', open: true }
+    ];
+
+    expect(await lastValueFrom(openings(from(reports)).pipe(toArray()))).toEqual(['spot', 'about', 'spot']);
   });
 });
