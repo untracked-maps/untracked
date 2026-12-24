@@ -45,7 +45,7 @@ const attempted = (value: string, country: string | undefined): OpeningHours | u
   try {
     return new OpeningHours(
       value,
-      country === undefined ? undefined : { ...ANYWHERE, address: { [COUNTRY_CODE]: country.toLowerCase(), state: '' } }
+      country === undefined ? undefined : { ...ANYWHERE, address: { [COUNTRY_CODE]: country.toLowerCase(), state: country } }
     );
   } catch {
     return undefined;
