@@ -454,6 +454,21 @@ export const ThatCannotBeClosedGoesBackToItsPeekOnceSwipedDown: Story = {
   }
 };
 
+const WITH_STRIP = sheetContent(
+  2000,
+  '<p style="block-size: 60px; margin: 0">Details</p><p data-sheet-strip style="margin: 0">Summary</p>'
+);
+
+export const ReducesToTheStripItsContentMarksOnceSwipedDown: Story = {
+  ...LIFE_STORY,
+  args: { ...LIFE_STORY.args, children: WITH_STRIP, opening: 'peek' },
+  play: async (context) => {
+    await tallLife(context, '150px');
+    swipeDown(context, 60);
+    await tallLife(context, '84px');
+  }
+};
+
 export const TellsTheHeightItShowsOnPhone: Story = {
   ...LIFE_STORY,
   args: { ...LIFE_STORY.args, onHeight: recorded(shownHeights) },

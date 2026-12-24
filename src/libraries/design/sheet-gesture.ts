@@ -20,7 +20,7 @@ type Sheet = {
   readonly drag: SheetDrag | undefined;
 };
 
-const UNMEASURED: SheetHeights = { peek: 0, half: 0, full: 0 };
+const UNMEASURED: SheetHeights = { strip: 0, peek: 0, half: 0, full: 0 };
 
 const SLOP = 6;
 

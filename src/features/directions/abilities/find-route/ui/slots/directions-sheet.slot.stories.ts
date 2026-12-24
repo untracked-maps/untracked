@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
@@ -224,6 +224,73 @@ export const GoesBackToTheProposals: Story = {
   play: async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to the proposals' }));
     expect(closed).toEqual([undefined]);
+  }
+};
+
+const closedBySwipe: string[] = [];
+
+const swipedDown = (target: Element, by: number): void => {
+  const touchAt = (clientY: number): Touch => new Touch({ identifier: 0, target, clientX: 100, clientY });
+  target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touchAt(600)] }));
+  target.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [touchAt(600 + by)] }));
+  target.dispatchEvent(new TouchEvent('touchend', { bubbles: true }));
+};
+
+const settled = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 600);
+  });
+
+const tabsPulledDown = async (): Promise<void> => {
+  await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
+  swipedDown(screen.getByRole('tablist'), 160);
+  await settled();
+};
+
+const summaryHidden = (): boolean => {
+  const summary = document.querySelector('.summary')?.getBoundingClientRect().top ?? 0;
+  const tabs = screen.getByRole('tablist').getBoundingClientRect().bottom;
+  return tabs <= innerHeight && summary >= innerHeight;
+};
+
+export const KeepsTheTimeOfEachModeInStripOnceSwipedDown: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await tabsPulledDown();
+    expect(summaryHidden()).toBe(true);
+  }
+};
+
+export const StaysOpenOnceSwipedDown: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    onClose: (): void => {
+      closedBySwipe.push('closed');
+    }
+  },
+  play: async () => {
+    await tabsPulledDown();
+    expect(closedBySwipe).toEqual([]);
+  }
+};
+
+const steppedFromStrip = new BehaviorSubject<Directions>({ ...PROPOSED, detail: true });
+
+const unframed: (number | undefined)[] = [];
+
+export const KeepsTheStepTouchedOnTheMapFromItsStrip: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    directions: steppedFromStrip,
+    onStep: (step: number | undefined): void => {
+      unframed.push(step);
+    }
+  },
+  play: async () => {
+    await tabsPulledDown();
+    steppedFromStrip.next({ ...PROPOSED, detail: true, step: 0 });
+    await settled();
+    expect(unframed).toEqual([]);
   }
 };
 

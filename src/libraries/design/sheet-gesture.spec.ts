@@ -13,8 +13,8 @@ import {
 import { type Sheet, sheetClosed, sheetHeight, sheetOf } from './sheet-gesture';
 import type { SheetHeights, SheetStop } from './sheet-heights';
 
-const TALL: SheetHeights = { peek: 150, half: 388, full: 780 };
-const SHORT: SheetHeights = { peek: 150, half: 300, full: 300 };
+const TALL: SheetHeights = { strip: 150, peek: 150, half: 388, full: 780 };
+const SHORT: SheetHeights = { strip: 150, peek: 150, half: 300, full: 300 };
 const GRIP: SheetEvent = { kind: 'gripped' };
 
 const sheetAfter = (events: readonly SheetEvent[], opening: SheetStop): Promise<Sheet> =>

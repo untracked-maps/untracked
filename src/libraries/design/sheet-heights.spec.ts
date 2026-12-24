@@ -10,9 +10,9 @@ import {
   stopBelow
 } from './sheet-heights';
 
-const TALL: SheetHeights = { peek: 150, half: 388, full: 780 };
-const SHORT: SheetHeights = { peek: 150, half: 300, full: 300 };
-const FLAT: SheetHeights = { peek: 120, half: 120, full: 120 };
+const TALL: SheetHeights = { strip: 92, peek: 150, half: 388, full: 780 };
+const SHORT: SheetHeights = { strip: 150, peek: 150, half: 300, full: 300 };
+const FLAT: SheetHeights = { strip: 120, peek: 120, half: 120, full: 120 };
 
 describe('sheet heights', () => {
   it('leave 80 px of map above a full sheet', () => {
@@ -44,6 +44,20 @@ describe('sheet heights', () => {
   });
 });
 
+describe('the strip of a sheet', () => {
+  it('ends where the content marks it', () => {
+    expect(sheetHeights({ content: 2000, viewport: 844, stripEnd: 92 }).strip).toBe(92);
+  });
+
+  it('is as tall as the peek when the content marks no end of strip', () => {
+    expect(sheetHeights({ content: 2000, viewport: 844, peekEnd: 120 }).strip).toBe(120);
+  });
+
+  it('is never taller than the peek', () => {
+    expect(sheetHeights({ content: 2000, viewport: 844, peekEnd: 80, stripEnd: 92 }).strip).toBe(80);
+  });
+});
+
 describe('sheet heights beside the room of a notice', () => {
   it('keep a half sheet out of the room of a notice', () => {
     expect(sheetHeights({ content: 2000, viewport: 320, noticeEnd: 180 }).half).toBe(140);
@@ -72,7 +86,7 @@ describe('the stop above', () => {
   });
 
   it('skips a stop that is no taller', () => {
-    expect(stopAbove('peek', { peek: 150, half: 150, full: 400 })).toBe('full');
+    expect(stopAbove('peek', { strip: 150, peek: 150, half: 150, full: 400 })).toBe('full');
   });
 
   it('stays where it is at the top', () => {
@@ -89,12 +103,20 @@ describe('the stop below', () => {
     expect(stopBelow('full', SHORT)).toBe('peek');
   });
 
+  it('is the strip from a peek', () => {
+    expect(stopBelow('peek', TALL)).toBe('strip');
+  });
+
   it('stays where it is at the bottom', () => {
-    expect(stopBelow('peek', TALL)).toBe('peek');
+    expect(stopBelow('strip', TALL)).toBe('strip');
   });
 });
 
 describe('the nearest stop', () => {
+  it('is the strip for a height close to it', () => {
+    expect(nearestStop(110, TALL)).toBe('strip');
+  });
+
   it('is the peek for a height close to it', () => {
     expect(nearestStop(200, TALL)).toBe('peek');
   });
@@ -131,6 +153,16 @@ describe('a sheet', () => {
 
   it('stays on a peek whatever the heights', () => {
     expect(settledStop('peek', SHORT)).toBe('peek');
+  });
+});
+
+describe('a sheet left on its strip', () => {
+  it('stays there when the peek is taller', () => {
+    expect(settledStop('strip', TALL)).toBe('strip');
+  });
+
+  it('settles on the peek when that is no taller', () => {
+    expect(settledStop('strip', SHORT)).toBe('peek');
   });
 });
 

@@ -164,7 +164,6 @@
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
-      {onClose}
       onHeight={heightTold}
     >
       <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
@@ -172,6 +171,7 @@
           {#snippet pictogram(mode: Mode)}
             <ModePictogram {mode} />
           {/snippet}
+          <div data-sheet-strip></div>
           {#if framed}
             <div data-sheet-actions></div>
           {/if}

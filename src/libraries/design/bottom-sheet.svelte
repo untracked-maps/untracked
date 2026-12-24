@@ -77,13 +77,19 @@
     return closing.unsubscribe.bind(closing);
   });
 
+  const endOf = (content: HTMLElement, mark: string): number | undefined => {
+    const marked = content.querySelector(mark);
+    return marked === null ? undefined : marked.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
+  };
+
   const measure = (content: HTMLElement) => (): void => {
-    const actions = content.querySelector('[data-sheet-actions]');
-    const peekEnd =
-      actions === null ? undefined : actions.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
+    const peekEnd = endOf(content, '[data-sheet-actions]');
+    const stripEnd = endOf(content, '[data-sheet-strip]');
     const bar = document.querySelector('[data-notice-under]');
     const noticeEnd = bar === null ? 0 : bar.getBoundingClientRect().bottom + NOTICE_ROOM;
-    events.next(sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, noticeEnd })));
+    events.next(
+      sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, stripEnd, noticeEnd }))
+    );
   };
 
   const measured = (content: HTMLElement): (() => void) => {
