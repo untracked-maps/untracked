@@ -115,4 +115,30 @@
   .then {
     font-weight: 700;
   }
+
+  @media (height < 27rem) {
+    .panel {
+      --lowered-bar: calc(5rem + max(var(--space-4), env(safe-area-inset-bottom)));
+
+      max-block-size: calc(100dvh - max(var(--edge), env(safe-area-inset-top)) - var(--lowered-bar) - var(--space-2));
+      overflow-y: auto;
+    }
+
+    .now {
+      padding-block: var(--space-2);
+    }
+
+    .distance {
+      font-size: 1.5rem;
+    }
+
+    .instruction {
+      font-size: var(--font-size-lead);
+    }
+
+    .detail,
+    .alert {
+      font-size: var(--font-size-body);
+    }
+  }
 </style>

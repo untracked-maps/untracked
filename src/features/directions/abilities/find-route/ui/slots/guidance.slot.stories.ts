@@ -658,3 +658,16 @@ export const SaysTheBikesWereCountedAtTheCalculation: Story = {
     await expect(bar()).toHaveTextContent('Bikes available at the time of the calculation: check in the app before leaving.');
   }
 };
+
+const isWholeInFront = (button: HTMLElement): boolean => {
+  const { left: start, width, top, bottom } = button.getBoundingClientRect();
+  return [top + 3, bottom - 3].every((y) => button.contains(document.elementFromPoint(start + width / 2, y)));
+};
+
+export const KeepsTheStepsAboveTheBarOnPhoneOnItsSide: Story = {
+  args: { directions: of(left('useless')) },
+  globals: { viewport: { value: 'sidewaysSmallPhone' } },
+  play: async () => {
+    await waitFor(() => expect(isWholeInFront(screen.getByRole('button', { name: FORWARD }))).toBe(true));
+  }
+};

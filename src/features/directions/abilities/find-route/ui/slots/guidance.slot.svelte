@@ -243,4 +243,10 @@
     border: 0;
     border-radius: var(--radius-m);
   }
+
+  @media (height < 27rem) {
+    .figures strong {
+      font-size: 1.25rem;
+    }
+  }
 </style>
