@@ -96,4 +96,4 @@ const checkedWeek = (week: Week): Checked<string> => {
 
 const previewOf = (week: Week): readonly Group[] => groupsOf(week.days);
 
-export { checkedWeek, type Group, previewOf, type Range };
+export { checkedWeek, type Group, previewOf, type Range, writtenWeek };

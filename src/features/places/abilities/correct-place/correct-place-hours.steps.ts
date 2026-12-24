@@ -38,11 +38,13 @@ const keptOf = (week: Week): string => {
 
 const readOf = (text: string | undefined): string => {
   const value = valueIn(text);
-  const { week, holidays, readable } = readWeek(value, 'FR');
+  const { week, holidays, simplified, readable } = readWeek(value, 'FR');
   if (!readable) {
     return 'unreadable';
   }
-  return value === undefined ? 'nothing' : `${keptOf(week)}${holidays ? ' without holidays' : ''}`;
+  return value === undefined
+    ? 'nothing'
+    : `${keptOf(week)}${holidays ? ' without holidays' : ''}${simplified ? ' without details' : ''}`;
 };
 
 const timeOf = (text: string): Time => {

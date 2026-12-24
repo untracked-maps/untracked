@@ -398,6 +398,8 @@ export const FoldsWhatMayHaveHappenedWhenReopened: Story = {
   }
 };
 
+const TYPICAL_WEEK = /Only a typical week is kept here/u;
+
 const HOURS_PLACE: Place = {
   ...PLACE,
   address: { ...PLACE.address, addressCountry: 'FR' },
@@ -527,6 +529,14 @@ export const SaysPublicHolidaysAreNotKept: Story = {
   play: async ({ canvasElement, userEvent }) => {
     const editor = await editedHours(canvasElement, userEvent);
     await expect(within(editor).getByText('Public holidays are not kept.')).toBeVisible();
+  }
+};
+
+export const SaysOnlyTypicalWeekIsKept: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await expect(within(editor).getByText(TYPICAL_WEEK)).toBeVisible();
   }
 };
 

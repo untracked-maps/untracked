@@ -61,18 +61,22 @@
 ### Scenario: Opening hours read
 
 - When the visitor opens the opening hours of these places
-  | opening hours                     | kept                               |
-  | --------------------------------- | ---------------------------------- |
-  | Mo-Sa 07:00-20:00; Su 08:00-19:00 | Mo-Sa 07:00-20:00; Su 08:00-19:00  |
-  | Fr,Sa 19:00-02:00                 | Fr,Sa 19:00-02:00                  |
-  | Mo-Su 07:00-02:00                 | Mo-Su 07:00-02:00                  |
-  | Mo 00:00-24:00                    | Mo 00:00-24:00                     |
-  | Sa 00:00-24:00; Su 00:00-09:00    | Sa 00:00-24:00; Su 00:00-09:00     |
-  | 24/7                              | 24/7                               |
-  | Mo-Sa 10:00-19:00; Su unknown     | Mo-Sa 10:00-19:00                  |
-  | Mo-Sa 10:00-19:00; PH off         | Mo-Sa 10:00-19:00 without holidays |
-  | 9h-18h sauf dimanche              | unreadable                         |
-  |                                   | nothing                            |
+  | opening hours                            | kept                                               |
+  | ---------------------------------------- | -------------------------------------------------- |
+  | Mo-Sa 07:00-20:00; Su 08:00-19:00        | Mo-Sa 07:00-20:00; Su 08:00-19:00                  |
+  | Fr,Sa 19:00-02:00                        | Fr,Sa 19:00-02:00                                  |
+  | Mo-Su 07:00-02:00                        | Mo-Su 07:00-02:00                                  |
+  | Mo 00:00-24:00                           | Mo 00:00-24:00                                     |
+  | Sa 00:00-24:00; Su 00:00-09:00           | Sa 00:00-24:00; Su 00:00-09:00                     |
+  | 24/7                                     | 24/7                                               |
+  | Mo-Sa 10:00-19:00; Su unknown            | Mo-Sa 10:00-19:00 without details                  |
+  | Mo-Sa 10:00-19:00; PH off                | Mo-Sa 10:00-19:00 without holidays                 |
+  | Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00 | Mo-Su 10:00-18:00 without details                  |
+  | Mo-Su 10:00-18:00; May 01 off            | Mo-Su 10:00-18:00 without details                  |
+  | Mo-Sa 10:00-19:00; PH off; May 02 off    | Mo-Sa 10:00-19:00 without holidays without details |
+  | Mo 08:00-09:00,10:00-11:00,12:00-13:00   | Mo 08:00-09:00,10:00-11:00 without details         |
+  | 9h-18h sauf dimanche                     | unreadable                                         |
+  |                                          | nothing                                            |
 - Then each line reads as kept
 
 ## Rule: A closed day opened takes the hours of the nearest open day before it, else after it

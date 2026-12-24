@@ -124,17 +124,58 @@ describe('the opening hours of a place out of the editor', () => {
     expect(readWeek('Mo-Sa 10:00-19:00; PH off').readable).toBe(false);
   });
 
+  it('are readable when the editor shows them', () => {
+    expect(readWeek('Mo-Sa 10:00-19:00', 'FR').readable).toBe(true);
+  });
+
   it('are read without a country when they do not need it', () => {
     expect(readWeek('Mo 10:00-19:00').week.days[0]).toHaveLength(1);
   });
 });
 
+describe('the details of the opening hours of a place out of the editor', () => {
+  it.each([
+    { detail: 'seasons', value: 'Apr-Sep 10:00-18:30; Oct-Mar 10:00-18:00' },
+    { detail: 'a closing date', value: 'Mo-Su 10:00-18:00; May 01 off' },
+    { detail: 'a year', value: 'Mo-Su 10:00-18:00; 2028 Jan 05 off' },
+    { detail: 'alternate weeks', value: 'week 1-53/2 Mo 10:00-12:00' },
+    { detail: 'a day of the month', value: 'Mo[1] 10:00-12:00' },
+    { detail: 'the sun', value: 'Mo-Su sunrise-sunset' },
+    { detail: 'the dusk', value: 'Mo-Su 08:00-dusk' },
+    { detail: 'a comment', value: 'Mo 10:00-12:00 open "ring the bell"' },
+    { detail: 'an uncertain day', value: 'Mo-Sa 10:00-19:00; Su unknown' },
+    { detail: 'an open end', value: 'Mo 17:00+' },
+    { detail: 'a third range', value: 'Mo 08:00-09:00,10:00-11:00,12:00-13:00' },
+    { detail: 'a date beside public holidays', value: 'Mo-Sa 10:00-19:00; PH off; May 02 off' },
+    { detail: 'the day after a public holiday', value: 'Mo-Sa 10:00-19:00; PH +1 day off' }
+  ])('are told when they speak of $detail', ({ value }) => {
+    expect(readWeek(value, 'FR').simplified).toBe(true);
+  });
+
+  it.each([
+    { hours: 'the same every week', value: 'Mo-Sa 07:00-20:00; Su 08:00-19:00' },
+    { hours: 'open after midnight', value: 'Mo-Su 07:00-02:00' },
+    { hours: 'open all the time', value: '24/7' },
+    { hours: 'closed on public holidays', value: 'Mo-Sa 10:00-19:00; PH off' },
+    { hours: 'open on public holidays', value: 'Mo-Sa 10:00-19:00; PH 10:00-12:00' },
+    { hours: 'the same on public holidays', value: 'Mo-Sa,PH 10:00-19:00' },
+    { hours: 'never open', value: 'off' }
+  ])('are not told when $hours', ({ value }) => {
+    expect(readWeek(value, 'FR').simplified).toBe(false);
+  });
+});
+
 describe('the opening hours of a place not read', () => {
   it('give an empty week when they cannot be read', () => {
-    expect(readWeek('9h-18h sauf dimanche', 'FR')).toStrictEqual({ week: EMPTY_WEEK, holidays: false, readable: false });
+    expect(readWeek('9h-18h sauf dimanche', 'FR')).toStrictEqual({
+      week: EMPTY_WEEK,
+      holidays: false,
+      simplified: false,
+      readable: false
+    });
   });
 
   it('give an empty week when the place has none', () => {
-    expect(readWeek(undefined, 'FR')).toStrictEqual({ week: EMPTY_WEEK, holidays: false, readable: true });
+    expect(readWeek(undefined, 'FR')).toStrictEqual({ week: EMPTY_WEEK, holidays: false, simplified: false, readable: true });
   });
 });

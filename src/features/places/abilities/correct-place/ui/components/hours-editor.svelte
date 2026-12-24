@@ -147,6 +147,9 @@
   {#if read.holidays}
     <p class="note">{m.hours_editor_holidays()}</p>
   {/if}
+  {#if read.simplified}
+    <p class="note">{m.hours_editor_simplified()}</p>
+  {/if}
   <div class="tools">
     <Button onclick={(): void => changed(mondayCopied)}>{m.hours_editor_copy_monday()}</Button>
     <Button onclick={copiedOntoOpenDays}>{$copied ? m.hours_editor_copied() : m.hours_editor_copy_open()}</Button>
