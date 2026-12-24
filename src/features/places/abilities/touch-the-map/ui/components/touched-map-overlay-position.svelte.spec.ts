@@ -42,10 +42,25 @@ const fingerDown = (map: MapLibreMap, clientX: number, isPrimary: boolean): void
   map.getCanvasContainer().dispatchEvent(new PointerEvent('pointerdown', { clientX, clientY: 190, bubbles: true, isPrimary }));
 };
 
-const held = (): Promise<void> =>
+const pause = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => {
-    setTimeout(resolve, 600);
+    setTimeout(resolve, milliseconds);
   });
+
+const held = (): Promise<void> => pause(600);
+
+const waited = (): Promise<void> => pause(400);
+
+const clicked = (map: MapLibreMap, clientX: number): void => {
+  ['mousedown', 'mouseup', 'click'].map((type) =>
+    map.getCanvasContainer().dispatchEvent(new MouseEvent(type, { clientX, clientY: 190, bubbles: true }))
+  );
+};
+
+const tapped = (map: MapLibreMap, clientX: number): void => {
+  fingerDown(map, clientX, true);
+  clicked(map, clientX);
+};
 
 it('finds the place where the finger went down on a map away from the corner of the page', async () => {
   const map = shiftedMap();
@@ -73,6 +88,51 @@ it('leaves a touch to what is drawn there when it claims it', async () => {
   const opened = openedOn(map, { placeAt: () => FLORE, claimedAt: (touched) => touched === map });
 
   await userEvent.click(map.getCanvas(), { position: { x: 200, y: 150 } });
+  await waited();
 
   expect(opened).toEqual([]);
+});
+
+it('opens nothing on a double touch, which zooms the map', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: () => FLORE });
+
+  tapped(map, 250);
+  tapped(map, 280);
+  await waited();
+
+  expect(opened).toEqual([]);
+});
+
+it('opens the place of the last of two touches far from each other', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: (_, { x }) => ({ ...FLORE, id: `at ${x}` }) });
+
+  tapped(map, 250);
+  tapped(map, 281);
+  await waited();
+
+  expect(opened).toEqual(['at 231']);
+});
+
+it('opens the place of each of two touches a moment apart', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: () => FLORE });
+
+  tapped(map, 250);
+  await waited();
+  tapped(map, 250);
+  await waited();
+
+  expect(opened).toEqual(['flore', 'flore']);
+});
+
+it('counts a click that no press announced', async () => {
+  const map = shiftedMap();
+  const opened = openedOn(map, { placeAt: () => FLORE });
+
+  clicked(map, 250);
+  await waited();
+
+  expect(opened).toEqual(['flore']);
 });

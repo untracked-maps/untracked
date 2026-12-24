@@ -75,6 +75,11 @@ const pause = (milliseconds: number): Promise<void> =>
     setTimeout(resolve, milliseconds);
   });
 
+const clickedOnce = async (map: MapLibreMap): Promise<void> => {
+  await userEvent.click(map.getCanvas());
+  await pause(400);
+};
+
 const pressed = (map: MapLibreMap, at = MIDDLE): void => {
   map.getCanvasContainer().dispatchEvent(new PointerEvent('pointerdown', at));
   map.getCanvasContainer().dispatchEvent(new MouseEvent('mousedown', at));
@@ -90,7 +95,7 @@ describe('touching the map', () => {
   it('opens the sheet of the spot touched', async () => {
     const { map, done } = listened();
 
-    await userEvent.click(map.getCanvas());
+    await clickedOnce(map);
 
     expect(done).toEqual([AT_THE_CENTRE]);
   });
@@ -100,7 +105,7 @@ describe('touching the map', () => {
       placeAt: (touched) => (touched instanceof MapLibreMap ? FLORE : { ...FLORE, id: 'other' })
     });
 
-    await userEvent.click(map.getCanvas());
+    await clickedOnce(map);
 
     expect(done).toEqual(['opened flore']);
   });
@@ -108,7 +113,7 @@ describe('touching the map', () => {
   it('only closes the sheet open when an empty spot is touched', async () => {
     const { map, done } = listened({ sheetOpen: new BehaviorSubject(true) });
 
-    await userEvent.click(map.getCanvas());
+    await clickedOnce(map);
 
     expect(done).toEqual(['closed']);
   });
@@ -116,7 +121,7 @@ describe('touching the map', () => {
   it('opens the sheet of a spot within the first world', async () => {
     const { map, done } = listened({ longitude: CENTRE.longitude + 360 });
 
-    await userEvent.click(map.getCanvas());
+    await clickedOnce(map);
 
     expect(done).toEqual([AT_THE_CENTRE]);
   });
@@ -171,22 +176,12 @@ describe('long-pressing the map', () => {
 });
 
 describe('listening to the map', () => {
-  it('counts a click that no press announced', () => {
-    const { map, done } = listened();
-
-    map.getCanvasContainer().dispatchEvent(new MouseEvent('mousedown', MIDDLE));
-    map.getCanvasContainer().dispatchEvent(new MouseEvent('mouseup', MIDDLE));
-    map.getCanvasContainer().dispatchEvent(new MouseEvent('click', MIDDLE));
-
-    expect(done).toEqual([AT_THE_CENTRE]);
-  });
-
   it('stops listening once the map no longer shows it', async () => {
     const done: unknown[] = [];
     const map = mapCentredOn(CENTRE.longitude);
     overlayOf(done, NO_PLACE, NO_SHEET)(map).subscribe().unsubscribe();
 
-    await userEvent.click(map.getCanvas());
+    await clickedOnce(map);
 
     expect(done).toEqual([]);
   });
