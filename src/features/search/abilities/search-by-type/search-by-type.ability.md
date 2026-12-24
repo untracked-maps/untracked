@@ -89,6 +89,11 @@
 - When the visitor types "mes lieux"
 - Then the search field offers the category "my-places"
 
+### Scenario: The visitor types « my places »
+
+- When the visitor types "my places"
+- Then the search field offers the category "my-places"
+
 ### Scenario: Mes lieux comes before the places of worship, being first in the row
 
 - When the visitor types "lieux"
@@ -504,6 +509,16 @@
 - When the visitor types "bar ouvert demain à 21h30"
 - Then the search field offers the category "bars" open tomorrow at "21:30"
 
+### Scenario: A day after an English word
+
+- When the visitor types "bakery on sunday"
+- Then the search field offers the category "bakeries" open on Sunday
+
+### Scenario: An hour of the afternoon in English
+
+- When the visitor types "restaurant tomorrow at 8pm"
+- Then the search field offers the category "restaurants" open tomorrow at "20:00"
+
 ### Scenario: An hour passed by less than 3 hours means now
 
 - When the visitor types "café 13h"
@@ -558,6 +573,11 @@
 
 - When the visitor types "café avec terrasse"
 - Then the search field offers the category "cafes" with the filters "terrace"
+
+### Scenario: The visitor asks for a terrace in English
+
+- When the visitor types "bar with a terrace"
+- Then the search field offers the category "bars" with the filters "terrace"
 
 ### Scenario: The « à » of « à emporter » names no place
 

@@ -27,7 +27,7 @@ const ARRONDISSEMENT_WORDS: ReadonlySet<string> = new Set(WORDS.arrondissements)
 
 const MOST_WHERE_TOKENS = 6;
 
-const ORDINAL = /^(?<number>\d{1,2})(?:e|eme|ieme|er|ere)$/u;
+const ORDINAL = /^(?<number>\d{1,2})(?:e|eme|ieme|er|ere|st|nd|rd|th)$/u;
 
 const POSTCODE = /^750(?<number>\d{2})$/u;
 

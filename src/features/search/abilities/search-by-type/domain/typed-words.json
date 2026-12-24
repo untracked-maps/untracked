@@ -1,6 +1,28 @@
 {
   "now": ["maintenant", "now", "ouvert", "ouverte", "ouverts", "ouvertes", "open"],
-  "leading": ["a", "at", "around", "avec", "ce", "cet", "cette", "en", "this", "vers", "with"],
+  "leading": [
+    "a",
+    "around",
+    "at",
+    "avec",
+    "by",
+    "ce",
+    "cet",
+    "cette",
+    "en",
+    "for",
+    "in",
+    "la",
+    "le",
+    "on",
+    "the",
+    "this",
+    "to",
+    "un",
+    "une",
+    "vers",
+    "with"
+  ],
   "days": {
     "aujourd hui": 0,
     "aujourdhui": 0,
@@ -40,7 +62,8 @@
     "tonight": 1200,
     "nuit": 1380,
     "tard": 1380,
-    "night": 1380
+    "night": 1380,
+    "late": 1380
   },
   "evenings": ["soir", "soiree", "evening", "tonight"],
   "criteria": {
@@ -57,7 +80,15 @@
     "vegetarienne": "vegetarian",
     "vegetariens": "vegetarian",
     "vegetariennes": "vegetarian",
-    "vegetarian": "vegetarian"
+    "vegetarian": "vegetarian",
+    "terraces": "terrace",
+    "takeaway": "takeaway",
+    "take away": "takeaway",
+    "takeout": "takeaway",
+    "to go": "takeaway",
+    "wheelchair access": "wheelchair",
+    "veggie": "vegetarian",
+    "veggies": "vegetarian"
   },
   "dishes": {
     "italien": "italian",

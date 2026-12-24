@@ -15,6 +15,7 @@
     "des",
     "du",
     "et",
+    "for",
     "here",
     "ici",
     "l",
@@ -30,6 +31,7 @@
     "near",
     "nearby",
     "nearest",
+    "next",
     "ouvert",
     "ouverte",
     "ouvertes",
@@ -50,7 +52,24 @@
     "à"
   ],
   "categories": {
-    "my-places": ["favoris", "favori", "enregistrés", "enregistré", "mes lieux", "liste", "listes"],
+    "my-places": [
+      "favoris",
+      "favori",
+      "enregistrés",
+      "enregistré",
+      "mes lieux",
+      "liste",
+      "listes",
+      "favourites",
+      "favourite",
+      "favorites",
+      "favorite",
+      "saved",
+      "saved places",
+      "my places",
+      "lists",
+      "list"
+    ],
     "restaurants": [
       "restaurant",
       "restaurants",
@@ -66,10 +85,13 @@
       "pizzas",
       "pizzeria",
       "pizzerias",
-      "manger"
+      "manger",
+      "eat",
+      "lunch",
+      "dinner"
     ],
     "cafes": ["café", "cafés", "coffee", "coffee shop", "coffee shops"],
-    "bars": ["bar", "bars", "pub", "pubs", "boire", "pinte", "apéro"],
+    "bars": ["bar", "bars", "pub", "pubs", "boire", "pinte", "apéro", "drink", "drinks"],
     "fast-food": [
       "fast food",
       "fast foods",
@@ -81,7 +103,9 @@
       "kebabs",
       "burger",
       "burgers",
-      "takeaway"
+      "takeaway",
+      "sandwich",
+      "sandwiches"
     ],
     "bakeries": [
       "bakery",
@@ -162,9 +186,24 @@
       "department store",
       "department stores",
       "grand magasin",
-      "grands magasins"
+      "grands magasins",
+      "shoes",
+      "shoe shop",
+      "shoe shops"
     ],
-    "bookshops": ["bookshop", "bookshops", "bookstore", "bookstores", "books", "librairie", "librairies", "livres"],
+    "bookshops": [
+      "bookshop",
+      "bookshops",
+      "bookstore",
+      "bookstores",
+      "books",
+      "librairie",
+      "librairies",
+      "livres",
+      "book",
+      "book shop",
+      "book shops"
+    ],
     "newsagents": [
       "tabac",
       "tabacs",
@@ -175,9 +214,20 @@
       "newsagent",
       "newsagents",
       "tobacco",
-      "newspapers"
+      "newspapers",
+      "newspaper"
     ],
-    "florists": ["florist", "florists", "flowers", "flower shop", "flower shops", "fleuriste", "fleuristes", "fleurs"],
+    "florists": [
+      "florist",
+      "florists",
+      "flowers",
+      "flower shop",
+      "flower shops",
+      "fleuriste",
+      "fleuristes",
+      "fleurs",
+      "flower"
+    ],
     "diy": ["bricolage", "quincaillerie", "quincailleries", "outils", "diy", "hardware", "hardware store"],
     "phones": [
       "téléphonie",
@@ -234,7 +284,16 @@
       "cash"
     ],
     "banks": ["banque", "banques", "bank", "banks"],
-    "post-offices": ["post office", "post offices", "bureau de poste", "bureaux de poste", "poste", "postes"],
+    "post-offices": [
+      "post office",
+      "post offices",
+      "bureau de poste",
+      "bureaux de poste",
+      "poste",
+      "postes",
+      "parcel",
+      "parcels"
+    ],
     "hairdressers": [
       "hairdresser",
       "hairdressers",
@@ -284,7 +343,17 @@
     "town-halls": ["mairie", "mairies", "town hall", "town halls", "city hall"],
     "police": ["police", "commissariat", "commissariats", "gendarmerie"],
     "coworking": ["coworking", "coworkings", "espace de coworking", "coworking space", "coworking spaces"],
-    "pharmacies": ["pharmacy", "pharmacies", "pharmacie", "chemist", "chemists", "drugstore", "drugstores"],
+    "pharmacies": [
+      "pharmacy",
+      "pharmacies",
+      "pharmacie",
+      "chemist",
+      "chemists",
+      "drugstore",
+      "drugstores",
+      "medicine",
+      "medicines"
+    ],
     "doctors": [
       "médecin",
       "médecins",
@@ -300,10 +369,21 @@
       "dentists",
       "gp"
     ],
-    "hospitals": ["hospital", "hospitals", "hôpital", "hôpitaux", "urgences"],
+    "hospitals": ["hospital", "hospitals", "hôpital", "hôpitaux", "urgences", "clinic", "clinics"],
     "vets": ["vétérinaire", "vétérinaires", "véto", "vet", "vets", "veterinary", "veterinarian"],
     "pet-shops": ["animalerie", "animaleries", "animaux", "pet shop", "pet shops", "pets"],
-    "museums": ["museum", "museums", "musée", "musées"],
+    "museums": [
+      "museum",
+      "museums",
+      "musée",
+      "musées",
+      "gallery",
+      "galleries",
+      "art gallery",
+      "art galleries",
+      "exhibition",
+      "exhibitions"
+    ],
     "monuments": [
       "monument",
       "monuments",
@@ -314,8 +394,8 @@
       "site touristique",
       "sites touristiques"
     ],
-    "cinemas": ["cinéma", "cinémas", "ciné", "movies"],
-    "theatres": ["théâtre", "théâtres", "theater", "theaters"],
+    "cinemas": ["cinéma", "cinémas", "ciné", "movies", "movie"],
+    "theatres": ["théâtre", "théâtres", "theater", "theaters", "show", "shows"],
     "libraries": ["library", "libraries", "bibliothèque", "bibliothèques", "médiathèque", "médiathèques"],
     "places-of-worship": [
       "place of worship",
@@ -338,8 +418,19 @@
     "escape-games": ["escape game", "escape games", "escape room", "escape rooms", "escape"],
     "parks": ["park", "parks", "parc", "parcs", "square", "squares", "garden", "gardens", "jardin", "jardins"],
     "playgrounds": ["aire de jeux", "aires de jeux", "jeux", "toboggan", "playground", "playgrounds"],
-    "gyms": ["salle de sport", "salles de sport", "fitness", "musculation", "gym", "gyms", "fitness centre"],
-    "swimming-pools": ["piscine", "piscines", "nager", "natation", "swimming pool", "swimming pools", "pool", "pools"],
+    "gyms": ["salle de sport", "salles de sport", "fitness", "musculation", "gym", "gyms", "fitness centre", "climbing"],
+    "swimming-pools": [
+      "piscine",
+      "piscines",
+      "nager",
+      "natation",
+      "swimming pool",
+      "swimming pools",
+      "pool",
+      "pools",
+      "swim",
+      "swimming"
+    ],
     "cemeteries": ["cimetière", "cimetières", "cemetery", "cemeteries", "graveyard"],
     "metro": [
       "station",
@@ -368,7 +459,8 @@
       "fuel",
       "petrol",
       "petrol station",
-      "gas station"
+      "gas station",
+      "diesel"
     ],
     "charging": [
       "borne de recharge",
@@ -396,6 +488,6 @@
       "water fountain",
       "water"
     ],
-    "hotels": ["hôtel", "hôtels"]
+    "hotels": ["hôtel", "hôtels", "hotel", "hotels", "hostel", "hostels", "guesthouse", "guesthouses"]
   }
 }

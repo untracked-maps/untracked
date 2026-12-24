@@ -1,3 +1,4 @@
+import { wordsIn } from '../../../domain/text';
 import type { TableFilter } from './list-filters';
 import type { TypedMoment } from './moments';
 import WORDS from './typed-words.json' with { type: 'json' };
@@ -34,6 +35,8 @@ const DISHES: ReadonlyMap<string, string> = new Map(Object.entries(WORDS.dishes)
 
 const HOUR = /^(?<hour>\d{1,2})h(?<minute>\d{2})?$/u;
 
+const TWELVE_HOUR = /^(?<hour>\d{1,2})(?: (?<minute>\d{2}))? ?(?<half>[ap]) ?m(?: |$)/u;
+
 const NUMBER = /^\d{1,2}$/u;
 
 const MINUTE = /^\d{2}$/u;
@@ -41,6 +44,8 @@ const MINUTE = /^\d{2}$/u;
 const MINUTES_AN_HOUR = 60;
 
 const HOURS_A_DAY = 24;
+
+const HOURS_A_HALF_DAY = 12;
 
 const ONE_WORD = 1;
 
@@ -58,6 +63,16 @@ const hourMatch = (hour: string | undefined, minute: string | undefined, size: n
   return hours < HOURS_A_DAY && minutes < MINUTES_AN_HOUR
     ? { size, piece: { moment: { minutes: hours * MINUTES_AN_HOUR + minutes } } }
     : undefined;
+};
+
+const twelveHourAt = (words: readonly string[]): Match | undefined => {
+  const found = TWELVE_HOUR.exec(words.join(' '));
+  const hour = Number(found?.groups?.['hour']);
+  if (found === null || hour < 1 || hour > HOURS_A_HALF_DAY) {
+    return undefined;
+  }
+  const hours = (hour % HOURS_A_HALF_DAY) + (found.groups?.['half'] === 'p' ? HOURS_A_HALF_DAY : 0);
+  return hourMatch(String(hours), found.groups?.['minute'], wordsIn(found[0]).length);
 };
 
 const hourAt = ([first, second, third]: readonly (string | undefined)[]): Match | undefined => {
@@ -90,11 +105,18 @@ const phraseMatch = (phrase: string, size: number): Match | undefined => {
 };
 
 const matchOf = (words: readonly string[]): Match | undefined =>
-  hourAt(words) ?? phraseMatch(words.slice(0, TWO_WORDS).join(' '), TWO_WORDS) ?? phraseMatch(String(words[0]), ONE_WORD);
+  twelveHourAt(words) ??
+  hourAt(words) ??
+  phraseMatch(words.slice(0, TWO_WORDS).join(' '), TWO_WORDS) ??
+  phraseMatch(String(words[0]), ONE_WORD);
 
 const leadMatchOf = (words: readonly string[]): Match | undefined => {
-  const match = LEADING.has(String(words[0])) ? matchOf(words.slice(1)) : undefined;
-  return match === undefined ? matchOf(words) : { ...match, size: match.size + 1 };
+  const match = matchOf(words);
+  if (match !== undefined || !LEADING.has(String(words[0]))) {
+    return match;
+  }
+  const led = leadMatchOf(words.slice(1));
+  return led === undefined ? undefined : { ...led, size: led.size + 1 };
 };
 
 const withPiece = (typed: Typed, { moment, criterion, ...dish }: Piece): Typed => ({
