@@ -19,6 +19,7 @@
   } from './combobox.presenter';
   import { fittedHint } from './fitted-hint';
   import SearchIcon from './search-icon.svelte';
+  import { secondTouchDropped } from './second-touch';
   import './tokens.css';
 
   type Props = ComboboxProps<Option>;
@@ -196,6 +197,7 @@
   {@attach closedWhenAsked(closings, closeNow)}
   {@attach followed(focusings, focusField)}
   {@attach followed(typings, typeInto)}
+  {@attach secondTouchDropped(globalThis)}
 >
   <label for={fieldId}>{labels.field}</label>
   <span class="field">

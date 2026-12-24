@@ -289,6 +289,33 @@ export const PressingAnOptionChoosesIt: Story = {
   }
 };
 
+const mouseAt = (type: 'mousedown' | 'click', clientX: number): MouseEvent =>
+  new MouseEvent(type, { clientX, clientY: 10, bubbles: true, cancelable: true });
+
+const heardElsewhere = async (canvasElement: HTMLElement, clientX: number): Promise<readonly string[]> => {
+  const heard: string[] = [];
+  const elsewhere = elsewhereIn(canvasElement);
+  elsewhere.addEventListener('click', () => {
+    heard.push('clicked');
+  });
+  await typed();
+  screen.getByRole('option', { name: 'Apricot' }).dispatchEvent(mouseAt('mousedown', 10));
+  elsewhere.dispatchEvent(mouseAt('click', clientX));
+  return heard;
+};
+
+export const TheSecondTouchOnAnOptionTouchesNothingUnderTheListClosed: Story = {
+  play: async ({ canvasElement }) => {
+    expect(await heardElsewhere(canvasElement, 12)).toEqual([]);
+  }
+};
+
+export const TouchFarFromTheOptionChosenIsHeard: Story = {
+  play: async ({ canvasElement }) => {
+    expect(await heardElsewhere(canvasElement, 60)).toEqual(['clicked']);
+  }
+};
+
 export const TheChosenOptionFillsTheField: Story = {
   play: async () => {
     await typed();
