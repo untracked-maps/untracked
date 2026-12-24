@@ -32,6 +32,15 @@ describe('the storage of the device', () => {
   it('is empty when the browser gives a storage that refuses to be read', () => {
     expect(deviceStorage(() => ({ ...storageInMemory(), getItem: refused })).getItem('theme')).toBeNull();
   });
+
+  it('is empty when the browser refuses to read the keys of the app alone', () => {
+    const storage = deviceStorage(() => ({
+      ...holding('theme', 'dark'),
+      getItem: (key) => (key.startsWith('untracked-maps.') ? refused() : 'dark')
+    }));
+
+    expect(storage.getItem('theme')).toBeNull();
+  });
 });
 
 describe('a storage in memory', () => {
