@@ -1,10 +1,9 @@
 import {
   catchError,
-  concat,
   concatMap,
   defer,
   distinctUntilChanged,
-  EMPTY,
+  endWith,
   ignoreElements,
   map,
   merge,
@@ -30,8 +29,9 @@ type Changes<Edit> = {
   readonly elsewhere: Observable<unknown>;
 };
 
-type Kept<State> = {
+type Kept<State, Edit> = {
   readonly state: State;
+  readonly refused: readonly Edit[];
   readonly onDevice: string | undefined;
 };
 
@@ -40,7 +40,7 @@ type Read<Value> = {
   readonly text: string;
 };
 
-type Change<State> = (kept: Kept<State>) => Observable<Kept<State>>;
+type Change<State, Edit> = (kept: Kept<State, Edit>) => Observable<Kept<State, Edit>>;
 
 const ONE_AT_A_TIME = 1;
 
@@ -51,40 +51,51 @@ const readFrom = <Value>(stored: () => Observable<Value>): Observable<Read<Value
     catchError(() => of(undefined))
   );
 
+const madeAgain = <Value, State, Edit>(
+  { refreshed, edited, keptOf }: Keeping<Value, State, Edit>,
+  { state, refused }: Kept<State, Edit>,
+  value: Value
+): State => {
+  const again = refused.reduce(edited, refreshed(state, value));
+  return refreshed(again, keptOf(again));
+};
+
 const inStepWith =
-  <Value, State, Edit>({ stored, refreshed }: Keeping<Value, State, Edit>): Change<State> =>
-  (kept): Observable<Kept<State>> =>
-    readFrom(stored).pipe(
+  <Value, State, Edit>(keeping: Keeping<Value, State, Edit>): Change<State, Edit> =>
+  (kept): Observable<Kept<State, Edit>> =>
+    readFrom(keeping.stored).pipe(
       map((device) =>
         device === undefined || device.text === kept.onDevice
           ? kept
-          : { state: refreshed(kept.state, device.value), onDevice: device.text }
+          : { ...kept, state: madeAgain(keeping, kept, device.value), onDevice: device.text }
       )
     );
 
 const written = <Value, State, Edit>(
   { stored, store, keptOf }: Keeping<Value, State, Edit>,
-  state: State
-): Observable<Kept<State>> =>
-  concat(
-    store(keptOf(state)).pipe(
-      catchError(() => EMPTY),
-      ignoreElements()
-    ),
-    readFrom(stored).pipe(map((device) => ({ state, onDevice: device?.text })))
+  state: State,
+  waiting: readonly Edit[]
+): Observable<Kept<State, Edit>> =>
+  store(keptOf(state)).pipe(
+    ignoreElements(),
+    endWith([]),
+    catchError(() => of(waiting)),
+    concatMap((refused) => readFrom(stored).pipe(map((device) => ({ state, refused, onDevice: device?.text }))))
   );
 
 const editedBy =
   <Value, State, Edit>(keeping: Keeping<Value, State, Edit>) =>
-  (edit: Edit): Change<State> =>
-  (kept): Observable<Kept<State>> =>
-    inStepWith(keeping)(kept).pipe(concatMap(({ state }) => written(keeping, keeping.edited(state, edit))));
+  (edit: Edit): Change<State, Edit> =>
+  (kept): Observable<Kept<State, Edit>> =>
+    inStepWith(keeping)(kept).pipe(
+      concatMap(({ state, refused }) => written(keeping, keeping.edited(state, edit), [...refused, edit]))
+    );
 
 const keptInStep = <Value, State, Edit>(
   keeping: Keeping<Value, State, Edit>,
   { edits, elsewhere }: Changes<Edit>
 ): Observable<State> =>
-  inStepWith(keeping)({ state: keeping.first, onDevice: undefined }).pipe(
+  inStepWith(keeping)({ state: keeping.first, refused: [], onDevice: undefined }).pipe(
     switchMap((start) =>
       merge(edits.pipe(map(editedBy(keeping))), elsewhere.pipe(map(() => inStepWith(keeping)))).pipe(
         mergeScan((kept, change) => change(kept), start, ONE_AT_A_TIME),
