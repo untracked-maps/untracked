@@ -771,7 +771,6 @@
       takenText,
       today: (): string => dayOf(new Date()),
       backedUp: backUpPlaces({
-        knownPlaces: data.search.loadPlaces,
         writeBackup: adapters.writtenBackup,
         lock: adapters.passwordLock,
         favouritesName: favouritesName()
@@ -821,14 +820,14 @@
     },
     restore: (chosen: BackupChosen): Observable<Restored['kind']> =>
       combineLatest([backups, keptShortcuts.pipe(take(1))]).pipe(
-        switchMap(([{ restored, restoredFromText, takenText }, shortcuts]) =>
+        switchMap(([{ restored, restoredTold, takenText }, shortcuts]) =>
           restored(of(chosen)).pipe(
             tap((answer) => {
               if (answer.kind === 'restored') {
                 shownReceived({
                   transfer: answer.transfer,
                   shortcuts: takenText(shortcuts, answer.transfer.shortcuts),
-                  from: restoredFromText(answer.date)
+                  ...restoredTold(answer)
                 });
               }
             })

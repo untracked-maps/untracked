@@ -5,6 +5,23 @@ type PasswordChecked =
   | { readonly ready: true; readonly password: string | undefined }
   | { readonly ready: false; readonly refusal: string | undefined; readonly password?: undefined };
 
+type MissingFrom = 'home' | 'work' | { readonly name: string };
+
+type Missing = {
+  readonly places: number;
+  readonly from: readonly MissingFrom[];
+};
+
+type RestoredBackup = {
+  readonly date: string;
+  readonly missing: Missing;
+};
+
+type RestoredTold = {
+  readonly from: string;
+  readonly told: readonly string[];
+};
+
 const SHORTEST_PASSWORD = 8;
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -60,6 +77,28 @@ const restoredFromText = (date: string): string =>
     date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'long', timeZone: 'UTC' }).format(Date.parse(date))
   });
 
+const FIXED_NAMES: Readonly<Record<'home' | 'work', () => string>> = {
+  home: m.shortcuts_home,
+  work: m.shortcuts_work
+};
+
+const missingTold = ({ places: count, from }: Missing): readonly string[] => {
+  if (count === 0) {
+    return [];
+  }
+  const names = new Intl.ListFormat(getLocale()).format(
+    from.map((source) => (typeof source === 'string' ? FIXED_NAMES[source]() : source.name))
+  );
+  return [
+    isOne(count) ? m.my_places_restore_missing_one({ count, names }) : m.my_places_restore_missing_many({ count, names })
+  ];
+};
+
+const restoredTold = ({ date, missing }: RestoredBackup): RestoredTold => ({
+  from: restoredFromText(date),
+  told: missingTold(missing)
+});
+
 export {
   backupFileName,
   backupMadeText,
@@ -69,5 +108,5 @@ export {
   lastBackupText,
   type PasswordChecked,
   passwordChecked,
-  restoredFromText
+  restoredTold
 };

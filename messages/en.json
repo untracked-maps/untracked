@@ -726,6 +726,8 @@
   "my_places_restore_choose": "Choose the file",
   "my_places_restore_from": "From a backup of {date}",
   "my_places_restore_hint": "Choose an Untracked Maps backup file. Its places are added to those of this device.",
+  "my_places_restore_missing_many": "{count} places no longer exist in Untracked Maps, not added. They were in: {names}",
+  "my_places_restore_missing_one": "{count} place no longer exists in Untracked Maps, not added. It was in: {names}",
   "my_places_restore_password": "This file is protected: password",
   "my_places_restore_refused": "This file is not an Untracked Maps backup",
   "my_places_restore_submit": "Restore",

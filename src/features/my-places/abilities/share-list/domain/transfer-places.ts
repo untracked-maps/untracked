@@ -106,8 +106,10 @@ export {
   type Kept,
   type LinkedList,
   type LinkedShortcut,
+  placesLinkedIn,
   type ReadTransfer,
   type TransferLink,
+  transferOf,
   transferPlaces,
   transferRead,
   type WriteTransfer

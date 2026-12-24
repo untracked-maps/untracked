@@ -14,6 +14,11 @@ const linkedOf =
   (place: SavedPlace): LinkedPlace =>
     known.some(({ id }) => id === place.id) ? { id: place.id } : savedOf(place);
 
+const isKnownIn =
+  (known: readonly SavedPlace[]) =>
+  (place: LinkedPlace): boolean =>
+    isWhole(place) || known.some(({ id }) => id === place.id);
+
 const unknown = (): never => {
   throw new Error('A place of the link is unknown to the app.');
 };
@@ -26,4 +31,4 @@ const resolvedIn =
 const knownFor = (places: readonly LinkedPlace[], knownPlaces: KnownPlaces): Observable<readonly SavedPlace[]> =>
   places.every(isWhole) ? of([]) : knownPlaces();
 
-export { type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn };
+export { isKnownIn, type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn };

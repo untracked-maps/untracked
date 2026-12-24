@@ -7,7 +7,7 @@ import {
   filesChosen,
   lastBackupText,
   passwordChecked,
-  restoredFromText
+  restoredTold
 } from './backup.presenter';
 
 const CHOSEN = new File(['{}'], 'untracked-maps-my-places-2026-12-06.json');
@@ -89,7 +89,9 @@ describe('a backup', () => {
   });
 
   it('tells its day once restored', () => {
-    expect(restoredFromText('2026-12-06')).toBe('From a backup of December 6, 2026');
+    expect(restoredTold({ date: '2026-12-06', missing: { places: 0, from: [] } }).from).toBe(
+      'From a backup of December 6, 2026'
+    );
   });
 });
 
@@ -114,5 +116,26 @@ describe('the files chosen to import', () => {
 
   it('are none without a list of files', () => {
     expect(filesChosen(null)).toStrictEqual([]);
+  });
+});
+
+const toldOf = (missing: Parameters<typeof restoredTold>[0]['missing']): readonly string[] =>
+  restoredTold({ date: '2026-12-06', missing }).told;
+
+describe('the places of a backup the app no longer knows', () => {
+  it('are not told when there is none', () => {
+    expect(toldOf({ places: 0, from: [] })).toStrictEqual([]);
+  });
+
+  it('are told with the list they were in', () => {
+    expect(toldOf({ places: 1, from: [{ name: 'Museums' }] })).toStrictEqual([
+      '1 place no longer exists in Untracked Maps, not added. It was in: Museums'
+    ]);
+  });
+
+  it('are told with every list and shortcut they were in', () => {
+    expect(toldOf({ places: 3, from: [{ name: 'Museums' }, 'home', 'work'] })).toStrictEqual([
+      '3 places no longer exist in Untracked Maps, not added. They were in: Museums, Home, and Work'
+    ]);
   });
 });

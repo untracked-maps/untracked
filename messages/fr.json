@@ -726,6 +726,8 @@
   "my_places_restore_choose": "Choisir le fichier",
   "my_places_restore_from": "Depuis une sauvegarde du {date}",
   "my_places_restore_hint": "Choisissez un fichier de sauvegarde d’Untracked Maps. Ses lieux s’ajoutent à ceux de cet appareil.",
+  "my_places_restore_missing_many": "{count} lieux n’existent plus dans Untracked Maps, non ajoutés. Ils étaient dans : {names}",
+  "my_places_restore_missing_one": "{count} lieu n’existe plus dans Untracked Maps, non ajouté. Il était dans : {names}",
   "my_places_restore_password": "Ce fichier est protégé : mot de passe",
   "my_places_restore_refused": "Ce fichier n’est pas une sauvegarde d’Untracked Maps",
   "my_places_restore_submit": "Restaurer",

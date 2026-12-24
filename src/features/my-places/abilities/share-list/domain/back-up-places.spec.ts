@@ -2,12 +2,13 @@ import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../domain/place-lists';
 import { type Backup, backUpPlaces, holdsPlaces, type Opened, type Restored, restoreBackup } from './back-up-places';
+import type { TransferLink } from './transfer-places';
 
 const ORSAY: SavedPlace = { id: 'paris-0003', name: 'Orsay', coordinates: { longitude: 2.3265, latitude: 48.86 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [ORSAY] };
 const BACKUP: Backup = {
   link: {
-    lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [{ id: 'paris-0003' }], favourites: true }],
+    lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [ORSAY], favourites: true }],
     own: []
   },
   date: '2026-12-06'
@@ -18,6 +19,7 @@ const RESTORED: Restored = {
     lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [ORSAY], favourites: true }],
     shortcuts: { own: [] }
   },
+  missing: { places: 0, from: [] },
   date: '2026-12-06'
 };
 const PLAIN: Opened = { kind: 'plain', backup: BACKUP };
@@ -26,7 +28,6 @@ const LOCKED: Opened = { kind: 'locked' };
 const written = (lists: readonly PlaceList[], password: string | undefined): Promise<string | undefined> =>
   firstValueFrom(
     backUpPlaces({
-      knownPlaces: () => of([ORSAY]),
       writeBackup: (backup) => of(JSON.stringify(backup)),
       lock: (content, locking) => of(`${locking}:${content}`),
       favouritesName: 'Favoris'
@@ -55,6 +56,9 @@ const restored = ({
       unlock: () => of(unlocked)
     })(of({ size, content, password }))
   );
+
+const earlier = (link: TransferLink): Promise<Restored> =>
+  restored({ opened: new Map([['file', { kind: 'plain', backup: { ...BACKUP, link } }]]) });
 
 describe('backing up their places', () => {
   it('writes every list with the day of the backup', async () => {
@@ -109,12 +113,39 @@ describe('restoring a backup', () => {
     });
   });
 
-  it('refuses a backup naming a place the app does not know', async () => {
+  it('gives back what the app still knows of a backup by identifiers alone', async () => {
     expect(
-      await restored({
-        opened: new Map([['file', { kind: 'plain', backup: { ...BACKUP, link: { lists: [], home: { id: 'W1' }, own: [] } } }]])
+      await earlier({
+        lists: [{ name: 'Musées', icon: 'star', colour: '#E0862F', places: [{ id: 'paris-0003' }, { id: 'W1' }] }],
+        home: { id: 'W1' },
+        work: { id: 'paris-0003' },
+        own: [{ name: 'Foot', icon: 'sport', place: { id: 'W2' } }]
       })
-    ).toStrictEqual({ kind: 'not a backup' });
+    ).toStrictEqual({
+      kind: 'restored',
+      transfer: {
+        lists: [{ name: 'Musées', icon: 'star', colour: '#E0862F', places: [ORSAY] }],
+        shortcuts: { work: ORSAY, own: [] }
+      },
+      missing: { places: 2, from: [{ name: 'Musées' }, 'home', { name: 'Foot' }] },
+      date: '2026-12-06'
+    });
+  });
+
+  it('gives back the shortcuts the app still knows, and tells a missing work', async () => {
+    expect(
+      await earlier({
+        lists: [],
+        home: { id: 'paris-0003' },
+        work: { id: 'W1' },
+        own: [{ name: 'Foot', icon: 'sport', place: { id: 'paris-0003' } }]
+      })
+    ).toStrictEqual({
+      kind: 'restored',
+      transfer: { lists: [], shortcuts: { home: ORSAY, own: [{ name: 'Foot', icon: 'sport', place: ORSAY }] } },
+      missing: { places: 1, from: ['work'] },
+      date: '2026-12-06'
+    });
   });
 
   it('reads a file of 10 MB', async () => {
