@@ -15,7 +15,7 @@
   import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
-  import { tabsOf, tripOf, walkingTimeOf } from '../components/directions.presenter';
+  import { sheetSubjectOf, tabsOf, walkingTimeOf } from '../components/directions.presenter';
   import { summaryOf } from '../components/directions-summary.presenter';
   import { proposalWords } from '../components/proposal-words.presenter';
   import { rentalOf } from '../components/rental-steps.presenter';
@@ -108,7 +108,7 @@
 
   const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
 
-  const trip = $derived(tripOf(shown));
+  const subject = $derived(shown.kind === 'closed' ? undefined : sheetSubjectOf(shown.trip, detailed));
 
   const stepsFramed = $derived(
     directions.pipe(
@@ -158,7 +158,7 @@
 >
   {#if shown.kind !== 'closed'}
     <BottomSheet
-      subject={trip}
+      {subject}
       lowerings={stepsFramed}
       opening="peek"
       growLabel={m.sheet_grow()}

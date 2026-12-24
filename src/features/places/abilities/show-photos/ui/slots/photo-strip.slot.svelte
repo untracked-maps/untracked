@@ -18,10 +18,20 @@
   const { photos, name, source, closable = NEVER_ASKED }: Props = $props();
 
   const opening = new Subject<number>();
+
+  const atStartOf =
+    (_photos: Photos) =>
+    (strip: HTMLElement): void =>
+      strip.scrollTo({ left: 0, behavior: 'instant' });
 </script>
 
 {#if $photos.length > 0}
-  <ul class={['strip', $photos.length === 1 && 'one']} aria-label={m.place_photos({ nom: name })} data-sheet-sideways>
+  <ul
+    class={['strip', $photos.length === 1 && 'one']}
+    aria-label={m.place_photos({ nom: name })}
+    data-sheet-sideways
+    {@attach atStartOf($photos)}
+  >
     {#each $photos as photo, index (photo)}
       <li>
         <button

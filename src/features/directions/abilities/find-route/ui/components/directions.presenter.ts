@@ -88,4 +88,10 @@ const routePointsOf = ({ chosen, others, step }: RoutesOnMap): readonly [Coordin
 
 const tripOf = (directions: Directions): Trip | undefined => (directions.kind === 'closed' ? undefined : directions.trip);
 
-export { durationText, lengthText, nameOf, pointsOf, routePointsOf, tabsOf, tripOf, type Words, walkingTimeOf };
+const endKey = (end: Endpoint | undefined): string =>
+  end?.kind === 'point' ? `${end.at.longitude},${end.at.latitude}` : `${end?.kind}`;
+
+const sheetSubjectOf = ({ from, via, to }: Trip, detailed: boolean): string =>
+  [...[from, via, to].map(endKey), detailed].join(' ');
+
+export { durationText, lengthText, nameOf, pointsOf, routePointsOf, sheetSubjectOf, tabsOf, tripOf, type Words, walkingTimeOf };

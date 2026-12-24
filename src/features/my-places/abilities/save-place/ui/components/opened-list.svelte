@@ -111,6 +111,12 @@
     padding: 0 var(--space-4) var(--space-3);
   }
 
+  @media (max-height: 37.5rem) {
+    .opened {
+      gap: 0;
+    }
+  }
+
   .back {
     display: inline-flex;
     gap: var(--space-1);

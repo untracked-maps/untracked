@@ -241,16 +241,17 @@ const settled = (): Promise<void> =>
     setTimeout(resolve, 600);
   });
 
-const tabsPulledDown = async (): Promise<void> => {
-  await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
-  swipedDown(screen.getByRole('tablist'), 160);
-  await settled();
-};
-
 const summaryHidden = (): boolean => {
   const summary = document.querySelector('.summary')?.getBoundingClientRect().top ?? 0;
   const tabs = screen.getByRole('tablist').getBoundingClientRect().bottom;
   return tabs <= innerHeight && summary >= innerHeight;
+};
+
+const tabsPulledDown = async (): Promise<void> => {
+  await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
+  swipedDown(screen.getByRole('tablist'), 160);
+  await waitFor(() => expect(summaryHidden()).toBe(true));
+  await settled();
 };
 
 export const KeepsTheTimeOfEachModeInStripOnceSwipedDown: Story = {
@@ -291,6 +292,24 @@ export const KeepsTheStepTouchedOnTheMapFromItsStrip: Story = {
     steppedFromStrip.next({ ...PROPOSED, detail: true, step: 0 });
     await settled();
     expect(unframed).toEqual([]);
+  }
+};
+
+const steppedInPanel = new BehaviorSubject<Directions>({ ...PROPOSED, detail: true });
+
+const panelOnComputer = (): HTMLElement | null => document.querySelector<HTMLElement>('.sheet');
+
+export const PanelStaysWhereItIsWhenOneStepIsTouched: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  args: { directions: steppedInPanel },
+  play: async () => {
+    await waitFor(() => expect(panelOnComputer()).toHaveStyle({ overflowY: 'auto' }));
+    panelOnComputer()?.style.setProperty('max-block-size', '100px');
+    panelOnComputer()?.scrollTo({ top: 30 });
+    expect(panelOnComputer()?.scrollTop).toBe(30);
+    steppedInPanel.next({ ...PROPOSED, trip: { ...PROPOSED.trip }, detail: true, step: 0 });
+    await settled();
+    expect(panelOnComputer()?.scrollTop).toBe(30);
   }
 };
 
