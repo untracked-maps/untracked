@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { distinctUntilChanged, filter, map, NEVER, type Observable, pairwise, Subject, startWith, switchMap } from 'rxjs';
+  import { distinctUntilChanged, filter, map, NEVER, type Observable, pairwise, Subject } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
@@ -108,22 +108,15 @@
 
   const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
 
-  const subjectsOf = (directions$: Observable<Directions>): Observable<unknown> =>
-    directions$.pipe(
-      map(tripOf),
-      distinctUntilChanged(),
-      switchMap((trip) =>
-        directions$.pipe(
-          map(stepOf),
-          distinctUntilChanged(),
-          filter((step) => step !== undefined),
-          map((step) => ({ trip, step })),
-          startWith(trip)
-        )
-      )
-    );
+  const trip = $derived(tripOf(shown));
 
-  const sheetSubjects = $derived(subjectsOf(directions));
+  const stepsFramed = $derived(
+    directions.pipe(
+      map(stepOf),
+      distinctUntilChanged(),
+      filter((step) => step !== undefined)
+    )
+  );
 
   const sheetHeights = new Subject<number>();
 
@@ -165,7 +158,8 @@
 >
   {#if shown.kind !== 'closed'}
     <BottomSheet
-      subject={$sheetSubjects}
+      subject={trip}
+      lowerings={stepsFramed}
       opening="peek"
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}

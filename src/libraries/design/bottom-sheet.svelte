@@ -1,21 +1,19 @@
 <script lang="ts">
-  import { type Observable, Subject } from 'rxjs';
+  import { NEVER, type Observable, Subject } from 'rxjs';
   import type { Snippet } from 'svelte';
+  import { followed } from './closable';
   import {
-    isDragged,
     SHEET_GRIPPED,
     SHEET_WHEELED,
-    type Sheet,
     type SheetEvent,
-    sheetClosed,
-    sheetHeight,
+    sheetLowered,
     sheetMeasured,
     sheetMoved,
-    sheetOf,
     sheetOpened,
     sheetReleased,
     sheetTouched
-  } from './sheet-gesture';
+  } from './sheet-events';
+  import { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf } from './sheet-gesture';
   import { hasGrip, reachesTop, type SheetStop, sheetHeights } from './sheet-heights';
   import './tokens.css';
 
@@ -26,6 +24,7 @@
     readonly contentLabel: string;
     readonly opening?: SheetStop;
     readonly subject?: unknown;
+    readonly lowerings?: Observable<unknown>;
     readonly covered?: boolean;
     readonly onHeight?: ((height: number) => void) | undefined;
     readonly onClose?: () => void;
@@ -40,6 +39,7 @@
     contentLabel,
     opening = 'half',
     subject,
+    lowerings = NEVER,
     covered = false,
     onHeight,
     onClose
@@ -58,6 +58,8 @@
   const height = $derived(sheetHeight($sheet));
 
   const reopen = (stop: SheetStop, _content: unknown): void => events.next(sheetOpened(stop));
+
+  const lower = (): void => events.next(sheetLowered(opening));
 
   const heightOnPhone = (visible: number): number => (matchMedia(PHONE).matches ? visible : 0);
 
@@ -143,6 +145,7 @@
   class={['sheet', isDragged($sheet) && 'dragged', $sheet.closing && 'closing', covered && 'covered', height === 0 && 'shut']}
   data-sheet-open={!covered || undefined}
   {@attach sized(height, covered)}
+  {@attach followed(lowerings, lower)}
 >
   <div
     class={['scroller', $sheet.stop === 'full' && 'scrolls']}

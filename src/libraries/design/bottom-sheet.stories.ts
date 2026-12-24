@@ -1,4 +1,5 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
+import { Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet, mount as mountComponent, unmount as unmountComponent } from 'svelte';
 import { page } from 'vitest/browser';
@@ -547,6 +548,19 @@ export const GoesBackToItsOpeningHeightWhenItsSubjectChanges: Story = {
     await context.userEvent.click(await context.canvas.findByRole('button', { name: 'Enlarge the sheet' }));
     await mount(BottomSheet, { props: { ...context.args, subject: 'Orsay' } });
     await tallLife({ mount, ...context }, '388px');
+  }
+};
+
+const lowerings = new Subject<void>();
+
+export const GoesDownToItsOpeningHeightWhenAsked: Story = {
+  ...LIFE_STORY,
+  args: { ...LIFE_STORY.args, lowerings },
+  play: async (context) => {
+    await context.userEvent.click(await context.canvas.findByRole('button', { name: 'Enlarge the sheet' }));
+    await tallLife(context, '764px');
+    lowerings.next();
+    await tallLife(context, '388px');
   }
 };
 

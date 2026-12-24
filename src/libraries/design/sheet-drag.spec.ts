@@ -1,6 +1,7 @@
 import { from, lastValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { isDragged, type Sheet, type SheetEvent, sheetHeight, sheetOf } from './sheet-gesture';
+import type { SheetEvent } from './sheet-events';
+import { isDragged, type Sheet, sheetHeight, sheetOf } from './sheet-gesture';
 import type { SheetStop } from './sheet-heights';
 
 type Touched = Extract<SheetEvent, { readonly kind: 'touched' }>;

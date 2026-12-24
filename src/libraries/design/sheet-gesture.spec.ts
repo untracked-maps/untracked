@@ -2,17 +2,15 @@ import { from, lastValueFrom } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import {
-  type Sheet,
   type SheetEvent,
-  sheetClosed,
-  sheetHeight,
+  sheetLowered,
   sheetMeasured,
   sheetMoved,
-  sheetOf,
   sheetOpened,
   sheetReleased,
   sheetTouched
-} from './sheet-gesture';
+} from './sheet-events';
+import { type Sheet, sheetClosed, sheetHeight, sheetOf } from './sheet-gesture';
 import type { SheetHeights, SheetStop } from './sheet-heights';
 
 const TALL: SheetHeights = { peek: 150, half: 388, full: 780 };
@@ -80,6 +78,30 @@ describe('the grip', () => {
   });
 });
 
+describe('a sheet asked down', () => {
+  it('goes down to the stop asked', async () => {
+    await expect(stopAfter([sheetLowered('half')], 'full')).resolves.toBe('half');
+  });
+
+  it('never goes up to it', async () => {
+    await expect(stopAfter([sheetLowered('half')], 'peek')).resolves.toBe('peek');
+  });
+
+  it('stays on a stop as tall as the one asked', async () => {
+    await expect(
+      stopAfter([{ kind: 'measured', heights: { ...TALL, peek: 388 } }, sheetLowered('peek')], 'half')
+    ).resolves.toBe('half');
+  });
+
+  it('leaves the finger that dragged it', async () => {
+    const touch = sheetTouched({ clientX: 0, clientY: 0 }, { time: 0, sideways: false, scrolled: false });
+
+    expect(
+      (await sheetAfter([touch, sheetMoved({ clientX: 0, clientY: 100 }), sheetLowered('half')], 'full')).drag
+    ).toBeUndefined();
+  });
+});
+
 describe('the wheel', () => {
   it('grows the sheet to full', async () => {
     await expect(stopAfter([{ kind: 'wheeled' }])).resolves.toBe('full');
@@ -111,6 +133,10 @@ describe('the events of a sheet', () => {
 
   it('tell the stop the sheet opens at', () => {
     expect(sheetOpened('half')).toEqual({ kind: 'opened', stop: 'half' });
+  });
+
+  it('tell the stop the sheet is asked down to', () => {
+    expect(sheetLowered('peek')).toEqual({ kind: 'lowered', stop: 'peek' });
   });
 
   it('tell where and when the finger touches the sheet', () => {
