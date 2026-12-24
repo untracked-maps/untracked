@@ -671,3 +671,12 @@ export const KeepsTheStepsAboveTheBarOnPhoneOnItsSide: Story = {
     await waitFor(() => expect(isWholeInFront(screen.getByRole('button', { name: FORWARD }))).toBe(true));
   }
 };
+
+export const KeepsTheButtonToReCentreBesideTheBarOnPhoneOnItsSide: Story = {
+  args: { drifted: of(true) },
+  globals: { viewport: { value: 'sidewaysPhone' } },
+  play: async () => {
+    const start = (): number => screen.getByRole('button', { name: 'Re-centre' }).getBoundingClientRect().left;
+    await waitFor(() => expect(start()).toBeGreaterThan(bar().getBoundingClientRect().right));
+  }
+};
