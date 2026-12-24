@@ -37,6 +37,11 @@ const routeOf = (...between: readonly Leg[]): Itinerary => ({
   legs: [walkOf(120), rideOn('21'), ...between, rideOn('22'), walkOf(120)]
 });
 
+const stoppedAfter = (after: number): Itinerary => ({
+  ...routeOf(walkOf(120), walkOf(120)),
+  stop: { at: LUNE, after, resumes: NOW }
+});
+
 const SINGLE: Itinerary = { departure: NOW, arrival: NOW, distance: 1000, legs: [walkOf(120), rideOn('22')] };
 
 const routedWith = (route: Itinerary): Directions | undefined => {
@@ -110,5 +115,27 @@ describe('the stations told on the rides of a transit trip', () => {
 
   it('leave a trip of one ride as the service gives it', () => {
     expect(ridesOf(SINGLE)[0]).toBe(SINGLE.legs[1]?.ride);
+  });
+});
+
+describe('the stations told on the rides of a transit trip with a stop', () => {
+  it('leave the station for a stop between the two rides', () => {
+    expect(ridesOf(stoppedAfter(3)).map((ride) => ride?.exit?.code)).toEqual(['4', '4']);
+  });
+
+  it('enter the station again after a stop between the two rides', () => {
+    expect(ridesOf(stoppedAfter(3)).map((ride) => ride?.entrance?.code)).toEqual(['1', '1']);
+  });
+
+  it('leave the station for a stop at the door of the next ride', () => {
+    expect(ridesOf(stoppedAfter(4)).map((ride) => ride?.stays)).toEqual([undefined, undefined]);
+  });
+
+  it('stay in the station for a transfer after the stop', () => {
+    expect(ridesOf(stoppedAfter(1)).map((ride) => ride?.stays)).toEqual([true, undefined]);
+  });
+
+  it('stay in the station for a transfer before the stop', () => {
+    expect(ridesOf(stoppedAfter(5)).map((ride) => ride?.stays)).toEqual([true, undefined]);
   });
 });

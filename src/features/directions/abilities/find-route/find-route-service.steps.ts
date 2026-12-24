@@ -72,13 +72,15 @@ const rideOn = ({ line, departure, arrival, alerts, stations }: Riding, from: Co
 
 const transferWalk = (at: Coordinates, minutes: number): Leg => ({ mode: 'walk', path: [at, at], duration: minutes * 60 });
 
-type Asked = Pick<Riding, 'alerts' | 'stations'> & { readonly at: Date };
+type Asked = Pick<Riding, 'alerts' | 'stations'> & { readonly at: Date; readonly via: Coordinates | undefined };
+
+const LEGS_BEFORE_THE_STOP = 2;
 
 const transitRoutes = (
   [first, ...others]: readonly [TransitRoute, ...TransitRoute[]],
   from: Coordinates,
   to: Coordinates,
-  { at, ...given }: Asked
+  { at, via, ...given }: Asked
 ): Itineraries => {
   const routeOf = ({ leaves, minutes, lines, fare, transfer }: TransitRoute): Itinerary => {
     const departure = new Date(at.getTime() + leaves * MINUTE);
@@ -94,6 +96,7 @@ const transitRoutes = (
           rideOn({ line, departure, arrival, ...given }, from, to)
         ])
       ],
+      ...(via === undefined ? {} : { stop: { at: via, after: LEGS_BEFORE_THE_STOP, resumes: departure } }),
       ...(fare === undefined ? {} : { fare })
     };
   };
@@ -154,7 +157,8 @@ const transitAsked =
   (world: ServiceWorld, routes: readonly [TransitRoute, ...TransitRoute[]]) =>
   (from: Coordinates, to: Coordinates, query: PlanQuery): Observable<Itineraries> => {
     world.asked = [...(world.asked ?? []), { mode: 'transit', query }];
-    return of(transitRoutes(routes, from, to, { at: query.at, alerts: world.alerts ?? [], stations: world.stations ?? [] }));
+    const { at, via } = query;
+    return of(transitRoutes(routes, from, to, { at, via, alerts: world.alerts ?? [], stations: world.stations ?? [] }));
   };
 
 const itinerary =
