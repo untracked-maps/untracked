@@ -1139,6 +1139,8 @@
 
   const fieldQueries = new Subject<string>();
 
+  const fieldEntries = new Subject<string>();
+
   const keptMode = (): Observable<Mode | undefined> =>
     data.directionsMode.kept().pipe(map((kept) => (kept === 'none' ? undefined : kept)));
 
@@ -1250,7 +1252,13 @@
   const kindOnMap = $derived(searchOnMap(kindSearch, directing));
 
   const fieldSearch = $derived(
-    searchPlaces(data.search)({ wake: fieldWakes, query: fieldQueries, mapView: views, saved: myPlacesSearched })
+    searchPlaces(data.search)({
+      wake: fieldWakes,
+      query: fieldQueries,
+      taking: fieldEntries,
+      mapView: views,
+      saved: myPlacesSearched
+    })
   );
 
   type Destined = {
@@ -1347,6 +1355,12 @@
       });
       fieldEdits.next(undefined);
     };
+
+  const firstChosen: Observable<unknown> = $derived(
+    fieldEdits.pipe(
+      switchMap((field) => (field === undefined ? NEVER : fieldSearch.taken.pipe(take(1), tap(chooseFound(field)))))
+    )
+  );
 
   const chooseOwnPosition = (field: Field) => (): void => {
     endChoices.next({ field, end: { kind: 'position' } });
@@ -1545,6 +1559,7 @@
         tripInUrl
       ),
       fieldClosed,
+      firstChosen,
       spotsChosen,
       placesChosen,
       startAsked,
@@ -2387,6 +2402,7 @@
               onWake={(): void => fieldWakes.next()}
               onQuery={(query): void => fieldQueries.next(query)}
               onChoose={chooseFound(field)}
+              onEnter={(text): void => fieldEntries.next(text)}
               ready={browser}
               onOpen={(open): void => fieldOpenings.next(open)}
               closings={data.closing.of('directions field').closings}
