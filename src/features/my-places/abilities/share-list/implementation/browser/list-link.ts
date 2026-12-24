@@ -1,5 +1,5 @@
 import { defer, map, type Observable, of } from 'rxjs';
-import { LIST_COLOURS, LIST_ICONS, type ListIcon } from '../../../../domain/place-lists';
+import { eachOnce, LIST_COLOURS, LIST_ICONS, type ListIcon } from '../../../../domain/place-lists';
 import { fieldsOf, placeOf } from '../../../../implementation/browser/stored-places';
 import type { LinkedPlace } from '../../domain/linked-places';
 import type { ListLink, ReadLink, WriteLink } from '../../domain/share-list';
@@ -83,7 +83,7 @@ const listLinkOf = (value: unknown): ListLink => {
     typeof colour === 'string' &&
     COLOURS.has(colour) &&
     Array.isArray(items)
-    ? { name, icon, colour, places: items.map(linkedOf) }
+    ? { name, icon, colour, places: eachOnce(items.map(linkedOf)) }
     : isIncomplete();
 };
 

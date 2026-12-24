@@ -71,6 +71,14 @@ describe('the link of a transfer', () => {
     ]);
   });
 
+  it('reads once a place given twice in a list', async () => {
+    const place = { '@type': 'Place', identifier: 'paris-0001' };
+    expect(
+      (await read(await linkOfJson({ ...TRANSFER_JSON, itemListElement: [{ ...LIST, itemListElement: [place, place] }] })))
+        ?.lists[0]?.places
+    ).toStrictEqual([{ id: 'paris-0001' }]);
+  });
+
   it('reads the favourites by their identifier', async () => {
     expect(
       (await read(await linkOfJson({ ...TRANSFER_JSON, itemListElement: [{ ...LIST, identifier: 'favourites' }] })))?.lists

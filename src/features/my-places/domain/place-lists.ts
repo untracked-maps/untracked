@@ -76,6 +76,9 @@ const isSamePlace =
     other.id === place.id ||
     (folded(other.name) === folded(place.name) && metresBetween(other.coordinates, place.coordinates) < SAME_SPOT_IN_METRES);
 
+const eachOnce = <One extends Pick<SavedPlace, 'id'>>(all: readonly One[]): readonly One[] =>
+  [...Map.groupBy(all, ({ id }) => id).values()].flatMap((same) => same.slice(0, 1));
+
 const holds =
   (place: SavedPlace) =>
   ({ places }: PlaceList): boolean =>
@@ -106,6 +109,7 @@ const isNamed =
 
 export {
   type Coordinates,
+  eachOnce,
   FAVOURITES,
   FIRST_LISTS,
   folded,

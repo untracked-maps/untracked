@@ -1,5 +1,6 @@
 import { defer, type Observable, of } from 'rxjs';
 import {
+  eachOnce,
   FAVOURITES,
   LIST_COLOURS,
   LIST_ICONS,
@@ -35,7 +36,7 @@ type LocalLists = {
   readonly storeLists: StoreLists;
 };
 
-const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value) ? value.flatMap(placeOf) : []);
+const placesOf = (value: unknown): readonly SavedPlace[] => (Array.isArray(value) ? eachOnce(value.flatMap(placeOf)) : []);
 
 const isDay = (text: string): boolean => {
   const time = Date.parse(`${text}T00:00:00Z`);
@@ -73,12 +74,9 @@ const listOf = (value: unknown): PlaceLists => {
     : [];
 };
 
-const isFirstOf = (list: PlaceList, index: number, all: PlaceLists): boolean =>
-  all.findIndex(({ id }) => id === list.id) === index;
-
 const listsIn = (text: string | null): PlaceLists => {
   const value = parsed(text);
-  return Array.isArray(value) ? value.flatMap(listOf).filter(isFirstOf) : [];
+  return Array.isArray(value) ? eachOnce(value.flatMap(listOf)) : [];
 };
 
 const localLists = (storage: PlaceStorage): LocalLists => ({
