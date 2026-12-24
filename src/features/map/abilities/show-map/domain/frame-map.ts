@@ -1,5 +1,13 @@
 import { EMPTY, map, merge, type Observable, switchMap } from 'rxjs';
-import { DISTRICT_MARGINS, type MapMeasures, offsetOf, type Padding, PLACES_MARGINS, paddingOf } from './map-measures';
+import {
+  DISTRICT_MARGINS,
+  type MapMeasures,
+  offsetOf,
+  type Padding,
+  PLACES_MARGINS,
+  paddingOf,
+  underFilledSheet
+} from './map-measures';
 import type { Coordinates } from './show-map';
 
 type FramedDistrict = {
@@ -108,7 +116,7 @@ const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
     kind: 'flight',
     center: framed.at,
     zoom: zoomOf(framed, measures),
-    offset: offsetOf(measures),
+    offset: offsetOf(framed.kind === 'place' ? underFilledSheet(measures) : measures),
     duration: framed.kind === 'district' ? DISTRICT_DURATION : FLIGHT_DURATION,
     essential: false
   };

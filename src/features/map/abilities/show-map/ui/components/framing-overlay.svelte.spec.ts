@@ -23,7 +23,7 @@ const covering = (attribute: string, style: string): HTMLElement => {
 
 const topBar = (): HTMLElement => covering('data-sheet-top', 'position: fixed; inset-block-start: 0; block-size: 72px');
 
-const bottomSheet = (): HTMLElement => covering('data-sheet-open', '--sheet-height: 368px');
+const bottomSheet = (): HTMLElement => covering('data-sheet-open', '--sheet-height: 388px');
 
 const sidePanel = (): HTMLElement =>
   covering('data-sheet-open', 'position: fixed; inset-inline-start: 12px; inline-size: 400px; block-size: 300px');
@@ -75,7 +75,7 @@ describe('the framing of the map', () => {
 
     drawn(framingOverlay(OPENED)(map));
 
-    await landedAt(map).toBe('195, 274');
+    await landedAt(map).toBe('195, 264');
   });
 
   it('flies a place to the middle of what the top bar and a side panel leave visible', async () => {
@@ -99,7 +99,7 @@ describe('the framing of the map', () => {
       bottomSheet();
     });
 
-    await landedAt(map).toBe('195, 274');
+    await landedAt(map).toBe('195, 264');
   });
 
   it('zooms in on the place', async () => {
@@ -120,7 +120,7 @@ describe('the framing of the map', () => {
     drawn(framingOverlay(LISTED)(map));
 
     await expect
-      .poll(() => settled(map, () => showsWithin(map, LOUVRE, 96, 844 - 392) && showsWithin(map, ORSAY, 96, 844 - 392)), {
+      .poll(() => settled(map, () => showsWithin(map, LOUVRE, 96, 844 - 412) && showsWithin(map, ORSAY, 96, 844 - 412)), {
         timeout: 5000
       })
       .toBe(true);

@@ -43,6 +43,14 @@
 - And the place stands 0 pixels right and -148 pixels below the centre of the map
 - And the map shows the place at zoom level 16.5
 
+### Scenario: A place opens on a phone while its sheet is still filling
+
+- Given a map of 400 by 800 pixels at zoom level 13
+- And a top bar down to 72 pixels
+- And a sheet 110 pixels tall at the bottom of the map
+- When a place opens at 48.86061, 2.33764
+- Then the place stands 0 pixels right and -148 pixels below the centre of the map
+
 ### Scenario: A place opens on a large screen, right of the side panel
 
 - Given a map of 1280 by 800 pixels at zoom level 13

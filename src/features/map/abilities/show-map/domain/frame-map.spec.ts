@@ -55,6 +55,18 @@ describe('the flight to one place', () => {
     expect(await moveOf({ kind: 'place', at: LOUVRE }, PHONE)).toMatchObject({ offset: { right: 0, down: -148 } });
   });
 
+  it('keeps free the room a bottom sheet takes once filled', async () => {
+    expect(await moveOf({ kind: 'place', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 110 } })).toMatchObject({
+      offset: { down: -148 }
+    });
+  });
+
+  it('sets the place above a bottom sheet taller than that', async () => {
+    expect(await moveOf({ kind: 'place', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 400 } })).toMatchObject({
+      offset: { down: -164 }
+    });
+  });
+
   it('sets the place in the middle of what the top bar and a side panel leave visible', async () => {
     expect(await moveOf({ kind: 'place', at: LOUVRE }, LARGE)).toMatchObject({ offset: { right: 206, down: 36 } });
   });
@@ -149,6 +161,12 @@ describe('the frame of a district without an outline', () => {
 
   it('flies in 900 ms', async () => {
     expect(await moveOf({ kind: 'district', at: LOUVRE }, PHONE)).toMatchObject({ duration: 900 });
+  });
+
+  it('sets the district right above a short sheet', async () => {
+    expect(
+      await moveOf({ kind: 'district', at: LOUVRE }, { ...PHONE, sheet: { layout: 'bottom', height: 110 } })
+    ).toMatchObject({ offset: { down: -19 } });
   });
 });
 
