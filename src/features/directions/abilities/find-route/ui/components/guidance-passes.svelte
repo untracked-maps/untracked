@@ -62,19 +62,17 @@
   {:else}
     <p>{m.guidance_manual()}</p>
   {/if}
-  <div class="passes">
-    {@render pass(current - 1, first, m.guidance_previous_step(), 'M15 5l-7 7 7 7')}
-    {#if !arrived}
-      {@render pass(current + 1, false, last ? m.guidance_confirm_arrival() : m.guidance_next_step(), 'M9 5l7 7-7 7')}
-    {/if}
-  </div>
+</div>
+<div class="passes">
+  {@render pass(current - 1, first, m.guidance_previous_step(), 'M15 5l-7 7 7 7')}
+  {#if !arrived}
+    {@render pass(current + 1, false, last ? m.guidance_confirm_arrival() : m.guidance_next_step(), 'M9 5l7 7-7 7')}
+  {/if}
 </div>
 
 <style>
   .manual {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    padding: var(--space-2) var(--space-3) 0;
     color: var(--text);
     background: var(--surface);
   }
@@ -121,10 +119,14 @@
   }
 
   .passes {
+    position: sticky;
+    inset-block-end: 0;
     display: grid;
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    background: var(--surface);
   }
 
   .passes button {

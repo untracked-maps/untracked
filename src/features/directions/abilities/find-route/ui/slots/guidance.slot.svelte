@@ -3,14 +3,12 @@
   import { onMount } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
-  import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
+  import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import RaisableBar from '#libraries/design/raisable-bar.svelte';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
   import { type Follow, guidanceViewOf } from '../components/guidance.presenter';
-  import GuidancePasses from '../components/guidance-passes.svelte';
-  import GuidanceSign from '../components/guidance-sign.svelte';
-  import GuidanceVoice from '../components/guidance-voice.svelte';
+  import GuidancePanel from '../components/guidance-panel.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
 
   type Props = {
@@ -63,37 +61,7 @@
 </script>
 
 {#if view !== undefined}
-  <section class="panel" aria-label={m.guidance_label()} data-guiding {@attach closedWhenAsked(closings, onFinish)}>
-    <div class="now">
-      <GuidanceSign sign={view.panel.sign} badge={view.panel.badge} />
-      <p aria-live="polite">
-        <strong class="distance">{view.panel.distance}</strong>
-        <span class="instruction">{view.panel.instruction}</span>
-        {#if view.panel.detail !== undefined}
-          <span class="detail">{view.panel.detail}</span>
-        {/if}
-        {#if view.panel.alert !== undefined}
-          <span class="alert">{view.panel.alert.title}</span>
-        {/if}
-      </p>
-      <GuidanceVoice {voice} {onVoice} />
-    </div>
-    {#if view.panel.next !== undefined}
-      <p class="next"><span class="then">{m.guidance_next()}</span> <span>{view.panel.next}</span></p>
-    {/if}
-    <GuidancePasses
-      current={view.current}
-      first={view.first}
-      last={view.last}
-      arrived={view.arrived}
-      off={view.off}
-      rerouting={view.rerouting}
-      walking={view.walking}
-      mode={view.mode}
-      {onPass}
-      onReroute={(): void => onReroute?.()}
-    />
-  </section>
+  <GuidancePanel {view} {closings} {onFinish} {onPass} {onReroute} {voice} {onVoice} />
   <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
     {#if $drifted}
       <button type="button" class="recentre" onclick={onRecentre}>
@@ -137,66 +105,8 @@
 {/if}
 
 <style>
-  .panel {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: 35rem;
-    overflow: hidden;
-    color: rgb(255 255 255);
-    pointer-events: auto;
-    background: rgb(31 32 35);
-    border-radius: 1.5rem;
-    box-shadow: var(--shadow-float);
-  }
-
-  .now {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-3) var(--space-4);
-  }
-
   p {
     margin: 0;
-  }
-
-  .now p {
-    display: grid;
-    flex: 1;
-  }
-
-  .distance {
-    font-size: 2.5rem;
-    line-height: 1.05;
-  }
-
-  .instruction {
-    font-size: 1.3125rem;
-    line-height: var(--line-height-tight);
-  }
-
-  .detail,
-  .alert {
-    font-size: 1rem;
-    color: rgb(214 216 221);
-  }
-
-  .alert {
-    font-weight: 700;
-    color: rgb(255 196 87);
-  }
-
-  .next {
-    padding: var(--space-2) var(--space-4);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 1rem;
-    white-space: nowrap;
-    background: rgb(43 45 49);
-  }
-
-  .then {
-    font-weight: 700;
   }
 
   .recentre:focus-visible,
@@ -332,5 +242,20 @@
     background: rgb(197 34 31);
     border: 0;
     border-radius: var(--radius-m);
+  }
+
+  @media (height < 27rem) {
+    .figures strong {
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (height < 27rem) and (width >= 560px) and (orientation: landscape) {
+    .recentre {
+      position: fixed;
+      inset-block: max(var(--edge), env(safe-area-inset-top)) auto;
+      inset-inline-start: calc(max(var(--edge), env(safe-area-inset-left)) + min(25rem, 58vw - 1rem) + var(--space-4));
+      translate: none;
+    }
   }
 </style>

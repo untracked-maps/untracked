@@ -54,7 +54,7 @@ const othersOf = (directions: Directions, words: ChoiceWords, locale: string): r
 type RoutedDirections = Extract<Directions, { readonly kind: 'routed' }>;
 
 const chosenOnMap = ({ guidance, trip }: RoutedDirections, chosen: Itinerary): Itinerary =>
-  guidance?.kind === 'guided' ? routeAheadOf(chosen, trip, guidance.current) : chosen;
+  guidance?.kind === 'guided' ? routeAheadOf(guidance.route, trip, guidance.current) : chosen;
 
 const routesOnMapOf = (directions: Directions): RoutesOnMap | undefined => {
   const chosen = directions.kind === 'routed' ? directions.routes[directions.mode] : undefined;

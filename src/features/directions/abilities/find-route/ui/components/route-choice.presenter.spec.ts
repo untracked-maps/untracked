@@ -131,6 +131,15 @@ describe('the routes on the map', () => {
     ).toEqual([[END, START]]);
   });
 
+  it('draw the new route once the visitor who left the first one asks for it', () => {
+    expect(
+      routesOnMapOf({
+        ...withOther({ kind: 'slower', minutes: 3 }),
+        guidance: { kind: 'guided', route: OTHER, arrival: DEPARTURE, current: 0, arrived: false, leavable: true }
+      })?.chosen
+    ).toEqual(OTHER);
+  });
+
   it('keep the others while the guidance is only ready', () => {
     expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), guidance: { kind: 'ready' } })?.others).toHaveLength(
       1

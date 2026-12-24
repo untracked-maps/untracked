@@ -2,6 +2,7 @@ import { type Map as MapLibreMap, Marker } from 'maplibre-gl';
 import {
   animationFrames,
   defer,
+  filter,
   finalize,
   last,
   map,
@@ -11,8 +12,10 @@ import {
   of,
   scan,
   shareReplay,
+  startWith,
   switchMap,
   take,
+  takeUntil,
   takeWhile,
   tap,
   withLatestFrom
@@ -40,6 +43,8 @@ const ARROW = '<path d="M22 8 12 33 22 27Z" fill="#FFFFFF"/><path d="M22 8 32 33
 const RECENTRE_MILLIS = 500;
 
 const SHARE_BELOW_THE_MIDDLE = 0.1;
+
+const COVERS = '[data-sheet-top], [data-sheet-open]';
 
 const FRAMES_UNTIL_SHEETS_KNOW_THEIR_HEIGHT = 2;
 
@@ -91,7 +96,9 @@ const shares = (duration: number): Observable<number> =>
         takeWhile((share) => share < 1, true)
       );
 
-type Gesture = 'movestart' | 'zoomstart' | 'rotatestart' | 'pitchstart';
+const GESTURES = ['wheel', 'movestart', 'dragstart', 'zoomstart', 'rotatestart', 'pitchstart'] as const;
+
+type Gesture = (typeof GESTURES)[number];
 
 const gesturesOf =
   (mapLibre: MapLibreMap) =>
@@ -108,8 +115,26 @@ const gesturesOf =
       };
     });
 
-const touches = (mapLibre: MapLibreMap): Observable<unknown> =>
-  merge(...(['movestart', 'zoomstart', 'rotatestart', 'pitchstart'] as const).map(gesturesOf(mapLibre)));
+const touches = (mapLibre: MapLibreMap): Observable<unknown> => merge(...GESTURES.map(gesturesOf(mapLibre)));
+
+const coversResized = (): Observable<unknown> =>
+  new Observable<unknown>((subscriber) => {
+    const observer = new ResizeObserver((entries) => subscriber.next(entries));
+    [...document.querySelectorAll(COVERS)].map((cover) => observer.observe(cover));
+    return observer.disconnect.bind(observer);
+  }).pipe(filter((_, index) => index > 0));
+
+const reframedMillis = (left: number): number => (stillWanted() ? 0 : Math.max(RECENTRE_MILLIS, left));
+
+const keptFramed = (touched: Observable<unknown>): OperatorFunction<Move, Move> =>
+  switchMap(({ follow, duration }) => {
+    const end = performance.now() + duration;
+    return coversResized().pipe(
+      takeUntil(touched),
+      map(() => ({ follow, duration: reframedMillis(end - performance.now()) })),
+      startWith({ follow, duration })
+    );
+  });
 
 const glided: OperatorFunction<Follow, Glide> = scan<Follow, Glide, undefined>(
   (previous, to) => ({ from: previous?.to, to }),
@@ -121,7 +146,7 @@ const movesOf = (glides: Observable<Glide>, recentres: Observable<unknown>): Obs
     glides.pipe(map((glide) => ({ follow: glide.to, duration: glideMillis(glide) }))),
     recentres.pipe(
       withLatestFrom(glides),
-      map(([, { to }]) => ({ follow: to, duration: stillWanted() ? 0 : RECENTRE_MILLIS }))
+      map(([, { to }]) => ({ follow: to, duration: reframedMillis(0) }))
     )
   );
 
@@ -135,7 +160,7 @@ const arrowMoved = (marker: Marker, mapLibre: MapLibreMap): OperatorFunction<Gli
 
 const flattened = (marker: Marker, mapLibre: MapLibreMap, onDrift: GuidanceInputs['onDrift']) => (): void => {
   marker.remove();
-  mapLibre.jumpTo({ pitch: 0, bearing: 0 });
+  mapLibre.jumpTo({ pitch: 0, bearing: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   onDrift(false);
 };
 
@@ -147,6 +172,7 @@ const guidanceOverlay =
       const glides = follows.pipe(glided, shareReplay({ bufferSize: 1, refCount: true }));
       return merge(
         movesOf(glides, recentres).pipe(
+          keptFramed(touches(mapLibre)),
           switchMap((move) =>
             animationFrames().pipe(
               take(FRAMES_UNTIL_SHEETS_KNOW_THEIR_HEIGHT),
