@@ -1,4 +1,4 @@
-import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
+import { EMPTY, NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import { type ListEdit, type SavedLists, type StoreLists, savePlace } from './save-place';
@@ -25,9 +25,7 @@ const shownIn = ({ stored = of([]), edits = NEVER, storeLists = storeNowhere }: 
     favouritesName: 'Favoris',
     sharedName: String,
     today: () => '2026-12-04'
-  })({
-    edits
-  }).subscribe((saved) => {
+  })({ edits, elsewhere: EMPTY }).subscribe((saved) => {
     shown.push(saved);
   });
   return shown;
@@ -84,7 +82,7 @@ describe('the lists kept on the device', () => {
       favouritesName: 'Favoris',
       sharedName: String,
       today: () => '2026-12-04'
-    })({ edits });
+    })({ edits, elsewhere: EMPTY });
     const first: SavedLists[] = [];
     const second: SavedLists[] = [];
     saved$.subscribe((saved) => {
@@ -116,7 +114,8 @@ describe('the lists read from the device', () => {
       sharedName: String,
       today: () => '2026-12-04'
     })({
-      edits: NEVER
+      edits: NEVER,
+      elsewhere: EMPTY
     });
     saved$.subscribe().unsubscribe();
 

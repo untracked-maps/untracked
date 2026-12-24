@@ -1,19 +1,5 @@
-import {
-  catchError,
-  concat,
-  concatMap,
-  defer,
-  EMPTY,
-  ignoreElements,
-  map,
-  type Observable,
-  of,
-  scan,
-  shareReplay,
-  startWith,
-  switchMap,
-  take
-} from 'rxjs';
+import { map, type Observable, shareReplay } from 'rxjs';
+import { keptInStep } from '../../../domain/kept-in-step';
 import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace, type SharedList } from '../../../domain/place-lists';
 import type { TransferredList } from '../../../domain/transfer';
 import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
@@ -60,6 +46,7 @@ type Naming = Pick<SavePlacePorts, 'favouritesName' | 'sharedName'>;
 
 type SavePlaceInputs = {
   readonly edits: Observable<ListEdit>;
+  readonly elsewhere: Observable<unknown>;
 };
 
 type Kept = Edited & {
@@ -119,23 +106,7 @@ const keptAfter =
 const listsFrom = (stored: PlaceLists): PlaceLists =>
   stored.some(({ id }) => id === FAVOURITES) ? stored : [...FIRST_LISTS, ...stored];
 
-const storedWith =
-  (storeLists: StoreLists) =>
-  (saved: Edited): Observable<Edited> =>
-    concat(
-      storeLists(saved.lists).pipe(
-        catchError(() => EMPTY),
-        ignoreElements()
-      ),
-      of(saved)
-    );
-
-const readFrom = (storedLists: StoredLists): Observable<PlaceLists> =>
-  defer(storedLists).pipe(
-    take(1),
-    map(listsFrom),
-    catchError(() => of(FIRST_LISTS))
-  );
+const keptFrom = (lists: PlaceLists): Kept => ({ lists, before: undefined });
 
 const withoutBefore = ({ lists, told }: Kept): Edited => (told === undefined ? { lists } : { lists, told });
 
@@ -145,19 +116,17 @@ const inUseFrom =
 
 const savePlace =
   ({ storedLists, storeLists, favouritesName, sharedName, today }: SavePlacePorts) =>
-  ({ edits }: SavePlaceInputs): Observable<SavedLists> =>
-    readFrom(storedLists).pipe(
-      switchMap((stored) =>
-        edits.pipe(
-          map((edit): Dated => ({ edit, today: today() })),
-          scan(keptAfter({ favouritesName, sharedName }), { lists: stored, before: undefined }),
-          map(withoutBefore),
-          concatMap(storedWith(storeLists)),
-          startWith({ lists: stored })
-        )
-      ),
-      map(inUseFrom(today)),
-      shareReplay({ bufferSize: 1, refCount: true })
-    );
+  ({ edits, elsewhere }: SavePlaceInputs): Observable<SavedLists> =>
+    keptInStep<PlaceLists, Kept, ListEdit>(
+      {
+        stored: storedLists,
+        store: storeLists,
+        first: keptFrom(FIRST_LISTS),
+        keptOf: ({ lists }) => lists,
+        refreshed: (_, stored) => keptFrom(listsFrom(stored)),
+        edited: (kept, edit) => keptAfter({ favouritesName, sharedName })(kept, { edit, today: today() })
+      },
+      { edits, elsewhere }
+    ).pipe(map(withoutBefore), map(inUseFrom(today)), shareReplay({ bufferSize: 1, refCount: true }));
 
 export { type ListEdit, type SavedLists, type StoredLists, type StoreLists, savePlace, type Told };

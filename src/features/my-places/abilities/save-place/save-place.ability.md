@@ -245,6 +245,32 @@
 - When the visitor touches the list "Favoris" for "Grand Palais"
 - Then the list "Favoris" holds "Grand Palais"
 
+## Rule: Two tabs open together keep each other's changes
+
+### Scenario: Lists made in two tabs are all kept
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And another tab makes the list "Restos"
+- And the visitor makes the list "Bars"
+- Then the lists are "Favoris, Musées, Restos, Bars"
+- And the lists kept on this device are "Favoris, Musées, Restos, Bars"
+
+### Scenario: A change made in another tab shows at once
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And another tab makes the list "Restos"
+- Then the lists are "Favoris, Musées, Restos"
+
+### Scenario: Undoing after another tab changed the lists erases nothing
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées"
+- And another tab makes the list "Restos"
+- And the visitor undoes the last change
+- Then the lists are "Favoris, Musées, Restos"
+
 ## Rule: Opening a list uses it
 
 ### Scenario: An opened list comes right after Favoris

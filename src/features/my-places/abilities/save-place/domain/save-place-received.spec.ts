@@ -1,4 +1,4 @@
-import { lastValueFrom, type Observable, of } from 'rxjs';
+import { EMPTY, lastValueFrom, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace, SharedList } from '../../../domain/place-lists';
 import { type ListEdit, type SavedLists, savePlace } from './save-place';
@@ -19,7 +19,7 @@ const PORTS = {
 };
 
 const lastAfter = (stored: PlaceLists, edits: readonly ListEdit[]): Promise<SavedLists> =>
-  lastValueFrom(savePlace({ ...PORTS, storedLists: () => of(stored) })({ edits: of(...edits) }));
+  lastValueFrom(savePlace({ ...PORTS, storedLists: () => of(stored) })({ edits: of(...edits), elsewhere: EMPTY }));
 
 const receiving = (list: SharedList = RECEIVED): ListEdit => ({ kind: 'received', list });
 

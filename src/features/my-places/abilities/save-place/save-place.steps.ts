@@ -22,6 +22,7 @@ type SavePlaceWorld = World & {
   shown: readonly SavedLists[];
   visit: Visit | undefined;
   daysGone: number;
+  writtenElsewhere: Subject<void>;
 };
 
 const FAVOURITES_NAME = 'Favoris';
@@ -75,7 +76,7 @@ const visitOf = (world: SavePlaceWorld): Visit => {
     favouritesName: FAVOURITES_NAME,
     sharedName: (name) => `${name} (partagée)`,
     today: () => dayAfter(world.daysGone)
-  })({ edits }).subscribe((saved) => {
+  })({ edits, elsewhere: world.writtenElsewhere }).subscribe((saved) => {
     world.shown = [...world.shown, saved];
   });
   return { edits, subscription };
@@ -100,10 +101,7 @@ const listNamed = (world: SavePlaceWorld, name: string): PlaceList => {
 
 const namesIn = (places: readonly SavedPlace[]): string => places.map(({ name }) => name).join(', ');
 const startingWith = (world: SavePlaceWorld, stored: PlaceLists, refusing: boolean): void => {
-  world.stored = stored;
-  world.refusing = refusing;
-  world.shown = [];
-  world.daysGone = 0;
+  Object.assign(world, { stored, refusing, shown: [], daysGone: 0, writtenElsewhere: new Subject<void>() });
   world.visit = visitOf(world);
 };
 

@@ -2,7 +2,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { Shortcuts } from '../../../../domain/shortcuts';
 import type { PlaceStorage } from '../../../../implementation/browser/stored-places';
-import { localShortcuts } from './local-shortcuts';
+import { localShortcuts, shortcutsElsewhere } from './local-shortcuts';
 
 const KEY = 'untracked-maps.shortcuts';
 
@@ -110,5 +110,17 @@ describe('the shortcuts kept by another version', () => {
 
   it('cut a name longer than this version allows', async () => {
     expect((await readFrom(storedWith({ own: [{ ...FOOT, name: `  ${'a'.repeat(31)}` }] }))).own[0]?.name).toBe('a'.repeat(30));
+  });
+});
+
+describe('the shortcuts kept by another tab', () => {
+  it('are told once written', () => {
+    const host = new EventTarget();
+    const told: unknown[] = [];
+    shortcutsElsewhere(host).subscribe((written) => {
+      told.push(written);
+    });
+    host.dispatchEvent(Object.assign(new Event('storage'), { key: 'untracked-maps.shortcuts' }));
+    expect(told).toHaveLength(1);
   });
 });

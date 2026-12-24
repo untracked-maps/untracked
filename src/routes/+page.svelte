@@ -519,19 +519,20 @@
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
-        const [{ savePlace }, { localLists }, { dayOf }, { favouritesName, sharedName, toldNotice }] = await Promise.all([
-          whenOnline(() => import('#features/my-places/abilities/save-place/domain/save-place')),
-          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/local-lists')),
-          whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day')),
-          whenOnline(() => import('#features/my-places/abilities/save-place/ui/components/list-names.presenter'))
-        ]);
+        const [{ savePlace }, { listsElsewhere, localLists }, { dayOf }, { favouritesName, sharedName, toldNotice }] =
+          await Promise.all([
+            whenOnline(() => import('#features/my-places/abilities/save-place/domain/save-place')),
+            whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/local-lists')),
+            whenOnline(() => import('#features/my-places/abilities/save-place/implementation/browser/device-day')),
+            whenOnline(() => import('#features/my-places/abilities/save-place/ui/components/list-names.presenter'))
+          ]);
         const ports = {
           ...localLists(local),
           favouritesName: favouritesName(),
           sharedName,
           today: () => dayOf(new Date())
         };
-        return savePlace(ports)({ edits: listEdits }).pipe(
+        return savePlace(ports)({ edits: listEdits, elsewhere: listsElsewhere(globalThis) }).pipe(
           map(
             ({ lists, inUse, told }): ShownLists =>
               told === undefined ? { lists, inUse } : { lists, inUse, told: toldNotice(told) }
@@ -561,12 +562,15 @@
 
   const shownShortcuts: Observable<ShownShortcuts> = browser
     ? defer(async () => {
-        const [{ keepShortcuts }, { localShortcuts }, { shownShortcuts: shownOf }] = await Promise.all([
+        const [{ keepShortcuts }, { localShortcuts, shortcutsElsewhere }, { shownShortcuts: shownOf }] = await Promise.all([
           whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/domain/keep-shortcuts')),
           whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/implementation/browser/local-shortcuts')),
           whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/shortcuts.presenter'))
         ]);
-        return keepShortcuts(localShortcuts(local))({ edits: shortcutEdits }).pipe(map(shownOf));
+        return keepShortcuts(localShortcuts(local))({
+          edits: shortcutEdits,
+          elsewhere: shortcutsElsewhere(globalThis)
+        }).pipe(map(shownOf));
       }).pipe(
         switchMap((shortcuts) => shortcuts),
         shareReplay({ bufferSize: 1, refCount: true })

@@ -1,4 +1,4 @@
-import { type Observable, of } from 'rxjs';
+import { EMPTY, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, PlaceLists, SavedPlace } from '../../../domain/place-lists';
 import { corrected } from './list-corrections';
@@ -19,7 +19,7 @@ const listsAfter = (stored: PlaceLists, ...edits: readonly ListEdit[]): PlaceLis
     favouritesName: 'Favoris',
     sharedName: String,
     today: () => '2026-12-18'
-  })({ edits: of(...edits) }).subscribe(({ lists }) => {
+  })({ edits: of(...edits), elsewhere: EMPTY }).subscribe(({ lists }) => {
     shown.push(lists);
   });
   return shown.at(-1);

@@ -1,7 +1,13 @@
 import { defer, type Observable, of } from 'rxjs';
 import type { SavedPlace } from '../../../../domain/place-lists';
 import { type OwnShortcut, SHORTCUT_ICONS, type ShortcutIcon, type Shortcuts } from '../../../../domain/shortcuts';
-import { fieldsOf, type PlaceStorage, parsed, placeOf } from '../../../../implementation/browser/stored-places';
+import {
+  fieldsOf,
+  type PlaceStorage,
+  parsed,
+  placeOf,
+  writtenElsewhere
+} from '../../../../implementation/browser/stored-places';
 import type { StoredShortcuts, StoreShortcuts } from '../../domain/keep-shortcuts';
 import { type FixedShortcut, shortcutName } from '../../domain/shortcuts';
 
@@ -53,4 +59,6 @@ const localShortcuts = (storage: PlaceStorage): LocalShortcuts => ({
     })
 });
 
-export { localShortcuts };
+const shortcutsElsewhere = (host: EventTarget): Observable<unknown> => writtenElsewhere(host, SHORTCUTS_KEY);
+
+export { localShortcuts, shortcutsElsewhere };

@@ -9,7 +9,13 @@ import {
   type PlaceLists,
   type SavedPlace
 } from '../../../../domain/place-lists';
-import { fieldsOf, type PlaceStorage, parsed, placeOf } from '../../../../implementation/browser/stored-places';
+import {
+  fieldsOf,
+  type PlaceStorage,
+  parsed,
+  placeOf,
+  writtenElsewhere
+} from '../../../../implementation/browser/stored-places';
 import type { StoredLists, StoreLists } from '../../domain/save-place';
 import { LISTS_KEY } from './kept-lists';
 
@@ -84,4 +90,6 @@ const localLists = (storage: PlaceStorage): LocalLists => ({
     })
 });
 
-export { localLists };
+const listsElsewhere = (host: EventTarget): Observable<unknown> => writtenElsewhere(host, LISTS_KEY);
+
+export { listsElsewhere, localLists };

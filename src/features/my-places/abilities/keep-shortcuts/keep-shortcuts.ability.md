@@ -228,6 +228,32 @@
 - Given a device that cannot read shortcuts
 - Then the shortcuts are "Maison: none, Travail: none"
 
+## Rule: Two tabs open together keep each other's shortcuts
+
+### Scenario: Maison given in one tab and Travail in the other are both kept
+
+- Given no shortcut on this device
+- When the visitor asks an address for "Travail"
+- And another tab makes "Grand Palais" "Maison"
+- And the visitor picks "Panthéon"
+- Then the shortcuts are "Maison: Grand Palais, Travail: Panthéon"
+- And the shortcuts kept on this device are "Maison: Grand Palais, Travail: Panthéon"
+
+### Scenario: A shortcut given in another tab shows at once
+
+- Given the shortcuts "Travail: Panthéon" on this device
+- Then the shortcuts are "Maison: none, Travail: Panthéon"
+- When another tab makes "Grand Palais" "Maison"
+- Then the shortcuts are "Maison: Grand Palais, Travail: Panthéon"
+
+### Scenario: Undoing after another tab changed the shortcuts erases nothing
+
+- Given the shortcuts "Maison: Louvre" on this device
+- When the visitor touches "Maison" for "Panthéon"
+- And another tab makes "Grand Palais" "Travail"
+- And the visitor undoes the last shortcut change
+- Then the shortcuts are "Maison: Panthéon, Travail: Grand Palais"
+
 ## Rule: A transfer adds shortcuts without replacing any
 
 ### Scenario: Maison and Travail received fill the ones not set

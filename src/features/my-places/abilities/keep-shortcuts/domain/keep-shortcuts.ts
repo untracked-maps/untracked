@@ -1,19 +1,5 @@
-import {
-  catchError,
-  concat,
-  concatMap,
-  defer,
-  EMPTY,
-  ignoreElements,
-  map,
-  type Observable,
-  of,
-  scan,
-  shareReplay,
-  startWith,
-  switchMap,
-  take
-} from 'rxjs';
+import { map, type Observable, shareReplay } from 'rxjs';
+import { keptInStep } from '../../../domain/kept-in-step';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 import type { SentShortcuts } from '../../../domain/transfer';
@@ -25,6 +11,7 @@ import {
   chosen,
   deleted,
   ownAdded,
+  refreshed,
   type ShortcutTold,
   type Step,
   touched,
@@ -62,6 +49,7 @@ type KeepShortcutsPorts = {
 
 type KeepShortcutsInputs = {
   readonly edits: Observable<ShortcutEdit>;
+  readonly elsewhere: Observable<unknown>;
 };
 
 const after = (step: Step, edit: ShortcutEdit): Step => {
@@ -89,36 +77,19 @@ const after = (step: Step, edit: ShortcutEdit): Step => {
 
 const shown = ({ before: _, ...kept }: Step): KeptShortcuts => kept;
 
-const storedWith =
-  (storeShortcuts: StoreShortcuts) =>
-  (kept: KeptShortcuts): Observable<KeptShortcuts> =>
-    concat(
-      storeShortcuts(kept.shortcuts).pipe(
-        catchError(() => EMPTY),
-        ignoreElements()
-      ),
-      of(kept)
-    );
-
-const readFrom = (storedShortcuts: StoredShortcuts): Observable<Shortcuts> =>
-  defer(storedShortcuts).pipe(
-    take(1),
-    catchError(() => of(NO_SHORTCUT))
-  );
-
 const keepShortcuts =
   ({ storedShortcuts, storeShortcuts }: KeepShortcutsPorts) =>
-  ({ edits }: KeepShortcutsInputs): Observable<KeptShortcuts> =>
-    readFrom(storedShortcuts).pipe(
-      switchMap((stored) =>
-        edits.pipe(
-          scan(after, { shortcuts: stored }),
-          map(shown),
-          concatMap(storedWith(storeShortcuts)),
-          startWith({ shortcuts: stored })
-        )
-      ),
-      shareReplay({ bufferSize: 1, refCount: true })
-    );
+  ({ edits, elsewhere }: KeepShortcutsInputs): Observable<KeptShortcuts> =>
+    keptInStep<Shortcuts, Step, ShortcutEdit>(
+      {
+        stored: storedShortcuts,
+        store: storeShortcuts,
+        first: { shortcuts: NO_SHORTCUT },
+        keptOf: ({ shortcuts }) => shortcuts,
+        refreshed,
+        edited: after
+      },
+      { edits, elsewhere }
+    ).pipe(map(shown), shareReplay({ bufferSize: 1, refCount: true }));
 
 export { type KeptShortcuts, keepShortcuts, type ShortcutEdit, type StoredShortcuts, type StoreShortcuts };
