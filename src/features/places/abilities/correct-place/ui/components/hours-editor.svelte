@@ -104,7 +104,7 @@
   const reported = (element: HTMLElement): (() => void) => {
     closable.onToggle(true);
     const closing = followed(closable.closings, () => onCancel())(element);
-    const keys = on(element, 'keydown', escaped);
+    const keys = on(element.ownerDocument, 'keydown', escaped);
     return (): void => {
       keys();
       closing();
