@@ -5,6 +5,7 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { playwright } from '@vitest/browser-playwright';
+import type { Plugin } from 'vite';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
 import { INSTALL_OFFER_BEFORE_START } from '#configuration/installation';
@@ -12,6 +13,7 @@ import { SHARED_TEXT_BEFORE_START } from '#configuration/share';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-path/base-path';
+import { missedStylesForgotten } from '#libraries/chunk-loading/missed-styles';
 import { RECOVER_BEFORE_START } from '#libraries/start-recovery/start-recovery';
 
 const PATH_SEPARATOR = /[/\\]/u;
@@ -47,6 +49,15 @@ const parkPointer: BrowserCommand<[]> = async ({ page }) => {
 
 const reduceMotion: BrowserCommand<[reduced: boolean]> = async ({ page }, reduced) => {
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+};
+
+const missedStylesAskedAgain: Plugin = {
+  name: 'missed-styles-asked-again',
+  apply: 'build',
+  transform: {
+    filter: { id: /vite\/preload-helper/u },
+    handler: missedStylesForgotten
+  }
 };
 
 const config: ViteUserConfig = defineConfig({
@@ -99,7 +110,8 @@ const config: ViteUserConfig = defineConfig({
       emitTsDeclarations: true,
       strategy: ['url', 'baseLocale'],
       ...(urlPatterns === undefined ? {} : { urlPatterns })
-    })
+    }),
+    missedStylesAskedAgain
   ],
   build: {
     rolldownOptions: {
