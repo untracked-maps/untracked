@@ -1,7 +1,7 @@
 import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
 import { expect, waitFor, within } from 'storybook/test';
-import type { ComponentProps } from 'svelte';
+import { type ComponentProps, createRawSnippet } from 'svelte';
 import type { CategoryChoice } from '../../../../domain/categories';
 import type { CategoryEdit } from '../../domain/customise-categories';
 import CategoriesEditor from './categories-editor.slot.svelte';
@@ -222,5 +222,25 @@ export const OutlinesEverySwitchedOffSwitch: Story = {
     await expect(within(editor).getByRole('switch', { name: 'Show Bakeries' })).toHaveStyle({
       boxShadow: 'rgb(103, 107, 114) 0px 0px 0px 1px inset'
     });
+  }
+};
+
+const reached = (element: Element): Element | null => {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return document.elementFromPoint(x + width / 2, y + height / 2);
+};
+
+export const KeepsTheNoticeWithinReachOverTheEditor: Story = {
+  args: { notice: createRawSnippet(() => ({ render: (): string => '<button type="button">Undo</button>' })) },
+  globals: { viewport: { value: 'phone' } },
+  play: async (context) => {
+    const undo = within(await opened(context)).getByRole('button', { name: 'Undo' });
+    await waitFor(() => expect(reached(undo)).toBe(undo));
+  }
+};
+
+export const ShowsNoNoticeWithoutOne: Story = {
+  play: async (context) => {
+    expect((await opened(context)).querySelector('[data-window-notice]')).toBeNull();
   }
 };
