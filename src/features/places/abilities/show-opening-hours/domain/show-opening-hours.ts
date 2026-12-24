@@ -43,7 +43,8 @@ const UNREADABLE: HoursView = { status: 'unreadable' };
 
 const minuteOf = (time: number): number => Math.floor(time / MINUTE) * MINUTE;
 
-const sameId = (previous: HoursPlace | undefined, next: HoursPlace | undefined): boolean => previous?.id === next?.id;
+const sameHours = (previous: HoursPlace | undefined, next: HoursPlace | undefined): boolean =>
+  previous?.id === next?.id && previous?.openingHours === next?.openingHours;
 
 const knownHours = (reader: HoursReader, hours: OsmOpeningHours, time: Observable<number>): Observable<HoursView> =>
   time.pipe(
@@ -79,7 +80,7 @@ const showOpeningHours =
   (ports: ShowOpeningHoursPorts) =>
   ({ opened, time }: ShowOpeningHoursInputs): Observable<HoursView> =>
     opened.pipe(
-      distinctUntilChanged(sameId),
+      distinctUntilChanged(sameHours),
       switchMap(hoursOf(ports, time)),
       startWith(NONE),
       distinctUntilChanged(),
