@@ -1634,7 +1634,7 @@
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl) })(
         views,
-        data.closing.steps,
+        data.closing.steps.pipe(filter(() => location.pathname === page.url.pathname)),
         combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
         tripInUrl
       ),
