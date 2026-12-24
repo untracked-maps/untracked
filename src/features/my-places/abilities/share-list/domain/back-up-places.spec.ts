@@ -5,6 +5,7 @@ import { type Backup, backUpPlaces, holdsPlaces, type Opened, type Restored, res
 import type { TransferLink } from './transfer-places';
 
 const ORSAY: SavedPlace = { id: 'paris-0003', name: 'Orsay', coordinates: { longitude: 2.3265, latitude: 48.86 } };
+const RODIN: SavedPlace = { id: 'paris-0004', name: 'Rodin', coordinates: { longitude: 2.3158, latitude: 48.8553 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [ORSAY] };
 const BACKUP: Backup = {
   link: {
@@ -44,7 +45,7 @@ type Read = {
 };
 
 const restored = ({
-  knownPlaces = (): Observable<readonly SavedPlace[]> => of([ORSAY]),
+  knownPlaces = (): Observable<readonly SavedPlace[]> => of([ORSAY, RODIN]),
   size = 1,
   content = (): Observable<string> => of('file'),
   password,
@@ -162,7 +163,7 @@ describe('restoring a backup', () => {
 describe('restoring places the app may still know', () => {
   it('gives back a place as the app knows it today', async () => {
     const renamed = { ...ORSAY, name: "Musée d'Orsay" };
-    expect(await restored({ knownPlaces: () => of([{ ...ORSAY, id: 'paris-0004', name: 'Rodin' }, renamed]) })).toStrictEqual({
+    expect(await restored({ knownPlaces: () => of([RODIN, renamed]) })).toStrictEqual({
       ...RESTORED,
       transfer: {
         lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [renamed], favourites: true }],
