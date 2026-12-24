@@ -1043,6 +1043,7 @@
   "points_thanks_one": "Thank you for your review.",
   "privacy_arrivals": "When a guidance leads you to a place, the app keeps that place and the time of arrival on this device, to ask you later how it was. Nothing is sent. Clearing the site’s data in the browser deletes them.",
   "privacy_arrivals_title": "Your arrivals",
+  "privacy_back": "Back to the map",
   "privacy_corrections": "Your corrections stay on this device for 7 days: nothing is sent, not even to OpenStreetMap. The OpenStreetMap account is a simulated trial account. Clearing the site’s data in the browser deletes them.",
   "privacy_corrections_title": "Your corrections",
   "privacy_idfm_logs": "Île-de-France Mobilités publishes no statement on how long its open data portal, run by Opendatasoft, keeps access logs.",
