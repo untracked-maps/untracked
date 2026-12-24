@@ -30,17 +30,24 @@ When('the visitor follows the link', async function theVisitorFollowsTheLink(thi
 
 const LINK = 'map=17/48.8606/2.3376&place=paris-0001';
 
-type Followed = { readonly view: MapView; readonly link?: string; readonly closing?: string; readonly trip?: string };
+type Followed = {
+  readonly view: MapView;
+  readonly link?: string;
+  readonly closing?: string;
+  readonly places?: string;
+  readonly trip?: string;
+};
 
-const linkFollowedThen = ({ view, link = LINK, closing = '', trip = '' }: Followed): readonly string[] => {
+const linkFollowedThen = ({ view, link = LINK, closing = '', places = 'p', trip = '' }: Followed): readonly string[] => {
   const written: string[] = [];
   new TestScheduler(() => undefined).run(({ cold, hot }) => {
     keepViewInUrl({ writeFragment: (fragment) => of(fragment) })(
       hot('v', { v: view }),
       hot(''),
-      linkKept(cold('(l|)', { l: { kind: 'place', id: 'paris-0001' } }), hot(`t ${closing}`, { t: true, f: false })).pipe(
-        map((kept: boolean) => (kept ? link : undefined))
-      ),
+      linkKept(cold('(l|)', { l: { kind: 'place', id: 'paris-0001' } }), {
+        open: hot(`t ${closing}`, { t: true, f: false }),
+        place: hot(places, { p: 'paris-0001', o: 'paris-0002' })
+      }).pipe(map((kept: boolean) => (kept ? link : undefined))),
       hot('n 1s t 1s n', { n: '', t: trip })
     ).subscribe((fragment) => {
       written.push(fragment);
@@ -60,6 +67,13 @@ When(
   'the visitor follows a link to a place, its sheet opens and the map moves to zoom level {float} on {float}, {float}, then the sheet closes',
   function theVisitorFollowsLinkMovesAndCloses(this: UrlWorld, zoom: number, latitude: number, longitude: number) {
     this.writtenHashes = linkFollowedThen({ view: { center: { longitude, latitude }, zoom }, closing: '1s f' });
+  }
+);
+
+When(
+  'the visitor follows a link to a place, its sheet opens and the map moves to zoom level {float} on {float}, {float}, then another place opens',
+  function theVisitorFollowsLinkAndOpensAnother(this: UrlWorld, zoom: number, latitude: number, longitude: number) {
+    this.writtenHashes = linkFollowedThen({ view: { center: { longitude, latitude }, zoom }, places: 'p 1s o' });
   }
 );
 

@@ -1,3 +1,4 @@
+import { NEVER } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import { linkInUrl, linkKept, placesLinked, pointsLinked } from './followed-link';
@@ -31,28 +32,54 @@ describe('link kept in URL', () => {
 
   it('is kept while the sheet the link opens has not opened yet', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      expectObservable(linkKept(cold('(l|)', { l: Link }), hot('f', { f: false }))).toBe('k', { k: true });
+      expectObservable(linkKept(cold('(l|)', { l: Link }), { open: hot('f', { f: false }), place: NEVER })).toBe('k', {
+        k: true
+      });
     });
   });
 
   it('is kept while its sheet stays open', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      expectObservable(linkKept(cold('(l|)', { l: Link }), hot('f t', { f: false, t: true }))).toBe('k', { k: true });
+      expectObservable(
+        linkKept(cold('(l|)', { l: Link }), { open: hot('f t', { f: false, t: true }), place: hot('- p', { p: 'flore' }) })
+      ).toBe('k', { k: true });
     });
   });
 
   it('is let go once its sheet closes', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      expectObservable(linkKept(cold('(l|)', { l: Link }), hot('f t f t', { f: false, t: true }))).toBe('k 1ms (g|)', {
-        k: true,
-        g: false
-      });
+      expectObservable(linkKept(cold('(l|)', { l: Link }), { open: hot('f t f t', { f: false, t: true }), place: NEVER })).toBe(
+        'k 1ms (g|)',
+        {
+          k: true,
+          g: false
+        }
+      );
+    });
+  });
+
+  it('is let go once another place takes the place of its own', () => {
+    scheduler().run(({ cold, hot, expectObservable }) => {
+      expectObservable(
+        linkKept(cold('(l|)', { l: Link }), { open: hot('t', { t: true }), place: hot('p q p', { p: 'flore', q: 'lune' }) })
+      ).toBe('k(g|)', { k: true, g: false });
+    });
+  });
+
+  it('is let go once a place takes the place of its spot', () => {
+    scheduler().run(({ cold, hot, expectObservable }) => {
+      expectObservable(
+        linkKept(cold('(l|)', { l: { kind: 'point', at: EIFFEL_TOWER.center } }), {
+          open: hot('t', { t: true }),
+          place: hot('- p', { p: 'flore' })
+        })
+      ).toBe('k(g|)', { k: true, g: false });
     });
   });
 
   it('is not kept without a link', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      expectObservable(linkKept(cold('|'), hot('t', { t: true }))).toBe('(g|)', { g: false });
+      expectObservable(linkKept(cold('|'), { open: hot('t', { t: true }), place: NEVER })).toBe('(g|)', { g: false });
     });
   });
 });

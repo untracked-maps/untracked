@@ -1,4 +1,4 @@
-import { concat, concatMap, defaultIfEmpty, filter, first, map, type Observable, of, skipWhile, switchMap } from 'rxjs';
+import { concat, concatMap, defaultIfEmpty, filter, map, merge, type Observable, of, skipWhile, switchMap, take } from 'rxjs';
 import type { ViewInUrlPorts } from './keep-view-in-url';
 import { type Coordinates, type Linked, linkOfFragment } from './link-fragment';
 
@@ -30,20 +30,29 @@ const pointsLinked = (link$: Observable<Linked>): Observable<Coordinates> => lin
 
 const isClosed = (open: boolean): boolean => !open;
 
-const keptUntilClosed = (open$: Observable<boolean>): Observable<boolean> =>
+const isAnotherPlace =
+  (link: Linked) =>
+  (opened: string): boolean =>
+    link.kind === 'point' || link.id !== opened;
+
+type SheetsOpen = {
+  readonly open: Observable<boolean>;
+  readonly place: Observable<string>;
+};
+
+const keptUntilLeft = (link: Linked, { open, place }: SheetsOpen): Observable<boolean> =>
   concat(
     of(true),
-    open$.pipe(
-      skipWhile(isClosed),
-      first(isClosed),
+    merge(open.pipe(skipWhile(isClosed), filter(isClosed)), place.pipe(filter(isAnotherPlace(link)))).pipe(
+      take(1),
       map(() => false)
     )
   );
 
-const linkKept = (link$: Observable<Linked>, open$: Observable<boolean>): Observable<boolean> =>
+const linkKept = (link$: Observable<Linked>, sheets: SheetsOpen): Observable<boolean> =>
   link$.pipe(
     defaultIfEmpty(undefined),
-    switchMap((link) => (link === undefined ? of(false) : keptUntilClosed(open$)))
+    switchMap((link) => (link === undefined ? of(false) : keptUntilLeft(link, sheets)))
   );
 
 export { linkInUrl, linkKept, placesLinked, pointsLinked };

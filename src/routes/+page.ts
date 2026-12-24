@@ -1,4 +1,4 @@
-import { BehaviorSubject, EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
+import { BehaviorSubject, concatMap, EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { BIKES, type Bike } from '#features/directions/domain/bike';
 import { MODES, type Mode } from '#features/directions/domain/mode';
@@ -360,13 +360,15 @@ type Links = {
   readonly shareList: (shared: { readonly title: string; readonly url: string }, copied: string) => void;
 };
 
+const openedIdOf = (sheet: PlaceSheet): readonly string[] => (sheet.status === 'open' ? [sheet.place.id] : []);
+
 const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links => {
   const link$ = browser ? linkInUrl({ readFragment: locationFragment(location) })() : EMPTY;
   const copyText = clipboardCopy(browser ? navigator.clipboard : undefined);
   const share = linkSharing({ shareUrl: shareSheet(browser ? navigator : undefined), copyText }, notices.tell);
   return {
     followed: merge(placesLinked(link$).pipe(tap(places.open)), pointsLinked(link$).pipe(tap(spots.inspect))),
-    kept: linkKept(link$, spots.sheetOpen),
+    kept: linkKept(link$, { open: spots.sheetOpen, place: places.sheet.pipe(concatMap(openedIdOf)) }),
     share: ({ title, ...target }) => share({ title, url: linkTo(location.href, target) }),
     shareList: share
   };

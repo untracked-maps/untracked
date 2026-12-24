@@ -5,7 +5,7 @@
 > the page or opening a shared link starts the map on that view. A URL with
 > no view, or with a view the map cannot show, opens the default view.
 > A shared link also names the place or the spot it opens, and the URL
-> keeps it as long as the sheet it opened stays open.
+> keeps it until the sheet it opened closes or shows another place.
 
 ## Rule: A link with a view opens the map on that view
 
@@ -125,7 +125,7 @@
 - When the visitor shares the spot at 48.85837, 2.294481
 - Then the link shared is "https://example.org/untracked/#map=17/48.85837/2.294481&point=1"
 
-## Rule: The URL keeps a link until the sheet it opened closes
+## Rule: The URL keeps a link until its sheet closes or shows another place
 
 ### Scenario: The visitor moves the map while the sheet of the link is open
 
@@ -135,6 +135,11 @@
 ### Scenario: The visitor closes the sheet of the link
 
 - When the visitor follows a link to a place, its sheet opens and the map moves to zoom level 16 on 48.8606, 2.3376, then the sheet closes
+- Then the URL hash is written as "map=16/48.8606/2.3376"
+
+### Scenario: The visitor opens another place
+
+- When the visitor follows a link to a place, its sheet opens and the map moves to zoom level 16 on 48.8606, 2.3376, then another place opens
 - Then the URL hash is written as "map=16/48.8606/2.3376"
 
 ### Scenario: The visitor closes the directions opened from the sheet of the link
