@@ -1,4 +1,4 @@
-import { NEVER, type Observable, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, NEVER, type Observable, of, Subject, throwError } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import type { FindLink, SharedLink } from './linked-place';
@@ -19,6 +19,12 @@ const reading = (
   find: FindLink = findsPin
 ): ReturnType<ReturnType<typeof readMapLink>> =>
   readMapLink({ loadLinkFinder: () => of(find) })({ query, entered, received: entered });
+
+const linkIn = (text: string): unknown => {
+  const seen = new BehaviorSubject<unknown>(undefined);
+  reading(of(text), NEVER, () => PIN).link.subscribe(seen);
+  return seen.value;
+};
 
 describe('the link read in the search', () => {
   it('is none before anything is typed', () => {
@@ -107,6 +113,19 @@ describe('the link read in the search', () => {
 
     expect(seen).toEqual([PIN]);
   });
+});
+
+describe('two coordinates pasted alone', () => {
+  it.each(['48.8606, 2.3376', ' -48.8606,-2.3376 ', '8.5,122.25'])('are read as a link: "%s"', (text) => {
+    expect(linkIn(text)).toEqual(PIN);
+  });
+
+  it.each(['48, 2', '48.8606', '48.8606, 2', '48, 2.3376', 'n48.8606, 2.3376', '48.8606, 2.3376n'])(
+    'are not read from other numbers: "%s"',
+    (text) => {
+      expect(linkIn(text)).toBeUndefined();
+    }
+  );
 });
 
 describe('the link read once nobody looks', () => {

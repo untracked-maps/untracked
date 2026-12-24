@@ -1,6 +1,7 @@
 import type { MapLink, ReadLink } from '../../domain/map-link';
 import { appleLink } from './apple-links';
 import { googleLink } from './google-links';
+import { coordinatesIn, groupedCoordinates, pointOf } from './link-parts';
 
 const LINK_IN_TEXT = /\S*(?:google\.|goo\.gl|maps\.apple)\S*/iu;
 
@@ -29,7 +30,7 @@ const linkOf = (url: URL): MapLink | undefined => {
 const mapLinkIn: ReadLink = (text) => {
   const found = LINK_IN_TEXT.exec(text)?.[0];
   const url = found === undefined ? undefined : (URL.parse(SCHEME.test(found) ? found : `https://${found}`) ?? undefined);
-  return url === undefined ? undefined : linkOf(url);
+  return url === undefined ? pointOf(groupedCoordinates(coordinatesIn(text))) : linkOf(url);
 };
 
 export { mapLinkIn };

@@ -28,7 +28,11 @@ type ReadMapLink = {
 
 const LOOKS_LIKE_A_LINK = /\bmaps\b|goo\.gl/iu;
 
+const COORDINATES = /^ *-?\d+\.\d+, *-?\d+\.\d+ *$/u;
+
 const ANY_LINK = /https?:\/\/\S+/giu;
+
+const isRead = (text: string): boolean => LOOKS_LIKE_A_LINK.test(text) || COORDINATES.test(text);
 
 const FINDS_NOTHING: FindLink = () => undefined;
 
@@ -53,7 +57,7 @@ const readMapLink = ({ loadLinkFinder }: ReadMapLinkPorts): ((inputs: ReadMapLin
     shareReplay(1)
   );
   const linkIn = (text: string): Observable<SharedLink | undefined> =>
-    LOOKS_LIKE_A_LINK.test(text) ? finder.pipe(map((find) => find(text))) : of(undefined);
+    isRead(text) ? finder.pipe(map((find) => find(text))) : of(undefined);
   const read =
     (outcomeOf: typeof enteredOf) =>
     (text: string): Observable<LinkEntered> =>
