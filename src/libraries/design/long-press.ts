@@ -22,6 +22,7 @@ const releasesOf = (element: HTMLElement, start: PointerEvent): Observable<unkno
   merge(
     fromEvent(element, 'pointerup'),
     fromEvent(element, 'pointercancel'),
+    fromEvent(element.ownerDocument, 'pointerdown').pipe(filter((down) => down !== start)),
     fromEvent<PointerEvent>(element, 'pointermove').pipe(filter(movedFrom(start)))
   );
 

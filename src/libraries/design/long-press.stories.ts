@@ -71,3 +71,15 @@ export const TellsNothingOnceTwoFingersAreDown: Story = {
     expect(await toldAfter(context, 600, pointer('pointerdown', 60, 10, false))).toBe('');
   }
 };
+
+export const TellsNothingOnceAnotherFingerIsDownBesideIt: Story = {
+  play: async (context) => {
+    const pressed = context.canvas.getByText('Hold me');
+    pressed.dispatchEvent(pointer('pointerdown', 10, 10));
+    document.body.dispatchEvent(pointer('pointerdown', 200, 300, false));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+    expect(context.canvas.getByRole('status').textContent).toBe('');
+  }
+};
