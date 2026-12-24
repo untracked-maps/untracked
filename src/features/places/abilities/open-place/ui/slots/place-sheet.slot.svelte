@@ -24,6 +24,7 @@
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
     readonly covered?: boolean;
+    readonly lowerings?: Observable<unknown>;
     readonly typed?: Observable<string | undefined>;
     readonly first?: Snippet;
     readonly hours?: Snippet;
@@ -53,6 +54,7 @@
     onSheetHeight,
     closings = NEVER,
     covered = false,
+    lowerings = NEVER,
     onShare,
     typed = NEVER,
     first,
@@ -87,6 +89,7 @@
   {#if place !== undefined}
     <BottomSheet
       subject={place.id}
+      {lowerings}
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}

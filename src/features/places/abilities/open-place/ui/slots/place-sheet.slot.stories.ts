@@ -139,6 +139,22 @@ export const OpensNextPlaceAtTheTopOfItsPanelOnComputer: Story = {
   }
 };
 
+const lowerings = new Subject<void>();
+
+export const GoesDownToHalfTheScreenOnPhoneWhenAsked: Story = {
+  args: {
+    ...renderedShown(openedShown(LUIGI_SHOWN)).args,
+    first: createRawSnippet(() => ({ render: (): string => '<p style="block-size: 1000px">Exits</p>' })),
+    lowerings
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Enlarge the sheet' }));
+    await screen.findByRole('button', { name: 'Reduce the sheet' });
+    lowerings.next();
+    await expect(await screen.findByRole('button', { name: 'Enlarge the sheet' })).toBeVisible();
+  }
+};
+
 export const AreRegionNamedDetails: Story = {
   args: renderedShown(openedShown(LUIGI_SHOWN)).args,
   play: async () => {

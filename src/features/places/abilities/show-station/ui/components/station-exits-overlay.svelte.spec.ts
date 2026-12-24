@@ -1,9 +1,8 @@
 import { type GeoJSONSource, Map as MapLibreMap, type StyleSpecification, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { BehaviorSubject, NEVER, type Observable, Subject } from 'rxjs';
+import { BehaviorSubject, type Observable } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { StationView } from '../../domain/show-station';
-import type { Coordinates } from '../../domain/station-exits';
 import { stationExitsOverlay } from './station-exits-overlay';
 import { exitsData, stationExitsLayers } from './station-exits-style';
 
@@ -30,18 +29,12 @@ const mapOn = (zoom: number, style?: StyleSpecification): MapLibreMap => {
   return map;
 };
 
-const loadedMap = async (zoom = 12): Promise<MapLibreMap> => {
-  const map = mapOn(zoom, STYLE);
-  await map.once('load');
-  return map;
-};
+const onceLoaded = (map: MapLibreMap): Promise<MapLibreMap> => map.once('load').then(() => map);
 
-const drawnOn = async (
-  map: MapLibreMap,
-  station: Observable<StationView>,
-  touched: Observable<Coordinates> = NEVER
-): Promise<void> => {
-  const subscription = stationExitsOverlay(station, touched)(map).subscribe();
+const loadedMap = (): Promise<MapLibreMap> => onceLoaded(mapOn(12, STYLE));
+
+const drawnOn = async (map: MapLibreMap, station: Observable<StationView>): Promise<void> => {
+  const subscription = stationExitsOverlay(station)(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
   await vi.waitUntil(() => map.getSource('station-exits') !== undefined);
 };
@@ -50,7 +43,7 @@ const dataOn = (map: MapLibreMap): unknown => map.getSource<GeoJSONSource>('stat
 
 const endedOverlay = async (): Promise<MapLibreMap> => {
   const map = await loadedMap();
-  const subscription = stationExitsOverlay(new BehaviorSubject(OPEN), NEVER)(map).subscribe();
+  const subscription = stationExitsOverlay(new BehaviorSubject(OPEN))(map).subscribe();
   await vi.waitUntil(() => map.getSource('station-exits') !== undefined);
   subscription.unsubscribe();
   return map;
@@ -87,7 +80,7 @@ describe('the exits of the open station on the map', () => {
 
   it('are drawn once a map without style gets one', async () => {
     const map = mapOn(12);
-    const subscription = stationExitsOverlay(new BehaviorSubject(OPEN), NEVER)(map).subscribe();
+    const subscription = stationExitsOverlay(new BehaviorSubject(OPEN))(map).subscribe();
     onTestFinished(() => subscription.unsubscribe());
     await import('./station-exits-on-map');
     map.setStyle(STYLE);
@@ -114,25 +107,5 @@ describe('the exits of the open station on the map', () => {
     map.setStyle({ ...STYLE, layers: [{ id: 'water', type: 'background' }] }, { diff: false });
     await map.once('style.load');
     expect(map.getLayer('station-exits-numbers')?.type).toBe('symbol');
-  });
-});
-
-const zoomAfterTouching = async (zoom: number): Promise<number> => {
-  const map = await loadedMap(zoom);
-  const touched = new Subject<Coordinates>();
-  await drawnOn(map, new BehaviorSubject(OPEN), touched);
-  const moved = map.once('moveend');
-  touched.next(AT);
-  await moved;
-  return Math.round(map.getZoom());
-};
-
-describe('an exit touched', () => {
-  it('is shown at zoom 17 from afar', async () => {
-    expect(await zoomAfterTouching(12)).toBe(17);
-  });
-
-  it('keeps a closer zoom', async () => {
-    expect(await zoomAfterTouching(18)).toBe(18);
   });
 });

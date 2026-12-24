@@ -26,6 +26,7 @@ const coordinatesFrom = (row: Readonly<Record<string, string>>): Coordinates => 
 
 type Framing = {
   readonly placesOpened?: Observable<Coordinates>;
+  readonly exitsTouched?: Observable<Coordinates>;
   readonly districtsOpened?: FramingInputs['districtsOpened'];
   readonly placesListed?: Observable<readonly [Coordinates, ...Coordinates[]]>;
 };
@@ -99,6 +100,13 @@ Given('these places to frame', function thesePlacesToFrame(this: MapWorld, table
 When('a place opens at {float}, {float}', async function aPlaceOpens(this: MapWorld, latitude: number, longitude: number) {
   await framedBy(this, { placesOpened: of({ longitude, latitude }) });
 });
+
+When(
+  'the visitor touches the exit at {float}, {float}',
+  async function theVisitorTouchesTheExit(this: MapWorld, latitude: number, longitude: number) {
+    await framedBy(this, { exitsTouched: of({ longitude, latitude }) });
+  }
+);
 
 When(
   'a district opens at {float}, {float}',

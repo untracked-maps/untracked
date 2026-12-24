@@ -22,6 +22,7 @@ type FramedView = {
 
 type Framed =
   | { readonly kind: 'place'; readonly at: Coordinates }
+  | { readonly kind: 'exit'; readonly at: Coordinates }
   | ({ readonly kind: 'view' } & FramedView)
   | { readonly kind: 'district'; readonly at: Coordinates }
   | { readonly kind: 'places'; readonly at: readonly [Coordinates, ...Coordinates[]] }
@@ -32,6 +33,7 @@ type FramingInputs = {
   readonly districtsOpened: Observable<FramedDistrict>;
   readonly placesListed: Observable<readonly [Coordinates, ...Coordinates[]]>;
   readonly viewsOpened?: Observable<FramedView>;
+  readonly exitsTouched?: Observable<Coordinates>;
 };
 
 type Bounds = {
@@ -64,6 +66,8 @@ type FrameMapPorts = {
 };
 
 const PLACE_ZOOM = 16.5;
+
+const EXIT_ZOOM = 17;
 
 const DISTRICT_ZOOM = 14.3;
 
@@ -105,7 +109,10 @@ const zoomOf = (framed: Framed, measures: MapMeasures): number => {
   if (framed.kind === 'view') {
     return framed.zoom;
   }
-  return framed.kind === 'district' ? DISTRICT_ZOOM : Math.max(measures.zoom, PLACE_ZOOM);
+  if (framed.kind === 'district') {
+    return DISTRICT_ZOOM;
+  }
+  return Math.max(measures.zoom, framed.kind === 'exit' ? EXIT_ZOOM : PLACE_ZOOM);
 };
 
 const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
@@ -127,10 +134,17 @@ const districtFramed = ({ at, outline: [first, ...others] }: FramedDistrict): Fr
 
 const frameMap =
   ({ measure }: FrameMapPorts) =>
-  ({ placesOpened, districtsOpened, placesListed, viewsOpened = EMPTY }: FramingInputs): Observable<CameraMove> =>
+  ({
+    placesOpened,
+    districtsOpened,
+    placesListed,
+    viewsOpened = EMPTY,
+    exitsTouched = EMPTY
+  }: FramingInputs): Observable<CameraMove> =>
     merge(
       viewsOpened.pipe(map((view): Framed => ({ kind: 'view', ...view }))),
       placesOpened.pipe(map((at): Framed => ({ kind: 'place', at }))),
+      exitsTouched.pipe(map((at): Framed => ({ kind: 'exit', at }))),
       districtsOpened.pipe(map(districtFramed)),
       placesListed.pipe(map((at): Framed => ({ kind: 'places', at })))
     ).pipe(switchMap((framed) => measure().pipe(map((measures) => moveOf(framed, measures)))));
