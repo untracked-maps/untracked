@@ -1,4 +1,4 @@
-import { from, lastValueFrom } from 'rxjs';
+import { from, lastValueFrom, toArray } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -10,7 +10,7 @@ import {
   sheetReleased,
   sheetTouched
 } from './sheet-events';
-import { type Sheet, sheetClosed, sheetHeight, sheetOf } from './sheet-gesture';
+import { type Sheet, sheetClosed, sheetHeight, sheetOf, sheetRaised } from './sheet-gesture';
 import type { SheetHeights, SheetStop } from './sheet-heights';
 
 const TALL: SheetHeights = { strip: 150, peek: 150, half: 388, full: 780 };
@@ -156,5 +156,40 @@ describe('the events of a sheet', () => {
 
   it('tell when the finger lets go and whether the sheet may close', () => {
     expect(sheetReleased(1200, true)).toEqual({ kind: 'released', time: 1200, closable: true });
+  });
+});
+
+const raisesAfter = async (events: readonly SheetEvent[]): Promise<readonly number[]> =>
+  (
+    await lastValueFrom(sheetRaised(from<SheetEvent[]>([sheetOpened('peek'), sheetMeasured(TALL), ...events])).pipe(toArray()))
+  ).map(sheetHeight);
+
+describe('a sheet raised by the visitor', () => {
+  it('tells it once its grip is touched', async () => {
+    await expect(raisesAfter([GRIP])).resolves.toEqual([780]);
+  });
+
+  it('tells it when the finger pulls it up', async () => {
+    const pulled = [
+      sheetTouched({ clientX: 0, clientY: 600 }, { time: 0, sideways: false, scrolled: false }),
+      sheetMoved({ clientX: 0, clientY: 500 })
+    ];
+    await expect(raisesAfter(pulled)).resolves.toEqual([250]);
+  });
+
+  it('tells nothing when it goes down', async () => {
+    await expect(raisesAfter([GRIP, GRIP])).resolves.toEqual([780]);
+  });
+
+  it('tells nothing when its height stays the same', async () => {
+    await expect(raisesAfter([sheetLowered('peek')])).resolves.toEqual([]);
+  });
+
+  it('tells nothing when its content grows', async () => {
+    await expect(raisesAfter([sheetMeasured({ ...TALL, peek: 200 })])).resolves.toEqual([]);
+  });
+
+  it('tells nothing when it opens higher by itself', async () => {
+    await expect(raisesAfter([sheetOpened('half')])).resolves.toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { delay, filter, type Observable, scan, shareReplay, startWith, take } from 'rxjs';
+import { delay, filter, map, type Observable, scan, shareReplay, startWith, take } from 'rxjs';
 import type { SheetEvent } from './sheet-events';
 import { nearestStop, type SheetHeights, type SheetStop, settledStop, stopAbove, stopBelow } from './sheet-heights';
 
@@ -141,4 +141,18 @@ const sheetClosed = (sheet$: Observable<Sheet>): Observable<Sheet> =>
     delay(CLOSING_DELAY)
   );
 
-export { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf };
+type SheetChange = { readonly before: Sheet; readonly after: Sheet; readonly event?: SheetEvent };
+
+const BY_ITSELF: readonly (SheetEvent['kind'] | undefined)[] = ['measured', 'opened'];
+
+const sheetRaised = (event$: Observable<SheetEvent>): Observable<Sheet> =>
+  event$.pipe(
+    scan(({ after }: SheetChange, event): SheetChange => ({ before: after, after: nextSheet(after, event), event }), {
+      before: UNOPENED,
+      after: UNOPENED
+    }),
+    filter(({ before, after, event }) => !BY_ITSELF.includes(event?.kind) && sheetHeight(after) > sheetHeight(before)),
+    map(({ after }) => after)
+  );
+
+export { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf, sheetRaised };

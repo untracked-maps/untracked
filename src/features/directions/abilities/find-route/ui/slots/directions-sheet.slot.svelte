@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { distinctUntilChanged, filter, map, NEVER, type Observable, pairwise, Subject } from 'rxjs';
+  import { distinctUntilChanged, filter, map, NEVER, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
@@ -116,23 +116,11 @@
     )
   );
 
-  const sheetHeights = new Subject<number>();
-
-  const raised: Observable<unknown> = sheetHeights.pipe(
-    filter((height) => height > 0),
-    pairwise(),
-    filter(([before, after]) => after > before)
-  );
-
-  const heightTold = (height: number): void => {
-    onSheetHeight?.(height);
-    sheetHeights.next(height);
+  const wholeTripFramed = (): void => {
+    if (framed) {
+      onStep(undefined);
+    }
   };
-
-  $effect(() => {
-    const unframing = raised.pipe(filter(() => framed)).subscribe(() => onStep(undefined));
-    return unframing.unsubscribe.bind(unframing);
-  });
 
   const noneTexts: Readonly<Record<Mode, () => string>> = {
     walk: m.directions_none_walk,
@@ -162,7 +150,8 @@
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
-      onHeight={heightTold}
+      onHeight={onSheetHeight}
+      onRaised={wholeTripFramed}
     >
       <section aria-label={m.directions_sheet()} {@attach closedWhenAsked(closings, onClose)}>
         <Tabs label={m.directions_modes()} {tabs} selected={shown.mode} onSelect={onMode}>

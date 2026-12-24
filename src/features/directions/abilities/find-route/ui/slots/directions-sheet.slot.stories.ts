@@ -313,6 +313,24 @@ export const PanelStaysWhereItIsWhenOneStepIsTouched: Story = {
   }
 };
 
+const grownBy: (number | undefined)[] = [];
+
+export const KeepsTheStepWhenItsContentGrows: Story = {
+  globals: { viewport: { value: 'phone' } },
+  args: {
+    directions: of({ ...PROPOSED, detail: true, step: 0 }),
+    onStep: (step: number | undefined): void => {
+      grownBy.push(step);
+    }
+  },
+  play: async () => {
+    await waitFor(() => expect(document.querySelector('.sheet')?.getAnimations()).toEqual([]));
+    screen.getByRole('tablist').style.setProperty('padding-block-end', '24px');
+    await settled();
+    expect(grownBy).toEqual([]);
+  }
+};
+
 const raisings: (number | undefined)[] = [];
 
 export const FramesTheWholeTripWhenRaised: Story = {

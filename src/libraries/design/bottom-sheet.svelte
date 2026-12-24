@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NEVER, type Observable, Subject } from 'rxjs';
+  import { filter, NEVER, type Observable, Subject } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { followed } from './closable';
   import {
@@ -13,7 +13,7 @@
     sheetReleased,
     sheetTouched
   } from './sheet-events';
-  import { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf } from './sheet-gesture';
+  import { isDragged, type Sheet, sheetClosed, sheetHeight, sheetOf, sheetRaised } from './sheet-gesture';
   import { hasGrip, reachesTop, type SheetStop, sheetHeights } from './sheet-heights';
   import './tokens.css';
 
@@ -27,6 +27,7 @@
     readonly lowerings?: Observable<unknown>;
     readonly covered?: boolean;
     readonly onHeight?: ((height: number) => void) | undefined;
+    readonly onRaised?: () => void;
     readonly onClose?: () => void;
   };
 
@@ -42,6 +43,7 @@
     lowerings = NEVER,
     covered = false,
     onHeight,
+    onRaised,
     onClose
   }: Props = $props();
 
@@ -64,6 +66,13 @@
   const heightOnPhone = (visible: number): number => (matchMedia(PHONE).matches ? visible : 0);
 
   const heightTold = $derived(heightOnPhone(covered ? 0 : sheetHeight($sheet)));
+
+  $effect(() => {
+    const raising = sheetRaised(events)
+      .pipe(filter(() => matchMedia(PHONE).matches))
+      .subscribe(() => onRaised?.());
+    return raising.unsubscribe.bind(raising);
+  });
 
   $effect(() => reopen(opening, subject));
 
