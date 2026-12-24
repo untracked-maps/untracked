@@ -4,7 +4,9 @@ import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import type { PlaceList, SavedPlace } from '../../domain/place-lists';
 import type { Shortcuts } from '../../domain/shortcuts';
 import { backUpPlaces, type Opened, type Restored, restoreBackup } from './domain/back-up-places';
+import type { Missing } from './domain/found-places';
 import type { Received } from './domain/share-list';
+import type { TransferLink } from './domain/transfer-places';
 
 type BackupWorld = World & {
   known: readonly SavedPlace[];
@@ -22,7 +24,6 @@ const BACKUP_DATE = '2026-12-06';
 const backedUp = async (world: BackupWorld, date: string, password: string | undefined): Promise<void> => {
   world.backup = await firstValueFrom(
     backUpPlaces({
-      knownPlaces: () => of(world.known),
       writeBackup: (backup) => {
         world.files = new Map([['backup', { kind: 'plain', backup }]]);
         return of('backup');
@@ -105,3 +106,51 @@ Then('they are told the password is wrong', function theyAreToldWrong(this: Back
 Then('they are told the file is not a backup', function theyAreToldItIsNoBackup(this: BackupWorld) {
   assert.deepEqual(this.restored, { kind: 'not a backup' });
 });
+
+When('the app now knows {string}', function theAppNowKnows(this: BackupWorld, names: string) {
+  const kept = names.split(', ');
+  this.known = this.known.filter(({ name }) => kept.includes(name));
+});
+
+When('the app now names {string} {string}', function theAppNowNames(this: BackupWorld, before: string, after: string) {
+  this.known = this.known.map((place) => (place.name === before ? { ...place, name: after } : place));
+});
+
+When(
+  'the visitor restores an earlier backup of {string} with {string} and the home {string}',
+  async function theyRestoreEarlier(this: BackupWorld, name: string, places: string, home: string) {
+    const link: TransferLink = {
+      lists: [
+        {
+          name,
+          icon: 'star',
+          colour: '#E0862F',
+          places: places
+            .toLowerCase()
+            .split(', ')
+            .map((id) => ({ id }))
+        }
+      ],
+      home: { id: home.toLowerCase() },
+      own: []
+    };
+    this.files = new Map([['earlier', { kind: 'plain', backup: { link, date: BACKUP_DATE } }]]);
+    await restored(this, { size: 1, content: 'earlier', password: undefined });
+  }
+);
+
+const missingIn = (world: BackupWorld): Missing | undefined =>
+  world.restored?.kind === 'restored' ? world.restored.missing : undefined;
+
+const sourceName = (from: Missing['from'][number]): string => (typeof from === 'string' ? from : from.name);
+
+Then('they are told no place is missing', function theyMissNothing(this: BackupWorld) {
+  assert.deepEqual(missingIn(this), { places: 0, from: [] });
+});
+
+Then(
+  'they are told {int} places are missing from {string}',
+  function theyMiss(this: BackupWorld, places: number, from: string) {
+    assert.deepEqual([missingIn(this)?.places, missingIn(this)?.from.map(sourceName).join(', ')], [places, from]);
+  }
+);

@@ -1,7 +1,8 @@
 import { catchError, concatMap, map, type Observable, of } from 'rxjs';
 import type { Transfer } from '../../../domain/transfer';
+import { type Missing, transferFound } from './found-places';
 import type { KnownPlaces } from './linked-places';
-import { isEmpty, type Kept, type TransferLink, transferPlaces, transferRead } from './transfer-places';
+import { isEmpty, type Kept, type TransferLink, transferPlaces } from './transfer-places';
 
 type Backup = {
   readonly link: TransferLink;
@@ -31,13 +32,12 @@ type BackupChosen = {
 };
 
 type Restored =
-  | { readonly kind: 'restored'; readonly transfer: Transfer; readonly date: string }
+  | { readonly kind: 'restored'; readonly transfer: Transfer; readonly missing: Missing; readonly date: string }
   | { readonly kind: 'protected' }
   | { readonly kind: 'wrong password' }
   | { readonly kind: 'not a backup' };
 
 type BackUpPlacesPorts = {
-  readonly knownPlaces: KnownPlaces;
   readonly writeBackup: WriteBackup;
   readonly lock: Lock;
   readonly favouritesName: string;
@@ -51,17 +51,19 @@ type RestoreBackupPorts = {
 
 const LARGEST_BACKUP_IN_BYTES = 10_000_000;
 
+const everyPlaceWhole: KnownPlaces = () => of([]);
+
 const NOT_A_BACKUP: Restored = { kind: 'not a backup' };
 
 const holdsPlaces = (kept: Kept): boolean => !isEmpty(kept);
 
 const backUpPlaces =
-  ({ knownPlaces, writeBackup, lock, favouritesName }: BackUpPlacesPorts) =>
+  ({ writeBackup, lock, favouritesName }: BackUpPlacesPorts) =>
   (asked: Observable<BackupAsked>): Observable<string | undefined> =>
     asked.pipe(
       concatMap(({ kept, date, password }) =>
         transferPlaces({
-          knownPlaces,
+          knownPlaces: everyPlaceWhole,
           favouritesName,
           writeTransfer: (link) =>
             writeBackup({ link, date }).pipe(
@@ -74,7 +76,7 @@ const backUpPlaces =
 const restoredFrom =
   (knownPlaces: KnownPlaces) =>
   ({ link, date }: Backup): Observable<Restored> =>
-    transferRead(link, knownPlaces).pipe(map((transfer): Restored => ({ kind: 'restored', transfer, date })));
+    transferFound(link, knownPlaces).pipe(map((found): Restored => ({ kind: 'restored', ...found, date })));
 
 const unlockedBackup = (
   { readBackup, unlock, knownPlaces }: RestoreBackupPorts,

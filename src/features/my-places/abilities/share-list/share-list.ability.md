@@ -6,7 +6,8 @@
 > told the link is incomplete when any part of it is missing. To move to
 > another device, the visitor transfers all their lists and shortcuts in one
 > link. To keep them safe, the visitor backs them up in a file, locked by a
-> password if they wish, and restores it on any device.
+> password if they wish, and restores it on any device: the file holds each
+> place whole, so that none is lost when the app no longer knows it.
 
 ## Rule: A list travels in its link
 
@@ -141,6 +142,46 @@
 - And their Favoris hold no place
 - When the visitor backs up their places on "2026-12-06"
 - Then there is no backup
+
+## Rule: A backup gives back every place, even one the app no longer knows
+
+### Scenario: A place left the app since the backup
+
+- Given the app knows "Louvre, Orsay"
+- And their list "Musées" holds "Louvre, Orsay"
+- And their home is "Orsay"
+- And their shortcut "Foot" leads to "Orsay"
+- When the visitor backs up their places on "2026-12-06"
+- And the app now knows "Louvre"
+- And they restore the backup on another device
+- Then the list "Musées" they receive holds "Louvre, Orsay"
+- And they receive the home "Orsay" and the shortcut "Foot" to "Orsay"
+- And they are told no place is missing
+
+### Scenario: A place changed its name since the backup
+
+- Given the app knows "Louvre, Orsay"
+- And their list "Musées" holds "Louvre, Orsay"
+- When the visitor backs up their places on "2026-12-06"
+- And the app now names "Orsay" "Musée d'Orsay"
+- And they restore the backup on another device
+- Then the list "Musées" they receive holds "Louvre, Musée d'Orsay"
+
+## Rule: An earlier backup, by identifiers alone, gives back what the app still knows
+
+### Scenario: The places the app no longer knows are told
+
+- Given the app knows "Louvre"
+- When the visitor restores an earlier backup of "Musées" with "Louvre, Orsay, Orangerie" and the home "Orsay"
+- Then the list "Musées" they receive holds "Louvre"
+- And they are told 2 places are missing from "Musées, home"
+
+### Scenario: An earlier backup whose places are all known misses nothing
+
+- Given the app knows "Louvre, Orsay"
+- When the visitor restores an earlier backup of "Musées" with "Louvre" and the home "Orsay"
+- Then the list "Musées" they receive holds "Louvre"
+- And they are told no place is missing
 
 ## Rule: A password locks the backup
 

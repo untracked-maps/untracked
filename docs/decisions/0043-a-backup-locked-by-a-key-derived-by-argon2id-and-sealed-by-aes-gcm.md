@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-06
+date: 2026-12-24
 decision-makers:
   - oertio
   - marc-gavanier
@@ -10,7 +10,7 @@ decision-makers:
 
 ## Context and Problem Statement
 
-A visitor keeps a copy of their places in a file, to find them again on a new device (#329). The file holds what a transfer holds ([0042](0042-the-qr-code-of-a-transfer-drawn-by-a-small-encoder-loaded-on-demand.md)): the schema.org list of [0041](0041-a-shared-list-travels-in-the-fragment-as-a-compressed-schema-org-item-list.md), with the day of the backup, uncompressed so that it stays readable without the app. It names the visitor's home and work, and it is kept wherever the visitor likes: a cloud drive, a computer, a message to themselves. The visitor may therefore lock it with a password of their choice; nobody can open it without that password, the visitor neither.
+A visitor keeps a copy of their places in a file, to find them again on a new device (#329). The file holds what a transfer holds ([0042](0042-the-qr-code-of-a-transfer-drawn-by-a-small-encoder-loaded-on-demand.md)): the schema.org list of [0041](0041-a-shared-list-travels-in-the-fragment-as-a-compressed-schema-org-item-list.md), with each place written whole, so that the file outlives the places of the app, and the day of the backup, uncompressed so that it stays readable without the app. It names the visitor's home and work, and it is kept wherever the visitor likes: a cloud drive, a computer, a message to themselves. The visitor may therefore lock it with a password of their choice; nobody can open it without that password, the visitor neither.
 
 Whoever holds the file can try passwords as fast as their hardware allows: no server slows them down, and none ever sees the file. The key derivation is the only cost of each guess. The shape of external data comes from a standard, and a standard is never rewritten but imported from the library that implements it ([0012](0012-the-shape-of-external-data-comes-from-a-standard.md)).
 

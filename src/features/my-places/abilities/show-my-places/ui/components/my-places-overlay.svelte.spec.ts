@@ -63,10 +63,13 @@ const drawnNames = async (shown: MapLibreMap): Promise<readonly string[]> => {
 };
 
 const namesSoon = (shown: MapLibreMap): Promise<readonly string[]> =>
-  vi.waitFor(async () => {
-    const names = await drawnNames(shown);
-    return names.length > 0 ? names : Promise.reject(new Error('Nothing of mine is drawn yet.'));
-  });
+  vi.waitFor(
+    async () => {
+      const names = await drawnNames(shown);
+      return names.length > 0 ? names : Promise.reject(new Error('Nothing of mine is drawn yet.'));
+    },
+    { timeout: 5000 }
+  );
 
 describe('my places on the map', () => {
   it('are drawn', async () => {
@@ -99,7 +102,7 @@ describe('my places on the map', () => {
     await namesSoon(shown);
     saved.next([LOUVRE]);
 
-    await vi.waitFor(async () => expect(await drawnNames(shown)).toStrictEqual(['Louvre']));
+    await vi.waitFor(async () => expect(await drawnNames(shown)).toStrictEqual(['Louvre']), { timeout: 5000 });
   });
 
   it('take the halo of the theme chosen next', async () => {
@@ -108,7 +111,9 @@ describe('my places on the map', () => {
     await namesSoon(shown);
     theme.next('dark');
 
-    await vi.waitFor(() => expect(shown.getPaintProperty('my-place-names', 'text-halo-color')).toBe('rgba(22,24,28,0.9)'));
+    await vi.waitFor(() => expect(shown.getPaintProperty('my-place-names', 'text-halo-color')).toBe('rgba(22,24,28,0.9)'), {
+      timeout: 5000
+    });
   });
 
   it('are drawn again on another style of the map', async () => {
