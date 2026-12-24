@@ -24,6 +24,7 @@ type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold | TransferTold
 type Edited = {
   readonly lists: PlaceLists;
   readonly told?: Told;
+  readonly undoable?: true;
 };
 
 type SavedLists = Edited & {
@@ -89,6 +90,13 @@ const lastingOf = (
 ): ((lists: PlaceLists) => Edited) =>
   edit.kind === 'corrected' ? (lists: PlaceLists): Edited => ({ lists: corrected(edit)(lists) }) : changed(edit, changing);
 
+const undoableAfter = (kept: Kept, edited: Edited): Kept => {
+  if (edited.told !== undefined) {
+    return { ...edited, before: kept.lists };
+  }
+  return { ...edited, before: edited.lists === kept.lists ? kept.before : undefined };
+};
+
 const keptAfter =
   (naming: Naming) =>
   (kept: Kept, { edit, today }: Dated): Kept => {
@@ -100,7 +108,7 @@ const keptAfter =
       const change = lastingOf(edit, { favouritesName, today });
       return { ...change(kept.lists), before: kept.before === undefined ? undefined : change(kept.before).lists };
     }
-    return { ...editedWith(naming, today)(kept.lists, edit), before: kept.lists };
+    return undoableAfter(kept, editedWith(naming, today)(kept.lists, edit));
   };
 
 const listsFrom = (stored: PlaceLists): PlaceLists =>
@@ -108,7 +116,11 @@ const listsFrom = (stored: PlaceLists): PlaceLists =>
 
 const keptFrom = (lists: PlaceLists): Kept => ({ lists, before: undefined });
 
-const withoutBefore = ({ lists, told }: Kept): Edited => (told === undefined ? { lists } : { lists, told });
+const withoutBefore = ({ lists, told, before }: Kept): Edited => ({
+  lists,
+  ...(told === undefined ? {} : { told }),
+  ...(before === undefined ? {} : { undoable: true })
+});
 
 const inUseFrom =
   (today: () => string) =>

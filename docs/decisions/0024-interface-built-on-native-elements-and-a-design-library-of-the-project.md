@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-24
 decision-makers:
   - marc-gavanier
 ---
@@ -37,7 +37,7 @@ Chosen option: « Native dialogs and popovers, design tokens, a font served by t
 
 ### Native dialogs and popovers
 
-Modal windows are native modal dialogs, opened and closed by invoker commands; menus are native popovers. The browser traps the focus, makes the page inert, closes on Escape and places them in the top layer. A sheet that keeps the map in use is not modal.
+Modal windows are native modal dialogs, opened and closed by invoker commands; menus are native popovers. The browser traps the focus, makes the page inert, closes on Escape and places them in the top layer. The menu of a long press is the exception: it opens while the finger is still down, which the browser would take for a press outside, so the app closes it. A sheet that keeps the map in use is not modal.
 
 ### Design tokens as CSS custom properties
 
@@ -102,3 +102,4 @@ Gestures, zoom and spheres ready to use. A dependency and its weight for gesture
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-12-24, oertio: the menu of a long press closed by the app.

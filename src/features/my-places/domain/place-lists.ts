@@ -70,11 +70,16 @@ const metresBetween = (from: Coordinates, to: Coordinates): number => {
   return EARTH_RADIUS_IN_METRES * Math.hypot(eastward, northward);
 };
 
+const isSpotShared = (one: SavedPlace, other: SavedPlace): boolean =>
+  metresBetween(one.coordinates, other.coordinates) < SAME_SPOT_IN_METRES;
+
 const isSamePlace =
   (place: SavedPlace) =>
   (other: SavedPlace): boolean =>
-    other.id === place.id ||
-    (folded(other.name) === folded(place.name) && metresBetween(other.coordinates, place.coordinates) < SAME_SPOT_IN_METRES);
+    other.id === place.id || (folded(other.name) === folded(place.name) && isSpotShared(other, place));
+
+const eachOnce = <One extends Pick<SavedPlace, 'id'>>(all: readonly One[]): readonly One[] =>
+  [...Map.groupBy(all, ({ id }) => id).values()].flatMap((same) => same.slice(0, 1));
 
 const holds =
   (place: SavedPlace) =>
@@ -106,12 +111,14 @@ const isNamed =
 
 export {
   type Coordinates,
+  eachOnce,
   FAVOURITES,
   FIRST_LISTS,
   folded,
   holds,
   isNamed,
   isSamePlace,
+  isSpotShared,
   LIST_COLOURS,
   LIST_ICONS,
   LIST_PREFIX,

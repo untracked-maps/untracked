@@ -1,13 +1,13 @@
 import { combineLatest, map, type Observable } from 'rxjs';
 import {
   FAVOURITES,
-  isSamePlace,
   type ListIcon,
   type PlaceList,
   type PlaceLists,
   type SavedPlace,
   type SharedList
 } from '../../../domain/place-lists';
+import { heldIn, samePlacesOnce } from '../../../domain/same-places';
 
 type MyPlace = SavedPlace & {
   readonly listId: string;
@@ -33,20 +33,14 @@ const byPrecedence = (one: PlaceList, other: PlaceList): number => precedenceOf(
 const placesIn = ({ id, icon, colour, places }: PlaceList): readonly MyPlace[] =>
   places.map((place) => ({ ...place, listId: id, icon, colour }));
 
-const isFirstOf = (place: MyPlace, index: number, all: readonly MyPlace[]): boolean =>
-  all.findIndex(isSamePlace(place)) === index;
-
 const isOnMap = ({ hidden }: PlaceList): boolean => hidden !== true;
 
-const everyPlaceIn = (lists: PlaceLists): readonly MyPlace[] =>
-  lists.toSorted(byPrecedence).flatMap(placesIn).filter(isFirstOf);
+const everyPlaceIn = (lists: PlaceLists): readonly MyPlace[] => samePlacesOnce(lists.toSorted(byPrecedence).flatMap(placesIn));
 
 const myPlacesIn = (lists: PlaceLists): readonly MyPlace[] => everyPlaceIn(lists.filter(isOnMap));
 
-const isListed =
-  (listed: readonly SavedPlace[] | undefined) =>
-  (place: MyPlace): boolean =>
-    listed === undefined || listed.some(isSamePlace(place));
+const listedAmong = (places: readonly MyPlace[], listed: readonly SavedPlace[] | undefined): readonly MyPlace[] =>
+  listed === undefined ? places : places.filter(heldIn(listed));
 
 const receivedIn = (list: SharedList | undefined): readonly MyPlace[] =>
   list === undefined ? [] : placesIn({ ...list, id: RECEIVED });
@@ -54,7 +48,7 @@ const receivedIn = (list: SharedList | undefined): readonly MyPlace[] =>
 const showMyPlaces = ({ lists, shown, listed, received }: ShowMyPlacesInputs): Observable<readonly MyPlace[]> =>
   combineLatest([lists, shown, listed, received]).pipe(
     map(([all, isShown, inCategory, list]) =>
-      [...receivedIn(list), ...(isShown ? myPlacesIn(all).filter(isListed(inCategory)) : [])].filter(isFirstOf)
+      samePlacesOnce([...receivedIn(list), ...(isShown ? listedAmong(myPlacesIn(all), inCategory) : [])])
     )
   );
 

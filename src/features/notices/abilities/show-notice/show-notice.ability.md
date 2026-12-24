@@ -41,6 +41,15 @@
 - And the visitor takes the action of the notice
 - Then the visitor reads no notice
 
+## Rule: A notice goes away once its action would no longer do what it says
+
+### Scenario: What would be taken back has changed since
+
+- Given the app tells "Recent places cleared", with the action "Undo"
+- When 1 seconds pass
+- And the action of the notice becomes outdated
+- Then the visitor reads no notice
+
 ## Rule: A new notice replaces the one shown, and its time starts over
 
 ### Scenario: Something else happens while a notice shows

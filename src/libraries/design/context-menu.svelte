@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { filter, fromEvent, merge } from 'rxjs';
   import type { Snippet } from 'svelte';
   import type { Closable } from './closable';
   import type { menuPlace } from './menu-place';
@@ -32,7 +33,10 @@
     menu.showPopover();
     placed(menu);
     menu.querySelector('button')?.focus();
-    const subscription = closable.closings.subscribe(() => menu.hidePopover());
+    const pressesOutside = fromEvent(document, 'pointerdown', { capture: true }).pipe(
+      filter((press) => !press.composedPath().includes(menu))
+    );
+    const subscription = merge(closable.closings, pressesOutside).subscribe(() => menu.hidePopover());
     return (): void => subscription.unsubscribe();
   };
 
@@ -44,13 +48,20 @@
     }
   };
 
+  const keyed = (event: KeyboardEvent & { readonly currentTarget: HTMLDialogElement }): void => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      event.currentTarget.hidePopover();
+    }
+  };
+
   const chosen: Chosen = (choice) => (event) => {
     choice();
     event.currentTarget.closest('dialog')?.hidePopover();
   };
 </script>
 
-<dialog popover="auto" aria-label={label} ontoggle={toggled} {@attach shown}>
+<dialog popover="manual" aria-label={label} onbeforetoggle={toggled} onkeydown={keyed} {@attach shown}>
   {@render children(chosen)}
 </dialog>
 

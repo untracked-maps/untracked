@@ -71,6 +71,23 @@
 - When the visitor undoes the last change
 - Then the list "Favoris" holds "Grand Palais"
 
+### Scenario: Leaving one of its lists leaves nothing to undo
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- When the visitor makes the list "Restos du dimanche" for "Grand Palais"
+- And the visitor touches the list "Favoris" for "Grand Palais"
+- And the visitor undoes the last change
+- Then the list "Favoris" holds no place
+- And the list "Restos du dimanche" holds "Grand Palais"
+
+### Scenario: A change that does nothing leaves the one before to undo
+
+- Given no saved place on this device
+- When the visitor makes the list "Musées" for "Louvre"
+- And the visitor makes the list "Musées" for "Louvre"
+- And the visitor undoes the last change
+- Then the lists are "Favoris"
+
 ## Rule: A new list takes the place at once
 
 ### Scenario: The visitor makes a new list

@@ -113,6 +113,13 @@ describe('the lists kept by another version', () => {
   });
 });
 
+describe('the saved places kept with a place given twice', () => {
+  it('keep once a place given twice, and every other place', async () => {
+    const louvre = { ...PALAIS, id: 'louvre', name: 'Louvre' };
+    expect(await placesRead([PALAIS, louvre, { ...PALAIS, name: 'Palais' }])).toStrictEqual([PALAIS, louvre]);
+  });
+});
+
 describe('the saved places kept by another version', () => {
   it('read places that are not a list as none', async () => {
     expect(await placesRead('node/1')).toStrictEqual([]);

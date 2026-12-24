@@ -81,6 +81,16 @@ describe('reading the link of a list', () => {
   });
 });
 
+describe('a link of a list that gives a place twice', () => {
+  it('is read with the place once', async () => {
+    const orsay = { ...PLACE, identifier: 'paris-0002' };
+    expect((await read(await linkOfJson({ ...LIST, itemListElement: [PLACE, orsay, PLACE] })))?.places).toStrictEqual([
+      { id: 'paris-0001' },
+      { id: 'paris-0002' }
+    ]);
+  });
+});
+
 describe('a link of a list with padding', () => {
   it('is read', async () => {
     expect((await read(await linkOfJson({ ...LIST, name: 'Musées ????>>>>' })))?.name).toBe('Musées ????>>>>');

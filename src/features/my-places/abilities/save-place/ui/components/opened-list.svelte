@@ -17,6 +17,7 @@
     readonly lists: readonly ListInUse[];
     readonly position: Observable<Coordinates | undefined>;
     readonly views: Observable<{ readonly center: Coordinates }>;
+    readonly typeOf: (kind: string | undefined) => string | undefined;
     readonly onEdit: (edit: ListEdit) => void;
     readonly onOpenPlace: (place: SavedPlace) => void;
     readonly onFrame: (places: readonly [Coordinates, ...Coordinates[]]) => void;
@@ -26,7 +27,8 @@
     readonly onAdd?: (() => void) | undefined;
   };
 
-  const { list, lists, position, views, onEdit, onOpenPlace, onFrame, onBack, onRaised, onShare, onAdd }: Props = $props();
+  const { list, lists, position, views, typeOf, onEdit, onOpenPlace, onFrame, onBack, onRaised, onShare, onAdd }: Props =
+    $props();
 
   const uid = $props.id();
 
@@ -94,8 +96,8 @@
         <li>
           <button type="button" class="place" onclick={(): void => onOpenPlace(place)}>
             <span class="name">{place.name}</span>
-            {#if place.kind !== undefined}
-              <span class="kind">{place.kind}</span>
+            {#if typeOf(place.kind) !== undefined}
+              <span class="kind">{typeOf(place.kind)}</span>
             {/if}
           </button>
         </li>

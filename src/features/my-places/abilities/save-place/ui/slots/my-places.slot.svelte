@@ -38,6 +38,7 @@
     readonly onClose: () => void;
     readonly position: Observable<Coordinates | undefined>;
     readonly views: Observable<{ readonly center: Coordinates }>;
+    readonly typeOf: (kind: string | undefined) => string | undefined;
     readonly onOpenPlace: (place: SavedPlace) => void;
     readonly onFrame: (places: Framed) => void;
     readonly covered?: boolean;
@@ -74,6 +75,7 @@
     onClose,
     position,
     views,
+    typeOf,
     onOpenPlace,
     onFrame,
     covered = false,
@@ -222,6 +224,7 @@
               lists={shownLists}
               {position}
               {views}
+              {typeOf}
               {onEdit}
               {onOpenPlace}
               {onFrame}

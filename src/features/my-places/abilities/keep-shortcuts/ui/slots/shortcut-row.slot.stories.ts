@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { NEVER, of, Subject } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { page } from 'vitest/browser';
 import type { SavedPlace } from '../../../../domain/place-lists';
 import type { OwnShortcut, Shortcuts } from '../../../../domain/shortcuts';
 import type { ShortcutEdit } from '../../domain/keep-shortcuts';
@@ -263,6 +264,28 @@ export const OpensNoPlaceOnTheClickOfOneLongPress: Story = {
     await pause(600);
     foot.click();
     expect(heldThenReleased.told).toEqual(['vibrated 10 ms']);
+  }
+};
+
+export const KeepsTheMenuOnceTheLongPressIsReleased: Story = {
+  play: async ({ canvas }) => {
+    await page.elementLocator(await canvas.findByRole('button', FOOT_BUTTON)).click({ delay: 700 });
+    await pause(200);
+    await expect(within(document.body).getByRole('dialog', { name: 'Shortcut “Foot”' })).toBeVisible();
+  }
+};
+
+const heldThenClosed = recorded();
+
+export const OpensThePlaceOnTheFirstTouchAfterOneLongPressWithoutClick: Story = {
+  args: heldThenClosed.args,
+  play: async ({ canvas }) => {
+    const foot = await canvas.findByRole('button', FOOT_BUTTON);
+    foot.dispatchEvent(pointerDown());
+    await pause(600);
+    foot.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }));
+    await page.elementLocator(foot).click();
+    expect(heldThenClosed.told.at(-1)).toEqual(PALAIS);
   }
 };
 

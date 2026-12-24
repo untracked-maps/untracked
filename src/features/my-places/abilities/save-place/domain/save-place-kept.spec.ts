@@ -143,3 +143,32 @@ describe('a saved place', () => {
     expect(savedAs({ ...PALAIS, address: district })).toStrictEqual([{ ...PALAIS, address: PARIS_8 }]);
   });
 });
+
+const UNDO: ListEdit = { kind: 'undone' };
+
+const SAVE_IN_SUNDAY: ListEdit = { ...SAVE, list: 'list-4' };
+
+const undoableAfter = (stored: PlaceLists, ...edits: readonly ListEdit[]): true | undefined =>
+  shownIn({ stored: of(stored), edits: of(...edits) }).at(-1)?.undoable;
+
+describe('a change', () => {
+  it('can be undone', () => {
+    expect(undoableAfter([], SAVE)).toBe(true);
+  });
+
+  it('can be undone no more once undone', () => {
+    expect(undoableAfter([], SAVE, UNDO)).toBeUndefined();
+  });
+
+  it('is told no more once undone', () => {
+    expect(Object.keys(shownIn({ stored: of([]), edits: of(SAVE, UNDO) }).at(-1) ?? {})).toStrictEqual(['lists', 'inUse']);
+  });
+
+  it('can be undone no more once the place left another list without a word', () => {
+    expect(undoableAfter([{ ...FAVOURITES, places: [PALAIS] }, SUNDAY], SAVE_IN_SUNDAY, SAVE)).toBeUndefined();
+  });
+
+  it('can still be undone after another that did nothing', () => {
+    expect(listsIn({ edits: of(SAVE, SAVE_IN_SUNDAY, UNDO) })).toStrictEqual([FAVOURITES]);
+  });
+});

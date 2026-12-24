@@ -1,4 +1,5 @@
-import { type Coordinates, folded, isSamePlace, type SavedPlace } from '../../../domain/place-lists';
+import { type Coordinates, folded, type SavedPlace } from '../../../domain/place-lists';
+import { samePlacesOnce } from '../../../domain/same-places';
 
 type GooglePlace =
   | { readonly name: string; readonly coordinates?: Coordinates; readonly noted?: true }
@@ -33,11 +34,8 @@ const placedIn =
       : { kind: 'found', place: atPosition(place.name, place.coordinates) };
   };
 
-const isFirst = (place: SavedPlace, index: number, places: readonly SavedPlace[]): boolean =>
-  places.findIndex(isSamePlace(place)) === index;
-
 const foundIn = (placed: readonly Placed[]): readonly SavedPlace[] =>
-  placed.flatMap((one) => (one.kind === 'found' ? [one.place] : [])).filter(isFirst);
+  samePlacesOnce(placed.flatMap((one) => (one.kind === 'found' ? [one.place] : [])));
 
 const notFoundIn = (placed: readonly Placed[]): readonly string[] =>
   placed.flatMap((one) => (one.kind === 'not found' ? [one.name] : []));

@@ -1,4 +1,5 @@
-import { holds, isNamed, type PlaceList, type PlaceLists, type SharedList, savedOf } from '../../../domain/place-lists';
+import { isNamed, type PlaceList, type PlaceLists, type SharedList, savedOf } from '../../../domain/place-lists';
+import { heldIn } from '../../../domain/same-places';
 import { changedList, nameOf } from './list-changes';
 import { newList } from './list-savings';
 import { nextUseIn } from './lists-in-use';
@@ -24,7 +25,8 @@ const apartName = (name: string, sharedName: Receiving['sharedName']): string =>
 };
 
 const withPlaces = (lists: PlaceLists, list: PlaceList, shared: SharedList, today: string): PlaceList => {
-  const missing = shared.places.filter((place) => !holds(place)(list)).map(savedOf);
+  const isHeld = heldIn(list.places);
+  const missing = shared.places.filter((place) => !isHeld(place)).map(savedOf);
   return { ...list, places: [...missing, ...list.places], used: nextUseIn(lists), addedOn: today };
 };
 
