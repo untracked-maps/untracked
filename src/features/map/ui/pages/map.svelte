@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
+  import NoticePlace from '../components/notice-place.svelte';
 
   type Props = {
     readonly search: Snippet;
@@ -54,9 +55,7 @@
   <div class="kinds" data-notice-under>
     {@render kinds()}
   </div>
-  <div class="notice">
-    {@render notice()}
-  </div>
+  <NoticePlace>{@render notice()}</NoticePlace>
   {@render placeSheet()}
   {@render spotSheet()}
   {@render districtSheet()}
@@ -137,13 +136,6 @@
     margin-block-start: calc(var(--control-size) + var(--space-3));
   }
 
-  .notice {
-    z-index: 4;
-    justify-self: center;
-    inline-size: min(26.25rem, 100%);
-    margin-block-start: calc(var(--space-2) - var(--space-3));
-  }
-
   .afloat {
     z-index: 3;
     display: grid;
@@ -215,17 +207,6 @@
       margin-block-start: var(--space-1);
     }
 
-    .top > .notice {
-      grid-area: 2 / 1 / auto / -1;
-      justify-self: start;
-      inline-size: min(26.25rem, 100% - 3.75rem);
-    }
-
-    :global(main:has([data-sheet-open])) .notice {
-      grid-column: 2;
-      margin-inline-start: var(--space-1);
-    }
-
     .afloat {
       grid-template: "credit welcome controls" minmax(0, 1fr) / minmax(8.5rem, 1fr) auto auto;
     }
@@ -252,15 +233,6 @@
     :global(:has(> main [data-list-open])):has(.afloat) {
       --floats: hidden;
     }
-
-    :global(main:has([data-sheet-at-top])) .notice {
-      position: fixed;
-      inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto
-        max(var(--edge), env(safe-area-inset-left));
-      inline-size: auto;
-      max-inline-size: 26.25rem;
-      margin-inline: auto;
-    }
   }
 
   @media (height < 27rem) and (hover: hover) and (pointer: fine) {
@@ -283,14 +255,5 @@
     .controls > :global(button:first-child ~ *) {
       grid-column: 2;
     }
-  }
-
-  :global(main:has([data-guiding])) .notice {
-    position: fixed;
-    inset: auto max(var(--edge), env(safe-area-inset-right)) calc(var(--lift) * 1px + var(--space-3))
-      max(var(--edge), env(safe-area-inset-left));
-    inline-size: auto;
-    max-inline-size: 26.25rem;
-    margin-inline: auto;
   }
 </style>
