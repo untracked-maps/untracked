@@ -162,13 +162,26 @@ describe('restoring a backup', () => {
 describe('restoring places the app may still know', () => {
   it('gives back a place as the app knows it today', async () => {
     const renamed = { ...ORSAY, name: "Musée d'Orsay" };
-    expect(await restored({ knownPlaces: () => of([renamed]) })).toStrictEqual({
+    expect(await restored({ knownPlaces: () => of([{ ...ORSAY, id: 'paris-0004', name: 'Rodin' }, renamed]) })).toStrictEqual({
       ...RESTORED,
       transfer: {
         lists: [{ name: 'Favoris', icon: 'heart', colour: '#D63A7A', places: [renamed], favourites: true }],
         shortcuts: { own: [] }
       }
     });
+  });
+
+  it('refuses a backup that names places by identifiers when those of the app cannot be loaded', async () => {
+    const link: TransferLink = {
+      lists: [{ name: 'Musées', icon: 'star', colour: '#E0862F', places: [ORSAY, { id: 'W1' }] }],
+      own: []
+    };
+    expect(
+      await restored({
+        knownPlaces: () => throwError(() => new Error('Offline.')),
+        opened: new Map([['file', { kind: 'plain', backup: { ...BACKUP, link } }]])
+      })
+    ).toStrictEqual({ kind: 'not a backup' });
   });
 
   it('gives back the places of the file when those of the app cannot be loaded', async () => {
