@@ -110,12 +110,15 @@ const matchOf = (words: readonly string[]): Match | undefined =>
   phraseMatch(words.slice(0, TWO_WORDS).join(' '), TWO_WORDS) ??
   phraseMatch(String(words[0]), ONE_WORD);
 
-const leadMatchOf = (words: readonly string[]): Match | undefined => {
+const leadMatchOf = (words: readonly string[], kept: (word: string) => boolean): Match | undefined => {
+  if (kept(String(words[0]))) {
+    return undefined;
+  }
   const match = matchOf(words);
   if (match !== undefined || !LEADING.has(String(words[0]))) {
     return match;
   }
-  const led = leadMatchOf(words.slice(1));
+  const led = leadMatchOf(words.slice(1), kept);
   return led === undefined ? undefined : { ...led, size: led.size + 1 };
 };
 
@@ -130,10 +133,9 @@ const typedOf = (words: readonly string[], kept: (word: string) => boolean, type
   if (words.length === 0) {
     return typed;
   }
-  const first = String(words[0]);
-  const match = kept(first) ? undefined : leadMatchOf(words);
+  const match = leadMatchOf(words, kept);
   return match === undefined
-    ? typedOf(words.slice(1), kept, { ...typed, rest: [...typed.rest, first] })
+    ? typedOf(words.slice(1), kept, { ...typed, rest: [...typed.rest, String(words[0])] })
     : typedOf(words.slice(match.size), kept, withPiece(typed, match.piece));
 };
 

@@ -79,6 +79,14 @@ describe('a criterion typed in English', () => {
     expect(categoryNamedIn('bar avec une terrasse', [])?.criteria).toEqual(['terrace']);
   });
 
+  it.each([
+    ['a takeaway', 'fast-food'],
+    ['the takeaway', 'fast-food'],
+    ['la nuit', 'nightclubs']
+  ])('leaves « %s » to its category, « %s »', (asked, category) => {
+    expect(categoryNamedIn(asked, [])).toEqual({ category });
+  });
+
   it('leaves « takeaway » alone to the fast food', () => {
     expect(categoryNamedIn('takeaway', [])).toEqual({ category: 'fast-food' });
   });
