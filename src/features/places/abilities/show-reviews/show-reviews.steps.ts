@@ -50,6 +50,14 @@ Given(
   }
 );
 
+Given("the visitor's review holds the photos", function theVisitorsReviewHolds(this: ReviewsWorld, table: DataTable) {
+  const yours = this.reviewed?.yours;
+  this.reviewed =
+    this.reviewed === undefined || yours === undefined
+      ? undefined
+      : { ...this.reviewed, yours: { ...yours, image: table.raw().flat() } };
+});
+
 Given(/^the visitor is (?<metres>\d+) m away$/u, function theVisitorIsAway(this: ReviewsWorld, metres: string) {
   this.position = { ...PLACE.coordinates, latitude: PLACE.coordinates.latitude + Number(metres) / METRES_PER_DEGREE };
 });
@@ -103,6 +111,10 @@ Then('its reviews are rated', function itsReviewsAreRated(this: ReviewsWorld, ta
 
 Then(/^the visitor's review is rated (?<rating>\d)$/u, function theVisitorsReviewIsRated(this: ReviewsWorld, rating: string) {
   assert.equal(ratedOf(this.view)?.yours?.rating, Number(rating));
+});
+
+Then("the visitor's review shows the photos", function theVisitorsReviewShows(this: ReviewsWorld, table: DataTable) {
+  assert.deepEqual(ratedOf(this.view)?.yours?.photos, table.raw().flat());
 });
 
 Then('it shows no review', function itShowsNoReview(this: ReviewsWorld) {

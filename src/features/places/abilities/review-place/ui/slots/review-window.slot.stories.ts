@@ -43,9 +43,9 @@ const opened = (canvasElement: HTMLElement, rating?: number): Promise<HTMLElemen
 
 const button = (name: string): HTMLElement => screen.getByRole('button', { name });
 
-const photoOf = (type: string): Promise<File> => {
+const photoOf = (type: string, width = 40): Promise<File> => {
   const canvas = document.createElement('canvas');
-  canvas.width = 40;
+  canvas.width = width;
   canvas.height = 30;
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(new File([blob ?? ''], 'photo.png', { type })), type);
@@ -356,6 +356,18 @@ export const AddsPhoto: Story = {
     await opened(canvasElement, 4);
     chosen([await photoOf('image/png')]);
     await expect(await screen.findByRole('img', { name: 'Your photo 1' })).toBeVisible();
+  }
+};
+
+export const AddsTheSamePhotoOnce: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement, 4);
+    chosen([await photoOf('image/png')]);
+    const [first] = await screen.findAllByRole('img', { name: 'Your photo 1' });
+    chosen([await photoOf('image/png')]);
+    chosen([await photoOf('image/png', 20)]);
+    const second = await screen.findByRole('img', { name: 'Your photo 2' });
+    expect(second.getAttribute('src')).not.toBe(first?.getAttribute('src'));
   }
 };
 

@@ -87,6 +87,9 @@ describe('a published review', () => {
   it('holds four photos at most', async () => {
     expect((await keptOf({ photos: ['1', '2', '3', '4', '5'] }))?.image).toEqual(['1', '2', '3', '4']);
   });
+  it('holds a photo added twice once, and still four photos', async () => {
+    expect((await keptOf({ photos: ['1', '1', '2', '3', '4'] }))?.image).toEqual(['1', '2', '3', '4']);
+  });
   it('keeps a nickname of 40 characters whole', async () => {
     expect((await keptOf({ author: 'c'.repeat(40) }))?.author?.name).toBe('c'.repeat(40));
   });

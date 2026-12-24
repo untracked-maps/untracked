@@ -142,7 +142,9 @@
   const added = async (file: File): Promise<void> => {
     const photo = await reduce(file);
     refused.next(photo === undefined);
-    changed({ photos: [...draft.value.photos, ...(photo === undefined ? [] : [photo])].slice(0, MOST_PHOTOS) });
+    changed({
+      photos: [...new Set([...draft.value.photos, ...(photo === undefined ? [] : [photo])])].slice(0, MOST_PHOTOS)
+    });
   };
 
   const isDone = (state: Reviewing): boolean => asked.value && (state.status === 'published' || state.status === 'removed');

@@ -82,12 +82,13 @@ const written = (text: string, longest: number): string => text.trim().slice(0, 
 const reviewOf = ({ rating, text, author, photos }: Draft, today: string): Review => {
   const body = written(text, LONGEST_TEXT);
   const name = written(author, LONGEST_NICKNAME);
+  const image = [...new Set(photos)].slice(0, MOST_PHOTOS);
   return {
     reviewRating: { ratingValue: rating },
     datePublished: today,
     ...(body === '' ? {} : { reviewBody: body }),
     ...(name === '' ? {} : { author: { name } }),
-    ...(photos.length === 0 ? {} : { image: photos.slice(0, MOST_PHOTOS) })
+    ...(image.length === 0 ? {} : { image })
   };
 };
 
