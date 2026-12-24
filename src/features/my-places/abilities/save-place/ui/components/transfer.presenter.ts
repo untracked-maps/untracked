@@ -1,6 +1,6 @@
 import { m } from '#i18n/messages';
 import { getLocale } from '#i18n/runtime';
-import { isSamePlace, type SavedPlace } from '../../../../domain/place-lists';
+import { samePlacesOnce } from '../../../../domain/same-places';
 import type { Transfer, TransferredList } from '../../../../domain/transfer';
 
 type TransferSent = {
@@ -28,10 +28,7 @@ const isCoded = (link: string): boolean => link.length <= LONGEST_CODED_LINK;
 
 const isOne = (count: number): boolean => new Intl.PluralRules(getLocale()).select(count) === 'one';
 
-const isFirst = (place: SavedPlace, index: number, places: readonly SavedPlace[]): boolean =>
-  places.findIndex(isSamePlace(place)) === index;
-
-const placesIn = (lists: readonly TransferredList[]): number => lists.flatMap(({ places }) => places).filter(isFirst).length;
+const placesIn = (lists: readonly TransferredList[]): number => samePlacesOnce(lists.flatMap(({ places }) => places)).length;
 
 const transferHolds = (lists: readonly TransferredList[]): string => {
   const places = placesIn(lists);

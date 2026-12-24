@@ -1,14 +1,5 @@
-import {
-  FAVOURITES,
-  holds,
-  isNamed,
-  isSamePlace,
-  listsHolding,
-  type PlaceList,
-  type PlaceLists,
-  type SavedPlace,
-  savedOf
-} from '../../../domain/place-lists';
+import { FAVOURITES, isNamed, type PlaceList, type PlaceLists, type SavedPlace, savedOf } from '../../../domain/place-lists';
+import { heldIn, samePlacesOnce } from '../../../domain/same-places';
 import type { TransferredList } from '../../../domain/transfer';
 import { changedList, nameOf } from './list-changes';
 import { newList } from './list-savings';
@@ -44,18 +35,17 @@ const joined =
       const made = { ...newList(lists, nameOf(sent.name)), icon: sent.icon, colour: sent.colour };
       return [...lists, filled(lists, made, sent.places, today)];
     }
-    const missing = sent.places.filter((place) => !holds(place)(target));
+    const isHeld = heldIn(target.places);
+    const missing = sent.places.filter((place) => !isHeld(place));
     return missing.length === 0 ? lists : changedList(lists, filled(lists, target, missing, today));
   };
 
-const isFirst = (place: SavedPlace, index: number, places: readonly SavedPlace[]): boolean =>
-  places.findIndex(isSamePlace(place)) === index;
+const placesOf = (lists: readonly Pick<PlaceList, 'places'>[]): readonly SavedPlace[] => lists.flatMap(({ places }) => places);
 
-const newPlacesIn = (lists: PlaceLists, sent: readonly TransferredList[]): number =>
-  sent
-    .flatMap(({ places }) => places)
-    .filter((place) => listsHolding(lists, place).length === 0)
-    .filter(isFirst).length;
+const newPlacesIn = (lists: PlaceLists, sent: readonly TransferredList[]): number => {
+  const isHeld = heldIn(placesOf(lists));
+  return samePlacesOnce(placesOf(sent).filter((place) => !isHeld(place))).length;
+};
 
 const transferred = (
   lists: PlaceLists,
