@@ -27,7 +27,7 @@ const reader = (readable: boolean): HoursReader => ({
 
 const KNOWN: HoursView = { status: 'known', week: [], now: { state: 'open' } };
 
-const A_MINUTE_LATER: HoursView = { status: 'known', week: [], now: { state: 'closed' } };
+const CLOSED: HoursView = { status: 'known', week: [], now: { state: 'closed' } };
 
 const viewsOf = (
   place: HoursPlace | undefined,
@@ -83,7 +83,7 @@ describe('keeping the opening hours up to date', () => {
       const time = cold('a-b-c', { a: START, b: START + MINUTE / 2, c: START + MINUTE });
       expectObservable(
         showOpeningHours({ loadHoursReader: () => of(reader(true)) })({ opened: cold('p', { p: SHOP }), time })
-      ).toBe('(nk)m', { n: { status: 'none' }, k: KNOWN, m: A_MINUTE_LATER });
+      ).toBe('(nk)m', { n: { status: 'none' }, k: KNOWN, m: CLOSED });
     });
   });
 
@@ -117,6 +117,22 @@ describe('keeping the opening hours up to date', () => {
           time: cold('a', { a: START })
         })
       ).toBe('(nk)u', { n: { status: 'none' }, k: KNOWN, u: { status: 'unknown' } });
+    });
+  });
+
+  it('follows another place with the same hours in another time zone', () => {
+    scheduler().run(({ cold, expectObservable }: Run) => {
+      const openInParis: HoursReader = {
+        ...reader(true),
+        statusAt: ({ timeZone }) => ({ state: timeZone === WHERE.timeZone ? 'open' : 'closed' })
+      };
+      const abroad: HoursPlace = { ...SHOP, id: 'abroad', where: { ...WHERE, timeZone: 'America/Cayenne' } };
+      expectObservable(
+        showOpeningHours({ loadHoursReader: () => of(openInParis) })({
+          opened: cold('p---q', { p: SHOP, q: abroad }),
+          time: cold('a', { a: START })
+        })
+      ).toBe('(nk)c', { n: { status: 'none' }, k: KNOWN, c: CLOSED });
     });
   });
 
