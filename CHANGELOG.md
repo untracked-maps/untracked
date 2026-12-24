@@ -1,3 +1,9 @@
+## [1.108.12](https://github.com/untracked-maps/untracked/compare/v1.108.11...v1.108.12) (2026-12-24)
+
+### Bug Fixes
+
+* keep the guidance readable and the map in the right direction ([#629](https://github.com/untracked-maps/untracked/issues/629)) ([5be12f7](https://github.com/untracked-maps/untracked/commit/5be12f785ab7a223ad7874e54335ebbdbab598a4)), closes [#571](https://github.com/untracked-maps/untracked/issues/571) [#572](https://github.com/untracked-maps/untracked/issues/572) [#573](https://github.com/untracked-maps/untracked/issues/573) [#574](https://github.com/untracked-maps/untracked/issues/574) [#576](https://github.com/untracked-maps/untracked/issues/576) [#575](https://github.com/untracked-maps/untracked/issues/575) [#602](https://github.com/untracked-maps/untracked/issues/602)
+
 ## [1.108.11](https://github.com/untracked-maps/untracked/compare/v1.108.10...v1.108.11) (2026-12-24)
 
 ### Bug Fixes
