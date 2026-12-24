@@ -509,6 +509,7 @@ export const SaysTheCopyIsDone: Story = {
     await editedHours(canvasElement, userEvent);
     await userEvent.click(button('Copy onto the open days'));
     await expect(button('Copied ✓')).toBeVisible();
+    await waitFor(() => expect(button('Copy onto the open days')).toBeVisible(), { timeout: 4000 });
   }
 };
 
