@@ -15,6 +15,8 @@ const MONDAY = new Date('2026-01-05T00:00');
 
 const COUNTRY_CODE = 'country_code';
 
+const ANYWHERE = { lat: 0, lon: 0 };
+
 const PUBLIC_HOLIDAYS = /\bPH\b/u;
 
 const UNREADABLE: ReadWeek = { week: EMPTY_WEEK, holidays: false, readable: false };
@@ -41,7 +43,10 @@ const dayOf = (intervals: readonly Interval[], start: Date): Day => {
 
 const attempted = (value: string, country: string | undefined): OpeningHours | undefined => {
   try {
-    return new OpeningHours(value, country === undefined ? undefined : { address: { [COUNTRY_CODE]: country.toLowerCase() } });
+    return new OpeningHours(
+      value,
+      country === undefined ? undefined : { ...ANYWHERE, address: { [COUNTRY_CODE]: country.toLowerCase(), state: '' } }
+    );
   } catch {
     return undefined;
   }

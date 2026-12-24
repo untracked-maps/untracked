@@ -130,6 +130,12 @@
 - When the visitor opens it at "2026-05-08T11:00+02:00"
 - Then it is "closed" until "monday" at "9:00"
 
+### Scenario: Closed on New Year's Day in France
+
+- Given a place in Paris with the opening hours "Mo-Fr 09:00-18:00; PH off"
+- When the visitor opens it at "2027-01-01T11:00+01:00"
+- Then it is "closed" until "monday" at "9:00"
+
 ### Scenario: The time of the place counts, not the time of the device
 
 - Given a place in Los Angeles with the opening hours "Mo-Fr 09:00-19:00"
