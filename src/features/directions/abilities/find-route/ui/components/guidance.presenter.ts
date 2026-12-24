@@ -175,4 +175,4 @@ const guidanceViewOf = (directions: Directions, words: GuidanceWords, clock: Clo
     ? viewOf({ ...directions.guidance, trip: directions.trip, mode: directions.mode }, words, clock)
     : undefined;
 
-export { type Follow, type GuidanceWords, guidanceViewOf, NOW_UNDER_METRES, type Sign, shownOf, wordedOf };
+export { type Follow, type GuidanceView, type GuidanceWords, guidanceViewOf, NOW_UNDER_METRES, type Sign, shownOf, wordedOf };
