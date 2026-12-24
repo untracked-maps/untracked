@@ -74,6 +74,20 @@
   | saturday | closed |
   | sunday | closed |
 
+## Rule: New opening hours of the open place replace the former
+
+### Scenario: The visitor corrects the opening hours
+
+- Given a place in Paris with the opening hours "Mo-Sa 10:00-19:00"
+- When the visitor opens it at "2026-11-24T08:00+01:00", then its opening hours become "Mo-Sa 06:00-22:00"
+- Then it is "open" until "today" at "22:00"
+
+### Scenario: The visitor adds the opening hours that were missing
+
+- Given a place of kind "bakery" in Paris without opening hours
+- When the visitor opens it at "2026-11-24T08:00+01:00", then its opening hours become "Mo-Sa 06:00-22:00"
+- Then it is "open" until "today" at "22:00"
+
 ## Rule: The state of a place now is told with the moment it changes
 
 ### Scenario: Open, closing later today

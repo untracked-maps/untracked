@@ -98,6 +98,17 @@ describe('keeping the opening hours up to date', () => {
     });
   });
 
+  it('follows new opening hours of the same place', () => {
+    scheduler().run(({ cold, expectObservable }: Run) => {
+      expectObservable(
+        showOpeningHours({ loadHoursReader: () => of(reader(true)) })({
+          opened: cold('p---q', { p: { id: 'shop', kind: 'bakery', where: WHERE }, q: SHOP }),
+          time: cold('a', { a: START })
+        })
+      ).toBe('(nu)k', { n: { status: 'none' }, u: { status: 'unknown' }, k: KNOWN });
+    });
+  });
+
   it('follows another place opened', () => {
     scheduler().run(({ cold, expectObservable }: Run) => {
       expectObservable(

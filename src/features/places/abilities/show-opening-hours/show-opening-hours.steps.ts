@@ -98,14 +98,24 @@ Given(
   }
 );
 
-When('the visitor opens it at {string}', async function theVisitorOpensItAt(this: HoursWorld, moment: string) {
-  this.view = await lastValueFrom(
+const lastViewOf = (moment: string, ...opened: readonly HoursPlace[]): Promise<HoursView> =>
+  lastValueFrom(
     showOpeningHours({ loadHoursReader: () => of({ readOpeningHours, statusAt, statusLater, weekAt }) })({
-      opened: of(this.place),
+      opened: of(...opened),
       time: of(Date.parse(moment))
     })
   );
+
+When('the visitor opens it at {string}', async function theVisitorOpensItAt(this: HoursWorld, moment: string) {
+  this.view = await lastViewOf(moment, this.place);
 });
+
+When(
+  'the visitor opens it at {string}, then its opening hours become {string}',
+  async function itsOpeningHoursBecome(this: HoursWorld, moment: string, openingHours: string) {
+    this.view = await lastViewOf(moment, this.place, { ...this.place, openingHours });
+  }
+);
 
 Then('its week is', function itsWeekIs(this: HoursWorld, table: DataTable) {
   assert.deepEqual(
