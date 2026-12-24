@@ -40,6 +40,13 @@ describe('a text shared to the app', () => {
     expect(receiving(SHORT, { kind: 'short' })).toEqual([{ kind: 'short' }]);
   });
 
+  it.each(['maps.app.goo.gl/AbCdEf123', ' GOO.GL/maps/AbCdEf123', 'maps.apple/p/AbCdEf123 '])(
+    'is a short link when it is written without its scheme: "%s"',
+    (text) => {
+      expect(receiving(text, { kind: 'short' })).toEqual([{ kind: 'short' }]);
+    }
+  );
+
   it('is searched for the name its link holds', () => {
     expect(receiving('Regardez https://maps.apple.com/?q=Flore', { kind: 'name', name: 'Flore' })).toEqual([
       { kind: 'searched', text: 'Flore' }

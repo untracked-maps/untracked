@@ -20,9 +20,9 @@ const reading = (
 ): ReturnType<ReturnType<typeof readMapLink>> =>
   readMapLink({ loadLinkFinder: () => of(find) })({ query, entered, received: entered });
 
-const linkIn = (text: string): unknown => {
+const linkIn = (text: string, find: FindLink = (): SharedLink => PIN): unknown => {
   const seen = new BehaviorSubject<unknown>(undefined);
-  reading(of(text), NEVER, () => PIN).link.subscribe(seen);
+  reading(of(text), NEVER, find).link.subscribe(seen);
   return seen.value;
 };
 
@@ -128,6 +128,18 @@ describe('two coordinates pasted alone', () => {
   );
 });
 
+describe('a short link pasted', () => {
+  const findsShort: FindLink = () => ({ kind: 'short' });
+
+  it('is the name written before it', () => {
+    expect(linkIn('Café de Flore https://maps.app.goo.gl/a', findsShort)).toEqual({ kind: 'name', name: 'Café de Flore' });
+  });
+
+  it('is short with no other word', () => {
+    expect(linkIn('https://maps.app.goo.gl/a', findsShort)).toEqual({ kind: 'short' });
+  });
+});
+
 describe('the link read once nobody looks', () => {
   it('stops reading the search', () => {
     const query = new Subject<string>();
@@ -158,6 +170,12 @@ describe('pressing Enter on a link', () => {
 
   it('does nothing with a short link', () => {
     expect(entered(LINK, () => ({ kind: 'short' }))).toEqual([{ kind: 'short' }]);
+  });
+
+  it('searches the words written with a short link', () => {
+    expect(entered('Café de Flore https://maps.app.goo.gl/a', () => ({ kind: 'short' }))).toEqual([
+      { kind: 'searched', text: 'Café de Flore' }
+    ]);
   });
 
   it('searches a text that is no link', () => {

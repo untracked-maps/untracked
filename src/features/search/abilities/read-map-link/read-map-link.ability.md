@@ -128,6 +128,13 @@
 - When the visitor pastes "https://maps.apple/p/AbCdEf123"
 - Then the link is short
 
+### Scenario: The visitor pastes a short link with a text
+
+> The words that come with a short link say more than the link.
+
+- When the visitor pastes "Café de Flore https://maps.app.goo.gl/AbCdEf123"
+- Then the link searches "Café de Flore"
+
 ## Rule: Other texts are searched as they are
 
 ### Scenario: A geo link is not read
@@ -171,6 +178,11 @@
 
 - When the visitor presses Enter on "https://maps.app.goo.gl/AbCdEf123"
 - Then Enter does nothing
+
+### Scenario: The visitor presses Enter on a short link with a text
+
+- When the visitor presses Enter on "Café de Flore https://maps.app.goo.gl/AbCdEf123"
+- Then Enter searches "Café de Flore"
 
 ### Scenario: The visitor presses Enter on another text
 
