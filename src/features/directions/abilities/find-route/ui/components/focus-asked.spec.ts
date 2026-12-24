@@ -1,4 +1,4 @@
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type FocusAsked, focusedOn } from './focus-asked';
 
@@ -23,6 +23,20 @@ const focusesAfter = (own: FocusAsked, asked: readonly FocusAsked[], left = fals
 describe('the focus asked of a button of the directions', () => {
   it('is taken by the button it names', () => {
     expect(focusesAfter('go', ['go'])).toBe(1);
+  });
+
+  it('leaves the sheet where it is', () => {
+    const options: unknown[] = [];
+    focusedOn(
+      of('go'),
+      'go'
+    )({
+      focus: (given) => {
+        options.push(given);
+      }
+    });
+
+    expect(options).toEqual([{ preventScroll: true }]);
   });
 
   it('is left to another button', () => {
