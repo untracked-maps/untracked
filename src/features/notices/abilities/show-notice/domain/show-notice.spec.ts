@@ -1,3 +1,4 @@
+import { timer } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import { type Notice, showNotice } from './show-notice';
@@ -5,7 +6,11 @@ import { type Notice, showNotice } from './show-notice';
 const COPIED: Notice = { text: 'Link copied' };
 const SAVED: Notice = { text: 'Saved in Favourites' };
 const CLEARED: Notice = { text: 'Recent places cleared', action: { label: 'Undo', run: (): void => undefined } };
-const TOLD: Readonly<Record<string, Notice>> = { c: COPIED, s: SAVED, u: CLEARED };
+const OUTDATED: Notice = {
+  text: 'Saved in Favourites',
+  action: { label: 'Undo', run: (): void => undefined, outdated: timer(2000) }
+};
+const TOLD: Readonly<Record<string, Notice>> = { c: COPIED, s: SAVED, u: CLEARED, o: OUTDATED };
 const NOTICES: Readonly<Record<string, Notice | undefined>> = { ...TOLD, n: undefined };
 
 type Marbles = {
@@ -35,6 +40,10 @@ describe('a notice', () => {
 
   it('goes away once its action is taken', () => {
     expectShown({ told: '-u', acted: '- 2s a' }, 'nu 1999ms n');
+  });
+
+  it('goes away once its action is outdated', () => {
+    expectShown({ told: '-o' }, 'no 1999ms n');
   });
 
   it('is replaced by the next one, whose time starts over', () => {

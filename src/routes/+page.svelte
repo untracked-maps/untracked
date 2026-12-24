@@ -520,7 +520,12 @@
 
   const listEdits = new Subject<ListEdit>();
 
-  type ShownLists = { readonly lists: PlaceLists; readonly inUse: readonly ListInUse[]; readonly told?: ToldNotice };
+  type ShownLists = {
+    readonly lists: PlaceLists;
+    readonly inUse: readonly ListInUse[];
+    readonly undoable?: true;
+    readonly told?: ToldNotice;
+  };
 
   const shownLists: Observable<ShownLists> = browser
     ? defer(async () => {
@@ -539,8 +544,8 @@
         };
         return savePlace(ports)({ edits: listEdits, elsewhere: listsElsewhere(globalThis) }).pipe(
           map(
-            ({ lists, inUse, told }): ShownLists =>
-              told === undefined ? { lists, inUse } : { lists, inUse, told: toldNotice(told) }
+            ({ lists, inUse, told, ...undoing }): ShownLists =>
+              told === undefined ? { lists, inUse, ...undoing } : { lists, inUse, ...undoing, told: toldNotice(told) }
           )
         );
       }).pipe(
@@ -924,16 +929,16 @@
       )
     : NEVER;
 
-  const tellUndoable = (told: ToldNotice | undefined, undo: () => void): void => {
+  const tellUndoable = (told: ToldNotice | undefined, undo: () => void, outdated: Observable<unknown> = NEVER): void => {
     if (told !== undefined) {
       data.notices.tell(
-        told.undoable ? { text: told.text, action: { label: m.notice_undo(), run: undo } } : { text: told.text }
+        told.undoable ? { text: told.text, action: { label: m.notice_undo(), run: undo, outdated } } : { text: told.text }
       );
     }
   };
 
   const tellSaved = ({ told }: ShownLists): void => {
-    tellUndoable(told, () => listEdits.next({ kind: 'undone' }));
+    tellUndoable(told, () => listEdits.next({ kind: 'undone' }), shownLists.pipe(filter(({ undoable }) => undoable !== true)));
     if (told?.opens !== undefined) {
       listLeft();
       listOpenings.next(told.opens);

@@ -1,8 +1,9 @@
-import { map, merge, type Observable, of, shareReplay, startWith, switchMap, take, timer } from 'rxjs';
+import { map, merge, NEVER, type Observable, of, shareReplay, startWith, switchMap, take, timer } from 'rxjs';
 
 type NoticeAction = {
   readonly label: string;
   readonly run: () => void;
+  readonly outdated?: Observable<unknown>;
 };
 
 type Notice = {
@@ -24,7 +25,7 @@ const showNotice = ({ told, acted }: ShowNoticeInputs): Observable<Notice | unde
     switchMap((notice) =>
       merge(
         of(notice),
-        merge(timer(notice.action === undefined ? READING_TIME : ACTING_TIME), acted).pipe(
+        merge(timer(notice.action === undefined ? READING_TIME : ACTING_TIME), acted, notice.action?.outdated ?? NEVER).pipe(
           take(1),
           map(() => undefined)
         )
