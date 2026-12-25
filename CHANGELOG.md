@@ -1,3 +1,9 @@
+## [1.108.31](https://github.com/untracked-maps/untracked/compare/v1.108.30...v1.108.31) (2026-12-25)
+
+### Bug Fixes
+
+* refuse opening hours that overlap from a day to the next ([#676](https://github.com/untracked-maps/untracked/issues/676)) ([334ab84](https://github.com/untracked-maps/untracked/commit/334ab849880c5b7295567b19d0d6e245b6103ee8)), closes [#641](https://github.com/untracked-maps/untracked/issues/641)
+
 ## [1.108.30](https://github.com/untracked-maps/untracked/compare/v1.108.29...v1.108.30) (2026-12-25)
 
 ### Bug Fixes
