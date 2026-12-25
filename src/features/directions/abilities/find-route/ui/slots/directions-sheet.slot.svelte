@@ -285,7 +285,7 @@
 
 <style>
   .directions {
-    --top-bar-size: 5.5rem;
+    --top-bar-size: 5.3125rem;
 
     position: absolute;
   }
@@ -297,7 +297,7 @@
   }
 
   .with-stop {
-    --top-bar-size: 8.25rem;
+    --top-bar-size: 7.875rem;
   }
 
   .directions:empty {

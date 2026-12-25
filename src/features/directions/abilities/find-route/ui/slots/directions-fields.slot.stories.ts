@@ -238,11 +238,23 @@ export const AlignsTheNamesOfTheEnds: Story = {
   }
 };
 
+const DASHES = /^repeating-linear-gradient/u;
+
 export const LinksTheEndsWithDots: Story = {
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(getComputedStyle(canvasElement.querySelector('.ends') ?? document.body, '::before').borderInlineStartStyle).toBe(
-        'dotted'
+      expect(getComputedStyle(canvasElement.querySelector('.ends') ?? document.body, '::before').backgroundImage).toMatch(
+        DASHES
+      )
+    );
+  }
+};
+
+export const MarksTheDestinationInRed: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector('.destination') ?? document.body).backgroundColor).toBe(
+        'rgb(217, 58, 47)'
       )
     );
   }

@@ -21,6 +21,8 @@
   --closed: light-dark(rgb(197 34 31), rgb(255 107 97));
   --disrupted: light-dark(rgb(178 89 0), rgb(255 166 77));
   --exit: rgb(46 139 87);
+  --destination: light-dark(rgb(217 58 47), rgb(255 107 97));
+  --rail: light-dark(rgb(201 204 209), rgb(74 79 87));
   --compass-north: light-dark(rgb(197 34 31), rgb(255 107 97));
   --compass-south: light-dark(rgb(103 107 114), rgb(154 160 167));
   --bike-track: light-dark(rgb(28 139 60), rgb(90 209 127));

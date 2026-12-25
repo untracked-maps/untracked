@@ -50,7 +50,7 @@
               <span class="name">{nameOf(trip.via, m.directions_your_position())}</span>
             </button>
             <button type="button" class="remove" aria-label={m.directions_remove_stop()} onclick={onRemoveStop}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" /></svg>
             </button>
           </div>
         {/if}
@@ -78,11 +78,10 @@
     z-index: 2;
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.75rem;
     align-items: center;
     inline-size: min(27.5rem, 100%);
-    min-block-size: 5.5rem;
-    padding: var(--space-1);
+    padding-block: 2px;
     pointer-events: auto;
     background: var(--surface);
     border-radius: 1.375rem;
@@ -97,10 +96,11 @@
 
   .ends::before {
     position: absolute;
-    inset-block: 1.875rem;
-    inset-inline-start: calc(var(--space-2) + 0.3125rem);
+    inset-block: 1.625rem;
+    inset-inline-start: 0.625rem;
+    inline-size: 2px;
     content: "";
-    border-inline-start: 2px dotted var(--text-muted);
+    background: repeating-linear-gradient(var(--rail) 0 2px, transparent 2px 5px);
   }
 
   .map-hint {
@@ -117,16 +117,17 @@
   }
 
   .ends > * + * {
-    box-shadow: inset 0 1px var(--line);
+    border-block-start: 1px solid var(--line);
   }
 
   .end {
-    display: flex;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr);
     align-items: center;
     min-block-size: 2.5rem;
-    padding-inline: var(--space-2);
+    padding: 0;
     font: inherit;
+    line-height: normal;
     color: var(--text);
     text-align: start;
     cursor: pointer;
@@ -135,6 +136,7 @@
   }
 
   .name {
+    padding-inline: 0.375rem var(--space-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -142,19 +144,18 @@
 
   .mark {
     position: relative;
-    box-sizing: border-box;
-    flex-shrink: 0;
-    inline-size: 0.75rem;
-    block-size: 0.75rem;
+    justify-self: center;
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border: 2.5px solid var(--text);
     border-radius: 50%;
   }
 
-  .start {
-    border: 2.5px solid var(--text);
-  }
-
   .destination {
-    background: var(--text);
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: var(--destination);
+    border: 0;
   }
 
   .stop {
@@ -164,7 +165,8 @@
   }
 
   .stop-mark {
-    background: var(--text-muted);
+    background: var(--surface);
+    border-color: var(--text-muted);
     border-radius: 2px;
   }
 
@@ -173,7 +175,6 @@
   .remove {
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
     block-size: 2.75rem;
     padding: 0;
     color: var(--text);
@@ -181,6 +182,12 @@
     background: none;
     border: 0;
     border-radius: 50%;
+  }
+
+  .remove {
+    inline-size: 2.75rem;
+    block-size: 2.5rem;
+    color: var(--text-muted);
   }
 
   button:focus-visible {
@@ -195,6 +202,16 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  .back svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .remove svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
   }
 
   .visually-hidden {
