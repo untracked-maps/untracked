@@ -37,6 +37,13 @@ export const ListsWhatTheMapDoesWithout: Story = {
   }
 };
 
+export const LeavesItsPillsOutOfSmallScreenThatWouldCutThem: Story = {
+  globals: { viewport: { value: 'sidewaysSmallPhone' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('ul')).not.toBeVisible());
+  }
+};
+
 export const InvitesTheVisitorToLearnMore: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText(LEARN_MORE)).toBeVisible();
