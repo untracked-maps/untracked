@@ -20,6 +20,8 @@
     readonly openings?: Observable<unknown>;
     readonly trigger?: 'round' | 'inline' | 'none';
     readonly id?: string;
+    readonly look?: 'window' | 'sheet';
+    readonly onHeight?: ((height: number) => void) | undefined;
   };
 
   const uid = $props.id();
@@ -35,7 +37,9 @@
     closable = NEVER_ASKED,
     openings = NEVER,
     trigger = 'round',
-    id = `${uid}-dialog`
+    id = `${uid}-dialog`,
+    look = 'window',
+    onHeight = (): undefined => undefined
   }: Props = $props();
 
   const closed = (dialog: HTMLDialogElement): void => dialog.close();
@@ -49,6 +53,15 @@
   };
 
   const PHONE = '(width <= 699px) and (orientation: portrait), (width <= 559px)';
+
+  const measured = (dialog: HTMLDialogElement): (() => void) => {
+    const observer = new ResizeObserver(() => onHeight(matchMedia(PHONE).matches ? dialog.offsetHeight : 0));
+    observer.observe(dialog);
+    return (): void => {
+      observer.disconnect();
+      onHeight(0);
+    };
+  };
 
   const FIELDS = 'input, select, textarea';
 
@@ -111,7 +124,8 @@
   {id}
   aria-labelledby="{uid}-title"
   aria-describedby={description === undefined ? undefined : `${uid}-description`}
-  class={[$swipe.follows === true && 'swiping', $swipe.closing && 'closing']}
+  data-over-sheet={look === 'sheet' || undefined}
+  class={[look, $swipe.follows === true && 'swiping', $swipe.closing && 'closing']}
   {@attach drawn(swipeOffset($swipe), backdropShare($swipe))}
   closedby="any"
   onbeforetoggle={toggled}
@@ -122,6 +136,7 @@
   {@attach closedWhenAsked(closable.closings, closed)}
   {@attach followed(openings, shown)}
   {@attach toldIfOpen}
+  {@attach measured}
   {@attach secondTouchDropped(globalThis)}
   {@attach closedWhenAsked(swipeClosed(swipe, closingDelay), closed)}
 >
@@ -288,6 +303,51 @@
       block-size: 0.3125rem;
       background: var(--line);
       border-radius: var(--radius-full);
+    }
+
+    .sheet {
+      padding: 1.5rem var(--sheet-gutter) calc(1.25rem + env(safe-area-inset-bottom));
+      border-radius: 1.625rem 1.625rem 0 0;
+    }
+
+    .sheet::backdrop {
+      background: none;
+    }
+
+    .sheet .heading {
+      margin-block: 0;
+    }
+
+    .sheet .handle {
+      inset-block-start: 0.5rem;
+      inset-inline-start: calc(50% - 1.125rem);
+      inline-size: 2.25rem;
+      background: var(--grip);
+    }
+
+    .sheet .close {
+      inset-block-start: 0.875rem;
+      inset-inline-end: 0.875rem;
+    }
+
+    .sheet h2 {
+      margin-block: 0.125rem;
+      font-size: var(--font-size-title);
+      letter-spacing: -0.02em;
+    }
+
+    .sheet hgroup p {
+      margin: 0;
+      font-size: var(--font-size-body);
+      line-height: 1.25;
+    }
+
+    .sheet .content {
+      gap: 0;
+    }
+
+    :global(body:has([data-over-sheet]:modal) [data-sheet-open]) {
+      opacity: 0;
     }
   }
 </style>

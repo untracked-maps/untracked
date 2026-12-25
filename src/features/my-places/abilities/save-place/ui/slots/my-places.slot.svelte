@@ -233,7 +233,6 @@
 
   .bare {
     block-size: 0;
-    padding-block-start: 0;
   }
 
   .bare > :global(button) {

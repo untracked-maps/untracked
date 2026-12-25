@@ -14,10 +14,11 @@
     readonly place: SavedPlace | undefined;
     readonly onEdit: (edit: ListEdit) => void;
     readonly closable?: Closable | undefined;
+    readonly onHeight?: ((height: number) => void) | undefined;
     readonly also?: Snippet<[SavedPlace]> | undefined;
   };
 
-  const { id, lists, place, onEdit, closable = NEVER_ASKED, also }: Props = $props();
+  const { id, lists, place, onEdit, closable = NEVER_ASKED, onHeight, also }: Props = $props();
 
   const open = new BehaviorSubject(false);
 
@@ -30,7 +31,16 @@
   });
 </script>
 
-<DialogButton {id} trigger="none" title={m.save_place_title()} closeLabel={m.save_place_close()} closable={told}>
+<DialogButton
+  {id}
+  trigger="none"
+  look="sheet"
+  title={m.save_place_title()}
+  description={place?.name}
+  closeLabel={m.save_place_close()}
+  closable={told}
+  {onHeight}
+>
   {#if $open && place !== undefined}
     {#await whenOnline(() => import('../components/save-choices.svelte')) then { default: SaveChoices }}
       <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />

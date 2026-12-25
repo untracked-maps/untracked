@@ -2198,6 +2198,15 @@
     contributionOpenings.next();
   };
 
+  const saveShown = new BehaviorSubject(false);
+
+  const saveMeasured = (height: number): void => {
+    data.sheetHeights.of('save')(height);
+    saveShown.next(height > 0);
+  };
+
+  const streetCovered = combineLatest([directing, saveShown]).pipe(map((covers) => covers.some(Boolean)));
+
   const importAsked = $derived(
     data.googleImport.asked.pipe(
       tap(() => {
@@ -2953,6 +2962,7 @@
       place={openedPlaceOf($correctedSheet)}
       onEdit={editLists}
       closable={data.closing.of('save window')}
+      onHeight={saveMeasured}
     >
       {#snippet also(place: SavedPlace)}
         <ShortcutChoices
@@ -3127,7 +3137,7 @@
     <StreetView
       view={data.streetView}
       sheetHeight={data.sheetHeights.tallest}
-      covered={directing}
+      covered={streetCovered}
       source={photoSource}
       closable={data.closing.of('photo viewer')}
     />
