@@ -24,6 +24,7 @@ import { m } from '#i18n/messages';
 import { mapCoversOf } from '#libraries/design/map-covers';
 import type { Follow } from './guidance.presenter';
 import { cameraOf, type Glide, glideMillisOf, placedAt } from './guidance-camera.presenter';
+import { guidancePadding } from './guidance-padding.presenter';
 import './guidance-overlay.css';
 
 type GuidanceInputs = {
@@ -31,8 +32,6 @@ type GuidanceInputs = {
   readonly recentres: Observable<unknown>;
   readonly onDrift: (drifted: boolean) => void;
 };
-
-type Padding = { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number };
 
 type Move = { readonly follow: Follow; readonly duration: number };
 
@@ -65,20 +64,10 @@ const stillWanted = (): boolean => matchMedia('(prefers-reduced-motion: reduce)'
 
 const glideMillis = (glide: Glide): number => (stillWanted() ? 0 : glideMillisOf(glide));
 
-const paddingOf = (): Padding => {
-  const { topBarBottom, aboveSheet, sheet } = mapCoversOf(document);
-  return {
-    top: topBarBottom,
-    bottom: sheet.layout === 'bottom' && Number.isFinite(sheet.height) ? sheet.height + aboveSheet : 0,
-    left: sheet.layout === 'side' ? sheet.end : 0,
-    right: 0
-  };
-};
-
 const followed =
   (mapLibre: MapLibreMap) =>
   ({ follow, duration }: Move): void => {
-    const padding = paddingOf();
+    const padding = guidancePadding(mapCoversOf(document), innerHeight);
     const visible = mapLibre.getContainer().clientHeight - padding.top - padding.bottom;
     mapLibre.easeTo({
       ...cameraOf(follow, duration),

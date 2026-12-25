@@ -5,6 +5,7 @@ type SheetCover =
 type MapCovers = {
   readonly topBarBottom: number;
   readonly aboveSheet: number;
+  readonly besideSheet: number;
   readonly sheet: SheetCover;
 };
 
@@ -25,10 +26,16 @@ const sheetCoverOf = (sheets: readonly HTMLElement[]): SheetCover => {
     : { layout: 'side', width: largest(boxes.map(({ width }) => width)), end: largest(boxes.map(({ right }) => right)) };
 };
 
-const mapCoversOf = (root: ParentNode): MapCovers => ({
-  topBarBottom: largest(elementsOf(root, '[data-sheet-top]').map((bar) => bar.getBoundingClientRect().bottom)),
-  aboveSheet: largest(elementsOf(root, '[data-sheet-above]').map((float) => float.getBoundingClientRect().height)),
-  sheet: sheetCoverOf(elementsOf(root, '[data-sheet-open]'))
-});
+const mapCoversOf = (root: ParentNode): MapCovers => {
+  const floats = elementsOf(root, '[data-sheet-above]')
+    .map((float) => float.getBoundingClientRect())
+    .filter(({ height }) => height > 0);
+  return {
+    topBarBottom: largest(elementsOf(root, '[data-sheet-top]').map((bar) => bar.getBoundingClientRect().bottom)),
+    aboveSheet: largest(floats.map(({ height }) => height)),
+    besideSheet: largest(floats.map(({ top }) => innerHeight - top)),
+    sheet: sheetCoverOf(elementsOf(root, '[data-sheet-open]'))
+  };
+};
 
-export { mapCoversOf };
+export { type MapCovers, mapCoversOf };
