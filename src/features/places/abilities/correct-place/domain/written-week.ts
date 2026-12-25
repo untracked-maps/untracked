@@ -46,6 +46,16 @@ const overlaps = ([first, second]: readonly Range[]): boolean =>
   first.from < endOf(second.from, second.to) &&
   second.from < endOf(first.from, first.to);
 
+const runsInto =
+  ({ from = 0, to = 0 }: Range) =>
+  ({ from: opens = 0 }: Range): boolean =>
+    endOf(from, to) > MIDNIGHT + opens;
+
+const daysOverlap = (days: readonly (readonly Range[])[]): boolean =>
+  days.some((day, rank) =>
+    days.some((next, at) => at === (rank + 1) % days.length && day.some((range) => next.some(runsInto(range))))
+  );
+
 const groupsOf = (days: readonly Day[]): readonly Group[] => {
   const ranges = days.map((day) => day.map(rangeOf));
   const keys = ranges.map((day) => JSON.stringify(day));
@@ -91,7 +101,10 @@ const checkedWeek = (week: Week): Checked<string> => {
   if (ranges.some(overlaps)) {
     return refused('overlap');
   }
-  return ranges.flat().every(isComplete) ? checked(writtenWeek(week)) : refused('incomplete');
+  if (!ranges.flat().every(isComplete)) {
+    return refused('incomplete');
+  }
+  return daysOverlap(ranges) ? refused('overlap of days') : checked(writtenWeek(week));
 };
 
 const previewOf = (week: Week): readonly Group[] => groupsOf(week.days);

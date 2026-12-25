@@ -615,6 +615,16 @@ export const RefusesOverlappingRanges: Story = {
   }
 };
 
+export const RefusesNightRunningIntoTheNextDay: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Fr 19:00-02:00, Sa 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Opening on Saturday: hour' }), '01');
+    await userEvent.click(button('OK'));
+    await expect(await screen.findByRole('alert')).toHaveTextContent('The hours of two days in a row overlap.');
+  }
+};
+
 export const KeepsTheNewHours: Story = {
   args: { place: HOURS_PLACE },
   play: async ({ canvasElement, userEvent }) => {

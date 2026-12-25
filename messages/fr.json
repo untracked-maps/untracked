@@ -228,6 +228,7 @@
   "correct_hours_closed_week": "Indiquez au moins un jour d’ouverture.",
   "correct_hours_incomplete": "Une heure est incomplète, ou l’ouverture et la fermeture sont identiques.",
   "correct_hours_overlap": "Deux plages du même jour se chevauchent.",
+  "correct_hours_overlap_of_days": "Les horaires de deux jours qui se suivent se chevauchent.",
   "correct_limited": "Partiel",
   "correct_misplaced": "Le lieu est au mauvais endroit sur la carte ?",
   "correct_misplaced_link": "Signalez-le",

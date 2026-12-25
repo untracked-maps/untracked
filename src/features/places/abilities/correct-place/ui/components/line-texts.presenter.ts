@@ -37,7 +37,8 @@ const refusalsOf = (): LineTexts['refusals'] => ({
   choice: m.correct_choice(),
   'closed week': m.correct_hours_closed_week(),
   incomplete: m.correct_hours_incomplete(),
-  overlap: m.correct_hours_overlap()
+  overlap: m.correct_hours_overlap(),
+  'overlap of days': m.correct_hours_overlap_of_days()
 });
 
 const lineTexts = (): LineTexts => ({

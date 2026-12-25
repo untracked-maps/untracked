@@ -19,7 +19,17 @@ type Lines = {
 
 type Line = keyof Lines;
 
-type Refusal = 'empty' | 'street' | 'number' | 'website' | 'phone' | 'choice' | 'closed week' | 'incomplete' | 'overlap';
+type Refusal =
+  | 'empty'
+  | 'street'
+  | 'number'
+  | 'website'
+  | 'phone'
+  | 'choice'
+  | 'closed week'
+  | 'incomplete'
+  | 'overlap'
+  | 'overlap of days';
 
 type Checked<Value> =
   | { readonly status: 'checked'; readonly value: Value }

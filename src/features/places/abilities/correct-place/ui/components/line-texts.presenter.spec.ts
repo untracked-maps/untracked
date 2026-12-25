@@ -18,6 +18,10 @@ describe('the texts of the lines', () => {
     expect(lineTexts().refusals.overlap).toBe('Two ranges of the same day overlap.');
   });
 
+  it('refuse a night that runs into the next day', () => {
+    expect(lineTexts().refusals['overlap of days']).toBe('The hours of two days in a row overlap.');
+  });
+
   it('answer with words', () => {
     expect(wordOf(lineTexts().words, 'limited')).toBe('Partial');
   });
