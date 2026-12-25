@@ -15,7 +15,7 @@
   const { legend, name, choices, chosen, onChoose, picture }: Props = $props();
 </script>
 
-<FieldGroup {legend}>
+<FieldGroup {legend} layout="bare">
   <div class="choices">
     {#each choices as { value, label } (value)}
       <label>
@@ -31,16 +31,17 @@
   .choices {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
+    gap: var(--space-3) 0.625rem;
   }
 
   label {
     position: relative;
     display: grid;
-    gap: var(--space-1);
+    gap: 0.375rem;
     justify-items: center;
-    font-size: var(--font-size-meta);
+    font-size: 0.8125rem;
     font-weight: var(--font-weight-strong);
+    line-height: 1rem;
     cursor: pointer;
   }
 
@@ -54,12 +55,12 @@
   }
 
   .picture {
-    box-sizing: border-box;
+    position: relative;
     display: block;
-    inline-size: 100%;
+    inline-size: calc(100% + 4px);
     block-size: var(--picture-height);
+    margin-inline: -2px;
     overflow: hidden;
-    border: 2px solid transparent;
     border-radius: var(--radius-s);
   }
 
@@ -67,8 +68,12 @@
     color: var(--accent);
   }
 
-  label:has(:checked) .picture {
-    border-color: var(--accent);
+  label:has(:checked) .picture::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border: 2px solid var(--accent);
+    border-radius: inherit;
   }
 
   label:has(:focus-visible) .picture {
@@ -77,7 +82,7 @@
   }
 
   @media (forced-colors: active) {
-    label:has(:checked) .picture {
+    label:has(:checked) .picture::after {
       border-color: Highlight;
     }
   }

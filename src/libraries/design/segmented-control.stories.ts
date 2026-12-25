@@ -42,6 +42,13 @@ export const LeavesTheOtherOptionsUnchecked: Story = {
   }
 };
 
+export const SetsItsOptionsApartAsPills: Story = {
+  args: { look: 'pills' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('radio', { name: 'Bike' }).parentElement).toHaveStyle({ borderTopWidth: '1px' });
+  }
+};
+
 export const TellsWhichOptionTheVisitorSelects: Story = {
   args: {
     onSelect: (value: string): void => {

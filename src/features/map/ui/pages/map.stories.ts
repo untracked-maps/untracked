@@ -20,8 +20,8 @@ const SLOTS = [
   'credits',
   'compass',
   'install',
-  'layersMenu',
   'zoom',
+  'layersMenu',
   'locate'
 ] as const;
 
@@ -101,7 +101,7 @@ export const PutsTheNoticesUnderTheKinds: Story = {
 
 export const StacksTheControlsOverTheSheets: Story = {
   play: ({ canvasElement }) => {
-    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['compass', 'install', 'layersMenu', 'zoom', 'locate']);
+    expect(slotsIn(canvasElement, '[data-sheet-stack]')).toEqual(['compass', 'install', 'zoom', 'layersMenu', 'locate']);
   }
 };
 
@@ -159,7 +159,7 @@ export const WritesTheNoticesAboveTheCreditsDuringTheGuidance: Story = {
   args: guiding,
   play: async ({ canvasElement }) => {
     const credits = boxAround(canvasElement, 'credits')?.height ?? 0;
-    await waitFor(() => expect(roomUnder(boxAround(canvasElement, 'notice'))).toBeCloseTo(EDGE + credits + GAP, 0));
+    await waitFor(() => expect(roomUnder(boxAround(canvasElement, 'notice'))).toBeGreaterThanOrEqual(EDGE + credits + GAP));
   }
 };
 

@@ -4,7 +4,7 @@
 
   type Props = {
     readonly legend: string;
-    readonly layout?: 'row';
+    readonly layout?: 'row' | 'bare';
     readonly children: Snippet;
   };
 
@@ -31,8 +31,17 @@
   }
 
   span {
-    font-size: var(--font-size-meta);
+    font-size: 0.8125rem;
     font-weight: var(--font-weight-strong);
+  }
+
+  .bare span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 
   .row {

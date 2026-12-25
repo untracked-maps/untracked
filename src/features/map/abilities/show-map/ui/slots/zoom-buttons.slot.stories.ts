@@ -65,7 +65,7 @@ export const ZoomsOutOnceTheMinusButtonIsPressed: Story = {
 
 export const JoinsBothButtonsInOnePillAsWideAsTheRoundButtons: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: 'Zoom in' }).parentElement).toHaveStyle({ width: '48px', height: '96px' });
+    await expect(canvas.getByRole('button', { name: 'Zoom in' }).parentElement).toHaveStyle({ width: '48px', height: '88px' });
   }
 };
 

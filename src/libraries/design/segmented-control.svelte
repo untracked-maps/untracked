@@ -8,14 +8,15 @@
     readonly name: string;
     readonly options: readonly { readonly value: T; readonly label: string }[];
     readonly selected: T | undefined;
+    readonly look?: 'joined' | 'pills';
     readonly onSelect: (value: T) => void;
   };
 
-  const { legend, name, options, selected, onSelect }: Props = $props();
+  const { legend, name, options, selected, look = 'joined', onSelect }: Props = $props();
 </script>
 
 <FieldGroup {legend} layout="row">
-  <div class="segments">
+  <div class={['segments', look]}>
     {#each options as option (option.value)}
       <label class="radio-label">
         <input
@@ -49,6 +50,22 @@
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-strong);
     border-radius: var(--radius-full);
+  }
+
+  .pills {
+    gap: 0.375rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .pills label {
+    box-sizing: border-box;
+    font-size: 0.8125rem;
+    border: 1px solid var(--line);
+  }
+
+  .pills label:has(:checked) {
+    border-color: var(--accent-strong);
   }
 
   input {

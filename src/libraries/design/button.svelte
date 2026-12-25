@@ -30,7 +30,7 @@
   }
 
   .strong {
-    padding: 0 var(--space-5);
+    padding: 0 1.25rem;
     color: var(--text-on-accent);
     background: var(--accent-strong);
   }

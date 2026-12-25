@@ -48,17 +48,17 @@ export const DrawsTheThumbnailOfEachBasemap: Story = {
   }
 };
 
-export const DrawsPictures70PixelsHigh: Story = {
+export const DrawsPictures74PixelsHigh: Story = {
   play: async ({ canvasElement }) => {
     await page.viewport(390, 844);
-    expect(pictureHeight(canvasElement)).toBe(70);
+    expect(pictureHeight(canvasElement)).toBe(74);
   }
 };
 
 export const ShrinksItsPicturesOnLowScreen: Story = {
   play: async ({ canvasElement }) => {
     await page.viewport(568, 320);
-    expect(pictureHeight(canvasElement)).toBe(30);
+    expect(pictureHeight(canvasElement)).toBe(56);
   }
 };
 

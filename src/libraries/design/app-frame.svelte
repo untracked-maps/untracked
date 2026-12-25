@@ -11,6 +11,16 @@
 
   const { children, bottom, sheetHeight = 0 }: Props = $props();
 
+  const pointed = (byPointer: boolean): void => {
+    document.documentElement.toggleAttribute('data-pointed', byPointer);
+  };
+
+  const tabbed = ({ key }: KeyboardEvent): void => {
+    if (key === 'Tab') {
+      pointed(false);
+    }
+  };
+
   const MEASURED = '[data-sheet-stack], [data-sheet-top]';
 
   const boxesOf = (frame: HTMLElement, selector: string): readonly DOMRect[] =>
@@ -40,6 +50,8 @@
     };
 </script>
 
+<svelte:window onpointerdowncapture={(): void => pointed(true)} onkeydowncapture={tabbed} />
+
 <div class="frame" {@attach lifted(sheetHeight)}>
   <main>{@render children()}</main>
   <footer data-sheet-stack>{@render bottom()}</footer>
@@ -51,10 +63,10 @@
     display: grid;
     grid-template-rows: 1fr auto;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--float-gap);
     min-block-size: 100dvh;
-    padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
-      max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+    padding: max(var(--edge-top), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+      max(var(--edge-bottom), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
     pointer-events: none;
   }
 

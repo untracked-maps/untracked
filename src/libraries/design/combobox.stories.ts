@@ -56,6 +56,30 @@ const typed = async (text = 'a'): Promise<void> => {
   await userEvent.type(field(), text);
 };
 
+const outlineOnceFocused = (canvasElement: HTMLElement, pointed: boolean): string => {
+  document.documentElement.toggleAttribute('data-pointed', pointed);
+  field().focus();
+  return getComputedStyle(canvasElement.querySelector('.combobox') ?? canvasElement).outlineStyle;
+};
+
+export const TheFieldIsOutlinedForTheKeyboard: Story = {
+  play: ({ canvasElement }) => {
+    expect(outlineOnceFocused(canvasElement, false)).toBe('solid');
+  }
+};
+
+export const TheFieldIsNotOutlinedForThePointer: Story = {
+  play: ({ canvasElement }) => {
+    expect(outlineOnceFocused(canvasElement, true)).toBe('none');
+  }
+};
+
+export const TheFieldIs44PixelsHigh: Story = {
+  play: () => {
+    expect(field().getBoundingClientRect().height).toBe(44);
+  }
+};
+
 export const TheFieldHintsAtWhatToType: Story = {
   play: async () => {
     await expect(field()).toHaveAttribute('placeholder', 'Search a fruit');
