@@ -1,5 +1,6 @@
 <script lang="ts">
   import '#libraries/design/tokens.css';
+  import { tick } from 'svelte';
   import { m } from '#i18n/messages';
   import type { RowKey } from '../../../../domain/categories';
   import type { CategoryEdit } from '../../domain/customise-categories';
@@ -18,9 +19,12 @@
   const switched = (category: RowKey, on: boolean): void => onEdit({ kind: 'shown', category, shown: on });
 
   const named =
-    (category: RowKey) =>
-    (event: Typing): void =>
-      onEdit({ kind: 'named', category, name: event.currentTarget.value });
+    (category: RowKey, nameKept: () => string) =>
+    async ({ currentTarget: field }: Typing): Promise<void> => {
+      onEdit({ kind: 'named', category, name: field.value });
+      await tick();
+      field.value = nameKept();
+    };
 
   const moved = (category: RowKey, by: -1 | 1) => (): void => onEdit({ kind: 'moved', category, by });
 </script>
@@ -34,7 +38,7 @@
         value={row.name}
         maxlength="20"
         aria-label={m.customise_categories_name({ nom: row.name })}
-        onchange={named(row.category)}
+        onchange={named(row.category, () => row.name)}
       />
       <button
         type="button"
