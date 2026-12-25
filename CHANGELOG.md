@@ -1,3 +1,9 @@
+## [1.108.24](https://github.com/untracked-maps/untracked/compare/v1.108.23...v1.108.24) (2026-12-25)
+
+### Bug Fixes
+
+* read the search, its filters and its categories right ([#654](https://github.com/untracked-maps/untracked/issues/654)) ([fa9c3a4](https://github.com/untracked-maps/untracked/commit/fa9c3a4f9f34dd52b27d3d09b48a0526cc7c7a91)), closes [#522](https://github.com/untracked-maps/untracked/issues/522) [#528](https://github.com/untracked-maps/untracked/issues/528) [#529](https://github.com/untracked-maps/untracked/issues/529) [#530](https://github.com/untracked-maps/untracked/issues/530) [#531](https://github.com/untracked-maps/untracked/issues/531) [#533](https://github.com/untracked-maps/untracked/issues/533) [#534](https://github.com/untracked-maps/untracked/issues/534) [#535](https://github.com/untracked-maps/untracked/issues/535) [#615](https://github.com/untracked-maps/untracked/issues/615)
+
 ## [1.108.23](https://github.com/untracked-maps/untracked/compare/v1.108.22...v1.108.23) (2026-12-25)
 
 ### Bug Fixes
