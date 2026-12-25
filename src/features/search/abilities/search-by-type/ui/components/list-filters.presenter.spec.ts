@@ -141,6 +141,17 @@ describe('the line under the title, with a moment', () => {
   });
 });
 
+describe('the button of a single place set apart', () => {
+  it.each([
+    ['offers the place whose hours are unknown', false, [], 'Show the place with unknown hours'],
+    ['hides the place whose hours are unknown', true, [], 'Hide the place with unknown hours'],
+    ['offers the place without information', false, ['terrace'], 'Show the place without information'],
+    ['hides the place without information', true, ['terrace'], 'Hide the place without information']
+  ] as const)('%s', (_, apartShown, active, label) => {
+    expect(apartButtonOf({ ...NONE, active, apartCount: 1, apartShown })?.label).toBe(label);
+  });
+});
+
 describe('the button of the places set apart', () => {
   it('show nothing when no place is set apart', () => {
     expect(apartButtonOf({ ...NONE, when: { kind: 'now' } })).toBeUndefined();

@@ -697,7 +697,7 @@ export const FiltersRemoveTheMomentByItsCross: Story = {
 const optionsOf = (select: HTMLElement): readonly string[] =>
   [...select.querySelectorAll('option')].map(({ textContent }) => textContent.trim());
 
-const SHOW_UNKNOWN_HOURS = /^Show the 1 places with unknown hours/u;
+const SHOW_UNKNOWN_HOURS = /^Show the place with unknown hours/u;
 
 const openMenu = async (label = 'Open at…'): Promise<HTMLElement> => {
   await userEvent.click(within(await filtersRow()).getByRole('button', { name: label }));
