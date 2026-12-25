@@ -776,7 +776,42 @@ export const OpensTheMenuOnTheTimeChosen: Story = {
 export const OpensTheMenuOnNow: Story = {
   play: async () => {
     await userEvent.click(pill());
+    await expect(await screen.findByRole('radio', { name: 'Now' })).toBeChecked();
+  }
+};
+
+export const AsksForNoDateToLeaveNow: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await screen.findByRole('radio', { name: 'Now' });
+    expect(screen.queryByLabelText('Date and time')).not.toBeInTheDocument();
+  }
+};
+
+export const FillsTheTimeToLeaveWithThePresentTime: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await userEvent.click(await screen.findByRole('radio', { name: 'Leave at' }));
     await expect(await screen.findByLabelText('Date and time')).toHaveValue('2026-12-07T10:00');
+  }
+};
+
+export const OpensTheMenuUnderItsButton: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await screen.findByRole('dialog', { name: 'Time of the trip' });
+    await waitFor(() =>
+      expect(document.querySelector('[data-menu-panel]')?.getBoundingClientRect().top).toBe(
+        pill().getBoundingClientRect().bottom + 8
+      )
+    );
+  }
+};
+
+export const ClosesTheMenuOnceTheTimeIsConfirmed: Story = {
+  play: async () => {
+    await chooseTime('Leave at', '2026-12-07T18:30');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Time of the trip' })).not.toBeInTheDocument());
   }
 };
 
