@@ -9,7 +9,6 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import type { Coordinates, SavedPlace, SharedList } from '../../../../domain/place-lists';
-  import type { Transfer } from '../../../../domain/transfer';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
   import type { ListShared } from '../components/opened-list.presenter';
@@ -50,7 +49,6 @@
     readonly received?: Observable<SharedList | undefined>;
     readonly openings?: Observable<string>;
     readonly transferred?: Observable<TransferShown | undefined>;
-    readonly onTransferred?: (transfer: Transfer) => void;
     readonly transfer?:
       | {
           readonly link: () => Observable<string | undefined>;
@@ -87,7 +85,6 @@
     received = NEVER,
     openings = NEVER,
     transferred = NEVER,
-    onTransferred = (): void => undefined,
     transfer,
     transferClosable = NEVER_ASKED,
     backup,
@@ -197,7 +194,7 @@
       <div class="lists">
         {#if $transferred !== undefined}
           {#await whenOnline(() => import('../components/transfer-received.svelte')) then { default: TransferReceived }}
-            <TransferReceived shown={$transferred} {onEdit} {onTransferred} onIgnore={closed} />
+            <TransferReceived shown={$transferred} {onEdit} onIgnore={closed} />
           {/await}
         {:else if $onContributions && opened === undefined}
           <button type="button" class="back" onclick={(): void => onContributions.next(false)}>{m.my_places_back()}</button>

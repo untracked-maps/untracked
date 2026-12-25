@@ -26,7 +26,8 @@ type ShortcutTold =
   | { readonly kind: 'type'; readonly shortcut: ShortcutNamed; readonly choose: boolean }
   | { readonly kind: 'set'; readonly shortcut: ShortcutNamed; readonly place: string; readonly undoable: boolean }
   | { readonly kind: 'added'; readonly name: string }
-  | { readonly kind: 'taken out'; readonly shortcut: ShortcutNamed };
+  | { readonly kind: 'taken out'; readonly shortcut: ShortcutNamed }
+  | { readonly kind: 'refused' };
 
 type Step = {
   readonly shortcuts: Shortcuts;
@@ -125,6 +126,8 @@ const abandoned = (step: Step): Step => (step.waiting === undefined ? quiet(step
 
 const undone = (step: Step): Step => ({ shortcuts: step.before ?? step.shortcuts });
 
+const refused = ({ shortcuts }: Step): Step => ({ shortcuts, told: { kind: 'refused' } });
+
 const refreshed = ({ waiting }: Step, shortcuts: Shortcuts): Step =>
   waiting === undefined || (waiting.kind === 'moved' && ownShortcut(shortcuts, waiting.id) === undefined)
     ? { shortcuts }
@@ -139,6 +142,7 @@ export {
   deleted,
   ownAdded,
   refreshed,
+  refused,
   type ShortcutTold,
   type Step,
   touched,

@@ -65,9 +65,15 @@ describe('the shortcuts kept on the device', () => {
     expect(kept).toStrictEqual([AT_ORSAY]);
   });
 
-  it('still change when the device cannot keep them', async () => {
+  it('stay as they were when the device is full', async () => {
     const all = await shown(of(EMPTY_DEVICE), [HOME_AT_ORSAY], () => throwError(() => new Error('full')));
-    expect(all.at(-1)?.shortcuts).toStrictEqual(AT_ORSAY);
+    expect(all.at(-1)).toStrictEqual({ shortcuts: EMPTY_DEVICE, told: { kind: 'refused' } });
+  });
+
+  it('can still be asked for when the device is full', async () => {
+    const asked: ShortcutEdit = { kind: 'asked', waiting: { kind: 'fixed', shortcut: 'home' } };
+    const all = await shown(of(EMPTY_DEVICE), [asked], () => throwError(() => new Error('full')));
+    expect(all.at(-1)?.waiting).toStrictEqual({ kind: 'fixed', shortcut: 'home' });
   });
 });
 

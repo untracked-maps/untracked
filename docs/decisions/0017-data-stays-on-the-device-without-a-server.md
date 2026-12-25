@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-25
 decision-makers:
   - marc-gavanier
 ---
@@ -18,7 +18,7 @@ Where is the visitor's data kept, and how does it leave the device when the visi
 ## Decision Drivers
 
 - Nothing about a visitor reaches a server of the project, nor a third party.
-- The app works on a device that refuses to store, for the length of the visit.
+- The app opens and works on a device that refuses to store, and never says that something is kept when it is not.
 - What is read back from the device may come from another version, or another tool, and is never trusted.
 - A visitor can take their data elsewhere, in a format other tools read.
 - Only what is needed to show something again is kept, never a history of what the visitor did.
@@ -48,7 +48,7 @@ The places a visitor keeps and their preferences leave the device in one file, w
 ### Consequences
 
 - Good, because no server of the project holds anything about a visitor, and there is no account to secure.
-- Good, because the app works without storage, and abilities are tested without a browser through their ports.
+- Good, because the app opens and works without storage, which each ability answers by its own scenarios, and abilities are tested without a browser through their ports.
 - Good, because a file from another version or another tool cannot break the app.
 - Good, because a backup is a file of a known format, which the visitor owns.
 - Bad, because data does not follow the visitor between devices on its own: the visitor carries the backup file.
@@ -83,3 +83,4 @@ Nothing outlives the tab. But what the app remembers serves the next visit first
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-12-25, oertio: what a device refuses to store is no longer always kept for the length of the visit.

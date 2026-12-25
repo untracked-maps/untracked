@@ -690,8 +690,6 @@ const sendTransfer = (sent: TransferSent): void => {
 
 const transferToggles: boolean[] = [];
 
-const transfersDone: Transfer[] = [];
-
 const TRANSFER: Transfer = { lists: [{ ...RECEIVED, favourites: true }], shortcuts: { own: [] } };
 
 const TRANSFER_SHOWN: TransferShown = { transfer: TRANSFER, shortcuts: 'Home and 1 shortcut' };
@@ -824,19 +822,6 @@ export const AddsNoShortcutWhenNoneIsTransferred: Story = {
   play: async () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
     expect(edits.at(-1)).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, shortcuts: false });
-  }
-};
-
-export const HandsOverTheTransferAdded: Story = {
-  args: {
-    transferred: of(TRANSFER_SHOWN),
-    onTransferred: (transfer: Transfer): void => {
-      transfersDone.push(transfer);
-    }
-  },
-  play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
-    expect(transfersDone.at(-1)).toStrictEqual(TRANSFER);
   }
 };
 

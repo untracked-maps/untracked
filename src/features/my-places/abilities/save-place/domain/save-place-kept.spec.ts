@@ -68,12 +68,6 @@ describe('the lists kept on the device', () => {
     expect(kept).toStrictEqual([[{ ...FAVOURITES, places: [PALAIS], used: 1, addedOn: '2026-12-04' }]]);
   });
 
-  it('change on screen even when the device refuses them', () => {
-    expect(listsIn({ edits: of(SAVE), storeLists: () => throwError(() => new Error('Full.')) })).toStrictEqual([
-      { ...FAVOURITES, places: [PALAIS], used: 1, addedOn: '2026-12-04' }
-    ]);
-  });
-
   it('are shared by every reader', () => {
     const edits = new Subject<ListEdit>();
     const saved$ = savePlace({

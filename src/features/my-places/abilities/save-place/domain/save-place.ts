@@ -19,7 +19,9 @@ type ListEdit =
   | ListRemoval
   | PlaceCorrection;
 
-type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold | TransferTold;
+type RefusalTold = { readonly kind: 'refused'; readonly place: boolean };
+
+type Told = SavingTold | RemovalTold | ChangeTold | ReceivingTold | TransferTold | RefusalTold;
 
 type Edited = {
   readonly lists: PlaceLists;
@@ -111,6 +113,14 @@ const keptAfter =
     return undoableAfter(kept, editedWith(naming, today)(kept.lists, edit));
   };
 
+const refused = (kept: Kept, edit: ListEdit): Kept => {
+  if (edit.kind === 'opened' || edit.kind === 'corrected') {
+    return kept;
+  }
+  const place = edit.kind === 'touched' || (edit.kind === 'made' && edit.place !== undefined);
+  return { ...keptFrom(kept.lists), told: { kind: 'refused', place } };
+};
+
 const listsFrom = (stored: PlaceLists): PlaceLists =>
   stored.some(({ id }) => id === FAVOURITES) ? stored : [...FIRST_LISTS, ...stored];
 
@@ -136,9 +146,10 @@ const savePlace =
         first: keptFrom(FIRST_LISTS),
         keptOf: ({ lists }) => lists,
         refreshed: (_, stored) => keptFrom(listsFrom(stored)),
-        edited: (kept, edit) => keptAfter({ favouritesName, sharedName })(kept, { edit, today: today() })
+        edited: (kept, edit) => keptAfter({ favouritesName, sharedName })(kept, { edit, today: today() }),
+        refused
       },
       { edits, elsewhere }
     ).pipe(map(withoutBefore), map(inUseFrom(today)), shareReplay({ bufferSize: 1, refCount: true }));
 
-export { type ListEdit, type SavedLists, type StoredLists, type StoreLists, savePlace, type Told };
+export { type ListEdit, type RefusalTold, type SavedLists, type StoredLists, type StoreLists, savePlace, type Told };

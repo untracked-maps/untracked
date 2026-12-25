@@ -217,11 +217,12 @@
 - When the visitor touches "Maison" for "Grand Palais"
 - Then the shortcuts kept on this device are "Maison: Grand Palais, Travail: none"
 
-### Scenario: A device that cannot keep them still shows them
+### Scenario: Nothing is kept when the device is full
 
 - Given a device that cannot keep shortcuts
 - When the visitor touches "Maison" for "Grand Palais"
-- Then the shortcuts are "Maison: Grand Palais, Travail: none"
+- Then the shortcuts are "Maison: none, Travail: none"
+- And the visitor is told the shortcut could not be saved
 
 ### Scenario: A device that cannot read them starts without any
 

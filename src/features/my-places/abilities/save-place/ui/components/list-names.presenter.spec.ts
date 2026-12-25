@@ -67,6 +67,17 @@ describe('what the visitor is told', () => {
     expect(toldNotice({ kind: 'left' }).text).toBe('Removed from My places');
   });
 
+  it('says a place could not be saved on a full device', () => {
+    expect(toldNotice({ kind: 'refused', place: true })).toStrictEqual({
+      text: 'Storage full: place not saved',
+      undoable: false
+    });
+  });
+
+  it('says any other change could not be saved on a full device', () => {
+    expect(toldNotice({ kind: 'refused', place: false }).text).toBe('Storage full: change not saved');
+  });
+
   it('says the list was made', () => {
     expect(toldNotice({ kind: 'made' }).text).toBe('List made');
   });
@@ -108,7 +119,8 @@ describe('what the visitor is told after a transfer', () => {
   it('counts the places a transfer added, with nothing to undo', () => {
     expect(toldNotice({ kind: 'transferred', places: 12, updated: true })).toStrictEqual({
       text: '12 places added to My places',
-      undoable: false
+      undoable: false,
+      joined: true
     });
   });
 

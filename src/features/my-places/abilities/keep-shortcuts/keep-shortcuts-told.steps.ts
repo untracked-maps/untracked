@@ -47,6 +47,10 @@ Then('the visitor is told {string} was taken out, and can undo it', function tol
   assert.deepEqual(toldOf(this), { kind: 'taken out', shortcut: namedOf(name) });
 });
 
+Then('the visitor is told the shortcut could not be saved', function toldRefused(this: ToldWorld) {
+  assert.deepEqual(toldOf(this), { kind: 'refused' });
+});
+
 Then('the icons proposed for these types are', function theIconsProposed(this: ToldWorld, table: DataTable) {
   const rows = table.hashes();
   assert.deepEqual(

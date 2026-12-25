@@ -256,11 +256,20 @@
 - And the visitor comes back to their places later
 - Then the list "Favoris" holds "Grand Palais"
 
-### Scenario: The device cannot keep the lists
+### Scenario: Nothing is saved when the device is full
 
 - Given a device that cannot keep the lists
 - When the visitor touches the list "Favoris" for "Grand Palais"
-- Then the list "Favoris" holds "Grand Palais"
+- Then the list "Favoris" holds no place
+- And the visitor is told the place could not be saved
+
+### Scenario: A list keeps its name when the device is full
+
+- Given "Louvre" saved in "Favoris, Musées" on this device
+- And a device that is now full
+- When the visitor renames the list "Musées" "Expos"
+- Then the lists are "Favoris, Musées"
+- And the visitor is told the change could not be saved
 
 ## Rule: Two tabs open together keep each other's changes
 
