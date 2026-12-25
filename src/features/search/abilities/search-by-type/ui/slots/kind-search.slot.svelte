@@ -223,7 +223,7 @@
                   <span class="text-lines">
                     <span class="name">{place.name}</span>
                     {#if timetableOf($search, place) === undefined}
-                      <span class="details">{detailsOf(undefined)(place)} {@render state?.(place)}</span>
+                      <span class="details"><span>{detailsOf(undefined)(place)}</span> {@render state?.(place)}</span>
                     {:else}
                       {@render passages?.(place, timetableOf($search, place) === true)}
                     {/if}
