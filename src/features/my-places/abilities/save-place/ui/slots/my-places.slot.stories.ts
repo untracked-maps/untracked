@@ -1646,3 +1646,17 @@ export const ShowsTheListsOnceMyPlacesIsReopened: Story = {
     await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
   }
 };
+
+export const KeepsTheWayOutWhenNoContributionCanBeShown: Story = {
+  args: { contributionOpenings: of('opened') },
+  play: async () => {
+    await expect(await screen.findByRole('button', { name: 'Close My places' })).toBeVisible();
+  }
+};
+
+export const KeepsTheWayOutWhenNothingCanBeImported: Story = {
+  args: { importOpenings: of(undefined) },
+  play: async () => {
+    await expect(await screen.findByRole('region', { name: IMPORT_WINDOW })).toBeVisible();
+  }
+};
