@@ -179,21 +179,3 @@ describe('the steps of the guidance', () => {
     ]);
   });
 });
-
-describe('the bar of the guidance', () => {
-  it('tells when the visitor arrives', () => {
-    expect(viewOf(guided(TURNING))?.arrival).toBe('02:19 PM');
-  });
-
-  it('tells how long the route takes', () => {
-    expect(viewOf(guided(TURNING))?.duration).toBe('14 min');
-  });
-
-  it('tells hours and minutes from an hour', () => {
-    expect(viewOf(guided(route([leg()], 75)))?.duration).toBe('1 h 15');
-  });
-
-  it('tells how long the route is', () => {
-    expect(viewOf(guided(TURNING))?.distance).toBe('1.1 km');
-  });
-});

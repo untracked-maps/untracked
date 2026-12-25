@@ -125,7 +125,7 @@
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-3);
     background: var(--surface);
   }
 
@@ -135,6 +135,7 @@
     align-items: center;
     justify-content: center;
     min-block-size: 2.75rem;
+    padding-inline: var(--space-1);
     font: inherit;
     font-weight: 700;
     color: var(--accent);

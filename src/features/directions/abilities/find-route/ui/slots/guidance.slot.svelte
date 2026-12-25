@@ -4,13 +4,14 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
+  import LineIcon from '#libraries/design/line-icon.svelte';
   import RaisableBar from '#libraries/design/raisable-bar.svelte';
   import '#libraries/design/tokens.css';
   import type { Directions } from '../../domain/find-route';
   import { type Follow, guidanceViewOf } from '../components/guidance.presenter';
   import GuidancePanel from '../components/guidance-panel.svelte';
+  import GuidanceSteps from '../components/guidance-steps.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
-  import { broughtInSight } from '../components/step-in-sight';
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -52,6 +53,20 @@
 
   const follow = $derived(view?.follow);
 
+  const opened: { bar: boolean; steps: boolean } = $state({ bar: false, steps: false });
+
+  const tell = (change: Partial<typeof opened>): void => {
+    Object.assign(opened, change);
+    barClosable.onToggle(opened.bar || opened.steps);
+  };
+
+  const hideSteps = (): void => tell({ steps: false });
+
+  const raisable: Closable = $derived({
+    onToggle: (up: boolean): void => tell({ bar: up }),
+    closings: barClosable.closings
+  });
+
   onMount(() => document.querySelector<HTMLElement>('[data-guiding] .passes button:last-child')?.focus());
 
   $effect(() => {
@@ -62,52 +77,62 @@
 </script>
 
 {#if view !== undefined}
+  {#snippet list()}
+    <GuidanceSteps steps={view.steps} closings={barClosable.closings} onHide={hideSteps} />
+  {/snippet}
   <GuidancePanel {view} {closings} {onFinish} {onPass} {onReroute} {voice} {onVoice} />
-  <RaisableBar label={m.guidance_bar()} closable={barClosable} onHeight={onBarHeight}>
-    {#if $drifted}
+  <RaisableBar
+    label={m.guidance_bar()}
+    closable={raisable}
+    open={view.arrived}
+    above={opened.steps ? list : undefined}
+    onHeight={onBarHeight}
+  >
+    {#if $drifted && !opened.steps}
       <button type="button" class="recentre" onclick={onRecentre}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 19 20l-7-4-7 4z" /></svg>
         <span>{m.guidance_recentre()}</span>
       </button>
     {/if}
     <p class="figures">
-      <span><strong>{view.arrival}</strong> <span>{m.guidance_arrival_unit()}</span></span>
-      <span><strong>{view.duration}</strong></span>
-      <span><strong>{view.distance}</strong></span>
+      {#if view.arrived}
+        {@render figure({ value: m.guidance_reached(), unit: view.panel.instruction })}
+      {:else}
+        {@render figure({ value: view.arrival, unit: m.guidance_arrival_unit() })}
+        {@render figure(view.duration)}
+        {@render figure(view.distance)}
+      {/if}
     </p>
-    {#snippet raised()}
-      <section class="steps" aria-labelledby="guidance-steps">
-        <h2 id="guidance-steps">{m.guidance_steps()}</h2>
-        <ol>
-          {#each view.steps as line, index (index)}
-            <li
-              class={line.progress}
-              aria-current={line.progress === 'current' ? 'step' : undefined}
-              {@attach line.progress === 'current' && broughtInSight}
-            >
-              <span class="instruction">{line.instruction}</span>
-              <span class="length">{line.distance}</span>
-              {#if line.stops !== undefined && line.stops.length > 0}
-                <ol class="passed" aria-label={m.directions_stops_passed()}>
-                  {#each line.stops as stop (stop)}
-                    <li>{stop}</li>
-                  {/each}
-                </ol>
-              {/if}
-            </li>
-          {/each}
-        </ol>
-      </section>
+    {#snippet raised(lower: () => void)}
+      <button
+        type="button"
+        class="row"
+        aria-expanded={opened.steps}
+        onclick={(): void => {
+          tell({ steps: !opened.steps });
+          lower();
+        }}
+      >
+        <LineIcon drawing="steps" />
+        <span>{m.guidance_steps()}</span>
+      </button>
+      {#if view.leavable}
+        <button type="button" class="row" onclick={(): void => onDeviate?.()}>
+          <LineIcon drawing="warning" />
+          <span>{m.guidance_deviate()}</span>
+        </button>
+      {/if}
       {#if view.mode !== 'transit' && view.rented}
         <p class="rental">{m.guidance_rental()}</p>
-      {/if}
-      {#if view.leavable}
-        <button type="button" class="deviate" onclick={(): void => onDeviate?.()}>{m.guidance_deviate()}</button>
       {/if}
       <button type="button" class="finish" onclick={onFinish}>{m.guidance_finish()}</button>
     {/snippet}
   </RaisableBar>
 {/if}
+
+{#snippet figure({ value, unit }: { readonly value: string; readonly unit: string })}
+  <span><strong>{value}</strong> <span class="unit">{unit}</span></span>
+{/snippet}
 
 <style>
   p {
@@ -115,83 +140,57 @@
   }
 
   .figures {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-3);
-    justify-content: space-around;
-    font-size: var(--font-size-body);
-    color: var(--text-muted);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
     white-space: nowrap;
+  }
+
+  .figures > span {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+  }
+
+  .figures > :only-child {
+    grid-column: 1 / -1;
+    max-inline-size: 100%;
   }
 
   .figures strong {
     font-size: 1.625rem;
-    color: var(--text);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
 
-  .steps {
-    min-block-size: 5rem;
-    max-block-size: 40dvh;
-    overflow-y: auto;
+  .unit {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    color: var(--text-muted);
   }
 
-  h2 {
-    margin: 0 0 var(--space-2);
-    font-size: var(--font-size-body);
-  }
-
-  ol {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  li {
+  .row {
     display: flex;
-    gap: var(--space-3);
-    justify-content: space-between;
-    padding-block: var(--space-2);
-    border-block-end: 1px solid var(--line);
-  }
-
-  .current {
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .done {
-    color: var(--text-muted);
-  }
-
-  .instruction {
-    flex: 1;
-    min-inline-size: 0;
-  }
-
-  .length {
     flex: none;
-    color: var(--text-muted);
-  }
-
-  li:has(.passed) {
-    flex-wrap: wrap;
-  }
-
-  .passed {
-    flex-basis: 100%;
-    padding-inline-start: var(--space-4);
-    font-size: var(--font-size-small);
-    font-weight: 400;
+    gap: 0.75rem;
+    align-items: center;
+    min-block-size: 3.125rem;
+    padding: 0 2px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
     color: var(--text);
-  }
-
-  .passed li {
-    padding-block: var(--space-1);
+    text-align: start;
+    cursor: pointer;
+    background: none;
     border: 0;
-  }
-
-  .current .length {
-    color: inherit;
+    border-block-start: 1px solid var(--line);
   }
 
   .rental {
@@ -201,14 +200,15 @@
 
   .recentre {
     position: absolute;
-    inset-block-end: calc(100% + var(--space-2));
+    inset-block-end: calc(100% + 1.4375rem);
     inset-inline-start: 50%;
     display: flex;
-    gap: var(--space-1);
+    gap: 0.5rem;
     align-items: center;
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-4);
+    block-size: 2.75rem;
+    padding-inline: 1.125rem;
     font: inherit;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--accent);
     cursor: pointer;
@@ -220,25 +220,17 @@
   }
 
   .recentre svg {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
+    inline-size: 1rem;
+    block-size: 1rem;
     fill: currentcolor;
   }
 
-  .deviate {
-    min-block-size: 2.75rem;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
   .finish {
-    min-block-size: 3.375rem;
+    flex: none;
+    block-size: 3.375rem;
+    margin-block-start: 0.75rem;
     font: inherit;
+    font-size: 1.125rem;
     font-weight: 700;
     color: rgb(255 255 255);
     cursor: pointer;

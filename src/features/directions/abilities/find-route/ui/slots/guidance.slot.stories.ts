@@ -71,6 +71,11 @@ const panel = (): HTMLElement => screen.getByRole('region', { name: 'Guidance' }
 
 const bar = (): HTMLElement => screen.getByRole('region', { name: 'Guidance options' });
 
+const openSteps = async (): Promise<void> => {
+  await userEvent.click(grip());
+  await userEvent.click(screen.getByRole('button', { name: 'Route steps' }));
+};
+
 const grip = (): HTMLElement => screen.getByRole('button', { name: 'Guidance options' });
 
 export const TakesTheFocusOnTheNextStepWhenItOpens: Story = {
@@ -154,7 +159,73 @@ export const KeepsEachFigureOnOneLineOnTheSmallestPhone: Story = {
   args: { directions: of(guided(HALF_DAY)) },
   globals: { viewport: { value: 'smallestPhone' } },
   play: async () => {
-    await waitFor(() => expect(Math.max(...figures().map(({ height }) => height))).toBeLessThan(36));
+    const values = [...bar().querySelectorAll('.figures strong')].map((value) => value.getBoundingClientRect().height);
+    await waitFor(() => expect(Math.max(...values)).toBeLessThan(36));
+  }
+};
+
+export const WritesTheUnitUnderItsFigure: Story = {
+  play: () => {
+    const value = screen.getByText('14').getBoundingClientRect();
+    expect(screen.getByText('min').getBoundingClientRect().top).toBeGreaterThanOrEqual(value.bottom);
+  }
+};
+
+export const HidesTheStepsUntilAsked: Story = {
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  }
+};
+
+export const LowersTheBarUnderTheSteps: Story = {
+  play: async () => {
+    await openSteps();
+    await expect(grip()).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+export const HidesTheStepsFromTheirCross: Story = {
+  play: async () => {
+    await openSteps();
+    await userEvent.click(screen.getByRole('button', { name: 'Close the steps' }));
+    await expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  }
+};
+
+export const HidesTheStepsFromTheRowThatShowsThem: Story = {
+  play: async () => {
+    await openSteps();
+    await openSteps();
+    await expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  }
+};
+
+const barClosings = new Subject<void>();
+
+const barToggles: boolean[] = [];
+
+const barClosable = {
+  onToggle: (open: boolean): void => {
+    barToggles.push(open);
+  },
+  closings: barClosings
+};
+
+export const HidesTheStepsWhenAsked: Story = {
+  args: { barClosable },
+  play: async () => {
+    await openSteps();
+    barClosings.next();
+    await waitFor(() => expect(screen.queryByRole('listitem')).not.toBeInTheDocument());
+  }
+};
+
+export const TellsTheStepsAreOpenOnceTheBarIsLowered: Story = {
+  args: { barClosable },
+  play: async () => {
+    await openSteps();
+    expect(barToggles.at(-1)).toBe(true);
   }
 };
 
@@ -173,7 +244,7 @@ export const RaisesTheBarFromItsGrip: Story = {
 
 export const MarksTheStepUnderWayAmongTheSteps: Story = {
   play: async () => {
-    await userEvent.click(grip());
+    await openSteps();
     await expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Turn left 350 m');
   }
 };
@@ -300,6 +371,20 @@ export const ShowsTheArrival: Story = {
   }
 };
 
+export const RaisesTheBarOnceArrived: Story = {
+  args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await expect(screen.getByRole('button', { name: 'Finish' })).toBeVisible();
+  }
+};
+
+export const NamesThePlaceReachedInTheBar: Story = {
+  args: { directions: of(guided(TURNING, 3)) },
+  play: async () => {
+    await expect(bar()).toHaveTextContent('Arrived Boulangerie Lune');
+  }
+};
+
 export const HasNoNextStepOnceArrived: Story = {
   args: { directions: of(guided(TURNING, 3)) },
   play: async () => {
@@ -357,7 +442,7 @@ export const GoesBackToThePreviousStep: Story = {
 export const GreysTheStepsDone: Story = {
   args: { directions: of(guided(TURNING, 1)) },
   play: async () => {
-    await userEvent.click(grip());
+    await openSteps();
     const [done] = screen.getAllByRole('listitem');
     await expect(done).toHaveClass('done');
   }
@@ -460,7 +545,6 @@ export const SimulatesLeavingTheRoute: Story = {
 export const CannotLeaveTheRouteOnceArrived: Story = {
   args: { directions: of(guided(TURNING, 3)) },
   play: async () => {
-    await userEvent.click(grip());
     await expect(screen.queryByRole('button', { name: 'Simulate leaving the route' })).not.toBeInTheDocument();
   }
 };
@@ -636,8 +720,38 @@ export const ShowsWhereToGetOff: Story = {
 export const ListsTheStopsPassedWithTheOneNotServed: Story = {
   args: { directions: of(ridden(0)) },
   play: async () => {
-    await userEvent.click(grip());
+    await openSteps();
     await expect(screen.getByRole('list', { name: 'Stops passed' })).toHaveTextContent('RennesSèvres · not served');
+  }
+};
+
+const TRANSFER: Itinerary = {
+  ...RIDDEN,
+  legs: [
+    { mode: 'transit', path: [A, B], ride: { ...RIDE, stops: [], stays: true } },
+    { mode: 'walk', path: [B, B], duration: 240 },
+    { mode: 'transit', path: [B, C], ride: { ...RIDE, stops: [] } }
+  ]
+};
+
+const transferring = (current: number): Directions => ({
+  ...guided(TRANSFER, current),
+  mode: 'transit',
+  guidance: { kind: 'guided', route: TRANSFER, arrival: ARRIVAL, current, arrived: false, leavable: false }
+});
+
+export const ShowsNoFigureForTransferInTheStation: Story = {
+  args: { directions: of(transferring(2)) },
+  play: async () => {
+    await expect(panel().querySelector('strong')).not.toBeInTheDocument();
+  }
+};
+
+export const ListsNoStopForLineThatPassesNone: Story = {
+  args: { directions: of(transferring(0)) },
+  play: async () => {
+    await openSteps();
+    await expect(screen.queryByRole('list', { name: 'Stops passed' })).not.toBeInTheDocument();
   }
 };
 
@@ -663,7 +777,7 @@ export const AlignsTheDepartureOfLongLineWithTheOtherLengths: Story = {
   },
   globals: { viewport: { value: 'thinPhone' } },
   play: async () => {
-    await userEvent.click(grip());
+    await openSteps();
     await waitFor(() => expect(new Set(endsOfTheLengths()).size).toBe(1));
   }
 };

@@ -20,11 +20,11 @@
     onclick={(): void => onVoice?.($voice !== 'on')}
   >
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path class="speaker" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
       {#if $voice === 'on'}
-        <path class="sound" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+        <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
       {:else}
-        <path class="sound" d="m15.5 9.5 5 5m0-5-5 5" />
+        <path d="m16 9.5 5 5M21 9.5l-5 5" />
       {/if}
     </svg>
   </button>
@@ -40,7 +40,7 @@
     padding: 0;
     color: inherit;
     cursor: pointer;
-    background: rgb(43 45 49);
+    background: rgb(255 255 255 / 12%);
     border: 0;
     border-radius: var(--radius-full);
   }
@@ -48,16 +48,10 @@
   .voice svg {
     inline-size: 1.5rem;
     block-size: 1.5rem;
-  }
-
-  .speaker {
-    fill: currentcolor;
-  }
-
-  .sound {
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: 1.8;
     stroke-linecap: round;
+    stroke-linejoin: round;
   }
 </style>
