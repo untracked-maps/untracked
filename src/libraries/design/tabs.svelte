@@ -8,7 +8,7 @@
     readonly tabs: readonly {
       readonly value: T;
       readonly label: string;
-      readonly detail: string;
+      readonly detail?: string | undefined;
       readonly hint?: string | undefined;
     }[];
     readonly selected: T;
@@ -49,15 +49,20 @@
       onclick={(): void => onSelect(tab.value)}
       onkeydown={moved(index)}
     >
-      <span class="label">{@render pictogram?.(tab.value)}{tab.label}</span>
-      <span class="detail">{tab.detail}</span>
+      {@render pictogram?.(tab.value)}
+      <span class={['name', { 'visually-hidden': tab.detail !== undefined }]}>{tab.label}</span>
+      {#if tab.detail === ''}
+        <span class="none"></span>
+      {:else if tab.detail !== undefined}
+        <span>{tab.detail}</span>
+      {/if}
       {#if tab.hint !== undefined}
         <span class="visually-hidden">{tab.hint}</span>
       {/if}
     </button>
   {/each}
 </div>
-<div class="panel" role="tabpanel" id={panelId} aria-labelledby={tabId(selected)}>
+<div role="tabpanel" id={panelId} aria-labelledby={tabId(selected)}>
   {@render children()}
 </div>
 
@@ -66,31 +71,51 @@
     display: grid;
     grid-auto-columns: minmax(min-content, 1fr);
     grid-auto-flow: column;
+    padding-inline: var(--space-2);
+    margin-inline: calc(-1 * var(--gutter));
     border-block-end: 1px solid var(--line);
   }
 
   button {
-    display: grid;
-    place-items: center;
-    min-block-size: 2.625rem;
-    padding: var(--space-1) 0.125rem;
+    position: relative;
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    justify-content: center;
+    block-size: 2.625rem;
+    padding: 0 2px;
     font: inherit;
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
     white-space: nowrap;
     cursor: pointer;
     background: none;
     border: 0;
-    border-block-end: 3px solid transparent;
   }
 
   [aria-selected="true"] {
     color: var(--accent);
-    border-block-end-color: var(--accent);
+  }
+
+  [aria-selected="true"]::after {
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline: 14%;
+    block-size: 3px;
+    content: "";
+    background: var(--accent);
+    border-radius: 3px 3px 0 0;
   }
 
   button:focus-visible {
     outline-offset: -3px;
+  }
+
+  .none {
+    inline-size: 0.5rem;
+    border-block-start: 1.5px solid currentcolor;
   }
 
   .visually-hidden {
@@ -100,16 +125,5 @@
     overflow: hidden;
     white-space: nowrap;
     clip-path: inset(50%);
-  }
-
-  .label {
-    display: inline-flex;
-    gap: 0.125rem;
-    align-items: center;
-    font-weight: var(--font-weight-strong);
-  }
-
-  .panel {
-    padding-block-start: var(--space-3);
   }
 </style>

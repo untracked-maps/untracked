@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends string">
+  import './choice-pill.css';
   import './tokens.css';
 
   type Props = {
@@ -23,18 +24,19 @@
   const uid = $props.id();
 </script>
 
-<fieldset class="pills">
+<fieldset class="choice-pills" data-sheet-sideways>
   <legend class="visually-hidden">{legend}</legend>
   {#each pills as pill (pill.value)}
     <button
       type="button"
+      class="choice-pill"
       aria-pressed={pill.pressed}
       aria-disabled={pill.last}
       aria-describedby={pill.last ? `${uid}-last` : undefined}
       onclick={(): void => onToggle(pill.value)}
     >
       {#if pill.pressed}
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12 5 5 9-10" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
       {/if}
       <span>{pill.label}</span>
     </button>
@@ -45,41 +47,7 @@
 </fieldset>
 
 <style>
-  .pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    min-inline-size: 0;
-    padding: 0;
-    margin-block: var(--space-2);
-    border: 0;
-  }
-
-  button {
-    display: inline-flex;
-    gap: 0.125rem;
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding: 0 0.625rem;
-    font: inherit;
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-    text-decoration: line-through;
-    cursor: pointer;
-    background: var(--surface-sunken);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-full);
-  }
-
-  button[aria-pressed="true"] {
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
-    text-decoration: none;
-    background: var(--surface-open);
-    border-color: var(--accent);
-  }
-
-  button[aria-disabled="true"] {
+  .choice-pill[aria-disabled="true"] {
     cursor: default;
   }
 
@@ -90,15 +58,5 @@
     overflow: hidden;
     white-space: nowrap;
     clip-path: inset(50%);
-  }
-
-  svg {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>

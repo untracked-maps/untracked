@@ -19,7 +19,7 @@
 </script>
 
 <div class="board">
-  <p class="title">{m.directions_board_title()}</p>
+  <p>{m.directions_board_title()} <strong>{boarding.text}</strong></p>
   <svg viewBox={`0 0 ${width} 22`} {width} height="22" aria-hidden="true" {@attach tinted(colour)}>
     <line class="rail" x1="0" x2={width} y1="21" y2="21" />
     {#each cars as car (car.x)}
@@ -41,29 +41,23 @@
       </g>
     {/each}
   </svg>
-  <p class="where">{boarding.text}</p>
 </div>
 
 <style>
   .board {
     --line-colour: var(--accent);
 
-    display: grid;
-    gap: var(--space-1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 0.625rem;
   }
 
-  .title,
-  .where {
+  p {
     margin: 0;
-    font-size: var(--font-size-small);
-  }
-
-  .title {
-    font-weight: 700;
-  }
-
-  .where {
-    color: var(--text-muted);
+    font-size: var(--font-size-meta);
   }
 
   .rail {

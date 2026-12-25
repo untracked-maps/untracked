@@ -46,6 +46,8 @@ const BY_TRAIN = { ...routeOf(2, 17, rideOn(RERF, 5), rideOn(M21, 12)), fare: { 
 
 const PRICE_NOTE = /Price estimated/u;
 
+const LEAVING = /^From Les Tilleuls: in/u;
+
 const DURATION_AND_TIMES = /17 min\s*14:02 → 14:19/u;
 
 const DIRECTIONS: Directions = {
@@ -136,12 +138,12 @@ export const TellsTheProposalChosen: Story = {
   }
 };
 
-export const BordersTheProposalChosenMoreThickly: Story = {
+export const BordersTheProposalChosenInBlue: Story = {
   play: async () => {
     await waitFor(() =>
       expect(
-        getComputedStyle(screen.getByRole('button', { pressed: true }).closest('li') ?? document.body).borderTopWidth
-      ).toBe('2px')
+        getComputedStyle(screen.getByRole('button', { pressed: true }).closest('li') ?? document.body).borderTopColor
+      ).toBe('rgb(42, 91, 215)')
     );
   }
 };
@@ -200,7 +202,7 @@ export const MarksTheDisruptedLinesInOrange: Story = {
   args: { directions: warnedOf({ line: M21, level: 'not-served', stop: 'Square Aubépine' }) },
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(getComputedStyle(canvasElement.querySelector(DOT) ?? document.body).backgroundColor).toBe('rgb(178, 89, 0)')
+      expect(getComputedStyle(canvasElement.querySelector(DOT) ?? document.body).backgroundColor).toBe('rgb(217, 112, 0)')
     );
   }
 };
@@ -215,6 +217,24 @@ export const NamesTheStopNotServed: Story = {
 export const KeepsTheMarkOfTheWarningSmallBesideTheLine: Story = {
   args: { directions: warnedOf({ line: M21, level: 'interrupted' }) },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector(DOT)?.getBoundingClientRect().width).toBe(14));
+    await waitFor(() => expect(canvasElement.querySelector(DOT)?.getBoundingClientRect().width).toBe(18));
+  }
+};
+
+export const WritesTheInterruptionInRed: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'interrupted' }) },
+  play: async () => {
+    await waitFor(() => expect(getComputedStyle(screen.getByText('Metro 21: no service')).color).toBe('rgb(197, 34, 31)'));
+  }
+};
+
+export const WritesTheLabelUnderTheDepartures: Story = {
+  play: async () => {
+    const [departures] = screen.getAllByText(LEAVING);
+    await waitFor(() =>
+      expect(screen.getByText('Simplest').getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        departures?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY
+      )
+    );
   }
 };

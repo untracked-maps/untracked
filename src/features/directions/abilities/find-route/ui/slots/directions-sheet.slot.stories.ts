@@ -76,7 +76,8 @@ const meta: Meta<typeof DirectionsSheet> = {
     viewport: {
       options: {
         short: { name: 'Short screen', styles: { width: '390px', height: '160px' } },
-        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } }
+        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } },
+        tall: { name: 'Tall phone', styles: { width: '390px', height: '844px' } }
       }
     }
   }
@@ -131,7 +132,7 @@ export const GivesTheArrivalAndTheDistance: Story = {
 export const SaysTheRouteShownIsTheFastest: Story = {
   args: { directions: of(routed('walk', ROUTES, true)) },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('Arrives 01:25 PM · 2.4 km · fastest');
+    await expect(routeShown()).toHaveTextContent('Arrives 01:25 PM · 2.4 km Fastest');
   }
 };
 
@@ -210,6 +211,13 @@ export const ShowsTheDetailOfTheProposalOpened: Story = {
   args: { directions: of({ ...PROPOSED, detail: true }) },
   play: async () => {
     await expect(await screen.findByRole('list', { name: 'Trip detail' })).toBeVisible();
+  }
+};
+
+export const GivesTheTimesOfTheProposalOpenedInItsHeading: Story = {
+  args: { directions: of({ ...PROPOSED, detail: true }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('22 min 01:00 PM → 01:22 PM');
   }
 };
 
@@ -427,7 +435,7 @@ export const LabelsTheProposalChosenInTheSummary: Story = {
     })
   },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km · Earliest arrival');
+    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km Earliest arrival');
   }
 };
 
@@ -776,7 +784,52 @@ export const OpensTheMenuOnTheTimeChosen: Story = {
 export const OpensTheMenuOnNow: Story = {
   play: async () => {
     await userEvent.click(pill());
+    await expect(await screen.findByRole('radio', { name: 'Now' })).toBeChecked();
+  }
+};
+
+export const AsksForNoDateToLeaveNow: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await screen.findByRole('radio', { name: 'Now' });
+    expect(screen.queryByLabelText('Date and time')).not.toBeInTheDocument();
+  }
+};
+
+export const FillsTheTimeToLeaveWithThePresentTime: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    await userEvent.click(await screen.findByRole('radio', { name: 'Leave at' }));
     await expect(await screen.findByLabelText('Date and time')).toHaveValue('2026-12-07T10:00');
+  }
+};
+
+export const OpensTheMenuUnderItsButton: Story = {
+  args: { directions: of(routed('walk', ROUTES, true)) },
+  globals: { viewport: { value: 'tall' } },
+  play: async () => {
+    await userEvent.click(pill());
+    await screen.findByRole('dialog', { name: 'Time of the trip' });
+    await waitFor(() =>
+      expect(document.querySelector('[data-menu-panel]')?.getBoundingClientRect().top).toBe(
+        pill().getBoundingClientRect().bottom + 8
+      )
+    );
+  }
+};
+
+export const LaysTheMenuOnItsOwnGround: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    const ground = document.querySelector('[data-menu-panel] > div') ?? document.body;
+    await waitFor(() => expect(getComputedStyle(ground).backgroundColor).toBe('rgb(255, 255, 255)'));
+  }
+};
+
+export const ClosesTheMenuOnceTheTimeIsConfirmed: Story = {
+  play: async () => {
+    await chooseTime('Leave at', '2026-12-07T18:30');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Time of the trip' })).not.toBeInTheDocument());
   }
 };
 

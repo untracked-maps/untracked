@@ -71,7 +71,7 @@ describe('the bubbles of the routes on the map', () => {
     onTestFinished(() => shown.unsubscribe());
     expect(
       [...map.getContainer().querySelectorAll<HTMLElement>('.route-bubble')].map(({ offsetHeight }) => offsetHeight)
-    ).toEqual([28, 28]);
+    ).toEqual([29, 29]);
   });
 
   it('leave the map once the routes are gone', async () => {

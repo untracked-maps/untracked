@@ -139,6 +139,10 @@ describe('the bubbles of the routes', () => {
     expect(bubblesOf({ ...routed(STAIRS), mode: 'car' }, WORDS, 'fr')).toEqual([]);
   });
 
+  it('are absent by public lines, whose lines carry their own colours', () => {
+    expect(bubblesOf({ ...routed(STAIRS), mode: 'transit', routes: { transit: STAIRS } }, WORDS, 'fr')).toEqual([]);
+  });
+
   it('are absent without a route', () => {
     expect(bubblesOf({ kind: 'closed' }, WORDS, 'fr')).toEqual([]);
   });

@@ -54,4 +54,4 @@ const menuPlace = (measures: MenuMeasures): MenuPlace => {
     : { top, left: within(measures.button.right - measures.menu.width, MARGIN, lastLeft(measures)), maxHeight };
 };
 
-export { menuPlace };
+export { type MenuMeasures, type MenuPlace, menuPlace };

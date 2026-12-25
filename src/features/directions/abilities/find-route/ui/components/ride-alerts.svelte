@@ -1,4 +1,8 @@
 <script lang="ts">
+  import WarningIcon from '#libraries/design/warning-icon.svelte';
+  import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
+  import Fold from './fold.svelte';
   import type { AlertLine } from './transit-alerts.presenter';
 
   type Props = { readonly alerts: readonly AlertLine[]; readonly more: string };
@@ -12,10 +16,13 @@
   <ul class="alerts">
     {#each lines as alert, index (index)}
       <li class={['alert', alert.level]}>
-        <p class="title">{alert.title}</p>
-        {#if alert.detail !== ''}
-          <p class="detail">{alert.detail}</p>
-        {/if}
+        <WarningIcon />
+        <div>
+          <p class="title">{alert.title}</p>
+          {#if alert.detail !== ''}
+            <p class="detail">{alert.detail}</p>
+          {/if}
+        </div>
       </li>
     {/each}
   </ul>
@@ -24,57 +31,50 @@
 {#if alerts.length > 0}
   {@render told(alerts.slice(0, SHOWN))}
   {#if more !== ''}
-    <details>
-      <summary>{more}</summary>
-      {@render told(alerts.slice(SHOWN))}
-    </details>
+    <Fold label={more}> {@render told(alerts.slice(SHOWN))} </Fold>
   {/if}
 {/if}
 
 <style>
   .alerts {
     display: grid;
-    gap: var(--space-1);
+    gap: 0.5625rem;
     padding: 0;
-    margin: 0;
+    margin: 0.5625rem 0 0;
     list-style: none;
   }
 
   .alert {
-    padding: var(--space-2) var(--space-3);
-    background: color-mix(in srgb, var(--disrupted) 12%, var(--surface));
-    border-inline-start: 3px solid var(--disrupted);
-    border-radius: 0.5rem;
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    padding: 0.5625rem 0.625rem;
+    font-size: var(--font-size-meta);
+    line-height: 1.3;
+    color: var(--warning);
+    background: var(--warning-soft);
+    border-radius: 0.625rem;
   }
 
   .alert.interrupted {
-    background: color-mix(in srgb, var(--closed) 12%, var(--surface));
-    border-inline-start-color: var(--closed);
+    color: var(--closed);
+    background: var(--closed-soft);
+  }
+
+  .alert :global(svg) {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  p {
+    margin: 0;
   }
 
   .title {
-    margin: 0;
-    font-size: var(--font-size-small);
     font-weight: 700;
   }
 
   .detail {
-    margin: 0;
-    font-size: var(--font-size-small);
     color: var(--text);
-  }
-
-  details {
-    margin-block-start: var(--space-1);
-  }
-
-  summary {
-    box-sizing: border-box;
-    min-block-size: 2.75rem;
-    padding-block: var(--space-2);
-    font-size: var(--font-size-small);
-    font-weight: 600;
-    color: var(--accent);
-    cursor: pointer;
   }
 </style>

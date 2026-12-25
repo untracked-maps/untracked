@@ -1,0 +1,60 @@
+.choice-pills {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  padding: 0.625rem var(--gutter) 2px;
+  margin: 0 calc(-1 * var(--gutter));
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 0;
+}
+
+.choice-pill {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+  block-size: 1.875rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-meta);
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9375rem;
+}
+
+.choice-pill[aria-pressed="false"] {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.choice-pill[aria-pressed="true"],
+.choice-pill:has(:checked) {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.choice-pill:focus-visible,
+.choice-pill:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.choice-pill svg {
+  flex: none;
+  inline-size: 0.9375rem;
+  block-size: 0.9375rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
-  import SegmentedControl from '#libraries/design/segmented-control.svelte';
+  import RadioRow from '#libraries/design/radio-row.svelte';
   import { BIKES, type Bike } from '../../../../domain/bike';
 
   type Props = {
@@ -21,12 +21,4 @@
   const uid = $props.id();
 </script>
 
-<div class="bike-choice">
-  <SegmentedControl legend={m.directions_bike_type()} name="{uid}-bike" {options} selected={bike} onSelect={onBike} />
-</div>
-
-<style>
-  .bike-choice {
-    margin-block: var(--space-2);
-  }
-</style>
+<RadioRow legend={m.directions_bike_type()} name="{uid}-bike" look="pills" {options} selected={bike} onSelect={onBike} />

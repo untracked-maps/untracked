@@ -70,7 +70,7 @@ export const WritesTheArrivalInBold: Story = {
   play: async () => {
     await waitFor(() =>
       expect(getComputedStyle(screen.getByText('Arrive at Boulangerie Lune').closest('li') ?? document.body).fontWeight).toBe(
-        '700'
+        '600'
       )
     );
   }
@@ -86,5 +86,23 @@ export const ShowsNothingWithoutOtherRoutesNorSteps: Story = {
   args: { others: [], steps: [] },
   play: async () => {
     await expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  }
+};
+
+export const WritesTheComparisonUnderTheDuration: Story = {
+  play: async () => {
+    await waitFor(() =>
+      expect(screen.getByText('3 min longer').getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        screen.getByText('21 min').getBoundingClientRect().bottom
+      )
+    );
+  }
+};
+
+export const GivesTheNotesBeforeTheSteps: Story = {
+  args: { notes: ['Quiet streets first'] },
+  play: async () => {
+    const followed = screen.getByText('Quiet streets first').compareDocumentPosition(screen.getByText('Head off'));
+    await waitFor(() => expect(followed).toBe(Node.DOCUMENT_POSITION_FOLLOWING));
   }
 };

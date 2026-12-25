@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { merge, Subject } from 'rxjs';
   import { m } from '#i18n/messages';
-  import type { Closable } from '#libraries/design/closable';
-  import DialogButton from '#libraries/design/dialog-button.svelte';
-  import SegmentedControl from '#libraries/design/segmented-control.svelte';
-  import '#libraries/design/form-controls.css';
+  import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
+  import { menuBelow } from '#libraries/design/menu-below';
+  import PopoverPanel from '#libraries/design/popover-panel.svelte';
+  import RadioRow from '#libraries/design/radio-row.svelte';
   import '#libraries/design/tokens.css';
   import type { TripTime } from '../../domain/trip';
   import { chosenTime, type TimeChoice, timeLabelOf, wallTextOf } from './trip-time.presenter';
@@ -17,7 +18,7 @@
     readonly closable?: Closable | undefined;
   };
 
-  const { when, now, locale, timeZone, onTime, closable }: Props = $props();
+  const { when, now, locale, timeZone, onTime, closable = NEVER_ASKED }: Props = $props();
 
   const uid = $props.id();
 
@@ -42,65 +43,95 @@
     form.wall = wallTextOf(when?.at ?? now(), timeZone);
   };
 
-  const chosen = (): void => {
+  const confirmed = new Subject<void>();
+
+  const chosen = (event: SubmitEvent): void => {
+    event.preventDefault();
     onTime(chosenTime(form.choice, form.wall, timeZone));
+    confirmed.next();
   };
+
+  const closings = $derived(merge(closable.closings, confirmed));
 </script>
 
-<button
-  type="button"
-  class={['pill', when !== undefined && 'set']}
-  aria-haspopup="dialog"
-  commandfor="{uid}-dialog"
-  command="show-modal"
-  onclick={opened}
->
-  {timeLabelOf(when, { now: now(), locale, timeZone }, words)}
-</button>
-<DialogButton
-  id="{uid}-dialog"
-  title={m.directions_trip_time()}
-  closeLabel={m.directions_time_close()}
-  trigger="none"
-  {...closable === undefined ? {} : { closable }}
->
-  <form method="dialog" onsubmit={chosen}>
-    <SegmentedControl
-      legend={m.directions_time_kind()}
-      name="{uid}-kind"
-      options={choices}
-      selected={form.choice}
-      onSelect={(value): void => {
-        form.choice = value;
-      }}
-    />
-    <label>
-      <span>{m.directions_time_field()}</span>
-      <input class="text-field" type="datetime-local" bind:value={form.wall} disabled={form.choice === 'now'} required />
-    </label>
-    <button type="submit" class="main-action">{m.directions_time_confirm()}</button>
-  </form>
-</DialogButton>
+<div class="row">
+  <button
+    type="button"
+    class={['when', when !== undefined && 'set']}
+    aria-haspopup="dialog"
+    popovertarget="{uid}-menu"
+    onclick={opened}
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
+    <span>{timeLabelOf(when, { now: now(), locale, timeZone }, words)}</span>
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5" /></svg>
+  </button>
+</div>
+<div class="menu">
+  <PopoverPanel
+    id="{uid}-menu"
+    label={m.directions_trip_time()}
+    placed={menuBelow}
+    closable={{ onToggle: closable.onToggle, closings }}
+  >
+    <form onsubmit={chosen}>
+      <RadioRow
+        legend={m.directions_time_kind()}
+        name="{uid}-kind"
+        look="block"
+        options={choices}
+        selected={form.choice}
+        onSelect={(value): void => {
+          form.choice = value;
+        }}
+      />
+      {#if form.choice !== 'now'}
+        <input type="datetime-local" aria-label={m.directions_time_field()} bind:value={form.wall} required />
+      {/if}
+      <button type="submit" class="confirm">{m.directions_time_confirm()}</button>
+    </form>
+  </PopoverPanel>
+</div>
 
 <style>
-  .pill {
+  .menu :global([data-menu-panel]) {
+    inline-size: min(22.5rem, 100% - 2rem);
+    border-radius: var(--radius-m);
+  }
+
+  .menu :global([data-menu-panel] > div) {
+    padding: var(--space-3);
+    box-shadow: none;
+  }
+
+  .row {
+    padding-block: 2px var(--space-2);
+  }
+
+  .when {
     position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
     min-block-size: 2rem;
-    padding-inline: var(--space-3);
-    margin-block-end: var(--space-3);
-    font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
-    line-height: var(--line-height-tight);
+    padding: 0 0.625rem 0 0.5625rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--text);
     cursor: pointer;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-full);
+    border-radius: var(--radius-m);
   }
 
-  .pill::after {
+  .when::after {
     position: absolute;
-    inset: -0.375rem 0;
+    inset: -0.125rem 0 -0.5rem;
     content: "";
   }
 
@@ -109,15 +140,48 @@
     border-color: var(--accent);
   }
 
-  form {
-    display: grid;
-    gap: var(--space-4);
+  svg {
+    flex: none;
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  label {
+  .chevron {
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+  }
+
+  form {
     display: grid;
-    gap: var(--space-1);
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
+    gap: 0.625rem;
+  }
+
+  input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 2.75rem;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+  }
+
+  .confirm {
+    block-size: 2.75rem;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
+    color: var(--text-on-accent);
+    cursor: pointer;
+    background: var(--accent-strong);
+    border: 0;
+    border-radius: var(--radius-s);
   }
 </style>
