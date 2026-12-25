@@ -19,6 +19,8 @@ const SVG = 'http://www.w3.org/2000/svg';
 
 const WITHOUT_FAMILY = 'none';
 
+const FAMILY_OF_STATIONS = 'train';
+
 const HALOS: Readonly<Record<Palette, string>> = { light: '#FFFFFF', dark: 'rgba(22,24,28,0.95)' };
 
 const DRAWN: ReadonlyMap<string, Drawing> = new Map(Object.entries(DRAWINGS));
@@ -28,9 +30,10 @@ const NAME_COLOURS: Readonly<Record<Palette, ReadonlyMap<string, string>>> = {
   dark: new Map(Object.entries(COLOURS.dark.names))
 };
 
-type MarkedPlace = Pick<SheetPlace, 'name' | 'family' | 'coordinates'>;
+type MarkedPlace = Pick<SheetPlace, 'name' | 'kind' | 'family' | 'coordinates'>;
 
-const familyOf = ({ family }: MarkedPlace): string => family ?? WITHOUT_FAMILY;
+const familyOf = ({ kind, family }: MarkedPlace): string =>
+  family ?? (kind === 'station' ? FAMILY_OF_STATIONS : WITHOUT_FAMILY);
 
 const imageOf = (name: string, width: number, height: number, drawing: string): SVGSVGElement => {
   const image = document.createElementNS(SVG, 'svg');

@@ -82,6 +82,16 @@ describe('a place open with a pictogram, unlike a place that cannot be found', (
   });
 });
 
+describe('a station open without a family', () => {
+  it('is marked in the blue of the stations', async () => {
+    const abbesses = { id: 'station-abbesses', name: 'Abbesses', kind: 'station', coordinates: LINKED_POINT };
+    shown(of({ status: 'open', place: abbesses, from: 'link' }));
+    const mark = await vi.waitFor(() => page.getByRole('img', { name: 'Abbesses' }).element());
+
+    expect(mark.querySelector('[data-disc]')).toHaveAttribute('fill', '#2B4793');
+  });
+});
+
 describe('a place opened again while it is open', () => {
   it('keeps its dot as it is, without drawing it again', async () => {
     const flore = { id: 'flore', name: 'Café de Flore', family: 'cafe', coordinates: LINKED_POINT };
