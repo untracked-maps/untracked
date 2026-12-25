@@ -57,6 +57,16 @@ describe('the traffic of the route shown', () => {
     expect(spaced(trafficOf(driving(usual), WORDS, PLACE))).toBe('heavy, vendredi, 18 h');
   });
 
+  it('tells an hour of the morning without a leading zero', () => {
+    const early = route({ kind: 'usual', level: 'light', hour: new Date('2026-12-13T03:00:00Z') });
+    expect(spaced(trafficOf(driving(early), WORDS, PLACE))).toBe('light, dimanche, 4 h');
+  });
+
+  it('tells midnight as a zero', () => {
+    const midnight = route({ kind: 'usual', level: 'light', hour: new Date('2026-12-13T23:00:00Z') });
+    expect(spaced(trafficOf(driving(midnight), WORDS, PLACE))).toBe('light, lundi, 0 h');
+  });
+
   it('says the route was estimated on free-flowing roads', () => {
     expect(trafficOf(driving(route({ kind: 'free-flow' })), WORDS, PLACE)).toBe('free flow');
   });
