@@ -1,0 +1,22 @@
+.text-lines {
+  display: grid;
+  gap: 1px;
+}
+
+.text-lines > .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.text-lines > .details {
+  font-size: 0.875rem;
+  line-height: 1.0625rem;
+  color: var(--text-muted);
+}

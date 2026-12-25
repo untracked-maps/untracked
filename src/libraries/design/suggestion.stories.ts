@@ -49,12 +49,27 @@ export const BlendsInThePanelOtherwise: Story = {
   }
 };
 
-export const ShowsMoreDetailsAfterTheOthers: Story = {
-  args: {
-    details: 'Museum',
-    more: createRawSnippet(() => ({ render: (): string => '<span>· Open</span>' }))
-  },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('.details')).toHaveTextContent('Museum · Open');
+export const WritesTheNameIn16PixelsAndMediumWeight: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Musée du Louvre')).toHaveStyle({ fontSize: '16px', fontWeight: '500' });
+  }
+};
+
+export const WritesTheDetailsIn14Pixels: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Museum · Rue de Rivoli')).toHaveStyle({ fontSize: '14px' });
+  }
+};
+
+export const Is56PixelsHighWithItsDetails: Story = {
+  play: ({ canvasElement }) => {
+    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBe(56);
+  }
+};
+
+export const Is50PixelsHighWithoutDetails: Story = {
+  args: { details: '' },
+  play: ({ canvasElement }) => {
+    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBe(50);
   }
 };

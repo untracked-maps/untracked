@@ -78,14 +78,13 @@
 
   input {
     min-inline-size: 0;
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-2);
+    min-block-size: 2.5rem;
+    padding: 0;
     font: inherit;
     font-size: 1rem;
     color: var(--text);
     background: none;
     border: 0;
-    border-radius: var(--radius-s);
   }
 
   button {

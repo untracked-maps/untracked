@@ -704,6 +704,7 @@
   "my_places_import_too_large": "Ce fichier est trop gros : exportez seulement « Enregistré » et « Maps (vos adresses) ».",
   "my_places_import_unreadable": "Ce fichier n’a pas pu être lu. Choisissez l’archive .zip envoyée par Google.",
   "my_places_import_untick": ", touchez « Tout désélectionner », puis cochez",
+  "my_places_import_yours": "Importer vos lieux depuis Google Maps",
   "my_places_less": "Voir moins",
   "my_places_link_incomplete": "Ce lien de liste est incomplet.",
   "my_places_list_deleted": "Liste « {list} » supprimée",

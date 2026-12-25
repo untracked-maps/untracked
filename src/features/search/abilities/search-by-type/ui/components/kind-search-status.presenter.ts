@@ -29,4 +29,9 @@ const statusOf = (search: KindSearch): string => {
   return search.status === 'unavailable' ? m.search_by_type_unavailable() : '';
 };
 
-export { statusOf };
+const subtitleOf = (search: KindSearch): string =>
+  search.status === 'found' && search.zone === undefined && search.name === undefined
+    ? m.search_by_type_near_centre()
+    : statusOf(search);
+
+export { statusOf, subtitleOf };

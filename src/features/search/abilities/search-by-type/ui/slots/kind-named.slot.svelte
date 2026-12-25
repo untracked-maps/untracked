@@ -73,7 +73,18 @@
 {#if $row !== undefined}
   <SuggestionButton name={$row.name} details={$row.details} onclick={choose($row.chosen)}>
     {#snippet icon()}
-      <CategoryDot category={$row.chosen.category} />
+      <span class="dot-place"><CategoryDot category={$row.chosen.category} /></span>
     {/snippet}
   </SuggestionButton>
 {/if}
+
+<style>
+  .dot-place {
+    display: contents;
+  }
+
+  .dot-place > :global(.dot:not([data-category="my-places"])) {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+</style>
