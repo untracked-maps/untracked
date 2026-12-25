@@ -54,19 +54,32 @@ export const TellsWhatOneShortcutIsFor: Story = {
 
 export const ChecksTheShortcutsOfThePlace: Story = {
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('button', { name: 'Home' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(await canvas.findByRole('button', { name: 'Home Grand Palais' })).toHaveAttribute('aria-pressed', 'true');
   }
 };
 
 export const LeavesTheOtherShortcutsUnchecked: Story = {
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('button', { name: 'Work' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(await canvas.findByRole('button', { name: 'Work Not set yet' })).toHaveAttribute('aria-pressed', 'false');
   }
 };
 
 export const ClosesTheWindowOnceTouched: Story = {
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('button', { name: 'Work' })).toHaveAttribute('commandfor', 'save-window');
+    await expect(await canvas.findByRole('button', { name: 'Work Not set yet' })).toHaveAttribute('commandfor', 'save-window');
+  }
+};
+
+export const DrawsWhatOneShortcutIsInTheInkOfTheText: Story = {
+  play: async ({ canvas }) => {
+    const choice = await canvas.findByRole('button', { name: 'Work Not set yet' });
+    expect(getComputedStyle(choice.querySelector('svg') ?? choice).stroke).toBe(getComputedStyle(choice).color);
+  }
+};
+
+export const SeparatesTheChoices: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Work Not set yet' })).toHaveStyle({ borderBlockEndWidth: '1px' });
   }
 };
 
@@ -81,7 +94,7 @@ const touched = recorded();
 export const MakesThePlaceTheirWork: Story = {
   args: touched.args,
   play: async ({ canvas }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Work' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Work Not set yet' }));
     expect(touched.told).toEqual([{ kind: 'touched', shortcut: 'work', place: PALAIS }]);
   }
 };
@@ -108,7 +121,7 @@ export const OffersNoOtherShortcutBeyondThirtyOfTheirOwn: Story = {
     })
   },
   play: async ({ canvas }) => {
-    await canvas.findByRole('button', { name: 'Work' });
+    await canvas.findByRole('button', { name: 'Work Not set yet' });
     expect(canvas.queryByRole('button', { name: OTHER_SHORTCUT })).toBeNull();
   }
 };

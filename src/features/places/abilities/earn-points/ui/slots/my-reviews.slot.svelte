@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
+  import BackLink from '#libraries/design/back-link.svelte';
+  import '#libraries/design/sheet-title.css';
   import '#libraries/design/tokens.css';
   import type { RatedPlace } from '../../domain/my-reviews';
   import { ratedText, ratingText } from '../components/nearby.presenter';
@@ -19,8 +21,8 @@
 </script>
 
 <section class="reviews" aria-labelledby="{uid}-mine">
-  <button type="button" class="back" onclick={onBack}>{m.contributions_back()}</button>
-  <h3 id="{uid}-mine">{m.contributions_my_reviews()}</h3>
+  <BackLink label={m.contributions_back()} text={m.contributions_title()} onclick={onBack} />
+  <h2 class="sheet-title" id="{uid}-mine">{m.contributions_my_reviews()}</h2>
   {#if shown.length === 0}
     <p class="quiet">{m.contributions_reviews_empty()}</p>
   {:else}
@@ -29,8 +31,9 @@
       {#each shown as { place, rating } (place.id)}
         <li>
           <button type="button" class="place" onclick={(): void => onOpenPlace(place.id)}>
+            <span class="dot"></span>
             <span class="name">{place.name}</span>
-            <span class="quiet">{ratingText(rating)}</span>
+            <span class="rating">{ratingText(rating)}</span>
           </button>
         </li>
       {/each}
@@ -41,22 +44,28 @@
 <style>
   .reviews {
     display: grid;
-    gap: var(--space-2);
-    padding: 0 var(--space-4) var(--space-4);
-  }
-
-  h3 {
-    margin: 0;
-    font-size: var(--font-size-lead);
+    padding: 0 var(--sheet-gutter) var(--space-4);
+    line-height: 1.25;
   }
 
   ul {
     padding: 0;
-    margin: 0;
+    margin: 0.75rem calc(-1 * var(--sheet-gutter)) 0;
     list-style: none;
   }
 
-  button {
+  li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .place {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    column-gap: 0.875rem;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    padding: 0.625rem var(--sheet-gutter);
     font: inherit;
     color: inherit;
     text-align: start;
@@ -65,32 +74,32 @@
     border: 0;
   }
 
-  .back {
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0;
-    color: var(--accent);
-  }
-
-  .back::before {
-    content: "‹ " / "";
-  }
-
-  .place {
-    display: grid;
-    inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding: var(--space-1) 0 var(--space-1) var(--space-3);
-    border-inline-start: 0.25rem solid var(--reviewed);
+  .dot {
+    grid-row: span 2;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-inline: auto;
+    background: var(--reviewed);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 3px var(--line);
   }
 
   .name {
-    font-weight: var(--font-weight-strong);
+    font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  .rating {
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
 
   .quiet {
     margin: 0;
-    font-size: var(--font-size-meta);
+    font-size: var(--font-size-body);
     color: var(--text-muted);
   }
 </style>

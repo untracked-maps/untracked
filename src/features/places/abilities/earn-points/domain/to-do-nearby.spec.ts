@@ -12,6 +12,8 @@ const placeAt = (id: string, metres: number, extra: Partial<NearbyPlace> = {}): 
   ...extra
 });
 
+const ABOUT_40: unknown = expect.closeTo(40, 0);
+
 const KNOWN = { openingHours: 'Mo-Su 08:00-20:00' };
 
 type Around = {
@@ -38,13 +40,13 @@ const idsOf = async (around: Around): Promise<readonly string[] | undefined> =>
 describe('what is to do nearby', () => {
   it('asks for the opening hours of a café whose hours are unknown, for 5 points', async () => {
     expect(await toDoOf({ places: [placeAt('a', 40)] })).toStrictEqual([
-      { place: placeAt('a', 40), missing: 'hours', points: 5 }
+      { place: placeAt('a', 40), missing: 'hours', points: 5, metres: ABOUT_40 }
     ]);
   });
 
   it('asks for a review of a café whose hours are known, for 1 point', async () => {
     expect(await toDoOf({ places: [placeAt('a', 40, KNOWN)] })).toStrictEqual([
-      { place: placeAt('a', 40, KNOWN), missing: 'review', points: 1 }
+      { place: placeAt('a', 40, KNOWN), missing: 'review', points: 1, metres: ABOUT_40 }
     ]);
   });
 

@@ -5,18 +5,23 @@ type OpenedFrom = {
   readonly centre: Coordinates;
 };
 
+type PlaceAway = {
+  readonly place: SavedPlace;
+  readonly metres: number;
+};
+
 type OpenedList = {
   readonly list: PlaceList;
-  readonly places: readonly SavedPlace[];
+  readonly places: readonly PlaceAway[];
   readonly nearest: 'visitor' | 'centre';
 };
 
 const openedList = (list: PlaceList, { position, centre }: OpenedFrom): OpenedList => {
   const from = position ?? centre;
-  const away = ({ coordinates }: SavedPlace): number => metresBetween(from, coordinates);
+  const away = (place: SavedPlace): PlaceAway => ({ place, metres: metresBetween(from, place.coordinates) });
   return {
     list,
-    places: list.places.toSorted((one, other) => away(one) - away(other)),
+    places: list.places.map(away).toSorted((one, other) => one.metres - other.metres),
     nearest: position === undefined ? 'centre' : 'visitor'
   };
 };

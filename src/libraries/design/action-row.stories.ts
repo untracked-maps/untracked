@@ -97,3 +97,10 @@ export const HoldsItsIconInTintedSquare: Story = {
     await expect(canvasElement.querySelector('.icon')).toHaveStyle({ inlineSize: '30px' });
   }
 };
+
+export const EndsWithItsBadge: Story = {
+  args: { onclick: press, badge: 'New' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Restore a backup New' })).toBeVisible();
+  }
+};

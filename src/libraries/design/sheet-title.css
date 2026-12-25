@@ -1,0 +1,8 @@
+.sheet-title {
+  margin: 0.125rem 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}

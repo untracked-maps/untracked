@@ -30,7 +30,7 @@
           disabled={!unlocked}
           onchange={(): void => onChoose(colour)}
         />
-        <span class="disc" style:background={`var(--position-${colour})`} aria-hidden="true"></span>
+        <span class="place" aria-hidden="true"><span class="disc" style:background={`var(--position-${colour})`}></span></span>
         <span class="name">{colourName(level)}</span>
         {#if !unlocked}
           <span class="from">{fromText(from)}</span>
@@ -42,8 +42,7 @@
 
 <style>
   fieldset {
-    display: grid;
-    gap: var(--space-2);
+    min-inline-size: 0;
     padding: 0;
     margin: 0;
     border: 0;
@@ -51,31 +50,38 @@
 
   legend {
     padding: 0;
-    font-weight: var(--font-weight-strong);
+    font-size: var(--font-size-lead);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
   }
 
   .help {
-    margin: 0;
-    font-size: var(--font-size-meta);
+    margin: 0.375rem 0 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
     color: var(--text-muted);
   }
 
   .swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+    gap: 0.625rem;
   }
 
   label {
-    display: grid;
-    gap: var(--space-1);
-    justify-items: center;
-    padding: var(--space-2) var(--space-1);
-    font-size: var(--font-size-meta);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: center;
+    padding: 0.625rem 0.25rem 0.5rem;
+    font-size: var(--font-size-small);
+    line-height: 1.25;
     text-align: center;
     cursor: pointer;
+    background: var(--surface-sunken);
     border: 2px solid transparent;
-    border-radius: var(--radius-s);
+    border-radius: 1rem;
   }
 
   label:has(:checked) {
@@ -96,12 +102,22 @@
     opacity: 0;
   }
 
-  .disc {
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 3px solid white;
+  .place {
+    display: grid;
+    place-items: center;
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+    background: var(--surface);
     border-radius: 50%;
-    box-shadow: var(--shadow-chip);
+  }
+
+  .disc {
+    box-sizing: border-box;
+    inline-size: 1.4375rem;
+    block-size: 1.4375rem;
+    border: 2.5px solid rgb(255 255 255);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   }
 
   .locked .disc {
@@ -109,7 +125,7 @@
   }
 
   .from {
-    font-size: var(--font-size-small);
+    font-size: 0.6875rem;
     color: var(--text-muted);
   }
 </style>

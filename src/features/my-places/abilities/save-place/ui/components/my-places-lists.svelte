@@ -1,6 +1,7 @@
 <script lang="ts">
   import ActionRow from '#libraries/design/action-row.svelte';
   import ActionRows from '#libraries/design/action-rows.svelte';
+  import ChevronIcon from '#libraries/design/chevron-icon.svelte';
   import LineIcon from '#libraries/design/line-icon.svelte';
   import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
@@ -9,6 +10,7 @@
   import { m } from '#i18n/messages';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
+  import type { DataShown } from './data-screen.presenter';
   import ListDot from './list-dot.svelte';
   import { favouritesName, listName, placesCounted } from './list-names.presenter';
   import { foldedOf, isFoldable, lastDoneText, refusalOf } from './my-places.presenter';
@@ -20,13 +22,12 @@
     readonly onOpen: (id: string) => void;
     readonly customise?: string | undefined;
     readonly contributions?: Snippet | undefined;
-    readonly transfer?: string | undefined;
-    readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
-    readonly restore?: string | undefined;
-    readonly importing?: string | undefined;
+    readonly transfers: boolean;
+    readonly backup: { readonly last: string | undefined } | undefined;
+    readonly onScreen: (shown: DataShown) => void;
   };
 
-  const { lists, onEdit, onOpen, customise, contributions, transfer, backup, restore, importing }: Props = $props();
+  const { lists, onEdit, onOpen, customise, contributions, transfers, backup, onScreen }: Props = $props();
 
   const uid = $props.id();
 
@@ -57,6 +58,7 @@
           {#if lastDoneText(inUse) !== undefined}
             <span class="added">{lastDoneText(inUse)}</span>
           {/if}
+          <span class="chevron"><ChevronIcon /></span>
         </button>
       </li>
     {/each}
@@ -72,29 +74,29 @@
 <section aria-labelledby="{uid}-data">
   <h3 class="sheet-list-title" id="{uid}-data">{m.my_places_your_data()}</h3>
   <ActionRows>
-    {#if importing !== undefined}
-      <ActionRow label={m.my_places_import()} opens={importing}>
+    {#if backup !== undefined}
+      <ActionRow label={m.my_places_import()} onclick={(): void => onScreen('import')}>
         {#snippet icon()}
           <LineIcon drawing="import" />
         {/snippet}
       </ActionRow>
     {/if}
-    {#if transfer !== undefined}
-      <ActionRow label={m.my_places_transfer()} opens={transfer}>
+    {#if transfers}
+      <ActionRow label={m.my_places_transfer()} onclick={(): void => onScreen('transfer')}>
         {#snippet icon()}
           <LineIcon drawing="transfer" />
         {/snippet}
       </ActionRow>
     {/if}
     {#if backup !== undefined}
-      <ActionRow label={m.my_places_backup()} detail={backup.last} opens={backup.id}>
+      <ActionRow label={m.my_places_backup()} detail={backup.last} onclick={(): void => onScreen('backup')}>
         {#snippet icon()}
           <LineIcon drawing="backup" />
         {/snippet}
       </ActionRow>
     {/if}
-    {#if restore !== undefined}
-      <ActionRow label={m.my_places_restore()} opens={restore}>
+    {#if backup !== undefined}
+      <ActionRow label={m.my_places_restore()} onclick={(): void => onScreen('restore')}>
         {#snippet icon()}
           <LineIcon drawing="restore" />
         {/snippet}
@@ -114,7 +116,7 @@
 <style>
   section {
     display: grid;
-    padding: 0 var(--sheet-gutter) var(--space-3);
+    padding: 0 var(--sheet-gutter);
   }
 
   ul {
@@ -126,53 +128,67 @@
 
   .row {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--space-3);
+    grid-template-columns: 2.125rem minmax(0, 1fr) auto auto;
+    gap: 1px 0.75rem;
     align-content: center;
     align-items: center;
     inline-size: 100%;
     min-block-size: 3.25rem;
-    padding: 0;
+    padding: 0.375rem 0;
     font: inherit;
+    font-size: 1rem;
+    line-height: 1.25;
     color: inherit;
     text-align: start;
     cursor: pointer;
     background: none;
     border: 0;
+    border-block-end: 1px solid var(--line);
   }
 
-  .row:has(.added) :global(.dot) {
-    grid-row: span 2;
+  .row:has(.added) :is(:global(.dot), .count, .chevron) {
+    grid-row: 1 / span 2;
   }
 
   .name {
     overflow-wrap: anywhere;
   }
 
-  .count,
-  .added {
-    font-size: var(--font-size-meta);
+  .count {
+    grid-column: 3;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
   }
 
   .added {
-    grid-column: 2 / -1;
+    grid-column: 2;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .chevron {
+    display: grid;
+    grid-column: 4;
+    color: var(--faint);
   }
 
   .more {
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0;
+    min-block-size: 3rem;
+    padding: 0 0 0 2.875rem;
     font: inherit;
-    font-weight: 500;
+    font-size: 0.96875rem;
+    font-weight: var(--font-weight-strong);
     color: var(--accent);
+    text-align: start;
     cursor: pointer;
     background: none;
     border: 0;
+    border-block-end: 1px solid var(--line);
   }
 
   p {
-    margin: var(--space-3) 0 0;
+    margin: var(--space-3) 0;
     font-size: var(--font-size-small);
     line-height: 1.25;
     color: var(--text-muted);

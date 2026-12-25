@@ -160,3 +160,11 @@ export const ClosesWhenAsked: Story = {
     await noMenu();
   }
 };
+
+export const SeparatesItsItems: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(within(await opened(canvasElement)).getByRole('button', { name: 'Delete' })).toHaveStyle({
+      borderBlockStartWidth: '1px'
+    });
+  }
+};

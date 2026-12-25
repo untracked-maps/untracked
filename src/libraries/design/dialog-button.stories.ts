@@ -866,3 +866,47 @@ export const StaysOpenUnderDoubleClickOnItsButton: Story = {
     await expect(canvas.getByRole('dialog', { name: 'Untracked Maps' })).toBeVisible();
   }
 };
+
+const heights: number[] = [];
+
+const OVER_SHEET: Story = {
+  args: {
+    ...ABOUT,
+    children: sources(),
+    look: 'sheet',
+    onHeight: (height: number): void => {
+      heights.push(height);
+    }
+  }
+};
+
+export const TellsHowMuchOfThePhoneItCovers: Story = {
+  ...OVER_SHEET,
+  globals: ON_PHONE,
+  play: async (context) => {
+    const dialog = await opened(context);
+    await waitFor(() => expect(heights.at(-1)).toBe(dialog.offsetHeight));
+  }
+};
+
+export const CoversNoPartOfLargeScreen: Story = {
+  ...OVER_SHEET,
+  ...onLargeScreen,
+  args: { ...OVER_SHEET.args },
+  play: async (context) => {
+    await opened(context);
+    await waitFor(() => expect(heights.at(-1)).toBe(0));
+  }
+};
+
+export const TakesThePlaceOfTheSheetUnderIt: Story = {
+  ...OVER_SHEET,
+  globals: ON_PHONE,
+  play: async (context) => {
+    const sheet = document.createElement('div');
+    sheet.dataset['sheetOpen'] = 'true';
+    context.canvasElement.append(sheet);
+    await opened(context);
+    await expect(sheet).toHaveStyle({ opacity: '0' });
+  }
+};

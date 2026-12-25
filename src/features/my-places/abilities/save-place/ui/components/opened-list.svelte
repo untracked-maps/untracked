@@ -1,9 +1,13 @@
 <script lang="ts">
   import { whenOnline } from '#libraries/network/when-online';
+  import '#libraries/design/sheet-title.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, combineLatest, type Observable, startWith, take } from 'rxjs';
   import { onMount, untrack } from 'svelte';
   import { m } from '#i18n/messages';
+  import { getLocale } from '#i18n/runtime';
+  import BackLink from '#libraries/design/back-link.svelte';
+  import { distanceText } from '#libraries/distance-text/distance-text';
   import type { Coordinates, PlaceList, SavedPlace } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
   import { type OpenedFrom, openedList } from '../../domain/opened-list';
@@ -11,6 +15,7 @@
   import ListDot from './list-dot.svelte';
   import { listName } from './list-names.presenter';
   import { type ListShared, listShared, orderText, receivedText } from './opened-list.presenter';
+  import PlaceLine from './place-line.svelte';
 
   type Props = {
     readonly list: PlaceList;
@@ -29,8 +34,6 @@
 
   const { list, lists, position, views, typeOf, onEdit, onOpenPlace, onFrame, onBack, onRaised, onShare, onAdd }: Props =
     $props();
-
-  const uid = $props.id();
 
   const from = new BehaviorSubject<OpenedFrom | undefined>(undefined);
 
@@ -55,119 +58,115 @@
   });
 </script>
 
-<section class="opened" aria-labelledby="{uid}-name">
-  {#if onAdd === undefined}
-    <button type="button" class="back" onclick={onBack}>{m.my_places_back()}</button>
-  {/if}
-  <div class="title">
-    <ListDot {list} />
-    <h3 id="{uid}-name">{listName(list)}</h3>
-    {#if onAdd !== undefined}
-      <p class="order">{receivedText(list)}</p>
-    {:else if opened !== undefined}
-      <p class="order">{orderText(opened)}</p>
-    {/if}
-  </div>
-  <div class="actions">
-    {#if onAdd === undefined}
-      <button type="button" aria-expanded={$editing} onclick={(): void => editing.next(!editing.getValue())}>
-        {m.my_places_edit()}
-      </button>
-      <button type="button" onclick={(): void => onShare?.(listShared(list))}>{m.my_places_share()}</button>
-      <button type="button" onclick={(): void => onEdit({ kind: 'hidden', list: list.id, hidden: list.hidden !== true })}>
-        {list.hidden === true ? m.my_places_show_on_map() : m.my_places_hide_on_map()}
-      </button>
-    {:else}
-      <button type="button" onclick={onAdd}>{m.my_places_add_shared()}</button>
-    {/if}
-    <div class="peek-end" data-sheet-actions></div>
-  </div>
+<section class="opened" aria-label={listName(list)}>
   {#if $editing}
     {#await whenOnline(() => import('./list-editor.svelte')) then { default: ListEditor }}
       <div class="editing" {@attach raised}>
-        <ListEditor {list} {lists} {onEdit} onDone={(): void => editing.next(false)} />
+        <ListEditor {list} {lists} {typeOf} {onEdit} {onBack} onDone={(): void => editing.next(false)} />
       </div>
     {/await}
-  {:else if list.places.length === 0 && onAdd === undefined}
-    <p class="empty">{m.my_places_list_empty()}</p>
-  {:else if opened !== undefined}
-    <ul>
-      {#each opened.places as place (place.id)}
-        <li>
-          <button type="button" class="place" onclick={(): void => onOpenPlace(place)}>
-            <span class="name">{place.name}</span>
-            {#if typeOf(place.kind) !== undefined}
-              <span class="kind">{typeOf(place.kind)}</span>
-            {/if}
-          </button>
-        </li>
-      {/each}
-    </ul>
+  {:else}
+    <div class={['heading', onAdd !== undefined && 'received']}>
+      {#if onAdd === undefined}
+        <BackLink label={m.my_places_back()} text={m.my_places_title()} onclick={onBack} />
+      {/if}
+      <h2 class="sheet-title"><ListDot {list} /><span>{listName(list)}</span></h2>
+      {#if onAdd !== undefined}
+        <p class="order">{receivedText(list)}</p>
+      {:else if opened !== undefined}
+        <p class="order">{orderText(opened)}</p>
+      {/if}
+    </div>
+    <div class="actions">
+      {#if onAdd === undefined}
+        <button type="button" onclick={(): void => editing.next(true)}>{m.my_places_edit()}</button>
+        <button type="button" onclick={(): void => onShare?.(listShared(list))}>{m.my_places_share()}</button>
+        <button type="button" onclick={(): void => onEdit({ kind: 'hidden', list: list.id, hidden: list.hidden !== true })}>
+          {list.hidden === true ? m.my_places_show_on_map() : m.my_places_hide_on_map()}
+        </button>
+      {:else}
+        <button type="button" class="add" onclick={onAdd}>{m.my_places_add_shared()}</button>
+      {/if}
+      <div class="peek-end" data-sheet-actions></div>
+    </div>
+    {#if list.places.length === 0 && onAdd === undefined}
+      <p class="empty">{m.my_places_list_empty()}</p>
+    {:else if opened !== undefined}
+      <ul>
+        {#each opened.places as { place, metres } (place.id)}
+          <li>
+            <button type="button" class="place" onclick={(): void => onOpenPlace(place)}>
+              <PlaceLine {list} {place} {typeOf}>
+                {#snippet end()}
+                  <span class="away">{distanceText(metres, getLocale())}</span>
+                {/snippet}
+              </PlaceLine>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
   {/if}
 </section>
 
 <style>
   .opened {
     display: grid;
-    gap: var(--space-2);
-    padding: 0 var(--space-4) var(--space-3);
   }
 
-  @media (max-height: 37.5rem) {
-    .opened {
-      gap: 0;
-    }
+  .editing {
+    display: contents;
   }
 
-  .back {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
+  .heading,
+  .actions,
+  .empty {
+    padding-inline: var(--sheet-gutter);
   }
 
-  .back::before {
-    font-size: var(--font-size-lead);
-    content: "‹" / "";
-  }
-
-  .title {
+  .heading {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-3);
+  }
+
+  h2 {
+    display: flex;
+    gap: 0.625rem;
     align-items: center;
   }
 
-  .title :global(.dot) {
-    grid-row: span 2;
+  h2 :global(.dot) {
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
   }
 
-  h3 {
-    margin: 0;
-    font-size: var(--font-size-lead);
+  .received h2 {
+    margin-block-start: 0;
+    margin-inline-end: 2.5rem;
+  }
+
+  h2 > span:last-child {
+    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
   .order,
-  .kind,
   .empty {
     margin: 0;
-    font-size: var(--font-size-meta);
+    font-size: var(--font-size-body);
+    line-height: 1.25;
     color: var(--text-muted);
+  }
+
+  .empty {
+    margin-block: 0.75rem;
   }
 
   .actions {
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0 1.125rem;
+    margin-block: 0.125rem 0.375rem;
   }
 
   .peek-end {
@@ -176,45 +175,55 @@
   }
 
   .actions button {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
+    min-block-size: 2rem;
+    padding: 0;
     font: inherit;
-    font-weight: var(--font-weight-strong);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
     color: var(--accent);
     cursor: pointer;
-    background: var(--surface-sunken);
+    background: none;
     border: 0;
-    border-radius: var(--radius-full);
   }
 
-  .editing {
-    display: contents;
+  .actions .add {
+    min-block-size: 2.5rem;
+    padding: 0 0.875rem;
+    margin-block: 0.375rem;
+    font-weight: var(--font-weight-strong);
+    color: var(--text-on-accent);
+    background: rgb(22 126 58);
+    border-radius: 0.875rem;
   }
 
   ul {
-    display: grid;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
+  li {
+    border-block-start: 1px solid var(--line);
+  }
+
   .place {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     inline-size: 100%;
-    min-block-size: 3.25rem;
-    padding: var(--space-1) 0;
+    padding: 0;
     font: inherit;
     color: var(--text);
     text-align: start;
     cursor: pointer;
-    background: transparent;
+    background: none;
     border: 0;
-    border-block-end: 1px solid var(--line);
   }
 
-  .name {
-    overflow-wrap: anywhere;
+  .place:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .away {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
   }
 </style>

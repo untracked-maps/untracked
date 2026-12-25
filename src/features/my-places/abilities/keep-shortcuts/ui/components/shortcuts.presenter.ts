@@ -47,6 +47,8 @@ const ICON_NAMES: Readonly<Record<ShortcutIcon, () => string>> = {
 
 const shortcutName = (named: ShortcutNamed): string => (typeof named === 'string' ? FIXED_NAMES[named]() : named.name);
 
+const heldBy = (shortcuts: Shortcuts, fixed: FixedShortcut): string => shortcuts[fixed]?.name ?? m.shortcuts_not_set();
+
 const rowOf = (shortcuts: Shortcuts): readonly RowItem[] => [
   ...FIXED_SHORTCUTS.map(
     (fixed): RowItem => ({
@@ -118,6 +120,7 @@ const shownShortcuts = ({ shortcuts, waiting, told, ...undoing }: KeptShortcuts)
 
 export {
   type Drawn,
+  heldBy,
   iconChoices,
   type RowItem,
   rowOf,

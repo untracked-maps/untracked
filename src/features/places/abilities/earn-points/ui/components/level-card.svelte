@@ -3,7 +3,8 @@
   import '#libraries/design/tokens.css';
   import type { Contributions } from '../../domain/my-contributions';
   import { colourOf } from '../../domain/position-colour';
-  import { levelOfText, pointsText, stillText } from './contributions.presenter';
+  import { levelOfText, pointsUnit, stillText } from './contributions.presenter';
+  import LighthouseMark from './lighthouse-mark.svelte';
   import { levelName } from './points.presenter';
 
   type Props = {
@@ -16,73 +17,100 @@
 </script>
 
 <div class="card">
-  <span
-    class="medallion"
-    style:background={level === undefined ? 'var(--surface-sunken)' : `var(--position-${colourOf(level)})`}
-    aria-hidden="true"
-  ></span>
-  <p class="name">{level === undefined ? m.contributions_no_level() : levelName(level)}</p>
-  {#if level !== undefined}
-    <p class="rank">{levelOfText(level)}</p>
-  {/if}
-  <p class="points">{pointsText(total)}</p>
+  <div class="top">
+    <span class="medallion"><LighthouseMark colour={level === undefined ? 'classic' : colourOf(level)} /></span>
+    <div>
+      <p class="name">{level === undefined ? m.contributions_no_level() : levelName(level)}</p>
+      <p class="rank">{level === undefined ? m.contributions_first() : levelOfText(level)}</p>
+    </div>
+    <p class="points"><b>{total}</b> <span>{pointsUnit(total)}</span></p>
+  </div>
   {#if progress !== undefined}
     <progress max="1" value={progress.share} aria-label={m.points_progress()}></progress>
-    <p class="still">{level === undefined ? m.contributions_first() : stillText(progress)}</p>
+    <p class="still">{stillText(progress)}</p>
   {/if}
 </div>
 
 <style>
   .card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-3);
+    padding: 1.125rem;
+    line-height: 1.25;
     background: var(--surface-sunken);
-    border-radius: var(--radius-s);
+    border-radius: 1.25rem;
+  }
+
+  .top {
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
   }
 
   p {
-    grid-column: 2;
     margin: 0;
   }
 
   .medallion {
-    grid-row: span 3;
-    inline-size: 3.5rem;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 4.375rem;
     block-size: 3.5rem;
-    border: 4px solid white;
-    border-radius: 50%;
-    box-shadow: var(--shadow-chip);
+    background: var(--surface);
+    border-radius: 1.125rem;
   }
 
   .name {
     font-size: 1.375rem;
-    font-weight: var(--font-weight-strong);
+    font-weight: var(--font-weight-bold);
   }
 
-  .rank,
-  .still {
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
+  .rank {
+    margin-block-start: 0.125rem;
+    font-size: 0.875rem;
   }
 
   .points {
-    font-size: 1.5rem;
-    font-weight: var(--font-weight-strong);
+    flex: none;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  b {
+    display: block;
+    font-size: 1.625rem;
+    line-height: 1;
     color: var(--accent);
   }
 
+  .points span {
+    font-size: var(--font-size-small);
+  }
+
   progress {
-    grid-column: 1 / -1;
+    display: block;
     inline-size: 100%;
     block-size: 0.5rem;
-    margin-block-start: var(--space-2);
-    accent-color: var(--accent);
+    margin-block: 1rem 0.375rem;
+    overflow: hidden;
+    appearance: none;
+    background: var(--surface);
+    border: 0;
+    border-radius: 0.25rem;
+  }
+
+  progress::-webkit-progress-bar {
+    background: var(--surface);
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--accent);
   }
 
   .still {
-    grid-column: 1 / -1;
+    font-size: var(--font-size-meta);
   }
 </style>

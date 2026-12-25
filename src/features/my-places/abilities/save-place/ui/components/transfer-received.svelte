@@ -38,7 +38,7 @@
   .received {
     display: grid;
     gap: var(--space-2);
-    padding: 0 var(--space-4) var(--space-3);
+    padding: 0 var(--sheet-gutter) var(--space-3);
   }
 
   p {

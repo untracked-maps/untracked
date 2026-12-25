@@ -119,6 +119,41 @@ export const InvitesToAddAnUndefinedShortcut: Story = {
   }
 };
 
+const ACCENT = 'rgb(42, 91, 215)';
+
+export const DrawsAnUndefinedShortcutInTheAccent: Story = {
+  play: async ({ canvas }) => {
+    const work = await canvas.findByRole('button', { name: 'Work Add' });
+    await expect(work.querySelector('svg')).toHaveStyle({ stroke: ACCENT });
+  }
+};
+
+export const WritesTheNameOfOneShortcutInStrongType: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Foot')).toHaveStyle({ fontWeight: '600' });
+  }
+};
+
+export const WritesNewInTheAccent: Story = {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('New')).toHaveStyle({ color: ACCENT });
+  }
+};
+
+export const OpensTheMenuUnderItsShortcut: Story = {
+  play: async ({ canvasElement }) => {
+    const menu = await menuOf(canvasElement, FOOT_BUTTON.name);
+    const foot = await button(canvasElement, FOOT_BUTTON.name);
+    expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(foot.getBoundingClientRect().bottom);
+  }
+};
+
+export const DrawsEachChoiceOfTheMenu: Story = {
+  play: async ({ canvasElement }) => {
+    expect((await menuOf(canvasElement, FOOT_BUTTON.name)).querySelectorAll('button > svg')).toHaveLength(3);
+  }
+};
+
 export const NamesTheButtonOfOneNewShortcut: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('button', { name: 'New shortcut' })).toBeVisible();

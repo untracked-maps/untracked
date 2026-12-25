@@ -2198,6 +2198,24 @@
     contributionOpenings.next();
   };
 
+  const saveShown = new BehaviorSubject(false);
+
+  const saveMeasured = (height: number): void => {
+    data.sheetHeights.of('save')(height);
+    saveShown.next(height > 0);
+  };
+
+  const streetCovered = combineLatest([directing, saveShown]).pipe(map((covers) => covers.some(Boolean)));
+
+  const importAsked = $derived(
+    data.googleImport.asked.pipe(
+      tap(() => {
+        data.spots.closeSheets();
+        openMyPlaces();
+      })
+    )
+  );
+
   const colourModule = $derived(
     merge(
       position.pipe(filter((here) => here !== undefined)),
@@ -2657,7 +2675,7 @@
         backupClosable={data.closing.of('backup window')}
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
-        importOpenings={data.googleImport.asked}
+        importOpenings={importAsked}
         customise={CATEGORIES_EDITOR}
         {contributionOpenings}
       >
@@ -2668,7 +2686,7 @@
             <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
           {/await}
         {/snippet}
-        {#snippet contributionsScreen()}
+        {#snippet contributionsScreen(onBack: () => void)}
           {#if $reviewsWanted}
             {#await whenOnline(
               () => import('#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte')
@@ -2684,6 +2702,7 @@
               () => import('#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte')
             ) then { default: MyContributions }}
               <MyContributions
+                {onBack}
                 contributions={contributionsShown}
                 colour={shownColour}
                 onChoose={(colour: Colour): void => colourChoices.next(colour)}
@@ -2943,6 +2962,7 @@
       place={openedPlaceOf($correctedSheet)}
       onEdit={editLists}
       closable={data.closing.of('save window')}
+      onHeight={saveMeasured}
     >
       {#snippet also(place: SavedPlace)}
         <ShortcutChoices
@@ -3117,7 +3137,7 @@
     <StreetView
       view={data.streetView}
       sheetHeight={data.sheetHeights.tallest}
-      covered={directing}
+      covered={streetCovered}
       source={photoSource}
       closable={data.closing.of('photo viewer')}
     />

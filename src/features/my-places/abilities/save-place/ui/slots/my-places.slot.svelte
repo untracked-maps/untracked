@@ -2,7 +2,6 @@
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
-  import DialogButton from '#libraries/design/dialog-button.svelte';
   import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/sheet-heading.css';
   import '#libraries/design/tokens.css';
@@ -12,24 +11,13 @@
   import type { Coordinates, SavedPlace, SharedList } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
+  import type { Backup, DataShown, Transfer } from '../components/data-screen.presenter';
   import type { ListShared } from '../components/opened-list.presenter';
-  import type { TransferSent, TransferShown } from '../components/transfer.presenter';
+  import type { TransferShown } from '../components/transfer.presenter';
 
   type Framed = readonly [Coordinates, ...Coordinates[]];
 
-  type Backup = {
-    readonly last: Observable<string>;
-    readonly holdsPlaces: () => Observable<boolean>;
-    readonly backUp: (password: string | undefined) => Observable<File | undefined>;
-    readonly share: (file: File) => Observable<'shared' | 'cancelled' | 'refused'>;
-    readonly onSaved: () => void;
-    readonly restore: (chosen: {
-      readonly size: number;
-      readonly content: () => Observable<string>;
-      readonly password: string | undefined;
-    }) => Observable<'restored' | 'protected' | 'wrong password' | 'not a backup'>;
-    readonly importPlaces: (files: readonly File[]) => Observable<'imported' | 'unreadable' | 'empty' | 'too large'>;
-  };
+  type Screen = 'lists' | 'contributions' | DataShown;
 
   type Props = {
     readonly open: Observable<boolean>;
@@ -50,12 +38,7 @@
     readonly received?: Observable<SharedList | undefined>;
     readonly openings?: Observable<string>;
     readonly transferred?: Observable<TransferShown | undefined>;
-    readonly transfer?:
-      | {
-          readonly link: () => Observable<string | undefined>;
-          readonly onSend: (sent: TransferSent) => void;
-        }
-      | undefined;
+    readonly transfer?: Transfer | undefined;
     readonly transferClosable?: Closable;
     readonly backup?: Backup | undefined;
     readonly backupClosable?: Closable;
@@ -63,7 +46,7 @@
     readonly importClosable?: Closable;
     readonly importOpenings?: Observable<unknown>;
     readonly contributions?: Snippet;
-    readonly contributionsScreen?: Snippet;
+    readonly contributionsScreen?: Snippet<[() => void]>;
     readonly contributionOpenings?: Observable<unknown>;
   };
 
@@ -98,19 +81,30 @@
     contributionOpenings = NEVER
   }: Props = $props();
 
-  const uid = $props.id();
-
   const openedId = new BehaviorSubject<string | undefined>(undefined);
 
   const listStop = new BehaviorSubject<'peek' | 'full'>('peek');
 
-  const onContributions = new BehaviorSubject(false);
+  const screen = new BehaviorSubject<Screen>('lists');
+
+  const toLists = (): void => screen.next('lists');
 
   const shownLists = $derived($lists ?? []);
 
   const shared = $derived($received === undefined ? undefined : { ...$received, id: 'received' });
 
   const opened = $derived(shared ?? shownLists.find(({ list }) => list.id === $openedId)?.list);
+
+  const bare = $derived($transferred === undefined && (opened !== undefined || $screen !== 'lists'));
+
+  const headingOf = (incoming: TransferShown | undefined, sharedList: SharedList | undefined): string => {
+    if (incoming !== undefined) {
+      return m.my_places_transfer_received();
+    }
+    return sharedList === undefined ? m.my_places_title() : m.my_places_shared_list();
+  };
+
+  const named = $derived(headingOf($transferred, $received));
 
   const openList = (id: string): void => {
     onEdit({ kind: 'opened', list: id });
@@ -125,42 +119,19 @@
       ),
       openings
     ).subscribe((id) => (id === undefined ? openedId.next(undefined) : openList(id)));
-    const screen = merge(
+    const screens = merge(
       open.pipe(
         filter((isOpen) => !isOpen),
-        map(() => false)
+        map((): Screen => 'lists')
       ),
-      contributionOpenings.pipe(map(() => true))
-    ).subscribe((shown) => onContributions.next(shown));
+      contributionOpenings.pipe(map((): Screen => 'contributions')),
+      importOpenings.pipe(map((): Screen => 'import'))
+    ).subscribe((shown) => screen.next(shown));
     return (): void => {
       subscription.unsubscribe();
-      screen.unsubscribe();
+      screens.unsubscribe();
     };
   });
-
-  const toldTo = (closable: Closable, visible: BehaviorSubject<boolean>): Closable => ({
-    onToggle: (shown: boolean): void => {
-      closable.onToggle(shown);
-      visible.next(shown);
-    },
-    closings: closable.closings
-  });
-
-  const transferOpen = new BehaviorSubject(false);
-
-  const backupOpen = new BehaviorSubject(false);
-
-  const restoreOpen = new BehaviorSubject(false);
-
-  const importOpen = new BehaviorSubject(false);
-
-  const transferTold: Closable = $derived(toldTo(transferClosable, transferOpen));
-
-  const backupTold: Closable = $derived(toldTo(backupClosable, backupOpen));
-
-  const restoreTold: Closable = $derived(toldTo(restoreClosable, restoreOpen));
-
-  const importTold: Closable = $derived(toldTo(importClosable, importOpen));
 
   const lastBackup: Observable<string> | undefined = $derived(backup?.last);
 
@@ -181,17 +152,13 @@
     contentLabel={m.sheet_content()}
     onHeight={onSheetHeight}
     opening={opened === undefined ? 'half' : $listStop}
-    subject={$transferred === undefined ? opened?.id : 'transfer'}
+    subject={$transferred === undefined ? (opened?.id ?? $screen) : 'transferred'}
   >
-    <section class="my-places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closed)}>
-      <div class="sheet-heading">
-        <h2 id="{uid}-title">
-          {#if $transferred !== undefined}
-            {m.my_places_transfer_received()}
-          {:else}
-            {shared === undefined ? m.my_places_title() : m.my_places_shared_list()}
-          {/if}
-        </h2>
+    <section class="my-places" aria-label={named} {@attach closedWhenAsked(closings, closed)}>
+      <div class={['sheet-heading', bare && 'bare']}>
+        {#if !bare}
+          <h2>{named}</h2>
+        {/if}
         <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
       </div>
       <div class="lists">
@@ -199,25 +166,7 @@
           {#await whenOnline(() => import('../components/transfer-received.svelte')) then { default: TransferReceived }}
             <TransferReceived shown={$transferred} {onEdit} onIgnore={closed} />
           {/await}
-        {:else if $onContributions && opened === undefined}
-          <button type="button" class="back" onclick={(): void => onContributions.next(false)}>{m.my_places_back()}</button>
-          {@render contributionsScreen?.()}
-        {:else if opened === undefined}
-          {@render shortcuts?.()}
-          {#await whenOnline(() => import('../components/my-places-lists.svelte')) then { default: MyPlacesLists }}
-            <MyPlacesLists
-              lists={shownLists}
-              {onEdit}
-              onOpen={openList}
-              {customise}
-              {contributions}
-              transfer={transfer === undefined ? undefined : `${uid}-transfer`}
-              backup={backup === undefined ? undefined : { id: `${uid}-backup`, last: $lastBackup }}
-              restore={backup === undefined ? undefined : `${uid}-restore`}
-              importing={backup === undefined ? undefined : `${uid}-import`}
-            />
-          {/await}
-        {:else}
+        {:else if opened !== undefined}
           {#await whenOnline(() => import('../components/opened-list.svelte')) then { default: OpenedList }}
             <OpenedList
               list={opened}
@@ -234,67 +183,41 @@
               onAdd={adding($received)}
             />
           {/await}
+        {:else if $screen === 'lists'}
+          {@render shortcuts?.()}
+          {#await whenOnline(() => import('../components/my-places-lists.svelte')) then { default: MyPlacesLists }}
+            <MyPlacesLists
+              lists={shownLists}
+              {onEdit}
+              onOpen={openList}
+              {customise}
+              {contributions}
+              transfers={transfer !== undefined}
+              backup={backup === undefined ? undefined : { last: $lastBackup }}
+              onScreen={(shown): void => screen.next(shown)}
+            />
+          {/await}
+        {:else if $screen === 'contributions'}
+          {@render contributionsScreen?.(toLists)}
+        {:else}
+          {#await whenOnline(() => import('../components/data-screen.svelte')) then { default: DataScreen }}
+            <DataScreen
+              screen={$screen}
+              {transfer}
+              {backup}
+              closable={{
+                transfer: transferClosable,
+                backup: backupClosable,
+                restore: restoreClosable,
+                import: importClosable
+              }[$screen]}
+              onBack={toLists}
+            />
+          {/await}
         {/if}
       </div>
     </section>
   </BottomSheet>
-{/if}
-{#if transfer !== undefined}
-  <DialogButton
-    id="{uid}-transfer"
-    trigger="none"
-    title={m.my_places_transfer_title()}
-    closeLabel={m.my_places_transfer_close()}
-    closable={transferTold}
-  >
-    {#if $transferOpen}
-      {#await whenOnline(() => import('../components/transfer-window.svelte')) then { default: TransferWindow }}
-        <TransferWindow link={transfer.link} onSend={transfer.onSend} />
-      {/await}
-    {/if}
-  </DialogButton>
-{/if}
-{#if backup !== undefined}
-  <DialogButton
-    id="{uid}-backup"
-    trigger="none"
-    title={m.my_places_backup_title()}
-    closeLabel={m.my_places_transfer_close()}
-    closable={backupTold}
-  >
-    {#if $backupOpen}
-      {#await whenOnline(() => import('../components/backup-window.svelte')) then { default: BackupWindow }}
-        <BackupWindow holdsPlaces={backup.holdsPlaces} backUp={backup.backUp} share={backup.share} onSaved={backup.onSaved} />
-      {/await}
-    {/if}
-  </DialogButton>
-  <DialogButton
-    id="{uid}-restore"
-    trigger="none"
-    title={m.my_places_restore_title()}
-    closeLabel={m.my_places_transfer_close()}
-    closable={restoreTold}
-  >
-    {#if $restoreOpen}
-      {#await whenOnline(() => import('../components/restore-window.svelte')) then { default: RestoreWindow }}
-        <RestoreWindow restore={backup.restore} />
-      {/await}
-    {/if}
-  </DialogButton>
-  <DialogButton
-    id="{uid}-import"
-    trigger="none"
-    title={m.my_places_import_title()}
-    closeLabel={m.my_places_transfer_close()}
-    closable={importTold}
-    openings={importOpenings}
-  >
-    {#if $importOpen}
-      {#await whenOnline(() => import('../components/import-window.svelte')) then { default: ImportWindow }}
-        <ImportWindow importPlaces={backup.importPlaces} />
-      {/await}
-    {/if}
-  </DialogButton>
 {/if}
 
 <style>
@@ -302,24 +225,11 @@
     pointer-events: auto;
   }
 
-  .lists {
-    padding-inline-end: var(--space-2);
+  .bare {
+    block-size: 0;
   }
 
-  .back {
-    justify-self: start;
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .back::before {
-    margin-inline-end: var(--space-1);
-    font-size: var(--font-size-lead);
-    content: "‹" / "";
+  .bare > :global(button) {
+    margin-inline-start: auto;
   }
 </style>

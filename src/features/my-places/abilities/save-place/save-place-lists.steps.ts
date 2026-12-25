@@ -121,7 +121,7 @@ Then(
   /^the opened list shows "(?<places>[^"]+)" (?<nearest>nearest to the visitor|by distance)$/u,
   function theOpenedListShows(this: ListsWorld, places: string, nearest: string) {
     assert.deepEqual(
-      [this.opened?.places.map(({ name }) => name).join(', '), this.opened?.nearest],
+      [this.opened?.places.map(({ place }) => place.name).join(', '), this.opened?.nearest],
       [places, nearest === 'by distance' ? 'centre' : 'visitor']
     );
   }

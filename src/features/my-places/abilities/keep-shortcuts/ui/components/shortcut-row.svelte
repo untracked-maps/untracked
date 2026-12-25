@@ -96,7 +96,9 @@
       >
         <span class={['round', item.place !== undefined && 'defined']}><ShortcutIcon drawn={item.drawn} /></span>
         <span class="name">{item.name}</span>
-        <span class="add">{item.place === undefined ? m.shortcuts_add() : m.shortcuts_directions()}</span>
+        <span class={['does', item.place === undefined && 'add']}
+          >{item.place === undefined ? m.shortcuts_add() : m.shortcuts_directions()}</span
+        >
       </button>
     </li>
   {/each}
@@ -104,7 +106,7 @@
     <li>
       <button type="button" aria-label={m.shortcuts_new_label()} onclick={(): void => onWindow({ kind: 'new' })}>
         <span class="round new"><ShortcutIcon drawn="new" /></span>
-        <span class="name">{m.shortcuts_new()}</span>
+        <span class="name named-new">{m.shortcuts_new()}</span>
       </button>
     </li>
   {/if}
@@ -131,8 +133,8 @@
 <style>
   ul {
     display: flex;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    gap: 0.875rem;
+    padding: 0.5rem calc(var(--sheet-gutter) + 0.125rem) 0.375rem;
     margin: 0;
     overflow-x: auto;
     list-style: none;
@@ -145,10 +147,12 @@
 
   button {
     display: grid;
+    gap: 0.1875rem;
     justify-items: center;
-    inline-size: 4.25rem;
+    inline-size: 4rem;
     padding: 0;
     font: inherit;
+    line-height: 1.25;
     color: var(--text);
     cursor: pointer;
     user-select: none;
@@ -158,12 +162,11 @@
   }
 
   .round {
-    box-sizing: border-box;
     display: grid;
     place-items: center;
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    color: var(--text);
+    color: var(--accent);
     background: var(--surface-sunken);
     border-radius: 50%;
   }
@@ -174,23 +177,26 @@
   }
 
   .new {
-    color: var(--accent);
     background: none;
-    border: 1.5px dashed var(--accent);
+    border: 1.5px dashed var(--faint);
   }
 
   .name {
     max-inline-size: 100%;
-    margin-block-start: var(--space-1);
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.78125rem;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-strong);
     white-space: nowrap;
   }
 
-  .add {
-    font-size: 0.78125rem;
-    font-weight: var(--font-weight-strong);
+  .does {
+    font-size: 0.71875rem;
+    color: var(--text-muted);
+  }
+
+  .add,
+  .named-new {
     color: var(--accent);
   }
 </style>

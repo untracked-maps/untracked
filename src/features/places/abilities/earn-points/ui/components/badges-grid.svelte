@@ -15,7 +15,7 @@
 </script>
 
 <section aria-labelledby="{uid}-badges">
-  <h4 id="{uid}-badges">{m.badges_title()}</h4>
+  <h3 id="{uid}-badges">{m.badges_title()}</h3>
   <ul>
     {#each badges as progress (progress.badge)}
       <li>
@@ -28,16 +28,10 @@
 </section>
 
 <style>
-  h4 {
-    margin-block: var(--space-2);
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
   ul {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-1) var(--space-2);
+    gap: 0.625rem;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -47,18 +41,24 @@
     display: grid;
     grid-template-rows: subgrid;
     grid-row: span 3;
+    row-gap: 0.25rem;
     justify-items: center;
-    padding-block-end: var(--space-2);
+    padding: 0.75rem 0.25rem 0.625rem;
+    line-height: 1.3;
     text-align: center;
+    background: var(--surface-sunken);
+    border-radius: 1rem;
   }
 
   .name {
-    font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
+    max-inline-size: 100%;
+    font-size: 0.875rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
   }
 
   .state {
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
+    max-inline-size: 100%;
+    font-size: 0.75rem;
   }
 </style>

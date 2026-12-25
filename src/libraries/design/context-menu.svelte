@@ -71,12 +71,12 @@
     inset: auto;
     display: grid;
     inline-size: 13.75rem;
-    padding: var(--space-1) 0;
+    padding: 0;
     margin: 0;
     overflow: auto;
     background: var(--surface);
     border: 0;
-    border-radius: var(--radius-m);
+    border-radius: 0.875rem;
     box-shadow: var(--shadow-float);
   }
 
@@ -85,14 +85,27 @@
   }
 
   dialog :global(button) {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
     min-block-size: 3rem;
     padding: 0 var(--space-4);
     font: inherit;
+    font-size: 0.96875rem;
     color: var(--text);
     text-align: start;
     cursor: pointer;
     background: none;
     border: 0;
+  }
+
+  dialog :global(button + button) {
+    border-block-start: 1px solid var(--line);
+  }
+
+  dialog :global(button svg) {
+    inline-size: 1.1875rem;
+    block-size: 1.1875rem;
   }
 
   dialog :global(button:hover) {

@@ -71,6 +71,19 @@ export const IsTitledSaveTo: Story = {
   }
 };
 
+export const NamesThePlaceSaved: Story = {
+  play: async (context) => {
+    await expect(await opened(context)).toHaveAccessibleDescription('Grand Palais');
+  }
+};
+
+export const LeavesTheMapClearOnPhone: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async (context) => {
+    expect(getComputedStyle(await opened(context), '::backdrop').backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  }
+};
+
 export const ListsTheListsUnderTheirTitle: Story = {
   play: async (context) => {
     await expect(within(await opened(context)).getByRole('region', { name: 'In a list' })).toBeVisible();

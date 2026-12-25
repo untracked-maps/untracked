@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
-import { listShared, orderText, receivedText } from './opened-list.presenter';
+import { listShared, orderText, placeDetails, receivedText } from './opened-list.presenter';
 
 const LOUVRE: SavedPlace = { id: 'louvre', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
@@ -8,15 +8,44 @@ const MUSEUMS: PlaceList = { id: 'list-1', name: 'Musées', icon: 'star', colour
 
 describe('the order of an opened list', () => {
   it('says its places are nearest to the visitor first', () => {
-    expect(orderText({ list: MUSEUMS, places: MUSEUMS.places, nearest: 'visitor' })).toBe('2 places, nearest to you first');
+    expect(orderText({ list: MUSEUMS, places: [], nearest: 'visitor' })).toBe('2 places, nearest to you first');
   });
 
   it('says its places are by distance from the centre of the map', () => {
-    expect(orderText({ list: MUSEUMS, places: MUSEUMS.places, nearest: 'centre' })).toBe('2 places, by distance');
+    expect(orderText({ list: MUSEUMS, places: [], nearest: 'centre' })).toBe('2 places, by distance');
   });
 
   it('only counts an empty list', () => {
     expect(orderText({ list: FAVOURITES, places: [], nearest: 'visitor' })).toBe('0 places');
+  });
+});
+
+const AT_HOME: SavedPlace = {
+  ...LOUVRE,
+  address: { street: 'Rue de Rivoli', postalCode: '75001', addressLocality: 'Paris', addressCountry: 'FR' }
+};
+
+const cityOf = ({ addressLocality }: { readonly addressLocality: string }): string => addressLocality;
+
+describe('the details of a place of the list', () => {
+  it('are its type then its address', () => {
+    expect(placeDetails(AT_HOME, 'Museum', cityOf)).toBe('Museum · Paris');
+  });
+
+  it('are its address alone when its type is unknown', () => {
+    expect(placeDetails(AT_HOME, undefined, cityOf)).toBe('Paris');
+  });
+
+  it('are its type alone while its address cannot be written yet', () => {
+    expect(placeDetails(AT_HOME, 'Museum', undefined)).toBe('Museum');
+  });
+
+  it('are its type alone without address', () => {
+    expect(placeDetails(LOUVRE, 'Museum', cityOf)).toBe('Museum');
+  });
+
+  it('leave out an empty address', () => {
+    expect(placeDetails(AT_HOME, 'Museum', () => '')).toBe('Museum');
   });
 });
 
