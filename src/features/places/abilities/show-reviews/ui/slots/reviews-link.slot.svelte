@@ -10,7 +10,8 @@
   const { reviews }: Props = $props();
 
   const showReviews = (): void => {
-    document.querySelector('#place-reviews')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    document.querySelector('#place-reviews')?.scrollIntoView({ block: 'start', behavior });
   };
 </script>
 

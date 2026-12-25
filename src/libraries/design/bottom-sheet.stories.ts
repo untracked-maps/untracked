@@ -2,7 +2,7 @@ import type { Meta, StoryContext, StoryObj } from '@storybook/sveltekit';
 import { Subject } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import { type ComponentProps, createRawSnippet, mount as mountComponent, unmount as unmountComponent } from 'svelte';
-import { page } from 'vitest/browser';
+import { commands, page } from 'vitest/browser';
 import {
   clicked,
   dragged,
@@ -25,6 +25,7 @@ import {
   wheeled
 } from './bottom-sheet.story';
 import BottomSheet from './bottom-sheet.svelte';
+import GLOBAL_STYLES from './global.css?inline';
 
 const WITH_ACTIONS = sheetContent(
   2000,
@@ -83,6 +84,13 @@ const barEndingAt104 = (): (() => void) => {
   bar.setAttribute('style', 'position: fixed; inset: 0 0 auto; block-size: 104px');
   document.body.append(bar);
   return (): void => bar.remove();
+};
+
+const inTheStylesOfTheApp = (): (() => void) => {
+  const styles = document.createElement('style');
+  styles.textContent = GLOBAL_STYLES;
+  document.head.prepend(styles);
+  return (): void => styles.remove();
 };
 
 const sheetPanel = sheetIn;
@@ -823,5 +831,14 @@ export const LetsTheKeyboardReachItsContent: Story = {
   play: async (context) => {
     await context.userEvent.tab();
     await waitFor(() => expect(context.canvas.getByRole('group', { name: 'Sheet content' })).toHaveFocus());
+  }
+};
+
+export const ChangesAtOnceWhenTheVisitorReducesMotion: Story = {
+  ...MAIN_STORY,
+  beforeEach: inTheStylesOfTheApp,
+  play: async (context) => {
+    await commands.reduceMotion(true);
+    await waitFor(() => expect(sheetIn(context)).toHaveStyle({ transitionDuration: '0s', animationDuration: '0s' }));
   }
 };
