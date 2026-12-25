@@ -75,6 +75,15 @@ describe('the corners of a route', () => {
     ]);
   });
 
+  it('are curved from ten metres before, away from the equator too', () => {
+    const [, first] = roundedCorners([
+      { longitude: 0, latitude: 59.99 },
+      { longitude: 0, latitude: 60 },
+      { longitude: 0.02, latitude: 60 }
+    ]);
+    expect((60 - (first?.latitude ?? Number.NaN)) * 111_320).toBeCloseTo(10, 3);
+  });
+
   it('are cut at most halfway along a short stretch', () => {
     const near = { longitude: 0.01 - 8 / 111_320, latitude: 0 };
     expect(inMetres(roundedCorners([near, Corner, End]))[1]).toEqual([-4, 0]);
