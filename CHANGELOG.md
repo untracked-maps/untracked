@@ -1,3 +1,9 @@
+## [1.108.29](https://github.com/untracked-maps/untracked/compare/v1.108.28...v1.108.29) (2026-12-25)
+
+### Bug Fixes
+
+* draw the names, marks and messages of the map as meant ([#659](https://github.com/untracked-maps/untracked/issues/659)) ([78b8fbe](https://github.com/untracked-maps/untracked/commit/78b8fbed0f24c76bc4b9aebff2df7d0589f6afac)), closes [#503](https://github.com/untracked-maps/untracked/issues/503) [#502](https://github.com/untracked-maps/untracked/issues/502) [#500](https://github.com/untracked-maps/untracked/issues/500) [#499](https://github.com/untracked-maps/untracked/issues/499) [#496](https://github.com/untracked-maps/untracked/issues/496) [#504](https://github.com/untracked-maps/untracked/issues/504) [#501](https://github.com/untracked-maps/untracked/issues/501) [#497](https://github.com/untracked-maps/untracked/issues/497) [#498](https://github.com/untracked-maps/untracked/issues/498) [#606](https://github.com/untracked-maps/untracked/issues/606)
+
 ## [1.108.28](https://github.com/untracked-maps/untracked/compare/v1.108.27...v1.108.28) (2026-12-25)
 
 ### Bug Fixes
