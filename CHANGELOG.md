@@ -1,3 +1,9 @@
+## [1.108.40](https://github.com/untracked-maps/untracked/compare/v1.108.39...v1.108.40) (2026-12-25)
+
+### Bug Fixes
+
+* give windows, legend and reviews their former look ([#691](https://github.com/untracked-maps/untracked/issues/691)) ([32a0793](https://github.com/untracked-maps/untracked/commit/32a07937695d5ec86fcd526f6c257e157444f13c)), closes [#673](https://github.com/untracked-maps/untracked/issues/673)
+
 ## [1.108.39](https://github.com/untracked-maps/untracked/compare/v1.108.38...v1.108.39) (2026-12-25)
 
 ### Bug Fixes
