@@ -38,8 +38,8 @@
   const sought = (event: Typing): void => typed.next(event.currentTarget.value);
 </script>
 
-{#snippet hiddenRows(rows: readonly HiddenRow[])}
-  <ul class="hidden">
+{#snippet hiddenRows(rows: readonly HiddenRow[], place: string)}
+  <ul class={place}>
     {#each rows as { category, name } (category)}
       <li>
         <CategorySwitch {category} label={m.customise_categories_show({ nom: name })} on={false} onSwitch={switched} />
@@ -74,7 +74,7 @@
                 </span>
               {/if}
             </summary>
-            {@render hiddenRows(group.hidden)}
+            {@render hiddenRows(group.hidden, 'inside')}
           </details>
           <button type="button" class="link" aria-label={group.link.label} onclick={wholeGroup(group.group, group.showsAll)}>
             {group.link.text}
@@ -83,7 +83,7 @@
       {/each}
     </ul>
   {:else if found.length > 0}
-    {@render hiddenRows(found)}
+    {@render hiddenRows(found, 'found')}
   {:else}
     <p>{m.customise_categories_none_found()}</p>
   {/if}
@@ -99,47 +99,59 @@
     margin: 1.125rem 0 0.125rem;
     font-size: 0.8125rem;
     font-weight: var(--font-weight-strong);
+    line-height: 1.25;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
-  ul {
-    padding: 0;
-    list-style: none;
+  h3:first-child {
+    margin-block-start: 0.25rem;
   }
 
-  .groups {
-    margin: var(--space-3) 0 var(--space-2);
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
 
   .groups > li {
     position: relative;
-    border-block-end: 1px solid var(--line);
   }
 
-  .hidden {
-    margin: 0;
+  .inside {
+    margin: 0 0 var(--space-1) 1.75rem;
   }
 
-  .hidden li {
+  .found {
+    margin: var(--space-3) 0 var(--space-2);
+  }
+
+  .inside li,
+  .found li {
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr);
     gap: var(--space-1);
     align-items: center;
     min-block-size: 3.25rem;
-    padding-inline-start: 1.75rem;
     color: var(--text-muted);
-    border-block-start: 1px solid var(--line);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .inside span,
+  .found span {
+    font-size: 1rem;
+    line-height: 1.25;
   }
 
   input {
     box-sizing: border-box;
     inline-size: 100%;
     padding: 0.625rem 0.875rem;
-    margin-block-start: var(--space-3);
+    margin-block: var(--space-2) var(--space-1);
     font: inherit;
     font-size: 1rem;
+    line-height: 1.25;
     color: var(--text);
     background: var(--surface-sunken);
     border: 0;
@@ -148,14 +160,16 @@
 
   summary {
     display: flex;
-    gap: var(--space-2);
+    gap: 0.625rem;
     align-items: center;
     min-block-size: 3.25rem;
-    padding-inline-end: 7rem;
+    padding-inline-end: 6.75rem;
     font-size: 1rem;
     font-weight: var(--font-weight-strong);
+    line-height: 1.25;
     cursor: pointer;
     list-style: none;
+    border-block-end: 1px solid var(--line);
   }
 
   summary::-webkit-details-marker {
@@ -168,7 +182,7 @@
     color: var(--text-muted);
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -178,6 +192,7 @@
   }
 
   .count {
+    flex: none;
     padding: 1px var(--space-2);
     font-size: 0.8125rem;
     color: var(--text-muted);
@@ -198,7 +213,7 @@
     min-block-size: 2.75rem;
     padding: 0;
     font: inherit;
-    font-weight: var(--font-weight-strong);
+    font-weight: var(--font-weight-medium);
     color: var(--accent);
     cursor: pointer;
     background: none;
@@ -210,11 +225,11 @@
     inset-block-start: 0;
     inset-inline-end: 0;
     min-block-size: 3.25rem;
+    padding-inline: var(--space-1);
   }
 
   .reset {
     justify-self: start;
-    margin-block-start: var(--space-2);
   }
 
   p {
