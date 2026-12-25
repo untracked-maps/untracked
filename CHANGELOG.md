@@ -1,3 +1,9 @@
+## [1.108.18](https://github.com/untracked-maps/untracked/compare/v1.108.17...v1.108.18) (2026-12-25)
+
+### Bug Fixes
+
+* keep « Go » in view when the visitor leaves the guidance ([#644](https://github.com/untracked-maps/untracked/issues/644)) ([e663369](https://github.com/untracked-maps/untracked/commit/e6633691368e65e4a2639800dde0769c6e2a5387)), closes [#638](https://github.com/untracked-maps/untracked/issues/638)
+
 ## [1.108.17](https://github.com/untracked-maps/untracked/compare/v1.108.16...v1.108.17) (2026-12-24)
 
 ### Bug Fixes
