@@ -609,7 +609,7 @@
 
   const tellShortcuts = ({ waiting, told }: ShownShortcuts): void => {
     shortcutWaiting.next(waiting);
-    tellUndoable(told, () => shortcutEdits.next({ kind: 'undone' }));
+    tellUndoable(told, shortcutEdits, shownShortcuts);
   };
 
   const openShortcut = (place: SavedPlace): void => {
@@ -926,16 +926,29 @@
       )
     : NEVER;
 
-  const tellUndoable = (told: ToldNotice | undefined, undo: () => void, outdated: Observable<unknown> = NEVER): void => {
+  const tellUndoable = (
+    told: ToldNotice | undefined,
+    edits: { readonly next: (edit: { readonly kind: 'undone' }) => void },
+    shown: Observable<{ readonly undoable?: true }>
+  ): void => {
     if (told !== undefined) {
       data.notices.tell(
-        told.undoable ? { text: told.text, action: { label: m.notice_undo(), run: undo, outdated } } : { text: told.text }
+        told.undoable
+          ? {
+              text: told.text,
+              action: {
+                label: m.notice_undo(),
+                run: () => edits.next({ kind: 'undone' }),
+                outdated: shown.pipe(filter(({ undoable }) => undoable !== true))
+              }
+            }
+          : { text: told.text }
       );
     }
   };
 
   const tellSaved = ({ told }: ShownLists): void => {
-    tellUndoable(told, () => listEdits.next({ kind: 'undone' }), shownLists.pipe(filter(({ undoable }) => undoable !== true)));
+    tellUndoable(told, listEdits, shownLists);
     if (told?.opens !== undefined) {
       listLeft();
       listOpenings.next(told.opens);
@@ -2677,7 +2690,7 @@
           />
         {/snippet}
         {#snippet customise()}
-          <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+          <CategoriesDoor editor={CATEGORIES_EDITOR} look="data" ready={browser} />
         {/snippet}
       </MyPlaces>
       <ShortcutWindow

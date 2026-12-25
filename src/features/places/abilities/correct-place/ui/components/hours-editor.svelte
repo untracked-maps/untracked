@@ -44,6 +44,8 @@
 
   const COPIED_FOR = 1500;
 
+  const MONDAY = 0;
+
   const HOUR = 60;
 
   const QUARTER = 15;
@@ -53,6 +55,8 @@
   const read = $derived(readWeek(value, country));
 
   const week = new BehaviorSubject<Week>(untrack(() => read.week));
+
+  const mondayClosed = $derived(!isOpen($week.days[MONDAY]));
 
   const refusal = new BehaviorSubject<Refusal | undefined>(undefined);
 
@@ -152,7 +156,7 @@
     <p class="note">{m.hours_editor_simplified()}</p>
   {/if}
   <div class="tools">
-    <Button onclick={(): void => changed(mondayCopied)}>{m.hours_editor_copy_monday()}</Button>
+    <Button onclick={(): void => changed(mondayCopied)} disabled={mondayClosed}>{m.hours_editor_copy_monday()}</Button>
     <Button onclick={copiedOntoOpenDays}>{$copied ? m.hours_editor_copied() : m.hours_editor_copy_open()}</Button>
     <button type="button" class="all-day" aria-pressed={$week.allDay} onclick={(): void => changed(allDayToggled)}>
       <svg class="pressed-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
@@ -245,6 +249,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .tools :global(button:disabled) {
+    cursor: default;
+    opacity: 0.5;
   }
 
   .all-day,

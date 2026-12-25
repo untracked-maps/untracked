@@ -2,7 +2,7 @@ import { m } from '#i18n/messages';
 import { KINDS, type Kind } from '../../domain/counted';
 import { LEVELS, type Level, type Progress, SCALE } from '../../domain/earn-points';
 import type { Contributions } from '../../domain/my-contributions';
-import { levelName } from './points.presenter';
+import { isOne, levelName } from './points.presenter';
 
 type Counter = { readonly kind: Kind; readonly count: number; readonly label: string };
 
@@ -12,7 +12,7 @@ const summaryText = ({ level, counts }: Contributions): string =>
 const levelOfText = (level: Level): string => m.contributions_level_of({ count: LEVELS.indexOf(level) + 1 });
 
 const pointsText = (total: number): string =>
-  total === 1 ? m.contributions_points_one({ count: total }) : m.contributions_points_many({ count: total });
+  isOne(total) ? m.contributions_points_one({ count: total }) : m.contributions_points_many({ count: total });
 
 const stillText = ({ level, missing }: Progress): string =>
   missing === 1
@@ -27,7 +27,7 @@ const labelOf = (kind: Kind, count: number): string => {
     report: [m.contributions_reports_one(), m.contributions_reports_many()]
   };
   const [one, many] = Labels[kind];
-  return count === 1 ? one : many;
+  return isOne(count) ? one : many;
 };
 
 const COUNTED_KINDS: readonly Kind[] = ['review', 'correction', 'hours', 'report'];

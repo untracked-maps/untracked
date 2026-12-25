@@ -96,6 +96,23 @@ export const OpensTheWindowOfOneShortcutOfTheirOwn: Story = {
   }
 };
 
+export const OffersNoOtherShortcutBeyondThirtyOfTheirOwn: Story = {
+  args: {
+    shortcuts: of({
+      own: Array.from({ length: 30 }, (_, index) => ({
+        id: `shortcut-${index + 1}`,
+        name: 'Lieu',
+        icon: 'other' as const,
+        place: PALAIS
+      }))
+    })
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: 'Work' });
+    expect(canvas.queryByRole('button', { name: OTHER_SHORTCUT })).toBeNull();
+  }
+};
+
 export const ShowsNothingUntilTheShortcutsAreRead: Story = {
   args: { shortcuts: NEVER },
   play: async ({ canvasElement }) => {

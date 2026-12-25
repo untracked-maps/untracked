@@ -32,6 +32,7 @@ const picking = (place: SavedPlace): ShortcutEdit => ({ place, kind: 'chosen' })
 const adding = (name: string, place: SavedPlace): ShortcutEdit => ({ icon: 'leisure', kind: 'added', name, place });
 const removing = (shortcut: string): ShortcutEdit => ({ shortcut, kind: 'deleted' });
 const UNDOING: ShortcutEdit = { kind: 'undone' };
+const RENAMING: ShortcutEdit = { kind: 'changed', id: 'shortcut-1', name: 'Rugby', icon: 'nature' };
 
 describe('a new shortcut of their own', () => {
   it('tells the visitor to type and choose its address', async () => {
@@ -178,6 +179,14 @@ describe('deleting a shortcut', () => {
 });
 
 describe('undoing', () => {
+  it('can be done once a shortcut is deleted', async () => {
+    expect((await lastAfter({ own: [FOOT, OTHER] }, [removing('shortcut-3')])).undoable).toBe(true);
+  });
+
+  it('can no longer be done once another shortcut is changed', async () => {
+    expect((await lastAfter({ own: [FOOT, OTHER] }, [removing('shortcut-3'), RENAMING])).undoable).toBeUndefined();
+  });
+
   it('does nothing when nothing changed', async () => {
     expect(await shortcutsAfter({ own: [FOOT] }, [UNDOING])).toStrictEqual({ own: [FOOT] });
   });

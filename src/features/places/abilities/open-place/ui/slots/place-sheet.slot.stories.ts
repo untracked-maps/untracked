@@ -1181,6 +1181,14 @@ export const OffersMoreOfLongText: Story = {
   }
 };
 
+export const OffersNoMoreOfLongTextThatFitsIn4Lines: Story = {
+  args: shownAboutText(toldAboutText('fitting', LONG_ABOUTTEXT.slice(0, 181))).args,
+  play: async () => {
+    await waitFor(() => expect(linesOfAboutText(textAboutText())).toBeGreaterThan(1));
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
+  }
+};
+
 export const CutsLongTextAt4Lines: Story = {
   args: shownAboutText(toldAboutText('long', LONG_ABOUTTEXT)).args,
   play: async () => {
@@ -1191,7 +1199,7 @@ export const CutsLongTextAt4Lines: Story = {
 export const ShowsLongTextWholeOnceMoreIsAsked: Story = {
   args: shownAboutText(toldAboutText('long', LONG_ABOUTTEXT)).args,
   play: async () => {
-    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'More' }));
     await waitFor(() => expect(linesOfAboutText(textAboutText())).toBeGreaterThan(4));
   }
 };
@@ -1199,7 +1207,7 @@ export const ShowsLongTextWholeOnceMoreIsAsked: Story = {
 export const OffersNoLessOnceTextShowsWhole: Story = {
   args: shownAboutText(toldAboutText('long', LONG_ABOUTTEXT)).args,
   play: async () => {
-    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'More' }));
     await waitFor(() => expect(screen.queryByRole('region', { name: 'About' })?.querySelectorAll('button').length).toBe(0));
   }
 };
@@ -1207,7 +1215,7 @@ export const OffersNoLessOnceTextShowsWhole: Story = {
 export const KeepsFocusOnTextOnceMoreIsAsked: Story = {
   args: shownAboutText(toldAboutText('long', LONG_ABOUTTEXT)).args,
   play: async () => {
-    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'More' }));
     await waitFor(() => expect(document.activeElement).toBe(textAboutText()));
   }
 };
@@ -1217,7 +1225,7 @@ const renderedCutsLongTextOfNextPlaceAgain = shownAboutText(toldAboutText('long'
 export const CutsLongTextOfNextPlaceAgain: Story = {
   args: renderedCutsLongTextOfNextPlaceAgain.args,
   play: async () => {
-    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'More' }));
     renderedCutsLongTextOfNextPlaceAgain.result.next(openSheetAboutText(toldAboutText('next', LONG_ABOUTTEXT)));
     await waitFor(() => expect(screen.getByRole('button', { name: 'More' })).toBeVisible());
   }

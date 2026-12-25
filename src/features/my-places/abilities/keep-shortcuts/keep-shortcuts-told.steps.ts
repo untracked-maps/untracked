@@ -47,6 +47,14 @@ Then('the visitor is told {string} was taken out, and can undo it', function tol
   assert.deepEqual(toldOf(this), { kind: 'taken out', shortcut: namedOf(name) });
 });
 
+Then('the last shortcut change can be undone', function canBeUndone(this: ToldWorld) {
+  assert.equal(this.keptShortcuts.at(-1)?.undoable, true);
+});
+
+Then('no shortcut change can be undone', function cannotBeUndone(this: ToldWorld) {
+  assert.equal(this.keptShortcuts.at(-1)?.undoable, undefined);
+});
+
 Then('the visitor is told the shortcut could not be saved', function toldRefused(this: ToldWorld) {
   assert.deepEqual(toldOf(this), { kind: 'refused' });
 });

@@ -38,6 +38,10 @@ describe('what is to do nearby, in French', () => {
     expect(ratedText(1)).toBe('1\u00a0lieu noté');
   });
 
+  it('tells no place rated in the singular', () => {
+    expect(ratedText(0)).toBe('0\u00a0lieu noté');
+  });
+
   it('tells several places rated', () => {
     expect(ratedText(5)).toBe('5\u00a0lieux notés');
   });

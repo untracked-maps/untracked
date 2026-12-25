@@ -196,6 +196,14 @@
 - And the visitor undoes the last shortcut change
 - Then the shortcuts are "Maison: none, Travail: none, Foot (sport): Stade Charléty"
 
+### Scenario: Changing another shortcut leaves nothing to undo
+
+- Given the shortcuts "Foot (sport): Stade Charléty, Judo (sport): Gymnase" on this device
+- When the visitor deletes "Foot"
+- Then the last shortcut change can be undone
+- When the visitor changes "Judo" into "Rugby" with the icon "sport"
+- Then no shortcut change can be undone
+
 ### Scenario: Maison deleted waits for an address again
 
 - Given the shortcuts "Maison: Grand Palais" on this device

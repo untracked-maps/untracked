@@ -129,7 +129,7 @@
     border: 0;
   }
 
-  .row :global(.dot) {
+  .row:has(.added) :global(.dot) {
     grid-row: span 2;
   }
 
