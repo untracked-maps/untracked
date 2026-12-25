@@ -1,3 +1,9 @@
+## [1.108.36](https://github.com/untracked-maps/untracked/compare/v1.108.35...v1.108.36) (2026-12-25)
+
+### Bug Fixes
+
+* give the place sheet its former look ([#687](https://github.com/untracked-maps/untracked/issues/687)) ([1c1734b](https://github.com/untracked-maps/untracked/commit/1c1734b99cc2e511eac87c00c936d2aeb99f0f84)), closes [#447](https://github.com/untracked-maps/untracked/issues/447) [#670](https://github.com/untracked-maps/untracked/issues/670)
+
 ## [1.108.35](https://github.com/untracked-maps/untracked/compare/v1.108.34...v1.108.35) (2026-12-25)
 
 ### Bug Fixes
