@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { NEVER, of } from 'rxjs';
+import { defer, NEVER, of } from 'rxjs';
 import { expect, waitFor } from 'storybook/test';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import SavePlace from './save-place.slot.svelte';
@@ -94,10 +94,19 @@ export const ShowsNothingWhenNoListHoldsThePlace: Story = {
   }
 };
 
+const listsAsked: string[] = [];
+
 export const ShowsNothingUntilTheListsAreRead: Story = {
-  args: { look: 'pill', lists: NEVER },
+  args: {
+    look: 'pill',
+    lists: defer(() => {
+      listsAsked.push('pill');
+      return NEVER;
+    })
+  },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector('button')).toBeNull());
+    await waitFor(() => expect(listsAsked).not.toHaveLength(0));
+    expect(canvasElement.querySelector('button')).toBeNull();
   }
 };
 
