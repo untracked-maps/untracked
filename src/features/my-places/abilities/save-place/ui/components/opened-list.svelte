@@ -1,5 +1,6 @@
 <script lang="ts">
   import { whenOnline } from '#libraries/network/when-online';
+  import '#libraries/design/sheet-title.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, combineLatest, type Observable, startWith, take } from 'rxjs';
   import { onMount, untrack } from 'svelte';
@@ -69,7 +70,7 @@
       {#if onAdd === undefined}
         <BackLink label={m.my_places_back()} text={m.my_places_title()} onclick={onBack} />
       {/if}
-      <h2><ListDot {list} /><span>{listName(list)}</span></h2>
+      <h2 class="sheet-title"><ListDot {list} /><span>{listName(list)}</span></h2>
       {#if onAdd !== undefined}
         <p class="order">{receivedText(list)}</p>
       {:else if opened !== undefined}
@@ -131,11 +132,6 @@
     display: flex;
     gap: 0.625rem;
     align-items: center;
-    margin: 0.125rem 0;
-    font-size: var(--font-size-title);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
   }
 
   h2 :global(.dot) {

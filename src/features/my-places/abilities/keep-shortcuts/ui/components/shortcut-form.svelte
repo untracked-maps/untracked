@@ -123,6 +123,7 @@
   .sheet-submit {
     min-block-size: 3.125rem;
     margin-block: 1rem 0;
+    font-size: 1rem;
     font-weight: var(--font-weight-bold);
   }
 </style>

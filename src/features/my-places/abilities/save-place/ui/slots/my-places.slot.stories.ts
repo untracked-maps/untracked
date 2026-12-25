@@ -816,20 +816,54 @@ export const OpensTheTransferWindowFromItsRow: Story = {
   args: { transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer } },
   play: async () => {
     await openTransfer();
-    await expect(await screen.findByRole('dialog', { name: 'Transfer' })).toBeVisible();
+    await expect(await screen.findByRole('region', { name: 'Transfer' })).toBeVisible();
+  }
+};
+
+const TRANSFER_TOLD = {
+  transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer },
+  transferClosable: {
+    onToggle: (open: boolean): void => {
+      transferToggles.push(open);
+    },
+    closings: NEVER
+  }
+};
+
+const transferClosings = new Subject<void>();
+
+export const GoesBackToTheListsWhenTheTransferIsClosed: Story = {
+  args: {
+    transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer },
+    transferClosable: { onToggle: (): undefined => undefined, closings: transferClosings }
+  },
+  play: async () => {
+    await openTransfer();
+    await screen.findByRole('region', { name: 'Transfer' });
+    transferClosings.next();
+    await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const TellsTheTransferIsLeft: Story = {
+  args: TRANSFER_TOLD,
+  play: async () => {
+    await openTransfer();
+    await userEvent.click(await screen.findByRole('button', { name: 'Back to My places' }));
+    await waitFor(() => expect(transferToggles.at(-1)).toBe(false));
+  }
+};
+
+export const MovesTheFocusToTheScreenOpened: Story = {
+  args: { transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer } },
+  play: async () => {
+    await openTransfer();
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Transfer' })).toHaveFocus();
   }
 };
 
 export const TellsTheWindowOfTransferIsOpen: Story = {
-  args: {
-    transfer: { link: linkOf(TRANSFER_LINK), onSend: sendTransfer },
-    transferClosable: {
-      onToggle: (open: boolean): void => {
-        transferToggles.push(open);
-      },
-      closings: NEVER
-    }
-  },
+  args: TRANSFER_TOLD,
   play: async () => {
     await openTransfer();
     await waitFor(() => expect(transferToggles.at(-1)).toBe(true));
@@ -1047,9 +1081,9 @@ const openRestore = async (): Promise<void> => {
 };
 
 const fileInput = async (name = 'Restore'): Promise<HTMLInputElement> => {
-  const dialog = await screen.findByRole('dialog', { name });
+  const shown = await screen.findByRole('region', { name });
   return waitFor(() => {
-    const input = dialog.querySelector(FILE_FIELD);
+    const input = shown.querySelector(FILE_FIELD);
     return input instanceof HTMLInputElement ? input : Promise.reject(new Error('No file to choose'));
   });
 };
@@ -1089,7 +1123,7 @@ export const OpensTheBackupWindowFromItsRow: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await openBackup();
-    await expect(await screen.findByRole('dialog', { name: 'Back up' })).toBeVisible();
+    await expect(await screen.findByRole('region', { name: 'Back up' })).toBeVisible();
   }
 };
 
@@ -1237,7 +1271,7 @@ export const ClosesTheWindowOnceTheBackupIsSaved: Story = {
   play: async () => {
     await openBackup();
     await createBackup();
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Back up' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Back up' })).toBeNull());
   }
 };
 
@@ -1281,7 +1315,7 @@ export const OpensTheRestoreWindowFromItsRow: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await openRestore();
-    await expect(await screen.findByRole('dialog', { name: 'Restore' })).toBeVisible();
+    await expect(await screen.findByRole('region', { name: 'Restore' })).toBeVisible();
   }
 };
 
@@ -1315,7 +1349,7 @@ const choiceOfFileOpened = async (window: string): Promise<unknown> => {
     input.addEventListener('click', (event) => resolve(event.preventDefault()), { once: true });
   });
   await userEvent.click(
-    within(await screen.findByRole('dialog', { name: window })).getByRole('button', { name: 'Choose the file' })
+    within(await screen.findByRole('region', { name: window })).getByRole('button', { name: 'Choose the file' })
   );
   return clicks;
 };
@@ -1343,7 +1377,7 @@ export const ClosesTheWindowOnceRestored: Story = {
   play: async () => {
     await openRestore();
     await choose([BACKUP_FILE]);
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Restore' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Restore' })).toBeNull());
   }
 };
 
@@ -1381,7 +1415,7 @@ export const RestoresTheFileWithItsPassword: Story = {
     await openRestore();
     await choose([BACKUP_FILE]);
     await unlockWith(PASSWORD);
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Restore' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Restore' })).toBeNull());
   }
 };
 
@@ -1432,14 +1466,14 @@ export const OpensTheImportWindowFromItsRow: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await openImport();
-    await expect(await screen.findByRole('dialog', { name: IMPORT_WINDOW })).toBeVisible();
+    await expect(await screen.findByRole('region', { name: IMPORT_WINDOW })).toBeVisible();
   }
 };
 
 export const OpensTheImportWindowWhenAskedTo: Story = {
-  args: { backup: backupWith(), open: of(false), importOpenings: of(undefined) },
+  args: { backup: backupWith(), importOpenings: of(undefined) },
   play: async () => {
-    await expect(await screen.findByRole('dialog', { name: IMPORT_WINDOW })).toBeVisible();
+    await expect(await screen.findByRole('region', { name: IMPORT_WINDOW })).toBeVisible();
   }
 };
 
@@ -1509,7 +1543,7 @@ export const ClosesTheImportWindowOnceImported: Story = {
   args: { backup: backupWith() },
   play: async () => {
     await imported([TAKEOUT_FILE]);
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: IMPORT_WINDOW })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('region', { name: IMPORT_WINDOW })).toBeNull());
   }
 };
 
@@ -1596,6 +1630,14 @@ export const LeavesTheContributionsForTheLists: Story = {
   play: async () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Back to My places' }));
     await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
+  }
+};
+
+export const LeavesTheWayBackToTheScreenUnderTheContributions: Story = {
+  args: { contributionsScreen: CONTRIBUTIONS_SCREEN, contributionOpenings: of('opened'), deeper: of(true) },
+  play: async () => {
+    await screen.findByText('Level 2 of 4');
+    expect(screen.queryByRole('button', { name: 'Back to My places' })).toBeNull();
   }
 };
 

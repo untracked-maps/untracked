@@ -17,7 +17,7 @@
     position: relative;
     justify-self: start;
     padding: 0;
-    margin: 0.375rem 0 0.125rem;
+    margin: 0.75rem 0 0.25rem;
     font: inherit;
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-medium);

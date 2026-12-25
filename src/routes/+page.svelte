@@ -2198,6 +2198,15 @@
     contributionOpenings.next();
   };
 
+  const importAsked = $derived(
+    data.googleImport.asked.pipe(
+      tap(() => {
+        data.spots.closeSheets();
+        openMyPlaces();
+      })
+    )
+  );
+
   const colourModule = $derived(
     merge(
       position.pipe(filter((here) => here !== undefined)),
@@ -2657,7 +2666,8 @@
         backupClosable={data.closing.of('backup window')}
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
-        importOpenings={data.googleImport.asked}
+        importOpenings={importAsked}
+        deeper={reviewsWanted}
         customise={CATEGORIES_EDITOR}
         {contributionOpenings}
       >

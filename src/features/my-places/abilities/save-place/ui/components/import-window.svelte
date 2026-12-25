@@ -1,5 +1,5 @@
 <script lang="ts">
-  import '#libraries/design/form-controls.css';
+  import '#libraries/design/sheet-form.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, type Observable } from 'rxjs';
   import { m } from '#i18n/messages';
@@ -9,9 +9,10 @@
 
   type Props = {
     readonly importPlaces: (files: readonly File[]) => Observable<Answer>;
+    readonly onImported: () => void;
   };
 
-  const { importPlaces }: Props = $props();
+  const { importPlaces, onImported }: Props = $props();
 
   const uid = $props.id();
 
@@ -29,14 +30,13 @@
 
   const picked = (event: Event & { readonly currentTarget: HTMLInputElement }): void => {
     const files = filesChosen(event.currentTarget.files);
-    const dialog = event.currentTarget.closest('dialog');
     event.currentTarget.value = '';
     if (files.length > 0) {
       answer.next('reading');
       importPlaces(files).subscribe((told) => {
         answer.next(told);
         if (told === 'imported') {
-          dialog?.close();
+          onImported();
         }
       });
     }
@@ -45,8 +45,8 @@
   const choose = (): void => document.querySelector<HTMLInputElement>(`#${CSS.escape(uid)}-files`)?.click();
 </script>
 
-<div class="import">
-  <p>{m.my_places_import_hint()}</p>
+<div class="sheet-form">
+  <p class="sheet-hint">{m.my_places_import_hint()}</p>
   <ol>
     <li>
       {m.my_places_import_open()}
@@ -58,60 +58,46 @@
     <li>{m.my_places_import_export()}</li>
     <li>{m.my_places_import_download()}</li>
   </ol>
-  <p class="local">{m.my_places_import_local()}</p>
   <input id="{uid}-files" class="files" type="file" accept=".zip, .csv, .json, application/zip" multiple onchange={picked} />
-  <button type="button" class="main-action" onclick={choose} disabled={$answer === 'reading'}>
+  <button type="button" class="sheet-submit" onclick={choose} disabled={$answer === 'reading'}>
     {m.my_places_import_choose()}
   </button>
-  <p class={['answer', $answer !== 'reading' && 'refused']} aria-live="polite">
+  <p class="local">{m.my_places_import_local()}</p>
+  <p class={['sheet-answer', $answer === 'reading' && 'reading']} aria-live="polite">
     {$answer === undefined ? '' : TEXTS[$answer]}
   </p>
 </div>
 
 <style>
-  .import {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  p,
-  ol {
-    margin: 0;
-  }
-
   ol {
     display: grid;
-    gap: var(--space-2);
-    padding-inline-start: var(--space-4);
+    gap: 0.625rem;
+    padding-inline-start: 1.25rem;
+    margin: 0.875rem 0 0;
+    font-size: var(--font-size-body);
+    line-height: 1.45;
   }
 
   a {
     color: var(--accent);
   }
 
-  .local {
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
   .files {
     display: none;
   }
 
-  .main-action {
-    justify-self: start;
+  .sheet-submit {
+    min-block-size: 3rem;
   }
 
-  .answer:empty {
-    display: none;
+  p.local {
+    margin-block-start: 0.375rem;
+    font-size: var(--font-size-small);
+    line-height: 1.3;
   }
 
-  .answer {
-    font-size: var(--font-size-meta);
+  p.local,
+  p.reading {
     color: var(--text-muted);
-  }
-
-  .refused {
-    color: var(--closed);
   }
 </style>

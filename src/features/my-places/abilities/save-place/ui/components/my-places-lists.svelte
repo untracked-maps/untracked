@@ -10,6 +10,7 @@
   import { m } from '#i18n/messages';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
+  import type { DataShown } from './data-screen.presenter';
   import ListDot from './list-dot.svelte';
   import { favouritesName, listName, placesCounted } from './list-names.presenter';
   import { foldedOf, isFoldable, lastDoneText, refusalOf } from './my-places.presenter';
@@ -21,13 +22,12 @@
     readonly onOpen: (id: string) => void;
     readonly customise?: string | undefined;
     readonly contributions?: Snippet | undefined;
-    readonly transfer?: string | undefined;
-    readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
-    readonly restore?: string | undefined;
-    readonly importing?: string | undefined;
+    readonly transfers: boolean;
+    readonly backup: { readonly last: string | undefined } | undefined;
+    readonly onScreen: (shown: DataShown) => void;
   };
 
-  const { lists, onEdit, onOpen, customise, contributions, transfer, backup, restore, importing }: Props = $props();
+  const { lists, onEdit, onOpen, customise, contributions, transfers, backup, onScreen }: Props = $props();
 
   const uid = $props.id();
 
@@ -74,29 +74,29 @@
 <section aria-labelledby="{uid}-data">
   <h3 class="sheet-list-title" id="{uid}-data">{m.my_places_your_data()}</h3>
   <ActionRows>
-    {#if importing !== undefined}
-      <ActionRow label={m.my_places_import()} opens={importing}>
+    {#if backup !== undefined}
+      <ActionRow label={m.my_places_import()} onclick={(): void => onScreen('import')}>
         {#snippet icon()}
           <LineIcon drawing="import" />
         {/snippet}
       </ActionRow>
     {/if}
-    {#if transfer !== undefined}
-      <ActionRow label={m.my_places_transfer()} opens={transfer}>
+    {#if transfers}
+      <ActionRow label={m.my_places_transfer()} onclick={(): void => onScreen('transfer')}>
         {#snippet icon()}
           <LineIcon drawing="transfer" />
         {/snippet}
       </ActionRow>
     {/if}
     {#if backup !== undefined}
-      <ActionRow label={m.my_places_backup()} detail={backup.last} opens={backup.id}>
+      <ActionRow label={m.my_places_backup()} detail={backup.last} onclick={(): void => onScreen('backup')}>
         {#snippet icon()}
           <LineIcon drawing="backup" />
         {/snippet}
       </ActionRow>
     {/if}
-    {#if restore !== undefined}
-      <ActionRow label={m.my_places_restore()} opens={restore}>
+    {#if backup !== undefined}
+      <ActionRow label={m.my_places_restore()} onclick={(): void => onScreen('restore')}>
         {#snippet icon()}
           <LineIcon drawing="restore" />
         {/snippet}

@@ -143,6 +143,10 @@
     margin-inline-end: calc(var(--sheet-gutter) + 2.75rem);
   }
 
+  .bar > :global(:first-child) {
+    margin-block: 0;
+  }
+
   .done {
     padding: 0.5rem 1.125rem;
     font: inherit;
