@@ -127,17 +127,16 @@
 
   .sections {
     display: grid;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+    padding: 0.875rem;
     font-size: var(--font-size-body);
     color: var(--text);
     background: var(--surface);
-    border-radius: var(--radius-m);
-    box-shadow: var(--shadow-float);
+    border-radius: inherit;
   }
 
-  .sections > :global(* + *) {
-    padding-block-start: var(--space-4);
+  .sections > :global(:nth-child(2)) {
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--line);
   }
 </style>
