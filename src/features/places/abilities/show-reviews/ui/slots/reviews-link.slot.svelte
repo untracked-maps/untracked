@@ -19,6 +19,6 @@
 {#if $reviews.status === 'rated'}
   <button type="button" onclick={showReviews}>
     <LineIcon drawing="comment" />
-    {m.place_reviews_button({ count: $reviews.count })}
+    <span>{m.place_reviews_button({ count: $reviews.count })}</span>
   </button>
 {/if}
