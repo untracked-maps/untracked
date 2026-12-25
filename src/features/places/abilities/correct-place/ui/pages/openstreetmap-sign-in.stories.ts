@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import OpenStreetMapSignIn from './openstreetmap-sign-in.svelte';
 
 const meta: Meta<typeof OpenStreetMapSignIn> = {
@@ -33,5 +33,11 @@ export const ContinuesBackToTheMapSignedIn: Story = {
 export const CancelsBackToTheMap: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/?openstreetmap=denied');
+  }
+};
+
+export const NamesItsTabAfterItself: Story = {
+  play: async () => {
+    await waitFor(() => expect(document.title).toBe('Trial OpenStreetMap account · Untracked Maps'));
   }
 };

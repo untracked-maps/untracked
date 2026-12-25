@@ -167,3 +167,9 @@ export const WritesTheNoticesBesideTheBarOfTheGuidanceOnPhoneOnItsSide: Story = 
     await waitFor(() => expect(boxAround(canvasElement, 'notice')?.left).toBeCloseTo(WIDE_EDGE + BAR_WIDTH + GAP * 2, 0));
   }
 };
+
+export const NamesItsTabAfterItself: Story = {
+  play: async () => {
+    await waitFor(() => expect(document.title).toBe('Untracked Maps'));
+  }
+};

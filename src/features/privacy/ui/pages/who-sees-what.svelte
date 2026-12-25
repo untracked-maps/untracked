@@ -4,6 +4,10 @@
   import '#libraries/design/tokens.css';
 </script>
 
+<svelte:head>
+  <title>{m.privacy_title()} · {m.app_name()}</title>
+</svelte:head>
+
 <a class="back" href={localizeHref('/')}>{m.privacy_back()}</a>
 <h1>{m.privacy_title()}</h1>
 <p>{m.privacy_intro()}</p>

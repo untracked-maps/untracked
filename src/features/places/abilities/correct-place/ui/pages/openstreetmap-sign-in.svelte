@@ -5,6 +5,10 @@
   import '#libraries/design/tokens.css';
 </script>
 
+<svelte:head>
+  <title>{m.openstreetmap_title()} · {m.app_name()}</title>
+</svelte:head>
+
 <h1>{m.openstreetmap_title()}</h1>
 <p>{m.openstreetmap_text()}</p>
 <div class="answers">

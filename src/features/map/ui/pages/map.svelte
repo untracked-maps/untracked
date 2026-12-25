@@ -50,6 +50,10 @@
   const credit: { height: number } = $state({ height: 0 });
 </script>
 
+<svelte:head>
+  <title>{m.app_name()}</title>
+</svelte:head>
+
 <h1>{m.app_name()}</h1>
 
 <div class="top" data-sheet-top>
