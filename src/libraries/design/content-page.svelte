@@ -18,18 +18,18 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--reading-width);
-    padding: var(--space-5) var(--gutter);
+    padding: var(--space-1) var(--space-2) var(--space-5);
     margin: 0 auto auto;
+    font-size: 1rem;
     color: var(--text);
     pointer-events: auto;
-    background: var(--surface);
-    border-radius: var(--radius-l);
-    box-shadow: var(--shadow-float);
   }
 
-  @media (width >= 700px) {
-    div {
-      padding: var(--space-5) calc(var(--gutter) * 2);
-    }
+  div::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    content: "";
+    background: var(--surface);
   }
 </style>

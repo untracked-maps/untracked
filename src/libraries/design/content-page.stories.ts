@@ -12,6 +12,13 @@ export default meta;
 
 type Story = StoryObj<typeof ContentPage>;
 
+export const CoversTheWholeWindow: Story = {
+  play: ({ canvas }) => {
+    const page = canvas.getByRole('heading').parentElement ?? document.body;
+    expect(getComputedStyle(page, '::before').inlineSize).toBe(`${document.documentElement.clientWidth}px`);
+  }
+};
+
 export const ShowsItsContent: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'Who sees what' })).toBeVisible();
