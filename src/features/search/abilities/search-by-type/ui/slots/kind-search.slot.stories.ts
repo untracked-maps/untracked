@@ -478,6 +478,13 @@ export const HideBehindTheSheetThatCoversThem: Story = {
   }
 };
 
+export const HideTheTypesWithThem: Story = {
+  args: { covered: true },
+  play: ({ canvas }) => {
+    expect(canvas.queryByRole('list', { name: 'Kinds of places' })).toBeNull();
+  }
+};
+
 export const ShowWhenNothingCoversThem: Story = {
   ...onPhone(),
   play: async ({ canvasElement }) => {
