@@ -75,6 +75,10 @@ describe('the notice about the shortcuts', () => {
     expect(shortcutNotice({ kind: 'taken out', shortcut: 'home' })).toStrictEqual({ text: 'Home removed', undoable: true });
   });
 
+  it('tells a shortcut could not be saved on a full device', () => {
+    expect(shortcutNotice({ kind: 'refused' })).toStrictEqual({ text: 'Storage full: shortcut not saved', undoable: false });
+  });
+
   it('tells Work was removed', () => {
     expect(shortcutNotice({ kind: 'taken out', shortcut: 'work' }).text).toBe('Work removed');
   });

@@ -12,6 +12,7 @@ import {
   deleted,
   ownAdded,
   refreshed,
+  refused,
   type ShortcutTold,
   type Step,
   touched,
@@ -87,7 +88,8 @@ const keepShortcuts =
         first: { shortcuts: NO_SHORTCUT },
         keptOf: ({ shortcuts }) => shortcuts,
         refreshed,
-        edited: after
+        edited: after,
+        refused
       },
       { edits, elsewhere }
     ).pipe(map(shown), shareReplay({ bufferSize: 1, refCount: true }));

@@ -48,21 +48,14 @@ const tabOn = (
       first: [],
       keptOf: (names) => names,
       refreshed: (_, names) => names,
-      edited: (names, name) => [...names, name]
+      edited: (names, name) => [...names, ...(name === '' ? [] : [name])],
+      refused: (names, name) => [...names, `${name} refused`]
     },
     { edits, elsewhere }
   ).subscribe((names) => {
     shown.push(names);
   });
   return { add: (name): void => edits.next(name), shown: () => shown, elsewhere };
-};
-
-const shownOnceAnotherTabWrote = (tab: Tab, device: Device): Names | undefined => {
-  tab.add('Musées');
-  tab.add('Bars');
-  device.write(['Restos']);
-  tab.elsewhere.next();
-  return tab.shown().at(-1);
 };
 
 const tabKeepingOn = (device: Device): Tab => tabOn(() => of(device.read()), keepOn(device));
@@ -103,27 +96,30 @@ describe('what two tabs keep on the same device', () => {
 });
 
 describe('what a tab shows when the device fails', () => {
-  it('keeps every change the device refuses', () => {
-    const tab = tabOn(() => of([]), refuse);
+  it('says which change the device refuses', () => {
+    const tab = tabOn(() => of(['Restos']), refuse);
     tab.add('Musées');
-    tab.add('Bars');
-    expect(tab.shown().at(-1)).toStrictEqual(['Musées', 'Bars']);
+    expect(tab.shown()).toStrictEqual([['Restos'], ['Restos', 'Musées refused']]);
   });
 
-  it('keeps the refused changes beside those of another tab', () => {
-    const device = deviceKeeping([]);
-    const tab = tabOn(() => of(device.read()), refuse);
-    expect(shownOnceAnotherTabWrote(tab, device)).toStrictEqual(['Restos', 'Musées', 'Bars']);
+  it('refuses nothing when the change changes nothing', () => {
+    const tab = tabOn(() => of(['Restos']), refuse);
+    tab.add('');
+    expect(tab.shown().at(-1)).toStrictEqual(['Restos']);
   });
 
-  it('makes a refused change only once when the device takes changes again', () => {
+  it('never makes a refused change later', () => {
     const device = deviceKeeping([]);
     const answers = [refuse, keepOn(device)].values();
     const tab = tabOn(
       () => of(device.read()),
       (names) => (answers.next().value ?? keepOn(device))(names)
     );
-    expect(shownOnceAnotherTabWrote(tab, device)).toStrictEqual(['Restos']);
+    tab.add('Musées');
+    device.write(['Restos']);
+    tab.elsewhere.next();
+    tab.add('Bars');
+    expect(device.read()).toStrictEqual(['Restos', 'Bars']);
   });
 
   it('starts empty when the device cannot be read', () => {
@@ -135,11 +131,10 @@ describe('what a tab shows when the device fails', () => {
     ).toStrictEqual([[]]);
   });
 
-  it('keeps every change when the device cannot be read', () => {
+  it('says which change is refused when the device cannot be read', () => {
     const tab = tabOn(() => throwError(() => new Error('Locked.')), refuse);
     tab.add('Musées');
-    tab.add('Bars');
-    expect(tab.shown().at(-1)).toStrictEqual(['Musées', 'Bars']);
+    expect(tab.shown().at(-1)).toStrictEqual(['Musées refused']);
   });
 
   it('starts from the first places the device gives', () => {

@@ -763,11 +763,6 @@
 
   const sendTransfer = ({ title, url, copied }: TransferSent): void => data.links.shareList({ title, url }, copied);
 
-  const transferDone = (transfer: Transfer): void => {
-    shortcutEdits.next({ kind: 'transferred', shortcuts: transfer.shortcuts });
-    listLeft();
-  };
-
   const backups = defer(async () => {
     const [{ backUpPlaces, holdsPlaces, restoreBackup }, adapters, { dayOf }, { favouritesName }, presenters, { takenText }] =
       await Promise.all([
@@ -944,6 +939,10 @@
     if (told?.opens !== undefined) {
       listLeft();
       listOpenings.next(told.opens);
+    }
+    if (told?.joined) {
+      shortcutEdits.next({ kind: 'transferred', shortcuts: transferReceived.value?.transfer.shortcuts ?? { own: [] } });
+      listLeft();
     }
   };
 
@@ -2619,7 +2618,6 @@
         received={listsReceived}
         openings={listOpenings}
         transferred={transferReceived}
-        onTransferred={transferDone}
         transfer={{ link: transferLink, onSend: sendTransfer }}
         transferClosable={data.closing.of('transfer window')}
         backup={browser ? { ...backup, importPlaces } : undefined}

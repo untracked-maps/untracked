@@ -88,6 +88,8 @@ const shortcutNotice = (told: ShortcutTold): ShortcutNotice => {
       return { text: m.shortcuts_set({ name: shortcutName(told.shortcut), place: told.place }), undoable: told.undoable };
     case 'added':
       return { text: m.shortcuts_added({ name: told.name }), undoable: false };
+    case 'refused':
+      return { text: m.shortcuts_refused(), undoable: false };
     default:
       return { text: takenOutText(told.shortcut), undoable: true };
   }

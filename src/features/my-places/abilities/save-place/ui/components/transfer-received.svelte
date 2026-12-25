@@ -2,22 +2,19 @@
   import Button from '#libraries/design/button.svelte';
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
-  import type { Transfer } from '../../../../domain/transfer';
   import type { ListEdit } from '../../domain/save-place';
   import { type TransferShown, transferHolds } from './transfer.presenter';
 
   type Props = {
     readonly shown: TransferShown;
     readonly onEdit: (edit: ListEdit) => void;
-    readonly onTransferred: (transfer: Transfer) => void;
     readonly onIgnore: () => void;
   };
 
-  const { shown, onEdit, onTransferred, onIgnore }: Props = $props();
+  const { shown, onEdit, onIgnore }: Props = $props();
 
   const added = (): void => {
     onEdit({ kind: 'transferred', lists: shown.transfer.lists, shortcuts: shown.shortcuts !== undefined });
-    onTransferred(shown.transfer);
   };
 </script>
 
