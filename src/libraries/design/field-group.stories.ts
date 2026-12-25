@@ -26,3 +26,10 @@ export const HoldsItsFields: Story = {
     await expect(within(canvas.getByRole('group')).getByRole('checkbox', { name: 'Transit lines' })).toBeVisible();
   }
 };
+
+export const LaysItsLabelOutWithItsFieldsInEveryBrowser: Story = {
+  args: { layout: 'row' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Layers')).toHaveStyle({ float: 'none' });
+  }
+};
