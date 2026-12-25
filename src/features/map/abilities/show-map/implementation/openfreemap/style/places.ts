@@ -2,6 +2,7 @@ import type { ExpressionSpecification, SymbolLayerSpecification } from '@maplibr
 import type { Palette } from './colours';
 import { exponentialZoom, isOneOf, localName } from './expressions';
 import { fonts } from './fonts';
+import { cityDotIcon } from './sprite';
 import { fromTiles } from './tiles';
 
 type SymbolLayout = NonNullable<SymbolLayerSpecification['layout']>;
@@ -26,7 +27,8 @@ const rank: ExpressionSpecification = ['coalesce', ['get', 'rank'], unranked];
 
 const isBigCity: ExpressionSpecification = ['any', ['==', ['get', 'capital'], capital], ['<=', rank, biggestCitiesRank]];
 
-const wideViewPlacement: Pick<SymbolLayout, 'text-anchor' | 'text-offset' | 'symbol-sort-key'> = {
+const wideViewPlacement: Pick<SymbolLayout, 'icon-image' | 'text-anchor' | 'text-offset' | 'symbol-sort-key'> = {
+  'icon-image': ['step', ['zoom'], cityDotIcon, wideViewMaxZoom, ''],
   'text-anchor': ['step', ['zoom'], 'left', wideViewMaxZoom, 'center'],
   'text-offset': ['step', ['zoom'], ['literal', [offsetBesideThePlace, 0]], wideViewMaxZoom, ['literal', [0, 0]]],
   'symbol-sort-key': rank
@@ -85,6 +87,7 @@ const towns = (palette: Palette): SymbolLayerSpecification => ({
       { zoom: 10, value: 13.5 },
       { zoom: 12, value: 16 }
     ]),
+    'icon-size': 0.8,
     ...wideViewPlacement
   },
   paint: { 'text-color': palette.label, 'text-halo-color': palette.halo, 'text-halo-width': 1.6 }
