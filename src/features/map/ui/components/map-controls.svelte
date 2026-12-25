@@ -16,7 +16,7 @@
   .controls {
     display: grid;
     grid-area: controls;
-    gap: var(--space-3);
+    gap: var(--float-gap);
     justify-items: end;
   }
 
@@ -40,7 +40,7 @@
     }
 
     :global(main:has(+ footer > *)) .controls {
-      margin-block-end: calc(-1 * (var(--control-size) + var(--space-3)));
+      margin-block-end: calc(-1 * (var(--control-size) + var(--float-gap)));
       margin-inline-end: calc(var(--control-size) + var(--space-3));
     }
   }
