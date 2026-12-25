@@ -3,10 +3,12 @@
   import { localizeHref } from '#i18n/runtime';
   import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
+
+  const title = `${m.openstreetmap_title()} · ${m.app_name()}`;
 </script>
 
 <svelte:head>
-  <title>{m.openstreetmap_title()} · {m.app_name()}</title>
+  <title>{title}</title>
 </svelte:head>
 
 <h1>{m.openstreetmap_title()}</h1>

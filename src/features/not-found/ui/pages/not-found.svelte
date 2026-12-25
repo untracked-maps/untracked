@@ -5,10 +5,12 @@
   $effect(() => {
     document.documentElement.lang = getLocale();
   });
+
+  const title = `${m.not_found_title()} · ${m.app_name()}`;
 </script>
 
 <svelte:head>
-  <title>{m.not_found_title()} · {m.app_name()}</title>
+  <title>{title}</title>
 </svelte:head>
 
 <h1>{m.not_found_title()}</h1>

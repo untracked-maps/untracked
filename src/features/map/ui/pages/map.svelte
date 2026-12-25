@@ -48,10 +48,12 @@
   }: Props = $props();
 
   const credit: { height: number } = $state({ height: 0 });
+
+  const title = `${m.app_name()}`;
 </script>
 
 <svelte:head>
-  <title>{m.app_name()}</title>
+  <title>{title}</title>
 </svelte:head>
 
 <h1>{m.app_name()}</h1>
