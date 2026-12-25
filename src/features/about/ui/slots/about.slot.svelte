@@ -165,7 +165,9 @@
   }
 
   .credits a {
-    display: inline;
+    display: inline-block;
+    padding-block: 0.25rem;
+    margin-block: -0.25rem;
     color: inherit;
   }
 </style>
