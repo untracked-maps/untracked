@@ -100,20 +100,3 @@ describe('the height of a menu', () => {
     expect(menuPlace(measures()).maxHeight).toBe(651);
   });
 });
-
-describe('a menu that prefers the room below its button', () => {
-  const below = (changes: Partial<MenuMeasures>): MenuMeasures =>
-    measures({ prefers: 'below', button: { left: 16, top: 300, right: 180, bottom: 332 }, ...changes });
-
-  it('stands 8 px below its button even with room above', () => {
-    expect(menuPlace(below({ menu: { width: 340, height: 160 } })).top).toBe(340);
-  });
-
-  it('lines up with the left of its button', () => {
-    expect(menuPlace(below({ menu: { width: 340, height: 160 } })).left).toBe(16);
-  });
-
-  it('stands above its button without room below', () => {
-    expect(menuPlace(below({ button: AT_THE_BOTTOM_LEFT })).top).toBe(152);
-  });
-});

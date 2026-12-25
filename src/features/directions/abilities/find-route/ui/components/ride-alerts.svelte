@@ -1,6 +1,7 @@
 <script lang="ts">
   import WarningIcon from '#libraries/design/warning-icon.svelte';
   import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
   import Fold from './fold.svelte';
   import type { AlertLine } from './transit-alerts.presenter';
 

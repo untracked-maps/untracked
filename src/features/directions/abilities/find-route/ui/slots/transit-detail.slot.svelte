@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
   import BoardAdvice from '../components/board-advice.svelte';

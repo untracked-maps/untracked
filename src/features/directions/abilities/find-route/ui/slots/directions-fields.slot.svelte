@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
   import type { Directions } from '../../domain/find-route';
   import type { Field } from '../../domain/trip';
   import { nameOf } from '../components/directions.presenter';

@@ -3,6 +3,7 @@
   import LineBadge from '#libraries/design/line-badge.svelte';
   import WarningIcon from '#libraries/design/warning-icon.svelte';
   import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
   import { proposalWords } from '../components/proposal-words.presenter';

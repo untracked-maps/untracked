@@ -2,6 +2,7 @@
   import { merge, Subject } from 'rxjs';
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
+  import { menuBelow } from '#libraries/design/menu-below';
   import PopoverPanel from '#libraries/design/popover-panel.svelte';
   import RadioRow from '#libraries/design/radio-row.svelte';
   import '#libraries/design/tokens.css';
@@ -69,31 +70,43 @@
     <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5" /></svg>
   </button>
 </div>
-<PopoverPanel
-  id="{uid}-menu"
-  label={m.directions_trip_time()}
-  prefers="below"
-  closable={{ onToggle: closable.onToggle, closings }}
->
-  <form onsubmit={chosen}>
-    <RadioRow
-      legend={m.directions_time_kind()}
-      name="{uid}-kind"
-      look="block"
-      options={choices}
-      selected={form.choice}
-      onSelect={(value): void => {
-        form.choice = value;
-      }}
-    />
-    {#if form.choice !== 'now'}
-      <input type="datetime-local" aria-label={m.directions_time_field()} bind:value={form.wall} required />
-    {/if}
-    <button type="submit" class="confirm">{m.directions_time_confirm()}</button>
-  </form>
-</PopoverPanel>
+<div class="menu">
+  <PopoverPanel
+    id="{uid}-menu"
+    label={m.directions_trip_time()}
+    placed={menuBelow}
+    closable={{ onToggle: closable.onToggle, closings }}
+  >
+    <form onsubmit={chosen}>
+      <RadioRow
+        legend={m.directions_time_kind()}
+        name="{uid}-kind"
+        look="block"
+        options={choices}
+        selected={form.choice}
+        onSelect={(value): void => {
+          form.choice = value;
+        }}
+      />
+      {#if form.choice !== 'now'}
+        <input type="datetime-local" aria-label={m.directions_time_field()} bind:value={form.wall} required />
+      {/if}
+      <button type="submit" class="confirm">{m.directions_time_confirm()}</button>
+    </form>
+  </PopoverPanel>
+</div>
 
 <style>
+  .menu :global([data-menu-panel]) {
+    inline-size: min(22.5rem, 100% - 2rem);
+    border-radius: var(--radius-m);
+  }
+
+  .menu :global([data-menu-panel] > div) {
+    padding: var(--space-3);
+    box-shadow: none;
+  }
+
   .row {
     padding-block: 2px var(--space-2);
   }

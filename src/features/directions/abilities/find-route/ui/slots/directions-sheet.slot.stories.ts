@@ -815,6 +815,14 @@ export const OpensTheMenuUnderItsButton: Story = {
   }
 };
 
+export const LaysTheMenuOnItsOwnGround: Story = {
+  play: async () => {
+    await userEvent.click(pill());
+    const ground = document.querySelector('[data-menu-panel] > div') ?? document.body;
+    await waitFor(() => expect(getComputedStyle(ground).backgroundColor).toBe('rgb(255, 255, 255)'));
+  }
+};
+
 export const ClosesTheMenuOnceTheTimeIsConfirmed: Story = {
   play: async () => {
     await chooseTime('Leave at', '2026-12-07T18:30');

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { expect, waitFor } from 'storybook/test';
+import { menuBelow } from './menu-below';
 import { paragraph } from './popover-button.story';
 import PopoverPanel from './popover-panel.svelte';
 
@@ -50,8 +51,8 @@ export const FollowsItsButtonOnceMoved: Story = {
   }
 };
 
-export const StandsBelowItsButtonWhenItPrefersThatSide: Story = {
-  args: { prefers: 'below' },
+export const StandsWhereItIsToldTo: Story = {
+  args: { placed: menuBelow },
   play: async ({ canvasElement }) => {
     await opened(canvasElement);
     await waitFor(() => expect(panelBox(canvasElement)?.top).toBe(240));

@@ -98,6 +98,7 @@
     padding: 0.5625rem var(--gutter);
     font: inherit;
     font-variant-numeric: tabular-nums;
+    line-height: 1.25;
     color: var(--text);
     text-align: start;
     cursor: pointer;

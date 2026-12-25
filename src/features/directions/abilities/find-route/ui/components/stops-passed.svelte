@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
+  import '../../../../ui/components/trip-colours.css';
   import Fold from './fold.svelte';
   import type { PassedStop } from './transit-steps.presenter';
 

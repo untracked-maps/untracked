@@ -10,13 +10,10 @@ type Size = {
   readonly height: number;
 };
 
-type MenuSide = 'above' | 'below';
-
 type MenuMeasures = {
   readonly button: Box;
   readonly menu: Size;
   readonly viewport: Size;
-  readonly prefers?: MenuSide;
 };
 
 type MenuPlace = {
@@ -35,17 +32,12 @@ const lastLeft = ({ menu, viewport }: MenuMeasures): number => viewport.width - 
 
 const lastTop = ({ menu, viewport }: MenuMeasures): number => viewport.height - MARGIN - menu.height;
 
-const topAbove = ({ button, menu }: MenuMeasures): number | undefined =>
-  menu.height <= button.top - GAP - MARGIN ? button.top - GAP - menu.height : undefined;
-
-const topBelow = ({ button, menu, viewport }: MenuMeasures): number | undefined =>
-  menu.height <= viewport.height - button.bottom - GAP - MARGIN ? button.bottom + GAP : undefined;
-
-const verticalTop = (measures: MenuMeasures): number | undefined =>
-  measures.prefers === 'below' ? (topBelow(measures) ?? topAbove(measures)) : (topAbove(measures) ?? topBelow(measures));
-
-const alignedLeft = ({ button, menu, prefers }: MenuMeasures): number =>
-  prefers === 'below' ? button.left : button.right - menu.width;
+const verticalTop = ({ button, menu, viewport }: MenuMeasures): number | undefined => {
+  if (menu.height <= button.top - GAP - MARGIN) {
+    return button.top - GAP - menu.height;
+  }
+  return menu.height <= viewport.height - button.bottom - GAP - MARGIN ? button.bottom + GAP : undefined;
+};
 
 const besideLeft = ({ button, menu, viewport }: MenuMeasures): number =>
   button.left > viewport.width - button.right ? button.left - GAP - menu.width : button.right + GAP;
@@ -59,7 +51,7 @@ const menuPlace = (measures: MenuMeasures): MenuPlace => {
         left: within(besideLeft(measures), MARGIN, lastLeft(measures)),
         maxHeight
       }
-    : { top, left: within(alignedLeft(measures), MARGIN, lastLeft(measures)), maxHeight };
+    : { top, left: within(measures.button.right - measures.menu.width, MARGIN, lastLeft(measures)), maxHeight };
 };
 
-export { type MenuSide, menuPlace };
+export { type MenuMeasures, type MenuPlace, menuPlace };

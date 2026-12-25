@@ -2,19 +2,18 @@
   import { fromEvent } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { type Closable, closedWhenAsked, NEVER_ASKED, toggleTold } from './closable';
-  import Floating from './floating.svelte';
-  import { type MenuSide, menuPlace } from './menu-place';
+  import { menuPlace } from './menu-place';
   import './tokens.css';
 
   type Props = {
     readonly id: string;
     readonly label: string;
-    readonly prefers?: MenuSide;
+    readonly placed?: typeof menuPlace;
     readonly children: Snippet;
     readonly closable?: Closable;
   };
 
-  const { id, label, children, prefers = 'above', closable = NEVER_ASKED }: Props = $props();
+  const { id, label, children, placed = menuPlace, closable = NEVER_ASKED }: Props = $props();
 
   const closed = (dialog: HTMLDialogElement): void => dialog.hidePopover();
 
@@ -25,11 +24,10 @@
 
   const place = (panel: HTMLElement): void => {
     const button = buttonBox();
-    const { top, left, maxHeight } = menuPlace({
+    const { top, left, maxHeight } = placed({
       button,
       menu: { width: panel.offsetWidth, height: panel.scrollHeight },
-      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
-      prefers
+      viewport: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }
     });
     panel.style.setProperty('inset-block-start', `${top}px`);
     panel.style.setProperty('inset-inline-start', `${left}px`);
@@ -75,12 +73,10 @@
     popovertargetaction="hide"
     {@attach followingButton(cover)}
   ></button>
-  <div class={['panel', prefers]} data-menu-panel {@attach followingButton(place)}>
-    <Floating>
-      <div class="sections">
-        {@render children()}
-      </div>
-    </Floating>
+  <div class="panel" data-menu-panel {@attach followingButton(place)}>
+    <div class="sections">
+      {@render children()}
+    </div>
   </div>
 </dialog>
 
@@ -129,22 +125,19 @@
     box-shadow: var(--shadow-float);
   }
 
-  .below {
-    inline-size: min(22.5rem, 100% - 2rem);
-    border-radius: var(--radius-m);
-  }
-
   .sections {
     display: grid;
     gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-body);
+    color: var(--text);
+    background: var(--surface);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-float);
   }
 
   .sections > :global(* + *) {
     padding-block-start: var(--space-4);
     border-block-start: 1px solid var(--line);
-  }
-
-  .below .sections {
-    margin-inline: calc(-1 * var(--space-1));
   }
 </style>
