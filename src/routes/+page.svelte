@@ -2690,7 +2690,7 @@
           />
         {/snippet}
         {#snippet customise()}
-          <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+          <CategoriesDoor editor={CATEGORIES_EDITOR} look="data" ready={browser} />
         {/snippet}
       </MyPlaces>
       <ShortcutWindow
