@@ -122,7 +122,10 @@ const statusOn = (read: OpeningHours, now: Date, until?: Date): OpeningStatus =>
   if (change === undefined) {
     return { state: open ? 'open' : 'closed' };
   }
-  return open ? { state: 'open', closes: momentOf(now, change) } : { state: 'closed', opens: momentOf(now, change) };
+  if (open) {
+    return { state: 'open', closes: momentOf(now, change) };
+  }
+  return read.getUnknown(change) ? { state: 'closed' } : { state: 'closed', opens: momentOf(now, change) };
 };
 
 const statusAt = (hours: OsmOpeningHours, time: number): OpeningStatus =>

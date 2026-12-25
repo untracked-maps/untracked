@@ -138,6 +138,12 @@
 - When the visitor opens it at "2026-11-24T11:00+01:00"
 - Then its state is uncertain
 
+### Scenario: Closed, with unknown hours next
+
+- Given a place in Paris with the opening hours "Mo-Sa 10:00-19:00; Su unknown"
+- When the visitor opens it at "2026-11-28T21:00+01:00"
+- Then it is "closed" with no change ahead
+
 ### Scenario: Closed on a public holiday of France
 
 - Given a place in Paris with the opening hours "Mo-Fr 09:00-18:00; PH off"
