@@ -1005,6 +1005,31 @@ export const ChipsLeaveRoomForWhatFollowsThem: Story = {
   }
 };
 
+const DOOR = createRawSnippet(() => ({
+  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 32px">More</button>'
+}));
+
+const middleOf = (element: Element): number => {
+  const { top, height } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+export const WhatFollowsTheChipsIsInLineWithThemOnPhone: Story = {
+  args: { customise: DOOR },
+  globals: { viewport: { value: 'phone' } },
+  play: () => {
+    expect(middleOf(chip('More'))).toBe(middleOf(chip('Cafés')));
+  }
+};
+
+export const WhatFollowsTheChipsIsInLineWithTheFirstOnesOnLargeScreen: Story = {
+  args: { customise: DOOR },
+  globals: { viewport: { value: 'desktop' } },
+  play: () => {
+    expect(middleOf(chip('More'))).toBe(middleOf(chip('Cafés')));
+  }
+};
+
 export const ChipOfThePostOfficeWritesInDarkOnItsYellow: Story = {
   args: {
     search: of<KindSearch>({ status: 'found', category: 'post-offices', places: [GARCIA], framed: true }),

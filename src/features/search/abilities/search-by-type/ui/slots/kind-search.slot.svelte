@@ -268,7 +268,6 @@
   .more {
     display: flex;
     flex: none;
-    margin-block-start: var(--space-1);
   }
 
   .add {
@@ -414,6 +413,10 @@
     .kinds {
       padding: var(--space-1) 0;
       margin: 0;
+    }
+
+    .more {
+      margin-block-start: var(--space-1);
     }
   }
 
