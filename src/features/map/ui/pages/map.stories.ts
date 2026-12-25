@@ -57,7 +57,10 @@ const slotsIn = (container: Element, selector: string): readonly string[] =>
 
 const meta: Meta<typeof MapPage> = {
   component: MapPage,
-  args: slots
+  args: slots,
+  parameters: {
+    viewport: { options: { zoomedIn: { name: 'Window zoomed in', styles: { width: '427px', height: '240px' } } } }
+  }
 };
 
 export default meta;
@@ -230,5 +233,12 @@ export const KeepsTheLegendClearOfTheCreditsOnNarrowScreen: Story = {
   globals: { viewport: { value: 'narrowScreen' } },
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(boxOf(canvasElement, 'legend').bottom).toBeLessThanOrEqual(boxOf(canvasElement, 'credits').top));
+  }
+};
+
+export const PutsTheControlsOnOneLineInWindowZoomedIn: Story = {
+  globals: { viewport: { value: 'zoomedIn' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(boxOf(canvasElement, 'layersMenu').top).toBe(boxOf(canvasElement, 'locate').top));
   }
 };

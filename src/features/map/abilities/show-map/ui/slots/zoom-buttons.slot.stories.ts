@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import type { ZoomStep } from '../components/zoom-overlay';
 import ZoomButtons from './zoom-buttons.slot.svelte';
 
 const meta: Meta<typeof ZoomButtons> = {
   component: ZoomButtons,
-  args: { onZoom: (): void => undefined }
+  args: { onZoom: (): void => undefined },
+  parameters: {
+    viewport: { options: { zoomedIn: { name: 'Window zoomed in', styles: { width: '427px', height: '240px' } } } }
+  }
 };
 
 export default meta;
@@ -63,5 +66,12 @@ export const ZoomsOutOnceTheMinusButtonIsPressed: Story = {
 export const JoinsBothButtonsInOnePillAsWideAsTheRoundButtons: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Zoom in' }).parentElement).toHaveStyle({ width: '48px', height: '96px' });
+  }
+};
+
+export const LeavesItsRoomInWindowZoomedIn: Story = {
+  globals: { viewport: { value: 'zoomedIn' } },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Zoom in' })).toBeNull());
   }
 };
