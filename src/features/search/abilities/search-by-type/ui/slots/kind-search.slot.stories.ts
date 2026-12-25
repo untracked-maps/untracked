@@ -50,7 +50,7 @@ export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
   args: { search: of(FOUND) },
   globals: { viewport: { value: 'phone' } },
   play: async () => {
-    await waitFor(() => expect(insetsInSheet(screen.getByRole('button', { name: 'Close the list' }))).toEqual([28, 14]));
+    await waitFor(() => expect(insetsInSheet(screen.getByRole('button', { name: 'Close the list' }))).toEqual([14, 14]));
   }
 };
 

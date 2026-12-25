@@ -205,7 +205,7 @@
 
   .heading {
     padding-inline-end: calc(2rem + var(--space-2));
-    margin-block-end: var(--space-4);
+    margin-block-end: 0.875rem;
   }
 
   .badged {
@@ -218,11 +218,17 @@
     display: inline-grid;
     flex-shrink: 0;
     place-items: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-radius: 50%;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    color: var(--text-on-accent);
+    background: var(--accent-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .badge :global(svg) {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    stroke-width: 2;
   }
 
   .close {
@@ -243,12 +249,14 @@
 
   h2 {
     margin: 0;
-    font-size: 1.1875rem;
+    font-size: var(--font-size-window);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.25;
   }
 
   hgroup p {
-    margin: var(--space-1) 0 0;
-    font-size: var(--font-size-meta);
+    margin: 0.125rem 0 0;
+    font-size: 0.875rem;
     color: var(--text-muted);
   }
 
@@ -278,7 +286,7 @@
       display: block;
       inline-size: 2.375rem;
       block-size: 0.3125rem;
-      background: var(--grip);
+      background: var(--line);
       border-radius: var(--radius-full);
     }
   }

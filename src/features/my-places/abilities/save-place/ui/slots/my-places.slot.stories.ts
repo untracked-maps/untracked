@@ -71,7 +71,7 @@ const meta: Meta<typeof MyPlaces> = {
       closed.push('closed');
     },
     closings,
-    customise: createRawSnippet(() => ({ render: () => '<button type="button">Customise the categories</button>' })),
+    customise: 'categories-editor',
     shortcuts: createRawSnippet(() => ({ render: () => SHORTCUT_ROW }))
   }
 };
@@ -83,8 +83,8 @@ type Story = StoryObj<typeof MyPlaces>;
 const screenOfMyPlaces = (): Promise<HTMLElement> => screen.findByRole('region', { name: 'My places' });
 
 const rows = async (): Promise<readonly HTMLElement[]> => {
-  await screen.findByRole('region', { name: 'Lists' });
-  return screen.getAllByRole('listitem');
+  const region = await screen.findByRole('region', { name: 'Lists' });
+  return within(region).getAllByRole('listitem');
 };
 
 const field = (): Promise<HTMLElement> => screen.findByRole('textbox', { name: 'Name of the new list' });
@@ -247,6 +247,23 @@ export const ShowsTheShortcutsAboveTheLists: Story = {
   }
 };
 
+export const SaysTheCategoriesOpenInWindow: Story = {
+  play: async () => {
+    await expect(await screen.findByRole('button', { name: 'Customise the categories' })).toHaveAttribute(
+      'commandfor',
+      'categories-editor'
+    );
+  }
+};
+
+export const OffersNoCategoriesWithoutTheirEditor: Story = {
+  args: { customise: undefined },
+  play: async () => {
+    await screen.findByRole('region', { name: 'Your data' });
+    expect(screen.queryByRole('button', { name: 'Customise the categories' })).toBeNull();
+  }
+};
+
 export const OffersToCustomiseTheCategories: Story = {
   play: async () => {
     await expect(await screen.findByRole('button', { name: 'Customise the categories' })).toBeVisible();
@@ -261,7 +278,7 @@ export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
     await waitFor(() => {
       const { top, right } = button.getBoundingClientRect();
       const { top: sheetTop, right: sheetRight } = sheet.getBoundingClientRect();
-      expect([top - sheetTop, sheetRight - right]).toEqual([28, 14]);
+      expect([top - sheetTop, sheetRight - right]).toEqual([14, 14]);
     });
   }
 };

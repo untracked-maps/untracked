@@ -1,4 +1,8 @@
 <script lang="ts">
+  import ActionRow from '#libraries/design/action-row.svelte';
+  import ActionRows from '#libraries/design/action-rows.svelte';
+  import LineIcon from '#libraries/design/line-icon.svelte';
+  import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -14,7 +18,7 @@
     readonly lists: readonly ListInUse[];
     readonly onEdit: (edit: ListEdit) => void;
     readonly onOpen: (id: string) => void;
-    readonly customise?: Snippet | undefined;
+    readonly customise?: string | undefined;
     readonly contributions?: Snippet | undefined;
     readonly transfer?: string | undefined;
     readonly backup?: { readonly id: string; readonly last: string | undefined } | undefined;
@@ -42,7 +46,7 @@
 </script>
 
 <section aria-labelledby="{uid}-lists">
-  <h3 id="{uid}-lists">{m.my_places_lists()}</h3>
+  <h3 class="sheet-list-title" id="{uid}-lists">{m.my_places_lists()}</h3>
   <ul id="{uid}-rows">
     {#each folded.shown as inUse (inUse.list.id)}
       <li>
@@ -66,43 +70,51 @@
 </section>
 {@render contributions?.()}
 <section aria-labelledby="{uid}-data">
-  <h3 id="{uid}-data">{m.my_places_your_data()}</h3>
+  <h3 class="sheet-list-title" id="{uid}-data">{m.my_places_your_data()}</h3>
+  <ActionRows>
+    {#if importing !== undefined}
+      <ActionRow label={m.my_places_import()} opens={importing}>
+        {#snippet icon()}
+          <LineIcon drawing="import" />
+        {/snippet}
+      </ActionRow>
+    {/if}
+    {#if transfer !== undefined}
+      <ActionRow label={m.my_places_transfer()} opens={transfer}>
+        {#snippet icon()}
+          <LineIcon drawing="transfer" />
+        {/snippet}
+      </ActionRow>
+    {/if}
+    {#if backup !== undefined}
+      <ActionRow label={m.my_places_backup()} detail={backup.last} opens={backup.id}>
+        {#snippet icon()}
+          <LineIcon drawing="backup" />
+        {/snippet}
+      </ActionRow>
+    {/if}
+    {#if restore !== undefined}
+      <ActionRow label={m.my_places_restore()} opens={restore}>
+        {#snippet icon()}
+          <LineIcon drawing="restore" />
+        {/snippet}
+      </ActionRow>
+    {/if}
+    {#if customise !== undefined}
+      <ActionRow label={m.customise_categories_open()} opens={customise}>
+        {#snippet icon()}
+          <LineIcon drawing="edit" />
+        {/snippet}
+      </ActionRow>
+    {/if}
+  </ActionRows>
   <p>{m.my_places_on_device()}</p>
-  {#if importing !== undefined}
-    <button type="button" class="data" aria-haspopup="dialog" commandfor={importing} command="show-modal">
-      {m.my_places_import()}
-    </button>
-  {/if}
-  {#if transfer !== undefined}
-    <button type="button" class="data" aria-haspopup="dialog" commandfor={transfer} command="show-modal">
-      {m.my_places_transfer()}
-    </button>
-  {/if}
-  {#if backup !== undefined}
-    <button type="button" class="data" aria-haspopup="dialog" commandfor={backup.id} command="show-modal">
-      {m.my_places_backup()}
-      <span class="last">{backup.last}</span>
-    </button>
-  {/if}
-  {#if restore !== undefined}
-    <button type="button" class="data" aria-haspopup="dialog" commandfor={restore} command="show-modal">
-      {m.my_places_restore()}
-    </button>
-  {/if}
-  {@render customise?.()}
 </section>
 
 <style>
   section {
     display: grid;
-    padding: 0 var(--space-4) var(--space-3);
-  }
-
-  h3 {
-    margin: var(--space-3) 0 var(--space-1);
-    font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
-    color: var(--text-muted);
+    padding: 0 var(--sheet-gutter) var(--space-3);
   }
 
   ul {
@@ -159,29 +171,10 @@
     border: 0;
   }
 
-  .data {
-    display: grid;
-    align-content: center;
-    min-block-size: 3rem;
-    padding: 0;
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
-    text-align: start;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .last {
-    font-size: var(--font-size-meta);
-    font-weight: normal;
-    color: var(--text-muted);
-  }
-
   p {
-    margin: 0 0 var(--space-2);
-    font-size: var(--font-size-meta);
+    margin: var(--space-3) 0 0;
+    font-size: var(--font-size-small);
+    line-height: 1.25;
     color: var(--text-muted);
   }
 </style>

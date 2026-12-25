@@ -269,14 +269,16 @@
 
   .close {
     position: absolute;
-    inset-block-start: calc(0.875rem - var(--space-4));
-    inset-inline-end: calc(0.875rem - var(--space-4));
+    inset-block-start: var(--sheet-close-lift);
+    inset-inline-end: calc(0.875rem - var(--sheet-gutter));
+    z-index: 1;
   }
 
   .share {
     position: absolute;
-    inset-block-start: calc(0.875rem - var(--space-4));
-    inset-inline-start: calc(0.875rem - var(--space-4));
+    inset-block-start: var(--sheet-close-lift);
+    inset-inline-start: calc(0.875rem - var(--sheet-gutter));
+    z-index: 1;
   }
 
   .close :global(button)::after,

@@ -206,7 +206,7 @@ export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
     await waitFor(() => {
       const { top, right } = button.getBoundingClientRect();
       const around = button.closest('[data-sheet-open]')?.getBoundingClientRect() ?? new DOMRect();
-      expect([top - around.top, around.right - right]).toEqual([28, 14]);
+      expect([top - around.top, around.right - right]).toEqual([14, 14]);
     });
   }
 };

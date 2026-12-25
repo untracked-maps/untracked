@@ -44,7 +44,7 @@
     readonly covered?: boolean;
     readonly onSheetHeight?: ((height: number) => void) | undefined;
     readonly closings?: Observable<unknown>;
-    readonly customise?: Snippet;
+    readonly customise?: string | undefined;
     readonly shortcuts?: Snippet;
     readonly onShare?: (shared: ListShared) => void;
     readonly received?: Observable<SharedList | undefined>;

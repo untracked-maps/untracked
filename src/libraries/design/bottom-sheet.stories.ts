@@ -233,7 +233,7 @@ export const PeeksDownAboveTheActionsItsContentMarks: Story = {
   ...MAIN_STORY,
   args: { ...MAIN_STORY.args, children: WITH_ACTIONS, opening: 'peek' },
   play: async (context) => {
-    await waitFor(() => expect(sheetMain(context)).toHaveStyle({ blockSize: '124px' }));
+    await waitFor(() => expect(sheetMain(context)).toHaveStyle({ blockSize: '118px' }));
   }
 };
 
@@ -241,7 +241,7 @@ export const NeverTallerThanItsContentAndItsGrip: Story = {
   ...MAIN_STORY,
   args: { ...MAIN_STORY.args, children: tallMain(200) },
   play: async (context) => {
-    await waitFor(() => expect(sheetMain(context)).toHaveStyle({ blockSize: '230px' }));
+    await waitFor(() => expect(sheetMain(context)).toHaveStyle({ blockSize: '224px' }));
   }
 };
 
@@ -473,7 +473,7 @@ export const ReducesToTheStripItsContentMarksOnceSwipedDown: Story = {
   play: async (context) => {
     await tallLife(context, '150px');
     swipeDown(context, 60);
-    await tallLife(context, '84px');
+    await tallLife(context, '78px');
   }
 };
 
@@ -592,7 +592,7 @@ export const FollowsItsContentWhenItGrowsOrShrinks: Story = {
   play: async (context) => {
     await tallLife(context, '388px');
     context.canvas.getByText('Details').parentElement?.setAttribute('style', 'block-size: 100px');
-    await tallLife(context, '130px');
+    await tallLife(context, '124px');
   }
 };
 
@@ -695,7 +695,7 @@ export const KeepsItsContentWhereItIsWhileItStaysFull: Story = {
 
 export const RisesTo80PixelsOfTheTopRatherThanStopInTheRoomOfNotice: Story = {
   ...NOTICE_STORY,
-  args: { ...NOTICE_STORY.args, children: content(432) },
+  args: { ...NOTICE_STORY.args, children: content(438) },
   play: async (context) => {
     await waitFor(() => expect(sheetNotice(context)).toHaveStyle({ blockSize: '560px' }));
   }
@@ -703,7 +703,7 @@ export const RisesTo80PixelsOfTheTopRatherThanStopInTheRoomOfNotice: Story = {
 
 export const StopsAtItsContentWhenThatLeavesTheRoomOfNoticeFree: Story = {
   ...NOTICE_STORY,
-  args: { ...NOTICE_STORY.args, children: content(430) },
+  args: { ...NOTICE_STORY.args, children: content(436) },
   play: async (context) => {
     await waitFor(() => expect(sheetNotice(context)).toHaveStyle({ blockSize: '460px' }));
   }
