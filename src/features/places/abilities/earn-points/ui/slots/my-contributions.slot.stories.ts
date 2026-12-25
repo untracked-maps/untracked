@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { expect, userEvent, within } from 'storybook/test';
+import { page } from 'vitest/browser';
+import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { BadgeProgress } from '../../domain/badges';
 import type { Colour } from '../../domain/colour';
 import type { Contributions } from '../../domain/my-contributions';
@@ -121,6 +123,55 @@ export const ShowsTheCoffeeBadgeEarned: Story = {
 export const ShowsWhereTheNeighbourhoodWasEarned: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Earned · arr. 11')).toBeVisible();
+  }
+};
+
+const ON_THEIR_WAY: readonly BadgeProgress[] = [
+  { badge: 'guardian', count: 0, goal: 10, earned: false },
+  { badge: 'sentinel', count: 0, goal: 5, earned: false },
+  { badge: 'cartographer', count: 0, goal: 10, earned: false }
+];
+
+const inFrenchSansSerif = (): (() => void) => {
+  const locale = getLocale;
+  overwriteGetLocale(() => 'fr');
+  document.body.style.fontFamily = 'sans-serif';
+  return (): void => {
+    document.body.style.fontFamily = '';
+    overwriteGetLocale(locale);
+  };
+};
+
+const boxesOf = (canvasElement: HTMLElement, selector: string): readonly DOMRect[] =>
+  [...canvasElement.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
+
+const ON_NARROW_PHONE: Story = {
+  args: { contributions: of({ ...SHOWN, badges: ON_THEIR_WAY }) },
+  beforeEach: inFrenchSansSerif
+};
+
+export const AlignsTheNamesOfRowOfBadges: Story = {
+  ...ON_NARROW_PHONE,
+  play: async ({ canvasElement }) => {
+    await page.viewport(320, 640);
+    expect(new Set(boxesOf(canvasElement, 'li .name').map(({ top }) => Math.round(top))).size).toBe(1);
+  }
+};
+
+export const AlignsTheCountsOfRowOfBadges: Story = {
+  ...ON_NARROW_PHONE,
+  play: async ({ canvasElement }) => {
+    await page.viewport(320, 640);
+    expect(new Set(boxesOf(canvasElement, 'li .state').map(({ top }) => Math.round(top))).size).toBe(1);
+  }
+};
+
+export const KeepsTheCountsOfBadgesApart: Story = {
+  ...ON_NARROW_PHONE,
+  play: async ({ canvasElement }) => {
+    await page.viewport(320, 640);
+    const [, second, third] = boxesOf(canvasElement, 'li .state');
+    expect(second?.right).toBeLessThan(third?.left ?? 0);
   }
 };
 

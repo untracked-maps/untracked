@@ -37,7 +37,7 @@
   ul {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-2);
+    gap: var(--space-1) var(--space-2);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -45,8 +45,10 @@
 
   li {
     display: grid;
-    gap: var(--space-1);
+    grid-template-rows: subgrid;
+    grid-row: span 3;
     justify-items: center;
+    padding-block-end: var(--space-2);
     text-align: center;
   }
 

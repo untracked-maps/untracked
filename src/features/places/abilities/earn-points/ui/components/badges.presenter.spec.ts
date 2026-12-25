@@ -52,9 +52,9 @@ describe('a badge', () => {
     expect(stateText(progress(badge, 4, 10))).toBe(text);
   });
 
-  it('in French counts with no break between a number and its name', () => {
+  it('in French lets its name go to the next line, away from its count', () => {
     overwriteGetLocale(() => 'fr');
-    expect(stateText(progress('guardian', 4, 10))).toBe(`4${NO_BREAK}/${NO_BREAK}10${NO_BREAK}horaires`);
+    expect(stateText(progress('guardian', 4, 10))).toBe(`4${NO_BREAK}/${NO_BREAK}10 horaires`);
   });
 
   it('earned reads Earned', () => {
