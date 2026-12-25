@@ -29,6 +29,7 @@
     readonly icon: Snippet;
     readonly tint?: 'blue' | 'green' | 'grey' | 'orange' | 'purple';
     readonly chevron?: boolean;
+    readonly badge?: string | undefined;
   };
 
   const {
@@ -37,6 +38,7 @@
     icon,
     tint,
     chevron = false,
+    badge,
     href,
     newTab = false,
     opens,
@@ -60,6 +62,9 @@
       <small>{detail}</small>
     {/if}
   </span>
+  {#if badge !== undefined}
+    <span class="badge">{badge}</span>
+  {/if}
   {#if chevron}
     <span class="chevron"><ChevronIcon /></span>
   {/if}
@@ -190,6 +195,16 @@
     font-size: var(--font-size-meta);
     line-height: 1.3;
     color: color-mix(in srgb, var(--text-muted) 75%, var(--text));
+  }
+
+  .badge {
+    flex: none;
+    padding: 0.0625rem 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    color: var(--text-on-accent);
+    background: var(--accent-strong);
+    border-radius: var(--radius-full);
   }
 
   .chevron {

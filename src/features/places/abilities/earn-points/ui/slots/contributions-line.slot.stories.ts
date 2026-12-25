@@ -59,3 +59,9 @@ export const ShowsNothingBeforeTheyAreRead: Story = {
     expect(canvas.queryByRole('button')).toBeNull();
   }
 };
+
+export const DrawsStarBeforeTheContributions: Story = {
+  play: ({ canvas }) => {
+    expect(canvas.getByRole('button').querySelectorAll('svg')).toHaveLength(1);
+  }
+};
