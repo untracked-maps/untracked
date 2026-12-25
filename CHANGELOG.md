@@ -1,3 +1,9 @@
+## [1.108.26](https://github.com/untracked-maps/untracked/compare/v1.108.25...v1.108.26) (2026-12-25)
+
+### Bug Fixes
+
+* show the itineraries whole, aligned and with times that add up ([#656](https://github.com/untracked-maps/untracked/issues/656)) ([1cc1d92](https://github.com/untracked-maps/untracked/commit/1cc1d92389fb2b12ce8acce71cb12f9a9c30354e)), closes [#559](https://github.com/untracked-maps/untracked/issues/559) [#562](https://github.com/untracked-maps/untracked/issues/562) [#563](https://github.com/untracked-maps/untracked/issues/563) [#564](https://github.com/untracked-maps/untracked/issues/564) [#565](https://github.com/untracked-maps/untracked/issues/565) [#566](https://github.com/untracked-maps/untracked/issues/566) [#567](https://github.com/untracked-maps/untracked/issues/567) [#568](https://github.com/untracked-maps/untracked/issues/568) [#569](https://github.com/untracked-maps/untracked/issues/569) [#560](https://github.com/untracked-maps/untracked/issues/560) [#561](https://github.com/untracked-maps/untracked/issues/561) [#557](https://github.com/untracked-maps/untracked/issues/557) [#558](https://github.com/untracked-maps/untracked/issues/558) [#618](https://github.com/untracked-maps/untracked/issues/618)
+
 ## [1.108.25](https://github.com/untracked-maps/untracked/compare/v1.108.24...v1.108.25) (2026-12-25)
 
 ### Bug Fixes
