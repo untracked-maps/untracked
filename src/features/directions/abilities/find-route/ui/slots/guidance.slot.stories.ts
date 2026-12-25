@@ -705,7 +705,7 @@ export const ShowsTheSharedBikeToTake: Story = {
 export const DrawsTheBikeToTakeTheSharedBike: Story = {
   args: { directions: of(rented(1)) },
   play: async () => {
-    await expect(panel().querySelector('.pictogram path')).toHaveAttribute('d', expect.stringContaining('M6 11a4 4'));
+    await expect(panel().querySelector('.pictogram path')).toHaveAttribute('d', expect.stringContaining('M5.8 12.4a3.6'));
   }
 };
 

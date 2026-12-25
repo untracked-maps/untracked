@@ -76,7 +76,8 @@ const meta: Meta<typeof DirectionsSheet> = {
     viewport: {
       options: {
         short: { name: 'Short screen', styles: { width: '390px', height: '160px' } },
-        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } }
+        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } },
+        tall: { name: 'Tall phone', styles: { width: '390px', height: '844px' } }
       }
     }
   }
@@ -804,6 +805,8 @@ export const FillsTheTimeToLeaveWithThePresentTime: Story = {
 };
 
 export const OpensTheMenuUnderItsButton: Story = {
+  args: { directions: of(routed('walk', ROUTES, true)) },
+  globals: { viewport: { value: 'tall' } },
   play: async () => {
     await userEvent.click(pill());
     await screen.findByRole('dialog', { name: 'Time of the trip' });

@@ -4,7 +4,7 @@ import { expect, screen, userEvent } from 'storybook/test';
 import type { Mode } from '../../../../domain/mode';
 import DirectionsButton from './directions-button.slot.svelte';
 
-const BIKE_DRAWING = /^M6 11a4 4 0 1 1 0 8/u;
+const BIKE_DRAWING = /^M5\.8 12\.4a3\.6/u;
 
 const ONLY_DIRECTIONS = /^\s*Directions\s*$/u;
 
