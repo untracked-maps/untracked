@@ -2734,6 +2734,7 @@
           timeZone={data.zone.timeZone}
           now={(): Date => new Date()}
           timeClosable={data.closing.of('trip time window')}
+          detailClosable={data.closing.of('trip detail')}
           onClose={closeDirections}
           onSheetHeight={data.sheetHeights.of('directions')}
           closings={data.closing.of('directions').closings}

@@ -35,6 +35,7 @@ const CLOSING_ORDER = [
   'directions field',
   'categories editor',
   'place window',
+  'trip detail',
   'directions',
   'spot',
   'place',

@@ -3,7 +3,7 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
-  import { type Closable, closedWhenAsked } from '#libraries/design/closable';
+  import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import Tabs from '#libraries/design/tabs.svelte';
   import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
@@ -43,6 +43,7 @@
     readonly timeZone: string;
     readonly now: () => Date;
     readonly timeClosable?: Closable;
+    readonly detailClosable?: Closable;
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
@@ -66,6 +67,7 @@
     timeZone,
     now,
     timeClosable,
+    detailClosable = NEVER_ASKED,
     onClose,
     onSheetHeight,
     closings = NEVER,
@@ -125,6 +127,13 @@
     }
   };
 
+  const backToProposals = (): void => onDetail(undefined);
+
+  const toldWhileOpen = (): (() => void) => {
+    detailClosable.onToggle(true);
+    return (): void => detailClosable.onToggle(false);
+  };
+
   const noneTexts: Readonly<Record<Mode, () => string>> = {
     walk: m.directions_none_walk,
     bike: m.directions_none_bike,
@@ -180,7 +189,9 @@
                 type="button"
                 class="back"
                 aria-label={m.directions_back_to_proposals()}
-                onclick={(): void => onDetail(undefined)}
+                onclick={backToProposals}
+                {@attach toldWhileOpen}
+                {@attach closedWhenAsked(detailClosable.closings, backToProposals)}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
               </button>
