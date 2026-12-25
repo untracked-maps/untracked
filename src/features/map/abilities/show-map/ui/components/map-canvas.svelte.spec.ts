@@ -71,6 +71,12 @@ describe('map canvas', () => {
     await expect.element(page.getByText('MapLibre')).not.toBeInTheDocument();
   });
 
+  it('keeps the arrow of the mouse over the map at rest', async () => {
+    const map = await drawnMap();
+
+    expect(getComputedStyle(map.getCanvasContainer()).cursor).toBe('default');
+  });
+
   it('runs MapLibre in the worker file served by the site', async () => {
     await render(MapCanvas, { scene: PARIS_SCENE, label: 'Map' });
 
