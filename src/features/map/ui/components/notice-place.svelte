@@ -47,6 +47,14 @@
     }
   }
 
+  @media (height < 27rem) {
+    :global(:has([data-list-open])) div.notice {
+      position: fixed;
+      inset: auto auto max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+      inline-size: min(26.25rem, 100% - 2 * var(--edge));
+    }
+  }
+
   :global(:has([data-guiding])) div.notice {
     --above-bar: max(var(--credit-height), 2.75rem);
 
