@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
+import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
@@ -845,6 +846,25 @@ export const MomentsChooseTheHourAfterTheOneTyped: Story = {
   }
 };
 
+export const MomentsShareTheMenuEquallyBetweenTheDayAndTheHourOnTheNarrowestPhone: Story = {
+  args: { search: of(TERRACE_OFFERED), clock: MONDAY_MORNING },
+  globals: { viewport: { value: 'narrowestPhone' } },
+  beforeEach: () => {
+    const locale = getLocale;
+    overwriteGetLocale(() => 'fr');
+    return (): void => {
+      overwriteGetLocale(locale);
+    };
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvert à…' }));
+    const menu = await screen.findByRole('dialog', { name: 'Choisir un moment' });
+    expect(within(menu).getByRole('combobox', { name: 'Heure' }).offsetWidth).toBe(
+      within(menu).getByRole('combobox', { name: 'Jour' }).offsetWidth
+    );
+  }
+};
+
 const menuClosings = new Subject<void>();
 
 export const MomentsCloseWhenAskedTo: Story = {
@@ -1050,7 +1070,8 @@ const meta: Meta<typeof KindSearchPanel> = {
     viewport: {
       options: {
         desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' } },
-        phone: { name: 'Phone', styles: { width: '390px', height: '844px' } }
+        phone: { name: 'Phone', styles: { width: '390px', height: '844px' } },
+        narrowestPhone: { name: 'Narrowest phone', styles: { width: '320px', height: '568px' } }
       }
     }
   },
