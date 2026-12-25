@@ -102,11 +102,13 @@ type ShownShortcuts = {
   readonly shortcuts: Shortcuts;
   readonly waiting: boolean;
   readonly named: (place: SavedPlace) => readonly string[];
+  readonly undoable?: true;
   readonly told?: ShortcutNotice;
 };
 
-const shownShortcuts = ({ shortcuts, waiting, told }: KeptShortcuts): ShownShortcuts => {
+const shownShortcuts = ({ shortcuts, waiting, told, ...undoing }: KeptShortcuts): ShownShortcuts => {
   const shown = {
+    ...undoing,
     shortcuts,
     waiting: waiting !== undefined,
     named: (place: SavedPlace): readonly string[] => shortcutsNamed(shortcuts, place)

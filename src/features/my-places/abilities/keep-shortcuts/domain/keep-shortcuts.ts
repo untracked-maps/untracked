@@ -37,6 +37,7 @@ type KeptShortcuts = {
   readonly shortcuts: Shortcuts;
   readonly waiting?: Waiting;
   readonly told?: ShortcutTold;
+  readonly undoable?: true;
 };
 
 type StoredShortcuts = () => Observable<Shortcuts>;
@@ -76,7 +77,7 @@ const after = (step: Step, edit: ShortcutEdit): Step => {
   }
 };
 
-const shown = ({ before: _, ...kept }: Step): KeptShortcuts => kept;
+const shown = ({ before, ...kept }: Step): KeptShortcuts => (before === undefined ? kept : { ...kept, undoable: true });
 
 const keepShortcuts =
   ({ storedShortcuts, storeShortcuts }: KeepShortcutsPorts) =>

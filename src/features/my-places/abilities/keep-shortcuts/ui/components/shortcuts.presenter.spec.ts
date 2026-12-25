@@ -114,6 +114,10 @@ describe('the shortcuts shown', () => {
     });
   });
 
+  it('tell that the last change can be undone', () => {
+    expect(shownShortcuts({ shortcuts: { own: [] }, undoable: true }).undoable).toBe(true);
+  });
+
   it('tell nothing when nothing changed', () => {
     expect(shownShortcuts({ shortcuts: { own: [] } })).not.toHaveProperty('told');
   });
