@@ -113,24 +113,45 @@ export const AddsTheHintOfTheTabToItsName: Story = {
 
 const drawnTabs: Story['args'] = {
   tabs: [
-    { value: 'walk', label: 'On foot', detail: '1 h 05' },
-    { value: 'bike', label: 'Bike', detail: '9 min' },
-    { value: 'transit', label: 'Public lines', detail: '25 min' },
-    { value: 'car', label: 'Voyage', detail: '11 min' }
+    { value: 'walk', label: 'On foot' },
+    { value: 'bike', label: 'Bike' },
+    { value: 'transit', label: 'Public lines' },
+    { value: 'car', label: 'Voyage' }
   ],
   pictogram: createRawSnippet(() => ({
-    render: (): string => '<svg viewBox="0 0 24 24" style="inline-size: 19px; block-size: 19px; flex: none"></svg>'
+    render: (): string => '<svg viewBox="0 0 24 24" style="inline-size: 18px; block-size: 18px; flex: none"></svg>'
   }))
 };
 
 const widthsOf = (canvasElement: HTMLElement, selector: string): readonly number[] =>
   [...canvasElement.querySelectorAll(selector)].map((element) => element.getBoundingClientRect().width);
 
+const heightOf = (element: Element): number => element.getBoundingClientRect().height;
+
+export const ShowsOnlyTheDetailBesideThePictogram: Story = {
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(heightOf(canvas.getByText('Bike'))).toBe(1));
+  }
+};
+
+export const ShowsTheNameOfEachTabWithoutDetail: Story = {
+  args: drawnTabs,
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(heightOf(canvas.getByText('Bike'))).toBeGreaterThan(10));
+  }
+};
+
+export const KeepsItsTabsOnOneLine: Story = {
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(heightOf(canvas.getByRole('tab', { name: 'Bike 9 min' }))).toBe(42));
+  }
+};
+
 export const DrawsThePictogramsOnPhones: Story = {
   args: drawnTabs,
   play: async ({ canvasElement }) => {
     canvasElement.style.setProperty('inline-size', '18rem');
-    await waitFor(() => expect(widthsOf(canvasElement, '[role="tab"] svg')).toEqual([19, 19, 19, 19]));
+    await waitFor(() => expect(widthsOf(canvasElement, '[role="tab"] svg')).toEqual([18, 18, 18, 18]));
   }
 };
 
@@ -140,7 +161,7 @@ export const KeepsEachNameInItsTab: Story = {
     canvasElement.style.setProperty('inline-size', '18rem');
     await waitFor(() => {
       const tabs = widthsOf(canvasElement, 'button');
-      expect(widthsOf(canvasElement, '.label').filter((width, index) => width > (tabs[index] ?? 0))).toEqual([]);
+      expect(widthsOf(canvasElement, '.name').filter((width, index) => width > (tabs[index] ?? 0))).toEqual([]);
     });
   }
 };

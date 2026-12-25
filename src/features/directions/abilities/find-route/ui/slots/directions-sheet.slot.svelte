@@ -90,7 +90,7 @@
     tabsOf(shown, words).map(({ mode, duration }) => ({
       value: mode,
       label: modeNames[mode](),
-      detail: duration ?? m.directions_duration_pending(),
+      detail: shown.kind === 'start-needed' ? undefined : (duration ?? m.directions_duration_pending()),
       hint: shown.kind === 'routed' && shown.unrouted?.[mode] === 'useless' ? m.directions_transit_useless_tab() : undefined
     }))
   );
@@ -305,13 +305,12 @@
   }
 
   section {
-    padding-block-end: var(--space-4);
-    padding-inline: var(--space-4);
+    padding: 0 var(--gutter) 1.25rem;
   }
 
   @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
     section {
-      padding-block-start: 1.125rem;
+      padding: 1.125rem 1.375rem 1.375rem;
     }
   }
 
@@ -338,6 +337,11 @@
 
   .note {
     margin-block-start: var(--space-1);
+  }
+
+  [data-sheet-strip] {
+    position: relative;
+    inset-block-start: var(--space-2);
   }
 
   .peek-end {

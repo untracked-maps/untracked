@@ -5,26 +5,50 @@
     readonly mode: Mode;
   };
 
+  type Drawing = { readonly lines: string; readonly dots: string };
+
   const { mode }: Props = $props();
 
-  const drawings: Readonly<Record<Mode, string>> = {
-    walk: 'M13.2 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM11 7h2.6l1.5 3.5 2.8 1.3-.7 1.5-3.2-1.5-.5-1.1-.9 3.6 2.5 2.6V22h-1.8v-4.5l-2.2-2.3-1 4.4L9.4 22H7.5l1.6-4.5 1.6-7-1.5.8V14H7.4v-3.8z',
-    bike: 'M6 11a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 1.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM18 11a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 1.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8zM9.5 6h4v1.6h-1.4l1.4 3.4-1.5.6-.5-1.3-2.7 4.5-1.4-.8L10.6 8.6 9.5 7.6z',
-    transit:
-      'M7.5 3h9A2.5 2.5 0 0 1 19 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 14.5v-9A2.5 2.5 0 0 1 7.5 3zM7 6v4h10V6zm1.8 6.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm6.4 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM8 18h2l-1.5 3H6.5zm6 0h2l1.5 3h-2z',
-    car: 'M7.3 5h9.4a1.6 1.6 0 0 1 1.5 1.1L19.8 11h.2a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1v1.5a1.5 1.5 0 0 1-3 0V18H8v1.5a1.5 1.5 0 0 1-3 0V18H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h.2l1.6-4.9A1.6 1.6 0 0 1 7.3 5zm.4 1.8L6.4 11h11.2l-1.3-4.2zM6.5 13a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm11 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z'
+  const drawings: Readonly<Record<Mode, Drawing>> = {
+    walk: {
+      lines: 'm9.5 21 2.2-7 2.6 2.6V21M7.5 12.5 10 8.4l3.4.4 1.9 3 2.7 1.2M11.7 14l-.9-4.7',
+      dots: 'M13 2.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z'
+    },
+    bike: {
+      lines:
+        'M5.8 12.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zM18.2 12.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2zM5.8 16l4-7.2h5.8L18.2 16M9.8 8.8l3.6 7.2H5.8M13.6 5.6h2.6',
+      dots: ''
+    },
+    transit: {
+      lines:
+        'M9 3h6a3.5 3.5 0 0 1 3.5 3.5V13a3.5 3.5 0 0 1-3.5 3.5H9A3.5 3.5 0 0 1 5.5 13V6.5A3.5 3.5 0 0 1 9 3zM5.5 10h13M8 20.5l2-3.6M16 20.5l-2-3.6',
+      dots: 'M9 12.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM15 12.5a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z'
+    },
+    car: {
+      lines: 'M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5M3.5 12.5h17v4.5h-17zM6 17v2.2M18 17v2.2',
+      dots: 'M7.5 13.8a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM16.5 13.8a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8z'
+    }
   };
 </script>
 
 <svg class="pictogram" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-  <path fill-rule="evenodd" d={drawings[mode]} />
+  <path d={drawings[mode].lines} />
+  <path class="dots" d={drawings[mode].dots} />
 </svg>
 
 <style>
   .pictogram {
     flex: none;
-    inline-size: 1.1875rem;
-    block-size: 1.1875rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .dots {
     fill: currentcolor;
     stroke: none;
   }
