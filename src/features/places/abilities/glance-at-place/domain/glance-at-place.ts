@@ -40,6 +40,8 @@ type GlanceAtPlaceInputs = {
   readonly rated?: Observable<Rated | undefined>;
 };
 
+const COLUMNS_AT_MOST = 4;
+
 const NOTHING: Glance = { columns: [] };
 
 const isAccess = (value: string | undefined): value is Access => value === 'yes' || value === 'limited' || value === 'no';
@@ -85,7 +87,7 @@ const glanceOf = ([place, position, hoursShown, now, rated]: readonly [
     ...distanceColumn(place, position),
     ...wheelchairColumn(tags),
     ...entranceColumn(tags)
-  ];
+  ].slice(0, COLUMNS_AT_MOST);
   const freshness = freshnessOf(tags, now);
   return freshness === undefined ? { columns } : { columns, freshness };
 };
