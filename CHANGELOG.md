@@ -1,3 +1,9 @@
+## [1.108.38](https://github.com/untracked-maps/untracked/compare/v1.108.37...v1.108.38) (2026-12-25)
+
+### Bug Fixes
+
+* give my places their former look ([#689](https://github.com/untracked-maps/untracked/issues/689)) ([ef6abb7](https://github.com/untracked-maps/untracked/commit/ef6abb7b6d484849c56cfbdea288bbd542d44a2f)), closes [#671](https://github.com/untracked-maps/untracked/issues/671) [#285](https://github.com/untracked-maps/untracked/issues/285) [#453](https://github.com/untracked-maps/untracked/issues/453)
+
 ## [1.108.37](https://github.com/untracked-maps/untracked/compare/v1.108.36...v1.108.37) (2026-12-25)
 
 ### Bug Fixes
