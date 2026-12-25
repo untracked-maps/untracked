@@ -363,6 +363,18 @@ const openedPlaces = async (): Promise<readonly string[]> => {
   return [...list.querySelectorAll('.name')].map((name) => name.textContent);
 };
 
+export const PointsToEachList: Story = {
+  play: async () => {
+    expect((await rows())[0]?.querySelectorAll('.chevron svg')).toHaveLength(1);
+  }
+};
+
+export const LeavesTheNameOfTheNewListWithoutBox: Story = {
+  play: async () => {
+    await expect(await field()).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
+  }
+};
+
 export const TellsWhenListWasOpened: Story = {
   args: { lists: of([{ list: FAVOURITES, lastDone: { done: 'opened', daysAgo: 0 } }]) },
   play: async () => {
@@ -373,7 +385,7 @@ export const TellsWhenListWasOpened: Story = {
 export const OpensListWhenTouched: Story = {
   play: async () => {
     await openSunday();
-    await expect(await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' })).toBeVisible();
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Restos du dimanche' })).toBeVisible();
   }
 };
 
@@ -421,7 +433,67 @@ export const ShowsTheTypeOfPlace: Story = {
   }
 };
 
-export const ShowsTheNameAloneOfOnePlaceOfAnUnknownType: Story = {
+const CASTLE = /^Château/u;
+
+const CASTLE_ALONE = /^Château \d/u;
+
+export const TellsHowFarOnePlaceIs: Story = {
+  args: { position: of({ longitude: 2.35, latitude: 48.855 }) },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByRole('button', { name: PLACE_A })).toHaveTextContent('560 m');
+  }
+};
+
+export const TellsWhereOnePlaceIs: Story = {
+  args: {
+    lists: of([
+      {
+        list: {
+          ...SUNDAY,
+          places: [
+            {
+              id: 'flore',
+              name: 'Café de Flore',
+              kind: 'restaurant',
+              coordinates: { longitude: 2.3326, latitude: 48.8541 },
+              address: {
+                houseNumber: '172',
+                street: 'Boulevard Saint-Germain',
+                postalCode: '75006',
+                addressLocality: 'Paris',
+                addressCountry: 'FR'
+              }
+            }
+          ]
+        }
+      }
+    ])
+  },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('Eating place · 172 Boulevard Saint-Germain, 75006 Paris')).toBeVisible();
+  }
+};
+
+export const TitlesTheOpenedListLikeEverySheet: Story = {
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Restos du dimanche' })).toHaveStyle({
+      fontSize: '24px'
+    });
+  }
+};
+
+export const HidesTheTitleWhileTheListIsEdited: Story = {
+  play: async () => {
+    await editSunday();
+    await screen.findByRole('textbox', { name: 'New name of the list' });
+    expect(screen.queryByRole('heading', { level: 2, name: 'Restos du dimanche' })).toBeNull();
+  }
+};
+
+export const ShowsTheNameOnlyOfOnePlaceOfAnUnknownType: Story = {
   args: {
     lists: of([
       {
@@ -434,7 +506,7 @@ export const ShowsTheNameAloneOfOnePlaceOfAnUnknownType: Story = {
   },
   play: async () => {
     await openSunday();
-    await expect(await screen.findByRole('button', { name: 'Château' })).toHaveAccessibleName('Château');
+    await expect(await screen.findByRole('button', { name: CASTLE })).toHaveTextContent(CASTLE_ALONE);
   }
 };
 
@@ -442,7 +514,7 @@ export const ShowsNoPlaceBeforeTheMapIsKnown: Story = {
   args: { views: NEVER },
   play: async () => {
     await openSunday();
-    await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' });
+    await screen.findByRole('heading', { level: 2, name: 'Restos du dimanche' });
     expect(screen.queryByRole('button', { name: A_PLACE })).toBeNull();
   }
 };
@@ -458,7 +530,7 @@ export const FramesNothingForEmptyList: Story = {
   play: async () => {
     const before = framings.length;
     await openFavourites();
-    await screen.findByRole('heading', { level: 3, name: 'Favourites' });
+    await screen.findByRole('heading', { level: 2, name: 'Favourites' });
     expect(framings).toHaveLength(before);
   }
 };
@@ -563,7 +635,7 @@ export const LowersTheSheetOnceTheEditingEnds: Story = {
   play: async () => {
     await editSunday();
     await screen.findByRole('button', { name: 'Reduce the sheet' });
-    await userEvent.click(await editButton());
+    await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
     await expect(await screen.findByRole('button', { name: 'Enlarge the sheet' })).toBeVisible();
   }
 };
@@ -579,7 +651,7 @@ export const EndsTheEditingOnceRenamed: Story = {
   play: async () => {
     await editSunday();
     await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
-    await expect(await editButton()).toHaveAttribute('aria-expanded', 'false');
+    await expect(await editButton()).toBeVisible();
   }
 };
 
@@ -652,7 +724,7 @@ export const EndsTheEditingOfFavourites: Story = {
     await openFavourites();
     await userEvent.click(await editButton());
     await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
-    await expect(await editButton()).toHaveAttribute('aria-expanded', 'false');
+    await expect(await editButton()).toBeVisible();
   }
 };
 
@@ -675,10 +747,10 @@ export const SharesTheListOpened: Story = {
   }
 };
 
-export const TitlesTheListReceived: Story = {
+export const TitlesTheListReceivedByItsName: Story = {
   args: { received: of(RECEIVED) },
   play: async () => {
-    await expect(await screen.findByRole('heading', { level: 2, name: 'Shared list' })).toBeVisible();
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Restos de Paul' })).toBeVisible();
   }
 };
 
@@ -710,7 +782,7 @@ export const OpensTheListAsked: Story = {
   play: async () => {
     await screen.findByRole('region', { name: 'Lists' });
     openings.next('list-1');
-    await expect(await screen.findByRole('heading', { level: 3, name: 'Restos du dimanche' })).toBeVisible();
+    await expect(await screen.findByRole('heading', { level: 2, name: 'Restos du dimanche' })).toBeVisible();
   }
 };
 

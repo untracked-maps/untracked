@@ -112,6 +112,17 @@
 
   const opened = $derived(shared ?? shownLists.find(({ list }) => list.id === $openedId)?.list);
 
+  const bare = $derived($transferred === undefined && opened !== undefined);
+
+  const headingOf = (incoming: TransferShown | undefined, sharedList: SharedList | undefined): string => {
+    if (incoming !== undefined) {
+      return m.my_places_transfer_received();
+    }
+    return sharedList === undefined ? m.my_places_title() : m.my_places_shared_list();
+  };
+
+  const named = $derived(headingOf($transferred, $received));
+
   const openList = (id: string): void => {
     onEdit({ kind: 'opened', list: id });
     openedId.next(id);
@@ -183,15 +194,11 @@
     opening={opened === undefined ? 'half' : $listStop}
     subject={$transferred === undefined ? opened?.id : 'transfer'}
   >
-    <section class="my-places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closed)}>
-      <div class="sheet-heading">
-        <h2 id="{uid}-title">
-          {#if $transferred !== undefined}
-            {m.my_places_transfer_received()}
-          {:else}
-            {shared === undefined ? m.my_places_title() : m.my_places_shared_list()}
-          {/if}
-        </h2>
+    <section class="my-places" aria-label={named} {@attach closedWhenAsked(closings, closed)}>
+      <div class={['sheet-heading', bare && 'bare']}>
+        {#if !bare}
+          <h2>{named}</h2>
+        {/if}
         <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
       </div>
       <div class="lists">
@@ -302,8 +309,13 @@
     pointer-events: auto;
   }
 
-  .lists {
-    padding-inline-end: var(--space-2);
+  .bare {
+    block-size: 0;
+    padding-block-start: 0;
+  }
+
+  .bare > :global(button) {
+    margin-inline-start: auto;
   }
 
   .back {

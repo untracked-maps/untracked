@@ -1,7 +1,10 @@
 import { m } from '#i18n/messages';
-import type { PlaceList, SharedList } from '../../../../domain/place-lists';
+import type { AddressLine } from '#libraries/postal-address/address-line.presenter';
+import type { PlaceList, SavedPlace, SharedList } from '../../../../domain/place-lists';
 import type { OpenedList } from '../../domain/opened-list';
 import { listName, placesCounted } from './list-names.presenter';
+
+const SEPARATOR = ' · ';
 
 const orderText = ({ list, nearest }: OpenedList): string => {
   const places = placesCounted(list);
@@ -10,6 +13,11 @@ const orderText = ({ list, nearest }: OpenedList): string => {
   }
   return nearest === 'visitor' ? m.my_places_nearest_you({ places }) : m.my_places_by_distance({ places });
 };
+
+const placeDetails = (place: SavedPlace, type: string | undefined, line: AddressLine | undefined): string =>
+  [type, place.address === undefined ? undefined : line?.(place.address)]
+    .filter((detail) => detail !== undefined && detail !== '')
+    .join(SEPARATOR);
 
 const receivedText = (list: PlaceList): string => m.my_places_shared_count({ places: placesCounted(list) });
 
@@ -29,4 +37,4 @@ const listShared = (list: PlaceList): ListShared => {
   };
 };
 
-export { type ListShared, listShared, orderText, receivedText };
+export { type ListShared, listShared, orderText, placeDetails, receivedText };
