@@ -53,7 +53,13 @@ const meta: Meta<typeof Guidance> = {
     locale: 'en'
   },
   parameters: {
-    viewport: { options: { phone: { name: 'Phone', styles: { width: '390px', height: '700px' } } } }
+    viewport: {
+      options: {
+        phone: { name: 'Phone', styles: { width: '390px', height: '700px' } },
+        smallestPhone: { name: 'Smallest phone', styles: { width: '320px', height: '568px' } },
+        thinPhone: { name: 'Thin phone', styles: { width: '320px', height: '844px' } }
+      }
+    }
   }
 };
 
@@ -124,6 +130,31 @@ export const TellsNothingAfterTheArrival: Story = {
 export const GivesTheArrivalTheDurationAndTheDistance: Story = {
   play: async () => {
     await expect(bar()).toHaveTextContent('02:32 PM arrival 14 min 1.1 km');
+  }
+};
+
+const LEAST_GAP = 8;
+
+const figures = (): readonly DOMRect[] =>
+  [...bar().querySelectorAll('.figures > span')].map((figure) => figure.getBoundingClientRect());
+
+const gapsBetween = (boxes: readonly DOMRect[]): readonly number[] =>
+  boxes.slice(1).map(({ left: start }, index) => start - (boxes[index]?.right ?? start));
+
+export const KeepsTheFiguresApartOnTheSmallestPhone: Story = {
+  globals: { viewport: { value: 'smallestPhone' } },
+  play: async () => {
+    await waitFor(() => expect(Math.min(...gapsBetween(figures()))).toBeGreaterThanOrEqual(LEAST_GAP));
+  }
+};
+
+const HALF_DAY = { ...TURNING, distance: 123_400, arrival: new Date(DEPARTURE.getTime() + 763 * 60_000) };
+
+export const KeepsEachFigureOnOneLineOnTheSmallestPhone: Story = {
+  args: { directions: of(guided(HALF_DAY)) },
+  globals: { viewport: { value: 'smallestPhone' } },
+  play: async () => {
+    await waitFor(() => expect(Math.max(...figures().map(({ height }) => height))).toBeLessThan(36));
   }
 };
 
@@ -607,6 +638,33 @@ export const ListsTheStopsPassedWithTheOneNotServed: Story = {
   play: async () => {
     await userEvent.click(grip());
     await expect(screen.getByRole('list', { name: 'Stops passed' })).toHaveTextContent('RennesSèvres · not served');
+  }
+};
+
+const FAR_HEADSIGN: Ride = { ...RIDE, headsign: 'Val-Fleuri Aéroport international' };
+
+const FAR_RIDDEN: Itinerary = {
+  ...RIDDEN,
+  legs: [
+    { mode: 'walk', path: [A, B], distance: 400 },
+    { mode: 'transit', path: [B, C], ride: FAR_HEADSIGN }
+  ]
+};
+
+const endsOfTheLengths = (): readonly number[] =>
+  [...document.querySelectorAll('.steps .length')].map((length) => Math.round(length.getBoundingClientRect().right));
+
+export const AlignsTheDepartureOfLongLineWithTheOtherLengths: Story = {
+  args: {
+    directions: of<Directions>({
+      ...guided(FAR_RIDDEN),
+      guidance: { kind: 'guided', route: FAR_RIDDEN, arrival: ARRIVAL, current: 1, arrived: false, leavable: true }
+    })
+  },
+  globals: { viewport: { value: 'thinPhone' } },
+  play: async () => {
+    await userEvent.click(grip());
+    await waitFor(() => expect(new Set(endsOfTheLengths()).size).toBe(1));
   }
 };
 

@@ -10,6 +10,7 @@ type RouteLayers = {
 
 type RoutesOnMap = {
   readonly chosen: Itinerary;
+  readonly whole?: Itinerary;
   readonly others: readonly { readonly rank: number; readonly route: Itinerary }[];
   readonly step?: number;
 };
@@ -58,14 +59,14 @@ const ridden = (leg: Leg): boolean => leg.mode === 'transit' || leg.rental !== u
 
 const positionOf = ({ longitude, latitude }: Coordinates): readonly [number, number] => [longitude, latitude];
 
-const linesOf = ({ legs }: Itinerary, rank: number, step?: number): readonly Line[] =>
+const linesOf = ({ legs }: Itinerary, rank: number, whole: Itinerary, step?: number): readonly Line[] =>
   legs.map(({ mode, path, ride }, index) => ({
     type: 'Feature',
     properties: {
       rank,
       index,
       faded: step !== undefined && index !== step,
-      dotted: mode === 'walk' && legs.some(ridden),
+      dotted: mode === 'walk' && whole.legs.some(ridden),
       color: ride === undefined ? ROUTE_BLUE : `#${ride.line.color}`,
       casing: ride === undefined ? RELIEF_BLUE : LINE_CASING
     },
@@ -79,11 +80,11 @@ const endsOf = ({ chosen, step }: RoutesOnMap): readonly End[] => {
   );
 };
 
-const sourceOf = ({ chosen, others, step }: RoutesOnMap): SourceSpecification => ({
+const sourceOf = ({ chosen, whole = chosen, others, step }: RoutesOnMap): SourceSpecification => ({
   type: 'geojson',
   data: {
     type: 'FeatureCollection',
-    features: [...others.flatMap(({ rank, route }) => linesOf(route, rank)), ...linesOf(chosen, NOT_CHOSEN, step)]
+    features: [...others.flatMap(({ rank, route }) => linesOf(route, rank, route)), ...linesOf(chosen, NOT_CHOSEN, whole, step)]
   }
 });
 

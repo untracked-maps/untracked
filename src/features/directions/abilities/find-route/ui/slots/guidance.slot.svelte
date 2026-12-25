@@ -10,6 +10,7 @@
   import { type Follow, guidanceViewOf } from '../components/guidance.presenter';
   import GuidancePanel from '../components/guidance-panel.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
+  import { broughtInSight } from '../components/step-in-sight';
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -79,8 +80,12 @@
         <h2 id="guidance-steps">{m.guidance_steps()}</h2>
         <ol>
           {#each view.steps as line, index (index)}
-            <li class={line.progress} aria-current={line.progress === 'current' ? 'step' : undefined}>
-              <span>{line.instruction}</span>
+            <li
+              class={line.progress}
+              aria-current={line.progress === 'current' ? 'step' : undefined}
+              {@attach line.progress === 'current' && broughtInSight}
+            >
+              <span class="instruction">{line.instruction}</span>
               <span class="length">{line.distance}</span>
               {#if line.stops !== undefined && line.stops.length > 0}
                 <ol class="passed" aria-label={m.directions_stops_passed()}>
@@ -117,9 +122,12 @@
 
   .figures {
     display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
     justify-content: space-around;
     font-size: var(--font-size-body);
     color: var(--text-muted);
+    white-space: nowrap;
   }
 
   .figures strong {
@@ -158,6 +166,11 @@
 
   .done {
     color: var(--text-muted);
+  }
+
+  .instruction {
+    flex: 1;
+    min-inline-size: 0;
   }
 
   .length {
@@ -244,7 +257,7 @@
     border-radius: var(--radius-m);
   }
 
-  @media (height < 27rem) {
+  @media (height < 27rem), (width < 22.5rem) {
     .figures strong {
       font-size: 1.25rem;
     }

@@ -140,6 +140,15 @@ describe('the routes on the map', () => {
     ).toEqual(OTHER);
   });
 
+  it('are absent once the visitor has arrived', () => {
+    expect(
+      routesOnMapOf({
+        ...withOther({ kind: 'slower', minutes: 3 }),
+        guidance: { kind: 'guided', route: CHOSEN, arrival: DEPARTURE, current: 2, arrived: true, leavable: false }
+      })
+    ).toBeUndefined();
+  });
+
   it('keep the others while the guidance is only ready', () => {
     expect(routesOnMapOf({ ...withOther({ kind: 'slower', minutes: 3 }), guidance: { kind: 'ready' } })?.others).toHaveLength(
       1

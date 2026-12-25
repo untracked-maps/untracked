@@ -113,6 +113,12 @@ describe('the layers of the route', () => {
     expect(await sourceOf(SHARED)).toMatchObject(dottedLines(true, false));
   });
 
+  it('dot the last walk of a ride once the ride is over', async () => {
+    const { sources } = await routeLayers({ chosen: WALK, whole: TRANSIT, others: [] });
+
+    expect(sources['find-route']).toMatchObject(dottedLines(true));
+  });
+
   it('draw the walk of a route on the visitor’s own bike as a plain line', async () => {
     expect(await sourceOf(OWN_BIKE)).toMatchObject(dottedLines(false, false));
   });
