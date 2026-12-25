@@ -49,12 +49,15 @@ const imageOf = (name: string, width: number, height: number, drawing: string): 
 
 type PictogramPath = (name: string) => string;
 
-const dotOf = (name: string, { colour, pictogram }: Drawing, pathOf: PictogramPath): SVGSVGElement =>
+const signOf = (place: MarkedPlace, pictogram: string, pathOf: PictogramPath): string =>
+  place.kind === 'station' ? DOT.station : DOT.pictogram.replace('{pictogram}', pathOf(pictogram));
+
+const dotOf = (place: MarkedPlace, { colour, pictogram }: Drawing, pathOf: PictogramPath): SVGSVGElement =>
   imageOf(
-    name,
+    place.name,
     DOT.width,
     DOT.height,
-    `${DOT.rim}${DOT.disc.replace('{colour}', colour)}${DOT.pictogram.replace('{pictogram}', pathOf(pictogram))}`
+    `${DOT.rim}${DOT.disc.replace('{colour}', colour)}${signOf(place, pictogram, pathOf)}`
   );
 
 const nameOf = (place: MarkedPlace, palette: Palette): HTMLElement => {
@@ -77,7 +80,7 @@ const markOf = ({ place, drawing }: Marked, palette: Palette, pathOf: PictogramP
   mark.append(
     ...(drawing === undefined
       ? [imageOf(place.name, PIN.width, PIN.height, PIN.drawing)]
-      : [dotOf(place.name, drawing, pathOf), nameOf(place, palette)])
+      : [dotOf(place, drawing, pathOf), nameOf(place, palette)])
   );
   return mark;
 };

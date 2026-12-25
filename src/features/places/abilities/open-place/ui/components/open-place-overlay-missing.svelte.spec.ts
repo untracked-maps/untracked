@@ -82,13 +82,19 @@ describe('a place open with a pictogram, unlike a place that cannot be found', (
   });
 });
 
+const abbessesMark = (): Promise<Element> => {
+  const abbesses = { id: 'station-abbesses', name: 'Abbesses', kind: 'station', coordinates: LINKED_POINT };
+  shown(of({ status: 'open', place: abbesses, from: 'link' }));
+  return vi.waitFor(() => page.getByRole('img', { name: 'Abbesses' }).element());
+};
+
 describe('a station open without a family', () => {
   it('is marked in the blue of the stations', async () => {
-    const abbesses = { id: 'station-abbesses', name: 'Abbesses', kind: 'station', coordinates: LINKED_POINT };
-    shown(of({ status: 'open', place: abbesses, from: 'link' }));
-    const mark = await vi.waitFor(() => page.getByRole('img', { name: 'Abbesses' }).element());
+    expect((await abbessesMark()).querySelector('[data-disc]')).toHaveAttribute('fill', '#2B4793');
+  });
 
-    expect(mark.querySelector('[data-disc]')).toHaveAttribute('fill', '#2B4793');
+  it('bears the letter of the metro', async () => {
+    expect((await abbessesMark()).querySelectorAll('[data-letter]')).toHaveLength(1);
   });
 });
 
