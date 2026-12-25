@@ -85,7 +85,7 @@
               aria-current={line.progress === 'current' ? 'step' : undefined}
               {@attach line.progress === 'current' && broughtInSight}
             >
-              <span>{line.instruction}</span>
+              <span class="instruction">{line.instruction}</span>
               <span class="length">{line.distance}</span>
               {#if line.stops !== undefined && line.stops.length > 0}
                 <ol class="passed" aria-label={m.directions_stops_passed()}>
@@ -166,6 +166,11 @@
 
   .done {
     color: var(--text-muted);
+  }
+
+  .instruction {
+    flex: 1;
+    min-inline-size: 0;
   }
 
   .length {
