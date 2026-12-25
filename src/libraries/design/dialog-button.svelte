@@ -220,7 +220,11 @@
 
   .heading {
     padding-inline-end: calc(2rem + var(--space-2));
-    margin-block-end: 0.875rem;
+    margin-block: 0.125rem 0.625rem;
+  }
+
+  .heading:has(p) {
+    margin-block: 0 0.875rem;
   }
 
   .badged {

@@ -52,7 +52,7 @@
   button {
     flex: none;
     min-block-size: 2.25rem;
-    padding: 0 var(--space-4);
+    padding: 0 0.875rem;
     font-size: 0.875rem;
     font-weight: var(--font-weight-strong);
     color: var(--accent);
