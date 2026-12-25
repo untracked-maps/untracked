@@ -264,3 +264,20 @@ export const LetsTheKeyboardReachThePanorama: Story = {
     await waitFor(() => expect(screen.getByRole('region', { name: 'Panorama, scroll it with the arrow keys' })).toHaveFocus());
   }
 };
+
+const covered = new BehaviorSubject(true);
+
+export const LeavesTheMapToTheDirectionsThatCoverTheSheet: Story = {
+  args: { covered: of(true) },
+  play: ({ canvas }) => {
+    expect(canvas.queryByRole('button', { name: THUMBNAIL })).toBeNull();
+  }
+};
+
+export const ComesBackWithTheSheetOfThePlace: Story = {
+  args: { covered },
+  play: async ({ canvas }) => {
+    covered.next(false);
+    await waitFor(() => expect(canvas.getByRole('button', { name: THUMBNAIL })).toBeVisible());
+  }
+};

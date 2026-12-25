@@ -3111,6 +3111,7 @@
     <StreetView
       view={data.streetView}
       sheetHeight={data.sheetHeights.tallest}
+      covered={directing}
       source={photoSource}
       closable={data.closing.of('photo viewer')}
     />
