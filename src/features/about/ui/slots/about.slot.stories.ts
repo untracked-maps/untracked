@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import About from './about.slot.svelte';
@@ -8,8 +8,11 @@ const imports: string[] = [];
 
 const installs: string[] = [];
 
+const sourcesShown = new BehaviorSubject(false);
+
 const meta: Meta<typeof About> = {
   component: About,
+  beforeEach: () => sourcesShown.next(false),
   args: {
     privacyHref: '/privacy',
     licenseTextsHref: '/licenses/LGPL-3.0-only.txt',
@@ -17,6 +20,8 @@ const meta: Meta<typeof About> = {
     releaseHref: 'https://github.com/untracked-maps/untracked/releases/tag/v1.2.3',
     version: '1.2.3',
     placesDate: of(undefined),
+    sourcesShown,
+    onSources: (shown: boolean): void => sourcesShown.next(shown),
     locale: 'en',
     onInstall: (): void => {
       installs.push('app');
@@ -196,7 +201,10 @@ export const OffersNoImportWhenItCannotBeDone: Story = {
 
 export const LeadsToAnEmailToTheTeam: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Write to us' })).toHaveAttribute('href', 'mailto:contact@untrackedmaps.app');
+    await expect(canvas.getByRole('link', { name: 'Write to us contact@untrackedmaps.app' })).toHaveAttribute(
+      'href',
+      'mailto:contact@untrackedmaps.app'
+    );
   }
 };
 
@@ -221,13 +229,13 @@ const OTHER_SOURCES = /^Other open sources/u;
 
 const openSources = async (canvas: Canvas): Promise<void> => {
   await userEvent.click(canvas.getByRole('button', { name: OTHER_SOURCES }));
-  await canvas.findByRole('button', { name: '‹ Back' });
+  await canvas.findByRole('button', { name: 'Back' });
 };
 
-export const ShowsTheOpenSourcesInTheSameWindow: Story = {
+export const TellsItsWindowTheOpenSourcesAreShown: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await expect(canvas.getByRole('heading', { level: 3, name: 'Open sources' })).toBeVisible();
+    expect(sourcesShown.value).toBe(true);
   }
 };
 
@@ -248,7 +256,7 @@ export const LeavesTheFirstScreenForTheOpenSources: Story = {
 export const MovesTheFocusToTheBackButton: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await expect(canvas.getByRole('button', { name: '‹ Back' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Back' })).toHaveFocus();
   }
 };
 
@@ -269,16 +277,16 @@ export const ListsThreeServices: Story = {
 export const SaysWhatEachSourceGives: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await expect(canvas.getByRole('link', { name: 'Mangrove' }).closest('li')).toHaveTextContent(
-      'Mangrove Free reviews (CC BY 4.0)'
-    );
+    await expect(canvas.getByRole('link', { name: 'Mangrove Free reviews (CC BY 4.0)' })).toBeVisible();
   }
 };
 
 export const LeadsToEachSource: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await expect(canvas.getByRole('link', { name: 'Overture Maps' })).toHaveAttribute('href', 'https://overturemaps.org');
+    await expect(
+      canvas.getByRole('link', { name: 'Overture Maps Missing websites, phone numbers and addresses' })
+    ).toHaveAttribute('href', 'https://overturemaps.org');
   }
 };
 
@@ -301,7 +309,10 @@ export const NamesTheWebsitesOfThePlacesWithoutLink: Story = {
 export const LeadsToEachService: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await expect(canvas.getByRole('link', { name: 'Transitous' })).toHaveAttribute('href', 'https://transitous.org');
+    await expect(canvas.getByRole('link', { name: 'Transitous Public transport routes' })).toHaveAttribute(
+      'href',
+      'https://transitous.org'
+    );
   }
 };
 
@@ -334,7 +345,7 @@ export const LeadsToTheSourceCodeOfTheDeliveredVersion: Story = {
 export const ComesBackToTheFirstScreen: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await userEvent.click(canvas.getByRole('button', { name: '‹ Back' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await expect(canvas.getByRole('heading', { level: 3, name: 'Your privacy' })).toBeVisible();
   }
 };
@@ -342,7 +353,7 @@ export const ComesBackToTheFirstScreen: Story = {
 export const GivesTheFocusBackToTheOtherOpenSources: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    await userEvent.click(canvas.getByRole('button', { name: '‹ Back' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await expect(canvas.getByRole('button', { name: OTHER_SOURCES })).toHaveFocus();
   }
 };

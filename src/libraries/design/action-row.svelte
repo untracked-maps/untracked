@@ -24,9 +24,9 @@
     | (Required<Pick<Action, 'opens'>> & None<Link | Press>)
     | (Required<Pick<Action, 'onclick'>> & Pick<Action, Press> & None<Link | 'opens'>)
   ) & {
-    readonly label: string;
-    readonly detail?: string | undefined;
-    readonly icon: Snippet;
+    readonly label: string | Snippet;
+    readonly detail?: string | Snippet | undefined;
+    readonly icon?: Snippet | undefined;
     readonly tint?: 'blue' | 'green' | 'grey' | 'orange' | 'purple';
     readonly chevron?: boolean;
     readonly badge?: string | undefined;
@@ -54,12 +54,22 @@
   };
 </script>
 
+{#snippet said(words: string | Snippet)}
+  {#if typeof words === 'string'}
+    {words}
+  {:else}
+    {@render words()}
+  {/if}
+{/snippet}
+
 {#snippet content()}
-  <span class={['icon', tint]}>{@render icon()}</span>
+  {#if icon !== undefined}
+    <span class={['icon', tint]}>{@render icon()}</span>
+  {/if}
   <span class="text">
-    <span>{label}</span>
+    <span>{@render said(label)}</span>
     {#if detail !== undefined}
-      <small>{detail}</small>
+      <small>{@render said(detail)}</small>
     {/if}
   </span>
   {#if badge !== undefined}
@@ -70,7 +80,7 @@
   {/if}
 {/snippet}
 
-<li class={tint === undefined ? 'line' : 'tinted'}>
+<li class={icon !== undefined && tint === undefined ? 'line' : 'box'}>
   {#if href !== undefined}
     <a class="row" {href} rel={newTab ? 'noopener' : undefined} target={newTab ? '_blank' : undefined}> {@render content()} </a>
   {:else if opens === undefined && onclick === undefined}
@@ -95,11 +105,17 @@
     border-block-end: 1px solid var(--line);
   }
 
-  .tinted:not(:first-child) {
+  .box {
+    --on: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+
+  .box:not(:first-child) {
     border-block-start: 1px solid var(--line);
   }
 
   .row {
+    --tint: var(--accent);
+
     box-sizing: border-box;
     display: flex;
     gap: 1.125rem;
@@ -113,11 +129,12 @@
     color: var(--text);
     text-align: start;
     text-decoration: none;
+    outline-offset: -3px;
     background: none;
     border: 0;
   }
 
-  .tinted .row {
+  .box .row {
     gap: var(--space-3);
     min-block-size: 3rem;
     padding: 0.5625rem 0.75rem 0.5625rem 0.875rem;
@@ -125,33 +142,31 @@
     line-height: 1.3;
   }
 
-  button.row {
+  button {
     cursor: pointer;
   }
 
-  .tinted :is(a, button).row:hover {
-    background: color-mix(in srgb, var(--text) 5%, transparent);
+  a:hover,
+  button:hover {
+    background: var(--on);
   }
 
-  .row:focus-visible {
-    outline-offset: -3px;
-  }
-
-  .icon {
+  .icon,
+  .chevron {
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--tint, var(--accent));
+    color: var(--tint);
   }
 
-  .tinted .icon {
+  .box .icon {
     inline-size: 1.875rem;
     block-size: 1.875rem;
     background: color-mix(in srgb, var(--tint) 15%, var(--surface));
     border-radius: 0.5rem;
   }
 
-  .tinted .icon :global(svg) {
+  .box :global(svg) {
     inline-size: 1.125rem;
     block-size: 1.125rem;
     stroke-width: 1.9;
@@ -159,10 +174,6 @@
 
   .green {
     --tint: rgb(30 142 62);
-  }
-
-  .blue {
-    --tint: var(--accent);
   }
 
   .orange {
@@ -173,7 +184,8 @@
     --tint: rgb(122 63 196);
   }
 
-  .grey {
+  .grey,
+  .chevron {
     --tint: var(--text-muted);
   }
 
@@ -181,7 +193,6 @@
     display: grid;
     flex: 1;
     gap: 1px;
-    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
@@ -191,7 +202,7 @@
     color: var(--text-muted);
   }
 
-  .tinted small {
+  .box small {
     font-size: var(--font-size-meta);
     line-height: 1.3;
     color: color-mix(in srgb, var(--text-muted) 75%, var(--text));
@@ -205,11 +216,5 @@
     color: var(--text-on-accent);
     background: var(--accent-strong);
     border-radius: var(--radius-full);
-  }
-
-  .chevron {
-    display: grid;
-    flex: none;
-    color: var(--text-muted);
   }
 </style>

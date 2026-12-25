@@ -131,8 +131,19 @@ export const WaitsWhileItIsSent: Story = {
 export const ThanksOnceSent: Story = {
   args: { onSend: answered(SENT) },
   play: async (context) => {
+    await sentWith(context);
+    await expect(await screen.findByRole('dialog', { name: 'Thank you!' })).toHaveTextContent(
+      'Trial: your message stays on this device; no volunteer will read it.'
+    );
+  }
+};
+
+export const ClosesOnceThanked: Story = {
+  args: { onSend: answered(SENT) },
+  play: async (context) => {
     const dialog = await sentWith(context);
-    await expect(await within(dialog).findByRole('status')).toHaveTextContent('Thank you!');
+    await context.userEvent.click(await within(dialog).findByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(dialog).not.toBeVisible());
   }
 };
 

@@ -61,6 +61,19 @@ export const KeepsOnlyItsButtonOnceFolded: Story = {
   }
 };
 
+export const TellsThatItIsFolded: Story = {
+  args: { unfolded: of(false) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+  }
+};
+
+export const DrawsTracksThick: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.stroke')).toHaveStyle({ borderBlockStartWidth: '4px' });
+  }
+};
+
 export const TellsMoreInWindow: Story = {
   args: {
     closable: {

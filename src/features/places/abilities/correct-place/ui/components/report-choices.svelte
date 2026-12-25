@@ -3,7 +3,6 @@
 </script>
 
 <script lang="ts">
-  import { BehaviorSubject } from 'rxjs';
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
 
@@ -16,115 +15,60 @@
   };
 
   const { reports, onRenamed, onReport }: Props = $props();
-
-  const uid = $props.id();
-
-  const expanded = new BehaviorSubject(false);
-
-  const renamed = (): void => {
-    expanded.next(false);
-    onRenamed();
-  };
 </script>
 
-{#snippet reportChoice(reason: Reported, title: string, detail: string)}
+{#snippet reportChoice(reason: Reported, title: string, detail?: string)}
   <li>
-    <button
-      type="button"
-      class="choice"
-      commandfor={reports}
-      command="show-modal"
-      aria-haspopup="dialog"
-      onclick={onReport(reason)}
-    >
-      <span class="title">{title}</span>
-      <span class="detail">{detail}</span>
+    <button type="button" commandfor={reports} command="show-modal" aria-haspopup="dialog" onclick={onReport(reason)}>
+      <span>{title}</span>
+      {#if detail !== undefined}
+        <small>{detail}</small>
+      {/if}
     </button>
   </li>
 {/snippet}
 
-<div class="choices">
-  <button
-    type="button"
-    class="question"
-    aria-expanded={$expanded}
-    aria-controls={`${uid}-choices`}
-    onclick={(): void => expanded.next(!expanded.value)}
-  >
-    {m.correct_report_question()}
-  </button>
-  <div id={`${uid}-choices`} class="answers" hidden={!$expanded}>
-    <p class="what">{m.correct_report_what()}</p>
-    <ul>
-      {@render reportChoice('closed', m.correct_report_closed(), m.correct_report_closed_detail())}
-      <li>
-        <button type="button" class="choice" onclick={renamed}>
-          <span class="title">{m.correct_report_renamed()}</span>
-        </button>
-      </li>
-      {@render reportChoice('works', m.correct_report_works(), '')}
-      {@render reportChoice('misplaced', m.correct_report_misplaced(), '')}
-      {@render reportChoice('other', m.correct_report_other(), m.correct_report_other_detail())}
-    </ul>
-  </div>
-</div>
+<ul>
+  {@render reportChoice('closed', m.correct_report_closed(), m.correct_report_closed_detail())}
+  <li>
+    <button type="button" onclick={onRenamed}>{m.correct_report_renamed()}</button>
+  </li>
+  {@render reportChoice('works', m.correct_report_works())}
+  {@render reportChoice('misplaced', m.correct_report_misplaced(), m.correct_report_other_detail())}
+  {@render reportChoice('other', m.correct_report_other(), m.correct_report_other_detail())}
+</ul>
 
 <style>
-  .choices,
-  .answers {
-    display: grid;
-    gap: var(--space-2);
+  ul {
+    padding: 0 0.875rem;
+    margin: 0.25rem 0 0.625rem;
+    list-style: none;
+    background: var(--surface-sunken);
+    border-radius: 0.875rem;
   }
 
-  .answers[hidden] {
-    display: none;
+  li:not(:last-child) {
+    border-block-end: 1px solid var(--line);
   }
 
-  .question {
-    min-block-size: 2.75rem;
-    padding: 0;
+  button {
+    display: block;
+    inline-size: 100%;
+    padding: 0.8125rem 0;
     font: inherit;
-    color: var(--accent);
+    font-size: 0.96875rem;
+    font-weight: var(--font-weight-strong);
+    color: var(--text);
     text-align: start;
-    text-decoration: underline;
     cursor: pointer;
     background: none;
     border: 0;
   }
 
-  .what {
-    margin: 0;
-    font-weight: var(--font-weight-strong);
-  }
-
-  ul {
-    display: grid;
-    gap: var(--space-1);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .choice {
-    display: grid;
-    inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding: var(--space-2) var(--space-3);
-    font: inherit;
-    color: var(--text);
-    text-align: start;
-    cursor: pointer;
-    background: var(--surface-sunken);
-    border: 0;
-    border-radius: var(--radius-m);
-  }
-
-  .detail {
-    font-size: var(--font-size-meta);
+  small {
+    display: block;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-regular);
     color: var(--text-muted);
-  }
-
-  .detail:empty {
-    display: none;
   }
 </style>

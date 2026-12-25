@@ -3,7 +3,6 @@
   import { untrack } from 'svelte';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
-  import Button from '#libraries/design/button.svelte';
   import { type Closable, followed, NEVER_ASKED } from '#libraries/design/closable';
   import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
@@ -25,6 +24,8 @@
   } from '../../domain/opening-week';
   import { readWeek } from '../../domain/read-week';
   import type { Refusal } from '../../domain/typed-lines';
+  import './correction-controls.css';
+  import EditActions from './edit-actions.svelte';
   import { dayNameOf, previewTextOf, shortDayOf } from './hours-text.presenter';
 
   type Props = {
@@ -32,15 +33,14 @@
     readonly value: string | undefined;
     readonly original: string | undefined;
     readonly country: string | undefined;
+    readonly alone: boolean;
     readonly onConfirm: (openingHours: string) => void;
     readonly onCancel: () => void;
     readonly refusals: Readonly<Partial<Record<Refusal, string>>>;
     readonly closable?: Closable;
   };
 
-  const { name, value, original, country, onConfirm, onCancel, refusals, closable = NEVER_ASKED }: Props = $props();
-
-  const uid = $props.id();
+  const { name, value, original, country, alone, onConfirm, onCancel, refusals, closable = NEVER_ASKED }: Props = $props();
 
   const COPIED_FOR = 1500;
 
@@ -119,11 +119,7 @@
 
 {#snippet timePicker(rank: number, span: number, end: End, time: Time)}
   <span class="time">
-    <select
-      class="text-field"
-      aria-label={m.hours_editor_hour({ quoi: endLabelOf(end, rank) })}
-      onchange={timeChosen(rank, span, end, 'hour')}
-    >
+    <select aria-label={m.hours_editor_hour({ quoi: endLabelOf(end, rank) })} onchange={timeChosen(rank, span, end, 'hour')}>
       {#if time.hour === undefined}
         <option selected>{m.hours_editor_unset()}</option>
       {/if}
@@ -131,8 +127,8 @@
         <option selected={hour === time.hour}>{twoDigits(hour)}</option>
       {/each}
     </select>
+    <span aria-hidden="true">:</span>
     <select
-      class="text-field"
       aria-label={m.hours_editor_minutes({ quoi: endLabelOf(end, rank) })}
       disabled={time.hour === LAST_HOUR}
       onchange={timeChosen(rank, span, end, 'minute')}
@@ -144,158 +140,110 @@
   </span>
 {/snippet}
 
-<form class="hours" aria-labelledby="{uid}-title" onsubmit={confirmed} {@attach reported}>
-  <hgroup>
-    <h3 id="{uid}-title">{m.hours_editor_title({ name })}</h3>
-    <p class="note">{m.hours_editor_subtitle()}</p>
-  </hgroup>
+<form aria-label={m.hours_editor_title({ name })} onsubmit={confirmed} {@attach reported}>
   {#if read.holidays}
-    <p class="note">{m.hours_editor_holidays()}</p>
+    <p class="edit-note">{m.hours_editor_holidays()}</p>
   {/if}
   {#if read.simplified}
-    <p class="note">{m.hours_editor_simplified()}</p>
+    <p class="edit-note">{m.hours_editor_simplified()}</p>
   {/if}
-  <div class="tools">
-    <Button onclick={(): void => changed(mondayCopied)} disabled={mondayClosed}>{m.hours_editor_copy_monday()}</Button>
-    <Button onclick={copiedOntoOpenDays}>{$copied ? m.hours_editor_copied() : m.hours_editor_copy_open()}</Button>
-    <button type="button" class="all-day" aria-pressed={$week.allDay} onclick={(): void => changed(allDayToggled)}>
-      <svg class="pressed-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5 9-10" /></svg>
-      {m.hours_editor_all_day()}
-    </button>
-  </div>
-  {#if !$week.allDay}
-    <ul class="days">
-      {#each $week.days as day, rank (rank)}
-        <li class="day">
-          <button
-            type="button"
-            class="weekday"
-            aria-pressed={isOpen(day)}
-            aria-label={m.hours_editor_day({ court: shortDayOf(rank), jour: dayNameOf(rank) })}
-            onclick={(): void => changed((kept) => openedOrClosed(kept, rank))}
-          >
-            {shortDayOf(rank)}
-          </button>
-          {#if isOpen(day)}
-            <span class="spans">
-              {#each day as { from, to }, span (span)}
-                <span class="span">
-                  {@render timePicker(rank, span, 'from', from)}
-                  <span aria-hidden="true">–</span>
-                  {@render timePicker(rank, span, 'to', to)}
-                </span>
-              {/each}
-            </span>
+  <ul>
+    {#each $week.days as day, rank (rank)}
+      <li>
+        <button
+          type="button"
+          class="weekday"
+          aria-pressed={$week.allDay || isOpen(day)}
+          aria-label={m.hours_editor_day({ court: shortDayOf(rank), jour: dayNameOf(rank) })}
+          onclick={(): void => changed((kept) => openedOrClosed({ ...kept, allDay: false }, rank))}
+        >
+          {shortDayOf(rank).slice(0, 1)}
+        </button>
+        {#if $week.allDay}
+          <span class="closed">{m.hours_editor_all_week()}</span>
+        {:else if isOpen(day)}
+          <span class="spans">
+            {#each day as { from, to }, span (span)}
+              <span class="span">
+                {@render timePicker(rank, span, 'from', from)}
+                <span aria-hidden="true">–</span>
+                {@render timePicker(rank, span, 'to', to)}
+              </span>
+            {/each}
             {#if day.length === 1}
-              <button type="button" class="link" onclick={(): void => changed((kept) => withBreak(kept, rank))}>
+              <button type="button" class="break" onclick={(): void => changed((kept) => withBreak(kept, rank))}>
                 {m.hours_editor_break()}
               </button>
             {:else}
-              <button type="button" class="link" onclick={(): void => changed((kept) => withoutBreak(kept, rank))}>
+              <button type="button" class="break" onclick={(): void => changed((kept) => withoutBreak(kept, rank))}>
                 {m.hours_editor_no_break()}
               </button>
             {/if}
-          {:else}
-            <span class="closed">{m.hours_editor_closed()}</span>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  {/if}
+          </span>
+        {:else}
+          <span class="closed">{m.hours_editor_closed()}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+  <div class="tools">
+    <button type="button" class="edit-chip" disabled={mondayClosed || $week.allDay} onclick={(): void => changed(mondayCopied)}>
+      {m.hours_editor_copy_monday()}
+    </button>
+    <button type="button" class="edit-chip" disabled={$week.allDay} onclick={copiedOntoOpenDays}>
+      {$copied ? m.hours_editor_copied() : m.hours_editor_copy_open()}
+    </button>
+    <button type="button" class="edit-chip" aria-pressed={$week.allDay} onclick={(): void => changed(allDayToggled)}>
+      {m.hours_editor_all_day()}
+    </button>
+  </div>
   <p class="preview">
-    <span class="note">{m.hours_editor_preview()}</span>
+    <small>{m.hours_editor_preview()}</small>
     <span aria-live="polite">{previewTextOf($week)}</span>
   </p>
   {#if $refusal !== undefined}
-    <p class="refused" role="alert">{refusals[$refusal]}</p>
+    <p class="edit-refusal" role="alert">{refusals[$refusal]}</p>
   {/if}
-  <div class="tools">
-    <button type="submit" class="main-action">{m.correct_ok()}</button>
-    <Button onclick={onCancel}>{m.correct_cancel()}</Button>
-  </div>
+  {#if alone}
+    <button type="submit" class="main-action whole">{m.correct_ok()}</button>
+    <button type="button" class="quiet-action" onclick={onCancel}>{m.correct_cancel()}</button>
+  {:else}
+    <EditActions {onCancel} />
+  {/if}
 </form>
 
 <style>
-  .hours {
-    display: grid;
-    gap: var(--space-3);
+  form {
+    inline-size: 100%;
   }
 
-  hgroup {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  h3 {
-    margin: 0;
-    font-size: var(--font-size-lead);
-  }
-
-  .note,
-  .preview {
-    margin: 0;
-    font-size: var(--font-size-meta);
-  }
-
-  .note {
-    color: var(--text-muted);
-  }
-
-  .preview {
-    display: grid;
-  }
-
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .tools :global(button:disabled) {
-    cursor: default;
-    opacity: 0.5;
-  }
-
-  .all-day,
-  .link {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .days {
-    display: grid;
+  ul {
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  .day {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
+  li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.625rem;
     align-items: center;
     min-block-size: 3.125rem;
+    padding-block: 0.4375rem;
     border-block-end: 1px solid var(--line);
   }
 
   .weekday {
-    inline-size: 2.75rem;
-    min-block-size: 2.75rem;
+    inline-size: 2.5rem;
+    block-size: 2.125rem;
+    padding: 0;
     font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--text-muted);
+    font-weight: 650;
+    color: var(--text);
     cursor: pointer;
     background: var(--surface-sunken);
     border: 0;
-    border-radius: var(--radius-m);
+    border-radius: 0.625rem;
   }
 
   .weekday[aria-pressed="true"] {
@@ -303,31 +251,92 @@
     background: var(--accent-strong);
   }
 
-  .spans,
-  .span,
-  .time {
+  .spans {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .span {
+    display: inline-flex;
     gap: var(--space-1);
     align-items: center;
   }
 
-  .spans {
-    flex-direction: column;
-    align-items: start;
+  .time {
+    display: inline-flex;
+    gap: 1px;
+    align-items: center;
+    padding: 0 0.25rem;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-sunken);
+    border-radius: 0.5625rem;
   }
 
-  .time select {
-    padding-inline: var(--space-2);
+  select {
+    min-inline-size: 1.5rem;
+    padding: 0.375rem 0.1875rem;
+    font: inherit;
+    font-size: var(--font-size-body);
+    color: var(--text);
+    text-align: center;
+    appearance: none;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  select:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .break {
+    padding: 0.375rem 0.125rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--accent);
+    cursor: pointer;
+    background: none;
+    border: 0;
   }
 
   .closed {
+    font-size: var(--font-size-body);
     color: var(--text-muted);
   }
 
-  .refused {
-    margin: 0;
-    font-size: var(--font-size-meta);
-    color: var(--closed);
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .edit-chip {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .preview {
+    padding: 0.75rem 0.875rem;
+    margin: 0.75rem 0;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    background: var(--surface-sunken);
+    border-radius: 0.875rem;
+  }
+
+  small {
+    display: block;
+    margin-block-end: 0.125rem;
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
+  }
+
+  .whole {
+    inline-size: 100%;
+    margin-block-start: 0.5rem;
   }
 </style>

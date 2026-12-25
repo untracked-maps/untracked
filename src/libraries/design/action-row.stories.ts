@@ -91,6 +91,22 @@ export const EndsWithChevronWhenAsked: Story = {
   }
 };
 
+export const HoldsNoIconWhenNoneIsGiven: Story = {
+  args: { href: '/sources', icon: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Restore a backup' }).firstElementChild).toHaveTextContent(
+      'Restore a backup'
+    );
+  }
+};
+
+export const HoldsLinksInItsLabel: Story = {
+  args: { label: createRawSnippet(() => ({ render: (): string => '<a href="/first">First</a>' })) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'First' })).toHaveAttribute('href', '/first');
+  }
+};
+
 export const HoldsItsIconInTintedSquare: Story = {
   args: { onclick: press, tint: 'orange' },
   play: async ({ canvasElement }) => {

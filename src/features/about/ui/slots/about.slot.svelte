@@ -3,9 +3,12 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
-  import { whenOnline } from '#libraries/network/when-online';
-  import '#libraries/design/item-list.css';
+  import ActionRow from '#libraries/design/action-row.svelte';
+  import ActionRows from '#libraries/design/action-rows.svelte';
+  import LineIcon from '#libraries/design/line-icon.svelte';
+  import '#libraries/design/list-heading.css';
   import '#libraries/design/tokens.css';
+  import { whenOnline } from '#libraries/network/when-online';
   import { openStreetMapDetail } from '../components/about.presenter';
 
   type Props = {
@@ -15,6 +18,8 @@
     readonly releaseHref: string;
     readonly version: string;
     readonly placesDate: Observable<string | undefined>;
+    readonly sourcesShown: Observable<boolean>;
+    readonly onSources: (shown: boolean) => void;
     readonly onInstall?: (() => void) | undefined;
     readonly onImport?: (() => void) | undefined;
     readonly languages: Snippet;
@@ -28,99 +33,112 @@
     releaseHref,
     version,
     placesDate,
+    sourcesShown,
+    onSources,
     onInstall,
     onImport,
     languages,
     locale = getLocale()
   }: Props = $props();
 
-  type Screen = 'first' | 'sources' | 'back';
+  const CONTACT = 'contact@untrackedmaps.app';
 
-  const screen = new BehaviorSubject<Screen>('first');
+  const returned = new BehaviorSubject(false);
 
-  const focusedOnReturn = (button: HTMLButtonElement): void => {
-    if (screen.getValue() === 'back') {
-      button.focus();
-    }
+  const left = (): void => {
+    returned.next(true);
+    onSources(false);
   };
 </script>
 
-<div class="about">
-  {#if $screen === 'sources'}
+<div>
+  {#if $sourcesShown}
     {#await whenOnline(() => import('../components/open-sources.svelte')) then { default: OpenSources }}
-      <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={(): void => screen.next('back')} />
+      <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={left} />
     {/await}
   {:else}
-    <section>
-      <h3 class="item-list-heading">{m.about_privacy()}</h3>
-      <ul class="item-list">
-        <li class="item">
-          <span>{m.about_no_account()}</span>
-          <small>{m.about_nothing_kept()}</small>
-        </li>
-        <li class="item"><span>{m.about_places_stay()}</span></li>
-        <li class="item"><span>{m.about_transfer()}</span></li>
-        <li>
-          <a class="item" href={privacyHref}>
-            <span>{m.privacy_title()}</span>
-            <small>{m.about_check()}</small>
-          </a>
-        </li>
-      </ul>
-    </section>
+    <h3 class="list-heading">{m.about_privacy()}</h3>
+    <ActionRows look="card">
+      <ActionRow label={m.about_no_account()} detail={m.about_nothing_kept()} tint="green">
+        {#snippet icon()}
+          <LineIcon drawing="check" />
+        {/snippet}
+      </ActionRow>
+      <ActionRow label={m.about_places_stay()} detail={m.about_transfer()} tint="green">
+        {#snippet icon()}
+          <LineIcon drawing="phone" />
+        {/snippet}
+      </ActionRow>
+      <ActionRow label={m.privacy_title()} detail={m.about_check()} href={privacyHref} tint="blue" chevron>
+        {#snippet icon()}
+          <LineIcon drawing="search" />
+        {/snippet}
+      </ActionRow>
+    </ActionRows>
 
-    <section>
-      <h3 class="item-list-heading">{m.about_sources()}</h3>
-      <ul class="item-list">
-        <li>
-          <a class="item" href="https://www.openstreetmap.org" rel="external">
-            <span>OpenStreetMap</span>
-            <small>{openStreetMapDetail($placesDate, locale)}</small>
-          </a>
-        </li>
-        <li>
-          <button type="button" class="item" onclick={(): void => screen.next('sources')} {@attach focusedOnReturn}>
-            <span>{m.about_other_sources()}</span>
-            <small>{m.about_other_sources_detail()}</small>
-          </button>
-        </li>
-      </ul>
-    </section>
+    <h3 class="list-heading">{m.about_sources()}</h3>
+    <ActionRows look="card">
+      <ActionRow
+        label="OpenStreetMap"
+        detail={openStreetMapDetail($placesDate, locale)}
+        href="https://www.openstreetmap.org"
+        tint="orange"
+        chevron
+      >
+        {#snippet icon()}
+          <LineIcon drawing="map" />
+        {/snippet}
+      </ActionRow>
+      <ActionRow
+        label={m.about_other_sources()}
+        detail={m.about_other_sources_detail()}
+        onclick={(): void => onSources(true)}
+        focused={$returned}
+        tint="purple"
+        chevron
+      >
+        {#snippet icon()}
+          <LineIcon drawing="layers" />
+        {/snippet}
+      </ActionRow>
+    </ActionRows>
 
-    <section>
-      <h3 class="item-list-heading">{m.about_help()}</h3>
-      <ul class="item-list">
-        {#if onInstall !== undefined}
-          <li>
-            <button type="button" class="item" onclick={onInstall}>
-              <span>{m.install_app_on_home_screen()}</span>
-            </button>
-          </li>
-        {/if}
-        <li>
-          <a class="item" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener"
-            ><span>{m.about_report()}</span></a
-          >
-        </li>
-        {#if onImport !== undefined}
-          <li>
-            <button type="button" class="item" aria-haspopup="dialog" onclick={onImport}>
-              <span>{m.about_import()}</span>
-            </button>
-          </li>
-        {/if}
-        <li>
-          <a class="item" href="https://github.com/untracked-maps/untracked" rel="external"
-            ><span>{m.about_source_code()}</span></a
-          >
-        </li>
-        <li>
-          <a class="item" href="mailto:contact@untrackedmaps.app"><span>{m.about_write()}</span></a>
-        </li>
-      </ul>
-    </section>
+    <h3 class="list-heading">{m.about_help()}</h3>
+    <ActionRows look="card">
+      {#if onInstall !== undefined}
+        <ActionRow label={m.install_app_on_home_screen()} onclick={onInstall} tint="grey" chevron>
+          {#snippet icon()}
+            <LineIcon drawing="add" />
+          {/snippet}
+        </ActionRow>
+      {/if}
+      <ActionRow label={m.about_report()} href="https://www.openstreetmap.org/fixthemap" newTab tint="grey" chevron>
+        {#snippet icon()}
+          <LineIcon drawing="warning" />
+        {/snippet}
+      </ActionRow>
+      {#if onImport !== undefined}
+        <ActionRow label={m.about_import()} onclick={onImport} toDialog tint="grey" chevron>
+          {#snippet icon()}
+            <LineIcon drawing="import" />
+          {/snippet}
+        </ActionRow>
+      {/if}
+      <ActionRow label={m.about_source_code()} href="https://github.com/untracked-maps/untracked" tint="grey" chevron>
+        {#snippet icon()}
+          <LineIcon drawing="code" />
+        {/snippet}
+      </ActionRow>
+      <ActionRow label={m.about_write()} detail={CONTACT} href="mailto:{CONTACT}" tint="grey" chevron>
+        {#snippet icon()}
+          <LineIcon drawing="letter" />
+        {/snippet}
+      </ActionRow>
+    </ActionRows>
 
-    {@render languages()}
+    <div class="languages">
+      {@render languages()}
+    </div>
 
     <p class="credits">
       <a href="https://www.openstreetmap.org/copyright" rel="external">{m.about_credits_openstreetmap()}</a>
@@ -131,29 +149,25 @@
 </div>
 
 <style>
-  .about {
-    display: grid;
-    gap: var(--space-4);
+  h3:first-child {
+    margin-block-start: 0.125rem;
   }
 
-  button.item {
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  :is(a, button).item span {
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
+  .languages {
+    margin: 0.875rem 0.125rem 0;
   }
 
   .credits {
-    margin: 0;
+    margin: 0.875rem 0.125rem 0;
     font-size: var(--font-size-small);
+    line-height: 1.45;
     color: var(--text-muted);
   }
 
   .credits a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    margin-block: -0.25rem;
     color: inherit;
   }
 </style>

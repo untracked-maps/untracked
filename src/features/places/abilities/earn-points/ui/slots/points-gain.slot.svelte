@@ -47,6 +47,8 @@
     display: grid;
     gap: var(--space-1);
     justify-items: center;
+    margin-block: 0.25rem 0.5rem;
+    font-size: var(--font-size-body);
     text-align: center;
   }
 
@@ -56,30 +58,59 @@
 
   .points {
     font-size: 2rem;
-    font-weight: var(--font-weight-strong);
+    font-weight: 800;
     line-height: var(--line-height-tight);
     color: var(--accent);
   }
 
   .kind {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-strong);
     color: var(--open);
   }
 
   .reached {
-    font-weight: var(--font-weight-strong);
+    margin-block-start: 0.375rem;
+    font-size: var(--font-size-lead);
+    font-weight: var(--font-weight-bold);
   }
 
   progress {
     inline-size: 100%;
-    max-inline-size: 16rem;
     block-size: 0.5rem;
-    margin-block-start: var(--space-2);
-    accent-color: var(--accent);
+    margin-block: 0.625rem 0.125rem;
+    overflow: hidden;
+    appearance: none;
+    background: var(--surface-sunken);
+    border: 0;
+    border-radius: 0.25rem;
   }
 
-  .badge,
-  .missing {
+  progress::-webkit-progress-bar {
+    background: var(--surface-sunken);
+  }
+
+  progress::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 0.25rem;
+  }
+
+  progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 0.25rem;
+  }
+
+  .missing,
+  .badge {
     font-size: var(--font-size-meta);
-    color: var(--text-muted);
+  }
+
+  .badge {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0.5rem 0.625rem;
+    margin-block-start: 0.375rem;
+    background: var(--surface-sunken);
+    border-radius: 0.75rem;
   }
 </style>

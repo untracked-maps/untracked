@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
+  import ChevronIcon from '#libraries/design/chevron-icon.svelte';
   import type { Closable } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import InfoIcon from '#libraries/design/info-icon.svelte';
   import '#libraries/design/tokens.css';
+  import '#libraries/design/window-text.css';
 
   type Props = {
     readonly unfolded: Observable<boolean>;
@@ -23,40 +25,35 @@
   ] as const;
 </script>
 
-{#snippet stroke(kind: string)}
-  <svg class={kind} viewBox="0 0 26 4" aria-hidden="true" focusable="false"><path d="M2 2h22" /></svg>
-{/snippet}
-
-<section aria-label={m.bike_legend()}>
-  <button
-    type="button"
-    aria-label={$unfolded ? m.bike_legend_fold() : m.bike_legend_unfold()}
-    onclick={(): void => onUnfold(!$unfolded)}
-  >
-    {#if !$unfolded}
-      <span class="strokes">
-        {#each LINES as { kind } (kind)}
-          {@render stroke(kind)}
-        {/each}
-      </span>
+<section aria-label={m.bike_legend()} class={$unfolded ? 'unfolded' : 'folded'}>
+  <div class="head">
+    {#if $unfolded}
+      {m.bike_legend_short()}
     {/if}
-    {m.bike_legend_short()}
-    <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      <path d={$unfolded ? 'm4 7 6 6 6-6' : 'm4 13 6-6 6 6'} />
-    </svg>
-  </button>
+    <button
+      type="button"
+      class="fold"
+      aria-label={$unfolded ? m.bike_legend_fold() : m.bike_legend_unfold()}
+      aria-expanded={$unfolded}
+      onclick={(): void => onUnfold(!$unfolded)}
+    >
+      {#if !$unfolded}
+        <span class="strokes">
+          {#each LINES as { kind } (kind)}
+            <span class={['stroke', kind]}></span>
+          {/each}
+        </span>
+        <span>{m.bike_legend_short()}</span>
+      {/if}
+      <ChevronIcon />
+    </button>
+  </div>
   {#if $unfolded}
     <ul>
       {#each LINES as { kind, name } (kind)}
-        <li>{@render stroke(kind)}{name}</li>
+        <li><span class={['stroke', kind]}></span>{name}</li>
       {/each}
-      <li>
-        <svg viewBox="0 0 26 20" aria-hidden="true" focusable="false">
-          <circle cx="13" cy="10" r="10" fill="var(--bike-station)" stroke="none" />
-          <text x="13" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="white" stroke="none">3</text>
-        </svg>
-        <span>{m.bike_legend_stations()}</span>
-      </li>
+      <li><span class="station" aria-hidden="true">3</span> {m.bike_legend_stations()}</li>
     </ul>
     <button type="button" class="more" aria-haspopup="dialog" commandfor="{uid}-window" command="show-modal">
       {m.bike_legend_more()}<InfoIcon />
@@ -65,23 +62,37 @@
 </section>
 
 <DialogButton id="{uid}-window" title={m.bike_map_title()} closeLabel={m.bike_map_close()} trigger="none" {closable}>
-  <p>{m.bike_map_tracks()}</p>
-  <p>{m.bike_map_lanes()}</p>
-  <p>{m.bike_map_shared()}</p>
-  <p>{m.bike_map_limits()}</p>
-  <p class="source">{m.bike_map_source()}</p>
+  <div class="window-text">
+    <p>{m.bike_map_tracks()}</p>
+    <p>{m.bike_map_lanes()}</p>
+    <p>{m.bike_map_shared()}</p>
+    <p>{m.bike_map_limits()}</p>
+    <p class="source">{m.bike_map_source()}</p>
+  </div>
 </DialogButton>
 
 <style>
   section {
-    padding: 0 var(--space-3);
     font-size: var(--font-size-meta);
+    line-height: 1.2;
     pointer-events: auto;
     background: var(--surface);
-    border-radius: var(--radius-m);
     box-shadow: var(--shadow-float);
   }
 
+  .unfolded {
+    display: grid;
+    gap: 0.375rem;
+    padding: 0.625rem 0.75rem 0.375rem;
+    font-weight: var(--font-weight-medium);
+    border-radius: var(--radius-m);
+  }
+
+  .folded {
+    border-radius: var(--radius-l);
+  }
+
+  .head,
   button,
   li {
     display: flex;
@@ -89,62 +100,111 @@
     align-items: center;
   }
 
+  .head,
+  .more {
+    justify-content: space-between;
+    color: var(--text-muted);
+  }
+
+  .head {
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-bold);
+  }
+
   button {
-    inline-size: 100%;
-    min-block-size: 2.5rem;
-    padding: 0;
-    font-weight: var(--font-weight-strong);
     cursor: pointer;
     background: none;
     border: 0;
   }
 
-  ul,
-  .strokes {
-    display: grid;
-    gap: 2px;
+  .fold {
+    color: var(--text);
+  }
+
+  .folded .fold {
+    min-block-size: 2.5rem;
+    padding: 0 0.75rem;
+    font-weight: var(--font-weight-strong);
+    border-radius: inherit;
+  }
+
+  .unfolded .fold {
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    margin: -0.375rem -0.375rem -0.25rem 0;
+    background: var(--surface-sunken);
+    border-radius: 50%;
+  }
+
+  .fold :global(svg) {
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    stroke-width: 2.6;
+    rotate: 90deg;
+  }
+
+  .folded :global(svg) {
+    rotate: -90deg;
   }
 
   ul {
-    gap: var(--space-2);
+    display: grid;
+    gap: inherit;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  svg {
-    flex-shrink: 0;
+  .strokes {
+    display: flex;
+    gap: 3px;
+  }
+
+  .stroke {
+    flex: none;
     inline-size: 1.625rem;
-    fill: none;
-    stroke: var(--bike-track);
-    stroke-width: 3;
+    border-block-start: 4px solid var(--bike-track);
+    border-radius: 2px;
+  }
+
+  .strokes .stroke {
+    inline-size: 0.8125rem;
   }
 
   .lane {
-    stroke: var(--bike-lane);
+    border-block-start: 3px solid var(--bike-lane);
   }
 
   .shared {
-    stroke: var(--bike-shared);
-    stroke-dasharray: 5 3;
+    border-block-start: 3px dashed var(--bike-shared);
   }
 
-  .chevron {
-    inline-size: 0.75rem;
-    margin-inline-start: auto;
-    stroke: currentcolor;
+  .station {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-bold);
+    color: rgb(255 255 255);
+    background: var(--bike-station);
+    border: 2px solid;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--line);
   }
 
   .more {
-    color: var(--accent);
-  }
-
-  p {
-    margin: 0;
-  }
-
-  .source {
+    min-block-size: 2.25rem;
+    padding: 0.25rem 0 0;
     font-size: var(--font-size-small);
-    color: var(--text-muted);
+    border-block-start: 1px solid var(--line);
+  }
+
+  .more :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 </style>

@@ -6,6 +6,7 @@
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import InfoIcon from '#libraries/design/info-icon.svelte';
   import '#libraries/design/tokens.css';
+  import '#libraries/design/window-text.css';
   import type { Glance } from '../../domain/glance-at-place';
   import { freshnessText, isVerified } from '../components/place-glance.presenter';
 
@@ -38,9 +39,11 @@
       {#snippet icon()}
         <InfoIcon />
       {/snippet}
-      <p>{m.place_freshness_who()}</p>
-      <p>{m.place_freshness_what()}</p>
-      <p>{isVerified(freshness) ? m.place_freshness_correct() : m.place_freshness_correct_old()}</p>
+      <div class="window-text">
+        <p>{m.place_freshness_who()}</p>
+        <p>{m.place_freshness_what()}</p>
+        <p>{isVerified(freshness) ? m.place_freshness_correct() : m.place_freshness_correct_old()}</p>
+      </div>
     </DialogButton>
   </div>
 {/if}
@@ -86,12 +89,5 @@
 
   div :global(dialog) {
     text-align: start;
-  }
-
-  div :global(dialog p) {
-    margin: 0;
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-body);
-    color: var(--text);
   }
 </style>

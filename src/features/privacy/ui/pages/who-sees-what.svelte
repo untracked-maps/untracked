@@ -12,7 +12,7 @@
 
 <a class="back" href={localizeHref('/')}>{m.privacy_back()}</a>
 <h1>{m.privacy_title()}</h1>
-<p>{m.privacy_intro()}</p>
+<p class="intro">{m.privacy_intro()}</p>
 
 {#snippet service(id: string, name: string, href: string, facts: readonly (readonly [string, string])[])}
   <section aria-labelledby={id}>
@@ -94,34 +94,51 @@
   .back {
     gap: var(--space-1);
     min-block-size: 2.75rem;
-    margin-block-start: calc(var(--space-3) * -1);
     text-decoration: none;
   }
 
   .back::before {
-    font-size: var(--font-size-lead);
     content: "‹" / "";
   }
 
-  section {
-    padding-block-start: var(--space-4);
-    margin-block-start: var(--space-4);
-    border-block-start: 1px solid var(--line);
+  h1 {
+    margin-block: 0.375rem 1.25rem;
+    font-size: 1.75rem;
+    font-weight: var(--font-weight-bold);
   }
 
-  dl {
-    display: grid;
-    gap: var(--space-1);
+  .intro {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  section {
+    margin-block-start: 1.75rem;
+    font-size: var(--font-size-body);
+    line-height: 1.45;
+  }
+
+  h2 {
+    margin-block-end: 0.25rem;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-bold);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  dl,
+  p {
     margin: 0;
   }
 
   dt {
     font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
     color: var(--text-muted);
   }
 
   dd {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 0.375rem;
   }
 </style>
