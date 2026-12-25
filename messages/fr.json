@@ -488,7 +488,6 @@
   "directions_walk": "À pied",
   "directions_walk_route": "Voir le trajet à pied",
   "directions_walk_to": "Marcher jusqu’à {lieu}",
-  "directions_walked": "{temps} · {distance}",
   "directions_your_position": "Votre position",
   "directions_your_position_details": "Utiliser la localisation du téléphone",
   "guidance_alight": "Descendez à {station}",

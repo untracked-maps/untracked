@@ -21,7 +21,6 @@ const WORDS: StepWords = {
   spoken: { subway: named('Metro'), rail: named('RER'), tram: named('Tram'), bus: named('Bus') },
   walkTo: named('walk to'),
   transferTo: named('change at'),
-  walked: (duration, distance) => `${duration}, ${distance}`,
   ride: (line, terminus, station) => `${line} to ${terminus} from ${station}`,
   stops: (count, duration) => `${count} stops in ${duration}`,
   alight: named('off at'),
@@ -100,19 +99,22 @@ const detailed = (route: Itinerary, trip: Trip = TRIP, detail = true): Direction
   ...(detail ? { detail: true } : {})
 });
 
+const walkOrTimeOf = (step: Exclude<ReturnType<typeof transitStepsOf>[number], { readonly kind: 'stop' }>): string =>
+  step.kind === 'walk' ? `${step.duration} ${step.distance}`.trim() : step.time;
+
 const textsOf = (steps: ReturnType<typeof transitStepsOf>): readonly string[] =>
-  steps.map((step) => ('detail' in step ? `${step.text} | ${step.detail}` : `${step.text} | ${step.time}`));
+  steps.map((step) => `${step.text} | ${step.kind === 'stop' ? step.detail : walkOrTimeOf(step)}`);
 
 describe('the steps of a transit route opened', () => {
   it('walk, ride, change, ride, get off and arrive, with their times', () => {
     expect(textsOf(transitStepsOf(detailed(TWO_LINES), WORDS, CLOCK))).toEqual([
-      'walk to Lilac | 3 min, 220 m',
+      'walk to Lilac | 3 min 220 m',
       'Metro 21 to Val-Fleuri from Lilac | 11:19',
       'off at Oak | 11:26',
       'change at Oak | 2 min',
       'Metro 22 to Val-Fleuri from Oak | 11:29',
       'off at Ash | 11:32',
-      'walk to Lune | 1 min, 90 m',
+      'walk to Lune | 1 min 90 m',
       'arrive at Lune | 11:33'
     ]);
   });
@@ -174,9 +176,9 @@ describe('the other steps of a transit route opened', () => {
     const route = routeOf([walking(300, 400), walking(300, 400)], { at: A, after: 1, resumes: at(40) });
     const trip: Trip = { ...TRIP, via: { kind: 'point', name: 'Post', at: A } };
     expect(textsOf(transitStepsOf(detailed(route, trip), WORDS, CLOCK))).toEqual([
-      'walk to Post | 5 min, 400 m',
+      'walk to Post | 5 min 400 m',
       'stop at Post | again at 11:40',
-      'walk to Lune | 5 min, 400 m',
+      'walk to Lune | 5 min 400 m',
       'arrive at Lune | 11:33'
     ]);
   });
@@ -184,7 +186,7 @@ describe('the other steps of a transit route opened', () => {
   it('name the position of the visitor as the destination', () => {
     const route = routeOf([walking(300, 400)]);
     const trip: Trip = { from: { kind: 'point', name: 'Lune', at: B }, to: { kind: 'position' } };
-    expect(textsOf(transitStepsOf(detailed(route, trip), WORDS, CLOCK))[0]).toBe('walk to here | 5 min, 400 m');
+    expect(textsOf(transitStepsOf(detailed(route, trip), WORDS, CLOCK))[0]).toBe('walk to here | 5 min 400 m');
   });
 
   it('are none while no proposal is opened', () => {

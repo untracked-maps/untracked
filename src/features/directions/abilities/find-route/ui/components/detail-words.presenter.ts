@@ -28,7 +28,6 @@ const stepWords: StepWords = {
   spoken: proposalWords.spoken,
   walkTo: (lieu) => m.directions_walk_to({ lieu }),
   transferTo: (lieu) => m.directions_transfer_to({ lieu }),
-  walked: (temps, distance) => m.directions_walked({ temps, distance }),
   ride: (ligne, destination, station) => m.directions_ride({ ligne, destination, station }),
   stops: (count, temps) =>
     count === 1 ? m.directions_ride_stops_one({ count, temps }) : m.directions_ride_stops_many({ count, temps }),

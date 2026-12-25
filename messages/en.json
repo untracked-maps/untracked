@@ -488,7 +488,6 @@
   "directions_walk": "Walk",
   "directions_walk_route": "See the walking route",
   "directions_walk_to": "Walk to {lieu}",
-  "directions_walked": "{temps} · {distance}",
   "directions_your_position": "Your position",
   "directions_your_position_details": "Use the location of the phone",
   "guidance_alight": "Get off at {station}",

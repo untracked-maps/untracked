@@ -213,6 +213,13 @@ export const ShowsTheDetailOfTheProposalOpened: Story = {
   }
 };
 
+export const GivesTheTimesOfTheProposalOpenedInItsHeading: Story = {
+  args: { directions: of({ ...PROPOSED, detail: true }) },
+  play: async () => {
+    await expect(routeShown()).toHaveTextContent('22 min 01:00 PM → 01:22 PM');
+  }
+};
+
 const closed: (number | undefined)[] = [];
 
 export const GoesBackToTheProposals: Story = {

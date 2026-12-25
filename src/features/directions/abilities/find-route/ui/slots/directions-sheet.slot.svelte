@@ -11,7 +11,7 @@
   import type { Mode } from '../../../../domain/mode';
   import ModePictogram from '../../../../ui/components/mode-pictogram.svelte';
   import type { Directions } from '../../domain/find-route';
-  import type { LineKind } from '../../domain/itinerary';
+  import type { Itinerary, LineKind } from '../../domain/itinerary';
   import type { WithoutRental } from '../../domain/route-choice';
   import type { TripTime } from '../../domain/trip';
   import BikeChoice from '../components/bike-choice.svelte';
@@ -24,6 +24,7 @@
   import { stepsOf } from '../components/route-steps.presenter';
   import { rentalWords, routeWords, trafficWords } from '../components/route-words.presenter';
   import { trafficOf } from '../components/traffic.presenter';
+  import { clockText } from '../components/trip-time.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
 
@@ -129,6 +130,14 @@
 
   const detailed = $derived(shown.kind === 'routed' && shown.detail === true);
 
+  const hourOf = (at: Date): string => clockText(at, locale, timeZone);
+
+  const spanOf = ({ departure, arrival }: Itinerary): string => proposalWords.span(hourOf(departure), hourOf(arrival));
+
+  const opened = $derived(shown.kind === 'routed' && shown.detail === true ? shown.routes.transit : undefined);
+
+  const span = $derived(opened === undefined ? undefined : spanOf(opened));
+
   const framed = $derived(shown.kind === 'routed' && shown.step !== undefined);
 
   const stepOf = (each: Directions): number | undefined => (each.kind === 'routed' ? each.step : undefined);
@@ -198,30 +207,32 @@
             {/await}
           {/if}
           {#if summary !== undefined}
-            {#if detailed}
-              <button
-                type="button"
-                class="back"
-                aria-label={m.directions_back_to_proposals()}
-                onclick={backToProposals}
-                {@attach toldWhileOpen}
-                {@attach closedWhenAsked(detailClosable.closings, backToProposals)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" /></svg>
-              </button>
-            {/if}
             <div class="summary">
-              <div class="figures">
-                <p class="time">{summary.duration}</p>
-                <p class="arrival">
-                  <span>{summary.arrival}</span>
-                  {#if summary.price !== ''}
-                    <span>{m.directions_summary_price({ prix: summary.price })}</span>
-                  {/if}
-                </p>
-                {#if tag !== undefined}
-                  <p class="tag">{tag}</p>
+              <div class="heading">
+                {#if detailed}
+                  <button
+                    type="button"
+                    class="back"
+                    aria-label={m.directions_back_to_proposals()}
+                    onclick={backToProposals}
+                    {@attach toldWhileOpen}
+                    {@attach closedWhenAsked(detailClosable.closings, backToProposals)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14.5 6-6 6 6 6" /></svg>
+                  </button>
                 {/if}
+                <div class="figures">
+                  <p class="time">{summary.duration}</p>
+                  <p class="arrival">
+                    <span>{span ?? summary.arrival}</span>
+                    {#if summary.price !== ''}
+                      <span>{m.directions_summary_price({ prix: summary.price })}</span>
+                    {/if}
+                  </p>
+                  {#if tag !== undefined && !detailed}
+                    <p class="tag">{tag}</p>
+                  {/if}
+                </div>
               </div>
               <div class="actions">
                 {#if shown.kind === 'routed' && shown.guidance?.kind === 'missed'}
@@ -371,13 +382,22 @@
     inset-block-start: calc(100% + 4.625rem);
   }
 
+  .heading {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
   .back {
-    display: inline-grid;
+    position: relative;
+    display: grid;
+    flex: none;
     place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    margin-inline-start: calc(-1 * var(--space-2));
-    color: var(--text);
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    margin-inline-start: -0.625rem;
+    color: var(--accent);
     cursor: pointer;
     background: none;
     border: 0;
@@ -389,7 +409,7 @@
     block-size: 1.5rem;
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: 2.4;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

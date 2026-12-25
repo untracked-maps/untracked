@@ -94,12 +94,6 @@ export const ListsTheStepsOfTheTrip: Story = {
   }
 };
 
-export const GivesTheTimesOfTheTrip: Story = {
-  play: async () => {
-    await expect(screen.getByText('11:16 → 11:33')).toBeVisible();
-  }
-};
-
 export const WalksToTheFirstStop: Story = {
   play: async () => {
     await expect(screen.getByText('Walk to Les Tilleuls')).toBeVisible();
@@ -108,7 +102,7 @@ export const WalksToTheFirstStop: Story = {
 
 export const TellsTheDurationAndLengthOfEachWalk: Story = {
   play: async () => {
-    await expect(screen.getByText('3 min · 220 m')).toBeVisible();
+    await expect(screen.getByText('220 m').closest('p')).toHaveTextContent('220 m 3 min');
   }
 };
 
@@ -420,7 +414,7 @@ export const KeepsLongTitlesAboveWhereToBoard: Story = {
     const title = screen.getByText('Metro 21 towards Val-Fleuri, from Les Tilleuls');
     await waitFor(() =>
       expect(textBoxOf(title).bottom).toBeLessThanOrEqual(
-        title.closest('p')?.nextElementSibling?.getBoundingClientRect().top ?? 0
+        title.closest('.head')?.nextElementSibling?.getBoundingClientRect().top ?? 0
       )
     );
   }
@@ -441,12 +435,22 @@ const STOPPING: Directions = {
   routes: { transit: { ...FIRST, stop: { at: TO, after: 1, resumes: past(12) } } }
 };
 
-export const DrawsTheStopOnTheColourOfItsMark: Story = {
+export const DrawsTheStopAsGreySquare: Story = {
   args: { directions: STOPPING },
   play: async ({ canvasElement }) => {
     await waitFor(() =>
-      expect(getComputedStyle(canvasElement.querySelector('.stop .mark') ?? document.body).backgroundColor).toBe(
+      expect(getComputedStyle(canvasElement.querySelector('.pictogram.stop') ?? document.body, '::after').borderTopColor).toBe(
         'rgb(103, 107, 114)'
+      )
+    );
+  }
+};
+
+export const MarksTheArrivalInRed: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector('.arrival') ?? document.body, '::after').backgroundColor).toBe(
+        'rgb(217, 58, 47)'
       )
     );
   }

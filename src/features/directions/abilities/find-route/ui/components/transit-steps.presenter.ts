@@ -15,7 +15,6 @@ type StepWords = DurationWords &
     readonly closed: () => string;
     readonly walkTo: (place: string) => string;
     readonly transferTo: (place: string) => string;
-    readonly walked: (duration: string, distance: string) => string;
     readonly ride: (line: string, terminus: string, station: string) => string;
     readonly stops: (count: number, duration: string) => string;
     readonly alight: (station: string) => string;
@@ -31,7 +30,8 @@ type TransitStep =
   | {
       readonly kind: 'walk';
       readonly text: string;
-      readonly detail: string;
+      readonly distance: string;
+      readonly duration: string;
       readonly advice: string;
       readonly leg: number;
       readonly framed: boolean;
@@ -70,11 +70,13 @@ const SHORTEST_WALK = 30;
 
 const hourOf = (at: Date, { locale, timeZone }: Clock): string => clockText(at, locale, timeZone);
 
-const walkedText = ({ duration, distance }: Leg, { words, clock }: Reading): string => {
-  const minutes = duration === undefined ? '' : durationIn(Math.max(1, Math.round(duration / SECONDS_PER_MINUTE)), words);
-  const metres = distance === undefined ? '' : lengthText(distance, clock.locale);
-  return minutes === '' || metres === '' ? `${minutes}${metres}` : words.walked(minutes, metres);
-};
+const walkedOf = (
+  { duration, distance }: Leg,
+  { words, clock }: Reading
+): { readonly duration: string; readonly distance: string } => ({
+  duration: duration === undefined ? '' : durationIn(Math.max(1, Math.round(duration / SECONDS_PER_MINUTE)), words),
+  distance: distance === undefined ? '' : lengthText(distance, clock.locale)
+});
 
 const placeAfter = (index: number, { route, trip, words }: Reading): string => {
   const next = route.legs[index + 1]?.ride;
@@ -96,7 +98,7 @@ const walkStep = (leg: Leg, index: number, reading: Reading): readonly TransitSt
   const text =
     before !== undefined && after !== undefined ? words.transferTo(after.from) : words.walkTo(placeAfter(index, reading));
   const advice = entranceText(after, words.stations);
-  return [{ kind: 'walk', text, detail: walkedText(leg, reading), advice, leg: index, framed: reading.step === index }];
+  return [{ kind: 'walk', text, ...walkedOf(leg, reading), advice, leg: index, framed: reading.step === index }];
 };
 
 const ALERTS_SHOWN = 2;
@@ -167,4 +169,4 @@ const transitStepsOf = (directions: Directions, words: StepWords, clock: Clock):
   ];
 };
 
-export { type StepWords, transitStepsOf };
+export { type PassedStop, type StepWords, transitStepsOf };
