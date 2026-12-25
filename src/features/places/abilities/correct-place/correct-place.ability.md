@@ -116,13 +116,15 @@
   | monday 9:00-19:00; tuesday 9:00-19:00  | Mo,Tu 09:00-19:00              |
   | friday 19:00-2:00                      | Fr 19:00-02:00                 |
   | friday 19:00-2:00; saturday 19:00-3:00 | Fr 19:00-02:00, Sa 19:00-03:00 |
-  | friday 19:00-2:00; saturday 1:00-12:00 | Fr 19:00-02:00, Sa 01:00-12:00 |
+  | friday 19:00-2:00; saturday 2:00-12:00 | Fr 19:00-02:00, Sa 02:00-12:00 |
   | monday 22:00-0:00                      | Mo 22:00-24:00                 |
   | monday 0:00-24:00                      | Mo 00:00-24:00                 |
   |                                        | refused as closed week         |
   | monday ?-19:00                         | refused as incomplete          |
   | monday 9:00-9:00                       | refused as incomplete          |
   | monday 9:00-14:00, 12:00-19:00         | refused as overlap             |
+  | friday 19:00-2:00; saturday 1:00-12:00 | refused as overlap of days     |
+  | sunday 19:00-2:00; monday 1:00-12:00   | refused as overlap of days     |
 - Then each line reads as kept
 
 ## Rule: Only what differs from the place is a correction

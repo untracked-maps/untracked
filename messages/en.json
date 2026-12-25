@@ -228,6 +228,7 @@
   "correct_hours_closed_week": "Give one opening day at least.",
   "correct_hours_incomplete": "A time is incomplete, or the opening and the closing are the same.",
   "correct_hours_overlap": "Two ranges of the same day overlap.",
+  "correct_hours_overlap_of_days": "The hours of two days in a row overlap.",
   "correct_limited": "Partial",
   "correct_misplaced": "Is the place at the wrong spot on the map?",
   "correct_misplaced_link": "Report it",
