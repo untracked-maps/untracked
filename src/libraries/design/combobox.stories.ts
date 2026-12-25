@@ -378,6 +378,20 @@ export const TheClearButtonGivesTheFocusBackToTheField: Story = {
   }
 };
 
+export const NoLineIsDrawnUnderTheFieldWithNothingToShow: Story = {
+  play: ({ canvasElement }) => {
+    expect(canvasElement.querySelector('.results')?.getBoundingClientRect().height).toBe(0);
+  }
+};
+
+export const TheStatusAnnouncedStaysInsideThePanelThatScrolls: Story = {
+  args: { statusOf: toldWhileOpen('3 fruits') },
+  play: async ({ canvasElement }) => {
+    await typed();
+    expect(canvasElement.querySelector<HTMLElement>('.announced')?.offsetParent).toHaveClass('results');
+  }
+};
+
 export const TheStatusTellsWhatItsParentSaysWhileOpen: Story = {
   args: { options: of([]), statusOf: toldWhileOpen('Nothing found') },
   play: async () => {

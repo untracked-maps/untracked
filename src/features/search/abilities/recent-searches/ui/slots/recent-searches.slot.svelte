@@ -47,12 +47,14 @@
     gap: var(--space-3);
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-2) var(--space-4) var(--space-1) var(--control-size);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--control-size);
+    line-height: 1.4;
   }
 
   h2 {
     margin: 0;
     font-size: var(--font-size-body);
+    font-weight: var(--font-weight-strong);
   }
 
   ul {
@@ -73,8 +75,9 @@
   }
 
   .clear {
-    min-block-size: 1.5rem;
-    font-weight: var(--font-weight-strong);
+    padding-block: var(--space-1);
+    font: inherit;
+    font-weight: var(--font-weight-medium);
     color: var(--accent);
   }
 </style>

@@ -5,56 +5,45 @@
 
   type Props = {
     readonly editor: string;
-    readonly look: 'round' | 'line';
     readonly open?: Observable<boolean>;
     readonly ready?: boolean;
   };
 
-  const { editor, look, open = of(false), ready = true }: Props = $props();
+  const { editor, open = of(false), ready = true }: Props = $props();
 </script>
 
-{#if look === 'round'}
-  <button
-    type="button"
-    class="round"
-    aria-label={m.customise_categories_open()}
-    aria-haspopup="dialog"
-    aria-expanded={$open}
-    commandfor={editor}
-    command="show-modal"
-    disabled={!ready}
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  </button>
-{:else}
-  <button type="button" class="line" aria-haspopup="dialog" commandfor={editor} command="show-modal" disabled={!ready}>
-    {m.customise_categories_open()}
-  </button>
-{/if}
+<button
+  type="button"
+  aria-label={m.customise_categories_open()}
+  aria-haspopup="dialog"
+  aria-expanded={$open}
+  commandfor={editor}
+  command="show-modal"
+  disabled={!ready}
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+</button>
 
 <style>
   button {
-    padding: 0;
-    cursor: pointer;
-    border: 0;
-  }
-
-  .round {
     display: grid;
     flex: none;
     place-items: center;
     inline-size: 2rem;
     block-size: 2rem;
+    padding: 0;
     color: var(--accent);
     pointer-events: auto;
+    cursor: pointer;
     background: var(--surface);
+    border: 0;
     border-radius: 50%;
     box-shadow: var(--shadow-chip);
   }
 
-  .round[aria-expanded="true"] {
+  button[aria-expanded="true"] {
     color: var(--text-on-accent);
     background: var(--accent-strong);
   }
@@ -66,20 +55,5 @@
     stroke: currentcolor;
     stroke-width: 2.2;
     stroke-linecap: round;
-  }
-
-  .line {
-    display: block;
-    inline-size: 100%;
-    min-block-size: 3rem;
-    padding: 0 var(--space-4) 0 var(--control-size);
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
-    text-align: start;
-    background: none;
-  }
-
-  .line:focus-visible {
-    outline-offset: -3px;
   }
 </style>

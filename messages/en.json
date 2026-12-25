@@ -704,6 +704,7 @@
   "my_places_import_too_large": "This file is too large: export only “Saved” and “Maps (your places)”.",
   "my_places_import_unreadable": "This file could not be read. Choose the .zip archive Google sent.",
   "my_places_import_untick": ", tap “Deselect all”, then tick",
+  "my_places_import_yours": "Import your places from Google Maps",
   "my_places_less": "See less",
   "my_places_link_incomplete": "This list link is incomplete.",
   "my_places_list_deleted": "List “{list}” deleted",

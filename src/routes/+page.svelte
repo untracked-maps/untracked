@@ -251,6 +251,7 @@
   import { m } from '#i18n/messages';
   import type { Closable } from '#libraries/design/closable';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
+  import FootLinks from '#libraries/design/foot-links.svelte';
   import IconButton from '#libraries/design/icon-button.svelte';
   import InstallIcon from '#libraries/design/install-icon.svelte';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
@@ -2586,7 +2587,13 @@
           />
           <RecentSearches {recents} onChoose={chooseRecent(panel)} onClear={clearRecents(panel)} />
           <SearchExamples {examples} onChoose={panel.type} />
-          <CategoriesDoor editor={CATEGORIES_EDITOR} look="line" ready={browser} />
+          <FootLinks
+            links={[
+              { label: m.my_places_import_yours(), onclick: data.googleImport.ask },
+              { label: m.customise_categories_open(), opens: CATEGORIES_EDITOR }
+            ]}
+            ready={browser}
+          />
         {/snippet}
       </SearchPlaces>
     {/if}
@@ -2624,7 +2631,7 @@
           />
         {/snippet}
         {#snippet customise()}
-          <CategoriesDoor editor={CATEGORIES_EDITOR} look="round" open={categoriesEditorOpen} ready={browser} />
+          <CategoriesDoor editor={CATEGORIES_EDITOR} open={categoriesEditorOpen} ready={browser} />
         {/snippet}
       </KindSearch>
       <MyPlaces

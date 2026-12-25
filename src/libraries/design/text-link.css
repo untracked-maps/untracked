@@ -1,0 +1,11 @@
+.text-link {
+  padding: var(--space-1) 0;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+  color: var(--accent);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}

@@ -5,7 +5,7 @@ import CategoriesDoor from './categories-door.slot.svelte';
 
 const meta: Meta<typeof CategoriesDoor> = {
   component: CategoriesDoor,
-  args: { editor: 'categories-editor', look: 'round' }
+  args: { editor: 'categories-editor' }
 };
 
 export default meta;
@@ -22,76 +22,55 @@ const editorIn = (canvasElement: HTMLElement): HTMLDialogElement => {
   return dialog;
 };
 
-export const RoundIsNamedAfterWhatItOpens: Story = {
+export const IsNamedAfterWhatItOpens: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toBeVisible();
   }
 };
 
-export const RoundTellsItOpensDialog: Story = {
+export const TellsItOpensDialog: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toHaveAttribute('aria-haspopup', 'dialog');
   }
 };
 
-export const RoundTellsTheEditorIsClosed: Story = {
+export const TellsTheEditorIsClosed: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toHaveAttribute('aria-expanded', 'false');
   }
 };
 
-export const RoundTellsTheEditorIsOpen: Story = {
+export const TellsTheEditorIsOpen: Story = {
   args: { open: of(true) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toHaveAttribute('aria-expanded', 'true');
   }
 };
 
-export const RoundTurnsBlueWhileTheEditorIsOpen: Story = {
+export const TurnsBlueWhileTheEditorIsOpen: Story = {
   args: { open: of(true) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toHaveStyle({ backgroundColor: 'rgb(42, 91, 215)' });
   }
 };
 
-export const RoundIs32PixelsWide: Story = {
+export const Is32PixelsWide: Story = {
   play: ({ canvas }) => {
     expect(canvas.getByRole('button', { name: NAME }).getBoundingClientRect().width).toBe(32);
   }
 };
 
-export const RoundWaitsForThePageToBeReady: Story = {
+export const WaitsForThePageToBeReady: Story = {
   args: { ready: false },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: NAME })).toBeDisabled();
   }
 };
 
-const OPENS_THE_EDITOR: Story['play'] = async ({ canvas, canvasElement, userEvent }) => {
-  const editor = editorIn(canvasElement);
-  await userEvent.click(canvas.getByRole('button', { name: NAME }));
-  await waitFor(() => expect(editor.open).toBe(true));
-};
-
-export const RoundOpensTheEditorItNames: Story = {
-  play: OPENS_THE_EDITOR
-};
-
-export const LineReadsWhatItOpens: Story = {
-  args: { look: 'line' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button')).toHaveTextContent(NAME);
-  }
-};
-
-export const LineOpensTheEditorItNames: Story = {
-  args: { look: 'line' },
-  play: OPENS_THE_EDITOR
-};
-
-export const LineWaitsForThePageToBeReady: Story = {
-  args: { look: 'line', ready: false },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: NAME })).toBeDisabled();
+export const OpensTheEditorItNames: Story = {
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const editor = editorIn(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: NAME }));
+    await waitFor(() => expect(editor.open).toBe(true));
   }
 };

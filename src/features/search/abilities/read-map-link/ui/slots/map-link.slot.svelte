@@ -3,6 +3,7 @@
   import PinIcon from '#libraries/design/pin-icon.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { whenOnline } from '#libraries/network/when-online';
+  import '#libraries/design/panel-note.css';
   import '#libraries/design/tokens.css';
   import type { SharedLink } from '../../domain/linked-place';
 
@@ -33,14 +34,5 @@
     {/snippet}
   </SuggestionButton>
 {:else if $line?.kind === 'note'}
-  <p>{$line.text}</p>
+  <p class="panel-note">{$line.text}</p>
 {/if}
-
-<style>
-  p {
-    padding: var(--space-2) var(--space-4);
-    margin: 0;
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-</style>

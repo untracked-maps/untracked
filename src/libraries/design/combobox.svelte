@@ -19,6 +19,7 @@
   } from './combobox.presenter';
   import { fingerWatched } from './finger-used';
   import { fittedHint } from './fitted-hint';
+  import './panel-note.css';
   import SearchIcon from './search-icon.svelte';
   import { secondTouchDropped } from './second-touch';
   import './tokens.css';
@@ -80,7 +81,7 @@
 
   const note = $derived(noteOf($combobox.open));
 
-  const statusClass = $derived(isExpanded($combobox) ? 'announced' : undefined);
+  const statusClass = $derived(isExpanded($combobox) ? 'announced' : 'panel-note');
 
   const optionId = (index: number): string => optionIdOf(uid, index);
 
@@ -240,37 +241,39 @@
       </button>
     {/if}
   </span>
-  {#if $combobox.open && lead !== undefined}
-    <div class="lead" {@attach hostedIn}>
-      {@render lead({ settle, type, focusField })}
-    </div>
-  {/if}
-  {#if offersSuggestions($combobox.open) && suggestions !== undefined}
-    <div class="suggestions" {@attach hostedIn}>
-      {@render suggestions({ settle, type, focusField })}
-    </div>
-  {/if}
-  <div id="{uid}-options" role="listbox" aria-label={labels.options} hidden={!isExpanded($combobox)}>
-    {#each $combobox.options as listed, index (keyOf(listed))}
-      <div
-        id={optionId(index)}
-        role="option"
-        tabindex="-1"
-        aria-selected={index === $combobox.active}
-        onmousedown={pick(listed)}
-      >
-        {@render option(listed, index === $combobox.active)}
+  <div class="results">
+    {#if $combobox.open && lead !== undefined}
+      <div class="panel" {@attach hostedIn}>
+        {@render lead({ settle, type, focusField })}
       </div>
-    {/each}
-  </div>
-  <p role="status" class={statusClass}>
-    {#if status !== ''}
-      {status}
     {/if}
-  </p>
-  {#if note !== ''}
-    <p role="status">{note}</p>
-  {/if}
+    {#if offersSuggestions($combobox.open) && suggestions !== undefined}
+      <div class="panel" {@attach hostedIn}>
+        {@render suggestions({ settle, type, focusField })}
+      </div>
+    {/if}
+    <div id="{uid}-options" role="listbox" aria-label={labels.options} hidden={!isExpanded($combobox)}>
+      {#each $combobox.options as listed, index (keyOf(listed))}
+        <div
+          id={optionId(index)}
+          role="option"
+          tabindex="-1"
+          aria-selected={index === $combobox.active}
+          onmousedown={pick(listed)}
+        >
+          {@render option(listed, index === $combobox.active)}
+        </div>
+      {/each}
+    </div>
+    <p role="status" class={statusClass}>
+      {#if status !== ''}
+        {status}
+      {/if}
+    </p>
+    {#if note !== ''}
+      <p role="status" class="panel-note">{note}</p>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -291,6 +294,7 @@
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
+    margin: 0;
     overflow: hidden;
     white-space: nowrap;
     clip-path: inset(50%);
@@ -350,34 +354,25 @@
     opacity: 1;
   }
 
-  .lead,
-  .suggestions,
-  [role="listbox"] {
+  .results {
+    position: relative;
     max-block-size: 60dvh;
-    padding-block: var(--space-1) var(--space-2);
+    padding-block: 0.375rem var(--space-2);
     overflow-y: auto;
     overscroll-behavior: contain;
     border-block-start: 1px solid var(--line);
   }
 
-  .lead:not(:has(> :global(*))),
-  .suggestions:not(:has(> :global(*))) {
-    display: none;
+  .results:not(:has(> .panel > :global(*), > [role="listbox"]:not([hidden]), > p:not(.announced):not(:empty))) {
+    padding: 0;
+    border: 0;
   }
 
   [role="listbox"][hidden] {
     display: none;
   }
 
-  p {
-    padding: var(--space-3) var(--space-4) var(--space-3) var(--control-size);
-    margin: 0;
-    color: var(--text-muted);
-    border-block-start: 1px solid var(--line);
-  }
-
   p:empty {
     padding: 0;
-    border: 0;
   }
 </style>
