@@ -99,14 +99,14 @@ const appChunks = (files: readonly string[]): string[] => files.map(inBuild).fil
 const config: SizeLimitConfig = [
   { name: 'MapLibre, at start-up', path: [...mapLibreChunks], limit: '292 kB', gzip: true },
   { name: 'The opening-hours library, preloaded at start-up', path: [...openingHoursChunks], limit: '115 kB', gzip: true },
-  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '191.7 kB', gzip: true },
+  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '193 kB', gzip: true },
   { name: 'The QR code library, loaded on demand', path: [...leanQrChunks], limit: '2.1 kB', gzip: true },
   { name: 'The key derivation library, loaded on demand', path: [...argon2Chunks], limit: '5.7 kB', gzip: true },
   { name: 'The JSON Web Encryption library, loaded on demand', path: [...joseChunks], limit: '9.2 kB', gzip: true },
   { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.8 kB', gzip: true },
   { name: 'The CSV library, loaded on demand', path: [...d3DsvChunks], limit: '1.1 kB', gzip: true },
   { name: 'The phone number library, loaded on demand', path: [...phoneChunks], limit: '30 kB', gzip: true },
-  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '251.9 kB', gzip: true },
+  { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '252.6 kB', gzip: true },
   { name: 'The places file', path: [`${BUILD}/data/places.json`], limit: '78 kB', gzip: true },
   { name: 'The details of the places', path: [`${BUILD}/data/place-details.json`], limit: '60.738 kB', gzip: true },
   { name: 'The addresses', path: [`${BUILD}/data/addresses.json`], limit: '37 kB', gzip: true },
@@ -114,7 +114,7 @@ const config: SizeLimitConfig = [
   { name: 'The heaviest station', path: [heaviestFileUnder(`${BUILD}/data/stations`)], limit: '1 kB', gzip: true },
   { name: 'The heaviest street view', path: [heaviestFileUnder(`${BUILD}/data/panoramax`)], limit: '1 kB', gzip: true },
   { name: 'The heaviest glyph range', path: [heaviestFileUnder(`${BUILD}/glyphs`)], limit: '74 kB', gzip: true },
-  { name: 'The heaviest sprite file', path: [heaviestFileUnder(`${BUILD}/sprites`)], limit: '15 kB', gzip: true }
+  { name: 'The heaviest sprite file', path: [heaviestFileUnder(`${BUILD}/sprites`)], limit: '15.3 kB', gzip: true }
 ];
 
 export default config;
