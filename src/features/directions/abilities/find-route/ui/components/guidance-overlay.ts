@@ -157,7 +157,7 @@ const guidanceOverlay =
   ({ follows, recentres, onDrift }: GuidanceInputs) =>
   (mapLibre: MapLibreMap): Observable<unknown> =>
     defer(() => {
-      const marker = new Marker({ element: arrowMark(), rotationAlignment: 'map', pitchAlignment: 'map' });
+      const marker = new Marker({ element: arrowMark(), rotationAlignment: 'map', pitchAlignment: 'viewport' });
       const glides = follows.pipe(glided, shareReplay({ bufferSize: 1, refCount: true }));
       return merge(
         movesOf(glides, recentres).pipe(

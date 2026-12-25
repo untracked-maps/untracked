@@ -10,4 +10,4 @@ const durationIn = (minutes: number, words: DurationWords): string =>
     ? words.minutes(minutes)
     : words.hours(Math.floor(minutes / MINUTES_PER_HOUR), String(minutes % MINUTES_PER_HOUR).padStart(2, '0'));
 
-export { type DurationWords, durationIn };
+export { type DurationWords, durationIn, MINUTES_PER_HOUR };

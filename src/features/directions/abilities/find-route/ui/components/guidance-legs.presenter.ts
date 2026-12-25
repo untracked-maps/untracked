@@ -35,6 +35,7 @@ type LegPanel = {
   readonly figure: string;
   readonly detail?: string;
   readonly badge?: Badge;
+  readonly round?: boolean;
   readonly alert?: AlertLine;
   readonly stops?: readonly string[];
 };
@@ -102,15 +103,15 @@ const legPanelOf = (manoeuvre: Legged, figure: string, words: LegWords, clock: C
     return { figure };
   }
   const { ride } = manoeuvre;
-  const badge = badgeOf(ride, words);
+  const line = { badge: badgeOf(ride, words), round: ride.line.kind === 'subway' };
   if (manoeuvre.sign === 'alight') {
-    return { figure: stopsText(ride, words), detail: alightDetail(ride, words, clock), badge };
+    return { figure: stopsText(ride, words), detail: alightDetail(ride, words, clock), ...line };
   }
   const [alert] = alertLinesOf(ride, words.alerts, clock);
   return {
     figure: clockText(ride.departure, clock.locale, clock.timeZone),
     detail: boardDetail(ride, words, clock),
-    badge,
+    ...line,
     stops: passedOf(ride, words),
     ...(alert === undefined ? {} : { alert })
   };

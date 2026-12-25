@@ -6,9 +6,10 @@
   type Props = {
     readonly sign: Sign;
     readonly badge?: Badge | undefined;
+    readonly round?: boolean | undefined;
   };
 
-  const { sign, badge }: Props = $props();
+  const { sign, badge, round = false }: Props = $props();
 
   const ANGLES: Readonly<Record<Sign, number>> = {
     depart: 0,
@@ -39,7 +40,7 @@
 </script>
 
 {#if badge !== undefined}
-  <span class="sign line" aria-hidden="true" {@attach painted(badge)}>{badge.text}</span>
+  <span class={['line', { round }]} aria-hidden="true" {@attach painted(badge)}>{badge.text}</span>
 {:else if sign === 'walk' || sign === 'stay'}
   <span class="sign walk"><ModePictogram mode="walk" /></span>
 {:else if sign === 'take' || sign === 'drop'}
@@ -60,19 +61,28 @@
     flex: none;
     inline-size: 3.375rem;
     block-size: 3.375rem;
+    margin: 3px;
   }
 
   .line {
     display: grid;
+    flex: none;
     place-items: center;
-    inline-size: auto;
-    min-inline-size: 3.375rem;
-    block-size: 2.25rem;
-    padding-inline: var(--space-2);
-    font-size: 1.125rem;
+    min-inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding-inline: 0.4375rem;
+    margin-inline: 0.5rem;
+    font-size: 1.0625rem;
     font-weight: 700;
+    line-height: 1;
     white-space: nowrap;
-    border-radius: 999px;
+    border-radius: 0.4375rem;
+  }
+
+  .round {
+    inline-size: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
   }
 
   .walk {
@@ -81,8 +91,9 @@
   }
 
   .walk :global(.pictogram) {
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: 3.375rem;
+    block-size: 3.375rem;
+    stroke-width: 3;
   }
 
   .arrow {

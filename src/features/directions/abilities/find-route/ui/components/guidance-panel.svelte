@@ -21,11 +21,18 @@
   const { view, closings, onFinish, onPass, onReroute, voice, onVoice }: Props = $props();
 </script>
 
-<section class="panel" aria-label={m.guidance_label()} data-guiding {@attach closedWhenAsked(closings, onFinish)}>
+<section
+  class={['panel', { arrived: view.arrived }]}
+  aria-label={m.guidance_label()}
+  data-guiding
+  {@attach closedWhenAsked(closings, onFinish)}
+>
   <div class="now">
-    <GuidanceSign sign={view.panel.sign} badge={view.panel.badge} />
+    <GuidanceSign sign={view.panel.sign} badge={view.panel.badge} round={view.panel.round} />
     <p aria-live="polite">
-      <strong class="distance">{view.panel.distance}</strong>
+      {#if view.panel.distance !== ''}
+        <strong class="distance">{view.panel.distance}</strong>
+      {/if}
       <span class="instruction">{view.panel.instruction}</span>
       {#if view.panel.detail !== undefined}
         <span class="detail">{view.panel.detail}</span>
@@ -55,6 +62,9 @@
 
 <style>
   .panel {
+    --edge-left: max(var(--edge), env(safe-area-inset-left));
+    --edge-right: max(var(--edge), env(safe-area-inset-right));
+
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: 35rem;
@@ -63,14 +73,18 @@
     pointer-events: auto;
     background: rgb(31 32 35);
     border-radius: 1.5rem;
-    box-shadow: var(--shadow-float);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+  }
+
+  .arrived {
+    background: rgb(30 122 62);
   }
 
   .now {
     display: flex;
-    gap: var(--space-3);
+    gap: 0.875rem;
     align-items: center;
-    padding: var(--space-3) var(--space-4);
+    padding: 1.125rem 1.25rem 1.125rem 0.875rem;
   }
 
   p {
@@ -80,22 +94,36 @@
   .now p {
     display: grid;
     flex: 1;
+    gap: 3px;
+    min-inline-size: 0;
   }
 
   .distance {
     font-size: 2.5rem;
-    line-height: 1.05;
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
-  .instruction {
+  .instruction,
+  .arrived .distance {
     font-size: 1.3125rem;
+    font-weight: var(--font-weight-strong);
     line-height: var(--line-height-tight);
+    letter-spacing: normal;
   }
 
   .detail,
   .alert {
-    font-size: 1rem;
-    color: rgb(214 216 221);
+    font-size: var(--font-size-body);
+    color: rgb(255 255 255 / 78%);
+  }
+
+  .arrived .instruction {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    color: rgb(255 255 255 / 90%);
   }
 
   .alert {
@@ -104,21 +132,46 @@
   }
 
   .next {
-    padding: var(--space-2) var(--space-4);
+    padding: 0.6875rem 1.25rem 0.75rem;
     overflow: hidden;
     text-overflow: ellipsis;
     font-size: 1rem;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.25;
     white-space: nowrap;
     background: rgb(43 45 49);
   }
 
   .then {
-    font-weight: 700;
+    margin-inline-end: 0.25rem;
+    font-weight: var(--font-weight-medium);
+    color: rgb(255 255 255 / 66%);
+  }
+
+  @media (width <= 699px) and (orientation: portrait), (width <= 559px) {
+    .panel {
+      inline-size: calc(
+        100% +
+        var(--edge-left) +
+        var(--edge-right) -
+        max(0.5rem, env(safe-area-inset-left)) -
+        max(0.5rem, env(safe-area-inset-right))
+      );
+      margin-block-start: calc(max(0.5rem, env(safe-area-inset-top)) - max(var(--edge-top), env(safe-area-inset-top)));
+      margin-inline-start: calc(max(0.5rem, env(safe-area-inset-left)) - var(--edge-left));
+    }
+  }
+
+  @media (width < 22.5rem) {
+    .now {
+      gap: 0.375rem;
+      padding-inline: 0.5rem 0.75rem;
+    }
   }
 
   @media (height < 27rem) {
     .panel {
-      --lowered-bar: calc(5rem + max(var(--space-4), env(safe-area-inset-bottom)));
+      --lowered-bar: calc(5rem + env(safe-area-inset-bottom));
 
       max-block-size: calc(100dvh - max(var(--edge), env(safe-area-inset-top)) - var(--lowered-bar) - var(--space-2));
       overflow-y: auto;
@@ -132,13 +185,13 @@
       font-size: 1.5rem;
     }
 
-    .instruction {
+    .instruction,
+    .arrived .distance {
       font-size: var(--font-size-lead);
     }
 
-    .detail,
-    .alert {
-      font-size: var(--font-size-body);
+    .next {
+      padding-block: var(--space-2);
     }
   }
 </style>

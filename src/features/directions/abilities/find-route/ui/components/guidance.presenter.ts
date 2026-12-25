@@ -6,6 +6,7 @@ import { type Manoeuvre, manoeuvresOf } from '../../domain/manoeuvres';
 import type { Rerouting } from '../../domain/rerouting';
 import type { Coordinates, Trip } from '../../domain/trip';
 import { lengthText, nameOf } from './directions.presenter';
+import { durationFigureOf, type Figure, figureOf } from './guidance-figures.presenter';
 import { headingAt } from './guidance-heading.presenter';
 import { isLegged, type LegPanel, type LegWords, legInstructionOf, legPanelOf } from './guidance-legs.presenter';
 import { clockText } from './trip-time.presenter';
@@ -35,6 +36,7 @@ type Progress = 'done' | 'current' | 'coming';
 
 type Line = {
   readonly instruction: string;
+  readonly detail?: string;
   readonly distance: string;
   readonly progress: Progress;
   readonly stops?: readonly string[];
@@ -57,8 +59,8 @@ type GuidanceView = {
   readonly steps: readonly Line[];
   readonly follow: Follow;
   readonly arrival: string;
-  readonly duration: string;
-  readonly distance: string;
+  readonly duration: Figure;
+  readonly distance: Figure;
 };
 
 const NOW_UNDER_METRES = 30;
@@ -98,12 +100,12 @@ const lineOf =
   (words: GuidanceWords, clock: Clock, current: number) =>
   (manoeuvre: Worded, index: number): Line => {
     const length = manoeuvre.metres === 0 ? '' : lengthText(manoeuvre.metres, clock.locale);
-    const { figure, stops } = figuredOf(manoeuvre, length, words, clock);
+    const { figure, ...beside } = figuredOf(manoeuvre, length, words, clock);
     return {
       instruction: manoeuvre.instruction,
       distance: figure,
       progress: progressOf(index, current),
-      ...(stops === undefined ? {} : { stops })
+      ...beside
     };
   };
 
@@ -165,8 +167,8 @@ const viewOf = (guided: Guided, words: GuidanceWords, clock: Clock): GuidanceVie
     steps: manoeuvres.map(lineOf(words, clock, current)),
     follow: { at: off ?? (arrived ? shown.at : shown.from), heading: headingAt(manoeuvres, shown), zoom: ZOOMS[mode] },
     arrival: clockText(arrival, clock.locale, clock.timeZone),
-    duration: durationIn(minutesOf(route), words),
-    distance: lengthText(route.distance, clock.locale)
+    duration: durationFigureOf(minutesOf(route), words),
+    distance: figureOf(lengthText(route.distance, clock.locale))
   };
 };
 
@@ -175,4 +177,14 @@ const guidanceViewOf = (directions: Directions, words: GuidanceWords, clock: Clo
     ? viewOf({ ...directions.guidance, trip: directions.trip, mode: directions.mode }, words, clock)
     : undefined;
 
-export { type Follow, type GuidanceView, type GuidanceWords, guidanceViewOf, NOW_UNDER_METRES, type Sign, shownOf, wordedOf };
+export {
+  type Follow,
+  type GuidanceView,
+  type GuidanceWords,
+  guidanceViewOf,
+  type Line,
+  NOW_UNDER_METRES,
+  type Sign,
+  shownOf,
+  wordedOf
+};
