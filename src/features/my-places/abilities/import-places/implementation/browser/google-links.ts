@@ -26,7 +26,8 @@ const isGoogle = ({ hostname }: URL): boolean => GOOGLE_HOST.test(hostname);
 
 const searchedIn = (url: URL): string | undefined => {
   const path = SEARCH_PATH.exec(url.pathname)?.groups?.['searched'];
-  return path === undefined ? (url.searchParams.get('q') ?? undefined) : decodeURIComponent(path.replaceAll('+', ' '));
+  const query = path === undefined ? url.searchParams : new URLSearchParams(`q=${path.replaceAll('&', '%26')}`);
+  return query.get('q') ?? undefined;
 };
 
 const linkedOf = (searched: string): Linked => {

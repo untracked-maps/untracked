@@ -34,6 +34,14 @@ describe('reading the links of a Google Maps export', () => {
     expect(linked(`${SEARCH}Les+Baux%2C+Provence`)).toStrictEqual({ searched: 'Les Baux, Provence' });
   });
 
+  it('reads the text of a link whose percent sign is not encoded', () => {
+    expect(linked(`${SEARCH}Dock%2C+100%`)).toStrictEqual({ searched: 'Dock, 100%' });
+  });
+
+  it('reads the text a link searches after an ampersand', () => {
+    expect(linked(`${SEARCH}Bricks+&+Co`)).toStrictEqual({ searched: 'Bricks & Co' });
+  });
+
   it('reads the text of a query', () => {
     expect(linked(`${QUERY}23+Rue+de+Lyon`)).toStrictEqual({ searched: '23 Rue de Lyon' });
   });
