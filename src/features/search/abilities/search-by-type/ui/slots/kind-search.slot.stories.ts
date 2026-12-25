@@ -500,50 +500,28 @@ export const ScrollWithTheSheetRatherThanOnTheirOwn: Story = {
   }
 };
 
-const MIXED: KindSearch = {
+const POST_OFFICES: KindSearch = {
   status: 'found',
-  category: 'cafes',
-  places: [
-    { ...GARCIA, id: 'boulangerie-garcia', name: 'Boulangerie Garcia', kind: 'bakery' },
-    { ...GARCIA, id: 'pharmacie-garcia', name: 'Pharmacie Garcia', kind: 'pharmacy' },
-    { ...GARCIA, id: 'ecole-garcia', name: 'École Garcia', kind: 'school' }
-  ],
+  category: 'post-offices',
+  places: [{ ...GARCIA, id: 'poste-garcia', name: 'Poste Garcia', kind: 'post-office' }],
   framed: true
 };
 
-const BAKERY_BUTTON = /^Boulangerie Garcia/u;
+const dotOf = (name: RegExp): Element => screen.getByRole('button', { name }).querySelector('.dot') ?? document.body;
 
-const PHARMACY_BUTTON = /^Pharmacie Garcia/u;
-
-const SCHOOL_BUTTON = /^École Garcia/u;
-
-const dotOf = (name: RegExp): Element => screen.getByRole('button', { name }).querySelector('[data-kind]') ?? document.body;
+const POST_OFFICE_BUTTON = /^Poste Garcia/u;
 
 export const DotOfPlaceIsHiddenFromAssistiveTechnologies: Story = {
-  args: { search: of(MIXED) },
+  args: { search: of(POST_OFFICES) },
   play: async () => {
-    await expect(dotOf(BAKERY_BUTTON)).toHaveAttribute('aria-hidden', 'true');
+    await expect(dotOf(POST_OFFICE_BUTTON)).toHaveAttribute('aria-hidden', 'true');
   }
 };
 
-export const DotOfBakeryTakesTheColourOfFood: Story = {
-  args: { search: of(MIXED) },
+export const DotOfPlaceTakesTheColourOfTheCategoryListed: Story = {
+  args: { search: of(POST_OFFICES) },
   play: () => {
-    expect(getComputedStyle(dotOf(BAKERY_BUTTON)).backgroundColor).toBe('rgb(232, 116, 47)');
-  }
-};
-
-export const DotOfPharmacyTakesTheColourOfHealth: Story = {
-  args: { search: of(MIXED) },
-  play: () => {
-    expect(getComputedStyle(dotOf(PHARMACY_BUTTON)).backgroundColor).toBe('rgb(216, 74, 69)');
-  }
-};
-
-export const DotOfKindOfNoFamilyIsGrey: Story = {
-  args: { search: of(MIXED) },
-  play: () => {
-    expect(getComputedStyle(dotOf(SCHOOL_BUTTON)).backgroundColor).toBe('rgb(107, 113, 120)');
+    expect(getComputedStyle(dotOf(POST_OFFICE_BUTTON)).backgroundColor).toBe('rgb(199, 151, 43)');
   }
 };
 
