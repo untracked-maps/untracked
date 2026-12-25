@@ -1,3 +1,9 @@
+## [1.108.32](https://github.com/untracked-maps/untracked/compare/v1.108.31...v1.108.32) (2026-12-25)
+
+### Bug Fixes
+
+* keep the guidance whole on a phone held sideways ([#677](https://github.com/untracked-maps/untracked/issues/677)) ([e28e7f7](https://github.com/untracked-maps/untracked/commit/e28e7f74f38ff5e01d2c019ffd31c06430e793b6)), closes [#660](https://github.com/untracked-maps/untracked/issues/660) [#661](https://github.com/untracked-maps/untracked/issues/661)
+
 ## [1.108.31](https://github.com/untracked-maps/untracked/compare/v1.108.30...v1.108.31) (2026-12-25)
 
 ### Bug Fixes
