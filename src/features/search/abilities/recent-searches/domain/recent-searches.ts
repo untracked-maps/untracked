@@ -17,7 +17,10 @@ import {
 } from 'rxjs';
 import type { Found } from '../../../domain/found';
 
-type RecentPlace = Pick<Found, 'id' | 'name' | 'kind' | 'address' | 'coordinates'> & { readonly cuisine?: string };
+type RecentPlace = Pick<Found, 'id' | 'name' | 'kind' | 'address' | 'coordinates'> & {
+  readonly cuisine?: string;
+  readonly metro?: true;
+};
 
 type RecentPlaces = readonly RecentPlace[];
 
@@ -45,11 +48,20 @@ type Change = (kept: Kept) => Kept;
 
 const MOST_RECENT = 8;
 
-const recentOf = ({ id, name, kind, cuisine, address, coordinates: { longitude, latitude } }: RecentPlace): RecentPlace => ({
+const recentOf = ({
+  id,
+  name,
+  kind,
+  cuisine,
+  metro,
+  address,
+  coordinates: { longitude, latitude }
+}: RecentPlace): RecentPlace => ({
   id,
   name,
   kind,
   ...(cuisine === undefined ? {} : { cuisine }),
+  ...(metro === undefined ? {} : { metro }),
   address,
   coordinates: { longitude, latitude }
 });

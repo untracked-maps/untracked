@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_CHOICES, dayAndHourOf, HOUR_CHOICES, hourChoiceAt, laterOf, type WallClock, whenOf } from './moments';
+import { DAY_CHOICES, dayAndHourOf, hourChoicesWith, laterOf, type WallClock, whenOf } from './moments';
+
+const HALF_HOURS = hourChoicesWith(undefined);
 
 const MORNING: WallClock = { weekday: 1, minutes: 600 };
 
@@ -57,27 +59,37 @@ describe('the choices of a moment', () => {
   });
 
   it('offer forty-four half hours', () => {
-    expect(HOUR_CHOICES).toHaveLength(44);
+    expect(HALF_HOURS).toHaveLength(44);
   });
 
   it('start at six', () => {
-    expect(HOUR_CHOICES[0]).toBe(360);
+    expect(HALF_HOURS[0]).toBe(360);
   });
 
   it('end at half past three in the night', () => {
-    expect(HOUR_CHOICES.at(-1)).toBe(210);
-  });
-
-  it('give the hour of their rank', () => {
-    expect(hourChoiceAt(31)).toBe(1290);
-  });
-
-  it('give the hours of the night after midnight', () => {
-    expect(hourChoiceAt(37)).toBe(30);
+    expect(HALF_HOURS.at(-1)).toBe(210);
   });
 
   it('go from half past eleven to midnight', () => {
-    expect(HOUR_CHOICES.slice(35, 37)).toEqual([1410, 0]);
+    expect(HALF_HOURS.slice(35, 37)).toEqual([1410, 0]);
+  });
+});
+
+describe('the choices of an hour', () => {
+  it('hold a half hour only once', () => {
+    expect(hourChoicesWith(1290)).toEqual(HALF_HOURS);
+  });
+
+  it('put an hour between two half hours at its place', () => {
+    expect(hourChoicesWith(1275).slice(30, 33)).toEqual([1260, 1275, 1290]);
+  });
+
+  it('put an hour of the night after midnight', () => {
+    expect(hourChoicesWith(15).slice(36, 39)).toEqual([0, 15, 30]);
+  });
+
+  it('end with an hour later than the last half hour', () => {
+    expect(hourChoicesWith(300).at(-1)).toBe(300);
   });
 });
 

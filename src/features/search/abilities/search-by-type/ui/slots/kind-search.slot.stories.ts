@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
+import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
@@ -500,50 +501,28 @@ export const ScrollWithTheSheetRatherThanOnTheirOwn: Story = {
   }
 };
 
-const MIXED: KindSearch = {
+const POST_OFFICES: KindSearch = {
   status: 'found',
-  category: 'cafes',
-  places: [
-    { ...GARCIA, id: 'boulangerie-garcia', name: 'Boulangerie Garcia', kind: 'bakery' },
-    { ...GARCIA, id: 'pharmacie-garcia', name: 'Pharmacie Garcia', kind: 'pharmacy' },
-    { ...GARCIA, id: 'ecole-garcia', name: 'École Garcia', kind: 'school' }
-  ],
+  category: 'post-offices',
+  places: [{ ...GARCIA, id: 'poste-garcia', name: 'Poste Garcia', kind: 'post-office' }],
   framed: true
 };
 
-const BAKERY_BUTTON = /^Boulangerie Garcia/u;
+const dotOf = (name: RegExp): Element => screen.getByRole('button', { name }).querySelector('.dot') ?? document.body;
 
-const PHARMACY_BUTTON = /^Pharmacie Garcia/u;
-
-const SCHOOL_BUTTON = /^École Garcia/u;
-
-const dotOf = (name: RegExp): Element => screen.getByRole('button', { name }).querySelector('[data-kind]') ?? document.body;
+const POST_OFFICE_BUTTON = /^Poste Garcia/u;
 
 export const DotOfPlaceIsHiddenFromAssistiveTechnologies: Story = {
-  args: { search: of(MIXED) },
+  args: { search: of(POST_OFFICES) },
   play: async () => {
-    await expect(dotOf(BAKERY_BUTTON)).toHaveAttribute('aria-hidden', 'true');
+    await expect(dotOf(POST_OFFICE_BUTTON)).toHaveAttribute('aria-hidden', 'true');
   }
 };
 
-export const DotOfBakeryTakesTheColourOfFood: Story = {
-  args: { search: of(MIXED) },
+export const DotOfPlaceTakesTheColourOfTheCategoryListed: Story = {
+  args: { search: of(POST_OFFICES) },
   play: () => {
-    expect(getComputedStyle(dotOf(BAKERY_BUTTON)).backgroundColor).toBe('rgb(232, 116, 47)');
-  }
-};
-
-export const DotOfPharmacyTakesTheColourOfHealth: Story = {
-  args: { search: of(MIXED) },
-  play: () => {
-    expect(getComputedStyle(dotOf(PHARMACY_BUTTON)).backgroundColor).toBe('rgb(216, 74, 69)');
-  }
-};
-
-export const DotOfKindOfNoFamilyIsGrey: Story = {
-  args: { search: of(MIXED) },
-  play: () => {
-    expect(getComputedStyle(dotOf(SCHOOL_BUTTON)).backgroundColor).toBe('rgb(107, 113, 120)');
+    expect(getComputedStyle(dotOf(POST_OFFICE_BUTTON)).backgroundColor).toBe('rgb(199, 151, 43)');
   }
 };
 
@@ -719,7 +698,7 @@ export const FiltersRemoveTheMomentByItsCross: Story = {
 const optionsOf = (select: HTMLElement): readonly string[] =>
   [...select.querySelectorAll('option')].map(({ textContent }) => textContent.trim());
 
-const SHOW_UNKNOWN_HOURS = /^Show the 1 places with unknown hours/u;
+const SHOW_UNKNOWN_HOURS = /^Show the place with unknown hours/u;
 
 const openMenu = async (label = 'Open at…'): Promise<HTMLElement> => {
   await userEvent.click(within(await filtersRow()).getByRole('button', { name: label }));
@@ -825,6 +804,64 @@ export const MomentsKeepTheWholeDayOnTheDayChosen: Story = {
     await openMenu('Today');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Day' }), 'Thursday');
     expect(otherDay).toEqual([{ day: 3 }]);
+  }
+};
+
+export const FiltersShowTheWholeDayChosenAsActive: Story = {
+  args: { search: of(OPEN_TODAY), clock: MONDAY_MORNING },
+  play: async () => {
+    await expect(within(await filtersRow()).getByRole('button', { name: 'Today' })).toHaveClass('on');
+  }
+};
+
+const OPEN_AT_A_QUARTER_PAST: KindSearch = {
+  ...OPEN_TONIGHT,
+  filters: {
+    when: { kind: 'at', daysAhead: 0, minutes: 1275 },
+    active: [],
+    apartShown: false,
+    offered: [],
+    matching: 1,
+    apart: [],
+    apartCount: 0
+  }
+};
+
+export const MomentsShowAnHourTypedBetweenTwoHalfHours: Story = {
+  args: { search: of(OPEN_AT_A_QUARTER_PAST), clock: MONDAY_MORNING },
+  play: async () => {
+    await openMenu('Tonight 21:15');
+    await expect(screen.getByRole('combobox', { name: 'Time' })).toHaveDisplayValue('21:15');
+  }
+};
+
+const laterHour: unknown[] = [];
+
+export const MomentsChooseTheHourAfterTheOneTyped: Story = {
+  args: { search: of(OPEN_AT_A_QUARTER_PAST), ...filtersRecordedIn(laterHour) },
+  play: async () => {
+    await openMenu('Tonight 21:15');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time' }), '21:30');
+    expect(laterHour).toEqual([{ day: 0, minutes: 1290 }]);
+  }
+};
+
+export const MomentsShareTheMenuEquallyBetweenTheDayAndTheHourOnTheNarrowestPhone: Story = {
+  args: { search: of(TERRACE_OFFERED), clock: MONDAY_MORNING },
+  globals: { viewport: { value: 'narrowestPhone' } },
+  beforeEach: () => {
+    const locale = getLocale;
+    overwriteGetLocale(() => 'fr');
+    return (): void => {
+      overwriteGetLocale(locale);
+    };
+  },
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Ouvert à…' }));
+    const menu = await screen.findByRole('dialog', { name: 'Choisir un moment' });
+    expect(within(menu).getByRole('combobox', { name: 'Heure' }).offsetWidth).toBe(
+      within(menu).getByRole('combobox', { name: 'Jour' }).offsetWidth
+    );
   }
 };
 
@@ -968,6 +1005,31 @@ export const ChipsLeaveRoomForWhatFollowsThem: Story = {
   }
 };
 
+const DOOR = createRawSnippet(() => ({
+  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 32px">More</button>'
+}));
+
+const middleOf = (element: Element): number => {
+  const { top, height } = element.getBoundingClientRect();
+  return top + height / 2;
+};
+
+export const WhatFollowsTheChipsIsInLineWithThemOnPhone: Story = {
+  args: { customise: DOOR },
+  globals: { viewport: { value: 'phone' } },
+  play: () => {
+    expect(middleOf(chip('More'))).toBe(middleOf(chip('Cafés')));
+  }
+};
+
+export const WhatFollowsTheChipsIsInLineWithTheFirstOnesOnLargeScreen: Story = {
+  args: { customise: DOOR },
+  globals: { viewport: { value: 'desktop' } },
+  play: () => {
+    expect(middleOf(chip('More'))).toBe(middleOf(chip('Cafés')));
+  }
+};
+
 export const ChipOfThePostOfficeWritesInDarkOnItsYellow: Story = {
   args: {
     search: of<KindSearch>({ status: 'found', category: 'post-offices', places: [GARCIA], framed: true }),
@@ -1033,7 +1095,8 @@ const meta: Meta<typeof KindSearchPanel> = {
     viewport: {
       options: {
         desktop: { name: 'Desktop', styles: { width: '1280px', height: '800px' } },
-        phone: { name: 'Phone', styles: { width: '390px', height: '844px' } }
+        phone: { name: 'Phone', styles: { width: '390px', height: '844px' } },
+        narrowestPhone: { name: 'Narrowest phone', styles: { width: '320px', height: '568px' } }
       }
     }
   },

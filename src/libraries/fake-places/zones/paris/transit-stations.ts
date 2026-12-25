@@ -9,10 +9,13 @@ const COUNTRY = 'FR';
 
 const UNKNOWN_FAME = 0;
 
-const placeOf = ({ id, name, postalCode, coordinates, 'ref:FR:STIF': reference }: TransitStation): FakePlace => ({
+const isMetro = (line: string): boolean => line.startsWith('metro-');
+
+const placeOf = ({ id, name, postalCode, coordinates, lines, 'ref:FR:STIF': reference }: TransitStation): FakePlace => ({
   id,
   name,
   kind: 'station',
+  ...(lines.every(isMetro) ? { station: 'subway' } : {}),
   address: { postalCode, addressLocality: CITY, addressCountry: COUNTRY },
   tags: { 'ref:FR:STIF': reference },
   coordinates,

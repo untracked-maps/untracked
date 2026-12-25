@@ -54,7 +54,7 @@ const hourOf = (minutes: number): string => {
   const minute = minutes % MINUTES_AN_HOUR;
   return minute === 0
     ? m.search_by_type_hour_at({ heure })
-    : m.search_by_type_hour_at_minute({ heure, minute: String(minute) });
+    : m.search_by_type_hour_at_minute({ heure, minute: String(minute).padStart(2, '0') });
 };
 
 const weekdayOf = (clock: WallClock, daysAhead: number): string => {
@@ -147,6 +147,13 @@ const apartNoteOf = ({ active, when }: Filters): string => {
   return others.length === 0 && when === undefined ? APART[only]() : m.search_by_type_apart_mixed();
 };
 
+const singleApartLabelOf = (shown: boolean, hoursOnly: boolean): (() => string) => {
+  if (shown) {
+    return hoursOnly ? m.search_by_type_hide_unknown_hours_one : m.search_by_type_hide_unknown_one;
+  }
+  return hoursOnly ? m.search_by_type_show_unknown_hours_one : m.search_by_type_show_unknown_one;
+};
+
 const apartLabelOf = (shown: boolean, hoursOnly: boolean): ((inputs: { readonly count: number }) => string) => {
   if (shown) {
     return hoursOnly ? m.search_by_type_hide_unknown_hours : m.search_by_type_hide_unknown;
@@ -156,9 +163,8 @@ const apartLabelOf = (shown: boolean, hoursOnly: boolean): ((inputs: { readonly 
 
 const apartButtonOf = (filters: Filters): ApartButton | undefined => {
   const { apartCount: count, apartShown, active } = filters;
-  return count === 0
-    ? undefined
-    : { label: apartLabelOf(apartShown, active.length === 0)({ count }), note: apartNoteOf(filters) };
+  const labelOf = count === 1 ? singleApartLabelOf : apartLabelOf;
+  return count === 0 ? undefined : { label: labelOf(apartShown, active.length === 0)({ count }), note: apartNoteOf(filters) };
 };
 
 export { apartButtonOf, CRITERIA, dayChoiceOf, filteredLineOf, filterNameOf, hourOf, momentLabelOf, whenTextOf };

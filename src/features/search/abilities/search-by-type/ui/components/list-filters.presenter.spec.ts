@@ -22,6 +22,10 @@ describe('the names of the filters', () => {
     expect(hourOf(750)).toBe('12:30');
   });
 
+  it('write the minutes in two digits', () => {
+    expect(hourOf(1265)).toBe('21:05');
+  });
+
   it('write an hour of the night', () => {
     expect(hourOf(90)).toBe('1:30');
   });
@@ -134,6 +138,17 @@ describe('the line under the title, with a moment', () => {
 
   it('say nothing of a list without filter', () => {
     expect(filteredLineOf(NONE, MONDAY)).toBeUndefined();
+  });
+});
+
+describe('the button of a single place set apart', () => {
+  it.each([
+    ['offers the place whose hours are unknown', false, [], 'Show the place with unknown hours'],
+    ['hides the place whose hours are unknown', true, [], 'Hide the place with unknown hours'],
+    ['offers the place without information', false, ['terrace'], 'Show the place without information'],
+    ['hides the place without information', true, ['terrace'], 'Hide the place without information']
+  ] as const)('%s', (_, apartShown, active, label) => {
+    expect(apartButtonOf({ ...NONE, active, apartCount: 1, apartShown })?.label).toBe(label);
   });
 });
 

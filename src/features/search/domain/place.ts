@@ -87,6 +87,7 @@ type Place = {
   readonly alternateName?: readonly string[];
   readonly kind: PlaceKind;
   readonly cuisine?: string;
+  readonly metro?: true;
   readonly address: PostalAddress;
   readonly coordinates: Coordinates;
   readonly fame: number;

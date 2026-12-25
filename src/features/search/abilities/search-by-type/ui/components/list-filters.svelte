@@ -5,14 +5,7 @@
   import { m } from '#i18n/messages';
   import type { Filters } from '../../domain/filtered-places';
   import type { TableFilter } from '../../domain/list-filters';
-  import {
-    DAY_CHOICES,
-    dayAndHourOf,
-    HOUR_CHOICES,
-    hourChoiceAt,
-    type MomentChoice,
-    type WallClock
-  } from '../../domain/moments';
+  import { DAY_CHOICES, dayAndHourOf, hourChoicesWith, type MomentChoice, type WallClock } from '../../domain/moments';
   import { dayChoiceOf, filterNameOf, hourOf, momentLabelOf } from './list-filters.presenter';
 
   type Props = {
@@ -37,9 +30,11 @@
 
   const chosen = $derived(dayAndHourOf(filters.when));
 
+  const hours = $derived(hourChoicesWith(chosen.minutes));
+
   const isNow = $derived(filters.when?.kind === 'now');
 
-  const isLater = $derived(filters.when?.kind === 'at');
+  const isLater = $derived(filters.when !== undefined && !isNow);
 
   const menuOf = (): HTMLElement | null => document.querySelector(`#${CSS.escape(menuId)}`);
 
@@ -69,10 +64,8 @@
   const dayChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void =>
     onMoment(atHour(event.currentTarget.selectedIndex, chosen.minutes));
 
-  const hourChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void => {
-    const rank = event.currentTarget.selectedIndex;
-    onMoment(atHour(chosen.day, rank === 0 ? undefined : hourChoiceAt(rank - 1)));
-  };
+  const hourChosen = (event: Event & { readonly currentTarget: HTMLSelectElement }): void =>
+    onMoment(atHour(chosen.day, hours[event.currentTarget.selectedIndex - 1]));
 
   const toggleNow = (): void => onMoment(isNow ? undefined : 'now');
 </script>
@@ -140,7 +133,7 @@
       <span>{m.search_by_type_hour()}</span>
       <select onchange={hourChosen}>
         <option selected={chosen.minutes === undefined}>{m.search_by_type_all_day()}</option>
-        {#each HOUR_CHOICES as minutes (minutes)}
+        {#each hours as minutes (minutes)}
           <option selected={minutes === chosen.minutes}>{hourOf(minutes)}</option>
         {/each}
       </select>
@@ -249,12 +242,13 @@
 
   .when {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
   }
 
   label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-1);
     font-size: var(--font-size-meta);
     color: var(--text-muted);

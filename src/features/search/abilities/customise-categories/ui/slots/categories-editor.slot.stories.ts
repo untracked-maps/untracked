@@ -116,6 +116,17 @@ export const NamesAnyCategoryOnceTheFieldIsLeft: Story = {
   }
 };
 
+export const WritesTheNameAgainInTheFieldLeftBlank: Story = {
+  play: async (context) => {
+    const editor = await opened(context);
+    const field = within(editor).getByRole('textbox', { name: 'Name of the category Restaurants' });
+    await context.userEvent.clear(field);
+    await context.userEvent.type(field, '   ');
+    await context.userEvent.tab();
+    await waitFor(() => expect(field).toHaveValue('Restaurants'));
+  }
+};
+
 export const MovesAnyCategoryUp: Story = {
   args: recording,
   play: async (context) => {

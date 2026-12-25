@@ -7,6 +7,7 @@ const ABBESSES: FakePlace = {
   id: 'station-abbesses',
   name: 'Abbesses',
   kind: 'station',
+  station: 'subway',
   address: { postalCode: '75018', addressLocality: 'Paris', addressCountry: 'FR' },
   tags: { 'ref:FR:STIF': '71432' },
   coordinates: { longitude: 2.337_95, latitude: 48.884_59 },
@@ -28,6 +29,11 @@ const famousReferences = (): readonly string[] => [
 describe('the transit stations of the fake Paris', () => {
   it('are stations of Paris, without a street, known by their reference at Île-de-France Mobilités', () => {
     expect(transitStations()[0]).toEqual(ABBESSES);
+  });
+
+  it('are stations of the metro when no other line stops there', () => {
+    const subwayOf = (id: string): string | undefined => transitStations().find((place) => place.id === id)?.station;
+    expect(['station-bastille', 'station-auber', 'station-invalides'].map(subwayOf)).toEqual(['subway', undefined, undefined]);
   });
 
   it('are as many as the connection zones of metro, RER and Transilien in Paris, the famous ones left out', () => {

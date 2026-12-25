@@ -85,6 +85,7 @@ type FakePlace = {
   readonly alternateName?: readonly string[];
   readonly kind: FakePlaceKind;
   readonly cuisine?: string;
+  readonly station?: 'subway';
   readonly address: FakePostalAddress;
   readonly phone?: string;
   readonly website?: string;

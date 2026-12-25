@@ -7,7 +7,7 @@ const bearsEveryWord: BearsEveryWord = (query: string) => {
   const words = queryWordsOf(query);
   return (place: Place): boolean => {
     const named = new Set(namesOf(place).flatMap(indexedWordsOf));
-    return words.every((word) => named.has(word));
+    return words.length > 0 && words.every((word) => named.has(word));
   };
 };
 

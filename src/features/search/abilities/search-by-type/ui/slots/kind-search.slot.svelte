@@ -27,7 +27,6 @@
   import type { MomentChoice, WallClock } from '../../domain/moments';
   import { placesShownOf } from '../../domain/places-found';
   import type { KindSearch } from '../../domain/search-by-type';
-  import KindDot from '../components/kind-dot.svelte';
   import {
     addableIn,
     categoryShownOf,
@@ -225,11 +224,7 @@
                     details={timetableOf($search, place) === undefined ? detailsOf(undefined)(place) : ''}
                   >
                     {#snippet icon()}
-                      {#if $search.category === 'named'}
-                        <CategoryDot category="named" />
-                      {:else}
-                        <KindDot kind={place.kind} />
-                      {/if}
+                      <CategoryDot category={$search.category} />
                     {/snippet}
                     {#snippet more()}
                       {#if timetableOf($search, place) === undefined}
@@ -273,7 +268,6 @@
   .more {
     display: flex;
     flex: none;
-    margin-block-start: var(--space-1);
   }
 
   .add {
@@ -419,6 +413,10 @@
     .kinds {
       padding: var(--space-1) 0;
       margin: 0;
+    }
+
+    .more {
+      margin-block-start: var(--space-1);
     }
   }
 
