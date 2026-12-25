@@ -98,7 +98,9 @@
           </li>
         {/if}
         <li>
-          <a class="item" href="https://www.openstreetmap.org/fixthemap" rel="external"><span>{m.about_report()}</span></a>
+          <a class="item" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener"
+            ><span>{m.about_report()}</span></a
+          >
         </li>
         {#if onImport !== undefined}
           <li>
