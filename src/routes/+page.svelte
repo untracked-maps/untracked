@@ -95,6 +95,7 @@
   import { mapLibreOrientation } from '#features/map/abilities/show-compass/implementation/maplibre/map-orientation';
   import type { FramedView } from '#features/map/abilities/show-map/domain/frame-map';
   import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
+  import { shownAgain } from '#features/map/abilities/show-map/domain/shown-again';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
   import { basemapPalettes } from '#features/map/abilities/show-map/implementation/openfreemap/style/colours';
@@ -1714,6 +1715,12 @@
     data.districts.sheet
   ]);
 
+  const placeOfSheet: Observable<Coordinates | undefined> = $derived(
+    combineLatest([placeSheetState, inspectedSpotState]).pipe(
+      map(([sheet, spot]) => (spot.kind === 'none' ? openedPlaceOf(sheet)?.coordinates : spot.spot))
+    )
+  );
+
   const listsCovered = $derived(
     $inspectedSpotState.kind !== 'none' || $placeSheetState.status === 'open' || $districtSheetState.status === 'open'
   );
@@ -3009,7 +3016,12 @@
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view),
         framingOverlay({
-          placesOpened: merge(placesOpenedAt(placeSheetState), addressesChosenAt(chosenPlaces), pinsShared),
+          placesOpened: merge(
+            placesOpenedAt(placeSheetState),
+            addressesChosenAt(chosenPlaces),
+            pinsShared,
+            shownAgain({ shown: placeOfSheet, covered: directing })
+          ),
           exitsTouched: data.station.touched,
           viewsOpened: merge(viewsShared, transitLinesChosen.overviews),
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),

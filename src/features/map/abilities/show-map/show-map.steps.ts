@@ -195,4 +195,4 @@ Then('the move can be left out of the animation', function theMoveCanBeLeftOut(t
   assert.equal(this.move.essential, false);
 });
 
-export type { MapWorld };
+export { framedBy, type MapWorld };

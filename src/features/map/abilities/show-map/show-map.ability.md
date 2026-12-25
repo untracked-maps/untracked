@@ -72,6 +72,20 @@
 - Then the map flies to 48.86061, 2.33764 in 900 ms
 - And the map shows the place at zoom level 14.3
 
+## Rule: The map flies back to the place of the sheet once the directions over it close
+
+### Scenario: The visitor closes the directions to a place
+
+- Given a map of 400 by 800 pixels at zoom level 12
+- When the directions close over a sheet of the place at 48.86061, 2.33764
+- Then the map flies to 48.86061, 2.33764 in 800 ms
+- And the map shows the place at zoom level 16.5
+
+### Scenario: The visitor closes directions opened without a sheet
+
+- When the directions close over no sheet
+- Then the map stays where it is
+
 ## Rule: The map flies to an exit of a station from closer than to a place
 
 ### Scenario: The visitor touches an exit on a phone
