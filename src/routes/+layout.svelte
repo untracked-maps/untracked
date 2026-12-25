@@ -37,6 +37,8 @@
 
   const aboutOpen = new BehaviorSubject(false);
 
+  const sourcesShown = new BehaviorSubject(false);
+
   const aboutLeft = new Subject<void>();
 
   const aboutClosing = $derived(data.closing.of('about'));
@@ -45,6 +47,7 @@
     onToggle: (open: boolean): void => {
       aboutClosing.onToggle(open);
       aboutOpen.next(open);
+      sourcesShown.next(false);
     },
     closings: merge(aboutClosing.closings, aboutLeft)
   });
@@ -75,7 +78,7 @@
   };
 </script>
 
-<AppLayout sheetHeight={$sheetHeight} aboutShown={!$tripShown} {aboutClosable}>
+<AppLayout sheetHeight={$sheetHeight} aboutShown={!$tripShown} {aboutClosable} sourcesShown={$sourcesShown}>
   {@render children()}
 
   {#snippet about()}
@@ -88,6 +91,8 @@
           releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
           {version}
           {placesDate}
+          {sourcesShown}
+          onSources={(shown: boolean): void => sourcesShown.next(shown)}
           onInstall={onMap && $installation.way !== undefined ? install : undefined}
           onImport={browser && onMap ? importGoogle : undefined}
         >

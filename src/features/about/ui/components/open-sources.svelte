@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { m } from '#i18n/messages';
-  import '#libraries/design/item-list.css';
+  import '#libraries/design/list-heading.css';
+  import '#libraries/design/tokens.css';
 
   type Name = {
     readonly name: string;
@@ -8,7 +9,7 @@
   };
 
   type Source = {
-    readonly names: readonly Name[];
+    readonly names: readonly [Name, ...Name[]];
     readonly use: string;
   };
 
@@ -49,6 +50,10 @@
 </script>
 
 <script lang="ts">
+  import ActionRow from '#libraries/design/action-row.svelte';
+  import ActionRows from '#libraries/design/action-rows.svelte';
+  import LineIcon from '#libraries/design/line-icon.svelte';
+
   type Props = {
     readonly licenseTextsHref: string;
     readonly deliveredSourceHref: string;
@@ -64,56 +69,55 @@
 
 {#snippet rows(sources: readonly Source[])}
   {#each sources as { names, use } (use)}
-    <li class="item">
-      <span>
-        {#each names as { name, href }, index (name)}
-          {#if index > 0}
-            {', '}
-          {/if}
-          {#if href === undefined}
-            {name}
-          {:else}
-            <a {href} rel="external">{name}</a>
-          {/if}
-        {/each}
-      </span>
-      <small>{use}</small>
-    </li>
+    {const [{ name, href }, ...others] = names}
+    {#if others.length > 0}
+      <ActionRow detail={use}>
+        {#snippet label()}
+          {#each names as named, index (named.name)}
+            {index > 0 ? ', ' : ''}<a class="name" href={named.href} rel="external">{named.name}</a>
+          {/each}
+        {/snippet}
+      </ActionRow>
+    {:else if href === undefined}
+      <ActionRow label={name} detail={use} />
+    {:else}
+      <ActionRow label={name} detail={use} {href} chevron />
+    {/if}
   {/each}
 {/snippet}
 
-<button type="button" class="back" onclick={onBack} {@attach focused}>‹ {m.about_back()}</button>
-<h3 class="screen">{m.about_sources_title()}</h3>
+<button type="button" class="back" onclick={onBack} {@attach focused}><LineIcon drawing="back" />{m.about_back()}</button>
 <p class="intro">{m.about_sources_intro()}</p>
 
 <section aria-labelledby="{uid}-data">
-  <h4 class="item-list-heading" id="{uid}-data">{m.about_data()}</h4>
-  <ul class="item-list">
+  <h3 class="list-heading" id="{uid}-data">{m.about_data()}</h3>
+  <ActionRows look="card">
     {@render rows(dataSources())}
-    <li class="item">
-      <span>{m.about_opening_hours_license()}</span>
-      <small class="links">
+    <ActionRow label={m.about_opening_hours_license()}>
+      {#snippet detail()}
         <a href={licenseTextsHref} data-sveltekit-reload>{m.about_license_texts()}</a>
         ·
         <a href={deliveredSourceHref} rel="external">{m.about_delivered_source()}</a>
-      </small>
-    </li>
-  </ul>
+      {/snippet}
+    </ActionRow>
+  </ActionRows>
 </section>
 
 <section aria-labelledby="{uid}-services">
-  <h4 class="item-list-heading" id="{uid}-services">{m.about_services()}</h4>
-  <ul class="item-list">
-    {@render rows(services())}
-  </ul>
+  <h3 class="list-heading" id="{uid}-services">{m.about_services()}</h3>
+  <ActionRows look="card"> {@render rows(services())} </ActionRows>
 </section>
 
 <style>
   .back {
-    justify-self: start;
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
     min-block-size: 2.75rem;
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-2) 0 0.125rem;
+    margin: -0.25rem 0 0.25rem -0.375rem;
     font: inherit;
+    font-size: var(--font-size-body);
     font-weight: var(--font-weight-strong);
     color: var(--accent);
     cursor: pointer;
@@ -121,24 +125,25 @@
     border: 0;
   }
 
-  .screen {
-    margin: 0;
-    font-size: var(--font-size-body);
-    font-weight: var(--font-weight-strong);
-    color: var(--text);
+  .back :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 2.2;
   }
 
   .intro {
     margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
     color: var(--text-muted);
   }
 
-  .item a {
-    font-weight: var(--font-weight-strong);
-    color: var(--accent);
+  a {
+    display: inline;
+    color: inherit;
   }
 
-  .links a {
-    font-weight: normal;
+  .name {
+    text-decoration-color: var(--text-muted);
   }
 </style>

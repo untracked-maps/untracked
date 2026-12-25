@@ -84,7 +84,7 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
   await journey.step('reads the texts of the licences from About', async () => {
     await aboutButton(page).click();
     await about(page).getByRole('button', { name: OTHER_SOURCES }).click();
-    await about(page).getByRole('link', { name: 'License texts' }).click();
+    await page.getByRole('dialog', { name: 'Open sources' }).getByRole('link', { name: 'License texts' }).click();
     await expect(page.locator('body')).toContainText('GNU LESSER GENERAL PUBLIC LICENSE');
   });
 
