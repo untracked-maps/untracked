@@ -21,9 +21,9 @@ const bar = (): HTMLElement => screen.getByRole('region', { name: 'Trip options'
 
 const grip = (): HTMLElement => screen.getByRole('button', { name: 'Trip options' });
 
-const swipe = (from: number, to: number): void => {
-  fireEvent.pointerDown(bar(), { clientY: from });
-  fireEvent.pointerUp(bar(), { clientY: to });
+const swipe = async (from: number, to: number): Promise<void> => {
+  await fireEvent.pointerDown(grip(), { clientY: from });
+  await fireEvent.pointerUp(grip(), { clientY: to });
 };
 
 export const ShowsItsContent: Story = {
@@ -62,7 +62,7 @@ export const LowersFromItsGrip: Story = {
 
 export const RaisesWhenSweptUp: Story = {
   play: async () => {
-    swipe(600, 576);
+    await swipe(600, 576);
     await waitFor(() => expect(grip()).toHaveAttribute('aria-expanded', 'true'));
   }
 };
@@ -70,21 +70,68 @@ export const RaisesWhenSweptUp: Story = {
 export const LowersWhenSweptDown: Story = {
   play: async () => {
     await userEvent.click(grip());
-    swipe(560, 584);
+    await swipe(560, 584);
     await waitFor(() => expect(grip()).toHaveAttribute('aria-expanded', 'false'));
+  }
+};
+
+export const StaysRaisedWhenTheSweepEndsOnItsGrip: Story = {
+  play: async () => {
+    await swipe(600, 576);
+    grip().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    await expect(bar()).toHaveTextContent('Stop the trip');
+  }
+};
+
+export const LowersFromTheKeyboardAfterTheSweep: Story = {
+  play: async () => {
+    await swipe(600, 576);
+    grip().focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(bar()).not.toHaveTextContent('Stop the trip');
+  }
+};
+
+export const RaisesFromAnywhereOnWhatItShows: Story = {
+  play: () => {
+    const { left, bottom } = screen.getByText('14 min').getBoundingClientRect();
+    expect(document.elementFromPoint(left + 4, bottom - 4)).toBe(grip());
+  }
+};
+
+export const OpensRaisedWhenAsked: Story = {
+  args: { open: true },
+  play: async () => {
+    await expect(bar()).toHaveTextContent('Stop the trip');
+  }
+};
+
+export const LowersFromItsGripWhenOpenedRaised: Story = {
+  args: { open: true },
+  play: async () => {
+    await userEvent.click(grip());
+    await expect(bar()).not.toHaveTextContent('Stop the trip');
+  }
+};
+
+export const ShowsAboveItWhatIsAsked: Story = {
+  args: { above: createRawSnippet(() => ({ render: (): string => '<p>Every step</p>' })) },
+  play: () => {
+    const above = screen.getByText('Every step').getBoundingClientRect();
+    expect(above.bottom).toBeLessThanOrEqual(grip().getBoundingClientRect().top);
   }
 };
 
 export const StaysWhenTheSweepIsShort: Story = {
   play: async () => {
-    swipe(600, 577);
+    await swipe(600, 577);
     await expect(grip()).toHaveAttribute('aria-expanded', 'false');
   }
 };
 
 export const StaysWhenLiftedWithoutPress: Story = {
   play: async () => {
-    fireEvent.pointerUp(bar(), { clientY: 100 });
+    fireEvent.pointerUp(grip(), { clientY: 100 });
     await expect(grip()).toHaveAttribute('aria-expanded', 'false');
   }
 };
