@@ -32,6 +32,7 @@ type Asking = {
   readonly found?: boolean;
   readonly lost?: boolean;
   readonly clock?: Date[];
+  readonly minutes?: number;
 };
 
 const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
@@ -43,14 +44,14 @@ const legsOf = (mode: Mode, query: PlanQuery): Itinerary['legs'] =>
     : [{ mode, path: [HOME, BAKERY], steps: TURNS }];
 
 const routes =
-  (found: boolean) =>
+  (found: boolean, minutes: number) =>
   (_from: Coordinates, _to: Coordinates, mode: Mode, query: PlanQuery): Observable<readonly Itinerary[]> =>
     of(
       found
         ? [
             {
               departure: query.at,
-              arrival: new Date(query.at.getTime() + 21 * MINUTES),
+              arrival: new Date(query.at.getTime() + minutes * MINUTES),
               distance: 1500,
               legs: legsOf(mode, query)
             }
@@ -67,12 +68,13 @@ const shownOf = ({
   bike = 'regular',
   found = true,
   lost = false,
-  clock = [NOW]
+  clock = [NOW],
+  minutes = 21
 }: Asking): Directions | undefined => {
   const seen: Directions[] = [];
   findRoute({
     locate: () => (lost === true ? NEVER : of({ kind: 'located', position: HOME })),
-    plan: routes(found),
+    plan: routes(found, minutes),
     keptMode: () => of(undefined),
     keptBike: () => of(bike),
     now: () => clock.at(-1) ?? NOW
@@ -157,8 +159,8 @@ describe('the guidance once started', () => {
     expect(guidanceOf({ guides: of(true) })).toMatchObject({ kind: 'guided', route: { distance: 1500 } });
   });
 
-  it('arrives at the time of the start plus the length of the route', () => {
-    expect(guidanceOf({ guides: of(true) })).toMatchObject({ arrival: new Date('2026-12-09T10:21:00Z') });
+  it('arrives at the time of the start plus the length of the route, in whole minutes', () => {
+    expect(guidanceOf({ guides: of(true), minutes: 20.7 })).toMatchObject({ arrival: new Date('2026-12-09T10:21:00Z') });
   });
 
   it('starts at the first manoeuvre', () => {
