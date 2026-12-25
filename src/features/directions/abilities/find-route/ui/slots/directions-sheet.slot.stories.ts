@@ -314,6 +314,17 @@ export const PanelStaysWhereItIsWhenOneStepIsTouched: Story = {
   }
 };
 
+export const KeepsTheTabsOffTheEdgeOfThePanel: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  play: async () => {
+    await waitFor(() =>
+      expect(
+        screen.getByRole('tablist').getBoundingClientRect().top - (panelOnComputer()?.getBoundingClientRect().top ?? 0)
+      ).toBe(18)
+    );
+  }
+};
+
 const grownBy: (number | undefined)[] = [];
 
 export const KeepsTheStepWhenItsContentGrows: Story = {

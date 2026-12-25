@@ -298,6 +298,12 @@
     padding-inline: var(--space-4);
   }
 
+  @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
+    section {
+      padding-block-start: 1.125rem;
+    }
+  }
+
   p {
     margin: 0;
   }
