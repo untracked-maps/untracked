@@ -1,6 +1,9 @@
 import { m } from '#i18n/messages';
+import { getLocale } from '#i18n/runtime';
 import type { Kind } from '../../domain/counted';
 import type { Earned, Level, Progress } from '../../domain/earn-points';
+
+const isOne = (count: number): boolean => new Intl.PluralRules(getLocale()).select(count) === 'one';
 
 const plusText = (points: number): string =>
   points === 1 ? m.points_plus_one({ count: points }) : m.points_plus_many({ count: points });
@@ -48,4 +51,4 @@ const colourName = (level: Level | undefined): string => (level === undefined ? 
 const fromText = (from: number): string =>
   from === 1 ? m.points_colour_from_one({ count: from }) : m.points_colour_from_many({ count: from });
 
-export { colourName, fromText, kindLine, levelName, levelThanks, missingText, plusText, reachedText, reviewThanks };
+export { colourName, fromText, isOne, kindLine, levelName, levelThanks, missingText, plusText, reachedText, reviewThanks };

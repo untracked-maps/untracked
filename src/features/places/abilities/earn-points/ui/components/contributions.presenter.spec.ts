@@ -46,6 +46,11 @@ describe('the level card', () => {
     expect(pointsText(total)).toBe(text);
   });
 
+  it('counts no point in the singular in French', () => {
+    overwriteGetLocale(() => 'fr');
+    expect(pointsText(0)).toBe(`0${NO_BREAK}point`);
+  });
+
   it.each([
     { missing: 1, text: '1 more point to become Lookout' },
     { missing: 14, text: '14 more points to become Lookout' }
@@ -73,6 +78,15 @@ describe('the counters', () => {
     expect(
       countersOf({ ...SHOWN, counts: { review: 1, report: 1, correction: 1, hours: 1 } }).map(({ label }) => label)
     ).toStrictEqual(['review', 'correction', 'opening hours', 'report']);
+  });
+});
+
+describe('the counters of a visitor who gave nothing yet', () => {
+  it('are in the singular in French', () => {
+    overwriteGetLocale(() => 'fr');
+    expect(
+      countersOf({ ...SHOWN, counts: { review: 0, report: 0, correction: 0, hours: 0 } }).map(({ label }) => label)
+    ).toStrictEqual(['avis', 'correction', 'horaires', 'signalement']);
   });
 });
 
