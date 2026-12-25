@@ -35,7 +35,7 @@
             aria-label={m.place_review_photo_remove({ rang: index + 1 })}
             onclick={(): void => onRemove(index)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" /></svg>
           </button>
         </li>
       {/each}
@@ -43,7 +43,9 @@
   {/if}
   {#if photos.length < MOST_PHOTOS}
     <label class="add" for="{uid}-photo">
-      {m.place_review_add_photo()} <span>{m.place_review_optional()}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 8h3l2-2.5h6L17 8h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z" />
+      </svg>{m.place_review_add_photo()} <small>{m.place_review_optional()}</small>
     </label>
     <input id="{uid}-photo" class="file" type="file" accept="image/*" onchange={chosen} />
   {/if}
@@ -55,14 +57,13 @@
 
 <style>
   .photos {
-    display: grid;
-    gap: var(--space-2);
+    margin: 0.75rem 0 0;
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0.75rem;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -74,59 +75,59 @@
 
   img {
     display: block;
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
+    inline-size: 6rem;
+    block-size: 6rem;
     object-fit: cover;
-    border-radius: var(--radius-s);
+    border-radius: 0.75rem;
   }
 
-  li button {
+  button {
     position: absolute;
-    inset-block-start: -0.375rem;
-    inset-inline-end: -0.375rem;
+    inset-block-start: -0.5rem;
+    inset-inline-end: -0.5rem;
     display: grid;
     place-items: center;
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    inline-size: 2rem;
+    block-size: 2rem;
     padding: 0;
+    color: rgb(255 255 255);
     cursor: pointer;
-    background: var(--surface);
+    background: rgb(43 47 54);
     border: 0;
     border-radius: 50%;
-    box-shadow: var(--shadow-float);
-  }
-
-  li button::after {
-    position: absolute;
-    inset: -0.5rem;
-    content: "";
-  }
-
-  li svg {
-    inline-size: 1rem;
-    block-size: 1rem;
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 2.2;
-    stroke-linecap: round;
   }
 
   .add {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: var(--space-2);
     align-items: center;
-    justify-self: start;
     min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
+    padding: 0 0.875rem;
     font-weight: var(--font-weight-strong);
+    vertical-align: top;
     color: var(--accent);
     cursor: pointer;
-    background: var(--accent-soft);
-    border-radius: var(--radius-full);
+    background: var(--surface-sunken);
+    border-radius: 0.75rem;
   }
 
-  .add span {
-    font-weight: 400;
+  ul + .add {
+    margin-block-start: 0.75rem;
+  }
+
+  svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  small {
+    font-size: 0.8125rem;
+    font-weight: var(--font-weight-regular);
     color: var(--text-muted);
   }
 
@@ -139,18 +140,19 @@
   }
 
   .add:has(+ .file:focus-visible) {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
 
-  .kept,
-  .refused {
-    margin: 0;
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
+  .kept {
+    margin: 0 0 0.625rem;
+    font-size: var(--font-size-body);
+    line-height: 1.45;
   }
 
   .refused {
+    margin: 0.625rem 0 0;
+    font-size: 0.875rem;
     color: var(--closed);
   }
 </style>

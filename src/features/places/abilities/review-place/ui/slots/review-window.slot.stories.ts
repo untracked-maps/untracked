@@ -84,6 +84,8 @@ const meta: Meta<typeof ReviewWindow> = {
 
 export default meta;
 
+const NO_WORDS = /^$/u;
+
 type Story = StoryObj<typeof ReviewWindow>;
 
 export const OpensWithTheRatingTouched: Story = {
@@ -104,6 +106,26 @@ export const FillsTheStarsUpToTheRating: Story = {
   play: async ({ canvasElement }) => {
     const dialog = await opened(canvasElement, 3);
     expect(dialog.querySelectorAll('label.filled')).toHaveLength(3);
+  }
+};
+
+export const SaysWhatItAsksUnderTheNameOfThePlace: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(await opened(canvasElement, 3)).toHaveAccessibleDescription('Your review');
+  }
+};
+
+export const TellsWhatAnEmptyNicknameGives: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement, 3);
+    await expect(screen.getByRole('textbox', { name: NICKNAME })).toHaveAttribute('placeholder', 'Anonymous');
+  }
+};
+
+export const DrawsTheStarsWithoutWords: Story = {
+  play: async ({ canvasElement }) => {
+    await opened(canvasElement, 3);
+    await expect(screen.getByRole('group', { name: 'Your rating' })).toHaveTextContent(NO_WORDS);
   }
 };
 

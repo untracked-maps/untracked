@@ -2,9 +2,9 @@
   import { BehaviorSubject, filter, merge, type Observable, of, tap } from 'rxjs';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
-  import Button from '#libraries/design/button.svelte';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
+  import LineIcon from '#libraries/design/line-icon.svelte';
   import '#libraries/design/form-controls.css';
   import '#libraries/design/tokens.css';
   import { nicknameOf } from '../../../../domain/nicknames';
@@ -165,51 +165,56 @@
   const failed = $derived($asked && $reviewing.status === 'failed');
 </script>
 
-<DialogButton id={opens} title={name} closeLabel={m.place_review_close()} trigger="none" closable={closing}>
-  <form class="review" onsubmit={published} {@attach listening}>
-    <fieldset class="stars">
-      <legend>{m.place_review_your_rating()}</legend>
+<DialogButton
+  id={opens}
+  title={name}
+  description={m.place_reviews_yours()}
+  closeLabel={m.place_review_close()}
+  trigger="none"
+  closable={closing}
+>
+  <form onsubmit={published} {@attach listening}>
+    <fieldset class="stars" aria-label={m.place_review_your_rating()}>
       {#each RATINGS as rating (rating)}
         <label class={{ filled: rating <= $draft.rating }}>
           <input
             type="radio"
+            aria-label={rating === 1
+              ? m.place_reviews_stars_one({ count: rating })
+              : m.place_reviews_stars_many({ count: rating })}
             name="{uid}-rating"
             value={rating}
             checked={$draft.rating === rating}
             onchange={(): void => changed({ rating })}
           />
-          <span class="visually-hidden"
-            >{rating === 1 ? m.place_reviews_stars_one({ count: rating }) : m.place_reviews_stars_many({ count: rating })}</span
-          >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" />
-          </svg>
+          <LineIcon drawing="star" />
         </label>
       {/each}
     </fieldset>
-    <label class="label" for="{uid}-text">{m.place_review_tell()} <span>{m.place_review_optional()}</span></label>
+    <label class="label" for="{uid}-text">{m.place_review_tell()} <small>{m.place_review_optional()}</small></label>
     <textarea
       id="{uid}-text"
-      class="text-field"
       rows="4"
       maxlength={LONGEST_TEXT}
       placeholder={m.place_review_hint()}
       value={$draft.text}
       oninput={(event): void => changed({ text: event.currentTarget.value })}
     ></textarea>
-    <label class="label" for="{uid}-author">{m.place_review_nickname()} <span>{m.place_review_optional()}</span></label>
+    <label class="label" for="{uid}-author">{m.place_review_nickname()} <small>{m.place_review_optional()}</small></label>
     <div class="nickname">
       <input
         id="{uid}-author"
-        class="text-field"
         maxlength={LONGEST_NICKNAME}
+        placeholder={m.place_reviews_anonymous()}
         autocomplete="off"
         value={$draft.author}
         oninput={(event): void => changed({ author: event.currentTarget.value })}
       />
-      <Button onclick={(): void => changed({ author: nicknameOf(random(), random()) })}>
-        {m.place_review_generate()}
-      </Button>
+      <button type="button" class="generate" onclick={(): void => changed({ author: nicknameOf(random(), random()) })}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" />
+        </svg>{m.place_review_generate()}
+      </button>
     </div>
     <ReviewPhotos
       photos={$draft.photos}
@@ -230,9 +235,9 @@
           <legend>{m.place_review_remove_confirm()}</legend>
           <div class="answers">
             <button type="button" class="remove" disabled={sending} onclick={removed}>{m.place_review_remove_yes()}</button>
-            <Button onclick={(): void => confirming.next(false)}>
+            <button type="button" class="keep" onclick={(): void => confirming.next(false)}>
               {m.place_review_remove_no()}
-            </Button>
+            </button>
           </div>
         </fieldset>
       {:else}
@@ -243,32 +248,26 @@
 </DialogButton>
 
 <style>
-  .review {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+  form {
+    min-inline-size: 0;
+    font-size: 1rem;
+    line-height: 1.25;
   }
 
   .stars {
     display: flex;
-    gap: var(--space-1);
+    gap: 2px;
     padding: 0;
-    margin: 0;
+    margin: 0 0 0 -0.5rem;
     border: 0;
-  }
-
-  legend {
-    padding: 0;
-    margin-block-end: var(--space-2);
-    font-weight: var(--font-weight-strong);
   }
 
   .stars label {
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
     cursor: pointer;
   }
 
@@ -282,43 +281,45 @@
 
   .stars label:has(input:focus-visible) {
     outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    outline-offset: -3px;
     border-radius: 50%;
   }
 
-  .stars svg {
+  .stars :global(svg) {
     inline-size: 2.375rem;
     block-size: 2.375rem;
-    fill: none;
     stroke: light-dark(rgb(178 106 0), rgb(240 176 72));
-    stroke-width: 1.4;
-    stroke-linejoin: round;
-  }
-
-  .stars .filled svg {
-    fill: light-dark(rgb(227 155 23), rgb(240 176 72));
-  }
-
-  .visually-hidden {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-    clip-path: inset(50%);
+    stroke-width: 1.6;
   }
 
   .label {
+    display: block;
+    margin: 1rem 0 0.375rem;
+    font-size: 0.875rem;
     font-weight: var(--font-weight-strong);
   }
 
-  .label span {
+  small {
+    font-size: 0.75rem;
     font-weight: var(--font-weight-regular);
     color: var(--text-muted);
   }
 
+  textarea,
+  .nickname input {
+    box-sizing: border-box;
+    display: block;
+    inline-size: 100%;
+    padding: 0.75rem 0.875rem;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+  }
+
   textarea {
-    padding-block: var(--space-2);
+    min-block-size: 6rem;
     resize: vertical;
   }
 
@@ -330,41 +331,96 @@
   .nickname input {
     flex: 1;
     min-inline-size: 0;
+    block-size: 2.875rem;
+  }
+
+  .generate {
+    display: flex;
+    flex: none;
+    gap: 0.375rem;
+    align-items: center;
+    block-size: 2.875rem;
+    padding: 0 var(--space-4);
+    font: inherit;
+    font-size: var(--font-size-body);
+    font-weight: 650;
+    color: var(--accent);
+    cursor: pointer;
+    background: var(--surface-sunken);
+    border: 0;
+    border-radius: 0.875rem;
+  }
+
+  .generate svg {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stars .filled :global(svg) {
+    fill: light-dark(rgb(227 155 23), rgb(240 176 72));
   }
 
   .kept {
-    margin: 0;
+    padding: 0.75rem 0.875rem;
+    margin: 1rem 0 0;
     font-size: var(--font-size-meta);
-    color: var(--text-muted);
+    line-height: 1.45;
+    background: var(--surface-sunken);
+    border-radius: 0.875rem;
   }
 
   .failed {
-    margin: 0;
-    font-size: var(--font-size-meta);
+    margin: 0.625rem 0 0;
+    font-size: 0.875rem;
     color: var(--closed);
   }
 
-  .remove {
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
+  .main-action {
+    display: block;
+    inline-size: 100%;
+    block-size: 3.125rem;
+    margin-block-start: 1rem;
+    font-size: 1.03125rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .remove,
+  .keep {
+    padding: 0.75rem;
     font: inherit;
     font-weight: var(--font-weight-strong);
-    color: var(--closed);
+    color: var(--accent);
     cursor: pointer;
     background: none;
     border: 0;
   }
 
+  .remove {
+    color: var(--closed);
+  }
+
+  form > .remove {
+    display: block;
+    inline-size: 100%;
+  }
+
   .confirm {
     min-inline-size: 0;
     padding: 0;
-    margin: 0;
+    margin: 1rem 0 0;
+    text-align: center;
     border: 0;
   }
 
   .confirm legend {
+    inline-size: 100%;
     padding: 0;
-    margin-block-end: var(--space-2);
+    font-size: var(--font-size-body);
     font-weight: var(--font-weight-strong);
   }
 
@@ -372,6 +428,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-    align-items: center;
+    justify-content: center;
   }
 </style>
