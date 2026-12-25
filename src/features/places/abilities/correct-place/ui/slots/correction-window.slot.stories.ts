@@ -497,6 +497,14 @@ export const CopiesMondayOntoTheWeek: Story = {
   }
 };
 
+export const OffersNoCopyOfMondayWhileItIsClosed: Story = {
+  args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Tu-Sa 09:00-12:00' } } },
+  play: async ({ canvasElement, userEvent }) => {
+    await editedHours(canvasElement, userEvent);
+    await expect(button('Monday → Tuesday to Friday')).toBeDisabled();
+  }
+};
+
 export const CopiesTheFirstOpenDay: Story = {
   args: { place: { ...HOURS_PLACE, tags: { ['opening_hours']: 'Tu 09:00-12:00; Th 10:00-11:00' } } },
   play: async ({ canvasElement, userEvent }) => {
