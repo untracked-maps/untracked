@@ -24,6 +24,14 @@
   const uid = $props.id();
 </script>
 
+{#snippet invitation(text: string)}
+  <div class="invite">
+    <h4>{m.place_reviews_been()}</h4>
+    <p>{text}</p>
+    <RateStars {opens} label={m.place_review_your_rating()} />
+  </div>
+{/snippet}
+
 {#if $reviews.status === 'rated'}
   <section class="sheet-section" id="place-reviews" aria-labelledby="{uid}-reviews">
     <h3 id="{uid}-reviews">{m.place_reviews()}</h3>
@@ -49,18 +57,13 @@
       {/each}
     </ol>
     {#if $reviews.invitation === 'section'}
-      <div class="invite">
-        <p class="been">{m.place_reviews_been()}</p>
-        <RateStars {opens} label={m.place_review_your_rating()} />
-        <p class="hint">{m.place_reviews_invite()}</p>
-      </div>
+      {@render invitation(m.place_reviews_invite())}
     {/if}
   </section>
 {:else if $reviews.status === 'unrated' && $reviews.invitation === 'section'}
   <section class="sheet-section" id="place-reviews" aria-labelledby="{uid}-reviews">
     <h3 id="{uid}-reviews">{m.place_reviews()}</h3>
-    <p class="first">{m.place_reviews_first()}</p>
-    <RateStars {opens} label={m.place_review_your_rating()} />
+    {@render invitation(m.place_reviews_first())}
   </section>
 {/if}
 
@@ -71,8 +74,9 @@
 
   .summary {
     display: flex;
-    gap: 0.5rem;
-    align-items: center;
+    gap: 0.375rem;
+    align-items: baseline;
+    margin-block-end: 0.5rem;
   }
 
   .average {
@@ -84,18 +88,18 @@
 
   .count {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--font-size-meta);
     color: var(--text-muted);
   }
 
   ol {
     padding: 0;
-    margin: 0.75rem 0 0;
+    margin: 0;
     list-style: none;
   }
 
   li {
-    padding-block: 0.75rem;
+    padding-block: 0.625rem;
     border-block-start: 1px solid var(--line);
   }
 
@@ -129,17 +133,24 @@
     border: 0;
   }
 
-  .been,
-  .first {
-    margin: 0.75rem 0 0.25rem;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    color: var(--text);
+  .invite {
+    padding: 0.875rem var(--space-4) var(--space-2);
+    margin-block-end: 0.375rem;
+    background: var(--surface-sunken);
+    border-radius: 1rem;
   }
 
-  .hint {
-    margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
+  .invite h4 {
+    font-size: 1rem;
+  }
+
+  .invite p {
+    margin: 0.125rem 0 var(--space-1);
+    font-size: var(--font-size-meta);
     color: var(--text-muted);
+  }
+
+  .invite > :global(fieldset) {
+    margin-inline-start: -0.5rem;
   }
 </style>
