@@ -114,7 +114,7 @@
   }
 
   .off button:focus-visible {
-    outline: 2px solid rgb(255 255 255);
+    outline: 3px solid rgb(255 255 255);
     outline-offset: 2px;
   }
 
@@ -147,11 +147,6 @@
   .passes button[aria-disabled="true"] {
     color: var(--text-muted);
     cursor: default;
-  }
-
-  .passes button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .passes svg {

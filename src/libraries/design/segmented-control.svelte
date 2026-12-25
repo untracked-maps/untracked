@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends string">
   import FieldGroup from './field-group.svelte';
+  import './radio-label.css';
   import './tokens.css';
 
   type Props = {
@@ -16,7 +17,7 @@
 <FieldGroup {legend} layout="row">
   <div class="segments">
     {#each options as option (option.value)}
-      <label>
+      <label class="radio-label">
         <input
           type="radio"
           {name}
@@ -48,16 +49,6 @@
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-strong);
     border-radius: var(--radius-full);
-  }
-
-  label:has(:checked) {
-    color: var(--text-on-accent);
-    background: var(--accent-strong);
-  }
-
-  label:has(:focus-visible) {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
   }
 
   input {

@@ -75,3 +75,10 @@ export const PutsEveryIconInOneRadioGroup: Story = {
     await expect(canvas.getByRole('radio', { name: 'Nature' })).toHaveAttribute('name', 'icon');
   }
 };
+
+export const OutlinesTheIconTheKeyboardReachesLikeEveryButton: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByText('Sport').closest('label')).toHaveStyle({ outlineWidth: '3px', outlineOffset: '2px' });
+  }
+};

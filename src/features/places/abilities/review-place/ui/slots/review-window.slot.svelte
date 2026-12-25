@@ -281,7 +281,8 @@
   }
 
   .stars label:has(input:focus-visible) {
-    outline: 2px solid var(--focus);
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
     border-radius: 50%;
   }
 

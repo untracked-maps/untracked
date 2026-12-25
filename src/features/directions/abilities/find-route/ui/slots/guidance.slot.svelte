@@ -114,12 +114,6 @@
     margin: 0;
   }
 
-  .recentre:focus-visible,
-  .finish:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .figures {
     display: flex;
     flex-wrap: wrap;
@@ -239,11 +233,6 @@
     cursor: pointer;
     background: none;
     border: 0;
-  }
-
-  .deviate:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .finish {
