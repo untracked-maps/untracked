@@ -216,3 +216,19 @@ export const WritesTheNoticesWholeOverTheResultsOnLowScreen: Story = {
     await waitFor(() => expect(roomUnder(boxAround(canvasElement, 'notice'))).toBeCloseTo(EDGE, 0));
   }
 };
+
+const block = (name: Slot, width: string): Snippet =>
+  createRawSnippet(() => ({
+    render: (): string => `<div data-slot="${name}" style="inline-size: ${width}; block-size: 3rem">${name}</div>`
+  }));
+
+const boxOf = (container: Element, name: Slot): DOMRect =>
+  container.querySelector(`[data-slot="${name}"]`)?.getBoundingClientRect() ?? new DOMRect();
+
+export const KeepsTheLegendClearOfTheCreditsOnNarrowScreen: Story = {
+  args: { legend: block('legend', '20.5rem'), credits: block('credits', '20.5rem'), locate: block('locate', '3rem') },
+  globals: { viewport: { value: 'narrowScreen' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(boxOf(canvasElement, 'legend').bottom).toBeLessThanOrEqual(boxOf(canvasElement, 'credits').top));
+  }
+};

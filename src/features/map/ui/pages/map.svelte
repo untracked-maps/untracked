@@ -242,7 +242,7 @@
     }
   }
 
-  @media (width >= 700px) {
+  @media (width >= 760px) {
     .legend {
       position: absolute;
       inset: auto calc(var(--control-size) + var(--space-3)) calc(-1 * (var(--control-size) + var(--space-3))) auto;
@@ -261,7 +261,7 @@
     }
   }
 
-  @media (width <= 699px) and (height < 37.5rem) {
+  @media (width <= 759px) and (height < 37.5rem) {
     .top:has(:global([data-notice-shown])) ~ .afloat .legend {
       display: none;
     }
