@@ -9,26 +9,14 @@
     readonly hreflang?: string;
     readonly reload?: boolean;
     readonly keepsFragment?: boolean;
-    readonly external?: boolean;
-    readonly tone?: 'soft' | 'strong';
   };
 
-  const {
-    children,
-    href,
-    hreflang,
-    reload = false,
-    keepsFragment = false,
-    external = false,
-    tone = 'strong'
-  }: Props = $props();
+  const { children, href, hreflang, reload = false, keepsFragment = false }: Props = $props();
 </script>
 
 <a
-  class={tone}
   {href}
   {hreflang}
-  rel={external ? 'external' : undefined}
   data-sveltekit-reload={reload ? '' : 'off'}
   onclick={(event): void => keepFragment(location, keepsFragment)(event)}
   >{@render children()}</a
@@ -43,17 +31,9 @@
     min-block-size: var(--control-height);
     padding: 0 var(--space-4);
     font-weight: var(--font-weight-strong);
-    text-decoration: none;
-    border-radius: var(--radius-full);
-  }
-
-  .strong {
     color: var(--text-on-accent);
+    text-decoration: none;
     background: var(--accent-strong);
-  }
-
-  .soft {
-    color: var(--accent);
-    background: var(--accent-soft);
+    border-radius: var(--radius-full);
   }
 </style>
