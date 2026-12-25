@@ -4,8 +4,9 @@ import { m } from '#i18n/messages';
 import { whenOnline } from '#libraries/network/when-online';
 import DRAWINGS from '../../../../ui/components/place-dot-drawings.json' with { type: 'json' };
 import COLOURS from '../../../../ui/components/place-name-colours.json' with { type: 'json' };
+import PIN from '../../../../ui/components/red-pin.json' with { type: 'json' };
 import { openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
-import MARKS from './open-place-marks.json' with { type: 'json' };
+import DOT from './open-place-dot.json' with { type: 'json' };
 import './open-place-overlay.css';
 
 type Palette = 'light' | 'dark';
@@ -45,8 +46,6 @@ const imageOf = (name: string, width: number, height: number, drawing: string): 
   image.innerHTML = drawing;
   return image;
 };
-
-const { dot: DOT, pin: PIN } = MARKS;
 
 type PictogramPath = (name: string) => string;
 

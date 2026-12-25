@@ -1,6 +1,7 @@
 import { type LngLat, type Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { defer, filter, finalize, fromEvent, map, merge, type Observable, pairwise, tap } from 'rxjs';
 import { m } from '#i18n/messages';
+import PIN from '../../../../ui/components/red-pin.json' with { type: 'json' };
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
 import './inspected-spot-overlay.css';
 
@@ -24,6 +25,7 @@ const spotMark = (): HTMLElement => {
   element.className = 'inspect-point-spot';
   element.setAttribute('role', 'img');
   element.setAttribute('aria-label', m.inspect_point_spot());
+  element.innerHTML = `<svg viewBox="0 0 ${PIN.width} ${PIN.height}">${PIN.drawing}</svg>`;
   return element;
 };
 
