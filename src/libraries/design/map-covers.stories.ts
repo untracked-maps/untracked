@@ -98,3 +98,19 @@ export const OnLargeScreenIncludesNoSidePanelWhenNoneIsOpen: Story = {
     expect(covers(context)['sheet']).toEqual({ layout: 'side', width: 0, end: 0 });
   }
 };
+
+export const OnLargeScreenIncludesWhatTheFloatTakesAtTheBottom: Story = {
+  ...onLargeScreen,
+  ...placed('<p data-sheet-above style="position: fixed; inset-block-end: 12px; block-size: 56px; margin: 0"></p>'),
+  play: (context) => {
+    expect(covers(context)['besideSheet']).toBe(68);
+  }
+};
+
+export const OnLargeScreenHasNothingAtTheBottomOnceTheFloatIsHidden: Story = {
+  ...onLargeScreen,
+  ...placed('<p data-sheet-above style="display: none"></p>'),
+  play: (context) => {
+    expect(covers(context)['besideSheet']).toBe(0);
+  }
+};

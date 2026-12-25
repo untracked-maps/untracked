@@ -69,7 +69,7 @@
   ></button>
   {@render children()}
   {#if bar.raised}
-    {@render raised()}
+    <div class="more">{@render raised()}</div>
   {/if}
 </section>
 
@@ -80,8 +80,10 @@
     inset-inline: 0;
     z-index: 3;
     box-sizing: border-box;
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
+    max-block-size: calc(100dvh - max(var(--edge), env(safe-area-inset-top)));
     padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
     color: var(--text);
     pointer-events: auto;
@@ -98,8 +100,24 @@
     }
   }
 
+  .more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-block-size: 0;
+  }
+
+  @media (height < 27rem) {
+    .more {
+      padding: var(--space-2);
+      margin: calc(-1 * var(--space-2));
+      overflow-y: auto;
+    }
+  }
+
   .grip {
-    justify-self: center;
+    flex: none;
+    align-self: center;
     inline-size: 4rem;
     block-size: 1.875rem;
     padding: 0;

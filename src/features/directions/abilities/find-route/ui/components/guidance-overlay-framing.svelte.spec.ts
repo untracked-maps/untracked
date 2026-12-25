@@ -1,8 +1,8 @@
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { animationFrames, lastValueFrom, NEVER, Subject, type Subscription, take } from 'rxjs';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import type { Follow } from './guidance.presenter';
 import { guidanceOverlay } from './guidance-overlay';
 
@@ -63,6 +63,8 @@ const glideWhilePanelGrows = async ({ map, panel, follows }: Followed): Promise<
   return performance.now() - start;
 };
 
+beforeEach(() => page.viewport(390, 844));
+
 describe('the framing of the guidance', () => {
   it('follows the panel once it grows', async () => {
     const { map, panel } = await followed();
@@ -79,6 +81,33 @@ describe('the framing of the guidance', () => {
     const { map } = await followed();
 
     expect(map.getPadding().bottom).toBe(156);
+  });
+
+  it('keeps the arrow above the credit that lies beside the side panel', async () => {
+    await page.viewport(667, 331);
+    placed('inset: auto 0 12px; block-size: 56px', 'data-sheet-above');
+
+    const { map } = await followed();
+
+    expect(map.getPadding().bottom).toBe(68);
+  });
+
+  it('keeps room for the arrow beside a panel as low as the credit on a low screen', async () => {
+    await page.viewport(568, 320);
+    placed('inset: auto 0 12px; block-size: 92px', 'data-sheet-above');
+
+    const { map } = await followed();
+
+    expect(map.getPadding().top).toBe(96);
+  });
+
+  it('gives the arrow the whole height beside the side panel once the credit is folded', async () => {
+    await page.viewport(667, 331);
+    placed('display: none', 'data-sheet-above');
+
+    const { map } = await followed();
+
+    expect(map.getPadding().bottom).toBe(0);
   });
 
   it('keeps the view of the visitor who moved the map once the panel grows', async () => {

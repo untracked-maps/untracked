@@ -130,6 +130,7 @@
   }
 
   .steps {
+    min-block-size: 5rem;
     max-block-size: 40dvh;
     overflow-y: auto;
   }
