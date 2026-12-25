@@ -100,13 +100,12 @@ const lineOf =
   (words: GuidanceWords, clock: Clock, current: number) =>
   (manoeuvre: Worded, index: number): Line => {
     const length = manoeuvre.metres === 0 ? '' : lengthText(manoeuvre.metres, clock.locale);
-    const { figure, detail, stops } = figuredOf(manoeuvre, length, words, clock);
+    const { figure, ...beside } = figuredOf(manoeuvre, length, words, clock);
     return {
       instruction: manoeuvre.instruction,
       distance: figure,
       progress: progressOf(index, current),
-      ...(detail === undefined ? {} : { detail }),
-      ...(stops === undefined ? {} : { stops })
+      ...beside
     };
   };
 
