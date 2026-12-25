@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Place } from '../../../../domain/place';
-import { statusOf } from './kind-search-status.presenter';
+import type { KindSearch } from '../../domain/search-by-type';
+import { statusOf, subtitleOf } from './kind-search-status.presenter';
 
 const BAKERY: Place = {
   id: 'bakery',
@@ -9,6 +10,14 @@ const BAKERY: Place = {
   address: { postalCode: '75001', addressLocality: 'Paris', addressCountry: 'FR' },
   coordinates: { longitude: 2.35, latitude: 48.85 },
   fame: 0
+};
+
+const IN_BASTILLE: KindSearch = {
+  status: 'found',
+  category: 'bakeries',
+  places: [BAKERY],
+  framed: true,
+  zone: { name: 'Bastille', center: BAKERY.coordinates, bounds: { west: 2.3, south: 48.8, east: 2.4, north: 48.9 } }
 };
 
 describe('status of a search by type', () => {
@@ -57,14 +66,28 @@ describe('status of a search by type', () => {
   });
 
   it('names the zone of a list in a zone', () => {
+    expect(statusOf(IN_BASTILLE)).toBe('Bastille');
+  });
+});
+
+describe('line under the title of a list', () => {
+  it('tells where the places of a category are looked for', () => {
+    expect(subtitleOf({ status: 'found', category: 'bakeries', places: [BAKERY], framed: true })).toBe(
+      'Around the centre of the map'
+    );
+  });
+
+  it('tells the visitor it is searching', () => {
+    expect(subtitleOf({ status: 'searching', category: 'bakeries' })).toBe('Searching…');
+  });
+
+  it('names the zone of a list in a zone', () => {
+    expect(subtitleOf(IN_BASTILLE)).toBe('Bastille');
+  });
+
+  it('tells how the places of a name are ordered', () => {
     expect(
-      statusOf({
-        status: 'found',
-        category: 'bakeries',
-        places: [BAKERY],
-        framed: true,
-        zone: { name: 'Bastille', center: BAKERY.coordinates, bounds: { west: 2.3, south: 48.8, east: 2.4, north: 48.9 } }
-      })
-    ).toBe('Bastille');
+      subtitleOf({ status: 'found', category: 'named', name: 'garcia', fromYou: false, places: [BAKERY], framed: true })
+    ).toBe('By distance');
   });
 });

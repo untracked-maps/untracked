@@ -23,11 +23,11 @@
 <style>
   .apart {
     display: grid;
-    gap: 2px;
-    inline-size: 100%;
-    padding: var(--space-3) var(--space-4) var(--space-1);
-    margin: 0;
+    gap: 3px;
+    padding: 0.875rem 0 var(--space-1);
+    margin: 0 var(--sheet-gutter);
     font: inherit;
+    line-height: 1.25;
     color: var(--accent);
     text-align: start;
     cursor: pointer;

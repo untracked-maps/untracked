@@ -87,6 +87,7 @@
   </button>
   <button type="button" class={isLater ? 'pill on opener' : 'pill opener'} popovertarget={menuId} aria-haspopup="dialog">
     {momentLabelOf(filters.when, clock)}
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5" /></svg>
   </button>
   {#if filters.when !== undefined}
     <button
@@ -122,7 +123,7 @@
   </div>
   <div class="when">
     <label>
-      <span>{m.search_by_type_day()}</span>
+      <span class="announced">{m.search_by_type_day()}</span>
       <select onchange={dayChosen}>
         {#each DAY_CHOICES as day (day)}
           <option selected={day === chosen.day}>{dayChoiceOf(clock, day)}</option>
@@ -130,7 +131,7 @@
       </select>
     </label>
     <label>
-      <span>{m.search_by_type_hour()}</span>
+      <span class="announced">{m.search_by_type_hour()}</span>
       <select onchange={hourChosen}>
         <option selected={chosen.minutes === undefined}>{m.search_by_type_all_day()}</option>
         {#each hours as minutes (minutes)}
@@ -146,8 +147,8 @@
     display: flex;
     gap: var(--space-2);
     min-inline-size: 0;
-    padding: 0 var(--space-4) var(--space-2);
-    margin: var(--space-2) 0 2px;
+    padding: 5px var(--gutter) 5px 5px;
+    margin: 5px calc(var(--sheet-gutter) - var(--gutter)) -3px calc(var(--sheet-gutter) - 5px);
     overflow-x: auto;
     pointer-events: auto;
     scrollbar-width: none;
@@ -185,6 +186,28 @@
   .pill :global(svg) {
     inline-size: 0.875rem;
     block-size: 0.875rem;
+    margin-inline-start: 2px;
+    stroke-width: 2.4;
+  }
+
+  .pill .chevron {
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+    color: var(--text-muted);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .pill.on .chevron {
+    color: inherit;
+  }
+
+  .filters:has(+ .menu:popover-open) .chevron {
+    rotate: 180deg;
   }
 
   .remove {
@@ -201,6 +224,7 @@
   .remove :global(svg) {
     inline-size: 0.9375rem;
     block-size: 0.9375rem;
+    stroke-width: 2.4;
   }
 
   .opener {
@@ -210,8 +234,8 @@
   .menu {
     position: fixed;
     inset: auto;
-    inset-block-end: calc(anchor(top) + var(--space-2));
-    inset-inline-start: var(--space-4);
+    inset-block-start: calc(anchor(bottom) + var(--space-2));
+    inset-inline-start: clamp(var(--space-2), anchor(left), 100vw - min(22.5rem, 100vw - 2rem) - var(--space-2));
     box-sizing: border-box;
     inline-size: min(22.5rem, 100vw - 2rem);
     padding: var(--space-3);
@@ -227,8 +251,9 @@
 
   .quick {
     display: flex;
-    gap: var(--space-2);
-    margin-block-end: var(--space-3);
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-end: var(--space-2);
   }
 
   .quick-pill {
@@ -249,15 +274,22 @@
   label {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
+  }
+
+  .announced {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
   }
 
   select {
-    padding: var(--space-2);
+    padding: 0.5625rem 0.625rem;
     font: inherit;
     font-size: 1rem;
+    line-height: normal;
     color: var(--text);
     background: var(--surface-sunken);
     border: 0;

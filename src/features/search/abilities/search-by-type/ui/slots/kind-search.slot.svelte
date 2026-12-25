@@ -2,9 +2,10 @@
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
-  import Suggestion from '#libraries/design/suggestion.svelte';
   import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/sheet-heading.css';
+  import '#libraries/design/text-lines.css';
+  import '#libraries/design/text-link.css';
   import '#libraries/design/tokens.css';
   import { NEVER, type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -37,7 +38,7 @@
     timetableOf,
     titleOf
   } from '../components/kind-search.presenter';
-  import { statusOf } from '../components/kind-search-status.presenter';
+  import { statusOf, subtitleOf } from '../components/kind-search-status.presenter';
 
   type Props = {
     readonly search: Observable<KindSearch>;
@@ -201,16 +202,16 @@
           <h2 id="{uid}-title">{@render titled(titleOf($search, $choice), dishOf($search))}</h2>
           <CloseButton label={m.search_by_type_close()} onclick={close(shownCategory)} />
         </div>
-        <p>{@render lineOf(statusOf($search))}</p>
         {#if shownCategory !== 'named' && addableIn($choice, shownCategory)}
-          <button type="button" class="add" onclick={add(shownCategory)}>
+          <button type="button" class="text-link add" onclick={add(shownCategory)}>
             {m.customise_categories_add({ nom: nameIn($choice)(shownCategory) })}
           </button>
         {/if}
+        <p class="sheet-subtitle">{@render lineOf(subtitleOf($search))}</p>
         {#if filters !== undefined}
           {#await whenOnline(() => import('../components/list-filters.svelte')) then { default: ListFilters }}
             <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
-            <div data-sheet-actions></div>
+            <div class="peek-end" data-sheet-actions></div>
           {/await}
         {/if}
         {#if $search.status === 'found'}
@@ -218,21 +219,15 @@
             {#each placesShownOf($search) as place (place.id)}
               <li>
                 <button type="button" class="place" onclick={choose($search.category, place)}>
-                  <Suggestion
-                    name={place.name}
-                    details={timetableOf($search, place) === undefined ? detailsOf(undefined)(place) : ''}
-                  >
-                    {#snippet icon()}
-                      <CategoryDot category={$search.category} />
-                    {/snippet}
-                    {#snippet more()}
-                      {#if timetableOf($search, place) === undefined}
-                        {@render state?.(place)}
-                      {:else}
-                        {@render passages?.(place, timetableOf($search, place) === true)}
-                      {/if}
-                    {/snippet}
-                  </Suggestion>
+                  <CategoryDot category={$search.category} />
+                  <span class="text-lines">
+                    <span class="name">{place.name}</span>
+                    {#if timetableOf($search, place) === undefined}
+                      <span class="details">{detailsOf(undefined)(place)} {@render state?.(place)}</span>
+                    {:else}
+                      {@render passages?.(place, timetableOf($search, place) === true)}
+                    {/if}
+                  </span>
                   <span class="distance">{distanceOf($search, place, locale)}</span>
                 </button>
               </li>
@@ -275,15 +270,8 @@
 
   .add {
     justify-self: start;
-    padding: 0;
-    margin: 0.125rem var(--space-4) var(--space-1);
-    font: inherit;
-    font-weight: 500;
-    color: var(--accent);
-    pointer-events: auto;
-    cursor: pointer;
-    background: none;
-    border: 0;
+    margin: 0.125rem var(--sheet-gutter) var(--space-1);
+    font-size: 1rem;
   }
 
   .kinds {
@@ -323,6 +311,15 @@
     background: var(--category-pressed, color-mix(in srgb, var(--category-colour) 76%, black));
   }
 
+  .place > :global(.dot) {
+    justify-self: center;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 3px var(--line);
+  }
+
   .chip[aria-pressed="true"] :global(.dot) {
     background: var(--category-on-pressed, var(--text-on-accent));
   }
@@ -332,39 +329,50 @@
     pointer-events: auto;
   }
 
+  .peek-end {
+    position: relative;
+    inset-block-start: 2.125rem;
+  }
+
   .places ul {
-    padding: 0 0 var(--space-2);
-    margin: 0;
+    padding: 0;
+    margin: 0.75rem calc(var(--sheet-gutter) - var(--gutter)) 0;
     list-style: none;
+  }
+
+  .places li {
+    border-block-start: 1px solid var(--line);
   }
 
   .place {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    gap: 0.875rem;
     align-items: center;
     inline-size: 100%;
-    padding: 0;
-    color: inherit;
+    padding: 0.625rem var(--gutter);
+    font: inherit;
+    color: var(--text);
+    text-align: start;
     cursor: pointer;
     background: none;
     border: 0;
-  }
-
-  .distance {
-    padding-inline-end: var(--space-4);
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
   }
 
   .place:focus-visible {
     outline-offset: -3px;
   }
 
-  p {
-    padding: var(--space-1) var(--space-4) var(--space-2);
-    margin: 0;
-    font-size: var(--font-size-meta);
+  @media (hover: hover) {
+    .place:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  .distance {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.0625rem;
     color: var(--text-muted);
   }
 
@@ -399,6 +407,10 @@
       overflow: visible;
       mask-image: none;
     }
+  }
+
+  :global(main:has([data-list-open])) .row {
+    clip-path: inset(50%);
   }
 
   @media (width <= 699px) and (orientation: portrait), (width <= 559px) {

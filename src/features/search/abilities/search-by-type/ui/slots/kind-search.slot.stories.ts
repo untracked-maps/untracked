@@ -436,11 +436,11 @@ export const BuildNoSheetUntilKindIsShownSoThatThePageStartsLighter: Story = {
   }
 };
 
-export const SayInTheSheetHowManyPlacesAreListed: Story = {
+export const SayInTheSheetWhereThePlacesListedAre: Story = {
   ...onPhone(),
   play: async ({ canvasElement }) => {
     const sheet = await sheetIn(canvasElement);
-    expect(sheet.querySelector('p')?.textContent).toBe('25 places near the centre of the map, the nearest first.');
+    expect(sheet.querySelector('p')?.textContent).toBe('Around the centre of the map');
   }
 };
 
@@ -537,6 +537,21 @@ export const DotOfPlaceIsHiddenFromAssistiveTechnologies: Story = {
   args: { search: of(POST_OFFICES) },
   play: async () => {
     await expect(dotOf(POST_OFFICE_BUTTON)).toHaveAttribute('aria-hidden', 'true');
+  }
+};
+
+export const DotOfPlaceIs12PixelsWide: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    const place = await within(cafes()).findByRole('button', { name: GARCIA_BUTTON });
+    expect(place.querySelector('.dot')?.getBoundingClientRect().width).toBe(12);
+  }
+};
+
+export const NameOfPlaceIsWrittenIn16PixelsAndMediumWeight: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    await expect(await within(cafes()).findByText('Café Garcia')).toHaveStyle({ fontSize: '16px', fontWeight: '500' });
   }
 };
 

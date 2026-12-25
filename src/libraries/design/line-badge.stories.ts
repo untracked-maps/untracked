@@ -46,6 +46,6 @@ export const TwentyPixelsHighWhenSmall: Story = {
 export const StillRoundWhenSmall: Story = {
   args: { reference: '4', name: 'Métro 4', colour: '#BB4D98', textColour: '#FFFFFF', small: true, round: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('img')).toHaveStyle({ height: '26px', borderRadius: '50%' });
+    await expect(canvas.getByRole('img')).toHaveStyle({ height: '20px', borderRadius: '50%' });
   }
 };

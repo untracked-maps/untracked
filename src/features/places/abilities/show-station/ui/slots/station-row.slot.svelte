@@ -58,26 +58,29 @@
 <style>
   .station-row {
     display: grid;
-    gap: 0.25rem;
-    margin-block-start: 0.25rem;
+    gap: 1px;
   }
 
   .said {
     font-size: 0.875rem;
+    line-height: 1.0625rem;
     color: var(--text-muted);
   }
 
   .line {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.5rem;
+    gap: 0.375rem;
     align-items: center;
+    margin-block-start: 3px;
+    font-size: var(--font-size-meta);
+    line-height: 1.25;
   }
 
   .destination {
+    margin-inline-start: 0.25rem;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.875rem;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -87,8 +90,8 @@
   }
 
   .times {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
+    font-variant-numeric: tabular-nums;
     color: var(--open);
     white-space: nowrap;
   }
