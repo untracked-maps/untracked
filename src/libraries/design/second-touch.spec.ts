@@ -119,3 +119,30 @@ describe('a click that follows a press', () => {
     expect(clickedOn(page, {})).toEqual(HEARD);
   });
 });
+
+describe('a click that a busy device sends late', () => {
+  it('is kept from the page when it ends a double touch kept from it', () => {
+    const { page } = watched();
+    clickedOn(page, {});
+
+    expect(heardOn(page, 'dblclick', { timeStamp: 1807 })).toEqual({ prevented: true, stopped: true });
+  });
+
+  it('is heard when it ends a double touch that was heard', () => {
+    const { page } = watched();
+    clickedOn(page, { timeStamp: 1500 });
+
+    expect(heardOn(page, 'dblclick', { timeStamp: 1700 })).toEqual(HEARD);
+  });
+
+  it('is heard when no touch came before it', () => {
+    expect(heardOn(watched().page, 'dblclick', { timeStamp: 1807 })).toEqual(HEARD);
+  });
+
+  it('is heard when it ends nothing', () => {
+    const { page } = watched();
+    clickedOn(page, {});
+
+    expect(clickedOn(page, { timeStamp: 1807 })).toEqual(HEARD);
+  });
+});

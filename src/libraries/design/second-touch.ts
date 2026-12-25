@@ -1,4 +1,4 @@
-import { filter, fromEvent, merge, switchMap } from 'rxjs';
+import { filter, fromEvent, map, merge, scan, switchMap } from 'rxjs';
 
 type Touch = {
   readonly timeStamp: number;
@@ -23,17 +23,30 @@ const touchesOf = (event: MouseEvent | TouchEvent): readonly Touch[] =>
     ? Array.from(event.changedTouches, ({ clientX, clientY }) => ({ timeStamp: event.timeStamp, clientX, clientY }))
     : [event];
 
+type Heard = {
+  readonly event: MouseEvent | TouchEvent;
+  readonly dropped: boolean;
+};
+
+const NOTHING_DROPPED = { dropped: false };
+
+const heardAfter =
+  (first: Touch, root: EventTarget) =>
+  (before: Pick<Heard, 'dropped'>, event: MouseEvent | TouchEvent): Heard => {
+    const endsWhatWasDropped = event.type === 'dblclick' && before.dropped;
+    const second = touchesOf(event).every((touch) => isSecondTouch(first, touch, DOUBLE_TOUCH_WITHIN));
+    return { event, dropped: (endsWhatWasDropped || second) && !event.composedPath().includes(root) };
+  };
+
 const secondTouchDropped =
   (page: EventTarget) =>
   (root: EventTarget): (() => void) => {
     const seconds = fromEvent<MouseEvent>(root, 'mousedown').pipe(
       switchMap((first) =>
         merge(...HEARD_BY_THE_PAGE.map((type) => fromEvent<MouseEvent | TouchEvent>(page, type, { capture: true }))).pipe(
-          filter(
-            (second) =>
-              touchesOf(second).every((touch) => isSecondTouch(first, touch, DOUBLE_TOUCH_WITHIN)) &&
-              !second.composedPath().includes(root)
-          )
+          scan<MouseEvent | TouchEvent, Heard, Pick<Heard, 'dropped'>>(heardAfter(first, root), NOTHING_DROPPED),
+          filter(({ dropped }) => dropped),
+          map(({ event }) => event)
         )
       )
     );
