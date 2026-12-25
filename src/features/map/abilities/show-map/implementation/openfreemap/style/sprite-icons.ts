@@ -1,4 +1,4 @@
-import { basemapSpriteName, metroIcon } from './sprite';
+import { basemapSpriteName, cityDotIcon, metroIcon } from './sprite';
 
 type BasemapSprite = {
   readonly name: string;
@@ -6,6 +6,8 @@ type BasemapSprite = {
 };
 
 const metroBlue = '#2B4793';
+
+const cityGrey = '#5F656C';
 
 const white = '#FFFFFF';
 
@@ -21,6 +23,14 @@ const basemapSprite: BasemapSprite = {
         `<circle cx="11" cy="11" r="10.4" fill="${white}"/>`,
         `<circle cx="11" cy="11" r="9" fill="${metroBlue}"/>`,
         `<path d="${metroLetter}" fill="${white}"/>`,
+        '</svg>'
+      ].join('')
+    },
+    {
+      id: cityDotIcon,
+      svg: [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10">',
+        `<circle cx="5" cy="5" r="3" fill="${white}" stroke="${cityGrey}"/>`,
         '</svg>'
       ].join('')
     }

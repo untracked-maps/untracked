@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { EMPTY, firstValueFrom, type Observable, of } from 'rxjs';
-import { type CameraMove, type FramingInputs, frameMap } from './domain/frame-map';
+import { type CameraMove, type FramedView, type FramingInputs, frameMap } from './domain/frame-map';
 import type { MapMeasures } from './domain/map-measures';
 import { type Coordinates, type MapScene, type MapView, showMap } from './domain/show-map';
 
@@ -27,6 +27,7 @@ const coordinatesFrom = (row: Readonly<Record<string, string>>): Coordinates => 
 type Framing = {
   readonly placesOpened?: Observable<Coordinates>;
   readonly exitsTouched?: Observable<Coordinates>;
+  readonly viewsOpened?: Observable<FramedView>;
   readonly districtsOpened?: FramingInputs['districtsOpened'];
   readonly placesListed?: Observable<readonly [Coordinates, ...Coordinates[]]>;
   readonly routesShown?: Observable<readonly [Coordinates, ...Coordinates[]]>;
@@ -101,13 +102,6 @@ Given('these places to frame', function thesePlacesToFrame(this: MapWorld, table
 When('a place opens at {float}, {float}', async function aPlaceOpens(this: MapWorld, latitude: number, longitude: number) {
   await framedBy(this, { placesOpened: of({ longitude, latitude }) });
 });
-
-When(
-  'the visitor touches the exit at {float}, {float}',
-  async function theVisitorTouchesTheExit(this: MapWorld, latitude: number, longitude: number) {
-    await framedBy(this, { exitsTouched: of({ longitude, latitude }) });
-  }
-);
 
 When(
   'a district opens at {float}, {float}',

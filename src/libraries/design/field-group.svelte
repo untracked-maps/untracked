@@ -12,7 +12,7 @@
 </script>
 
 <fieldset class={layout}>
-  <legend>{legend}</legend>
+  <legend><span>{legend}</span></legend>
   {@render children()}
 </fieldset>
 
@@ -26,18 +26,20 @@
     border: 0;
   }
 
+  legend {
+    display: contents;
+  }
+
+  span {
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-strong);
+  }
+
   .row {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     align-items: center;
     justify-content: space-between;
-  }
-
-  legend {
-    float: inline-start;
-    padding: 0;
-    font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
   }
 </style>

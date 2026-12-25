@@ -1,6 +1,11 @@
-import type { FillLayerSpecification, LineLayerSpecification } from '@maplibre/maplibre-gl-style-spec';
+import type {
+  FillLayerSpecification,
+  LineLayerSpecification,
+  SymbolLayerSpecification
+} from '@maplibre/maplibre-gl-style-spec';
 import type { Palette } from './colours';
-import { exponentialZoom } from './expressions';
+import { exponentialZoom, isGeometry, localName } from './expressions';
+import { fonts } from './fonts';
 import { fromTiles } from './tiles';
 
 const waterLayers = (palette: Palette): (FillLayerSpecification | LineLayerSpecification)[] => [
@@ -19,4 +24,29 @@ const waterLayers = (palette: Palette): (FillLayerSpecification | LineLayerSpeci
   }
 ];
 
-export { waterLayers };
+const waterNames =
+  (palette: Palette) =>
+  (sourceLayer: string, placement: 'point' | 'line'): SymbolLayerSpecification => ({
+    id: `${sourceLayer}-${placement}`,
+    type: 'symbol',
+    ...fromTiles(sourceLayer),
+    filter: isGeometry(placement === 'point' ? 'Point' : 'LineString'),
+    layout: {
+      'symbol-placement': placement,
+      'text-field': localName,
+      'text-font': fonts.medium,
+      'text-size': exponentialZoom([
+        { zoom: 12, value: 12 },
+        { zoom: 16, value: 15 }
+      ]),
+      'text-letter-spacing': 0.08
+    },
+    paint: { 'text-color': palette.waterLabel, 'text-halo-color': palette.placeHalo, 'text-halo-width': 1 }
+  });
+
+const waterNameLayers = (palette: Palette): SymbolLayerSpecification[] => {
+  const named = waterNames(palette);
+  return [named('water_name', 'point'), named('water_name', 'line'), named('waterway', 'line')];
+};
+
+export { waterLayers, waterNameLayers };

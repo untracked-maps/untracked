@@ -187,3 +187,32 @@ export const NamesItsTabAfterItself: Story = {
     await waitFor(() => expect(document.title).toBe('Untracked Maps'));
   }
 };
+
+const message: Partial<Record<Slot, Snippet>> = {
+  notice: createRawSnippet(() => ({ render: (): string => '<p data-slot="notice" data-notice-shown>No connection</p>' }))
+};
+
+export const GivesTheRoomOfTheLegendToTheNoticeOnLowScreen: Story = {
+  args: message,
+  globals: { viewport: { value: 'sidewaysSmallPhone' } },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.getByText('legend')).not.toBeVisible());
+  }
+};
+
+export const KeepsTheLegendUnderTheNoticeOnTallScreen: Story = {
+  args: message,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('legend')).toBeVisible();
+  }
+};
+
+export const WritesTheNoticesWholeOverTheResultsOnLowScreen: Story = {
+  args: {
+    search: createRawSnippet(() => ({ render: (): string => `<p data-list-open>${'Result<br>'.repeat(30)}</p>` }))
+  },
+  globals: { viewport: { value: 'sidewaysSmallPhone' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(roomUnder(boxAround(canvasElement, 'notice'))).toBeCloseTo(EDGE, 0));
+  }
+};

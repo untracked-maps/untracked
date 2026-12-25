@@ -2,4 +2,6 @@ const basemapSpriteName = 'basemap';
 
 const metroIcon = 'metro';
 
-export { basemapSpriteName, metroIcon };
+const cityDotIcon = 'city-dot';
+
+export { basemapSpriteName, cityDotIcon, metroIcon };

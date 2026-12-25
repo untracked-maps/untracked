@@ -105,6 +105,10 @@
     isolation: isolate;
   }
 
+  .map :global(.maplibregl-interactive:not(:active)) {
+    cursor: default;
+  }
+
   .missing {
     position: absolute;
     inset: 0;

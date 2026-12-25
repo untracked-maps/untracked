@@ -11,7 +11,7 @@ import { roadNameLayers } from './style/road-names';
 import { roadLayers } from './style/roads';
 import { stationLayers } from './style/stations';
 import { openMapTilesId, openMapTilesSource } from './style/tiles';
-import { waterLayers } from './style/water';
+import { waterLayers, waterNameLayers } from './style/water';
 
 type BasemapAssets = {
   readonly glyphs: string;
@@ -44,6 +44,7 @@ const basemapStyle = (
     ...railLayers(palette),
     ...boundaryLayers(palette),
     ...imagery.layers,
+    ...waterNameLayers(palette),
     ...roadNameLayers(palette),
     ...stationLayers(palette),
     ...placeLayers(palette),

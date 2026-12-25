@@ -61,10 +61,10 @@ const NO_ACTION = { onInspect: (): undefined => undefined };
 const spotMark = (): ReturnType<typeof page.getByRole> => page.getByRole('img', { name: 'Selected spot' });
 
 describe('inspected spot overlay, on the map', () => {
-  it('marks the spot inspected', async () => {
+  it('marks the spot inspected with a red pin of 30 by 40 px', async () => {
     listening(inspectedSpotOverlay(new BehaviorSubject<InspectedSpot>(RIVOLI), NO_ACTION)(mapCentredOn(CENTRE.longitude)));
 
-    await expect.element(spotMark()).toBeVisible();
+    await expect.element(spotMark()).toHaveStyle({ width: '30px', height: '40px' });
   });
 
   it('marks nothing while no spot is inspected', async () => {

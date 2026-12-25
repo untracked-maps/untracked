@@ -261,6 +261,12 @@
     }
   }
 
+  @media (width <= 699px) and (height < 37.5rem) {
+    .top:has(:global([data-notice-shown])) ~ .afloat .legend {
+      display: none;
+    }
+  }
+
   @media (width <= 639px) and (height < 43.75rem) {
     :global(main:has([data-sheet-open])) :is(.install, .outage) {
       display: none;

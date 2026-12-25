@@ -20,7 +20,7 @@
 <div role="status">
   {#if $shown !== undefined}
     <Floating>
-      <div class="notice">
+      <div class="notice" data-notice-shown>
         <p>{$shown.text}</p>
         {#if $shown.action !== undefined}
           <button type="button" onclick={act($shown.action.run)}>{$shown.action.label}</button>
