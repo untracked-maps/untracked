@@ -31,4 +31,8 @@ describe('a place bearing every word typed', () => {
   it('does not bear the text when one word is missing', () => {
     expect(bearsEveryWord('boulangerie dupont')(GARCIA)).toBe(false);
   });
+
+  it.each(['🍕', '%%%', 'Лувр', 'مقهى'])('does not bear a text without any word it can read: "%s"', (text) => {
+    expect(bearsEveryWord(text)(GARCIA)).toBe(false);
+  });
 });

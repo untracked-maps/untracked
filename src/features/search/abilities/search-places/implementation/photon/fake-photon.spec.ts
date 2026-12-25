@@ -58,6 +58,10 @@ describe('the fake online search', () => {
     expect(namesIn(await answerTo('https://photon.example/api?limit=7'))).toEqual([]);
   });
 
+  it('answers nothing to a text without any word it can read', async () => {
+    expect(namesIn(await answerTo(asked('🍕', 2.31)))).toEqual([]);
+  });
+
   it('answers each place as Photon does', async () => {
     expect(await answerTo(asked('louvre', 2.33))).toEqual({
       type: 'FeatureCollection',
