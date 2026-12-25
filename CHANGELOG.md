@@ -1,3 +1,9 @@
+## [1.108.21](https://github.com/untracked-maps/untracked/compare/v1.108.20...v1.108.21) (2026-12-25)
+
+### Bug Fixes
+
+* save nothing on a device whose storage is full ([#650](https://github.com/untracked-maps/untracked/issues/650)) ([efc890d](https://github.com/untracked-maps/untracked/commit/efc890d62adc97294b28e24b3cd57c643464aa44)), closes [#616](https://github.com/untracked-maps/untracked/issues/616) [#286](https://github.com/untracked-maps/untracked/issues/286)
+
 ## [1.108.20](https://github.com/untracked-maps/untracked/compare/v1.108.19...v1.108.20) (2026-12-25)
 
 ### Bug Fixes
