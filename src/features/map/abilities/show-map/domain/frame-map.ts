@@ -2,10 +2,12 @@ import { EMPTY, map, merge, type Observable, switchMap } from 'rxjs';
 import {
   DISTRICT_MARGINS,
   type MapMeasures,
+  type Margins,
   offsetOf,
   type Padding,
   PLACES_MARGINS,
   paddingOf,
+  ROUTE_MARGINS,
   underFilledSheet
 } from './map-measures';
 import type { Coordinates } from './show-map';
@@ -20,18 +22,20 @@ type FramedView = {
   readonly zoom: number;
 };
 
+type Fitted = 'places' | 'route' | 'outline';
+
 type Framed =
   | { readonly kind: 'place'; readonly at: Coordinates }
   | { readonly kind: 'exit'; readonly at: Coordinates }
   | ({ readonly kind: 'view' } & FramedView)
   | { readonly kind: 'district'; readonly at: Coordinates }
-  | { readonly kind: 'places'; readonly at: readonly [Coordinates, ...Coordinates[]] }
-  | { readonly kind: 'outline'; readonly at: readonly [Coordinates, ...Coordinates[]] };
+  | { [Kind in Fitted]: { readonly kind: Kind; readonly at: readonly [Coordinates, ...Coordinates[]] } }[Fitted];
 
 type FramingInputs = {
   readonly placesOpened: Observable<Coordinates>;
   readonly districtsOpened: Observable<FramedDistrict>;
   readonly placesListed: Observable<readonly [Coordinates, ...Coordinates[]]>;
+  readonly routesShown?: Observable<readonly [Coordinates, ...Coordinates[]]>;
   readonly viewsOpened?: Observable<FramedView>;
   readonly exitsTouched?: Observable<Coordinates>;
 };
@@ -79,6 +83,12 @@ const FIT_DURATION = 700;
 
 const FIT_MOST_ZOOM = 17;
 
+const MARGINS: Readonly<Record<Fitted, Margins>> = {
+  places: PLACES_MARGINS,
+  route: ROUTE_MARGINS,
+  outline: DISTRICT_MARGINS
+};
+
 const pointBounds = ({ longitude, latitude }: Coordinates): Bounds => ({
   west: longitude,
   south: latitude,
@@ -96,12 +106,12 @@ const widened = (bounds: Bounds, { longitude, latitude }: Coordinates): Bounds =
 const boundsOf = ([first, ...others]: readonly [Coordinates, ...Coordinates[]]): Bounds =>
   others.reduce(widened, pointBounds(first));
 
-const fitOf = (at: readonly [Coordinates, ...Coordinates[]], padding: Padding, framing: 'places' | 'outline'): CameraMove => ({
+const fitOf = (at: readonly [Coordinates, ...Coordinates[]], padding: Padding, framing: Fitted): CameraMove => ({
   kind: 'fit',
   bounds: boundsOf(at),
   padding,
-  maxZoom: framing === 'places' ? FIT_MOST_ZOOM : DISTRICT_ZOOM,
-  duration: framing === 'places' ? FIT_DURATION : DISTRICT_DURATION,
+  maxZoom: framing === 'outline' ? DISTRICT_ZOOM : FIT_MOST_ZOOM,
+  duration: framing === 'outline' ? DISTRICT_DURATION : FIT_DURATION,
   essential: false
 });
 
@@ -116,8 +126,8 @@ const zoomOf = (framed: Framed, measures: MapMeasures): number => {
 };
 
 const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
-  if (framed.kind === 'places' || framed.kind === 'outline') {
-    return fitOf(framed.at, paddingOf(measures, framed.kind === 'places' ? PLACES_MARGINS : DISTRICT_MARGINS), framed.kind);
+  if (framed.kind === 'places' || framed.kind === 'route' || framed.kind === 'outline') {
+    return fitOf(framed.at, paddingOf(measures, MARGINS[framed.kind]), framed.kind);
   }
   return {
     kind: 'flight',
@@ -138,6 +148,7 @@ const frameMap =
     placesOpened,
     districtsOpened,
     placesListed,
+    routesShown = EMPTY,
     viewsOpened = EMPTY,
     exitsTouched = EMPTY
   }: FramingInputs): Observable<CameraMove> =>
@@ -146,7 +157,8 @@ const frameMap =
       placesOpened.pipe(map((at): Framed => ({ kind: 'place', at }))),
       exitsTouched.pipe(map((at): Framed => ({ kind: 'exit', at }))),
       districtsOpened.pipe(map(districtFramed)),
-      placesListed.pipe(map((at): Framed => ({ kind: 'places', at })))
+      placesListed.pipe(map((at): Framed => ({ kind: 'places', at }))),
+      routesShown.pipe(map((at): Framed => ({ kind: 'route', at })))
     ).pipe(switchMap((framed) => measure().pipe(map((measures) => moveOf(framed, measures)))));
 
 export { type CameraMove, type FramedView, type FramingInputs, frameMap };

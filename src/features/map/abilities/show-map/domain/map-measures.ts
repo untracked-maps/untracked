@@ -19,15 +19,19 @@ type Padding = {
 };
 
 type Margins = {
-  readonly phone: { readonly block: number; readonly inline: number };
-  readonly large: number;
+  readonly phone: { readonly top: number; readonly bottom: number; readonly inline: number };
+  readonly large: { readonly around: number; readonly right: number };
 };
 
 const DISTRICT_MARGIN = 40;
 
-const PHONE_MARGIN = { block: 24, inline: 36 };
+const PHONE_MARGIN = { top: 24, bottom: 24, inline: 36 };
 
 const LARGE_SCREEN_MARGIN = 60;
+
+const ROUTE_BUBBLE_MARGIN = 40;
+
+const MAP_BUTTONS_MARGIN = 100;
 
 const SHEET_MOST_SHARE = 0.6;
 
@@ -35,9 +39,20 @@ const FILLED_SHEET_SHARE = 0.46;
 
 const HALF = 2;
 
-const PLACES_MARGINS: Margins = { phone: PHONE_MARGIN, large: LARGE_SCREEN_MARGIN };
+const PLACES_MARGINS: Margins = {
+  phone: PHONE_MARGIN,
+  large: { around: LARGE_SCREEN_MARGIN, right: LARGE_SCREEN_MARGIN }
+};
 
-const DISTRICT_MARGINS: Margins = { phone: { block: DISTRICT_MARGIN, inline: DISTRICT_MARGIN }, large: DISTRICT_MARGIN };
+const ROUTE_MARGINS: Margins = {
+  phone: { ...PHONE_MARGIN, top: ROUTE_BUBBLE_MARGIN },
+  large: { around: LARGE_SCREEN_MARGIN, right: MAP_BUTTONS_MARGIN }
+};
+
+const DISTRICT_MARGINS: Margins = {
+  phone: { top: DISTRICT_MARGIN, bottom: DISTRICT_MARGIN, inline: DISTRICT_MARGIN },
+  large: { around: DISTRICT_MARGIN, right: DISTRICT_MARGIN }
+};
 
 const leftCovered = ({ sheet }: MapMeasures): number => (sheet.layout === 'side' ? sheet.end : 0);
 
@@ -56,21 +71,21 @@ const underFilledSheet = (measures: MapMeasures): MapMeasures =>
         sheet: { layout: 'bottom', height: Math.max(measures.sheet.height, Math.round(measures.height * FILLED_SHEET_SHARE)) }
       };
 
-const besideThePanel = (width: number, margin: number): Padding => ({
-  top: margin,
-  right: margin,
-  bottom: margin,
-  left: width + margin
+const besideThePanel = (width: number, { around, right }: Margins['large']): Padding => ({
+  top: around,
+  right,
+  bottom: around,
+  left: width + around
 });
 
 const aboveTheSheet = (
   { height, topBarBottom, aboveSheet = 0 }: MapMeasures,
   sheetHeight: number,
-  margin: { readonly block: number; readonly inline: number }
+  margin: Margins['phone']
 ): Padding => ({
-  top: topBarBottom + margin.block,
+  top: topBarBottom + margin.top,
   right: margin.inline,
-  bottom: Math.min(sheetHeight, Math.round(height * SHEET_MOST_SHARE)) + aboveSheet + margin.block,
+  bottom: Math.min(sheetHeight, Math.round(height * SHEET_MOST_SHARE)) + aboveSheet + margin.bottom,
   left: margin.inline
 });
 
@@ -79,4 +94,14 @@ const paddingOf = (measures: MapMeasures, margins: Margins): Padding =>
     ? besideThePanel(measures.sheet.width, margins.large)
     : aboveTheSheet(measures, measures.sheet.height, margins.phone);
 
-export { DISTRICT_MARGINS, type MapMeasures, offsetOf, type Padding, PLACES_MARGINS, paddingOf, underFilledSheet };
+export {
+  DISTRICT_MARGINS,
+  type MapMeasures,
+  type Margins,
+  offsetOf,
+  type Padding,
+  PLACES_MARGINS,
+  paddingOf,
+  ROUTE_MARGINS,
+  underFilledSheet
+};

@@ -29,6 +29,7 @@ type Framing = {
   readonly exitsTouched?: Observable<Coordinates>;
   readonly districtsOpened?: FramingInputs['districtsOpened'];
   readonly placesListed?: Observable<readonly [Coordinates, ...Coordinates[]]>;
+  readonly routesShown?: Observable<readonly [Coordinates, ...Coordinates[]]>;
 };
 
 const framedBy = async (world: MapWorld, framing: Framing): Promise<void> => {
@@ -121,6 +122,10 @@ When('the district outlined by these places opens', async function theOutlinedDi
 
 When('the places are framed', async function thePlacesAreFramed(this: MapWorld) {
   await framedBy(this, { placesListed: of(this.framedPlaces) });
+});
+
+When('the route through these places is framed', async function theRouteIsFramed(this: MapWorld) {
+  await framedBy(this, { routesShown: of(this.framedPlaces) });
 });
 
 Then(

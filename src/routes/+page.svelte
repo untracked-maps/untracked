@@ -3012,7 +3012,8 @@
           exitsTouched: data.station.touched,
           viewsOpened: merge(viewsShared, transitLinesChosen.overviews),
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
-          placesListed: merge(placesFoundAt(kindSearch), listsFramed, routesFramed, guidanceLeft, reviewsFramed)
+          placesListed: merge(placesFoundAt(kindSearch), listsFramed, reviewsFramed),
+          routesShown: merge(routesFramed, guidanceLeft)
         }),
         zoomOverlay(zooms),
         trackpadOverlay,
