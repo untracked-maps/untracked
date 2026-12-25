@@ -104,6 +104,18 @@
 - When the visitor touches the exit at 48.86061, 2.33764
 - Then the map shows the place at zoom level 18
 
+## Rule: The map flies to a view around its own centre, whatever covers the map
+
+### Scenario: The map steps back on a large screen, beside the side panel
+
+- Given a map of 1280 by 800 pixels at zoom level 16
+- And a top bar down to 72 pixels
+- And a side panel 400 pixels wide, ending 412 pixels from the left of the map
+- When a view opens at zoom level 13.5 on 48.86061, 2.33764
+- Then the map flies to 48.86061, 2.33764 in 800 ms
+- And the place stands 0 pixels right and 0 pixels below the centre of the map
+- And the map shows the place at zoom level 13.5
+
 ## Rule: The map fits several places in what the top bar and the sheet leave visible
 
 ### Background:

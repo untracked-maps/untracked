@@ -125,6 +125,13 @@ const zoomOf = (framed: Framed, measures: MapMeasures): number => {
   return Math.max(measures.zoom, framed.kind === 'exit' ? EXIT_ZOOM : PLACE_ZOOM);
 };
 
+const offsetFor = (framed: Framed, measures: MapMeasures): { readonly right: number; readonly down: number } => {
+  if (framed.kind === 'view') {
+    return { right: 0, down: 0 };
+  }
+  return offsetOf(framed.kind === 'place' ? underFilledSheet(measures) : measures);
+};
+
 const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
   if (framed.kind === 'places' || framed.kind === 'route' || framed.kind === 'outline') {
     return fitOf(framed.at, paddingOf(measures, MARGINS[framed.kind]), framed.kind);
@@ -133,7 +140,7 @@ const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
     kind: 'flight',
     center: framed.at,
     zoom: zoomOf(framed, measures),
-    offset: offsetOf(framed.kind === 'place' ? underFilledSheet(measures) : measures),
+    offset: offsetFor(framed, measures),
     duration: framed.kind === 'district' ? DISTRICT_DURATION : FLIGHT_DURATION,
     essential: false
   };
