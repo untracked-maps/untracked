@@ -6,8 +6,10 @@
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
   import Floating from '#libraries/design/floating.svelte';
-  import '#libraries/design/tokens.css';
   import ShareButton from '#libraries/design/share-button.svelte';
+  import '#libraries/design/sheet-action.css';
+  import '#libraries/design/sheet-card.css';
+  import '#libraries/design/tokens.css';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { isOutOfArea, isUnread, openedPlaceOf, type PlaceSheet, type SheetPlace } from '../../domain/open-place';
   import { localNameOf } from '../../domain/place-text';
@@ -89,6 +91,14 @@
   {/if}
 {/snippet}
 
+{#snippet foot()}
+  {#if isOutOfArea($sheet)}
+    <p class="contrib">{m.place_out_of_area()}</p>
+  {:else if correctable}
+    {@render footer?.()}
+  {/if}
+{/snippet}
+
 {#snippet unreadDetails()}
   <p class="unread">{m.place_unread_why()}</p>
 {/snippet}
@@ -105,33 +115,29 @@
       {onClose}
       onHeight={onSheetHeight}
     >
-      <section aria-labelledby="{uid}-name" {@attach closedWhenAsked(closings, onClose)}>
+      <section class="sheet-card" aria-labelledby="{uid}-name" {@attach closedWhenAsked(closings, onClose)}>
         <Floating>
-          <div class="heading">
+          <div class="sheet-card-heading">
+            {#if onShare !== undefined}
+              <ShareButton
+                label={m.share_link()}
+                onclick={(): void => onShare({ title: place.name, at: place.coordinates, place: place.id })}
+              />
+            {/if}
             <hgroup>
               <h2 id="{uid}-name">{place.name}</h2>
               <p>{typeOf(place, $typed)}</p>
               {@render local(localNameOf(place))}
             </hgroup>
-            {@render saved?.(place)}
-            {@render freshness?.()}
-            {#if onShare !== undefined}
-              <div class="share">
-                <ShareButton
-                  label={m.share_link()}
-                  onclick={(): void => onShare({ title: place.name, at: place.coordinates, place: place.id })}
-                />
-              </div>
-            {/if}
-            <div class="close">
-              <CloseButton label={m.place_sheet_close()} onclick={onClose} />
-            </div>
+            <CloseButton label={m.place_sheet_close()} onclick={onClose} />
           </div>
+          {@render saved?.(place)}
+          {@render freshness?.()}
           <PlaceActions {place} {save} {directions} />
           {@render glance?.()}
           {@render photos?.(place.name)}
           {#if buttons !== undefined || (correct !== undefined && correctable)}
-            <div class="secondary">
+            <div class="sheet-secondary">
               {@render buttons?.()}
               {#if correctable}
                 {@render correct?.()}
@@ -140,12 +146,7 @@
           {/if}
           {@render secondary?.()}
           {@render first?.()}
-          <PlaceSections {place} {address} {onCopy} {vibrate} hours={unread ? unreadDetails : hours} {reviews} />
-          {#if isOutOfArea($sheet)}
-            <p class="contrib">{m.place_out_of_area()}</p>
-          {:else if correctable}
-            {@render footer?.()}
-          {/if}
+          <PlaceSections {place} {address} {onCopy} {vibrate} hours={unread ? unreadDetails : hours} {reviews} footer={foot} />
         </Floating>
       </section>
     </BottomSheet>
@@ -158,16 +159,14 @@
       {onClose}
       onHeight={onSheetHeight}
     >
-      <section aria-labelledby="{uid}-missing" {@attach closedWhenAsked(closings, onClose)}>
+      <section class="sheet-card" aria-labelledby="{uid}-missing" {@attach closedWhenAsked(closings, onClose)}>
         <Floating>
-          <div class="heading">
+          <div class="sheet-card-heading">
             <hgroup>
               <h2 id="{uid}-missing">{$sheet.status === 'missing' ? m.place_missing() : m.place_unread()}</h2>
               <p class="why">{$sheet.status === 'missing' ? m.place_missing_why() : m.place_unread_why()}</p>
             </hgroup>
-            <div class="close">
-              <CloseButton label={m.place_sheet_close()} onclick={onClose} />
-            </div>
+            <CloseButton label={m.place_sheet_close()} onclick={onClose} />
           </div>
         </Floating>
       </section>
@@ -184,73 +183,23 @@
     display: none;
   }
 
-  section {
-    inline-size: 100%;
-  }
-
-  section > :global(*) {
-    display: grid;
-    padding: var(--space-4);
-    border-radius: var(--radius-l);
-  }
-
-  .heading {
-    position: relative;
-    padding-inline: 2.75rem;
-    text-align: center;
-  }
-
-  h2 {
-    margin: 0.125rem 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--text);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  hgroup p {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--text-muted);
-  }
-
   hgroup p::first-letter {
     text-transform: uppercase;
   }
 
   hgroup .local {
+    margin-block-start: 0.125rem;
     font-size: 0.8125rem;
   }
 
   hgroup .why {
     margin-block-start: var(--space-1);
+    line-height: var(--line-height-body);
     text-wrap: pretty;
   }
 
-  .secondary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
-    margin-block-start: 0.875rem;
-  }
-
-  .secondary:not(:has(button)) {
+  .sheet-secondary:not(:has(> :global(button))) {
     display: none;
-  }
-
-  .secondary :global(button) {
-    min-block-size: 2.875rem;
-    padding: 0 1rem;
-    font: inherit;
-    font-size: 0.875rem;
-    font-weight: var(--font-weight-strong);
-    color: var(--text);
-    cursor: pointer;
-    background: var(--surface-sunken);
-    border: 0;
-    border-radius: 0.875rem;
   }
 
   .contrib {
@@ -260,36 +209,14 @@
     color: var(--text-muted);
   }
 
+  .contrib:has(~ :global(section)) {
+    margin-block-end: 2.125rem;
+  }
+
   .unread {
     margin: 0.875rem 0 0;
     font-size: 0.9375rem;
     line-height: 1.45;
     color: var(--text-muted);
-  }
-
-  .close {
-    position: absolute;
-    inset-block-start: var(--sheet-close-lift);
-    inset-inline-end: calc(0.875rem - var(--sheet-gutter));
-    z-index: 1;
-  }
-
-  .share {
-    position: absolute;
-    inset-block-start: var(--sheet-close-lift);
-    inset-inline-start: calc(0.875rem - var(--sheet-gutter));
-    z-index: 1;
-  }
-
-  .close :global(button)::after,
-  .share :global(button)::after {
-    position: absolute;
-    inset: -0.375rem;
-    content: "";
-  }
-
-  .close :global(button),
-  .share :global(button) {
-    position: relative;
   }
 </style>

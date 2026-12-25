@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import '#libraries/design/tokens.css';
+  import { informationDay } from '../../../../ui/components/information-day.presenter';
 
   type Props = {
     readonly opens: string;
@@ -14,9 +15,7 @@
 
   const REST = m.place_footer_rest();
 
-  const date = $derived(
-    new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(dateModified))
-  );
+  const date = $derived(informationDay(dateModified, locale));
 </script>
 
 <p class="footer">
@@ -33,12 +32,16 @@
     color: var(--text-muted);
   }
 
+  .footer:has(~ :global(section)) {
+    margin-block-end: 2.125rem;
+  }
+
   button {
-    min-block-size: 1.5rem;
-    padding: 0;
+    padding: 0.1875rem 0;
+    margin-block: -0.1875rem;
     font: inherit;
+    font-weight: 500;
     color: var(--accent);
-    text-decoration: underline;
     cursor: pointer;
     background: none;
     border: 0;

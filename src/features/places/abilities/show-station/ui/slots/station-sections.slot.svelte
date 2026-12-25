@@ -87,6 +87,15 @@
 {/if}
 
 <style>
+  section {
+    margin: 1.125rem 0 var(--space-1);
+  }
+
+  h3 {
+    margin-block-end: 0.375rem;
+    font-size: var(--font-size-body);
+  }
+
   ul {
     padding: 0;
     margin: 0;
@@ -94,8 +103,8 @@
   }
 
   .empty {
-    margin: 0;
-    font-size: 0.9375rem;
+    margin: 0.375rem 0 0.625rem;
+    font-size: 0.90625rem;
     color: var(--text-muted);
     text-wrap: pretty;
   }
@@ -103,7 +112,7 @@
   .departures li {
     display: grid;
     grid-template-columns: auto minmax(min-content, 1fr) auto;
-    gap: 0.625rem;
+    gap: var(--space-3);
     align-items: center;
     min-block-size: 3rem;
     border-block-end: 1px solid var(--line);
@@ -111,6 +120,7 @@
 
   .destination {
     font-size: 0.9375rem;
+    line-height: 1.25;
     color: var(--text);
     overflow-wrap: break-word;
   }
@@ -118,9 +128,10 @@
   .times {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.125rem;
     align-items: center;
     justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -136,13 +147,14 @@
   }
 
   .next::before {
-    content: "· ";
+    margin-inline: 0.1875rem;
+    content: "·";
   }
 
   .live {
     inline-size: 0.4375rem;
     block-size: 0.4375rem;
-    margin-inline-end: 0.125rem;
+    margin-inline-end: var(--space-1);
     background: var(--open);
     border-radius: 50%;
     animation: pulse 2s ease-in-out infinite;
@@ -163,13 +175,13 @@
   .exits button {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.625rem;
+    gap: 0.375rem;
     align-items: center;
     inline-size: 100%;
-    min-block-size: 2.75rem;
+    min-block-size: 2.5rem;
     padding: 0;
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: 0.90625rem;
     color: var(--text);
     text-align: start;
     cursor: pointer;
@@ -190,16 +202,16 @@
   }
 
   .access {
-    font-size: 0.84375rem;
+    padding-inline-start: var(--space-2);
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
   .all {
-    min-block-size: 2.75rem;
-    padding: 0;
+    padding: var(--space-1) 0;
     font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 500;
     color: var(--accent);
     cursor: pointer;
     background: none;

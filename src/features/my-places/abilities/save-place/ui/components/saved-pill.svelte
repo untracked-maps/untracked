@@ -28,11 +28,11 @@
     justify-self: center;
     max-inline-size: 100%;
     min-block-size: 2rem;
-    padding: 0 var(--space-3);
-    margin-block-start: var(--space-2);
+    padding: 0 var(--space-3) 0 0.625rem;
+    margin: 0.125rem auto var(--space-1);
     font: inherit;
-    font-size: var(--font-size-meta);
-    font-weight: var(--font-weight-strong);
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--text);
     cursor: pointer;
     background: var(--surface-sunken);

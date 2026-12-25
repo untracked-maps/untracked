@@ -2957,6 +2957,7 @@
       vibrate={data.places.vibrate}
       onSheetHeight={data.sheetHeights.of('spot')}
       closings={data.closing.of('spot').closings}
+      dateModified={FAKE_DATA_DATE}
     >
       {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
         {#await whenOnline(

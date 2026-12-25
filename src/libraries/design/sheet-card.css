@@ -1,46 +1,49 @@
 .sheet-card {
   inline-size: 100%;
+  line-height: normal;
 }
 
 .sheet-card > * {
   display: grid;
-  gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-l);
 }
 
 .sheet-card-heading {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-inline-end: calc(0.875rem - var(--sheet-gutter));
+  position: relative;
+  padding-inline: 2.75rem;
+  text-align: center;
 }
 
 .sheet-card-heading > button {
-  position: relative;
+  position: absolute;
+  inset-block-start: var(--sheet-close-lift);
+  inset-inline-end: calc(0.875rem - var(--sheet-gutter));
   z-index: 1;
-  margin-block-start: var(--sheet-close-lift);
 }
 
 .sheet-card-heading > button:first-child {
-  margin-inline-start: calc(0.875rem - var(--sheet-gutter));
+  inset-inline: calc(0.875rem - var(--sheet-gutter)) auto;
 }
 
-.sheet-card-heading hgroup {
-  flex: 1;
+.sheet-card-heading > button::after {
+  position: absolute;
+  inset: -0.375rem;
+  content: "";
 }
 
 .sheet-card-heading h2 {
   margin: 0.125rem 0;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
   color: var(--text);
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .sheet-card-heading hgroup p {
   margin: 0;
-  line-height: 1.25;
+  font-size: var(--font-size-body);
   color: var(--text-muted);
 }

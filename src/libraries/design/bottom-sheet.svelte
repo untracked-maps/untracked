@@ -240,12 +240,10 @@
     }
 
     .zone {
-      position: sticky;
-      inset-block-start: 0;
+      position: relative;
       z-index: 1;
       display: grid;
       block-size: 1.5rem;
-      background: var(--surface);
     }
 
     .grip {

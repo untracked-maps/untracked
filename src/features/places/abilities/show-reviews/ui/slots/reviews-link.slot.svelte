@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
   import { m } from '#i18n/messages';
+  import LineIcon from '#libraries/design/line-icon.svelte';
   import type { ReviewsView } from '../../domain/show-reviews';
 
   type Props = {
@@ -16,5 +17,8 @@
 </script>
 
 {#if $reviews.status === 'rated'}
-  <button type="button" onclick={showReviews}>{m.place_reviews_button({ count: $reviews.count })}</button>
+  <button type="button" onclick={showReviews}>
+    <LineIcon drawing="comment" />
+    {m.place_reviews_button({ count: $reviews.count })}
+  </button>
 {/if}

@@ -47,8 +47,8 @@
 >
   {#if text.mode === undefined}
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 2.8 21.2 12 12 21.2 2.8 12z" />
-      <path d="M9.5 14.5V11h5M12.5 8.5 15 11l-2.5 2.5" />
+      <path class="sign" d="M12 2.8 21.2 12 12 21.2 2.8 12z" />
+      <path class="arrow" d="M9.5 14.5v-2.2a1.5 1.5 0 0 1 1.5-1.5h4M13 8.8l2 2-2 2" />
     </svg>
   {:else}
     <ModePictogram mode={text.mode} />
@@ -62,7 +62,13 @@
     background: var(--accent-strong);
   }
 
-  svg {
-    stroke-linecap: round;
+  .sign {
+    fill: currentcolor;
+    stroke: none;
+  }
+
+  .arrow {
+    stroke: var(--accent-strong);
+    stroke-width: 2;
   }
 </style>

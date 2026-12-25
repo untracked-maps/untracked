@@ -51,10 +51,18 @@
 {/if}
 
 <style>
+  .sheet-section {
+    margin-block-start: 1.125rem;
+  }
+
+  h3 {
+    margin-block-end: 0.375rem;
+  }
+
   p {
     margin: 0;
-    font-size: 0.90625rem;
-    line-height: 1.45;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
     color: var(--text);
     text-wrap: pretty;
   }
@@ -73,10 +81,11 @@
 
   button {
     min-block-size: 1.5rem;
-    padding: 0;
+    padding: var(--space-1) 0;
+    margin-block-start: 0.125rem;
     font: inherit;
-    font-size: 0.90625rem;
-    font-weight: var(--font-weight-strong);
+    font-size: 1rem;
+    font-weight: var(--font-weight-bold);
     color: var(--accent);
     cursor: pointer;
     background: none;

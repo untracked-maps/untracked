@@ -1151,19 +1151,19 @@ export const IsLeftOutWhenItIsNotWrittenInLanguageOfVisitor: Story = {
   }
 };
 
-export const Stands22PxUnderWhatPrecedesIt: Story = {
+export const Stands18PxUnderWhatPrecedesIt: Story = {
   args: shownAboutText(toldAboutText('short', SHORT_ABOUTTEXT)).args,
   play: async () => {
     await waitFor(() =>
-      expect(styleOfAboutText(screen.queryByRole('region', { name: 'About' }))?.marginBlockStart).toBe('22px')
+      expect(styleOfAboutText(screen.queryByRole('region', { name: 'About' }))?.marginBlockStart).toBe('18px')
     );
   }
 };
 
-export const IsWrittenAt145Px: Story = {
+export const IsWrittenAt15Px: Story = {
   args: shownAboutText(toldAboutText('short', SHORT_ABOUTTEXT)).args,
   play: async () => {
-    await waitFor(() => expect(styleOfAboutText(textAboutText())?.fontSize).toBe('14.5px'));
+    await waitFor(() => expect(styleOfAboutText(textAboutText())?.fontSize).toBe('15px'));
   }
 };
 
@@ -1671,7 +1671,7 @@ export const OffersToSavePlacesWithoutPhoneOrWebsite: Story = {
 export const SaysUnderItsNameWhereThePlaceIsSaved: Story = {
   args: argsSaving,
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('heading', { name: 'Square du Vert-Galant' }).closest('.heading')).toHaveTextContent(
+    await expect(canvas.getByRole('heading', { name: 'Square du Vert-Galant' }).closest('section')).toHaveTextContent(
       'Square du Vert-Galant is in Favourites'
     );
   }
@@ -1708,6 +1708,14 @@ export const DatesTheInformationAtTheFoot: Story = {
   }
 };
 
+export const TellsAboutPlaceWithHoursAfterTheFoot: Story = {
+  args: argsCorrecting(openSheetAboutText({ ...toldAboutText('told', SHORT_ABOUTTEXT), kind: 'cafe' })),
+  play: async ({ canvas }) => {
+    const foot = await canvas.findByText('Information of November 12.');
+    expect(foot.compareDocumentPosition(canvas.getByText(SHORT_ABOUTTEXT))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+};
+
 export const OffersNoCorrectionOutOfAreaWhateverTheReviews: Story = {
   args: argsCorrecting(outOfAreaShown),
   play: async ({ canvas }) => {
@@ -1718,6 +1726,6 @@ export const OffersNoCorrectionOutOfAreaWhateverTheReviews: Story = {
 export const OffersNothingToCorrectOutOfArea: Story = {
   args: { ...renderedShown(outOfAreaShown).args, correct: CORRECT_CORRECTING },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.secondary')).toBeNull());
+    await waitFor(() => expect(canvasElement.querySelector('.sheet-secondary')).toBeNull());
   }
 };
