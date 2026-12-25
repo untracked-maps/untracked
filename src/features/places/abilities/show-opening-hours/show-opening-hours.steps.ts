@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { lastValueFrom, of } from 'rxjs';
+import type { ClockTime, Moment } from './domain/change-moment';
 import {
-  type ClockTime,
   type DayHours,
-  type Moment,
   type OpeningStatus,
   readOpeningHours,
   statusAt,

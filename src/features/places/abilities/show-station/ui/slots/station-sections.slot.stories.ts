@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { page } from 'vitest/browser';
 import type { LineDepartures } from '../../domain/next-departures';
 import type { StationView } from '../../domain/show-station';
 import type { Coordinates, StationExit } from '../../domain/station-exits';
@@ -49,7 +50,7 @@ const AN_EXIT = /^Exit/u;
 
 const ALL_EXITS = /^All exits/u;
 
-const KNOWN = open({ status: 'known', lines: [METRO_4, RER_B] });
+const KNOWN = open({ status: 'known', lines: [METRO_4, RER_B], served: [METRO_4, RER_B] });
 
 export const AreLeftOutWhileNoStationIsOpen: Story = {
   args: shown({ status: 'none' }),
@@ -110,7 +111,7 @@ export const DrawLineInItsColours: Story = {
 };
 
 export const TellFirstTimeInBold: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('at platform')).toHaveStyle({ fontWeight: '700' }));
   }
@@ -124,21 +125,21 @@ export const AreTitled: Story = {
 };
 
 export const TellNextTimesInLighterWay: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('4 min')).toHaveClass('next'));
   }
 };
 
 export const TellNextTimesAfterFirstOne: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('4 min')).toBeInTheDocument());
   }
 };
 
 export const TellLineWithoutDepartureInRealTimeWithoutDot: Story = {
-  args: shown(open({ status: 'known', lines: [RER_B] })),
+  args: shown(open({ status: 'known', lines: [RER_B], served: [RER_B] })),
   play: async () => {
     await waitFor(() => expect(screen.queryByRole('img', { name: 'Real time' })).toBeNull());
   }
@@ -148,6 +149,30 @@ export const ShowDotForLineInRealTime: Story = {
   args: shown(KNOWN),
   play: async () => {
     await waitFor(() => expect(screen.getByRole('img', { name: 'Real time' })).toBeInTheDocument());
+  }
+};
+
+const TRAIN_R: LineDepartures = {
+  ...RER_B,
+  ref: 'R',
+  network: 'Transilien',
+  destination: 'Montereau',
+  times: ['11:20', '11:35', '11:50'].map((clock) => ({ told: 'time', at: `2026-11-24T${clock}:00Z` }))
+};
+
+const rowsOf = (element: Element): number => {
+  const written = document.createRange();
+  written.selectNodeContents(element);
+  return written.getClientRects().length;
+};
+
+export const NeverCutWordOfDestinationOnSmallScreen: Story = {
+  args: shown(open({ status: 'known', lines: [TRAIN_R], served: [TRAIN_R] })),
+  beforeEach: async () => {
+    await page.viewport(240, 568);
+  },
+  play: async () => {
+    await waitFor(() => expect(rowsOf(screen.getByText('Montereau'))).toBe(1));
   }
 };
 
@@ -161,7 +186,7 @@ export const SayWhenServiceFails: Story = {
 };
 
 export const SayWhenNoDepartureIsPlanned: Story = {
-  args: shown(open({ status: 'known', lines: [] })),
+  args: shown(open({ status: 'known', lines: [], served: [] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('No departures planned right now.')).toBeInTheDocument());
   }

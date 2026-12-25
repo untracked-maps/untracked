@@ -62,6 +62,27 @@ describe('the opening status at a later moment', () => {
     });
   });
 
+  it('names the day a night ends on, when the moment is not today', () => {
+    expect(later({ value: 'Mo-Su 18:00-02:00', time: MONDAY_MORNING_IN_PARIS, daysAhead: 5, minutes: 1200 })).toEqual({
+      state: 'open',
+      closes: { day: 'weekday', weekday: 'sunday', at: { hour: 2, minute: 0 } }
+    });
+  });
+
+  it('says a night ends tonight when the moment is today', () => {
+    expect(later({ value: 'Mo-Su 18:00-02:00', time: MONDAY_MORNING_IN_PARIS, daysAhead: 0, minutes: 1200 })).toEqual({
+      state: 'open',
+      closes: { day: 'tonight', at: { hour: 2, minute: 0 } }
+    });
+  });
+
+  it('names the day a place opens on, when the moment is not today', () => {
+    expect(later({ value: 'Mo-Fr 09:00-19:00', time: MONDAY_MORNING_IN_PARIS, daysAhead: 1, minutes: 1200 })).toEqual({
+      state: 'closed',
+      opens: { day: 'weekday', weekday: 'wednesday', at: { hour: 9, minute: 0 } }
+    });
+  });
+
   it('is uncertain when the hours are unknown then', () => {
     expect(later({ value: 'Mo-Fr unknown', time: MONDAY_MORNING_IN_PARIS, daysAhead: 0, minutes: 600 })).toEqual({
       state: 'uncertain'
@@ -101,6 +122,13 @@ describe('the opening status during a day', () => {
     expect(during('Mo-Su 18:00-23:00', 0)).toEqual({
       state: 'open',
       closes: { day: 'today', at: { hour: 23, minute: 0 } }
+    });
+  });
+
+  it('names the day a night ends on, when the day is not today', () => {
+    expect(during('Su 18:00-02:00', 4)).toEqual({
+      state: 'open',
+      closes: { day: 'weekday', weekday: 'monday', at: { hour: 2, minute: 0 } }
     });
   });
 

@@ -46,21 +46,21 @@ const rowOf = (view: Observable<StationView>, timetabled = true): NonNullable<St
 });
 
 export const TellsTheNextTwoDeparturesOfEachLine: Story = {
-  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4] }))),
+  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4], served: [METRO_4] }))),
   play: async () => {
     await expect(await screen.findByText('4 min')).toBeVisible();
   }
 };
 
 export const TellsNoThirdDepartureOfEachLine: Story = {
-  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4] }))),
+  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4], served: [METRO_4] }))),
   play: async () => {
     await waitFor(() => expect(screen.queryByText('9 min')).toBeNull());
   }
 };
 
 export const NamesTheLineOfEachDeparture: Story = {
-  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4] }))),
+  args: rowOf(of(openWith({ status: 'known', lines: [METRO_4], served: [METRO_4] }))),
   play: async () => {
     await expect(await screen.findByRole('img', { name: 'Metro 4' })).toBeVisible();
   }
@@ -88,7 +88,7 @@ export const SaysTheTimesAreUnavailable: Story = {
 };
 
 export const SaysNoDepartureIsPlanned: Story = {
-  args: rowOf(of(openWith({ status: 'known', lines: [] }))),
+  args: rowOf(of(openWith({ status: 'known', lines: [], served: [] }))),
   play: async () => {
     await expect(await screen.findByText('No departures planned right now.')).toBeVisible();
   }

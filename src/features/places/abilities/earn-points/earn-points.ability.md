@@ -182,6 +182,16 @@ review asks for one.
   | H     | 320    | cafe  | unknown       | 0       | nothing   |
 - Then each place is to do as written
 
+### Scenario: Opening hours the visitor just gave
+
+- Given the visitor gave the opening hours of A
+- When these places are around the position dot
+  | place | metres | kind | opening hours | reviews | to do     |
+  | ----- | ------ | ---- | ------------- | ------- | --------- |
+  | A     | 40     | cafe | unknown       | 0       | review +1 |
+  | B     | 60     | cafe | unknown       | 0       | hours +5  |
+- Then each place is to do as written
+
 ### Scenario: No position dot
 
 - When no position dot is shown

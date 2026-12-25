@@ -137,6 +137,17 @@ describe('the state of a place with special hours', () => {
     expect(statusOf('Mo-Fr 09:00-19:00 unknown', '2026-11-24T10:00:00Z')).toEqual({ state: 'uncertain' });
   });
 
+  it('is closed with no time it opens when the hours that follow are unknown', () => {
+    expect(statusOf('Mo-Sa 10:00-19:00; Su unknown', '2026-11-28T20:00:00Z')).toEqual({ state: 'closed' });
+  });
+
+  it('is open until it closes when the hours that follow are unknown', () => {
+    expect(statusOf('Sa 10:00-24:00; Su unknown', '2026-11-28T20:00:00Z')).toEqual({
+      state: 'open',
+      closes: { day: 'tonight', at: { hour: 0, minute: 0 } }
+    });
+  });
+
   it('is closed on a public holiday that France alone has', () => {
     expect(statusOf('Mo-Fr 09:00-18:00; PH off', '2026-05-08T10:00:00Z')).toEqual({
       state: 'closed',

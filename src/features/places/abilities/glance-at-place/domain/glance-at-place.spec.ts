@@ -111,6 +111,22 @@ describe('glancing at the whole place opened', () => {
     ).toEqual([{ kind: 'hours' }, { kind: 'rating', average: 4.25, count: 4 }]);
   });
 
+  it('leaves out the entrance after four other columns', async () => {
+    expect(
+      (
+        await lastValueFrom(
+          glanceAtPlace({
+            opened: of({ ...PLACE, tags: { fee: 'yes', wheelchair: 'no' } }),
+            position: of(NOTRE_DAME),
+            hoursShown: of(true),
+            time: of(NOW),
+            rated: of({ average: 4.25, count: 4 })
+          })
+        )
+      ).columns.map(({ kind }) => kind)
+    ).toEqual(['hours', 'rating', 'distance', 'wheelchair']);
+  });
+
   it('says when the place was checked', async () => {
     expect((await glanceOf(tagged(Object.fromEntries([['check_date', '2026-03-04']])))).freshness).toEqual({
       state: 'verified',

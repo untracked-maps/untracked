@@ -1,9 +1,7 @@
 import { m } from '#i18n/messages';
-import type { LineDepartures, Told } from '../../domain/next-departures';
+import type { ServedLine, Told } from '../../domain/next-departures';
 import type { StationView } from '../../domain/show-station';
 import type { StationExit } from '../../domain/station-exits';
-
-type Named = Pick<LineDepartures, 'ref' | 'mode' | 'network'>;
 
 const CLOCK_TIME: Intl.DateTimeFormatOptions = {
   hour: '2-digit',
@@ -43,7 +41,7 @@ const FAMILY_NAMES: Readonly<Record<Family, (refs: { readonly ref: string }) => 
   tram: m.station_line_tram
 };
 
-const familyOf = ({ mode, network }: Named): Family => {
+const familyOf = ({ mode, network }: ServedLine): Family => {
   if (mode === 'subway') {
     return 'metro';
   }
@@ -53,17 +51,17 @@ const familyOf = ({ mode, network }: Named): Family => {
   return network === 'RER' ? 'rer' : 'train';
 };
 
-const refsOf = (lines: readonly Named[], family: Family): string =>
+const refsOf = (lines: readonly ServedLine[], family: Family): string =>
   [...new Set(lines.filter((line) => familyOf(line) === family).map(({ ref }) => ref))].join(', ');
 
-const lineName = (line: Named): string => FAMILY_NAMES[familyOf(line)]({ ref: line.ref });
+const lineName = (line: ServedLine): string => FAMILY_NAMES[familyOf(line)]({ ref: line.ref });
 
 const linesServed = (view: StationView): string | undefined => {
-  if (view.status !== 'open' || view.departures.status !== 'known' || view.departures.lines.length === 0) {
+  if (view.status !== 'open' || view.departures.status !== 'known' || view.departures.served.length === 0) {
     return undefined;
   }
-  const { lines } = view.departures;
-  return [...new Set(lines.map(familyOf))].map((family) => FAMILY_NAMES[family]({ ref: refsOf(lines, family) })).join(' · ');
+  const { served } = view.departures;
+  return [...new Set(served.map(familyOf))].map((family) => FAMILY_NAMES[family]({ ref: refsOf(served, family) })).join(' · ');
 };
 
 const FIRST_EXITS = 4;

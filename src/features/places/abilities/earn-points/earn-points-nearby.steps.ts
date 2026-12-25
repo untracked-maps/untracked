@@ -8,6 +8,7 @@ type Row = Readonly<Partial<Record<string, string>>>;
 
 type NearbyWorld = World & {
   told?: readonly { readonly expected: string; readonly read: string }[];
+  hoursGiven?: string;
   toDo?: readonly ToDo[] | undefined;
   ratings?: BehaviorSubject<readonly KeptRating[]>;
 };
@@ -30,19 +31,28 @@ const toDoText = (toDo: ToDo | undefined): string =>
 const toDoFrom = (
   places: readonly NearbyPlace[],
   reviewed: ReadonlySet<string>,
-  position: typeof DOT | undefined
+  position: typeof DOT | undefined,
+  hoursGiven?: string
 ): Promise<readonly ToDo[] | undefined> =>
   lastValueFrom(
-    toDoNearby({ places: () => of(places), reviewed: (place): Observable<boolean> => of(reviewed.has(place.id)) })({
+    toDoNearby({
+      places: () => of(places),
+      reviewed: (place): Observable<boolean> => of(reviewed.has(place.id)),
+      hoursGiven: (place): Observable<boolean> => of(place.id === hoursGiven)
+    })({
       positions: of(position),
       changes: of()
     }).pipe(take(1))
   );
 
+Given('the visitor gave the opening hours of {word}', function gaveHours(this: NearbyWorld, place: string) {
+  this.hoursGiven = place;
+});
+
 When('these places are around the position dot', async function around(this: NearbyWorld, table: DataTable) {
   const rows: readonly Row[] = table.hashes();
   const reviewed = new Set(rows.filter((row) => Number(row['reviews'] ?? '0') > 0).map((row) => row['place'] ?? ''));
-  const toDo = await toDoFrom(rows.map(placeOf), reviewed, DOT);
+  const toDo = await toDoFrom(rows.map(placeOf), reviewed, DOT, this.hoursGiven);
   this.told = rows.map((row) => ({
     expected: row['to do'] ?? '',
     read: toDoText(toDo?.find(({ place }) => place.id === row['place']))

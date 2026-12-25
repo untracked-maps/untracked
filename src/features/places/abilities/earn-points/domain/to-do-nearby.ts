@@ -17,9 +17,13 @@ type ToDo = {
   readonly points: number;
 };
 
-type ToDoNearbyPorts = {
-  readonly places: () => Observable<readonly NearbyPlace[]>;
+type Known = {
   readonly reviewed: (place: NearbyPlace) => Observable<boolean>;
+  readonly hoursGiven: (place: NearbyPlace) => Observable<boolean>;
+};
+
+type ToDoNearbyPorts = Known & {
+  readonly places: () => Observable<readonly NearbyPlace[]>;
 };
 
 type ToDoNearbyInputs = {
@@ -33,15 +37,23 @@ const MOST_TO_DO = 5;
 
 const missesHours = ({ kind, openingHours }: NearbyPlace): boolean => expectsHours(kind) && openingHours === undefined;
 
+const reviewToDo = (place: NearbyPlace, { reviewed }: Known): Observable<readonly ToDo[]> =>
+  reviewed(place).pipe(
+    take(1),
+    map((done: boolean): readonly ToDo[] => (done ? [] : [{ place, missing: 'review', points: SCALE.review }]))
+  );
+
 const toDoOf =
-  (reviewed: ToDoNearbyPorts['reviewed']) =>
+  (known: Known) =>
   (place: NearbyPlace): Observable<readonly ToDo[]> =>
     missesHours(place)
-      ? of([{ place, missing: 'hours', points: SCALE.hours }])
-      : reviewed(place).pipe(
+      ? known.hoursGiven(place).pipe(
           take(1),
-          map((done: boolean): readonly ToDo[] => (done ? [] : [{ place, missing: 'review', points: SCALE.review }]))
-        );
+          switchMap((given: boolean) =>
+            given ? reviewToDo(place, known) : of([{ place, missing: 'hours', points: SCALE.hours } as const])
+          )
+        )
+      : reviewToDo(place, known);
 
 const nearestOf = (position: Coordinates, places: readonly NearbyPlace[]): readonly NearbyPlace[] =>
   places
@@ -51,12 +63,12 @@ const nearestOf = (position: Coordinates, places: readonly NearbyPlace[]): reado
     .map(({ place }) => place);
 
 const toDoAround =
-  ({ reviewed }: ToDoNearbyPorts) =>
+  (known: Known) =>
   (position: Coordinates, places: readonly NearbyPlace[]): Observable<readonly ToDo[]> => {
     const nearest = nearestOf(position, places);
     return nearest.length === 0
       ? of([])
-      : forkJoin(nearest.map(toDoOf(reviewed))).pipe(map((found) => found.flat().slice(0, MOST_TO_DO)));
+      : forkJoin(nearest.map(toDoOf(known))).pipe(map((found) => found.flat().slice(0, MOST_TO_DO)));
   };
 
 const toDoNearby =

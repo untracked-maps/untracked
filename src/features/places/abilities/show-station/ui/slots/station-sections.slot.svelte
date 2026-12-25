@@ -102,7 +102,7 @@
 
   .departures li {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(min-content, 1fr) auto;
     gap: 0.625rem;
     align-items: center;
     min-block-size: 3rem;
@@ -112,13 +112,15 @@
   .destination {
     font-size: 0.9375rem;
     color: var(--text);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .times {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem;
     align-items: center;
+    justify-content: flex-end;
     white-space: nowrap;
   }
 

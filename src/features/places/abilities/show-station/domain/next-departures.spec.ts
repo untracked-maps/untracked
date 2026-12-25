@@ -122,14 +122,14 @@ describe('the next departures, their order and their lines', () => {
     ).toHaveLength(3);
   });
 
-  it('show twelve lines at most', () => {
+  it('tell every line, however many', () => {
     expect(
       nextDepartures(
         LINES,
         Array.from({ length: 13 }, (_, index) => departure('m4', '10:01:00', { destinationName: `D${index}` })),
         NOW
       )
-    ).toHaveLength(12);
+    ).toHaveLength(13);
   });
 
   it('say a line is in real time when one of its shown departures is', () => {

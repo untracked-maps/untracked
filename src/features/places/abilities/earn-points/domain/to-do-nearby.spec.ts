@@ -17,15 +17,17 @@ const KNOWN = { openingHours: 'Mo-Su 08:00-20:00' };
 type Around = {
   readonly places: readonly NearbyPlace[];
   readonly reviewed?: readonly string[];
+  readonly hoursGiven?: readonly string[];
   readonly noDot?: true;
 };
 
-const toDoOf = async ({ places, reviewed = [], noDot }: Around): Promise<readonly ToDo[] | undefined> =>
+const toDoOf = async ({ places, reviewed = [], hoursGiven = [], noDot }: Around): Promise<readonly ToDo[] | undefined> =>
   (
     await lastValueFrom(
       toDoNearby({
         places: () => of(places),
-        reviewed: (place): Observable<boolean> => of(reviewed.includes(place.id), false)
+        reviewed: (place): Observable<boolean> => of(reviewed.includes(place.id), false),
+        hoursGiven: (place): Observable<boolean> => of(hoursGiven.includes(place.id), false)
       })({ positions: of(noDot === true ? undefined : DOT), changes: of() }).pipe(toArray())
     )
   ).at(-1);
@@ -83,10 +85,23 @@ describe('what is to do nearby', () => {
   it('is told again after each change', async () => {
     const changes = new Subject<string>();
     const told = lastValueFrom(
-      toDoNearby({ places: () => of([]), reviewed: () => of(false) })({ positions: of(DOT), changes }).pipe(toArray())
+      toDoNearby({ places: () => of([]), reviewed: () => of(false), hoursGiven: () => of(false) })({
+        positions: of(DOT),
+        changes
+      }).pipe(toArray())
     );
     changes.next('reviewed');
     changes.complete();
     expect(await told).toHaveLength(2);
+  });
+});
+
+describe('what is to do at a café whose hours the visitor gave', () => {
+  it('is a review', async () => {
+    expect(await idsOf({ places: [placeAt('a', 40)], hoursGiven: ['a'] })).toStrictEqual(['a review']);
+  });
+
+  it('is nothing once reviewed', async () => {
+    expect(await idsOf({ places: [placeAt('a', 40)], hoursGiven: ['a'], reviewed: ['a'] })).toStrictEqual([]);
   });
 });

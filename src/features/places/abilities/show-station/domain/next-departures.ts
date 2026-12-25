@@ -34,6 +34,8 @@ type LineDepartures = Colours & {
   readonly live: boolean;
 };
 
+type ServedLine = Pick<LineDepartures, 'ref' | 'mode' | 'network'>;
+
 type Kept = {
   readonly line: Line & { readonly mode: Mode };
   readonly departure: Departure;
@@ -45,8 +47,6 @@ const MINUTE = 60_000;
 const GONE_AFTER = 30_000;
 
 const TIMES_PER_LINE = 3;
-
-const LINES_AT_MOST = 12;
 
 const MODES: ReadonlyMap<string | undefined, Mode> = new Map<string | undefined, Mode>([
   ['subway', 'subway'],
@@ -131,7 +131,6 @@ const isWaited =
 const nextDepartures = (lines: readonly Line[], departures: readonly Departure[], now: number): readonly LineDepartures[] =>
   groupsOf(departures.flatMap(railOf(lines)).filter(isWaited(now)).toSorted(byTime))
     .toSorted(byLine)
-    .slice(0, LINES_AT_MOST)
     .map(shownLine(now));
 
-export { type Departure, type Line, type LineDepartures, modeOf, nextDepartures, type Tags, type Told };
+export { type Departure, type Line, type LineDepartures, modeOf, nextDepartures, type ServedLine, type Tags, type Told };

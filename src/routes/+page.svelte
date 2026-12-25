@@ -1890,7 +1890,7 @@
   const glanced: Observable<Glance> = $derived(
     browser
       ? glanceAtPlace({
-          opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
+          opened: correctedSheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
           position,
           hoursShown: correctedHours.pipe(map(hoursShownIn)),
           time: clock(now),
@@ -1925,7 +1925,7 @@
 
   const openStreetMapService = (
     fakeOpenStreetMap: typeof import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap').fakeOpenStreetMap
-  ): ReturnType<typeof fakeOpenStreetMap> => fakeOpenStreetMap({ local, session, conflictsAt: FAKE_CONFLICTS });
+  ): ReturnType<typeof fakeOpenStreetMap> => fakeOpenStreetMap({ local, session, conflictsAt: FAKE_CONFLICTS, now });
 
   const resumeCorrection = (draft: Resume | undefined): void => {
     const url = new URL(location.href);
@@ -2083,7 +2083,8 @@
           whenOnline(() => import('#features/places/abilities/earn-points/domain/my-reviews')),
           whenOnline(() => import('#features/places/abilities/show-reviews/implementation/in-memory/fake-reviews')),
           whenOnline(() => import('#features/places/abilities/review-place/implementation/browser/device-reviews')),
-          whenOnline(() => import('#features/places/abilities/earn-points/implementation/prerendered/tagged-places'))
+          whenOnline(() => import('#features/places/abilities/earn-points/implementation/prerendered/tagged-places')),
+          whenOnline(() => import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap'))
         ])
       ),
       shareReplay(1)
@@ -2092,7 +2093,7 @@
 
   const toDoShown: Observable<readonly ToDo[] | undefined> = $derived(
     nearbyModules.pipe(
-      switchMap(([{ toDoNearby }, , { fakeReviews }, { deviceReviews }, { taggedPlaces }]) => {
+      switchMap(([{ toDoNearby }, , { fakeReviews }, { deviceReviews }, { taggedPlaces }, { fakeOpenStreetMap }]) => {
         const loadReviews = fakeReviews({
           now,
           failingAt: [],
@@ -2103,7 +2104,11 @@
           reviewed: ({ id, kind, coordinates }) =>
             loadReviews({ id, coordinates, ...(kind === undefined ? {} : { kind }) }).pipe(
               map(({ aggregateRating }) => aggregateRating.reviewCount > 0)
-            )
+            ),
+          hoursGiven: ({ id }) =>
+            openStreetMapService(fakeOpenStreetMap)
+              .keptCorrection(id)
+              .pipe(map((kept) => kept?.changes.openingHours !== undefined))
         })({ positions: position, changes: gains });
       }),
       startWith(undefined),

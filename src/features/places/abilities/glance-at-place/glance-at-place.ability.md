@@ -62,6 +62,23 @@
 - Then the strip shows
   | rating 5 out of 1 |
 
+## Rule: The strip shows four columns at most, the first ones
+
+### Scenario: A reviewed place of which everything is known
+
+- Given a glanced place tagged
+  | wheelchair | limited |
+  | fee | yes |
+- And its opening hours are shown
+- And its reviews average 4.25 out of 4
+- And the visitor stands 450 metres from it
+- When the visitor glances at it on "2026-11-26T12:00Z"
+- Then the strip shows
+  | hours |
+  | rating 4.25 out of 4 |
+  | distance |
+  | wheelchair limited |
+
 ## Rule: The distance is shown only once the visitor is located
 
 ### Scenario: A distance needs the position of the visitor

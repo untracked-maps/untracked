@@ -138,6 +138,12 @@
 - When the visitor opens it at "2026-11-24T11:00+01:00"
 - Then its state is uncertain
 
+### Scenario: Closed, with unknown hours next
+
+- Given a place in Paris with the opening hours "Mo-Sa 10:00-19:00; Su unknown"
+- When the visitor opens it at "2026-11-28T21:00+01:00"
+- Then it is "closed" with no change ahead
+
 ### Scenario: Closed on a public holiday of France
 
 - Given a place in Paris with the opening hours "Mo-Fr 09:00-18:00; PH off"
@@ -187,6 +193,20 @@
 - Given a place in Paris with the opening hours "Su 08:00-13:00 unknown"
 - When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 4 days ahead
 - Then it is "uncertain" that day
+
+## Rule: The moment a place changes after a day ahead is told by its day, never from today
+
+### Scenario: The night of a day ahead
+
+- Given a place in Paris with the opening hours "Su 18:00-02:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 4 days ahead
+- Then it is "open" until "monday" at "2:00" that day
+
+### Scenario: The night of today
+
+- Given a place in Paris with the opening hours "Mo-Su 18:00-02:00"
+- When the visitor asks at "2026-11-25T15:00+01:00" whether it opens 0 days ahead
+- Then it is "open" until "tonight" at "2:00" that day
 
 ## Rule: A place without readable opening hours says so
 

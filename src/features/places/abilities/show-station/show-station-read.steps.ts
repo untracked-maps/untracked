@@ -36,11 +36,17 @@ Then('the departures read {string}', function theDeparturesRead(this: ReadWorld,
 });
 
 Then('no departure is planned', function noDepartureIsPlanned(this: ReadWorld) {
-  assert.deepEqual(this.view, { ...this.view, departures: { status: 'known', lines: [] } });
+  assert.deepEqual(this.view, { ...this.view, departures: { status: 'known', lines: [], served: [] } });
 });
 
 Then('{int} lines of departures are shown', function linesOfDeparturesAreShown(this: ReadWorld, count: number) {
   assert.equal(linesOf(this).length, count);
+});
+
+Then('the lines served are {string}', function theLinesServedAre(this: ReadWorld, expected: string) {
+  const { view } = this;
+  const served = view.status === 'open' && view.departures.status === 'known' ? view.departures.served : [];
+  assert.equal([...new Set(served.map(({ ref }) => ref))].join(', '), expected);
 });
 
 Then('the lines in real time are {string}', function theLinesInRealTime(this: ReadWorld, expected: string) {

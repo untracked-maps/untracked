@@ -18,7 +18,7 @@ const knownWith = (lines: readonly LineDepartures[]): StationView => ({
   status: 'open',
   id: 'station-vavin',
   exits: [],
-  departures: { status: 'known', lines }
+  departures: { status: 'known', lines, served: lines }
 });
 
 const FIVE_LINES = knownWith(['A', 'B', 'C', 'D', 'E'].map(lineTo));
