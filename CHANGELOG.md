@@ -1,3 +1,9 @@
+## [1.108.20](https://github.com/untracked-maps/untracked/compare/v1.108.19...v1.108.20) (2026-12-25)
+
+### Bug Fixes
+
+* keep the second touch on a result away from the map ([#646](https://github.com/untracked-maps/untracked/issues/646)) ([0071d03](https://github.com/untracked-maps/untracked/commit/0071d03ca9926212198b5c34b32f1548faf73f0a)), closes [#640](https://github.com/untracked-maps/untracked/issues/640) [#638](https://github.com/untracked-maps/untracked/issues/638) [#639](https://github.com/untracked-maps/untracked/issues/639) [#640](https://github.com/untracked-maps/untracked/issues/640)
+
 ## [1.108.19](https://github.com/untracked-maps/untracked/compare/v1.108.18...v1.108.19) (2026-12-25)
 
 ### Bug Fixes
