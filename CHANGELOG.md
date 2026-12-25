@@ -1,3 +1,9 @@
+## [1.108.25](https://github.com/untracked-maps/untracked/compare/v1.108.24...v1.108.25) (2026-12-25)
+
+### Bug Fixes
+
+* tidy « Mes lieux », the badges and the hours form ([#655](https://github.com/untracked-maps/untracked/issues/655)) ([4de84b3](https://github.com/untracked-maps/untracked/commit/4de84b35e13b9bf68582bb37052f72be769a7ac0)), closes [#544](https://github.com/untracked-maps/untracked/issues/544) [#309](https://github.com/untracked-maps/untracked/issues/309) [#547](https://github.com/untracked-maps/untracked/issues/547) [#647](https://github.com/untracked-maps/untracked/issues/647) [#548](https://github.com/untracked-maps/untracked/issues/548) [#549](https://github.com/untracked-maps/untracked/issues/549) [#550](https://github.com/untracked-maps/untracked/issues/550) [#594](https://github.com/untracked-maps/untracked/issues/594) [#595](https://github.com/untracked-maps/untracked/issues/595) [#596](https://github.com/untracked-maps/untracked/issues/596) [#80](https://github.com/untracked-maps/untracked/issues/80) [#618](https://github.com/untracked-maps/untracked/issues/618) [#447](https://github.com/untracked-maps/untracked/issues/447)
+
 ## [1.108.24](https://github.com/untracked-maps/untracked/compare/v1.108.23...v1.108.24) (2026-12-25)
 
 ### Bug Fixes
