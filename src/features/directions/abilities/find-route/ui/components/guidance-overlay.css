@@ -1,16 +1,34 @@
 .guidance-arrow {
+  --disc: rgb(122 150 212 / 78%);
+
+  box-sizing: content-box;
   display: grid;
   place-items: center;
   inline-size: 42px;
   block-size: 42px;
   pointer-events: none;
-  background: color-mix(in srgb, var(--position) 22%, transparent);
-  border: 1.5px solid color-mix(in srgb, var(--position) 45%, transparent);
+  background: var(--disc);
+  border: 3px solid rgb(236 239 243 / 95%);
   border-radius: 50%;
+  box-shadow:
+    0 2px 8px rgb(0 0 0 / 28%),
+    inset 0 1px 2px rgb(255 255 255 / 35%);
+  backdrop-filter: blur(6px) saturate(1.4);
+}
+
+:root:is(
+    [data-position-colour="green"],
+    [data-position-colour="orange"],
+    [data-position-colour="violet"],
+    [data-position-colour="red"]
+  )
+  .guidance-arrow {
+  --disc: color-mix(in srgb, var(--position) 78%, transparent);
 }
 
 .guidance-arrow svg {
-  inline-size: 26px;
-  block-size: 30px;
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 45%));
+  inline-size: 27px;
+  block-size: 32px;
+  margin-block-start: -2px;
+  filter: drop-shadow(0 1.5px 1.5px rgb(0 0 0 / 25%));
 }
