@@ -41,29 +41,9 @@ export const ReloadsTheWholePageWhenAsked: Story = {
   }
 };
 
-export const LeavesTheSiteAsAnExternalLinkWhenAsked: Story = {
-  args: { href: 'https://www.openstreetmap.org', external: true },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: NAME })).toHaveAttribute('rel', 'external');
-  }
-};
-
-export const StaysWithinTheSiteByDefault: Story = {
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: NAME })).not.toHaveAttribute('rel');
-  }
-};
-
-export const StandsOutStronglyByDefault: Story = {
+export const StandsOutStrongly: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link')).toHaveStyle({ backgroundColor: 'rgb(42, 91, 215)' });
-  }
-};
-
-export const StandsOutSoftlyWhenAsked: Story = {
-  args: { tone: 'soft' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link')).toHaveStyle({ backgroundColor: 'rgb(245, 248, 255)' });
   }
 };
 

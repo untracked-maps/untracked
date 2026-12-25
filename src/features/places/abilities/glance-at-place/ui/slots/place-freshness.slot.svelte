@@ -64,6 +64,15 @@
     color: var(--text-muted);
   }
 
+  div > :global(button) {
+    margin-block: -1px;
+  }
+
+  div > :global(button svg) {
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
+  }
+
   svg {
     flex-shrink: 0;
     inline-size: 0.875rem;

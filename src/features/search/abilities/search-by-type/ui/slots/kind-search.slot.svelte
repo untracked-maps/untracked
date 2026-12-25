@@ -162,7 +162,7 @@
 {/snippet}
 
 <div class="kind-search">
-  <div class="row">
+  <div class={['row', covered && 'away']}>
     <ul class="kinds" aria-label={m.search_by_type_kinds()}>
       {#each rowOf($choice) as { category } (category)}
         <li>
@@ -262,6 +262,10 @@
     display: flex;
     gap: 0.375rem;
     align-items: flex-start;
+  }
+
+  .away {
+    visibility: hidden;
   }
 
   .more {

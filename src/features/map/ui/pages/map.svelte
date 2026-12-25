@@ -80,7 +80,6 @@
     {@render welcome()}
   </div>
   <div class="credit" bind:offsetHeight={credit.height}>
-    {@render streetView()}
     <div class="outage">
       {@render outage()}
     </div>
@@ -93,6 +92,7 @@
     <div class="credits">
       {@render credits()}
     </div>
+    {@render streetView()}
   </div>
   <MapControls>
     {@render compass()}

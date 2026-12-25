@@ -32,7 +32,7 @@
 <style>
   .rate {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.125rem;
     min-inline-size: 0;
     padding: 0;
     margin: 0;
@@ -52,8 +52,8 @@
   }
 
   svg {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
     fill: none;
     stroke: light-dark(rgb(178 106 0), rgb(240 176 72));
     stroke-width: 1.6;

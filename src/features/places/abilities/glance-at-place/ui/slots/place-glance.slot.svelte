@@ -60,12 +60,13 @@
   }
 
   dl :global(dd) {
-    margin: 0;
+    margin: 1px 0 0;
     font-size: 1rem;
     font-weight: 650;
   }
 
   dl :global(dd + dd) {
+    margin: 0;
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;

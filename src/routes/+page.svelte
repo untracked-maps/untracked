@@ -2764,14 +2764,14 @@
         <StationSections station={data.station.view} onExit={data.station.touch} timeZone={data.zone.timeZone} />
       {/snippet}
       {#snippet hours()}
-        {#snippet addHours()}
+        {#snippet editHours(known: boolean)}
           {#await whenOnline(
-            () => import('#features/places/abilities/correct-place/ui/slots/add-hours-button.slot.svelte')
-          ) then { default: AddHoursButton }}
-            <AddHoursButton opens={CORRECTION_WINDOW} />
+            () => import('#features/places/abilities/correct-place/ui/slots/hours-button.slot.svelte')
+          ) then { default: HoursButton }}
+            <HoursButton opens={CORRECTION_WINDOW} {known} />
           {/await}
         {/snippet}
-        <OpeningHours hours={correctedHours} add={isOutOfArea($correctedSheet) ? undefined : addHours} />
+        <OpeningHours hours={correctedHours} edit={isOutOfArea($correctedSheet) ? undefined : editHours} />
       {/snippet}
       {#snippet buttons()}
         {#await whenOnline(
@@ -2957,6 +2957,7 @@
       vibrate={data.places.vibrate}
       onSheetHeight={data.sheetHeights.of('spot')}
       closings={data.closing.of('spot').closings}
+      dateModified={FAKE_DATA_DATE}
     >
       {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
         {#await whenOnline(

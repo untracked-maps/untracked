@@ -49,12 +49,18 @@
 
 <style>
   dl {
-    display: grid;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: 0 0.875rem;
     margin: 0;
     background: var(--surface-sunken);
-    border-radius: var(--radius-m);
+    border-radius: 0.875rem;
+  }
+
+  div {
+    padding-block: 0.625rem;
+  }
+
+  div + div {
+    border-block-start: 1px solid var(--line);
   }
 
   dt {
@@ -63,16 +69,15 @@
   }
 
   dd {
-    margin: 0;
+    margin: 0.125rem 0 0;
     font-size: 0.96875rem;
     color: var(--text);
     overflow-wrap: anywhere;
   }
 
   a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 1.5rem;
+    display: inline;
+    padding-block: 0.25rem;
     color: var(--accent);
     text-decoration: none;
   }

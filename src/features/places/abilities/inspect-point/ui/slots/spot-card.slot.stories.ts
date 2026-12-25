@@ -17,7 +17,8 @@ const RIVOLI: InspectedSpot = {
 
 const NOTE_AT_THE_LOUVRE = 'https://www.openstreetmap.org/note/new#map=19/48.86061/2.33764';
 
-const MISSING_OR_WRONG = /^Is something missing or wrong\? Report it on OpenStreetMap ↗, the free map we use\./u;
+const MISSING_OR_WRONG =
+  /^Information of 13 November\. Is something missing or wrong\? Report it on OpenStreetMap ↗, the free map we use\./u;
 
 const followed = new BehaviorSubject<InspectedSpot>(RIVOLI);
 
@@ -136,7 +137,9 @@ const meta: Meta<typeof SpotCard> = {
     spot: of(RIVOLI),
     onClose: (): void => undefined,
     onCopy: (): void => undefined,
-    vibrate: (): void => undefined
+    vibrate: (): void => undefined,
+    dateModified: '2026-11-13',
+    locale: 'en-GB'
   }
 };
 
@@ -157,6 +160,7 @@ const copying = (story: Story): Story => ({
 const SHARING_STORY: Story = {
   args: {
     vibrate: (): void => undefined,
+    dateModified: '2026-11-13',
     onCopy: (): void => undefined,
     onClose: (): void => undefined,
     onShare: (): void => undefined,
@@ -179,7 +183,9 @@ const INSHEET_STORY: Story = {
     spot: new BehaviorSubject<InspectedSpot>(RIVOLI_INSHEET),
     onClose: (): void => undefined,
     onCopy: (): void => undefined,
-    vibrate: (): void => undefined
+    vibrate: (): void => undefined,
+    dateModified: '2026-11-13',
+    locale: 'en-GB'
   },
   parameters: { layout: 'fullscreen' },
   beforeEach: async () => {

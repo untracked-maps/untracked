@@ -324,7 +324,7 @@
     display: grid;
     place-items: center;
     inline-size: 2.875rem;
-    block-size: 2.75rem;
+    block-size: 2.875rem;
     padding: 0;
     color: var(--text-muted);
     cursor: pointer;

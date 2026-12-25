@@ -3,16 +3,18 @@
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
-  import ButtonLink from '#libraries/design/button-link.svelte';
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
   import Floating from '#libraries/design/floating.svelte';
   import { longPress, type Vibrate } from '#libraries/design/long-press';
   import ShareButton from '#libraries/design/share-button.svelte';
   import WarningIcon from '#libraries/design/warning-icon.svelte';
+  import '#libraries/design/sheet-action.css';
   import '#libraries/design/sheet-card.css';
   import '#libraries/design/tokens.css';
+  import { getLocale } from '#i18n/runtime';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
+  import { informationDay } from '../../../../ui/components/information-day.presenter';
   import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
   import { spotCardOf } from '../components/spot-card.presenter';
 
@@ -24,14 +26,29 @@
     readonly onShare?: (shared: { readonly title: string; readonly at: Coordinates }) => void;
     readonly onCopy: (text: string) => void;
     readonly vibrate: Vibrate;
+    readonly dateModified: string;
+    readonly locale?: string;
     readonly directions?: Snippet<[destination: { readonly name: string; readonly coordinates: Coordinates }]>;
   };
 
-  const { spot, onClose, onSheetHeight, closings = NEVER, onShare, onCopy, vibrate, directions }: Props = $props();
+  const {
+    spot,
+    onClose,
+    onSheetHeight,
+    closings = NEVER,
+    onShare,
+    onCopy,
+    vibrate,
+    dateModified,
+    locale = getLocale(),
+    directions
+  }: Props = $props();
 
   const uid = $props.id();
 
   const card = $derived(spotCardOf($spot, () => $addressLine));
+
+  const date = $derived(informationDay(dateModified, locale));
 
   const copying = (address: string | undefined): ReturnType<typeof longPress> | undefined =>
     address === undefined ? undefined : longPress({ onPress: (): void => onCopy(address), vibrate });
@@ -64,13 +81,14 @@
               {@render directions({ name: card.title, coordinates: card.at })}
             </div>
           {/if}
-          <div data-sheet-actions={directions === undefined ? '' : undefined}>
-            <ButtonLink href={card.reportHref} external tone="soft"><WarningIcon />{m.inspect_point_report()}</ButtonLink>
+          <div class="sheet-secondary" data-sheet-actions={directions === undefined ? '' : undefined}>
+            <a href={card.reportHref} rel="external"><WarningIcon />{m.inspect_point_report()}</a>
           </div>
           {#if card.outside}
             <p class="contribute">{m.place_out_of_area()}</p>
           {/if}
           <p class="contribute">
+            {m.place_footer_date({ date })}
             {m.inspect_point_missing()}
             <a href={card.reportHref} rel="external">{m.inspect_point_report_on_openstreetmap()}</a>{m.inspect_point_free_map()}
           </p>
@@ -96,15 +114,24 @@
 
   .actions {
     display: grid;
+    margin-block-start: 0.875rem;
   }
 
   .contribute {
-    margin: 0;
-    font-size: var(--font-size-meta);
+    margin: 0.875rem 0 0;
+    font-size: 0.8125rem;
+    line-height: var(--line-height-body);
     color: var(--text-muted);
   }
 
-  a {
+  .contribute:last-child {
+    margin-block-end: 3.25rem;
+  }
+
+  .contribute a {
+    display: inline;
+    padding-block: 0.25rem;
     font-weight: var(--font-weight-strong);
+    text-decoration: none;
   }
 </style>

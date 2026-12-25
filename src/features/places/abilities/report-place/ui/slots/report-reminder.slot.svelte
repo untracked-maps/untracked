@@ -19,8 +19,9 @@
 
 <style>
   .reminder {
-    margin: 0;
+    margin: 0.375rem 0 0;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
+    text-align: center;
   }
 </style>

@@ -19,7 +19,7 @@
   class={['sheet-action', saved && 'saved']}
 >
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M7 3.5h10a1 1 0 0 1 1 1v15.5l-6-4-6 4V4.5a1 1 0 0 1 1-1z" />
+    <path d="M7.5 4h9a1 1 0 0 1 1 1v15l-5.5-3.8L6.5 20V5a1 1 0 0 1 1-1z" />
   </svg>
   {saved ? m.save_place_saved() : m.save_place_button()}
 </button>
