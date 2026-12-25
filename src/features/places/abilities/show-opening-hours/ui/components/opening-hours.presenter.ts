@@ -1,5 +1,6 @@
 import { m } from '#i18n/messages';
-import type { ClockTime, DayHours, OpenRange, Weekday } from '../../domain/opening-hours';
+import type { ClockTime, Weekday } from '../../domain/change-moment';
+import type { DayHours, OpenRange } from '../../domain/opening-hours';
 
 const MINUTE_DIGITS = 2;
 

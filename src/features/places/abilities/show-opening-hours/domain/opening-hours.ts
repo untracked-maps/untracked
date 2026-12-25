@@ -1,4 +1,14 @@
 import OpeningHours from 'opening_hours';
+import {
+  type ClockTime,
+  clockTimeOf,
+  type Moment,
+  momentOf,
+  momentOnDayAhead,
+  WEEKDAYS,
+  type Weekday,
+  weekdayOf
+} from './change-moment';
 import { wallClockOf } from './wall-clock';
 
 type Where = {
@@ -15,18 +25,6 @@ type OsmOpeningHours = {
   readonly [READ]: OpeningHours;
   readonly timeZone: string | undefined;
 };
-
-type ClockTime = {
-  readonly hour: number;
-  readonly minute: number;
-};
-
-type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
-
-type Moment =
-  | { readonly day: 'today' | 'tonight' | 'tomorrow'; readonly at: ClockTime }
-  | { readonly day: 'weekday'; readonly weekday: Weekday; readonly at: ClockTime }
-  | { readonly day: 'date'; readonly date: { readonly day: number; readonly month: number } };
 
 type OpeningStatus =
   | { readonly state: 'open'; readonly closes?: Moment }
@@ -57,15 +55,7 @@ type WeekDay = {
 
 type Interval = readonly [from: Date, to: Date, unknown: boolean, comment: string | undefined];
 
-const WEEKDAYS: readonly Weekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-
 const COUNTRY_CODE = 'country_code';
-
-const DAY = 86_400_000;
-
-const NIGHT_ENDS = 6;
-
-const WEEK = 7;
 
 const FARTHEST_CHANGE = 72_000_000;
 
@@ -91,29 +81,13 @@ const readOpeningHours = (value: string, where: Where): OsmOpeningHours | undefi
   return hours === undefined ? undefined : { [READ]: hours, timeZone: where.timeZone };
 };
 
-const clockTimeOf = (date: Date): ClockTime => ({ hour: date.getHours(), minute: date.getMinutes() });
-
-const weekdayOf = (date: Date): Weekday =>
-  WEEKDAYS.reduce<Weekday>((found, weekday, rank) => (rank + 1 === date.getDay() ? weekday : found), 'sunday');
-
-const daysBetween = (from: Date, to: Date): number =>
-  (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) /
-  DAY;
-
-const momentOf = (now: Date, at: Date): Moment => {
-  const days = daysBetween(now, at);
-  if (days === 0) {
-    return { day: 'today', at: clockTimeOf(at) };
-  }
-  if (days === 1) {
-    return { day: at.getHours() < NIGHT_ENDS ? 'tonight' : 'tomorrow', at: clockTimeOf(at) };
-  }
-  return days < WEEK
-    ? { day: 'weekday', weekday: weekdayOf(at), at: clockTimeOf(at) }
-    : { day: 'date', date: { day: at.getDate(), month: at.getMonth() + 1 } };
+type Asked = {
+  readonly from: Date;
+  readonly until?: Date;
+  readonly momentFrom: typeof momentOf;
 };
 
-const statusOn = (read: OpeningHours, now: Date, until?: Date): OpeningStatus => {
+const statusOn = (read: OpeningHours, { from: now, until, momentFrom }: Asked): OpeningStatus => {
   if (read.getUnknown(now)) {
     return { state: 'uncertain' };
   }
@@ -123,23 +97,29 @@ const statusOn = (read: OpeningHours, now: Date, until?: Date): OpeningStatus =>
     return { state: open ? 'open' : 'closed' };
   }
   if (open) {
-    return { state: 'open', closes: momentOf(now, change) };
+    return { state: 'open', closes: momentFrom(now, change) };
   }
-  return read.getUnknown(change) ? { state: 'closed' } : { state: 'closed', opens: momentOf(now, change) };
+  return read.getUnknown(change) ? { state: 'closed' } : { state: 'closed', opens: momentFrom(now, change) };
 };
 
 const statusAt = (hours: OsmOpeningHours, time: number): OpeningStatus =>
-  statusOn(hours[READ], wallClockOf(time, hours.timeZone));
+  statusOn(hours[READ], { from: wallClockOf(time, hours.timeZone), momentFrom: momentOf });
 
 const dayAfter = (day: Date, days: number): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate() + days);
+
+const statusFrom = (read: OpeningHours, from: Date, daysAhead: number): OpeningStatus =>
+  statusOn(read, {
+    from,
+    until: new Date(from.getTime() + FARTHEST_CHANGE),
+    momentFrom: daysAhead === 0 ? momentOf : momentOnDayAhead
+  });
 
 const statusDuring = (read: OpeningHours, now: Date, daysAhead: number): OpeningStatus => {
   const start = daysAhead === 0 ? now : dayAfter(now, daysAhead);
   const intervals: readonly Interval[] = read.getOpenIntervals(start, dayAfter(start, 1));
   const known = intervals.find(([, , unknown]) => !unknown);
   if (known !== undefined) {
-    const from = Math.max(known[0].getTime(), start.getTime());
-    return statusOn(read, new Date(from), new Date(from + FARTHEST_CHANGE));
+    return statusFrom(read, new Date(Math.max(known[0].getTime(), start.getTime())), daysAhead);
   }
   return intervals.length > 0 ? { state: 'uncertain' } : { state: 'closed' };
 };
@@ -150,7 +130,7 @@ const statusLater = (hours: OsmOpeningHours, time: number, { daysAhead, minutes 
     return statusDuring(hours[READ], now, daysAhead);
   }
   const then = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysAhead, 0, minutes);
-  return statusOn(hours[READ], then, new Date(then.getTime() + FARTHEST_CHANGE));
+  return statusFrom(hours[READ], then, daysAhead);
 };
 
 const hoursOfDay = (read: OpeningHours, start: Date): DayHours => {
@@ -181,10 +161,8 @@ const weekAt = (hours: OsmOpeningHours, time: number): readonly WeekDay[] => {
 };
 
 export {
-  type ClockTime,
   type DayHours,
   type Later,
-  type Moment,
   type OpeningStatus,
   type OpenRange,
   type OsmOpeningHours,
@@ -192,7 +170,6 @@ export {
   statusAt,
   statusLater,
   type WeekDay,
-  type Weekday,
   type Where,
   weekAt
 };

@@ -1,5 +1,6 @@
 import { m } from '#i18n/messages';
-import type { Moment, OpeningStatus } from '../../domain/opening-hours';
+import type { Moment } from '../../domain/change-moment';
+import type { OpeningStatus } from '../../domain/opening-hours';
 import type { HoursView } from '../../domain/show-opening-hours';
 import { clockOf, dayOf } from './opening-hours.presenter';
 

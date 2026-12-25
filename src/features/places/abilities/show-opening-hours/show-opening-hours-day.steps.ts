@@ -25,3 +25,15 @@ When(
 Then('it is {string} that day', function itIsThatDay(this: DayWorld, state: string) {
   assert.equal(this.statuses.get(this.place.id)?.state, state);
 });
+
+Then(
+  'it is {string} until {string} at {string} that day',
+  function itIsUntilThatDay(this: DayWorld, state: string, day: string, clock: string) {
+    const [hour, minute] = clock.split(':').map(Number);
+    const at = { hour, minute };
+    assert.deepEqual(this.statuses.get(this.place.id), {
+      state,
+      closes: day === 'tonight' ? { day, at } : { day: 'weekday', weekday: day, at }
+    });
+  }
+);
