@@ -14,10 +14,15 @@
   gap: var(--space-3);
   align-items: flex-start;
   justify-content: space-between;
+  margin: -0.125rem -0.125rem 0;
 }
 
 .sheet-card-heading hgroup {
   flex: 1;
+}
+
+.sheet-card-heading hgroup:first-child {
+  margin-inline-start: 0.125rem;
 }
 
 .sheet-card-heading h2 {

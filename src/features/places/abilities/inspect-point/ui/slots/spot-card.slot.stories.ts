@@ -199,6 +199,18 @@ export const IsRegionNamedByTheStreetOfTheSpot: Story = {
   }
 };
 
+export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole('button', { name: 'Close the card' });
+    await waitFor(() => {
+      const { top, right } = button.getBoundingClientRect();
+      const around = button.closest('[data-sheet-open]')?.getBoundingClientRect() ?? new DOMRect();
+      expect([top - around.top, around.right - right]).toEqual([28, 14]);
+    });
+  }
+};
+
 export const GivesTheRestOfTheAddress: Story = {
   play: async ({ canvas }) => {
     await waitFor(() => expect(canvas.getByText('75001 Paris')).toBeVisible());

@@ -1,9 +1,10 @@
 <script lang="ts">
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { closedWhenAsked } from '#libraries/design/closable';
-  import CloseIcon from '#libraries/design/close-icon.svelte';
+  import CloseButton from '#libraries/design/close-button.svelte';
   import Suggestion from '#libraries/design/suggestion.svelte';
   import { whenOnline } from '#libraries/network/when-online';
+  import '#libraries/design/sheet-heading.css';
   import '#libraries/design/tokens.css';
   import { NEVER, type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -196,11 +197,9 @@
       onHeight={onSheetHeight}
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>
-        <div class="heading">
+        <div class="sheet-heading">
           <h2 id="{uid}-title">{@render titled(titleOf($search, $choice), dishOf($search))}</h2>
-          <button type="button" class="close" aria-label={m.search_by_type_close()} onclick={close(shownCategory)}>
-            <CloseIcon />
-          </button>
+          <CloseButton label={m.search_by_type_close()} onclick={close(shownCategory)} />
         </div>
         <p>{@render lineOf(statusOf($search))}</p>
         {#if shownCategory !== 'named' && addableIn($choice, shownCategory)}
@@ -329,45 +328,10 @@
     pointer-events: auto;
   }
 
-  .heading {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-2) var(--space-2) 0 var(--space-4);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-body);
-  }
-
   .places ul {
     padding: 0 0 var(--space-2);
     margin: 0;
     list-style: none;
-  }
-
-  .close,
-  .place {
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .close {
-    display: grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    color: var(--text-muted);
-    border-radius: 50%;
-  }
-
-  .close:hover {
-    background: var(--surface-sunken);
   }
 
   .place {
@@ -375,6 +339,11 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     inline-size: 100%;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
   }
 
   .distance {

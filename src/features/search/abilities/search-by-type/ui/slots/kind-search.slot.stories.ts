@@ -40,6 +40,20 @@ const GARCIA_BUTTON = /^Café Garcia/u;
 
 const cafes = (): HTMLElement => screen.getByRole('region', { name: 'Cafés' });
 
+const insetsInSheet = (closeButton: HTMLElement): readonly (number | undefined)[] => {
+  const button = closeButton.getBoundingClientRect();
+  const sheet = closeButton.closest('[data-sheet-open]')?.getBoundingClientRect();
+  return [button.top - (sheet?.top ?? 0), (sheet?.right ?? 0) - button.right];
+};
+
+export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
+  args: { search: of(FOUND) },
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    await waitFor(() => expect(insetsInSheet(screen.getByRole('button', { name: 'Close the list' }))).toEqual([28, 14]));
+  }
+};
+
 export const ChipsOfferMyPlacesRestaurantsCafesMetroAndPharmaciesInThatOrder: Story = {
   play: async () => {
     await expect(screen.getByRole('list', { name: 'Kinds of places' })).toHaveTextContent(
