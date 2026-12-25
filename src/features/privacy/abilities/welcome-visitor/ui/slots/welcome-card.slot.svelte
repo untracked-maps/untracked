@@ -117,4 +117,10 @@
   .more a {
     font-weight: var(--font-weight-strong);
   }
+
+  @media (width <= 36rem) and (height <= 40rem) {
+    ul {
+      display: none;
+    }
+  }
 </style>

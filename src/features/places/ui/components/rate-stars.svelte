@@ -51,10 +51,6 @@
     border-radius: 50%;
   }
 
-  button:focus-visible {
-    outline: 2px solid var(--accent);
-  }
-
   svg {
     inline-size: 1.75rem;
     block-size: 1.75rem;

@@ -72,9 +72,9 @@ input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  :not(#outweighed),
+  :not(#outweighed)::before,
+  :not(#outweighed)::after {
     scroll-behavior: auto;
     transition-duration: 0s;
     animation-duration: 0s;

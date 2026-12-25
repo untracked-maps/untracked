@@ -363,11 +363,6 @@
     border-radius: 50%;
   }
 
-  .back:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .back svg {
     inline-size: 1.5rem;
     block-size: 1.5rem;
@@ -408,11 +403,6 @@
     border-radius: var(--radius-full);
   }
 
-  .go:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .add-stop,
   .retry {
     display: inline-flex;
@@ -428,12 +418,6 @@
     background: none;
     border: 1px solid var(--line);
     border-radius: 999px;
-  }
-
-  .add-stop:focus-visible,
-  .retry:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .add-stop svg {

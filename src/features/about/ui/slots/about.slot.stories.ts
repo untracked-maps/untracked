@@ -68,6 +68,12 @@ export const LeadsToThePageOfOpenStreetMapThatExplainsHowToReportMistakes: Story
   }
 };
 
+export const KeepsTheMapOpenWhileTheVisitorReportsMistake: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Report a mistake on the map' })).toHaveAttribute('target', '_blank');
+  }
+};
+
 export const LeadsToTheSourceCode: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('link', { name: 'Open source code' })).toHaveAttribute(

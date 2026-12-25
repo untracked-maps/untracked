@@ -156,11 +156,6 @@
     translate: calc(var(--facing) * -100%) -50%;
   }
 
-  .thumb:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .badge {
     position: absolute;
     inset-block-end: 5px;

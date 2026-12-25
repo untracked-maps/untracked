@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import WhoSeesWhat from './who-sees-what.svelte';
 
 const meta: Meta<typeof WhoSeesWhat> = {
@@ -225,5 +225,11 @@ export const SaysWhatHappensToSharedText: Story = {
 export const SaysWhoIsAskedForNewVersions: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'New versions' })).toHaveTextContent('asks this site, and no one else');
+  }
+};
+
+export const NamesItsTabAfterItself: Story = {
+  play: async () => {
+    await waitFor(() => expect(document.title).toBe('Who sees what · Untracked Maps'));
   }
 };

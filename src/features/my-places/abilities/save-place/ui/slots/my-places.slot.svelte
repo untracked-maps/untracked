@@ -4,6 +4,7 @@
   import CloseButton from '#libraries/design/close-button.svelte';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import { whenOnline } from '#libraries/network/when-online';
+  import '#libraries/design/sheet-heading.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -183,14 +184,16 @@
     subject={$transferred === undefined ? opened?.id : 'transfer'}
   >
     <section class="my-places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closed)}>
-      <h2 id="{uid}-title">
-        {#if $transferred !== undefined}
-          {m.my_places_transfer_received()}
-        {:else}
-          {shared === undefined ? m.my_places_title() : m.my_places_shared_list()}
-        {/if}
-      </h2>
-      <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
+      <div class="sheet-heading">
+        <h2 id="{uid}-title">
+          {#if $transferred !== undefined}
+            {m.my_places_transfer_received()}
+          {:else}
+            {shared === undefined ? m.my_places_title() : m.my_places_shared_list()}
+          {/if}
+        </h2>
+        <CloseButton label={opened === undefined ? m.my_places_close() : m.my_places_close_list()} onclick={closed} />
+      </div>
       <div class="lists">
         {#if $transferred !== undefined}
           {#await whenOnline(() => import('../components/transfer-received.svelte')) then { default: TransferReceived }}
@@ -296,23 +299,11 @@
 
 <style>
   .my-places {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-3);
-    align-items: center;
-    padding-block-start: var(--space-2);
-    padding-inline-end: var(--space-2);
     pointer-events: auto;
   }
 
-  h2 {
-    padding-inline-start: var(--space-4);
-    margin: 0;
-    font-size: var(--font-size-body);
-  }
-
   .lists {
-    grid-column: 1 / -1;
+    padding-inline-end: var(--space-2);
   }
 
   .back {

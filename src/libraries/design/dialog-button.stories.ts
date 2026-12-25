@@ -857,3 +857,12 @@ export const ShowsAnInlineButtonWithoutIconWhenGivenNone: Story = {
     expect(canvas.getByRole('button', { name: NAME }).querySelector('svg')).toBeNull();
   }
 };
+
+export const StaysOpenUnderDoubleClickOnItsButton: Story = {
+  ...MAIN_STORY,
+  ...onLargeScreen,
+  play: async ({ canvas }) => {
+    await realUser.dblClick(canvas.getByRole('button', { name: 'About this map' }));
+    await expect(canvas.getByRole('dialog', { name: 'Untracked Maps' })).toBeVisible();
+  }
+};

@@ -1,0 +1,9 @@
+.radio-label:has(:checked) {
+  color: var(--text-on-accent);
+  background: var(--accent-strong);
+}
+
+.radio-label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

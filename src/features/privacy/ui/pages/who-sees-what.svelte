@@ -2,7 +2,13 @@
   import { m } from '#i18n/messages';
   import { localizeHref } from '#i18n/runtime';
   import '#libraries/design/tokens.css';
+
+  const title = `${m.privacy_title()} · ${m.app_name()}`;
 </script>
+
+<svelte:head>
+  <title>{title}</title>
+</svelte:head>
 
 <a class="back" href={localizeHref('/')}>{m.privacy_back()}</a>
 <h1>{m.privacy_title()}</h1>

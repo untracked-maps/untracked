@@ -45,11 +45,6 @@
     border-radius: var(--radius-full);
   }
 
-  .voice:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .voice svg {
     inline-size: 1.5rem;
     block-size: 1.5rem;

@@ -253,6 +253,19 @@ export const OffersToCustomiseTheCategories: Story = {
   }
 };
 
+export const ClosesFromTheSamePlaceAsThePlacesDoOnPhone: Story = {
+  globals: { viewport: { value: 'phone' } },
+  play: async () => {
+    const button = await screen.findByRole('button', { name: 'Close My places' });
+    const sheet = button.closest('[data-sheet-open]') ?? document.body;
+    await waitFor(() => {
+      const { top, right } = button.getBoundingClientRect();
+      const { top: sheetTop, right: sheetRight } = sheet.getBoundingClientRect();
+      expect([top - sheetTop, sheetRight - right]).toEqual([28, 14]);
+    });
+  }
+};
+
 export const ClosesWithItsButton: Story = {
   play: async () => {
     const before = closed.length;

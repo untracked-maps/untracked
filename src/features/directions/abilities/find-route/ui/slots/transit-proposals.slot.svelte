@@ -125,7 +125,7 @@
   }
 
   li:has(button:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
 

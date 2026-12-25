@@ -57,7 +57,7 @@
 }
 
 .viewer-round:focus-visible {
-  outline: 2px solid rgb(255 255 255);
+  outline: 3px solid rgb(255 255 255);
   outline-offset: 2px;
 }
 

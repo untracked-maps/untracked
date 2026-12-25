@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends string">
   import type { Snippet } from 'svelte';
+  import './radio-label.css';
   import './tokens.css';
 
   type Props = {
@@ -17,7 +18,7 @@
 <fieldset>
   <legend>{legend}</legend>
   {#each choices as { value, label } (value)}
-    <label>
+    <label class="radio-label">
       <input type="radio" {name} {value} checked={value === chosen} onchange={(): void => onChoose(value)} />
       {@render icon(value)}
       <span class="hidden">{label}</span>
@@ -52,16 +53,6 @@
     cursor: pointer;
     background: var(--surface-sunken);
     border-radius: 50%;
-  }
-
-  label:has(:checked) {
-    color: var(--text-on-accent);
-    background: var(--accent-strong);
-  }
-
-  label:has(:focus-visible) {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
   }
 
   input {

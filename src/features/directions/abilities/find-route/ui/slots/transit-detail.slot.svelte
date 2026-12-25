@@ -266,11 +266,6 @@
     color: var(--accent);
   }
 
-  .framing:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .time,
   .detail,
   .leaves {
@@ -327,12 +322,6 @@
     background: none;
     border: 0;
     border-block-start: 1px solid var(--line);
-  }
-
-  .departures button:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
 
   .chosen {

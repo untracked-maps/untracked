@@ -21,7 +21,6 @@
 </script>
 
 <svelte:head>
-  <title>{m.app_name()}</title>
   <meta name="description" content={m.app_description()} />
 </svelte:head>
 
