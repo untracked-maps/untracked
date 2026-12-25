@@ -94,7 +94,7 @@ export const MarksTheCorrectedLine: Story = {
     await userEvent.click(button('Change: Website'));
     await userEvent.type(screen.getByRole('textbox', { name: 'Website' }), 'cafedeslilas.fr');
     await userEvent.click(button('OK'));
-    await expect(screen.getByText('https://cafedeslilas.fr')).toBeVisible();
+    await expect(screen.getByText('cafedeslilas.fr')).toBeVisible();
   }
 };
 
@@ -127,6 +127,22 @@ export const CorrectsTheAddress: Story = {
     await userEvent.type(screen.getByRole('textbox', { name: 'Street' }), 'rue des Roses');
     await userEvent.click(button('OK'));
     await expect(screen.getByText('14 rue des Roses')).toBeVisible();
+  }
+};
+
+export const PutsTheFocusInTheOpenedField: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await opened(canvasElement);
+    await userEvent.click(button('Change: Website'));
+    await expect(screen.getByRole('textbox', { name: 'Website' })).toHaveFocus();
+  }
+};
+
+export const EditsOneLineAtOnce: Story = {
+  play: async ({ canvasElement, userEvent }) => {
+    await opened(canvasElement);
+    await userEvent.click(button('Change: Website'));
+    await expect(button('Change: Name')).toBeDisabled();
   }
 };
 
@@ -216,6 +232,20 @@ export const ThanksOnceSent: Story = {
   }
 };
 
+const thanked = new BehaviorSubject<Correcting>({ status: 'idle' });
+
+export const ClosesOnceThanked: Story = {
+  args: { correcting: thanked },
+  play: async (context) => {
+    await correctedName(context);
+    await context.userEvent.click(button('Send'));
+    thanked.next({ status: 'sent', id: 'cafe-des-lilas', changes: { name: 'Café du Canal' } });
+    const dialog = await screen.findByRole('dialog', { name: 'Thank you!' });
+    await context.userEvent.click(button('Done'));
+    await waitFor(() => expect(dialog).not.toBeVisible());
+  }
+};
+
 const conflicting = new BehaviorSubject<Correcting>({ status: 'idle' });
 
 export const ShowsTheConflict: Story = {
@@ -232,7 +262,7 @@ export const ShowsTheConflict: Story = {
 export const ResumesAtTheConfirmation: Story = {
   args: { resumes: of({ place: 'cafe-des-lilas', changes: { website: 'https://cafedeslilas.fr' } }) },
   play: async () => {
-    await expect(await screen.findByRole('dialog', { name: WINDOW })).toHaveTextContent('https://cafedeslilas.fr');
+    await expect(await screen.findByRole('dialog', { name: 'Send the correction?' })).toHaveTextContent('cafedeslilas.fr');
   }
 };
 
@@ -306,6 +336,8 @@ export const StaysClosedForTheCorrectionOfAnotherPlace: Story = {
 
 const CLOSED_FOR_GOOD = /Closed for good/u;
 
+const MISPLACED = /Wrongly placed on the map/u;
+
 const SOMETHING_ELSE = /Something else/u;
 
 const askedWhatHappened = async ({ canvasElement, userEvent }: Context): Promise<void> => {
@@ -316,7 +348,21 @@ const askedWhatHappened = async ({ canvasElement, userEvent }: Context): Promise
 export const HidesWhatMayHaveHappenedUntilAsked: Story = {
   play: async ({ canvasElement }) => {
     await opened(canvasElement);
-    await expect(screen.queryByText('What is happening?')).not.toBeVisible();
+    expect(screen.queryByRole('button', { name: CLOSED_FOR_GOOD })).toBeNull();
+  }
+};
+
+export const AsksWhatMayHaveHappenedAfterTheLines: Story = {
+  play: async ({ canvasElement }) => {
+    const dialog = await opened(canvasElement);
+    expect(within(dialog).getAllByRole('button').at(-1)).toBe(button('Has the place closed or changed its name?'));
+  }
+};
+
+export const AsksWhatMayHaveHappenedInPlaceOfTheLines: Story = {
+  play: async (context) => {
+    await askedWhatHappened(context);
+    await expect(screen.getByRole('dialog', { name: 'What is happening?' })).toHaveAccessibleDescription('Café des Lilas');
   }
 };
 
@@ -361,7 +407,7 @@ export const ReportsPlaceClosedForWorks: Story = {
 export const ReportsMisplacedPlaceFromTheChoices: Story = {
   play: async (context) => {
     await askedWhatHappened(context);
-    await context.userEvent.click(button('Wrongly placed on the map'));
+    await context.userEvent.click(button(MISPLACED));
     expect(reported.at(-1)).toBe('misplaced');
   }
 };
@@ -377,6 +423,7 @@ export const CorrectsTheNameOfRenamedPlace: Story = {
 export const ReportsMisplacedPlaceFromTheAddress: Story = {
   play: async ({ canvasElement, userEvent }) => {
     await opened(canvasElement);
+    await userEvent.click(button('Change: Address'));
     await userEvent.click(button('Report it'));
     expect(reported.at(-1)).toBe('misplaced');
   }
@@ -386,7 +433,7 @@ export const MakesWayForTheReportWindow: Story = {
   play: async (context) => {
     await askedWhatHappened(context);
     await context.userEvent.click(button(CLOSED_FOR_GOOD));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: WINDOW })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'What is happening?' })).toBeNull());
   }
 };
 
@@ -395,9 +442,11 @@ export const FoldsWhatMayHaveHappenedWhenReopened: Story = {
     await askedWhatHappened(context);
     await context.userEvent.keyboard('{Escape}');
     await opened(context.canvasElement);
-    await expect(screen.queryByText('What is happening?')).not.toBeVisible();
+    await expect(button('Change: Name')).toBeVisible();
   }
 };
+
+const HOURS_WINDOW = 'Opening hours of Café des Lilas';
 
 const TYPICAL_WEEK = /Only a typical week is kept here/u;
 
@@ -407,20 +456,23 @@ const HOURS_PLACE: Place = {
   tags: { ['opening_hours']: 'Mo-Sa 07:00-20:00; Su 08:00-19:30' }
 };
 
-const addingHours = (canvasElement: HTMLElement): Promise<HTMLElement> => {
+const LOADED = { timeout: 4000 };
+
+const addingHours = async (canvasElement: HTMLElement): Promise<HTMLElement> => {
   const opener = document.createElement('button');
   opener.textContent = 'Add the opening hours';
   opener.setAttribute('commandfor', 'correction-window');
   opener.setAttribute('command', '--add-hours');
   canvasElement.append(opener);
   opener.click();
-  return screen.findByRole('dialog', { name: WINDOW });
+  await screen.findByRole('form', { name: HOURS_WINDOW }, LOADED);
+  return screen.findByRole('dialog', { name: HOURS_WINDOW });
 };
 
 const editedHours = async (canvasElement: HTMLElement, userEvent: Context['userEvent']): Promise<HTMLElement> => {
   await opened(canvasElement);
   await userEvent.click(button('Change: Opening hours'));
-  return screen.findByRole('form', { name: 'Opening hours of Café des Lilas' });
+  return screen.findByRole('form', { name: HOURS_WINDOW }, LOADED);
 };
 
 const previewIn = (editor: HTMLElement): string | null | undefined => editor.querySelector('[aria-live]')?.textContent;
@@ -530,6 +582,25 @@ export const OpensAllDay: Story = {
     const editor = await editedHours(canvasElement, userEvent);
     await userEvent.click(button('Open 24/7'));
     expect(previewIn(editor)).toBe('Open 24 hours, 7 days a week');
+  }
+};
+
+export const ShowsEachDayOpenAllDay: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Open 24/7'));
+    expect(within(editor).getAllByText('Open 24 hours, 7 days a week')).toHaveLength(8);
+  }
+};
+
+export const LeavesOpenAllDayWhenOneDayIsTouched: Story = {
+  args: { place: HOURS_PLACE },
+  play: async ({ canvasElement, userEvent }) => {
+    const editor = await editedHours(canvasElement, userEvent);
+    await userEvent.click(button('Open 24/7'));
+    await userEvent.click(button('Sun: open or closed on Sunday'));
+    expect(previewIn(editor)).toBe('Mon–Sat 7:00–20:00 · Sun closed');
   }
 };
 
@@ -770,8 +841,8 @@ export const GoesBackToTheAddedHours: Story = {
 
 export const ClosesWhenAddingHoursIsCancelled: Story = {
   play: async ({ canvasElement, userEvent }) => {
-    await addingHours(canvasElement);
+    const dialog = await addingHours(canvasElement);
     await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: WINDOW })).toBeNull());
+    await waitFor(() => expect(dialog).not.toBeVisible());
   }
 };

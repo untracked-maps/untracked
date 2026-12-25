@@ -3,18 +3,19 @@
   import type { Snippet } from 'svelte';
   import { on } from 'svelte/events';
   import { m } from '#i18n/messages';
-  import Button from '#libraries/design/button.svelte';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
   import { whenOnline } from '#libraries/network/when-online';
   import '#libraries/design/form-controls.css';
   import Thanks from '#libraries/design/thanks.svelte';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
-  import { LINES, type Line, type Lines, type Refusal } from '../../domain/typed-lines';
+  import { LINES, type Line, type Lines } from '../../domain/typed-lines';
+  import '../components/correction-controls.css';
   import CorrectionLine from '../components/correction-line.svelte';
   import { hoursShownOf } from '../components/hours-text.presenter';
-  import { ADD_HOURS, answersOf, lineTexts, wordOf } from '../components/line-texts.presenter';
-  import { checkedLine, shownValueOf, type Typed, typedOf } from '../components/line-values.presenter';
+  import LineEditor from '../components/line-editor.svelte';
+  import { ADD_HOURS, lineTexts } from '../components/line-texts.presenter';
+  import { shownValueOf } from '../components/line-values.presenter';
   import ReportChoices, { type Reported } from '../components/report-choices.svelte';
 
   type Resume = {
@@ -22,7 +23,9 @@
     readonly changes: Lines;
   };
 
-  type Stage = 'edit' | 'confirm' | 'thanks';
+  type Stage = 'edit' | 'question' | 'confirm' | 'thanks';
+
+  type Heading = { readonly title: string; readonly description?: string };
 
   type Props = {
     readonly opens: string;
@@ -58,9 +61,7 @@
     gained
   }: Props = $props();
 
-  const uid = $props.id();
-
-  const { words: WORDS, labels: LABELS, inputModes: INPUT_MODES, refusals: REFUSALS } = lineTexts();
+  const { words: WORDS, labels: LABELS, refusals: REFUSALS } = lineTexts();
 
   const base = $derived(linesOf(place));
 
@@ -69,10 +70,6 @@
   const stage = new BehaviorSubject<Stage>('edit');
 
   const editing = new BehaviorSubject<Line | undefined>(undefined);
-
-  const typed = new BehaviorSubject<Typed>(typedOf('name', {}));
-
-  const refusal = new BehaviorSubject<Refusal | undefined>(undefined);
 
   const asked = new BehaviorSubject(false);
 
@@ -97,7 +94,6 @@
     draft.next(lines);
     stage.next(shown);
     editing.next(undefined);
-    refusal.next(undefined);
     asked.next(false);
     openings.next(openings.value + 1);
   };
@@ -131,13 +127,10 @@
       { capture: true }
     );
 
-  const edited = (line: Line): void => {
-    typed.next(typedOf(line, $draft));
-    refusal.next(undefined);
-    editing.next(line);
+  const lineConfirmed = (change: Lines): void => {
+    draft.next({ ...draft.value, ...change });
+    editing.next(undefined);
   };
-
-  const changedTyped = (change: Partial<Typed>): void => typed.next({ ...typed.value, ...change });
 
   const hoursConfirmed = (openingHours: string): void => {
     draft.next({ ...draft.value, openingHours });
@@ -162,24 +155,11 @@
     }
   };
 
-  const confirmed = async (event: SubmitEvent, line: Line): Promise<void> => {
-    event.preventDefault();
-    const result = await checkedLine(line, typed.value);
-    if (result.status === 'refused') {
-      refusal.next(result.why);
-      return;
-    }
-    draft.next({ ...draft.value, ...result.value });
-    editing.next(undefined);
-  };
-
   const sent = (): void => {
     asked.next(true);
     sentCount.next(count);
     onAsk({ id: place.id, changes });
   };
-
-  const signedIn = (): void => onSignIn({ place: place.id, changes });
 
   const isSent = (state: Correcting): boolean => asked.value && state.status === 'sent';
 
@@ -188,9 +168,28 @@
     return (): void => thanks.unsubscribe();
   });
 
-  const sending = $derived($asked && $correcting.status === 'sending');
-
   const told = $derived($asked ? $correcting.status : 'idle');
+
+  const addingHours = $derived($direct && $editing === 'openingHours');
+
+  const editHeading = (): Heading =>
+    addingHours
+      ? { title: m.hours_editor_title({ name: place.name }), description: m.hours_editor_subtitle() }
+      : { title: m.correct_title({ name: place.name }), description: m.correct_subtitle() };
+
+  const HEADINGS: Readonly<Record<Stage, () => Heading>> = {
+    edit: editHeading,
+    question: () => ({ title: m.correct_report_what(), description: place.name }),
+    confirm: () => ({ title: count === 1 ? m.correct_confirm_one() : m.correct_confirm_many() }),
+    thanks: () => ({ title: m.correct_thanks() })
+  };
+
+  const heading = $derived(HEADINGS[$stage]());
+
+  const renamed = (): void => {
+    stage.next('edit');
+    editing.next('name');
+  };
 
   const reportedAs =
     (reason: Reported) =>
@@ -210,118 +209,73 @@
       refusals={REFUSALS}
       onConfirm={hoursConfirmed}
       onCancel={hoursCancelled}
+      alone={$direct}
       closable={hoursClosable}
     />
   {/await}
 {/snippet}
 
-{#snippet lineEditor(line: Line)}
-  <form class="editor" onsubmit={(event): Promise<void> => confirmed(event, line)}>
-    {#if line === 'address'}
-      <label class="field">
-        <span>{m.correct_number()}</span>
-        <input
-          class="text-field"
-          autocomplete="off"
-          value={$typed.houseNumber}
-          oninput={(event): void => changedTyped({ houseNumber: event.currentTarget.value })}
-        />
-      </label>
-      <label class="field">
-        <span>{m.correct_street()}</span>
-        <input
-          class="text-field"
-          autocomplete="off"
-          value={$typed.street}
-          oninput={(event): void => changedTyped({ street: event.currentTarget.value })}
-        />
-      </label>
-    {:else if line === 'terrace' || line === 'wheelchair'}
-      <fieldset class="answers">
-        <legend class="visually-hidden">{LABELS[line]}</legend>
-        {#each answersOf(line) as answer (answer)}
-          <label class="answer">
-            <input
-              type="radio"
-              name={`${uid}-${line}`}
-              value={answer}
-              checked={$typed.choice === answer}
-              onchange={(): void => changedTyped({ choice: answer })}
-            />
-            {wordOf(WORDS, answer)}
-          </label>
-        {/each}
-      </fieldset>
-    {:else}
-      <input
-        class="text-field"
-        aria-label={LABELS[line]}
-        autocomplete="off"
-        inputmode={INPUT_MODES[line]}
-        value={$typed.text}
-        oninput={(event): void => changedTyped({ text: event.currentTarget.value })}
-      />
+{#snippet change(line: Line)}
+  {const before = $derived(shownOf(line, base))}
+  <li>
+    <small>{LABELS[line]}</small>
+    {#if before !== undefined}
+      <del>{before}</del> →
     {/if}
-    {#if $refusal !== undefined}
-      <p class="refused" role="alert">{REFUSALS[$refusal]}</p>
-    {/if}
-    <div class="buttons">
-      <button type="submit" class="main-action">{m.correct_ok()}</button>
-      <Button onclick={(): void => editing.next(undefined)}>{m.correct_cancel()}</Button>
-    </div>
-  </form>
+    {shownOf(line, changes)}
+  </li>
 {/snippet}
 
-<DialogButton id={opens} title={m.correct_title({ name: place.name })} closeLabel={m.correct_close()} trigger="none" {closable}>
+<DialogButton
+  id={opens}
+  title={heading.title}
+  description={heading.description}
+  closeLabel={m.correct_close()}
+  trigger="none"
+  {closable}
+>
   <div class="correction" {@attach listening}>
     {#if $stage === 'thanks'}
       <Thanks
-        title={m.correct_thanks()}
         detail={$sentCount === 1 ? m.correct_thanks_one({ name: place.name }) : m.correct_thanks_many({ name: place.name })}
-      />
-      {@render gained?.()}
+        closes={opens}
+        closeLabel={m.correct_done()}
+      >
+        {@render gained?.()}
+      </Thanks>
+    {:else if $stage === 'question'}
+      <ReportChoices {reports} onRenamed={renamed} onReport={reportedAs} />
     {:else if $stage === 'confirm'}
-      <h3 class="confirm-title">{count === 1 ? m.correct_confirm_one() : m.correct_confirm_many()}</h3>
       <ul class="changes">
         {#each LINES.filter((line) => changes[line] !== undefined) as line (line)}
-          <li>
-            <span class="label">{LABELS[line]}</span>
-            <span><del>{shownOf(line, base) ?? m.correct_unknown()}</del> → {shownOf(line, changes)}</span>
-          </li>
+          {@render change(line)}
         {/each}
       </ul>
-      {#if $account === undefined}
-        <button type="button" class="main-action" onclick={signedIn}>{m.correct_sign_in()}</button>
-      {:else}
+      {#if $account !== undefined}
         <div class="account">
           <span class="initial" aria-hidden="true">{$account.displayName.slice(0, 1).toUpperCase()}</span>
-          <span class="who">
-            <span class="label">{m.correct_with_account()}</span>
-            <span>{$account.displayName}</span>
-          </span>
-          <button type="button" class="sign-out" onclick={onSignOut}>{m.correct_sign_out()}</button>
+          <span>{m.correct_with_account()} <b>{$account.displayName}</b></span>
+          <button type="button" class="edit-action sign-out" onclick={onSignOut}>{m.correct_sign_out()}</button>
         </div>
       {/if}
-      <p class="note">{m.correct_reminder()}</p>
-      <p class="note">{m.correct_trial()}</p>
+      <p class="edit-note">{m.correct_reminder()}</p>
+      <p class="edit-note">{m.correct_trial()}</p>
       {#if told === 'conflict' || told === 'failed'}
-        <p class="refused" role="alert">{told === 'conflict' ? m.correct_conflict() : m.correct_failed()}</p>
+        <p class="edit-refusal" role="alert">{told === 'conflict' ? m.correct_conflict() : m.correct_failed()}</p>
       {/if}
-      <div class="buttons">
-        {#if $account !== undefined}
-          <button type="button" class="main-action" disabled={sending} onclick={sent}>
-            {sending ? m.correct_sending() : m.correct_send()}
-          </button>
-        {/if}
-        <Button onclick={changeAsked}>{m.correct_change()}</Button>
-      </div>
-    {:else if $direct && $editing === 'openingHours'}
+      {#if $account === undefined}
+        <button type="button" class="main-action" onclick={(): void => onSignIn({ place: place.id, changes })}>
+          {m.correct_sign_in()}
+        </button>
+      {:else}
+        <button type="button" class="main-action" disabled={told === 'sending'} onclick={sent}>
+          {told === 'sending' ? m.correct_sending() : m.correct_send()}
+        </button>
+      {/if}
+      <button type="button" class="quiet-action" onclick={changeAsked}>{m.correct_change()}</button>
+    {:else if addingHours}
       {@render hoursEditor()}
     {:else}
-      <p class="note">{m.correct_subtitle()}</p>
-      {#key $openings}
-        <ReportChoices {reports} onRenamed={(): void => edited('name')} onReport={reportedAs} />
-      {/key}
       <ul class="lines">
         {#each LINES as line (line)}
           <CorrectionLine
@@ -329,35 +283,29 @@
             value={shownOf(line, $draft)}
             before={changes[line] === undefined ? undefined : (shownOf(line, base) ?? m.correct_unknown())}
             editing={$editing === line}
-            onEdit={(): void => edited(line)}
+            locked={$editing !== undefined}
+            onEdit={(): void => editing.next(line)}
           >
             {#snippet editor()}
               {#if line === 'openingHours'}
                 {@render hoursEditor()}
               {:else}
-                {@render lineEditor(line)}
-              {/if}
-            {/snippet}
-            {#snippet aside()}
-              {#if line === 'address'}
-                <span class="misplaced">
-                  {m.correct_misplaced()}
-                  <button
-                    type="button"
-                    class="report"
-                    commandfor={reports}
-                    command="show-modal"
-                    aria-haspopup="dialog"
-                    onclick={reportedAs('misplaced')}
-                  >
-                    {m.correct_misplaced_link()}
-                  </button>
-                </span>
+                <LineEditor
+                  {line}
+                  lines={$draft}
+                  {reports}
+                  onMisplaced={reportedAs('misplaced')}
+                  onConfirm={lineConfirmed}
+                  onCancel={(): void => editing.next(undefined)}
+                />
               {/if}
             {/snippet}
           </CorrectionLine>
         {/each}
       </ul>
+      <button type="button" class="quiet-action" onclick={(): void => stage.next('question')}>
+        {m.correct_report_question()}
+      </button>
       {#if count > 0 && $editing === undefined}
         <button type="button" class="main-action send" onclick={(): void => stage.next('confirm')}>
           {count === 1 ? m.correct_send_one() : m.correct_send_many({ count })}
@@ -369,25 +317,50 @@
 
 <style>
   .correction {
-    display: grid;
-    gap: var(--space-3);
+    min-inline-size: 0;
+    font-size: 1rem;
+    line-height: 1.25;
   }
 
-  .lines,
-  .changes {
-    display: grid;
-    gap: var(--space-1);
+  .lines {
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  .changes li {
-    display: grid;
+  .main-action {
+    display: block;
+    inline-size: 100%;
+    margin-block-start: 0.5rem;
   }
 
-  .label {
-    font-size: var(--font-size-meta);
+  .send {
+    position: sticky;
+    inset-block-end: 0.5rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  }
+
+  .changes {
+    padding: 0.25rem 0.875rem;
+    margin: 0.25rem 0 0.625rem;
+    list-style: none;
+    background: var(--surface-sunken);
+    border-radius: 0.875rem;
+  }
+
+  .changes li {
+    padding-block: 0.625rem;
+    font-size: var(--font-size-body);
+    overflow-wrap: anywhere;
+  }
+
+  .changes li:not(:last-child) {
+    border-block-end: 1px solid var(--line);
+  }
+
+  small {
+    display: block;
+    font-size: var(--font-size-small);
     color: var(--text-muted);
   }
 
@@ -395,113 +368,34 @@
     color: var(--text-muted);
   }
 
-  .editor {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .field {
-    display: grid;
-    gap: 0.125rem;
-  }
-
-  .answers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    padding: 0;
-    margin: 0;
-    border: 0;
-  }
-
-  .answer {
-    display: flex;
-    gap: var(--space-1);
-    align-items: center;
-    min-block-size: 2.75rem;
-  }
-
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .refused {
-    margin: 0;
-    font-size: var(--font-size-meta);
-    color: var(--closed);
-  }
-
-  .send {
-    position: sticky;
-    inset-block-end: 0;
-  }
-
-  .confirm-title {
-    margin: 0;
-    font-size: var(--font-size-lead);
-  }
-
   .account {
-    display: flex;
-    gap: var(--space-3);
+    display: grid;
+    grid-template-columns: 2.125rem minmax(0, 1fr) auto;
+    gap: 0.625rem;
     align-items: center;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.90625rem;
+    background: var(--surface-sunken);
+    border-radius: 0.875rem;
   }
 
   .initial {
     display: grid;
-    flex: none;
     place-items: center;
-    inline-size: 2.25rem;
-    block-size: 2.25rem;
-    font-weight: var(--font-weight-strong);
-    color: var(--text-on-accent);
-    background: var(--open);
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    font-weight: var(--font-weight-bold);
+    color: rgb(255 255 255);
+    background: rgb(63 125 50);
     border-radius: 50%;
   }
 
-  .who {
-    display: grid;
-    flex: 1;
+  b {
+    display: block;
+    font-weight: var(--font-weight-bold);
   }
 
   .sign-out {
-    min-block-size: 2.75rem;
-    font: inherit;
-    color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .note {
-    margin: 0;
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
-  .misplaced {
-    font-size: var(--font-size-meta);
-    color: var(--text-muted);
-  }
-
-  .report {
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-    clip-path: inset(50%);
+    font-size: 0.8125rem;
   }
 </style>

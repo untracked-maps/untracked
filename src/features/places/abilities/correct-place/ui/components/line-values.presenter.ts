@@ -27,6 +27,12 @@ type Typed = {
 
 const NOTHING_TYPED: Typed = { text: '', houseNumber: '', street: '', choice: undefined };
 
+const SCHEME = /^https?:\/\/(?:www\.)?/u;
+
+const LAST_SLASH = /\/$/u;
+
+const siteOf = (website: string | undefined): string | undefined => website?.replace(SCHEME, '').replace(LAST_SLASH, '');
+
 const answerOf = (answer: string | undefined, words: Words): string | undefined => {
   if (answer === undefined) {
     return undefined;
@@ -43,7 +49,7 @@ const shownValueOf = (line: Line, lines: Lines, words: Words): string | undefine
   if (line === 'terrace' || line === 'wheelchair') {
     return answerOf(lines[line], words);
   }
-  return lines[line];
+  return line === 'website' ? siteOf(lines.website) : lines[line];
 };
 
 const typedOf = (line: Line, lines: Lines): Typed => {

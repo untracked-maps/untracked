@@ -37,7 +37,29 @@ describe('the value shown on a line', () => {
   });
 
   it('shows a text as it is', () => {
-    expect(shownValueOf('website', { website: 'https://cafe.example' }, WORDS)).toBe('https://cafe.example');
+    expect(shownValueOf('name', { name: 'Café des Lilas' }, WORDS)).toBe('Café des Lilas');
+  });
+});
+
+describe('a website shown on a line', () => {
+  it('shows a website without its scheme nor its last slash', () => {
+    expect(shownValueOf('website', { website: 'https://www.cafe.example/' }, WORDS)).toBe('cafe.example');
+  });
+
+  it('keeps the path of a website', () => {
+    expect(shownValueOf('website', { website: 'http://cafe.example/www.menu/today' }, WORDS)).toBe(
+      'cafe.example/www.menu/today'
+    );
+  });
+
+  it('keeps a scheme written further in a website', () => {
+    expect(shownValueOf('website', { website: 'cafe.example/?to=https://canal.example' }, WORDS)).toBe(
+      'cafe.example/?to=https://canal.example'
+    );
+  });
+
+  it('shows nothing for an unknown website', () => {
+    expect(shownValueOf('website', {}, WORDS)).toBeUndefined();
   });
 });
 

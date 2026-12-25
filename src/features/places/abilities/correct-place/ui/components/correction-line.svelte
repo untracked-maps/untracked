@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
+  import LineIcon from '#libraries/design/line-icon.svelte';
   import '#libraries/design/tokens.css';
 
   type Props = {
@@ -8,107 +9,114 @@
     readonly value: string | undefined;
     readonly before?: string | undefined;
     readonly editing: boolean;
+    readonly locked: boolean;
     readonly onEdit: () => void;
     readonly editor: Snippet;
-    readonly aside: Snippet;
   };
 
-  const { label, value, before, editing, onEdit, editor, aside }: Props = $props();
+  const { label, value, before, editing, locked, onEdit, editor }: Props = $props();
 </script>
 
-<li class={['line', editing && 'editing']}>
-  <div class="text">
-    <span class="label">
-      {label}
-      {#if before !== undefined}
-        <span class="corrected">{m.correct_corrected()}</span>
-      {/if}
-    </span>
-    {#if editing}
-      {@render editor()}
-    {:else}
+<li>
+  {#if editing}
+    <span class="label">{label}</span>
+    {@render editor()}
+  {:else}
+    <div class="text">
+      <span class="label">
+        {label}
+        {#if before !== undefined}
+          <span class="corrected">{m.correct_corrected()}</span>
+        {/if}
+      </span>
+      <span class="value">{value ?? m.correct_unknown()}</span>
       {#if before !== undefined}
         <del>{before}</del>
       {/if}
-      <span class={['value', value === undefined && 'unknown']}>{value ?? m.correct_unknown()}</span>
-      {@render aside()}
-    {/if}
-  </div>
-  {#if !editing}
-    <button type="button" class="pencil" aria-label={m.correct_edit({ line: label })} onclick={onEdit}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-      </svg>
+    </div>
+    <button type="button" aria-label={m.correct_edit({ line: label })} disabled={locked} onclick={onEdit}>
+      <LineIcon drawing="edit" />
     </button>
   {/if}
 </li>
 
 <style>
-  .line {
+  li {
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2);
     align-items: center;
-    padding-block: var(--space-2);
+    padding-block: 0.625rem;
     border-block-end: 1px solid var(--line);
-  }
-
-  .editing {
-    padding: var(--space-3);
-    border: 2px solid var(--accent);
-    border-radius: var(--radius-m);
   }
 
   .text {
     display: grid;
     flex: 1;
-    gap: 0.125rem;
     min-inline-size: 0;
   }
 
   .label {
-    font-size: var(--font-size-meta);
+    margin-block-end: 0.125rem;
+    font-size: 0.8125rem;
     color: var(--text-muted);
   }
 
+  li > .label {
+    inline-size: 100%;
+  }
+
   .corrected {
-    margin-inline-start: var(--space-1);
+    margin-inline-start: 0.375rem;
+    font-size: 0.75rem;
     font-weight: var(--font-weight-strong);
     color: var(--open);
   }
 
-  del {
-    color: var(--text-muted);
+  .corrected::before {
+    content: "● " / "";
   }
 
   .value {
+    font-size: 0.96875rem;
     overflow-wrap: anywhere;
   }
 
-  .unknown {
+  del {
+    font-size: 0.8125rem;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
   }
 
-  .pencil {
+  button {
+    position: relative;
     display: grid;
     flex: none;
     place-items: center;
     inline-size: 2.375rem;
     block-size: 2.375rem;
     padding: 0;
-    color: var(--text);
+    color: var(--accent);
     cursor: pointer;
     background: var(--surface-sunken);
     border: 0;
     border-radius: 50%;
   }
 
-  .pencil svg {
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    fill: none;
-    stroke: currentcolor;
+  button::after {
+    position: absolute;
+    inset: -3px;
+    content: "";
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  button :global(svg) {
+    inline-size: 1.0625rem;
+    block-size: 1.0625rem;
     stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 </style>
