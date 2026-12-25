@@ -243,7 +243,7 @@
                 {:else if shown.kind === 'routed' && shown.guidance !== undefined}
                   <button type="button" class="go" onclick={onGo} {@attach focusedOn(focusings, 'go')}>
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 19 20l-7-4-7 4z" /></svg>
-                    {m.directions_go()}
+                    <span>{m.directions_go()}</span>
                   </button>
                 {/if}
                 {#if shown.trip.via === undefined}
