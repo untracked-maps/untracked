@@ -145,6 +145,8 @@ const inFrenchSansSerif = (): (() => void) => {
 const boxesOf = (canvasElement: HTMLElement, selector: string): readonly DOMRect[] =>
   [...canvasElement.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
 
+const SIDES = 8;
+
 const ON_NARROW_PHONE: Story = {
   args: { contributions: of({ ...SHOWN, badges: ON_THEIR_WAY }) },
   beforeEach: inFrenchSansSerif
@@ -172,6 +174,16 @@ export const KeepsTheCountsOfBadgesApart: Story = {
     await page.viewport(320, 640);
     const [, second, third] = boxesOf(canvasElement, 'li .state');
     expect(second?.right).toBeLessThan(third?.left ?? 0);
+  }
+};
+
+export const KeepsTheNameOfColourInItsFrame: Story = {
+  beforeEach: inFrenchSansSerif,
+  play: async ({ canvas, canvasElement }) => {
+    await page.viewport(320, 640);
+    const label = canvas.getByRole('radio', { name: 'Classique' }).closest('label');
+    const [name] = boxesOf(canvasElement, 'label .name');
+    expect(name?.width).toBeLessThanOrEqual((label?.clientWidth ?? 0) - SIDES);
   }
 };
 

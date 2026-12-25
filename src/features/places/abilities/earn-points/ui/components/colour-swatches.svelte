@@ -62,7 +62,7 @@
 
   .swatches {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
     gap: var(--space-2);
   }
 
