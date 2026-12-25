@@ -1,0 +1,16 @@
+.window-text {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.window-text p {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--text);
+}
+
+.window-text .source {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
