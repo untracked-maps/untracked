@@ -64,6 +64,16 @@ describe('status of a search', () => {
   });
 });
 
+describe('status of a search in a zone', () => {
+  it('counts the places Enter finds there', () => {
+    expect(statusOf(true, { kind: 'not-found', query: 'garcia 11e', inZone: 2 })).toBe('2 results found.');
+  });
+
+  it('tells the visitor Enter finds a single place there', () => {
+    expect(statusOf(true, { kind: 'not-found', query: 'garcia 11e', inZone: 1 })).toBe('1 result found.');
+  });
+});
+
 describe('the note under the results', () => {
   it('tells the online search is unavailable', () => {
     expect(noteOf(true, { kind: 'not-found', query: 'louvre', online: 'failed' })).toBe(

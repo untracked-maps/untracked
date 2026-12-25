@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Found } from '../../../domain/found';
 import type { Place } from '../../../domain/place';
 import type { Zone } from '../../../domain/zone';
-import { enteredInZone, zonedWhereOf } from './entered-in-zone';
+import { bearsEveryWord } from './bearing';
+import { countedInZone, enteredInZone, zonedWhereOf } from './entered-in-zone';
+import type { SearchState } from './search-state';
 
 const ZONE: Zone = {
   name: 'Bastille',
@@ -59,6 +61,34 @@ describe('enter in a zone', () => {
 
   it('reads no zone when none is named', () => {
     expect(zonedWhereOf(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe('the count of a zone', () => {
+  const notFound: SearchState = { kind: 'not-found', query: 'garcia bastille' };
+
+  const countedOf = (places: readonly Found[], state: SearchState = notFound): SearchState =>
+    countedInZone({ what: 'garcia', zone: ZONE }, { findPlaces: findAll(places), bearsEveryWord })(state);
+
+  it('is that of the places listed', () => {
+    expect(countedOf([INSIDE, { ...INSIDE, id: 'other' }, NORTH])).toEqual({ ...notFound, inZone: 2 });
+  });
+
+  it('is one for the single place opened', () => {
+    expect(countedOf([INSIDE, NORTH])).toEqual({ ...notFound, inZone: 1 });
+  });
+
+  it('is not told when no place stands there', () => {
+    expect(countedOf([NORTH])).toStrictEqual(notFound);
+  });
+
+  it('is not told beside the places already shown', () => {
+    const found: SearchState = { kind: 'found', query: 'garcia bastille', places: [NORTH], from: ZONE.center };
+    expect(countedOf([INSIDE], found)).toBe(found);
+  });
+
+  it('is not told without a zone', () => {
+    expect(countedInZone(undefined, { findPlaces: findAll([INSIDE]), bearsEveryWord })(notFound)).toBe(notFound);
   });
 });
 

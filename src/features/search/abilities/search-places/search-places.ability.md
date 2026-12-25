@@ -588,7 +588,36 @@
 
 - Given the zone search reads "pharmacie" in a zone centred at longitude 2.40 and latitude 48.87
 - When the visitor searches for "pharmacie 11e"
-- Then the visitor is told that no place is named "pharmacie 11e"
+- Then the visitor is told that 1 place is found in the zone
+
+## Rule: The visitor is told how many places Enter finds in the zone
+
+### Background:
+
+- Given these places to search
+  | name               | longitude | latitude |
+  | ------------------ | --------- | -------- |
+  | Boulangerie Garcia | 2.36      | 48.83    |
+  | Boulangerie Garcia | 2.44      | 48.90    |
+  | Boulangerie Garcia | 2.25      | 48.87    |
+
+### Scenario: Two places of that name stand in the zone
+
+- Given the zone search reads "boulangerie garcia" in a zone centred at longitude 2.40 and latitude 48.87
+- When the visitor searches for "boulangerie garcia 11e"
+- Then the visitor is told that 2 places are found in the zone
+
+### Scenario: A single place of that name stands in the zone searched
+
+- Given the zone search reads "boulangerie garcia" in a zone centred at longitude 2.22 and latitude 48.87
+- When the visitor searches for "boulangerie garcia 15e"
+- Then the visitor is told that 1 place is found in the zone
+
+### Scenario: No place of that name stands in the zone
+
+- Given the zone search reads "boulangerie garcia" in a zone centred at longitude 2.10 and latitude 48.87
+- When the visitor searches for "boulangerie garcia 16e"
+- Then the visitor is told that no place is named "boulangerie garcia 16e"
 
 ## Rule: The visitor waits only while no place is shown
 

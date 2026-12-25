@@ -10,7 +10,7 @@ import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
 import { onlineAnswers, type SearchOnline } from './domain/online-answers';
 import { searchPlaces } from './domain/search-places';
-import type { FindPlaces } from './domain/search-state';
+import type { FindPlaces, SearchState } from './domain/search-state';
 
 type EnteredWorld = World & {
   loadPlaces: () => Observable<readonly Place[]>;
@@ -18,6 +18,7 @@ type EnteredWorld = World & {
   mapView?: Observable<{ readonly center: Place['coordinates'] }>;
   category?: CategoryKey;
   where?: Where;
+  state: SearchState;
   entered: readonly Entered[];
   taken: readonly Found[];
   searchOnline?: SearchOnline;
@@ -149,6 +150,13 @@ Then('{string} are listed under {string}', function theseAreListed(this: Entered
     names.split(', ')
   );
 });
+
+Then(
+  'the visitor is told that {int} place(s) is/are found in the zone',
+  function theVisitorIsToldHowManyInTheZone(this: EnteredWorld, count: number) {
+    assert.equal(this.state.kind === 'not-found' && this.state.inZone, count);
+  }
+);
 
 Then('the list starts from the centre of the zone', function theListStartsFromTheZone(this: EnteredWorld) {
   const [outcome] = this.entered;
