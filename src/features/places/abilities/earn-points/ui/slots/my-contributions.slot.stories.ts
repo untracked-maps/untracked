@@ -35,13 +35,16 @@ const TO_DO: readonly ToDo[] = [
   {
     place: { id: 'cafe-a', name: 'Café A', coordinates: { latitude: 48.85, longitude: 2.35 } },
     missing: 'hours',
-    points: 5
+    points: 5,
+    metres: 168
   }
 ];
 
+const SEE_ON_THE_MAP = /see on the map$/u;
+
 const NO_RANKING = /No ranking between users: everything is counted on this device/u;
 
-const TITLE_ALONE = /^My contributions$/u;
+const TITLE_ALONE = /^My places ?My contributions$/u;
 
 const meta: Meta<typeof MyContributions> = {
   component: MyContributions,
@@ -52,7 +55,8 @@ const meta: Meta<typeof MyContributions> = {
     toDo: of(undefined),
     reviews: of([]),
     onOpenPlace: (id: string): void => touched.next(id),
-    onSeeReviews: (): void => touched.next('reviews')
+    onSeeReviews: (): void => touched.next('reviews'),
+    onBack: (): void => touched.next('back')
   },
   beforeEach: () => {
     colour.next('classic');
@@ -72,7 +76,7 @@ export const ShowsTheLevel: Story = {
 
 export const ShowsThePoints: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('6 points')).toBeVisible();
+    await expect(canvas.getByText('points').parentElement).toHaveTextContent('6 points');
   }
 };
 
@@ -86,6 +90,33 @@ export const PromisesTheFirstLevelToTheFirstReview: Story = {
   args: { contributions: of({ ...SHOWN, total: 0, level: undefined, progress: { level: 'scout', missing: 1, share: 0 } }) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText('Your first review will make you Scout')).toBeVisible();
+  }
+};
+
+export const TellsThePointsMissingForTheFirstLevel: Story = {
+  ...PromisesTheFirstLevelToTheFirstReview,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('1 more point to become Scout')).toBeVisible();
+  }
+};
+
+export const DrawsTheLighthouseInTheColourOfTheLevel: Story = {
+  play: ({ canvasElement }) => {
+    expect(canvasElement.querySelector('.medallion svg')?.getAttribute('style')).toContain('--position-orange');
+  }
+};
+
+export const TitlesTheContributionsLikeEverySheet: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { level: 2, name: 'My contributions' })).toHaveStyle({ fontSize: '24px' });
+  }
+};
+
+export const FramesEachBadge: Story = {
+  play: async ({ canvas }) => {
+    await expect(within(canvas.getByRole('region', { name: 'Badges' })).getAllByRole('listitem')[0]).toHaveStyle({
+      borderRadius: '16px'
+    });
   }
 };
 
@@ -217,7 +248,9 @@ export const ChecksTheClassicColourBeforeItIsRead: Story = {
 export const ShowsWhatIsToDoNearby: Story = {
   args: { toDo: of(TO_DO) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('region', { name: 'To do near you' })).toHaveTextContent('Café A Opening hours unknown +5');
+    await expect(canvas.getByRole('region', { name: 'To do near you' })).toHaveTextContent(
+      'Café A · 170 m Opening hours unknown +5'
+    );
   }
 };
 
@@ -257,7 +290,14 @@ export const CountsNoPlaceRatedBeforeTheyAreRead: Story = {
 
 export const LeadsToTheMapOfReviews: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'see on the map' }));
+    await userEvent.click(canvas.getByRole('button', { name: SEE_ON_THE_MAP }));
     expect(touched.getValue()).toBe('reviews');
+  }
+};
+
+export const LeadsBackToMyPlaces: Story = {
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to My places' }));
+    expect(touched.getValue()).toBe('back');
   }
 };

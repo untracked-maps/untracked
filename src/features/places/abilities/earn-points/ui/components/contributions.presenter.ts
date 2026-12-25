@@ -11,8 +11,7 @@ const summaryText = ({ level, counts }: Contributions): string =>
 
 const levelOfText = (level: Level): string => m.contributions_level_of({ count: LEVELS.indexOf(level) + 1 });
 
-const pointsText = (total: number): string =>
-  isOne(total) ? m.contributions_points_one({ count: total }) : m.contributions_points_many({ count: total });
+const pointsUnit = (total: number): string => (isOne(total) ? m.contributions_points_one() : m.contributions_points_many());
 
 const stillText = ({ level, missing }: Progress): string =>
   missing === 1
@@ -48,4 +47,4 @@ const howText = (kind: Kind): string => {
 const scaleOf = (): readonly { readonly text: string; readonly gain: string }[] =>
   KINDS.map((kind) => ({ text: howText(kind), gain: m.contributions_gain({ count: SCALE[kind] }) }));
 
-export { countersOf, levelOfText, pointsText, scaleOf, stillText, summaryText };
+export { countersOf, levelOfText, pointsUnit, scaleOf, stillText, summaryText };

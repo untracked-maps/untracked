@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { ToDo } from '../../domain/to-do-nearby';
-import { gainText, missingText, ratedText, ratingText } from './nearby.presenter';
+import { awayText, gainText, missingText, ratedText, ratingText } from './nearby.presenter';
 
 const toDo = (missing: ToDo['missing'], points: number): ToDo => ({
   place: { id: 'a', name: 'Café A', coordinates: { latitude: 48.85, longitude: 2.35 } },
   missing,
-  points
+  points,
+  metres: 168
 });
 
 const LOCALE = getLocale;
@@ -22,6 +23,10 @@ afterAll(() => {
 });
 
 describe('what is to do nearby, in French', () => {
+  it('tells how far a place is after its name', () => {
+    expect(awayText(toDo('hours', 5))).toBe(`Café A · 170${String.fromCodePoint(0x20_2f)}m`);
+  });
+
   it('tells opening hours unknown', () => {
     expect(missingText(toDo('hours', 5))).toBe('Horaires inconnus');
   });

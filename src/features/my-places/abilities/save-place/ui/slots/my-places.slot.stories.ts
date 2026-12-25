@@ -1609,7 +1609,10 @@ export const TellsWhatTheImportLeftOut: Story = {
 
 const CONTRIBUTIONS_LINE = createRawSnippet(() => ({ render: () => '<button type="button">My contributions</button>' }));
 
-const CONTRIBUTIONS_SCREEN = createRawSnippet(() => ({ render: () => '<p>Level 2 of 4</p>' }));
+const CONTRIBUTIONS_SCREEN = createRawSnippet((onBack: () => () => void) => ({
+  render: (): string => '<button type="button">Level 2 of 4</button>',
+  setup: (button): void => button.addEventListener('click', onBack())
+}));
 
 export const ShowsTheContributionsUnderTheLists: Story = {
   args: { contributions: CONTRIBUTIONS_LINE },
@@ -1628,16 +1631,8 @@ export const OpensTheContributionsWhenAsked: Story = {
 export const LeavesTheContributionsForTheLists: Story = {
   args: { contributions: CONTRIBUTIONS_LINE, contributionsScreen: CONTRIBUTIONS_SCREEN, contributionOpenings: of('opened') },
   play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: 'Back to My places' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Level 2 of 4' }));
     await expect(await screen.findByRole('region', { name: 'Lists' })).toBeVisible();
-  }
-};
-
-export const LeavesTheWayBackToTheScreenUnderTheContributions: Story = {
-  args: { contributionsScreen: CONTRIBUTIONS_SCREEN, contributionOpenings: of('opened'), deeper: of(true) },
-  play: async () => {
-    await screen.findByText('Level 2 of 4');
-    expect(screen.queryByRole('button', { name: 'Back to My places' })).toBeNull();
   }
 };
 

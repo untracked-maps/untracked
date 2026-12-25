@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import type { Contributions } from '../../domain/my-contributions';
-import { countersOf, levelOfText, pointsText, scaleOf, stillText, summaryText } from './contributions.presenter';
+import { countersOf, levelOfText, pointsUnit, scaleOf, stillText, summaryText } from './contributions.presenter';
 
 const LOCALE = getLocale;
 
@@ -40,15 +40,15 @@ describe('the level card', () => {
   });
 
   it.each([
-    { total: 1, text: '1 point' },
-    { total: 6, text: '6 points' }
-  ])('counts $text', ({ total, text }) => {
-    expect(pointsText(total)).toBe(text);
+    { total: 1, text: 'point' },
+    { total: 6, text: 'points' }
+  ])('counts $total $text', ({ total, text }) => {
+    expect(pointsUnit(total)).toBe(text);
   });
 
   it('counts no point in the singular in French', () => {
     overwriteGetLocale(() => 'fr');
-    expect(pointsText(0)).toBe(`0${NO_BREAK}point`);
+    expect(pointsUnit(0)).toBe('point');
   });
 
   it.each([

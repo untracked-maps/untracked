@@ -11,8 +11,12 @@ type NearbyPlace = {
   readonly openingHours?: string;
 };
 
-type ToDo = {
+type PlaceAway = {
   readonly place: NearbyPlace;
+  readonly metres: number;
+};
+
+type ToDo = PlaceAway & {
   readonly missing: 'hours' | 'review';
   readonly points: number;
 };
@@ -37,30 +41,29 @@ const MOST_TO_DO = 5;
 
 const missesHours = ({ kind, openingHours }: NearbyPlace): boolean => expectsHours(kind) && openingHours === undefined;
 
-const reviewToDo = (place: NearbyPlace, { reviewed }: Known): Observable<readonly ToDo[]> =>
-  reviewed(place).pipe(
+const reviewToDo = (away: PlaceAway, { reviewed }: Known): Observable<readonly ToDo[]> =>
+  reviewed(away.place).pipe(
     take(1),
-    map((done: boolean): readonly ToDo[] => (done ? [] : [{ place, missing: 'review', points: SCALE.review }]))
+    map((done: boolean): readonly ToDo[] => (done ? [] : [{ ...away, missing: 'review', points: SCALE.review }]))
   );
 
 const toDoOf =
   (known: Known) =>
-  (place: NearbyPlace): Observable<readonly ToDo[]> =>
-    missesHours(place)
-      ? known.hoursGiven(place).pipe(
+  (away: PlaceAway): Observable<readonly ToDo[]> =>
+    missesHours(away.place)
+      ? known.hoursGiven(away.place).pipe(
           take(1),
           switchMap((given: boolean) =>
-            given ? reviewToDo(place, known) : of([{ place, missing: 'hours', points: SCALE.hours } as const])
+            given ? reviewToDo(away, known) : of([{ ...away, missing: 'hours', points: SCALE.hours } as const])
           )
         )
-      : reviewToDo(place, known);
+      : reviewToDo(away, known);
 
-const nearestOf = (position: Coordinates, places: readonly NearbyPlace[]): readonly NearbyPlace[] =>
+const nearestOf = (position: Coordinates, places: readonly NearbyPlace[]): readonly PlaceAway[] =>
   places
     .map((place) => ({ place, metres: metresBetween(position, place.coordinates) }))
     .filter(({ metres }) => Math.trunc(metres) <= NEAR_METRES)
-    .toSorted((one, other) => one.metres - other.metres)
-    .map(({ place }) => place);
+    .toSorted((one, other) => one.metres - other.metres);
 
 const toDoAround =
   (known: Known) =>

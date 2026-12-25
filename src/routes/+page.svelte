@@ -2676,7 +2676,6 @@
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
         importOpenings={importAsked}
-        deeper={reviewsWanted}
         customise={CATEGORIES_EDITOR}
         {contributionOpenings}
       >
@@ -2687,7 +2686,7 @@
             <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
           {/await}
         {/snippet}
-        {#snippet contributionsScreen()}
+        {#snippet contributionsScreen(onBack: () => void)}
           {#if $reviewsWanted}
             {#await whenOnline(
               () => import('#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte')
@@ -2703,6 +2702,7 @@
               () => import('#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte')
             ) then { default: MyContributions }}
               <MyContributions
+                {onBack}
                 contributions={contributionsShown}
                 colour={shownColour}
                 onChoose={(colour: Colour): void => colourChoices.next(colour)}

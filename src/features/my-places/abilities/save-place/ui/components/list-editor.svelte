@@ -180,6 +180,7 @@
   }
 
   fieldset {
+    position: relative;
     min-inline-size: 0;
     padding: 0;
     border: 0;

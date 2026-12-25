@@ -1,6 +1,10 @@
 import { m } from '#i18n/messages';
+import { getLocale } from '#i18n/runtime';
+import { distanceText } from '#libraries/distance-text/distance-text';
 import type { ToDo } from '../../domain/to-do-nearby';
 import { isOne } from './points.presenter';
+
+const awayText = ({ place, metres }: ToDo): string => `${place.name} · ${distanceText(metres, getLocale())}`;
 
 const missingText = ({ missing }: ToDo): string =>
   missing === 'hours' ? m.contributions_hours_unknown() : m.contributions_no_review();
@@ -12,4 +16,4 @@ const ratedText = (count: number): string =>
 
 const ratingText = (rating: number): string => m.contributions_your_rating({ count: rating });
 
-export { gainText, missingText, ratedText, ratingText };
+export { awayText, gainText, missingText, ratedText, ratingText };

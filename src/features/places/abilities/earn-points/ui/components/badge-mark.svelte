@@ -92,7 +92,7 @@
 </script>
 
 <svg class={['mark', { earned }]} viewBox="0 0 48 48" aria-hidden="true">
-  <circle cx="24" cy="24" r="23" fill={earned ? drawing.disc : 'var(--surface-sunken)'} />
+  <circle cx="24" cy="24" r="23" fill={earned ? drawing.disc : 'var(--surface)'} />
   <g fill="none" stroke={ink} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
     {#each drawing.strokes as stroke, index (index)}
       <path d={stroke} />

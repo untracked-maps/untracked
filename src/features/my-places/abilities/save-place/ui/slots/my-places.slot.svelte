@@ -1,5 +1,4 @@
 <script lang="ts">
-  import BackLink from '#libraries/design/back-link.svelte';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
@@ -47,8 +46,7 @@
     readonly importClosable?: Closable;
     readonly importOpenings?: Observable<unknown>;
     readonly contributions?: Snippet;
-    readonly contributionsScreen?: Snippet;
-    readonly deeper?: Observable<boolean>;
+    readonly contributionsScreen?: Snippet<[() => void]>;
     readonly contributionOpenings?: Observable<unknown>;
   };
 
@@ -80,7 +78,6 @@
     importOpenings = NEVER,
     contributions,
     contributionsScreen,
-    deeper = NEVER,
     contributionOpenings = NEVER
   }: Props = $props();
 
@@ -201,10 +198,7 @@
             />
           {/await}
         {:else if $screen === 'contributions'}
-          {#if !$deeper}
-            <div class="back"><BackLink label={m.my_places_back()} text={m.my_places_title()} onclick={toLists} /></div>
-          {/if}
-          {@render contributionsScreen?.()}
+          {@render contributionsScreen?.(toLists)}
         {:else}
           {#await whenOnline(() => import('../components/data-screen.svelte')) then { default: DataScreen }}
             <DataScreen
@@ -237,10 +231,5 @@
 
   .bare > :global(button) {
     margin-inline-start: auto;
-  }
-
-  .back {
-    display: grid;
-    padding-inline: var(--sheet-gutter);
   }
 </style>
