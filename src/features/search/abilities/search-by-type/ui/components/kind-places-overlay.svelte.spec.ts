@@ -48,13 +48,18 @@ const loadedMap = async (): Promise<MapLibreMap> => {
   return map;
 };
 
+type DrawnElsewhere = {
+  readonly apart$?: Observable<readonly { readonly id: string }[]>;
+  readonly open$?: Observable<string | undefined>;
+};
+
 const drawnOn = (
   map: MapLibreMap,
   search$: Observable<KindSearch>,
   palette$: Observable<'light' | 'dark'> = of('light'),
-  apart$: Observable<readonly { readonly id: string }[]> = of([])
+  { apart$ = of([]), open$ = of(undefined) }: DrawnElsewhere = {}
 ): void => {
-  const subscription = kindPlacesOverlay(search$, palette$, apart$)(map).subscribe();
+  const subscription = kindPlacesOverlay(search$, palette$, apart$, open$)(map).subscribe();
   onTestFinished(() => subscription.unsubscribe());
 };
 
@@ -168,7 +173,15 @@ describe('the places of a category on the map', () => {
 describe('the places of a category drawn apart', () => {
   it('are not pinned', async () => {
     const map = await loadedMap();
-    drawnOn(map, of(FOUND), of('light'), of([{ id: 'boulangerie-garcia' }]));
+    drawnOn(map, of(FOUND), of('light'), { apart$: of([{ id: 'boulangerie-garcia' }]) });
+    await pinned(map);
+
+    expect(await namesOn(map)).toStrictEqual(['Boulangerie Noel']);
+  });
+
+  it('leave the one opened to its own larger dot', async () => {
+    const map = await loadedMap();
+    drawnOn(map, of(FOUND), of('light'), { open$: of('boulangerie-garcia') });
     await pinned(map);
 
     expect(await namesOn(map)).toStrictEqual(['Boulangerie Noel']);

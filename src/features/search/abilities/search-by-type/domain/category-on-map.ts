@@ -16,10 +16,10 @@ const pinnedOf = (search: KindSearch): Pinned | undefined =>
 
 type Apart = readonly { readonly id: string }[];
 
-const pinnedApart = ([pinned, apart]: readonly [Pinned | undefined, Apart]): Pinned | undefined =>
+const pinnedApart = ([pinned, apart, open]: readonly [Pinned | undefined, Apart, string | undefined]): Pinned | undefined =>
   pinned === undefined
     ? undefined
-    : { ...pinned, places: pinned.places.filter(({ id }) => !apart.some((place) => place.id === id)) };
+    : { ...pinned, places: pinned.places.filter(({ id }) => id !== open && !apart.some((place) => place.id === id)) };
 
 const isPinned = (pinned: Pinned | undefined): pinned is Pinned => pinned !== undefined;
 
@@ -37,7 +37,10 @@ const placesKeptOf = (search: KindSearch): readonly Place[] | undefined =>
 const placesKept = (search$: Observable<KindSearch>): Observable<readonly Place[] | undefined> =>
   search$.pipe(map(placesKeptOf));
 
-const placesPinned = (search$: Observable<KindSearch>, apart$: Observable<Apart>): Observable<Pinned | undefined> =>
-  combineLatest([search$.pipe(map(pinnedOf)), apart$]).pipe(map(pinnedApart));
+const placesPinned = (
+  search$: Observable<KindSearch>,
+  apart$: Observable<Apart>,
+  open$: Observable<string | undefined>
+): Observable<Pinned | undefined> => combineLatest([search$.pipe(map(pinnedOf)), apart$, open$]).pipe(map(pinnedApart));
 
 export { type Apart, isPinned, otherPlacesHidden, type Pinned, placesKept, placesPinned, searchOnMap };

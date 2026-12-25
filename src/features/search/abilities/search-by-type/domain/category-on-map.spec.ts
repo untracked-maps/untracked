@@ -15,6 +15,8 @@ const NOEL: Place = {
   fame: 0
 };
 
+const NONE_OPEN = of(undefined);
+
 const UNAVAILABLE: KindSearch = { status: 'unavailable', category: 'bakeries' };
 
 describe('the other places of the map', () => {
@@ -40,12 +42,14 @@ describe('the other places of the map', () => {
 describe('the places pinned on the map', () => {
   it('are the places of the category found', async () => {
     expect(
-      await firstValueFrom(placesPinned(of({ status: 'found', category: 'bakeries', places: [NOEL], framed: true }), of([])))
+      await firstValueFrom(
+        placesPinned(of({ status: 'found', category: 'bakeries', places: [NOEL], framed: true }), of([]), NONE_OPEN)
+      )
     ).toStrictEqual({ category: 'bakeries', places: [NOEL] });
   });
 
   it('are none while the category is looked for', async () => {
-    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([])))).toBeUndefined();
+    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([]), NONE_OPEN))).toBeUndefined();
   });
 });
 
@@ -80,16 +84,26 @@ describe('the places kept on the map', () => {
 });
 
 describe('the places pinned apart from others', () => {
+  const pons = { ...NOEL, id: 'boulangerie-pons', name: 'Boulangerie Pons' };
+  const found = of({ status: 'found', category: 'bakeries', places: [NOEL, pons], framed: true } as const);
+
+  it('leave out the place opened, which has its own larger dot', async () => {
+    expect(await firstValueFrom(placesPinned(found, of([]), of('boulangerie-noel')))).toStrictEqual({
+      category: 'bakeries',
+      places: [pons]
+    });
+  });
+
   it('leave out the places drawn apart', async () => {
-    const pons = { ...NOEL, id: 'boulangerie-pons', name: 'Boulangerie Pons' };
-    const found = of({ status: 'found', category: 'bakeries', places: [NOEL, pons], framed: true } as const);
-    expect(await firstValueFrom(placesPinned(found, of([{ id: 'louvre' }, { id: 'boulangerie-noel' }])))).toStrictEqual({
+    expect(
+      await firstValueFrom(placesPinned(found, of([{ id: 'louvre' }, { id: 'boulangerie-noel' }]), NONE_OPEN))
+    ).toStrictEqual({
       category: 'bakeries',
       places: [pons]
     });
   });
 
   it('are none before the category is found', async () => {
-    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([{ id: 'boulangerie-noel' }])))).toBeUndefined();
+    expect(await firstValueFrom(placesPinned(of(SEARCHING), of([{ id: 'boulangerie-noel' }]), NONE_OPEN))).toBeUndefined();
   });
 });

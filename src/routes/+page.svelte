@@ -3004,7 +3004,7 @@
         ),
         positionOverlay(located, fakeHeading()),
         (): Observable<unknown> => openingView,
-        kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap),
+        kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap, openPlaceId),
         myPlacesOverlay({
           places: drawnOnMap,
           open: openPlaceOnMap,

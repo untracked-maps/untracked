@@ -6,9 +6,14 @@ import type { KindSearch } from '../../domain/search-by-type';
 import type { PinPalette } from './category-pins-style';
 
 const kindPlacesOverlay =
-  (search$: Observable<KindSearch>, palette$: Observable<PinPalette>, apart$: Observable<Apart>) =>
+  (
+    search$: Observable<KindSearch>,
+    palette$: Observable<PinPalette>,
+    apart$: Observable<Apart>,
+    open$: Observable<string | undefined>
+  ) =>
   (target: MapLibreMap): Observable<never> =>
-    placesPinned(search$, apart$).pipe(
+    placesPinned(search$, apart$, open$).pipe(
       connect(
         (pinned$) =>
           pinned$.pipe(
