@@ -29,18 +29,20 @@
 <style>
   fieldset {
     display: grid;
-    grid-template-columns: repeat(4, 3.125rem);
-    gap: var(--space-3);
-    justify-content: space-between;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3) 0;
+    place-items: center;
     padding: 0;
-    margin: var(--space-2) 0;
+    margin: 0;
     border: 0;
   }
 
   legend {
-    margin-block-end: var(--space-2);
+    padding: 0;
+    margin-block-end: 0.375rem;
     font-size: var(--font-size-meta);
     font-weight: var(--font-weight-strong);
+    color: var(--text-muted);
   }
 
   label {
@@ -53,6 +55,12 @@
     cursor: pointer;
     background: var(--surface-sunken);
     border-radius: 50%;
+  }
+
+  label:has(:checked) {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--accent-strong);
   }
 
   input {

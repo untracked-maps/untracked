@@ -2,7 +2,7 @@
   import type { Observable } from 'rxjs';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import { longPress, type Vibrate } from '#libraries/design/long-press';
-  import { menuPlace } from '#libraries/design/menu-place';
+  import { menuBelow } from '#libraries/design/menu-below';
   import { whenOnline } from '#libraries/network/when-online';
   import type { SavedPlace } from '../../../../domain/place-lists';
   import type { Shortcuts } from '../../../../domain/shortcuts';
@@ -30,7 +30,7 @@
       {onWindow}
       {vibrate}
       press={longPress}
-      place={menuPlace}
+      place={menuBelow}
       menuClosable={menu}
     />
   {/await}

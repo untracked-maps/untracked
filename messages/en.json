@@ -1365,6 +1365,7 @@
   "shortcuts_new": "New",
   "shortcuts_new_label": "New shortcut",
   "shortcuts_new_title": "New shortcut",
+  "shortcuts_not_set": "Not set yet",
   "shortcuts_other": "Other shortcut",
   "shortcuts_other_help": "Name and icon of your choice",
   "shortcuts_refused": "Storage full: shortcut not saved",

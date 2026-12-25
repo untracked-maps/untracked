@@ -82,3 +82,9 @@ export const OutlinesTheIconTheKeyboardReachesLikeEveryButton: Story = {
     await expect(canvas.getByText('Sport').closest('label')).toHaveStyle({ outlineWidth: '3px', outlineOffset: '2px' });
   }
 };
+
+export const RingsTheChosenIcon: Story = {
+  play: ({ canvas }) => {
+    expect(getComputedStyle(canvas.getByText('Sport').closest('label') ?? document.body).boxShadow).toContain('5px');
+  }
+};

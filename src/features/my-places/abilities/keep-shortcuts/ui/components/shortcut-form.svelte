@@ -1,9 +1,10 @@
 <script lang="ts">
-  import '#libraries/design/form-controls.css';
+  import '#libraries/design/sheet-form.css';
   import '#libraries/design/tokens.css';
   import { untrack } from 'svelte';
   import { m } from '#i18n/messages';
   import IconChoice from '#libraries/design/icon-choice.svelte';
+  import PinIcon from '#libraries/design/pin-icon.svelte';
   import type { AddressLine } from '#libraries/postal-address/address-line.presenter';
   import type { ShortcutIcon } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
@@ -52,13 +53,13 @@
 
 <form method="dialog" class="shortcut" onsubmit={submitted}>
   {#if mode.kind === 'add' && mode.place.address !== undefined && addressLine !== undefined}
-    <p class="address">{addressLine(mode.place.address)}</p>
+    <p class="address"><PinIcon />{addressLine(mode.place.address)}</p>
   {/if}
   <label for="{uid}-name">{m.shortcuts_name()}</label>
   <input
     id="{uid}-name"
     type="text"
-    class="text-field"
+    class="sheet-input"
     autocomplete="off"
     maxlength={LONGEST_NAME}
     placeholder={m.shortcuts_name_example()}
@@ -83,19 +84,45 @@
   {#if mode.kind === 'new'}
     <p class="next">{m.shortcuts_address_next()}</p>
   {/if}
-  <button type="submit" class="main-action" disabled={typed.name.trim() === ''}>{SUBMITS[mode.kind]()}</button>
+  <button type="submit" class="sheet-submit" disabled={typed.name.trim() === ''}>{SUBMITS[mode.kind]()}</button>
 </form>
 
 <style>
   .shortcut {
     display: grid;
-    gap: var(--space-2);
   }
 
-  .address,
-  .next {
+  .address {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: 0.6875rem 0.875rem;
     margin: 0;
+    font-size: var(--font-size-body);
+    background: var(--surface-sunken);
+    border-radius: 0.75rem;
+  }
+
+  label {
+    margin: 0.75rem 0 0.375rem;
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-strong);
+    color: var(--text-muted);
+  }
+
+  .shortcut :global(fieldset) {
+    margin-block-start: 0.75rem;
+  }
+
+  .next {
+    margin: 0.875rem 0 0;
     font-size: var(--font-size-meta);
     color: var(--text-muted);
+  }
+
+  .sheet-submit {
+    min-block-size: 3.125rem;
+    margin-block: 1rem 0;
+    font-weight: var(--font-weight-bold);
   }
 </style>

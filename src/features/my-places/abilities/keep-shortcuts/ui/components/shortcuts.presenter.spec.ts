@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedPlace } from '../../../../domain/place-lists';
 import type { OwnShortcut } from '../../../../domain/shortcuts';
-import { iconChoices, rowOf, shortcutNotice, shortcutsNamed, shownShortcuts } from './shortcuts.presenter';
+import { heldBy, iconChoices, rowOf, shortcutNotice, shortcutsNamed, shownShortcuts } from './shortcuts.presenter';
 
 const LOUVRE: SavedPlace = { id: 'louvre', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
 const GYM: OwnShortcut = { id: 'shortcut-1', name: 'Gym', icon: 'sport', place: LOUVRE };
@@ -13,6 +13,16 @@ describe('the row of shortcuts', () => {
       { key: 'work', name: 'Work', drawn: 'work', place: LOUVRE, shortcut: 'work' },
       { key: 'shortcut-1', name: 'Gym', drawn: 'sport', place: LOUVRE, shortcut: GYM }
     ]);
+  });
+});
+
+describe('what one shortcut holds', () => {
+  it('is the name of its place', () => {
+    expect(heldBy({ home: LOUVRE, own: [] }, 'home')).toBe('Louvre');
+  });
+
+  it('is said missing before it is set', () => {
+    expect(heldBy({ home: LOUVRE, own: [] }, 'work')).toBe('Not set yet');
   });
 });
 

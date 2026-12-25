@@ -1402,6 +1402,7 @@
   "shortcuts_new": "Nouveau",
   "shortcuts_new_label": "Nouveau raccourci",
   "shortcuts_new_title": "Nouveau raccourci",
+  "shortcuts_not_set": "Pas encore défini",
   "shortcuts_other": "Autre raccourci",
   "shortcuts_other_help": "Nom et icône au choix",
   "shortcuts_refused": "Stockage plein : raccourci non enregistré",

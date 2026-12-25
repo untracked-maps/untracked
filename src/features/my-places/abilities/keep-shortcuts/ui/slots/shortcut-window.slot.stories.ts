@@ -363,3 +363,14 @@ export const OpensWhenNothingAsksItToClose: Story = {
     await expect(await asked(context, NEW, unasked.requests)).toHaveAttribute('open');
   }
 };
+
+const wide = recorded();
+
+export const SpreadsItsButtonOverTheWindow: Story = {
+  args: wide.args,
+  play: async (context) => {
+    const dialog = await asked(context, NEW, wide.requests);
+    const submit = within(dialog).getByRole('button', { name: 'Choose the address' });
+    expect(submit.offsetWidth).toBe(submit.closest('form')?.offsetWidth);
+  }
+};
