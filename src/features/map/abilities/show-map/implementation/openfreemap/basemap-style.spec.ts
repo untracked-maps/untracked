@@ -88,6 +88,7 @@ describe('basemap style', () => {
       'boundary-city',
       'road-name-major',
       'road-name',
+      'station-name',
       'station',
       'place-small',
       'place-town',

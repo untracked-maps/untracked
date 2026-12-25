@@ -99,7 +99,7 @@
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
   import { basemapPalettes } from '#features/map/abilities/show-map/implementation/openfreemap/style/colours';
-  import { STATION_LAYER } from '#features/map/abilities/show-map/implementation/openfreemap/style/stations';
+  import { STATION_LAYERS } from '#features/map/abilities/show-map/implementation/openfreemap/style/stations';
   import { openMapTilesId } from '#features/map/abilities/show-map/implementation/openfreemap/style/tiles';
   import { openFreeMapProtocol } from '#features/map/abilities/show-map/implementation/openfreemap/tile-description';
   import { dimmedLayersOverlay } from '#features/map/abilities/show-map/ui/components/dimmed-layers-overlay';
@@ -3011,8 +3011,8 @@
           palette: data.theme.colourScheme,
           looks: [REVIEWED_LOOK]
         }),
-        hiddenLayersOverlay(otherPlacesHidden(kindOnMap), [STATION_LAYER]),
-        dimmedLayersOverlay(directing, [...PLACE_DOTS_LAYERS, STATION_LAYER]),
+        hiddenLayersOverlay(otherPlacesHidden(kindOnMap), STATION_LAYERS),
+        dimmedLayersOverlay(directing, [...PLACE_DOTS_LAYERS, ...STATION_LAYERS]),
         openPlaceOverlay(placeSheetState, data.theme.colourScheme),
         stationExitsOverlay(data.station.view),
         framingOverlay({
