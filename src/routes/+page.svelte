@@ -168,6 +168,7 @@
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
   import PlaceGlance from '#features/places/abilities/glance-at-place/ui/slots/place-glance.slot.svelte';
+  import { spotsTouched } from '#features/places/abilities/inspect-point/domain/spots-touched';
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
   import { spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
@@ -3023,6 +3024,7 @@
             shownAgain({ shown: placeOfSheet, covered: directing })
           ),
           exitsTouched: data.station.touched,
+          spotsTouched: spotsTouched(inspectedSpotState),
           viewsOpened: merge(viewsShared, transitLinesChosen.overviews),
           districtsOpened: merge(data.districts.framed, zoneFramedAt(kindSearch)),
           placesListed: merge(placesFoundAt(kindSearch), listsFramed, reviewsFramed),

@@ -226,6 +226,29 @@
 - Then it keeps 40 pixels free at the top and 40 at the bottom
 - And it keeps 440 pixels free on the left and 40 on the right
 
+## Rule: The map shows again what it framed once the screen turns
+
+### Scenario: The visitor turns the phone over the sheet of a place
+
+- Given a map of 400 by 800 pixels at zoom level 13
+- And a top bar down to 72 pixels
+- And a sheet 368 pixels tall at the bottom of the map
+- And the turned screen is 800 by 400 pixels, with a side panel ending 312 pixels from the left
+- When a place opens at 48.86061, 2.33764, then the screen turns
+- Then the map flies to 48.86061, 2.33764 in 800 ms
+- And the place stands 156 pixels right and 36 pixels below the centre of the map
+
+### Scenario: The visitor turns the phone over the sheet of a spot touched on the map
+
+- Given a map of 400 by 800 pixels at zoom level 13
+- And a top bar down to 72 pixels
+- And a sheet 368 pixels tall at the bottom of the map
+- And the turned screen is 800 by 400 pixels, with a side panel ending 312 pixels from the left
+- When the visitor touches 48.86061, 2.33764, then turns the screen
+- Then the map flies to 48.86061, 2.33764 in 800 ms
+- And the place stands 156 pixels right and 36 pixels below the centre of the map
+- And the map shows the place at zoom level 13
+
 ## Rule: The map jumps without flying when the visitor asks for less motion
 
 ### Scenario: The move is not essential
