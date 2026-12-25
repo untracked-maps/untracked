@@ -813,6 +813,38 @@ export const FiltersShowTheWholeDayChosenAsActive: Story = {
   }
 };
 
+const OPEN_AT_A_QUARTER_PAST: KindSearch = {
+  ...OPEN_TONIGHT,
+  filters: {
+    when: { kind: 'at', daysAhead: 0, minutes: 1275 },
+    active: [],
+    apartShown: false,
+    offered: [],
+    matching: 1,
+    apart: [],
+    apartCount: 0
+  }
+};
+
+export const MomentsShowAnHourTypedBetweenTwoHalfHours: Story = {
+  args: { search: of(OPEN_AT_A_QUARTER_PAST), clock: MONDAY_MORNING },
+  play: async () => {
+    await openMenu('Tonight 21:15');
+    await expect(screen.getByRole('combobox', { name: 'Time' })).toHaveDisplayValue('21:15');
+  }
+};
+
+const laterHour: unknown[] = [];
+
+export const MomentsChooseTheHourAfterTheOneTyped: Story = {
+  args: { search: of(OPEN_AT_A_QUARTER_PAST), ...filtersRecordedIn(laterHour) },
+  play: async () => {
+    await openMenu('Tonight 21:15');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Time' }), '21:30');
+    expect(laterHour).toEqual([{ day: 0, minutes: 1290 }]);
+  }
+};
+
 const menuClosings = new Subject<void>();
 
 export const MomentsCloseWhenAskedTo: Story = {

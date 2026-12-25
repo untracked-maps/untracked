@@ -54,7 +54,7 @@ const hourOf = (minutes: number): string => {
   const minute = minutes % MINUTES_AN_HOUR;
   return minute === 0
     ? m.search_by_type_hour_at({ heure })
-    : m.search_by_type_hour_at_minute({ heure, minute: String(minute) });
+    : m.search_by_type_hour_at_minute({ heure, minute: String(minute).padStart(2, '0') });
 };
 
 const weekdayOf = (clock: WallClock, daysAhead: number): string => {

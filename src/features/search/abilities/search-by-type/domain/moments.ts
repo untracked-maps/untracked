@@ -52,6 +52,13 @@ const HOUR_CHOICES: readonly number[] = Array.from({ length: MINUTES_A_DAY / HAL
   hourChoiceAt(rank)
 ).filter((minutes) => minutes <= LATEST_NIGHT_HOUR || minutes >= NIGHT_ENDS);
 
+const sinceNightEnds = (minutes: number): number => (minutes - NIGHT_ENDS + MINUTES_A_DAY) % MINUTES_A_DAY;
+
+const hourChoicesWith = (asked: number | undefined): readonly number[] =>
+  asked === undefined || HOUR_CHOICES.includes(asked)
+    ? HOUR_CHOICES
+    : [...HOUR_CHOICES, asked].toSorted((one, other) => sinceNightEnds(one) - sinceNightEnds(other));
+
 const whenOf = (choice: MomentChoice, { minutes }: WallClock): When => {
   switch (choice) {
     case 'now':
@@ -92,8 +99,7 @@ export {
   at,
   DAY_CHOICES,
   dayAndHourOf,
-  HOUR_CHOICES,
-  hourChoiceAt,
+  hourChoicesWith,
   laterOf,
   type MomentChoice,
   NIGHT_ENDS,

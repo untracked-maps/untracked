@@ -22,6 +22,10 @@ describe('the names of the filters', () => {
     expect(hourOf(750)).toBe('12:30');
   });
 
+  it('write the minutes in two digits', () => {
+    expect(hourOf(1265)).toBe('21:05');
+  });
+
   it('write an hour of the night', () => {
     expect(hourOf(90)).toBe('1:30');
   });
