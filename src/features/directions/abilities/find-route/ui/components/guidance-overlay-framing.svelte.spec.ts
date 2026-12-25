@@ -72,6 +72,15 @@ describe('the framing of the guidance', () => {
     await expect.poll(() => map.getPadding().top).toBe(300);
   });
 
+  it('keeps the arrow above the credit that lies over the bar', async () => {
+    placed('inset: auto 0 0; block-size: 100px; --sheet-height: 100px', 'data-sheet-open');
+    placed('inset: auto 0 100px; block-size: 56px', 'data-sheet-above');
+
+    const { map } = await followed();
+
+    expect(map.getPadding().bottom).toBe(156);
+  });
+
   it('keeps the view of the visitor who moved the map once the panel grows', async () => {
     const { map, panel } = await followed();
     map.fire('dragstart', { originalEvent: new MouseEvent('mousedown') });

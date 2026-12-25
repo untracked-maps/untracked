@@ -44,7 +44,7 @@ const RECENTRE_MILLIS = 500;
 
 const SHARE_BELOW_THE_MIDDLE = 0.1;
 
-const COVERS = '[data-sheet-top], [data-sheet-open]';
+const COVERS = '[data-sheet-top], [data-sheet-open], [data-sheet-above]';
 
 const FRAMES_UNTIL_SHEETS_KNOW_THEIR_HEIGHT = 2;
 
@@ -66,10 +66,10 @@ const stillWanted = (): boolean => matchMedia('(prefers-reduced-motion: reduce)'
 const glideMillis = (glide: Glide): number => (stillWanted() ? 0 : glideMillisOf(glide));
 
 const paddingOf = (): Padding => {
-  const { topBarBottom, sheet } = mapCoversOf(document);
+  const { topBarBottom, aboveSheet, sheet } = mapCoversOf(document);
   return {
     top: topBarBottom,
-    bottom: sheet.layout === 'bottom' && Number.isFinite(sheet.height) ? sheet.height : 0,
+    bottom: sheet.layout === 'bottom' && Number.isFinite(sheet.height) ? sheet.height + aboveSheet : 0,
     left: sheet.layout === 'side' ? sheet.end : 0,
     right: 0
   };

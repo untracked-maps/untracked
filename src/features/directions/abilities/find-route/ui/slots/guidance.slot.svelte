@@ -122,9 +122,12 @@
 
   .figures {
     display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
     justify-content: space-around;
     font-size: var(--font-size-body);
     color: var(--text-muted);
+    white-space: nowrap;
   }
 
   .figures strong {
@@ -249,7 +252,7 @@
     border-radius: var(--radius-m);
   }
 
-  @media (height < 27rem) {
+  @media (height < 27rem), (width < 22.5rem) {
     .figures strong {
       font-size: 1.25rem;
     }
