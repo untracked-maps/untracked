@@ -1,3 +1,9 @@
+## [1.108.35](https://github.com/untracked-maps/untracked/compare/v1.108.34...v1.108.35) (2026-12-25)
+
+### Bug Fixes
+
+* give the itineraries their former look ([#680](https://github.com/untracked-maps/untracked/issues/680)) ([a77510e](https://github.com/untracked-maps/untracked/commit/a77510e67a823f21db90ae13d14fc7615ccbef2a)), closes [#668](https://github.com/untracked-maps/untracked/issues/668)
+
 ## [1.108.34](https://github.com/untracked-maps/untracked/compare/v1.108.33...v1.108.34) (2026-12-25)
 
 ### Bug Fixes
