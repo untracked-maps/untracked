@@ -1,3 +1,9 @@
+## [1.108.19](https://github.com/untracked-maps/untracked/compare/v1.108.18...v1.108.19) (2026-12-25)
+
+### Bug Fixes
+
+* drop the place of a link once another one opens ([#645](https://github.com/untracked-maps/untracked/issues/645)) ([31a7290](https://github.com/untracked-maps/untracked/commit/31a72901b58a3b2932d58eb76c680e14d7104053)), closes [#639](https://github.com/untracked-maps/untracked/issues/639)
+
 ## [1.108.18](https://github.com/untracked-maps/untracked/compare/v1.108.17...v1.108.18) (2026-12-25)
 
 ### Bug Fixes
