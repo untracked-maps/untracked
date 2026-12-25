@@ -23,7 +23,7 @@ import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
 import type { BearsEveryWord } from './bearing';
 import { brandOf } from './brand';
-import { zonedWhereOf } from './entered-in-zone';
+import { countedInZone, zonedWhereOf } from './entered-in-zone';
 import { enteredOn } from './entered-on';
 import { type Entered, isPlace } from './entered-search';
 import type { AskOnline } from './online-answers';
@@ -107,8 +107,9 @@ const answeredWith =
     const [reference, category, where] = seen;
     const stateOf = stateWith(query, mine, seen);
     const local = index.findPlaces(query, reference);
-    const state = stateOf(local);
-    if (online$ === undefined || category !== undefined || zonedWhereOf(category, where) !== undefined) {
+    const zoned = zonedWhereOf(category, where);
+    const state = countedInZone(zoned, index)(stateOf(local));
+    if (online$ === undefined || category !== undefined || zoned !== undefined) {
       return of(state);
     }
     const asked = { query, near: reference, local, strong: local.filter(isPlace).some(index.bearsEveryWord(query)) };

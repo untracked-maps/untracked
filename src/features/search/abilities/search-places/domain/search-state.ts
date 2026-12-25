@@ -44,7 +44,7 @@ type SearchState =
       readonly brand?: string | undefined;
       readonly saved?: ReadonlyMap<string, SavedList>;
     })
-  | (Told & { readonly kind: 'not-found'; readonly query: string })
+  | (Told & { readonly kind: 'not-found'; readonly query: string; readonly inZone?: number })
   | { readonly kind: 'unavailable' };
 
 type Index = {

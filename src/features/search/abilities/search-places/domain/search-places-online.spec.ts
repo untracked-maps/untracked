@@ -131,6 +131,11 @@ describe('search places, when the online search fails or is not asked', () => {
   it('asks nothing online for a zone', () => {
     expect(namesOf(lastOf({ where: ZONE }))).toEqual(['grand-palais']);
   });
+
+  it('tells nothing of a zone when it finds nothing there either', () => {
+    expect(lastOf({ local: [], where: ZONE })).toEqual({ kind: 'not-found', query: 'grand palais' });
+  });
+
   it('asks online for a place the app does not know near a zone', () => {
     expect(namesOf(lastOf({ where: { what: 'grand palais', unknown: 'trocadero' } }))).toEqual(['grand-palais', 'N1']);
   });

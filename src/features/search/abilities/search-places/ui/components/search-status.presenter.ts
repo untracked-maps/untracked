@@ -12,7 +12,7 @@ const messageOf = (state: SearchState): string => {
     return foundMessageOf(state.places.length);
   }
   if (state.kind === 'not-found') {
-    return m.search_places_not_found({ query: state.query });
+    return state.inZone === undefined ? m.search_places_not_found({ query: state.query }) : foundMessageOf(state.inZone);
   }
   return state.kind === 'unavailable' ? m.search_places_unavailable() : '';
 };

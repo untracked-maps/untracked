@@ -3,6 +3,7 @@ import type { FindFound, Found } from '../../../domain/found';
 import type { Place } from '../../../domain/place';
 import type { Where, Zone } from '../../../domain/zone';
 import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
+import type { Index, SearchState } from './search-state';
 
 const isInside =
   ({ bounds }: Zone) =>
@@ -27,4 +28,14 @@ const enteredInZone =
     return entered?.kind === 'listed' ? { ...entered, from: zone.center } : entered;
   };
 
-export { enteredInZone, zonedWhereOf };
+const countedInZone =
+  (zoned: ZonedWhere | undefined, { findPlaces, bearsEveryWord }: Pick<Index, 'findPlaces' | 'bearsEveryWord'>) =>
+  (state: SearchState): SearchState => {
+    if (zoned === undefined || state.kind !== 'not-found') {
+      return state;
+    }
+    const entered = enteredInZone(state.query, zoned.what, zoned.zone)(findPlaces, bearsEveryWord(zoned.what));
+    return entered === undefined ? state : { ...state, inZone: entered.kind === 'listed' ? entered.places.length : 1 };
+  };
+
+export { countedInZone, enteredInZone, zonedWhereOf };
