@@ -90,15 +90,17 @@
     <div class="legend">
       {@render legend()}
     </div>
-    {@render credits()}
+    <div class="credits">
+      {@render credits()}
+    </div>
   </div>
   <MapControls>
     {@render compass()}
     <div class="install">
       {@render install()}
     </div>
-    {@render layersMenu()}
     {@render zoom()}
+    {@render layersMenu()}
     {@render locate()}
   </MapControls>
 </div>
@@ -125,7 +127,7 @@
     display: grid;
     grid-area: 1 / 1;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--float-gap);
     place-items: start;
     align-self: start;
   }
@@ -144,7 +146,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     inline-size: 100%;
-    margin-block-start: calc(var(--control-size) + var(--space-3));
+    margin-block-start: calc(var(--top-bar-size) + var(--float-gap));
   }
 
   .afloat {
@@ -157,7 +159,7 @@
       "credit controls";
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-columns: 1fr auto;
-    gap: var(--space-3);
+    gap: var(--space-3) var(--space-1);
     align-items: end;
     align-self: end;
     max-block-size: 100%;
@@ -179,7 +181,11 @@
     grid-area: credit;
     gap: var(--space-3);
     align-items: flex-start;
-    margin-block-end: calc(-1 * (var(--control-size) + var(--space-3)));
+    margin-block-end: calc(-1 * (var(--control-size) + var(--float-gap)));
+  }
+
+  .credits {
+    translate: calc(0.625rem - var(--edge)) max(0px, var(--edge-bottom) - 0.75rem - var(--lift) * 1px);
   }
 
   :global(main:not(:has(+ footer > *))) .credit {
@@ -213,7 +219,7 @@
 
     .kinds {
       grid-area: 1 / 2;
-      margin-block-start: var(--space-1);
+      margin-block-start: 0.125rem;
     }
 
     .top:has(:global([data-sheet-open])) .suggestion {
@@ -223,6 +229,7 @@
 
     .afloat {
       grid-template: "credit welcome controls" minmax(0, 1fr) / minmax(8.5rem, 1fr) auto auto;
+      column-gap: var(--space-3);
     }
 
     :global(main:has([data-sheet-open])) .afloat {
@@ -230,16 +237,20 @@
       margin-inline-start: calc(min(25rem, 58vw - 1rem) + var(--space-4));
     }
 
+    :global(main:has([data-sheet-open])) .credits {
+      translate: 0 max(0px, var(--edge-bottom) - 0.75rem);
+    }
+
     .welcome {
       align-items: flex-end;
-      margin-block-end: calc(-1 * (var(--control-size) + var(--space-3)));
+      margin-block-end: calc(-1 * (var(--control-size) + var(--float-gap)));
     }
   }
 
   @media (width >= 760px) {
     .legend {
       position: absolute;
-      inset: auto calc(var(--control-size) + var(--space-3)) calc(-1 * (var(--control-size) + var(--space-3))) auto;
+      inset: auto calc(var(--control-size) + var(--space-3)) calc(-1 * (var(--control-size) + var(--float-gap))) auto;
     }
   }
 

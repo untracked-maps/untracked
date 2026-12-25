@@ -152,13 +152,18 @@
     box-shadow: var(--shadow-float);
   }
 
-  .sections {
-    display: grid;
-    gap: var(--space-4);
+  .panel :global(.floating) {
+    padding: 0.875rem;
+    border-radius: inherit;
   }
 
-  .sections > :global(* + *) {
-    padding-block-start: var(--space-4);
+  .sections {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .sections > :global(:nth-child(2)) {
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--line);
   }
 </style>

@@ -19,13 +19,14 @@
 <style>
   p {
     position: relative;
-    padding: var(--space-1) var(--space-2);
+    padding: 0 var(--space-2);
     margin: 0;
-    font-size: var(--font-size-small);
+    font-size: 0.71875rem;
+    line-height: 1.5rem;
     color: var(--text);
     pointer-events: auto;
     background: var(--surface-translucent);
-    border-radius: var(--radius-s);
+    border-radius: 0.5625rem;
   }
 
   p :global(a) {
@@ -34,6 +35,11 @@
   }
 
   @media (width <= 640px) {
+    p {
+      font-size: 0.6875rem;
+      letter-spacing: -0.01em;
+    }
+
     .folded {
       display: none;
     }

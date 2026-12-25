@@ -244,17 +244,17 @@
       inset-block-start: 0;
       z-index: 1;
       display: grid;
-      place-items: center;
-      block-size: 1.875rem;
+      block-size: 1.5rem;
       background: var(--surface);
     }
 
     .grip {
       display: grid;
-      place-items: center;
-      inline-size: 100%;
+      place-items: start center;
+      inline-size: calc(100% - 7rem);
       block-size: 100%;
-      padding: 0;
+      padding: 0.5rem 0 0;
+      margin-inline: auto;
       cursor: pointer;
       background: none;
       border: 0;

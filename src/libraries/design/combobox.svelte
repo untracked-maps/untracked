@@ -281,7 +281,7 @@
     box-shadow: var(--shadow-float);
   }
 
-  .combobox:has(input:focus) {
+  :global(:root:not([data-pointed])) .combobox:has(input:focus) {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
@@ -307,7 +307,7 @@
   input {
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: var(--control-size);
+    min-block-size: 2.75rem;
     padding: 0 var(--space-4) 0 0;
     font-size: var(--font-size-lead);
     color: var(--text);
@@ -324,13 +324,25 @@
     display: grid;
     place-items: center;
     inline-size: 2.875rem;
-    block-size: 2.875rem;
+    block-size: 2.75rem;
     padding: 0;
     color: var(--text-muted);
     cursor: pointer;
     background: none;
     border: 0;
     border-radius: 50%;
+  }
+
+  .field > :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 2.2;
+  }
+
+  .clear :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    stroke-width: 2;
   }
 
   input::placeholder {

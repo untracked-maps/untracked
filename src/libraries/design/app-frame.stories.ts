@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import { createRawSnippet, type Snippet } from 'svelte';
 import AppFrame from './app-frame.svelte';
 
@@ -62,7 +62,7 @@ export const RisesAboveBottomSheet: Story = {
   ...overSheet,
   args: { ...overSheet.args, sheetHeight: 150 },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -146px' }));
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -138px' }));
   }
 };
 
@@ -137,16 +137,41 @@ export const FollowsTheSheetWhenItGrows: Story = {
   play: async ({ args, canvasElement, mount }) => {
     await mount(AppFrame, { props: { ...args, sheetHeight: 150 } });
     await mount(AppFrame, { props: { ...args, sheetHeight: 388 } });
-    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -384px' }));
+    await waitFor(() => expect(footer(canvasElement)).toHaveStyle({ translate: '0px -376px' }));
   }
 };
 
 export const StaysWithinNarrowPhoneScreenWhateverItsContent: Story = {
-  args: { children: main('<div style="inline-size: max-content; white-space: nowrap">' + 'Wide '.repeat(200) + '</div>') },
+  args: { children: main(`<div style="inline-size: max-content; white-space: nowrap">${'Wide '.repeat(200)}</div>`) },
   globals: { viewport: { value: 'narrowPhone' } },
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole('main').getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth)
     );
+  }
+};
+
+const root = document.documentElement;
+
+export const TellsThePointerIsInUseOncePressed: Story = {
+  play: async ({ canvas }) => {
+    await fireEvent.pointerDown(canvas.getByText('Content'));
+    await expect(root).toHaveAttribute('data-pointed');
+  }
+};
+
+export const TellsTheKeyboardIsInUseOnceItMovesTheFocus: Story = {
+  play: async ({ canvas }) => {
+    await fireEvent.pointerDown(canvas.getByText('Content'));
+    await fireEvent.keyDown(canvas.getByText('Content'), { key: 'Tab' });
+    await expect(root).not.toHaveAttribute('data-pointed');
+  }
+};
+
+export const TypingLeavesThePointerInUse: Story = {
+  play: async ({ canvas }) => {
+    await fireEvent.pointerDown(canvas.getByText('Content'));
+    await fireEvent.keyDown(canvas.getByText('Content'), { key: 'a' });
+    await expect(root).toHaveAttribute('data-pointed');
   }
 };

@@ -5,7 +5,7 @@
 
   type Props = {
     readonly editor: string;
-    readonly look: 'round' | 'line' | 'data';
+    readonly look: 'round' | 'line';
     readonly open?: Observable<boolean>;
     readonly ready?: boolean;
   };
@@ -29,7 +29,7 @@
     </svg>
   </button>
 {:else}
-  <button type="button" class={look} aria-haspopup="dialog" commandfor={editor} command="show-modal" disabled={!ready}>
+  <button type="button" class="line" aria-haspopup="dialog" commandfor={editor} command="show-modal" disabled={!ready}>
     {m.customise_categories_open()}
   </button>
 {/if}
@@ -68,19 +68,15 @@
     stroke-linecap: round;
   }
 
-  .line,
-  .data {
+  .line {
     display: block;
     inline-size: 100%;
     min-block-size: 3rem;
+    padding: 0 var(--space-4) 0 var(--control-size);
     font-weight: var(--font-weight-strong);
     color: var(--accent);
     text-align: start;
     background: none;
-  }
-
-  .line {
-    padding: 0 var(--space-4) 0 var(--control-size);
   }
 
   .line:focus-visible {

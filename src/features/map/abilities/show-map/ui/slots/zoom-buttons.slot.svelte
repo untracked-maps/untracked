@@ -23,10 +23,15 @@
 <style>
   div {
     display: inline-grid;
+    overflow: hidden;
     outline: 1px solid transparent;
     background: var(--surface);
-    border-radius: var(--radius-full);
+    border-radius: 1.5rem;
     box-shadow: var(--shadow-float);
+  }
+
+  div > :global(button + button) {
+    border-block-start: 1px solid var(--line);
   }
 
   @media not ((hover: hover) and (pointer: fine)), (height < 21rem), (height < 26.5rem) and (width < 560px) {

@@ -15,11 +15,11 @@
 
 <style>
   svg {
-    inline-size: 1.375rem;
-    block-size: 1.375rem;
+    inline-size: 1.3125rem;
+    block-size: 1.3125rem;
     fill: currentcolor;
     stroke: currentcolor;
-    stroke-width: 1.75;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

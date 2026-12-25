@@ -3,23 +3,25 @@
 @font-face {
   font-family: Inter;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("inter-ui/web-latin/Inter-Regular-subset.woff2") format("woff2");
+  src: url("inter-ui/variable-latin/InterVariable-subset.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("inter-ui/web-latin/Inter-SemiBold-subset.woff2") format("woff2");
+  font-family: "Inter fallback";
+  src: local("Arial"), local("Liberation Sans");
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+  size-adjust: 107.06%;
 }
 
 html {
   color: var(--text);
   background: var(--page);
   font-family: var(--font-ui);
+  font-optical-sizing: none;
   font-size: 100%;
   line-height: var(--line-height-body);
   -webkit-font-smoothing: antialiased;

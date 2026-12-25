@@ -84,13 +84,6 @@ export const LineReadsWhatItOpens: Story = {
   }
 };
 
-export const AmongTheirDataStartsAtTheEdge: Story = {
-  args: { look: 'data' },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button')).toHaveStyle({ paddingInlineStart: '0px' });
-  }
-};
-
 export const LineOpensTheEditorItNames: Story = {
   args: { look: 'line' },
   play: OPENS_THE_EDITOR

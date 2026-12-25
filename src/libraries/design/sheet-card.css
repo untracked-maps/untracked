@@ -14,25 +14,33 @@
   gap: var(--space-3);
   align-items: flex-start;
   justify-content: space-between;
-  margin: -0.125rem -0.125rem 0;
+  margin-inline-end: calc(0.875rem - var(--sheet-gutter));
+}
+
+.sheet-card-heading > button {
+  position: relative;
+  z-index: 1;
+  margin-block-start: var(--sheet-close-lift);
+}
+
+.sheet-card-heading > button:first-child {
+  margin-inline-start: calc(0.875rem - var(--sheet-gutter));
 }
 
 .sheet-card-heading hgroup {
   flex: 1;
 }
 
-.sheet-card-heading hgroup:first-child {
-  margin-inline-start: 0.125rem;
-}
-
 .sheet-card-heading h2 {
-  margin: 0;
-  font-size: var(--font-size-lead);
-  line-height: var(--line-height-tight);
+  margin: 0.125rem 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
   color: var(--text);
+  letter-spacing: -0.02em;
 }
 
 .sheet-card-heading hgroup p {
-  margin: var(--space-1) 0 0;
+  margin: 0;
+  line-height: 1.25;
   color: var(--text-muted);
 }

@@ -3,18 +3,36 @@
   gap: var(--space-3);
   align-items: flex-start;
   justify-content: space-between;
-  padding-inline: var(--space-4) 0.875rem;
-  margin-block-start: -0.125rem;
+  padding-inline: var(--sheet-gutter) 0.875rem;
 }
 
 .sheet-heading h2 {
-  align-self: center;
+  margin: 0.125rem 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.sheet-heading > button {
+  position: relative;
+  z-index: 1;
+  margin-block-start: var(--sheet-close-lift);
+}
+
+.sheet-subtitle {
+  padding-inline: var(--sheet-gutter);
   margin: 0;
   font-size: var(--font-size-body);
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
+.sheet-heading .sheet-subtitle {
+  padding: 0;
 }
 
 @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
   .sheet-heading {
-    padding: 1.125rem 1.25rem 0 var(--space-4);
+    padding-block-start: 1.125rem;
   }
 }

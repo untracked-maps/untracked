@@ -19,4 +19,4 @@
   });
 </script>
 
-<SegmentedControl legend={m.theme_label()} name="theme" {options} selected={$choice} onSelect={onChoose} />
+<SegmentedControl legend={m.theme_label()} name="theme" look="pills" {options} selected={$choice} onSelect={onChoose} />

@@ -61,10 +61,21 @@
   }
 
   .joined {
+    block-size: 2.75rem;
     color: var(--text);
     outline-offset: -3px;
     background: none;
+    border-radius: 0;
     box-shadow: none;
+  }
+
+  .joined:hover {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+
+  .joined :global(svg) {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
   }
 
   .strong {

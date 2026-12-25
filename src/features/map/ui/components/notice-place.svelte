@@ -20,7 +20,7 @@
     z-index: 4;
     justify-self: center;
     inline-size: min(26.25rem, 100%);
-    margin-block-start: calc(var(--space-2) - var(--space-3));
+    margin-block-start: calc(var(--space-2) - var(--float-gap));
   }
 
   @media (width >= 700px), (width >= 560px) and (orientation: landscape) {

@@ -25,7 +25,7 @@
 
 <style>
   div {
-    --picture-height: clamp(1.875rem, (100dvh - 16.25rem) / 2, 4.375rem);
+    --picture-height: clamp(1.875rem, (100dvh - 13rem) / 2, 4.625rem);
   }
 
   .thumbnail {

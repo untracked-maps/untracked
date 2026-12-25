@@ -4,7 +4,15 @@
 
 .sheet-section h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-bold);
+  color: var(--text);
+}
+
+.sheet-list-title {
+  margin: 1.125rem 0 0.25rem;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
   color: var(--text);
 }

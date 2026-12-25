@@ -2651,6 +2651,7 @@
         restoreClosable={data.closing.of('restore window')}
         importClosable={data.closing.of('import window')}
         importOpenings={data.googleImport.asked}
+        customise={CATEGORIES_EDITOR}
         {contributionOpenings}
       >
         {#snippet contributions()}
@@ -2696,9 +2697,6 @@
             vibrate={data.places.vibrate}
             menu={data.closing.of('shortcut menu')}
           />
-        {/snippet}
-        {#snippet customise()}
-          <CategoriesDoor editor={CATEGORIES_EDITOR} look="data" ready={browser} />
         {/snippet}
       </MyPlaces>
       <ShortcutWindow
