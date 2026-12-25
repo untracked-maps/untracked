@@ -10,6 +10,7 @@
   import { type Follow, guidanceViewOf } from '../components/guidance.presenter';
   import GuidancePanel from '../components/guidance-panel.svelte';
   import { guidanceWords } from '../components/guidance-words.presenter';
+  import { broughtInSight } from '../components/step-in-sight';
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -79,7 +80,11 @@
         <h2 id="guidance-steps">{m.guidance_steps()}</h2>
         <ol>
           {#each view.steps as line, index (index)}
-            <li class={line.progress} aria-current={line.progress === 'current' ? 'step' : undefined}>
+            <li
+              class={line.progress}
+              aria-current={line.progress === 'current' ? 'step' : undefined}
+              {@attach line.progress === 'current' && broughtInSight}
+            >
               <span>{line.instruction}</span>
               <span class="length">{line.distance}</span>
               {#if line.stops !== undefined && line.stops.length > 0}
