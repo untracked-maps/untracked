@@ -72,6 +72,20 @@
 - Then the map flies to 48.86061, 2.33764 in 900 ms
 - And the map shows the place at zoom level 14.3
 
+## Rule: The map flies back to the place of the sheet once the directions over it close
+
+### Scenario: The visitor closes the directions to a place
+
+- Given a map of 400 by 800 pixels at zoom level 12
+- When the directions close over a sheet of the place at 48.86061, 2.33764
+- Then the map flies to 48.86061, 2.33764 in 800 ms
+- And the map shows the place at zoom level 16.5
+
+### Scenario: The visitor closes directions opened without a sheet
+
+- When the directions close over no sheet
+- Then the map stays where it is
+
 ## Rule: The map flies to an exit of a station from closer than to a place
 
 ### Scenario: The visitor touches an exit on a phone
@@ -139,6 +153,34 @@
 - When the places are framed
 - Then it keeps 60 pixels free at the top and 60 at the bottom
 - And it keeps 460 pixels free on the left and 60 on the right
+
+## Rule: The map fits a route with the bubble of its duration, beside the buttons of the map
+
+### Background:
+
+- Given these places to frame
+  | longitude | latitude |
+  | 2.29 | 48.84 |
+  | 2.35 | 48.87 |
+
+### Scenario: A route fits under the top bar of a phone, with its bubble
+
+- Given a map of 400 by 800 pixels at zoom level 13
+- And a top bar down to 100 pixels
+- And a sheet 300 pixels tall at the bottom of the map
+- When the route through these places is framed
+- Then the map fits the places in 700 ms
+- And it keeps 140 pixels free at the top and 324 at the bottom
+- And it keeps 36 pixels free on the left and 36 on the right
+
+### Scenario: A route fits between the side panel and the buttons of a large screen
+
+- Given a map of 1280 by 800 pixels at zoom level 13
+- And a top bar down to 100 pixels
+- And a side panel 400 pixels wide, ending 412 pixels from the left of the map
+- When the route through these places is framed
+- Then it keeps 60 pixels free at the top and 60 at the bottom
+- And it keeps 460 pixels free on the left and 100 on the right
 
 ## Rule: The map fits the outline of a district in what the top bar and the sheet leave visible
 

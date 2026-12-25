@@ -222,6 +222,10 @@
     stroke: none;
   }
 
+  .stop .mark {
+    background: var(--text-muted);
+  }
+
   .alight .mark {
     background: var(--open);
   }

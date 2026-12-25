@@ -1,6 +1,8 @@
 .route-bubble {
   z-index: 2;
-  display: block;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
   min-inline-size: 2.75rem;
   min-block-size: 1.75rem;
   padding: 0.25rem 0.625rem;

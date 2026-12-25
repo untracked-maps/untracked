@@ -1,3 +1,4 @@
+import { durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
 import type { Itinerary, Turn } from '../../domain/itinerary';
 import type { Compared } from '../../domain/route-choice';
@@ -6,12 +7,12 @@ import { routeAheadOf } from './route-ahead';
 import type { RoutesOnMap } from './route-layers';
 
 type ChoiceWords = Words & {
-  readonly more: (minutes: number) => string;
-  readonly fewer: (minutes: number) => string;
+  readonly more: (duration: string) => string;
+  readonly fewer: (duration: string) => string;
   readonly sameTimeLonger: (distance: string) => string;
   readonly sameTime: () => string;
-  readonly bubbleMore: (minutes: number) => string;
-  readonly bubbleLess: (minutes: number) => string;
+  readonly bubbleMore: (duration: string) => string;
+  readonly bubbleLess: (duration: string) => string;
   readonly bubbleSame: () => string;
   readonly choose: (duration: string, compared: string) => string;
   readonly turns: Readonly<Record<Turn, () => string>>;
@@ -32,9 +33,9 @@ const SHOWN_LONGER_FROM = 5;
 const comparedText = (compared: Compared, words: ChoiceWords, locale: string): string => {
   switch (compared.kind) {
     case 'slower':
-      return words.more(compared.minutes);
+      return words.more(durationIn(compared.minutes, words));
     case 'faster':
-      return words.fewer(compared.minutes);
+      return words.fewer(durationIn(compared.minutes, words));
     default:
       return compared.longer >= SHOWN_LONGER_FROM
         ? words.sameTimeLonger(lengthText(compared.longer, locale))

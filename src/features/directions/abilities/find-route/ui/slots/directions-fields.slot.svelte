@@ -90,8 +90,17 @@
   }
 
   .ends {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ends::before {
+    position: absolute;
+    inset-block: 1.875rem;
+    inset-inline-start: calc(var(--space-2) + 0.3125rem);
+    content: "";
+    border-inline-start: 2px dotted var(--text-muted);
   }
 
   .map-hint {
@@ -132,6 +141,8 @@
   }
 
   .mark {
+    position: relative;
+    box-sizing: border-box;
     flex-shrink: 0;
     inline-size: 0.75rem;
     block-size: 0.75rem;

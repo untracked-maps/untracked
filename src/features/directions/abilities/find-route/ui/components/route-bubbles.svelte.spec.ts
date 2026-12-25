@@ -65,6 +65,15 @@ describe('the bubbles of the routes on the map', () => {
     expect(chosen).toEqual([1]);
   });
 
+  it('are all as tall', async () => {
+    const map = await shownMap();
+    const shown = bubblesOnMap(map, DIRECTIONS, { onChoose: () => undefined }).subscribe();
+    onTestFinished(() => shown.unsubscribe());
+    expect(
+      [...map.getContainer().querySelectorAll<HTMLElement>('.route-bubble')].map(({ offsetHeight }) => offsetHeight)
+    ).toEqual([28, 28]);
+  });
+
   it('leave the map once the routes are gone', async () => {
     const map = await shownMap();
     bubblesOnMap(map, DIRECTIONS, { onChoose: () => undefined })

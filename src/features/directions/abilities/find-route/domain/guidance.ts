@@ -1,6 +1,6 @@
 import type { Mode } from '../../../domain/mode';
 import { leavableAt, type Missed } from './guiding';
-import { firstDepartureOf, type Itinerary } from './itinerary';
+import { firstDepartureOf, type Itinerary, minutesOf } from './itinerary';
 import { manoeuvresOf } from './manoeuvres';
 import type { Guiding, Rerouting } from './rerouting';
 import type { Coordinates, Trip } from './trip';
@@ -35,10 +35,10 @@ const guidable = ({ trip, mode, detail }: Omit<Guidable, 'route'>): boolean =>
   GUIDED_MODES.includes(mode) &&
   (mode !== 'transit' || detail === true);
 
+const MILLISECONDS_PER_MINUTE = 60_000;
+
 const arrivalOf = (route: Itinerary, at: Date): Date =>
-  firstDepartureOf(route) === undefined
-    ? new Date(at.getTime() + route.arrival.getTime() - route.departure.getTime())
-    : route.arrival;
+  firstDepartureOf(route) === undefined ? new Date(at.getTime() + minutesOf(route) * MILLISECONDS_PER_MINUTE) : route.arrival;
 
 const guidedFrom = ({ route, at, asked, ...deviation }: Guiding, trip: Trip): Guidance => ({
   kind: 'guided',

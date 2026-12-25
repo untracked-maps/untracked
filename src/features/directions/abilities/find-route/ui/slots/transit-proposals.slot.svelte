@@ -215,6 +215,7 @@
     position: absolute;
     inset-block-start: -0.4375rem;
     inset-inline-end: -0.4375rem;
+    box-sizing: border-box;
     inline-size: 0.875rem;
     block-size: 0.875rem;
     background: var(--disrupted);

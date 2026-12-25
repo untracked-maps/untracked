@@ -29,6 +29,7 @@ type Framing = {
   readonly exitsTouched?: Observable<Coordinates>;
   readonly districtsOpened?: FramingInputs['districtsOpened'];
   readonly placesListed?: Observable<readonly [Coordinates, ...Coordinates[]]>;
+  readonly routesShown?: Observable<readonly [Coordinates, ...Coordinates[]]>;
 };
 
 const framedBy = async (world: MapWorld, framing: Framing): Promise<void> => {
@@ -123,6 +124,10 @@ When('the places are framed', async function thePlacesAreFramed(this: MapWorld) 
   await framedBy(this, { placesListed: of(this.framedPlaces) });
 });
 
+When('the route through these places is framed', async function theRouteIsFramed(this: MapWorld) {
+  await framedBy(this, { routesShown: of(this.framedPlaces) });
+});
+
 Then(
   'the map flies to {float}, {float} in {int} ms',
   function theMapFliesTo(this: MapWorld, latitude: number, longitude: number, duration: number) {
@@ -190,4 +195,4 @@ Then('the move can be left out of the animation', function theMoveCanBeLeftOut(t
   assert.equal(this.move.essential, false);
 });
 
-export type { MapWorld };
+export { framedBy, type MapWorld };

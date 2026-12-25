@@ -9,6 +9,8 @@ type TrafficWords = {
 
 type Place = { readonly locale: string; readonly timeZone: string };
 
+const LEADING_ZERO = /0(?=\d)/u;
+
 const trafficOf = (directions: Directions, words: TrafficWords, { locale, timeZone }: Place): string | undefined => {
   const traffic = directions.kind === 'routed' ? directions.routes[directions.mode]?.traffic : undefined;
   if (traffic === undefined) {
@@ -18,7 +20,7 @@ const trafficOf = (directions: Directions, words: TrafficWords, { locale, timeZo
     ? words.usual(
         words.levels[traffic.level](),
         new Intl.DateTimeFormat(locale, { timeZone, weekday: 'long' }).format(traffic.hour),
-        new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric' }).format(traffic.hour)
+        new Intl.DateTimeFormat(locale, { timeZone, hour: 'numeric' }).format(traffic.hour).replace(LEADING_ZERO, '')
       )
     : words.freeFlow();
 };

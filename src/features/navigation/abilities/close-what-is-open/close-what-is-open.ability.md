@@ -3,7 +3,7 @@
 > The Escape key and the back button close what is open, one element at each
 > press, the one on top first: the "About" window, the window to install the app, the window about the cycling map, the map menu, the field
 > of directions being typed in, the editor of the categories, the window
-> opened from a place, the directions, the sheet of a spot, the sheet of a place, the menu of
+> opened from a place, the detail of a trip, the directions, the sheet of a spot, the sheet of a place, the menu of
 > the moments, the list of a kind of places, then the search. The
 > back button leaves the app only when nothing is open.
 
@@ -310,6 +310,20 @@
 - Given the visitor has opened the "directions"
 - And the visitor has opened the "trip time window"
 - When the visitor presses the back button
+- Then the "directions" is still open
+
+### Scenario: The detail of a trip closes before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "trip detail"
+- When the visitor presses the back button
+- Then the "directions" is still open
+
+### Scenario: Escape closes the detail of a trip before the directions
+
+- Given the visitor has opened the "directions"
+- And the visitor has opened the "trip detail"
+- When the visitor presses Escape
 - Then the "directions" is still open
 
 ### Scenario: The search closes last

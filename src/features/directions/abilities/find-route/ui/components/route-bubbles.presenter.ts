@@ -1,3 +1,4 @@
+import { durationIn } from '../../../../ui/components/duration.presenter';
 import type { Directions } from '../../domain/find-route';
 import type { Compared } from '../../domain/route-choice';
 import type { Coordinates } from '../../domain/trip';
@@ -36,9 +37,9 @@ type Bubble = {
 const bubbleText = (compared: Compared, words: ChoiceWords): string => {
   switch (compared.kind) {
     case 'slower':
-      return words.bubbleMore(compared.minutes);
+      return words.bubbleMore(durationIn(compared.minutes, words));
     case 'faster':
-      return words.bubbleLess(compared.minutes);
+      return words.bubbleLess(durationIn(compared.minutes, words));
     default:
       return words.bubbleSame();
   }

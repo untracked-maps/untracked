@@ -434,3 +434,20 @@ export const KeepsShortTitlesEasyToTouch: Story = {
     );
   }
 };
+
+const STOPPING: Directions = {
+  ...OPENED,
+  trip: { ...OPENED.trip, via: { kind: 'point', name: 'Square Lilas', at: TO } },
+  routes: { transit: { ...FIRST, stop: { at: TO, after: 1, resumes: past(12) } } }
+};
+
+export const DrawsTheStopOnTheColourOfItsMark: Story = {
+  args: { directions: STOPPING },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector('.stop .mark') ?? document.body).backgroundColor).toBe(
+        'rgb(103, 107, 114)'
+      )
+    );
+  }
+};

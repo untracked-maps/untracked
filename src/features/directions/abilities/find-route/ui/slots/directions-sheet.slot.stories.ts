@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, fireEvent, screen, userEvent, waitFor } from 'storybook/test';
 import type { Bike } from '../../../../domain/bike';
 import type { Mode } from '../../../../domain/mode';
@@ -228,6 +228,59 @@ export const GoesBackToTheProposals: Story = {
   }
 };
 
+const detailToggles: boolean[] = [];
+
+export const TellsThatTheDetailIsOpen: Story = {
+  args: {
+    directions: of({ ...PROPOSED, detail: true }),
+    detailClosable: {
+      onToggle: (open: boolean): void => {
+        detailToggles.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await waitFor(() => expect(detailToggles).toEqual([true]));
+  }
+};
+
+const detailShown = new BehaviorSubject<Directions>({ ...PROPOSED, detail: true });
+
+const detailTold: boolean[] = [];
+
+export const TellsThatTheDetailHasClosed: Story = {
+  args: {
+    directions: detailShown,
+    detailClosable: {
+      onToggle: (open: boolean): void => {
+        detailTold.push(open);
+      },
+      closings: NEVER
+    }
+  },
+  play: async () => {
+    await screen.findByRole('button', { name: 'Back to the proposals' });
+    detailShown.next(PROPOSED);
+    await waitFor(() => expect(detailTold).toEqual([true, false]));
+  }
+};
+
+const detailsLeft: (number | undefined)[] = [];
+
+export const GoesBackToTheProposalsWhenThePageAsks: Story = {
+  args: {
+    directions: of({ ...PROPOSED, detail: true }),
+    detailClosable: { onToggle: (): void => undefined, closings: of('asked') },
+    onDetail: (rank: number | undefined): void => {
+      detailsLeft.push(rank);
+    }
+  },
+  play: async () => {
+    await waitFor(() => expect(detailsLeft).toEqual([undefined]));
+  }
+};
+
 const closedBySwipe: string[] = [];
 
 const swipedDown = (target: Element, by: number): void => {
@@ -311,6 +364,17 @@ export const PanelStaysWhereItIsWhenOneStepIsTouched: Story = {
     steppedInPanel.next({ ...PROPOSED, trip: { ...PROPOSED.trip }, detail: true, step: 0 });
     await settled();
     expect(panelOnComputer()?.scrollTop).toBe(30);
+  }
+};
+
+export const KeepsTheTabsOffTheEdgeOfThePanel: Story = {
+  globals: { viewport: { value: 'desktop' } },
+  play: async () => {
+    await waitFor(() =>
+      expect(
+        screen.getByRole('tablist').getBoundingClientRect().top - (panelOnComputer()?.getBoundingClientRect().top ?? 0)
+      ).toBe(18)
+    );
   }
 };
 

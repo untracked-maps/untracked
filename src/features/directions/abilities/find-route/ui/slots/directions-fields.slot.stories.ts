@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { of } from 'rxjs';
-import { expect, screen, userEvent } from 'storybook/test';
+import { expect, screen, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import type { Directions } from '../../domain/find-route';
 import type { Field } from '../../domain/trip';
@@ -227,5 +227,23 @@ export const TakesTheFocusBackOnTheDestinationOnceTyped: Story = {
 export const LeavesTheFocusWhereItIsWhenNotAsked: Story = {
   play: () => {
     expect(document.body).toHaveFocus();
+  }
+};
+
+const startOf = (name: string): number => screen.getByText(name).getBoundingClientRect().left;
+
+export const AlignsTheNamesOfTheEnds: Story = {
+  play: async () => {
+    await waitFor(() => expect(startOf('Your position')).toBe(startOf('Boulangerie Lune')));
+  }
+};
+
+export const LinksTheEndsWithDots: Story = {
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(getComputedStyle(canvasElement.querySelector('.ends') ?? document.body, '::before').borderInlineStartStyle).toBe(
+        'dotted'
+      )
+    );
   }
 };
