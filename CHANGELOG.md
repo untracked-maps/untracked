@@ -1,3 +1,9 @@
+## [1.108.39](https://github.com/untracked-maps/untracked/compare/v1.108.38...v1.108.39) (2026-12-25)
+
+### Bug Fixes
+
+* give the guidance its former look ([#690](https://github.com/untracked-maps/untracked/issues/690)) ([e95d60b](https://github.com/untracked-maps/untracked/commit/e95d60b4ca8e839cb1fccfff48c662c48de0cfff)), closes [#669](https://github.com/untracked-maps/untracked/issues/669) [#400](https://github.com/untracked-maps/untracked/issues/400) [#409](https://github.com/untracked-maps/untracked/issues/409) [#414](https://github.com/untracked-maps/untracked/issues/414)
+
 ## [1.108.38](https://github.com/untracked-maps/untracked/compare/v1.108.37...v1.108.38) (2026-12-25)
 
 ### Bug Fixes
