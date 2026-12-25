@@ -1,3 +1,9 @@
+## [1.108.37](https://github.com/untracked-maps/untracked/compare/v1.108.36...v1.108.37) (2026-12-25)
+
+### Bug Fixes
+
+* give the search its former look ([#688](https://github.com/untracked-maps/untracked/issues/688)) ([022abb9](https://github.com/untracked-maps/untracked/commit/022abb971b0733b97508f912a1886a6b464f4b7f)), closes [#672](https://github.com/untracked-maps/untracked/issues/672)
+
 ## [1.108.36](https://github.com/untracked-maps/untracked/compare/v1.108.35...v1.108.36) (2026-12-25)
 
 ### Bug Fixes
