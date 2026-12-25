@@ -131,7 +131,7 @@ export const GivesTheArrivalAndTheDistance: Story = {
 export const SaysTheRouteShownIsTheFastest: Story = {
   args: { directions: of(routed('walk', ROUTES, true)) },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('Arrives 01:25 PM · 2.4 km · fastest');
+    await expect(routeShown()).toHaveTextContent('Arrives 01:25 PM · 2.4 km Fastest');
   }
 };
 
@@ -427,7 +427,7 @@ export const LabelsTheProposalChosenInTheSummary: Story = {
     })
   },
   play: async () => {
-    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km · Earliest arrival');
+    await expect(routeShown()).toHaveTextContent('Arrives 01:22 PM · 3.0 km Earliest arrival');
   }
 };
 

@@ -97,6 +97,10 @@
 
   const summary = $derived(summaryOf(shown, words, locale, timeZone));
 
+  const labelled = $derived(summary?.label === undefined ? undefined : proposalWords.labels[summary.label]());
+
+  const tag = $derived(summary?.fastest === true ? m.directions_label_fastest() : labelled);
+
   const others = $derived(othersOf(shown, words, locale));
 
   const steps = $derived(stepsOf(shown, words, { locale, timeZone }));
@@ -104,6 +108,22 @@
   const rental = $derived(rentalOf(shown, rentalWords));
 
   const traffic = $derived(trafficOf(shown, trafficWords, { locale, timeZone }));
+
+  const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
+    useless: m.directions_rental_useless,
+    down: m.directions_rental_down,
+    stop: m.directions_rental_stop
+  };
+
+  const withoutRental = $derived(shown.kind === 'routed' && shown.mode === 'bike' ? shown.withoutRental : undefined);
+
+  const notes = $derived(
+    [
+      shown.kind === 'routed' && shown.mode === 'bike' ? m.directions_bike_note() : undefined,
+      withoutRental === undefined ? undefined : withoutRentalTexts[withoutRental](),
+      traffic
+    ].filter((note) => note !== undefined)
+  );
 
   const proposing = $derived(shown.kind === 'routed' && shown.proposals !== undefined);
 
@@ -142,12 +162,6 @@
   };
 
   const unrouted = $derived(shown.kind === 'routed' ? shown.unrouted?.[shown.mode] : undefined);
-
-  const withoutRentalTexts: Readonly<Record<WithoutRental, () => string>> = {
-    useless: m.directions_rental_useless,
-    down: m.directions_rental_down,
-    stop: m.directions_rental_stop
-  };
 </script>
 
 <div
@@ -197,28 +211,18 @@
               </button>
             {/if}
             <div class="summary">
-              <p class="time">{summary.duration}</p>
-              <p class="arrival">
-                <span>{summary.arrival}</span>
-                {#if summary.price !== ''}
-                  <span>{m.directions_summary_price({ prix: summary.price })}</span>
+              <div class="figures">
+                <p class="time">{summary.duration}</p>
+                <p class="arrival">
+                  <span>{summary.arrival}</span>
+                  {#if summary.price !== ''}
+                    <span>{m.directions_summary_price({ prix: summary.price })}</span>
+                  {/if}
+                </p>
+                {#if tag !== undefined}
+                  <p class="tag">{tag}</p>
                 {/if}
-                {#if summary.fastest}
-                  <span class="fastest">{m.directions_fastest()}</span>
-                {/if}
-                {#if summary.label !== undefined}
-                  <span class="fastest">{m.directions_summary_label({ nom: proposalWords.labels[summary.label]() })}</span>
-                {/if}
-              </p>
-              {#if shown.mode === 'bike'}
-                <p class="note">{m.directions_bike_note()}</p>
-              {/if}
-              {#if shown.kind === 'routed' && shown.mode === 'bike' && shown.withoutRental !== undefined}
-                <p class="note">{withoutRentalTexts[shown.withoutRental]()}</p>
-              {/if}
-              {#if traffic !== undefined}
-                <p class="note">{traffic}</p>
-              {/if}
+              </div>
               <div class="actions">
                 {#if shown.kind === 'routed' && shown.guidance?.kind === 'missed'}
                   <p class="gone" role="status">{m.directions_departure_gone()}</p>
@@ -227,6 +231,7 @@
                   </button>
                 {:else if shown.kind === 'routed' && shown.guidance !== undefined}
                   <button type="button" class="go" onclick={onGo} {@attach focusedOn(focusings, 'go')}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4 19 20l-7-4-7 4z" /></svg>
                     {m.directions_go()}
                   </button>
                 {/if}
@@ -238,7 +243,7 @@
                     onclick={onStop}
                     {@attach focusedOn(focusings, 'via')}
                   >
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" /></svg>
                     {m.directions_add_stop()}
                   </button>
                 {/if}
@@ -256,7 +261,7 @@
                 <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} onRoute={onDetail} />
               {/await}
             {/if}
-            <RouteDetails {others} {steps} {rental} {onRoute} />
+            <RouteDetails {others} {notes} {steps} {rental} {onRoute} />
           {:else if unrouted !== undefined}
             <div class="summary">
               {#if unrouted === 'none'}
@@ -321,22 +326,39 @@
   .time {
     font-size: 1.375rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: var(--line-height-tight);
   }
 
-  .arrival,
-  .status,
-  .note {
-    font-size: var(--font-size-body);
+  .arrival {
+    font-size: var(--font-size-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .tag {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+    color: var(--open);
+  }
+
+  .status {
+    margin-block: var(--space-3) var(--space-2);
+    font-size: 0.96875rem;
     color: var(--text-muted);
   }
 
   .summary {
     position: relative;
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+    padding-block: 0.625rem 2px;
   }
 
-  .note {
-    margin-block-start: var(--space-1);
+  .figures {
+    display: grid;
+    gap: 1px;
   }
 
   [data-sheet-strip] {
@@ -347,11 +369,6 @@
   .peek-end {
     position: absolute;
     inset-block-start: calc(100% + 4.625rem);
-  }
-
-  .fastest {
-    font-weight: 600;
-    color: var(--open);
   }
 
   .back {
@@ -382,11 +399,11 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
+    justify-self: stretch;
   }
 
   .gone {
     flex-basis: 100%;
-    margin: var(--space-2) 0 0;
     font-weight: 700;
   }
 
@@ -394,42 +411,51 @@
     display: none;
   }
 
+  .go,
+  .add-stop,
+  .retry {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding: 0 0.875rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--radius-s);
+  }
+
   .go {
     flex: 1;
-    min-block-size: 2.75rem;
-    margin-block-start: var(--space-2);
-    font: inherit;
-    font-weight: 700;
+    gap: 0.3125rem;
+    justify-content: center;
     color: rgb(255 255 255);
-    cursor: pointer;
     background: rgb(24 132 61);
-    border: 0;
-    border-radius: var(--radius-full);
   }
 
   .add-stop,
   .retry {
-    display: inline-flex;
     gap: var(--space-1);
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-3);
-    margin-block-start: var(--space-2);
-    font: inherit;
-    font-weight: 600;
     color: var(--accent);
-    cursor: pointer;
-    background: none;
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    background: var(--surface-sunken);
+  }
+
+  .retry {
+    padding: 0 var(--space-4);
+  }
+
+  .go svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: currentcolor;
   }
 
   .add-stop svg {
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
+    inline-size: 1rem;
+    block-size: 1rem;
     fill: none;
     stroke: currentcolor;
-    stroke-width: 2;
+    stroke-width: 2.2;
     stroke-linecap: round;
   }
 </style>

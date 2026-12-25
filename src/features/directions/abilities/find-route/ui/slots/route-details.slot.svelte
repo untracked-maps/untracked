@@ -7,16 +7,17 @@
 
   type Props = {
     readonly others: readonly OtherRow[];
+    readonly notes?: readonly string[];
     readonly steps: readonly StepLine[];
     readonly rental?: RentalView | undefined;
     readonly onRoute: (rank: number) => void;
   };
 
-  const { others, steps, rental, onRoute }: Props = $props();
+  const { others, notes = [], steps, rental, onRoute }: Props = $props();
 </script>
 
 {#if others.length > 0}
-  <h2>{m.directions_other_routes()} <span class="aside">{m.directions_also_on_map()}</span></h2>
+  <h2>{m.directions_other_routes()} <small>{m.directions_also_on_map()}</small></h2>
   <ul class="others">
     {#each others as other (other.rank)}
       <li>
@@ -28,22 +29,22 @@
     {/each}
   </ul>
 {/if}
+{#each [...notes, ...(rental?.notes ?? [])] as note (note)}
+  <p class="note">{note}</p>
+{/each}
 {#if rental !== undefined}
+  <p class="note"><a href={rental.url} target="_blank" rel="noopener noreferrer">{rental.open}</a></p>
   <h2>{m.directions_steps()}</h2>
   <ol class="steps">
     {#each rental.lines as line (line)}
       <li>{line}</li>
     {/each}
   </ol>
-  <p class="rental-open"><a href={rental.url} target="_blank" rel="noopener noreferrer">{rental.open}</a></p>
-  {#each rental.notes as note (note)}
-    <p class="note">{note}</p>
-  {/each}
 {:else if steps.length > 0}
   <h2>{m.directions_steps()}</h2>
   <ol class="steps">
     {#each steps as step, index (index)}
-      <li class={{ 'arrival-step': step.distance === undefined }}>
+      <li class={{ reached: step.distance === undefined }}>
         <span>{step.text}</span>
         {#if step.distance !== undefined}
           <span class="distance">{step.distance}</span>
@@ -55,14 +56,14 @@
 
 <style>
   h2 {
-    margin: var(--space-4) 0 var(--space-2);
-    font-size: var(--font-size-body);
+    margin: var(--space-4) 0 0.375rem;
+    font-size: var(--font-size-meta);
     font-weight: 700;
+    color: var(--text-muted);
   }
 
-  .aside {
-    font-weight: 400;
-    color: var(--text-muted);
+  small {
+    font-weight: 500;
   }
 
   ul,
@@ -72,20 +73,44 @@
     list-style: none;
   }
 
-  .others button {
+  .others {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+
+  .steps li {
     display: flex;
     gap: var(--space-3);
-    align-items: baseline;
+    justify-content: space-between;
+    padding-block: var(--space-3);
+    font-size: 0.96875rem;
+    line-height: 1.35;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .others li + li {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .others button {
+    display: grid;
+    gap: 2px;
     inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding: var(--space-2) 0;
+    padding: 0.5625rem var(--gutter);
     font: inherit;
+    font-variant-numeric: tabular-nums;
     color: var(--text);
     text-align: start;
     cursor: pointer;
     background: none;
     border: 0;
-    border-block-end: 1px solid var(--line);
+  }
+
+  .others button:active {
+    background: var(--surface-sunken);
+  }
+
+  .others button:focus-visible {
+    outline-offset: -3px;
   }
 
   .other-time {
@@ -93,38 +118,33 @@
   }
 
   .compared,
-  .distance,
   .note {
+    font-size: var(--font-size-small);
     color: var(--text-muted);
   }
 
-  p {
-    margin: var(--space-3) 0 0;
-  }
-
   .note {
-    font-size: var(--font-size-body);
+    margin: 0.375rem 0 0;
+    line-height: 1.4;
   }
 
-  .rental-open a {
-    font-weight: 700;
+  .note a {
+    font-weight: 600;
     color: var(--accent);
   }
 
-  .steps li {
-    display: flex;
-    gap: var(--space-3);
-    justify-content: space-between;
-    padding: var(--space-2) 0;
-    font-size: 0.96875rem;
-    border-block-end: 1px solid var(--line);
+  .steps li:last-child {
+    border-block-end: 0;
   }
 
-  .steps .distance {
+  .distance {
     flex: none;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
   }
 
-  .arrival-step {
-    font-weight: 700;
+  .steps .reached {
+    font-weight: 600;
   }
 </style>
