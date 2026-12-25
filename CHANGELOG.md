@@ -1,3 +1,9 @@
+## [1.108.33](https://github.com/untracked-maps/untracked/compare/v1.108.32...v1.108.33) (2026-12-25)
+
+### Bug Fixes
+
+* keep the place, the legend and the buttons in sight on every screen ([#678](https://github.com/untracked-maps/untracked/issues/678)) ([3d6a2c7](https://github.com/untracked-maps/untracked/commit/3d6a2c709f533ede267c10b54878225dd1dca678)), closes [#662](https://github.com/untracked-maps/untracked/issues/662) [#663](https://github.com/untracked-maps/untracked/issues/663) [#664](https://github.com/untracked-maps/untracked/issues/664) [#666](https://github.com/untracked-maps/untracked/issues/666)
+
 ## [1.108.32](https://github.com/untracked-maps/untracked/compare/v1.108.31...v1.108.32) (2026-12-25)
 
 ### Bug Fixes
