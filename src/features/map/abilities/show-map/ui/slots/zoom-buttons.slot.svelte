@@ -29,7 +29,7 @@
     box-shadow: var(--shadow-float);
   }
 
-  @media not ((hover: hover) and (pointer: fine)) {
+  @media not ((hover: hover) and (pointer: fine)), (height < 21rem), (height < 26.5rem) and (width < 560px) {
     div {
       display: none;
     }

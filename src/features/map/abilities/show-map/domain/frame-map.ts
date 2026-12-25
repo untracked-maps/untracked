@@ -1,4 +1,4 @@
-import { EMPTY, map, merge, type Observable, switchMap } from 'rxjs';
+import { EMPTY, map, merge, type Observable, startWith, switchMap } from 'rxjs';
 import {
   DISTRICT_MARGINS,
   type MapMeasures,
@@ -27,6 +27,7 @@ type Fitted = 'places' | 'route' | 'outline';
 type Framed =
   | { readonly kind: 'place'; readonly at: Coordinates }
   | { readonly kind: 'exit'; readonly at: Coordinates }
+  | { readonly kind: 'spot'; readonly at: Coordinates }
   | ({ readonly kind: 'view' } & FramedView)
   | { readonly kind: 'district'; readonly at: Coordinates }
   | { [Kind in Fitted]: { readonly kind: Kind; readonly at: readonly [Coordinates, ...Coordinates[]] } }[Fitted];
@@ -38,6 +39,7 @@ type FramingInputs = {
   readonly routesShown?: Observable<readonly [Coordinates, ...Coordinates[]]>;
   readonly viewsOpened?: Observable<FramedView>;
   readonly exitsTouched?: Observable<Coordinates>;
+  readonly spotsTouched?: Observable<Coordinates>;
 };
 
 type Bounds = {
@@ -67,6 +69,7 @@ type CameraMove =
 
 type FrameMapPorts = {
   readonly measure: () => Observable<MapMeasures>;
+  readonly turns?: () => Observable<unknown>;
 };
 
 const PLACE_ZOOM = 16.5;
@@ -122,6 +125,9 @@ const zoomOf = (framed: Framed, measures: MapMeasures): number => {
   if (framed.kind === 'district') {
     return DISTRICT_ZOOM;
   }
+  if (framed.kind === 'spot') {
+    return measures.zoom;
+  }
   return Math.max(measures.zoom, framed.kind === 'exit' ? EXIT_ZOOM : PLACE_ZOOM);
 };
 
@@ -149,23 +155,38 @@ const moveOf = (framed: Framed, measures: MapMeasures): CameraMove => {
 const districtFramed = ({ at, outline: [first, ...others] }: FramedDistrict): Framed =>
   first === undefined ? { kind: 'district', at } : { kind: 'outline', at: [first, ...others] };
 
+const framingsOf = ({ kind }: Framed, turns: Observable<unknown>): Observable<unknown> =>
+  kind === 'spot' ? turns : turns.pipe(startWith(undefined));
+
+const framedIn = ({
+  placesOpened,
+  districtsOpened,
+  placesListed,
+  routesShown = EMPTY,
+  viewsOpened = EMPTY,
+  exitsTouched = EMPTY,
+  spotsTouched = EMPTY
+}: FramingInputs): Observable<Framed> =>
+  merge(
+    viewsOpened.pipe(map((view): Framed => ({ kind: 'view', ...view }))),
+    placesOpened.pipe(map((at): Framed => ({ kind: 'place', at }))),
+    exitsTouched.pipe(map((at): Framed => ({ kind: 'exit', at }))),
+    spotsTouched.pipe(map((at): Framed => ({ kind: 'spot', at }))),
+    districtsOpened.pipe(map(districtFramed)),
+    placesListed.pipe(map((at): Framed => ({ kind: 'places', at }))),
+    routesShown.pipe(map((at): Framed => ({ kind: 'route', at })))
+  );
+
 const frameMap =
-  ({ measure }: FrameMapPorts) =>
-  ({
-    placesOpened,
-    districtsOpened,
-    placesListed,
-    routesShown = EMPTY,
-    viewsOpened = EMPTY,
-    exitsTouched = EMPTY
-  }: FramingInputs): Observable<CameraMove> =>
-    merge(
-      viewsOpened.pipe(map((view): Framed => ({ kind: 'view', ...view }))),
-      placesOpened.pipe(map((at): Framed => ({ kind: 'place', at }))),
-      exitsTouched.pipe(map((at): Framed => ({ kind: 'exit', at }))),
-      districtsOpened.pipe(map(districtFramed)),
-      placesListed.pipe(map((at): Framed => ({ kind: 'places', at }))),
-      routesShown.pipe(map((at): Framed => ({ kind: 'route', at })))
-    ).pipe(switchMap((framed) => measure().pipe(map((measures) => moveOf(framed, measures)))));
+  ({ measure, turns = (): Observable<unknown> => EMPTY }: FrameMapPorts) =>
+  (inputs: FramingInputs): Observable<CameraMove> =>
+    framedIn(inputs).pipe(
+      switchMap((framed) =>
+        framingsOf(framed, turns()).pipe(
+          switchMap(measure),
+          map((measures) => moveOf(framed, measures))
+        )
+      )
+    );
 
 export { type CameraMove, type FramedView, type FramingInputs, frameMap };

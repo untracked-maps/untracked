@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
+  import MapControls from '../components/map-controls.svelte';
   import NoticePlace from '../components/notice-place.svelte';
 
   type Props = {
@@ -91,7 +92,7 @@
     </div>
     {@render credits()}
   </div>
-  <div class="controls" data-sheet-stack>
+  <MapControls>
     {@render compass()}
     <div class="install">
       {@render install()}
@@ -99,7 +100,7 @@
     {@render layersMenu()}
     {@render zoom()}
     {@render locate()}
-  </div>
+  </MapControls>
 </div>
 
 <style>
@@ -190,13 +191,6 @@
     translate: 0 calc(var(--lift) * 1px);
   }
 
-  .controls {
-    display: grid;
-    grid-area: controls;
-    gap: var(--space-3);
-    justify-items: end;
-  }
-
   .suggestion {
     justify-self: stretch;
   }
@@ -242,7 +236,7 @@
     }
   }
 
-  @media (width >= 700px) {
+  @media (width >= 760px) {
     .legend {
       position: absolute;
       inset: auto calc(var(--control-size) + var(--space-3)) calc(-1 * (var(--control-size) + var(--space-3))) auto;
@@ -261,7 +255,7 @@
     }
   }
 
-  @media (width <= 699px) and (height < 37.5rem) {
+  @media (width <= 759px) and (height < 37.5rem) {
     .top:has(:global([data-notice-shown])) ~ .afloat .legend {
       display: none;
     }
@@ -273,13 +267,16 @@
     }
   }
 
-  @media (height < 27rem) {
-    .controls > :global(button:first-child) {
-      grid-area: 1 / 1;
+  @media (hover: hover) and (pointer: fine) and (height < 26.5rem) and (width < 425px) {
+    .afloat {
+      grid-template: "welcome" minmax(0, 1fr) "controls" auto "credit" auto / minmax(0, 1fr);
+      gap: 0;
+      margin-block-start: calc(-1 * var(--space-3));
     }
 
-    .controls > :global(button:first-child ~ *) {
-      grid-column: 2;
+    .credit {
+      gap: 0;
+      margin-inline-end: calc(var(--control-size) + var(--space-3));
     }
   }
 </style>

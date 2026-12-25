@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { distinctUntilChanged, filter, map, merge, type Observable, Subject } from 'rxjs';
+  import { distinctUntilChanged, filter, map, merge, type Observable, of, Subject } from 'rxjs';
   import { innerHeight } from 'svelte/reactivity/window';
   import { m } from '#i18n/messages';
   import { type Closable, closedWhenAsked, followed, NEVER_ASKED, toggleTold } from '#libraries/design/closable';
@@ -14,11 +14,12 @@
   type Props = {
     readonly view: Observable<StreetView>;
     readonly sheetHeight: Observable<number>;
+    readonly covered?: Observable<boolean>;
     readonly source: (path: string) => string;
     readonly closable?: Closable;
   };
 
-  const { view, sheetHeight, source, closable = NEVER_ASKED }: Props = $props();
+  const { view, sheetHeight, covered = of(false), source, closable = NEVER_ASKED }: Props = $props();
 
   const uid = $props.id();
 
@@ -73,7 +74,7 @@
 </script>
 
 {#if $view.status === 'shown'}
-  {#if thumbShown($sheetHeight, Number(innerHeight.current))}
+  {#if !$covered && thumbShown($sheetHeight, Number(innerHeight.current))}
     <button
       type="button"
       class="thumb"
