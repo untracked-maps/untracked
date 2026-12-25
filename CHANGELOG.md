@@ -1,3 +1,9 @@
+## [1.108.28](https://github.com/untracked-maps/untracked/compare/v1.108.27...v1.108.28) (2026-12-25)
+
+### Bug Fixes
+
+* apply the shared rules of touch, motion, focus and titles ([#658](https://github.com/untracked-maps/untracked/issues/658)) ([f596b16](https://github.com/untracked-maps/untracked/commit/f596b168b29e8078c2b00bf4c0e447ef1380a4b7)), closes [#600](https://github.com/untracked-maps/untracked/issues/600) [#608](https://github.com/untracked-maps/untracked/issues/608) [#610](https://github.com/untracked-maps/untracked/issues/610) [#593](https://github.com/untracked-maps/untracked/issues/593) [#607](https://github.com/untracked-maps/untracked/issues/607) [#611](https://github.com/untracked-maps/untracked/issues/611) [#612](https://github.com/untracked-maps/untracked/issues/612) [#458](https://github.com/untracked-maps/untracked/issues/458) [#613](https://github.com/untracked-maps/untracked/issues/613) [#648](https://github.com/untracked-maps/untracked/issues/648)
+
 ## [1.108.27](https://github.com/untracked-maps/untracked/compare/v1.108.26...v1.108.27) (2026-12-25)
 
 ### Bug Fixes
