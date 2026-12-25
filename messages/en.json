@@ -910,6 +910,7 @@
   "place_sheet_hours_at_hour": "{heure}:00",
   "place_sheet_hours_at_minute": "{heure}:{minute}",
   "place_sheet_hours_closed": "Closed",
+  "place_sheet_hours_correct": "Correct the opening hours",
   "place_sheet_hours_friday": "Friday",
   "place_sheet_hours_monday": "Monday",
   "place_sheet_hours_not_known_yet": "Not known yet.",

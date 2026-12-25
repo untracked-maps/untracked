@@ -9,10 +9,10 @@
 
   type Props = {
     readonly hours: Observable<HoursView>;
-    readonly add?: Snippet | undefined;
+    readonly edit?: Snippet<[known: boolean]> | undefined;
   };
 
-  const { hours, add }: Props = $props();
+  const { hours, edit }: Props = $props();
 
   const uid = $props.id();
 </script>
@@ -31,9 +31,10 @@
           {/each}
         </tbody>
       </table>
+      {@render edit?.(true)}
     {:else}
-      <p>{notKnownOf(add !== undefined)}</p>
-      {@render add?.()}
+      <p>{notKnownOf(edit !== undefined)}</p>
+      {@render edit?.(false)}
     {/if}
   </section>
 {/if}
@@ -66,7 +67,7 @@
 
   p {
     margin: 0;
-    font-size: 0.9375rem;
-    color: var(--text);
+    font-size: 0.875rem;
+    color: var(--text-muted);
   }
 </style>

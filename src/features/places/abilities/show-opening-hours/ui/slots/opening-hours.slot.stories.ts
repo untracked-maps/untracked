@@ -81,10 +81,12 @@ export const SayTheyAreNotKnownYet: Story = {
   }
 };
 
-const add = createRawSnippet(() => ({ render: () => '<button type="button">Add the opening hours</button>' }));
+const edit = createRawSnippet((known: () => boolean) => ({
+  render: (): string => `<button type="button">${known() ? 'Correct' : 'Add'} the opening hours</button>`
+}));
 
 export const AskForThemWhenTheyCanBeAdded: Story = {
-  args: { hours: of({ status: 'unknown' }), add },
+  args: { hours: of({ status: 'unknown' }), edit },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'Opening hours' })).toHaveTextContent(
       'Not known yet. Do you know them? Add them.'
@@ -93,9 +95,22 @@ export const AskForThemWhenTheyCanBeAdded: Story = {
 };
 
 export const OfferToAddThem: Story = {
-  args: { hours: of({ status: 'unknown' }), add },
+  args: { hours: of({ status: 'unknown' }), edit },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Add the opening hours' })).toBeVisible();
+  }
+};
+
+export const OfferToCorrectThemOnceKnown: Story = {
+  args: { edit },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Correct the opening hours' })).toBeVisible();
+  }
+};
+
+export const OfferNoCorrectionWhenTheyCannotBeEdited: Story = {
+  play: ({ canvas }) => {
+    expect(canvas.queryByRole('button')).toBeNull();
   }
 };
 
