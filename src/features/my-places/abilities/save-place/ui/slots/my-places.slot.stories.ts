@@ -102,6 +102,18 @@ export const IsTitledMyPlaces: Story = {
   }
 };
 
+const middleOf = (element: Element | null | undefined): number => {
+  const { top = Number.NaN, height = Number.NaN } = element?.getBoundingClientRect() ?? {};
+  return Math.round(top + height / 2);
+};
+
+export const CentresTheNameOfListWithoutDateOnItsDot: Story = {
+  play: async () => {
+    const [row] = await rows();
+    expect(middleOf(row?.querySelector('.name'))).toBe(middleOf(row?.querySelector('.dot')));
+  }
+};
+
 export const NamesEachListWithItsCount: Story = {
   play: async () => {
     await expect((await rows())[0]).toHaveTextContent('Favourites 0 places');
