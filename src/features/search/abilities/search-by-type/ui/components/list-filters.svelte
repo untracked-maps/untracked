@@ -39,7 +39,7 @@
 
   const isNow = $derived(filters.when?.kind === 'now');
 
-  const isLater = $derived(filters.when?.kind === 'at');
+  const isLater = $derived(filters.when !== undefined && !isNow);
 
   const menuOf = (): HTMLElement | null => document.querySelector(`#${CSS.escape(menuId)}`);
 

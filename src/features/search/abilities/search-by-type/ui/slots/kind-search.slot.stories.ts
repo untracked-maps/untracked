@@ -806,6 +806,13 @@ export const MomentsKeepTheWholeDayOnTheDayChosen: Story = {
   }
 };
 
+export const FiltersShowTheWholeDayChosenAsActive: Story = {
+  args: { search: of(OPEN_TODAY), clock: MONDAY_MORNING },
+  play: async () => {
+    await expect(within(await filtersRow()).getByRole('button', { name: 'Today' })).toHaveClass('on');
+  }
+};
+
 const menuClosings = new Subject<void>();
 
 export const MomentsCloseWhenAskedTo: Story = {
