@@ -65,7 +65,9 @@
   {@render placeSheet()}
   {@render spotSheet()}
   {@render districtSheet()}
-  {@render languageSuggestion()}
+  <div class="suggestion">
+    {@render languageSuggestion()}
+  </div>
 </div>
 
 {@render map()}
@@ -193,6 +195,11 @@
     justify-items: end;
   }
 
+  .suggestion {
+    justify-self: stretch;
+  }
+
+  .suggestion:empty,
   .legend:empty,
   .install:empty,
   .afloat:has(:global([data-offers-install])) .install {
@@ -211,6 +218,11 @@
     .kinds {
       grid-area: 1 / 2;
       margin-block-start: var(--space-1);
+    }
+
+    .top:has(:global([data-sheet-open])) .suggestion {
+      grid-column: 2;
+      margin-inline-start: var(--space-1);
     }
 
     .afloat {

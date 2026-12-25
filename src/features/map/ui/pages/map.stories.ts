@@ -168,6 +168,20 @@ export const WritesTheNoticesBesideTheBarOfTheGuidanceOnPhoneOnItsSide: Story = 
   }
 };
 
+export const ProposesTheOtherLanguageBesideTheSheetOnLargeScreen: Story = {
+  args: {
+    placeSheet: createRawSnippet(() => ({ render: (): string => '<p data-slot="placeSheet" data-sheet-open>Place</p>' }))
+  },
+  globals: { viewport: { value: 'desktop' } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() =>
+      expect(boxAround(canvasElement, 'languageSuggestion')?.left).toBeGreaterThan(
+        canvasElement.querySelector('[data-sheet-open]')?.getBoundingClientRect().right ?? 0
+      )
+    );
+  }
+};
+
 export const NamesItsTabAfterItself: Story = {
   play: async () => {
     await waitFor(() => expect(document.title).toBe('Untracked Maps'));
