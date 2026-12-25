@@ -20,6 +20,11 @@
   --open: light-dark(rgb(22 126 58), rgb(76 196 107));
   --closed: light-dark(rgb(197 34 31), rgb(255 107 97));
   --disrupted: light-dark(rgb(178 89 0), rgb(255 166 77));
+  --warning: light-dark(rgb(154 77 0), rgb(255 173 92));
+  --warning-soft: light-dark(rgb(255 243 227), rgb(58 43 23));
+  --closed-soft: light-dark(rgb(253 236 234), rgb(61 29 27));
+  --warning-mark: rgb(217 112 0);
+  --closed-mark: rgb(197 34 31);
   --exit: rgb(46 139 87);
   --destination: light-dark(rgb(217 58 47), rgb(255 107 97));
   --rail: light-dark(rgb(201 204 209), rgb(74 79 87));
