@@ -13,11 +13,11 @@ describe('the words of a route', () => {
   });
 
   it('say how much longer a route takes', () => {
-    expect(routeWords.more(3)).toBe(`3${NO_BREAK}min longer`);
+    expect(routeWords.more('3 min')).toBe(`3${NO_BREAK}min longer`);
   });
 
   it('say how much shorter a route takes', () => {
-    expect(routeWords.fewer(3)).toBe(`3${NO_BREAK}min shorter`);
+    expect(routeWords.fewer('3 min')).toBe(`3${NO_BREAK}min shorter`);
   });
 
   it('say how much farther a route of the same time goes', () => {
@@ -29,11 +29,15 @@ describe('the words of a route', () => {
   });
 
   it('write a longer route on the map', () => {
-    expect(routeWords.bubbleMore(3)).toBe(`+3${NO_BREAK}min`);
+    expect(routeWords.bubbleMore('3 min')).toBe(`+3${NO_BREAK}min`);
+  });
+
+  it('keep a long difference on one line', () => {
+    expect(routeWords.more('1 h 07')).toBe(`1${NO_BREAK}h${NO_BREAK}07 longer`);
   });
 
   it('write a shorter route on the map', () => {
-    expect(routeWords.bubbleLess(3)).toBe(`−3${NO_BREAK}min`);
+    expect(routeWords.bubbleLess('3 min')).toBe(`−3${NO_BREAK}min`);
   });
 
   it('write a route of the same time on the map', () => {

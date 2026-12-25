@@ -3,17 +3,19 @@ import type { RentalWords } from './rental-steps.presenter';
 import type { ChoiceWords } from './route-choice.presenter';
 import type { TrafficWords } from './traffic.presenter';
 
+const unbroken = (duration: string): string => duration.replaceAll(' ', '\u00a0');
+
 const routeWords: ChoiceWords = {
   minutes: (minutes) => m.directions_minutes({ minutes }),
   hours: (hours, minutes) => m.directions_hours({ heures: hours, minutes }),
   arrival: (time, distance) => m.directions_arrival({ time, distance }),
   departure: (time, distance) => m.directions_departure({ time, distance }),
-  more: (minutes) => m.directions_more_minutes({ minutes }),
-  fewer: (minutes) => m.directions_fewer_minutes({ minutes }),
+  more: (duration) => m.directions_more_time({ temps: unbroken(duration) }),
+  fewer: (duration) => m.directions_fewer_time({ temps: unbroken(duration) }),
   sameTimeLonger: (distance) => m.directions_same_time_longer({ distance }),
   sameTime: () => m.directions_same_time(),
-  bubbleMore: (minutes) => m.directions_bubble_more({ minutes }),
-  bubbleLess: (minutes) => m.directions_bubble_less({ minutes }),
+  bubbleMore: (duration) => m.directions_bubble_more({ temps: unbroken(duration) }),
+  bubbleLess: (duration) => m.directions_bubble_less({ temps: unbroken(duration) }),
   bubbleSame: () => m.directions_bubble_same(),
   choose: (temps, rapport) => m.directions_choose_route({ temps, rapport }),
   turns: {

@@ -7,8 +7,8 @@ import { bubblesOf } from './route-bubbles.presenter';
 import type { ChoiceWords } from './route-choice.presenter';
 
 const WORDS: ChoiceWords = {
-  bubbleMore: (minutes) => `+${minutes} min`,
-  bubbleLess: (minutes) => `−${minutes} min`,
+  bubbleMore: (duration) => `+${duration}`,
+  bubbleLess: (duration) => `−${duration}`,
   bubbleSame: () => 'Même durée',
   choose: (duration, compared) => `${duration}, ${compared}`,
   position: () => 'Votre position',
@@ -18,8 +18,8 @@ const WORDS: ChoiceWords = {
   turns: { depart: () => 'Partez', left: () => 'Gauche', right: () => 'Droite' },
   sameTime: () => 'Autre itinéraire',
   sameTimeLonger: (distance) => `${distance} de plus`,
-  fewer: (minutes) => `${minutes} min de moins`,
-  more: (minutes) => `${minutes} min de plus`,
+  fewer: (duration) => `${duration} de moins`,
+  more: (duration) => `${duration} de plus`,
   arrival: (time, distance) => `${time} ${distance}`,
   departure: (time, distance) => `${time} ${distance}`,
   hours: (hours, minutes) => `${hours} h ${minutes}`,
@@ -141,6 +141,26 @@ describe('the bubbles of the routes', () => {
 
   it('are absent without a route', () => {
     expect(bubblesOf({ kind: 'closed' }, WORDS, 'fr')).toEqual([]);
+  });
+});
+
+describe('the bubbles of the routes much longer or shorter', () => {
+  it('tell a long difference in hours and minutes', () => {
+    expect(
+      bubblesOf(routed(STAIRS, [[AROUND, { kind: 'slower', minutes: 67 }]]), WORDS, 'fr').map(({ text, label }) => [
+        text,
+        label
+      ])[1]
+    ).toEqual(['+1 h 07', '21 min, 1 h 07 de plus']);
+  });
+
+  it('tell a long gain in hours and minutes', () => {
+    expect(
+      bubblesOf(routed(STAIRS, [[MIRROR, { kind: 'faster', minutes: 67 }]]), WORDS, 'fr').map(({ text, label }) => [
+        text,
+        label
+      ])[1]
+    ).toEqual(['−1 h 07', '18 min, 1 h 07 de moins']);
   });
 });
 
