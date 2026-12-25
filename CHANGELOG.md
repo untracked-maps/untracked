@@ -1,3 +1,9 @@
+## [1.108.30](https://github.com/untracked-maps/untracked/compare/v1.108.29...v1.108.30) (2026-12-25)
+
+### Bug Fixes
+
+* count the places Enter finds in the zone typed ([#675](https://github.com/untracked-maps/untracked/issues/675)) ([d100c6e](https://github.com/untracked-maps/untracked/commit/d100c6ea95cdc90cf05b93a99f600730a00fa4b5)), closes [#525](https://github.com/untracked-maps/untracked/issues/525)
+
 ## [1.108.29](https://github.com/untracked-maps/untracked/compare/v1.108.28...v1.108.29) (2026-12-25)
 
 ### Bug Fixes
