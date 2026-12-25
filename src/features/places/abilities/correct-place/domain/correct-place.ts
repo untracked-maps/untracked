@@ -150,6 +150,7 @@ export {
   correctPlace,
   countOf,
   HOURS_TAG,
+  isRecent,
   type KeptCorrection,
   linesOf,
   type Place,

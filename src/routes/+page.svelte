@@ -1925,7 +1925,7 @@
 
   const openStreetMapService = (
     fakeOpenStreetMap: typeof import('#features/places/abilities/correct-place/implementation/browser/fake-openstreetmap').fakeOpenStreetMap
-  ): ReturnType<typeof fakeOpenStreetMap> => fakeOpenStreetMap({ local, session, conflictsAt: FAKE_CONFLICTS });
+  ): ReturnType<typeof fakeOpenStreetMap> => fakeOpenStreetMap({ local, session, conflictsAt: FAKE_CONFLICTS, now });
 
   const resumeCorrection = (draft: Resume | undefined): void => {
     const url = new URL(location.href);

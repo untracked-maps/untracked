@@ -32,7 +32,7 @@ const CORRECTION: Correction = {
 };
 
 const serviceOf = (local: Kept = storageOf(), session: Kept = storageOf()): ReturnType<typeof fakeOpenStreetMap> =>
-  fakeOpenStreetMap({ local, session, conflictsAt: ['busy'] });
+  fakeOpenStreetMap({ local, session, conflictsAt: ['busy'], now: () => Date.parse('2026-12-20T12:00:00Z') });
 
 const keptFrom = (text: string): Promise<Correction | undefined> =>
   firstValueFrom(serviceOf(storageOf({ 'untracked-corrections': text })).keptCorrection('cafe'));

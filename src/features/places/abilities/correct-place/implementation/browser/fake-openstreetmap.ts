@@ -1,5 +1,6 @@
 import { defer, type Observable, of } from 'rxjs';
-import type { Account, Correction, CorrectPlacePorts, Sent } from '../../domain/correct-place';
+import { keepIfPossible } from '#libraries/keep-if-possible/keep-if-possible';
+import { type Account, type Correction, type CorrectPlacePorts, isRecent, type Sent } from '../../domain/correct-place';
 import {
   ACCESSES,
   checkedAddress,
@@ -28,6 +29,7 @@ type FakeOpenStreetMapPorts = {
   readonly local: DeviceStorage;
   readonly session: DeviceStorage;
   readonly conflictsAt: readonly string[];
+  readonly now: () => number;
 };
 
 type Fields = Readonly<Partial<Record<string, unknown>>>;
@@ -84,6 +86,25 @@ const correctionOf = (value: unknown): Correction | undefined => {
     : undefined;
 };
 
+type Corrections = Readonly<Partial<Record<string, Correction>>>;
+
+const recentCorrections = (stored: Fields, now: Date): Corrections =>
+  Object.fromEntries(
+    Object.entries(stored).flatMap(([id, value]) => {
+      const correction = correctionOf(value);
+      return correction !== undefined && isRecent(correction, now) ? [[id, correction]] : [];
+    })
+  );
+
+const correctionsOn = (local: DeviceStorage, now: Date): Corrections => {
+  const stored = fieldsOf(parsed(local.getItem(CORRECTIONS_KEY)));
+  const recent = recentCorrections(stored, now);
+  if (Object.keys(recent).length < Object.keys(stored).length) {
+    keepIfPossible(local, CORRECTIONS_KEY, JSON.stringify(recent));
+  }
+  return recent;
+};
+
 const accountOf = (value: unknown): Account | undefined => {
   const displayName = textOf(fieldsOf(value)['displayName']);
   return displayName === undefined ? undefined : { displayName };
@@ -95,8 +116,8 @@ const draftOf = (value: unknown): Draft | undefined => {
   return id === undefined ? undefined : { place: id, changes: linesOf(changes) };
 };
 
-const fakeOpenStreetMap = ({ local, session, conflictsAt }: FakeOpenStreetMapPorts): FakeOpenStreetMap => {
-  const corrections = (): Fields => fieldsOf(parsed(local.getItem(CORRECTIONS_KEY)));
+const fakeOpenStreetMap = ({ local, session, conflictsAt, now }: FakeOpenStreetMapPorts): FakeOpenStreetMap => {
+  const corrections = (): Corrections => correctionsOn(local, new Date(now()));
   return {
     sendCorrection: (id, correction): Observable<Sent> =>
       defer(() => {
@@ -106,7 +127,7 @@ const fakeOpenStreetMap = ({ local, session, conflictsAt }: FakeOpenStreetMapPor
         local.setItem(CORRECTIONS_KEY, JSON.stringify({ ...corrections(), [id]: correction }));
         return of<Sent>('sent');
       }),
-    keptCorrection: (id) => defer(() => of(correctionOf(corrections()[id]))),
+    keptCorrection: (id) => defer(() => of(corrections()[id])),
     account: () => defer(() => of(accountOf(parsed(local.getItem(ACCOUNT_KEY))))),
     signIn: (account) => local.setItem(ACCOUNT_KEY, JSON.stringify(account)),
     signOut: () => local.removeItem(ACCOUNT_KEY),
