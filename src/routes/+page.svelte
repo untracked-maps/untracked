@@ -1890,7 +1890,7 @@
   const glanced: Observable<Glance> = $derived(
     browser
       ? glanceAtPlace({
-          opened: data.places.sheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
+          opened: correctedSheet.pipe(map(openedPlaceOf), map(glancedPlaceOf)),
           position,
           hoursShown: correctedHours.pipe(map(hoursShownIn)),
           time: clock(now),
