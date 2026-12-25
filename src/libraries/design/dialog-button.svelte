@@ -5,6 +5,7 @@
   import CloseButton from './close-button.svelte';
   import { backdropShare, releasedAt, type SwipeEvent, swipeClosed, swipeOf, swipeOffset } from './dialog-swipe';
   import IconButton from './icon-button.svelte';
+  import { secondTouchDropped } from './second-touch';
   import './tokens.css';
 
   type Props = {
@@ -121,6 +122,7 @@
   {@attach closedWhenAsked(closable.closings, closed)}
   {@attach followed(openings, shown)}
   {@attach toldIfOpen}
+  {@attach secondTouchDropped(globalThis)}
   {@attach closedWhenAsked(swipeClosed(swipe, closingDelay), closed)}
 >
   <div class="handle" data-dialog-handle aria-hidden="true"></div>
