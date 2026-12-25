@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
-import { expect, userEvent } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { createRawSnippet } from 'svelte';
 import Tabs from './tabs.svelte';
 
@@ -108,5 +108,39 @@ export const AddsTheHintOfTheTabToItsName: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('tab', { name: 'Transit no useful transit' })).toBeVisible();
+  }
+};
+
+const drawnTabs: Story['args'] = {
+  tabs: [
+    { value: 'walk', label: 'On foot', detail: '1 h 05' },
+    { value: 'bike', label: 'Bike', detail: '9 min' },
+    { value: 'transit', label: 'Public lines', detail: '25 min' },
+    { value: 'car', label: 'Voyage', detail: '11 min' }
+  ],
+  pictogram: createRawSnippet(() => ({
+    render: (): string => '<svg viewBox="0 0 24 24" style="inline-size: 19px; block-size: 19px; flex: none"></svg>'
+  }))
+};
+
+const widthsOf = (canvasElement: HTMLElement, selector: string): readonly number[] =>
+  [...canvasElement.querySelectorAll(selector)].map((element) => element.getBoundingClientRect().width);
+
+export const DrawsThePictogramsOnPhones: Story = {
+  args: drawnTabs,
+  play: async ({ canvasElement }) => {
+    canvasElement.style.setProperty('inline-size', '18rem');
+    await waitFor(() => expect(widthsOf(canvasElement, '[role="tab"] svg')).toEqual([19, 19, 19, 19]));
+  }
+};
+
+export const KeepsEachNameInItsTab: Story = {
+  args: drawnTabs,
+  play: async ({ canvasElement }) => {
+    canvasElement.style.setProperty('inline-size', '18rem');
+    await waitFor(() => {
+      const tabs = widthsOf(canvasElement, 'button');
+      expect(widthsOf(canvasElement, '.label').filter((width, index) => width > (tabs[index] ?? 0))).toEqual([]);
+    });
   }
 };

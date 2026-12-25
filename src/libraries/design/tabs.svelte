@@ -64,9 +64,8 @@
 <style>
   .tabs {
     display: grid;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(min-content, 1fr);
     grid-auto-flow: column;
-    container-type: inline-size;
     border-block-end: 1px solid var(--line);
   }
 
@@ -74,10 +73,11 @@
     display: grid;
     place-items: center;
     min-block-size: 2.625rem;
-    padding: var(--space-1) 0;
+    padding: var(--space-1) 0.125rem;
     font: inherit;
     font-size: var(--font-size-small);
     color: var(--text-muted);
+    white-space: nowrap;
     cursor: pointer;
     background: none;
     border: 0;
@@ -105,15 +105,9 @@
 
   .label {
     display: inline-flex;
-    gap: var(--space-1);
+    gap: 0.125rem;
     align-items: center;
     font-weight: var(--font-weight-strong);
-  }
-
-  @container (inline-size < 23rem) {
-    .label :global(svg) {
-      display: none;
-    }
   }
 
   .panel {
