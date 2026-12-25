@@ -50,8 +50,8 @@ const VIEWS: Readonly<Record<string, StationView>> = {
   n: { status: 'none' },
   a: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'asked' } },
   u: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'unavailable' } },
-  k: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'known', lines: [line(5)] } },
-  f: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'known', lines: [line(4)] } }
+  k: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'known', lines: [line(5)], served: [line(5)] } },
+  f: { status: 'open', id: 'nord', exits: EXITS, departures: { status: 'known', lines: [line(4)], served: [line(4)] } }
 };
 
 const TIMES: Readonly<Record<string, number>> = {

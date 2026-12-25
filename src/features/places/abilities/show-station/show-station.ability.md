@@ -81,6 +81,28 @@
 - When the visitor opens the station "nord"
 - Then 12 lines of departures are shown
 
+### Scenario: A line left out of the departures shown is still among the lines served
+
+- Given these departures
+  | line | destination | at       |
+  | ---- | ----------- | -------- |
+  | m4   | 1           | 10:01:00 |
+  | m4   | 2           | 10:02:00 |
+  | m4   | 3           | 10:03:00 |
+  | m4   | 4           | 10:04:00 |
+  | m4   | 5           | 10:05:00 |
+  | m4   | 6           | 10:06:00 |
+  | m4   | 7           | 10:07:00 |
+  | m4   | 8           | 10:08:00 |
+  | m4   | 9           | 10:09:00 |
+  | m4   | 10          | 10:10:00 |
+  | m4   | 11          | 10:11:00 |
+  | m4   | 12          | 10:12:00 |
+  | rb   | Massy       | 10:01:00 |
+- When the visitor opens the station "nord"
+- Then 12 lines of departures are shown
+- And the lines served are "4, B"
+
 ### Scenario: A cancelled departure is left out
 
 - Given these departures

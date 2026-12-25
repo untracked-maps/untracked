@@ -11,7 +11,7 @@ import {
   startWith,
   switchMap
 } from 'rxjs';
-import { type Departure, type Line, type LineDepartures, nextDepartures } from './next-departures';
+import { type Departure, type Line, type LineDepartures, nextDepartures, type ServedLine } from './next-departures';
 import { type Exit, type StationExit, stationExits } from './station-exits';
 
 type Station = {
@@ -38,7 +38,7 @@ type ShowStationInputs = {
 type StationDepartures =
   | { readonly status: 'asked' }
   | { readonly status: 'unavailable' }
-  | { readonly status: 'known'; readonly lines: readonly LineDepartures[] };
+  | { readonly status: 'known'; readonly lines: readonly LineDepartures[]; readonly served: readonly ServedLine[] };
 
 type StationView =
   | { readonly status: 'none' }
@@ -54,6 +54,8 @@ type Answer = { readonly departures: readonly Departure[] } | undefined;
 const ASKED_EVERY = 30_000;
 
 const COUNTED_EVERY = 10_000;
+
+const LINES_AT_MOST = 12;
 
 const NONE: StationView = { status: 'none' };
 
@@ -93,9 +95,11 @@ const departuresOf = (station: Station, answer: Answer | 'asked', now: number): 
   if (answer === 'asked') {
     return { status: 'asked' };
   }
-  return answer === undefined
-    ? { status: 'unavailable' }
-    : { status: 'known', lines: nextDepartures(station.lines, answer.departures, now) };
+  if (answer === undefined) {
+    return { status: 'unavailable' };
+  }
+  const served = nextDepartures(station.lines, answer.departures, now);
+  return { status: 'known', lines: served.slice(0, LINES_AT_MOST), served };
 };
 
 const viewOf =

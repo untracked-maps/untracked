@@ -78,7 +78,8 @@ describe('the lines served by a station', () => {
       linesServed(
         open({
           status: 'known',
-          lines: [line('4', 'subway'), line('7', 'subway'), line('4', 'subway'), line('B', 'train', 'RER')]
+          lines: [],
+          served: [line('4', 'subway'), line('7', 'subway'), line('4', 'subway'), line('B', 'train', 'RER')]
         })
       )
     ).toBe('Metro 4, 7 · RER B');
@@ -88,7 +89,7 @@ describe('the lines served by a station', () => {
     [{ status: 'none' } as const],
     [open({ status: 'asked' })],
     [open({ status: 'unavailable' })],
-    [open({ status: 'known', lines: [] })]
+    [open({ status: 'known', lines: [], served: [] })]
   ])('are not told for %o', (view) => {
     expect(linesServed(view)).toBeUndefined();
   });

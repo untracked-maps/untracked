@@ -49,7 +49,7 @@ const AN_EXIT = /^Exit/u;
 
 const ALL_EXITS = /^All exits/u;
 
-const KNOWN = open({ status: 'known', lines: [METRO_4, RER_B] });
+const KNOWN = open({ status: 'known', lines: [METRO_4, RER_B], served: [METRO_4, RER_B] });
 
 export const AreLeftOutWhileNoStationIsOpen: Story = {
   args: shown({ status: 'none' }),
@@ -110,7 +110,7 @@ export const DrawLineInItsColours: Story = {
 };
 
 export const TellFirstTimeInBold: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('at platform')).toHaveStyle({ fontWeight: '700' }));
   }
@@ -124,21 +124,21 @@ export const AreTitled: Story = {
 };
 
 export const TellNextTimesInLighterWay: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('4 min')).toHaveClass('next'));
   }
 };
 
 export const TellNextTimesAfterFirstOne: Story = {
-  args: shown(open({ status: 'known', lines: [METRO_4] })),
+  args: shown(open({ status: 'known', lines: [METRO_4], served: [METRO_4] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('4 min')).toBeInTheDocument());
   }
 };
 
 export const TellLineWithoutDepartureInRealTimeWithoutDot: Story = {
-  args: shown(open({ status: 'known', lines: [RER_B] })),
+  args: shown(open({ status: 'known', lines: [RER_B], served: [RER_B] })),
   play: async () => {
     await waitFor(() => expect(screen.queryByRole('img', { name: 'Real time' })).toBeNull());
   }
@@ -161,7 +161,7 @@ export const SayWhenServiceFails: Story = {
 };
 
 export const SayWhenNoDepartureIsPlanned: Story = {
-  args: shown(open({ status: 'known', lines: [] })),
+  args: shown(open({ status: 'known', lines: [], served: [] })),
   play: async () => {
     await waitFor(() => expect(screen.getByText('No departures planned right now.')).toBeInTheDocument());
   }
