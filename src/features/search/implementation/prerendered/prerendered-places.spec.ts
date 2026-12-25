@@ -130,3 +130,17 @@ describe('other names of prerendered places', () => {
     expect(await placesServed([{ ...LOUVRE, alternateName: 'Le Louvre' }])).toEqual([LOUVRE]);
   });
 });
+
+describe('the prerendered stations', () => {
+  it('reads that a station is one of the metro', async () => {
+    expect(await placesServed([{ ...LOUVRE, kind: 'station', station: 'subway' }])).toEqual([
+      { ...LOUVRE, kind: 'station', metro: true }
+    ]);
+  });
+
+  it('leaves out another sort of station', async () => {
+    expect(await placesServed([{ ...LOUVRE, kind: 'station', station: 'light_rail' }])).toEqual([
+      { ...LOUVRE, kind: 'station' }
+    ]);
+  });
+});

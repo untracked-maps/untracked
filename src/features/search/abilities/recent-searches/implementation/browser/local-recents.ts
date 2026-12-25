@@ -28,13 +28,23 @@ const recentPlaceOf = (value: unknown): RecentPlaces => {
   if (!isObject(value)) {
     return [];
   }
-  const { id, name, kind, cuisine, address, coordinates } = value;
+  const { id, name, kind, cuisine, metro, address, coordinates } = value;
   return typeof id === 'string' &&
     typeof name === 'string' &&
     isKnownKind(kind) &&
     isPostalAddress(address) &&
     isCoordinates(coordinates)
-    ? [{ id, name, kind, ...(typeof cuisine === 'string' ? { cuisine } : {}), address, coordinates }]
+    ? [
+        {
+          id,
+          name,
+          kind,
+          ...(typeof cuisine === 'string' ? { cuisine } : {}),
+          ...(metro === true ? { metro } : {}),
+          address,
+          coordinates
+        }
+      ]
     : [];
 };
 

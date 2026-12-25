@@ -17,6 +17,14 @@ describe('the details of a result', () => {
     expect(detailsOf(lineOf)({ kind: 'bakery', address: RENNES })).toBe('Bakery · 57 Rue de Rennes, 75006 Paris');
   });
 
+  it('call a station a station of the metro when it is one', () => {
+    expect(detailsOf(undefined)({ kind: 'station', address: RENNES, metro: true })).toBe('Metro station');
+  });
+
+  it('call any other station a station', () => {
+    expect(detailsOf(undefined)({ kind: 'station', address: RENNES })).toBe('Station');
+  });
+
   it('give only the postcode and city of an address, its number and street being its name', () => {
     expect(detailsOf(lineOf)({ kind: 'address', address: RENNES })).toBe('Address · 75006 Paris');
   });

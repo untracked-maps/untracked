@@ -116,6 +116,16 @@ describe('local recent searches kept with an address', () => {
     expect(await readFrom(storedWith([{ ...LOUVRE, address: { ...LOUVRE.address, houseNumber: 7 } }]))).toEqual([]);
   });
 
+  it('keep that a station is one of the metro', async () => {
+    const bastille: RecentPlace = { ...LOUVRE, kind: 'station', metro: true };
+
+    expect(await readFrom(storedWith([bastille]))).toEqual([bastille]);
+  });
+
+  it('leave out what tells no metro', async () => {
+    expect(await readFrom(storedWith([{ ...LOUVRE, metro: 'yes' }]))).toEqual([LOUVRE]);
+  });
+
   it('keep the cuisine of a restaurant', async () => {
     const restaurant: RecentPlace = { ...LOUVRE, kind: 'restaurant', cuisine: 'italian' };
 

@@ -75,6 +75,7 @@ const KIND_LABELS: Readonly<Record<PlaceKind | AddressKind, () => string>> = {
 type Described = {
   readonly kind: PlaceKind | AddressKind;
   readonly address: PostalAddress;
+  readonly metro?: true;
 };
 
 const localityOf = ({ postalCode, addressLocality, addressCountry }: PostalAddress): PostalAddress => ({
@@ -87,9 +88,9 @@ const shownOf = ({ kind, address }: Described): PostalAddress => (isAddress({ ki
 
 const detailsOf =
   (line: AddressLine | undefined) =>
-  (described: Described): string =>
-    line === undefined
-      ? KIND_LABELS[described.kind]()
-      : m.search_places_details({ kind: KIND_LABELS[described.kind](), address: line(shownOf(described)) });
+  (described: Described): string => {
+    const kind = described.metro === true ? m.station_type_metro() : KIND_LABELS[described.kind]();
+    return line === undefined ? kind : m.search_places_details({ kind, address: line(shownOf(described)) });
+  };
 
 export { detailsOf };

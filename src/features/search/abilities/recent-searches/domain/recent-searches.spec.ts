@@ -17,7 +17,14 @@ const ORSAY = placeNamed('Orsay');
 const FAMOUS_LOUVRE: Place = { ...LOUVRE, fame: 98 };
 const NINE: RecentPlaces = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map(placeNamed);
 const TRATTORIA: RecentPlace = { ...placeNamed('Trattoria'), kind: 'restaurant', cuisine: 'italian' };
-const CHOSEN: Readonly<Record<string, RecentPlace>> = { l: LOUVRE, o: ORSAY, f: FAMOUS_LOUVRE, t: TRATTORIA };
+const BASTILLE: RecentPlace = { ...placeNamed('Bastille'), kind: 'station', metro: true };
+const CHOSEN: Readonly<Record<string, RecentPlace>> = {
+  l: LOUVRE,
+  o: ORSAY,
+  f: FAMOUS_LOUVRE,
+  t: TRATTORIA,
+  p: BASTILLE
+};
 
 const storeNowhere: StoreRecents = () => of(undefined);
 
@@ -179,5 +186,11 @@ describe('recent searches on the device', () => {
     });
 
     expect(seen).toEqual([[ORSAY]]);
+  });
+});
+
+describe('recent searches of stations', () => {
+  it('keep that a station chosen is one of the metro', () => {
+    expectRecents({ s: [] }, { chosen: '-p' }).toBe('sp', { s: [], p: [BASTILLE] });
   });
 });
