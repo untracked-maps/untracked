@@ -167,3 +167,28 @@ export const LiftsNothingBesideTheWideMap: Story = {
     await waitFor(() => expect(wideHeights.at(0)).toBe(0));
   }
 };
+
+const TALL = '<div><p style="block-size: 1200px">Every step</p><button type="button">Stop the trip</button></div>';
+
+const tallOnLowScreen: Story = {
+  args: { raised: createRawSnippet(() => ({ render: (): string => TALL })) },
+  globals: { viewport: { value: 'sidewaysSmallPhone' } }
+};
+
+export const KeepsItsGripOnLowScreenOnceRaised: Story = {
+  ...tallOnLowScreen,
+  play: async () => {
+    await userEvent.click(grip());
+    expect(grip().getBoundingClientRect().top).toBeGreaterThanOrEqual(12);
+  }
+};
+
+export const ReachesTheEndOfWhatItShowsOnLowScreen: Story = {
+  ...tallOnLowScreen,
+  play: async () => {
+    await userEvent.click(grip());
+    const last = screen.getByRole('button', { name: 'Stop the trip' });
+    last.scrollIntoView();
+    expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight);
+  }
+};
