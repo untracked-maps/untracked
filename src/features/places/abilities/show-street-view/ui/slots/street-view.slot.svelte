@@ -137,6 +137,7 @@
     inline-size: 7rem;
     block-size: 4.75rem;
     padding: 0;
+    margin-block-end: var(--space-1);
     overflow: hidden;
     pointer-events: auto;
     cursor: pointer;
