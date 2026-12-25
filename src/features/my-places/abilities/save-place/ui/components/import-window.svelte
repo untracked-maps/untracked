@@ -50,8 +50,7 @@
   <ol>
     <li>
       {m.my_places_import_open()}
-      <a href={TAKEOUT} target="_blank" rel="noopener noreferrer">{m.my_places_import_takeout()}</a>
-      {m.my_places_import_untick()}
+      <a href={TAKEOUT} target="_blank" rel="noreferrer">{m.my_places_import_takeout()}</a>{m.my_places_import_untick()}
       <strong>{m.my_places_import_saved()}</strong>
       {m.my_places_import_saved_and()}
       <strong>{m.my_places_import_maps()}</strong>{m.my_places_import_ticked()}

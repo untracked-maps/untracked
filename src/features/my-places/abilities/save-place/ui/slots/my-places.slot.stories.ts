@@ -1356,6 +1356,16 @@ export const LinksToTheExportOfGoogle: Story = {
   }
 };
 
+export const PutsNoSpaceBeforeTheCommaAfterTheLink: Story = {
+  args: { backup: backupWith() },
+  play: async () => {
+    await openImport();
+    await expect((await screen.findByRole('link', { name: 'takeout.google.com' })).closest('li')).toHaveTextContent(
+      'Open takeout.google.com, tap'
+    );
+  }
+};
+
 export const TellsTheFileIsReadOnTheDevice: Story = {
   args: { backup: backupWith() },
   play: async () => {
