@@ -1,3 +1,9 @@
+## [1.108.27](https://github.com/untracked-maps/untracked/compare/v1.108.26...v1.108.27) (2026-12-25)
+
+### Bug Fixes
+
+* keep the guidance readable up to the arrival ([#657](https://github.com/untracked-maps/untracked/issues/657)) ([d5e6a88](https://github.com/untracked-maps/untracked/commit/d5e6a885c1807eeaeb0b226638319b48cd6d4ac7)), closes [#577](https://github.com/untracked-maps/untracked/issues/577) [#578](https://github.com/untracked-maps/untracked/issues/578) [#579](https://github.com/untracked-maps/untracked/issues/579) [#580](https://github.com/untracked-maps/untracked/issues/580) [#581](https://github.com/untracked-maps/untracked/issues/581)
+
 ## [1.108.26](https://github.com/untracked-maps/untracked/compare/v1.108.25...v1.108.26) (2026-12-25)
 
 ### Bug Fixes
