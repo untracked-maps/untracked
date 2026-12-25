@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/sveltekit';
 import { BehaviorSubject } from 'rxjs';
 import { expect, screen, userEvent, waitFor } from 'storybook/test';
+import { page } from 'vitest/browser';
 import type { LineDepartures } from '../../domain/next-departures';
 import type { StationView } from '../../domain/show-station';
 import type { Coordinates, StationExit } from '../../domain/station-exits';
@@ -148,6 +149,30 @@ export const ShowDotForLineInRealTime: Story = {
   args: shown(KNOWN),
   play: async () => {
     await waitFor(() => expect(screen.getByRole('img', { name: 'Real time' })).toBeInTheDocument());
+  }
+};
+
+const TRAIN_R: LineDepartures = {
+  ...RER_B,
+  ref: 'R',
+  network: 'Transilien',
+  destination: 'Montereau',
+  times: ['11:20', '11:35', '11:50'].map((clock) => ({ told: 'time', at: `2026-11-24T${clock}:00Z` }))
+};
+
+const rowsOf = (element: Element): number => {
+  const written = document.createRange();
+  written.selectNodeContents(element);
+  return written.getClientRects().length;
+};
+
+export const NeverCutWordOfDestinationOnSmallScreen: Story = {
+  args: shown(open({ status: 'known', lines: [TRAIN_R], served: [TRAIN_R] })),
+  beforeEach: async () => {
+    await page.viewport(240, 568);
+  },
+  play: async () => {
+    await waitFor(() => expect(rowsOf(screen.getByText('Montereau'))).toBe(1));
   }
 };
 
