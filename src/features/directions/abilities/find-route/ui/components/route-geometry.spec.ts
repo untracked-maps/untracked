@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apartFromRoute, middleOf } from './route-geometry';
+import { apartFromRoute, middleOf, roundedCorners } from './route-geometry';
 
 const ROUTE = [
   { longitude: 1, latitude: 60 },
@@ -47,5 +47,40 @@ describe('the middle of a route', () => {
 
   it('is the single point of a route', () => {
     expect(middleOf([{ longitude: 1, latitude: 60 }])).toEqual({ longitude: 1, latitude: 60 });
+  });
+});
+
+describe('the corners of a route', () => {
+  const Start = { longitude: 0, latitude: 0 };
+  const Corner = { longitude: 0.01, latitude: 0 };
+  const End = { longitude: 0.01, latitude: 0.01 };
+
+  const inMetres = (points: ReturnType<typeof roundedCorners>): readonly (readonly [number, number])[] =>
+    points.map(({ longitude, latitude }) => [
+      Number(((longitude - Corner.longitude) * 111_320).toFixed(3)),
+      Number((latitude * 111_320).toFixed(3))
+    ]);
+
+  it('leave a straight line as it is', () => {
+    expect(roundedCorners([Start, Corner])).toEqual([Start, Corner]);
+  });
+
+  it('are curved from ten metres before to ten metres after', () => {
+    expect(inMetres(roundedCorners([Start, Corner, End])).slice(1, -1)).toEqual([
+      [-10, 0],
+      [-5.625, 0.625],
+      [-2.5, 2.5],
+      [-0.625, 5.625],
+      [0, 10]
+    ]);
+  });
+
+  it('are cut at most halfway along a short stretch', () => {
+    const near = { longitude: 0.01 - 8 / 111_320, latitude: 0 };
+    expect(inMetres(roundedCorners([near, Corner, End]))[1]).toEqual([-4, 0]);
+  });
+
+  it('stay in place where a point comes twice', () => {
+    expect(roundedCorners([Corner, Corner, Corner])[1]).toEqual(Corner);
   });
 });

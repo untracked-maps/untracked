@@ -9,6 +9,11 @@ type Pair = readonly [Coordinates, Coordinates];
 const DEGREES_PER_HALF_TURN = 180;
 const RADIANS_PER_DEGREE = Math.PI / DEGREES_PER_HALF_TURN;
 
+const METRES_PER_DEGREE = 111_320;
+const CORNER_CUT = 10;
+const CURVE_PARTS = 4;
+const CURVE_SHARES: readonly number[] = Array.from({ length: CURVE_PARTS + 1 }, (_, part) => part / CURVE_PARTS);
+
 const flatOf =
   (latitude: number) =>
   ({ longitude, latitude: y }: Coordinates): Flat => ({ x: longitude * Math.cos(latitude * RADIANS_PER_DEGREE), y });
@@ -60,4 +65,23 @@ const middleOf = (route: Points): Coordinates => {
   }, route[0]);
 };
 
-export { apartFromRoute, between, middleOf, type Points, pairsOf };
+const cutTowards = (corner: Coordinates, other: Coordinates): Coordinates => {
+  const flat = flatOf(corner.latitude);
+  const degrees = Math.hypot(flat(other).x - flat(corner).x, flat(other).y - flat(corner).y);
+  return between(corner, other, Math.min(1 / 2, CORNER_CUT / (degrees * METRES_PER_DEGREE)));
+};
+
+const curveAt = (before: Coordinates, corner: Coordinates, after: Coordinates): readonly Coordinates[] => {
+  const start = cutTowards(corner, before);
+  const end = cutTowards(corner, after);
+  return CURVE_SHARES.map((share) => between(between(start, corner, share), between(corner, end, share), share));
+};
+
+const roundedCorners = (path: readonly Coordinates[]): readonly Coordinates[] =>
+  path.flatMap((point, index) => {
+    const before = path[index - 1];
+    const after = path[index + 1];
+    return before === undefined || after === undefined ? [point] : curveAt(before, point, after);
+  });
+
+export { apartFromRoute, between, middleOf, type Points, pairsOf, roundedCorners };

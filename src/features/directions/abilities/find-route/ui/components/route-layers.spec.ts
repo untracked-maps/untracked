@@ -1,6 +1,7 @@
 import type { SourceSpecification } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
 import type { Itinerary } from '../../domain/itinerary';
+import { roundedCorners } from './route-geometry';
 import { type Line, type RoutesOnMap, routeLayers } from './route-layers';
 
 const START = { longitude: 2.33, latitude: 48.86 };
@@ -62,11 +63,11 @@ const dottedLines = (...lines: readonly boolean[]): DottedLines => ({
 });
 
 const sourceOf = async (chosen: Itinerary, others: RoutesOnMap['others'] = []): Promise<SourceSpecification | undefined> =>
-  (await routeLayers({ chosen, others })).sources['find-route'];
+  (await routeLayers({ chosen, others }, 'light')).sources['find-route'];
 
 const lineOf = (dotted: boolean, coordinates: Line['geometry']['coordinates'], { rank = -1, index = 0 } = {}): Line => ({
   type: 'Feature',
-  properties: { rank, index, faded: false, dotted, color: '#1F66E5', casing: '#7FAEF2' },
+  properties: { rank, index, faded: false, dotted, color: '#1F66E5', edge: '#3F86F6', ridden: false },
   geometry: { type: 'LineString', coordinates }
 });
 
@@ -114,7 +115,7 @@ describe('the layers of the route', () => {
   });
 
   it('dot the last walk of a ride once the ride is over', async () => {
-    const { sources } = await routeLayers({ chosen: WALK, whole: TRANSIT, others: [] });
+    const { sources } = await routeLayers({ chosen: WALK, whole: TRANSIT, others: [] }, 'light');
 
     expect(sources['find-route']).toMatchObject(dottedLines(true));
   });
@@ -125,9 +126,9 @@ describe('the layers of the route', () => {
 });
 
 describe('the colours and the ranks of the lines of the route', () => {
-  it('colour a ride by its line, with a white relief', async () => {
+  it('colour a ride by its line, edged in a darker shade', async () => {
     expect(await sourceOf(RIDDEN)).toMatchObject({
-      data: { features: [{}, { properties: { color: '#7B3FA0', casing: '#FFFFFF' } }] }
+      data: { features: [{}, { properties: { color: '#7B3FA0', edge: '#562c70', ridden: true } }] }
     });
   });
 
@@ -152,5 +153,11 @@ describe('the colours and the ranks of the lines of the route', () => {
         ]
       }
     });
+  });
+
+  it('round the corners of the line', async () => {
+    const bent: Itinerary = { ...WALK, legs: [{ mode: 'walk', path: [START, CORNER, STATION] }] };
+    const path = roundedCorners([START, CORNER, STATION]).map(({ longitude, latitude }) => [longitude, latitude]);
+    expect(await sourceOf(bent)).toMatchObject({ data: { features: [{ geometry: { coordinates: path } }] } });
   });
 });

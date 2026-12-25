@@ -10,7 +10,7 @@ const MIDDLE = { x: 200, y: 150 };
 
 const legLine = (index: number, longitude: number): Line => ({
   type: 'Feature',
-  properties: { rank: -1, index, faded: false, dotted: false, color: '#1F66E5', casing: '#7FAEF2' },
+  properties: { rank: -1, index, faded: false, dotted: false, color: '#1F66E5', edge: '#3F86F6', ridden: false },
   geometry: {
     type: 'LineString',
     coordinates: [

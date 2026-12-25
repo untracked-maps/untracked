@@ -62,7 +62,7 @@ const markerOn = (
 const bubbleOnMap =
   (map: MapLibreMap, onChoose: (rank: number) => void) =>
   (bubble: Bubble): Observable<never> =>
-    markerOn(map, elementOf(bubble, onChoose), bubble.at, 'bottom');
+    markerOn(map, elementOf(bubble, onChoose), bubble.at, 'center');
 
 const stopsOf = (directions: Directions): readonly Coordinates[] => {
   const stop = routesOnMapOf(directions)?.chosen.stop;

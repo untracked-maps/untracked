@@ -3038,7 +3038,7 @@
           OTHER_ROUTE_LAYER
         ),
         layersOverlay(data.districts.outlined, districtOutlineLayers),
-        layersOverlay(routesOnMap, loadRouteLayers),
+        layersOverlay(combineLatest([routesOnMap, data.theme.colourScheme]), loadRouteLayers),
         guidanceOnMap,
         routeBubblesOverlay(routing, {
           onChoose: chooseRoute,
