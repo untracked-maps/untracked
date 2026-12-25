@@ -1,3 +1,3 @@
-const broughtInSight = (line: HTMLElement): void => line.scrollIntoView({ block: 'center' });
+const broughtInSight = (line: Pick<HTMLElement, 'scrollIntoView'>): void => line.scrollIntoView({ block: 'center' });
 
 export { broughtInSight };
