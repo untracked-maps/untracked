@@ -1,3 +1,9 @@
+## [1.108.22](https://github.com/untracked-maps/untracked/compare/v1.108.21...v1.108.22) (2026-12-25)
+
+### Bug Fixes
+
+* drop the late double click of a second touch on a result ([#651](https://github.com/untracked-maps/untracked/issues/651)) ([4dcee63](https://github.com/untracked-maps/untracked/commit/4dcee635b5b202b5d3511234060552c1339517c3)), closes [#640](https://github.com/untracked-maps/untracked/issues/640)
+
 ## [1.108.21](https://github.com/untracked-maps/untracked/compare/v1.108.20...v1.108.21) (2026-12-25)
 
 ### Bug Fixes
