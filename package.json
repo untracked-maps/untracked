@@ -1,6 +1,6 @@
 {
   "name": "untracked",
-  "version": "1.108.33",
+  "version": "1.108.34",
   "private": true,
   "description": "Maps based on OpenStreetMap that do not track you.",
   "repository": {

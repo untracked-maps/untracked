@@ -1,3 +1,9 @@
+## [1.108.34](https://github.com/untracked-maps/untracked/compare/v1.108.33...v1.108.34) (2026-12-25)
+
+### Bug Fixes
+
+* give the home screen and the shared pieces their former look ([#679](https://github.com/untracked-maps/untracked/issues/679)) ([b4f8738](https://github.com/untracked-maps/untracked/commit/b4f873858d51801d01a00f095a53d5b93fb32f50)), closes [#667](https://github.com/untracked-maps/untracked/issues/667)
+
 ## [1.108.33](https://github.com/untracked-maps/untracked/compare/v1.108.32...v1.108.33) (2026-12-25)
 
 ### Bug Fixes
