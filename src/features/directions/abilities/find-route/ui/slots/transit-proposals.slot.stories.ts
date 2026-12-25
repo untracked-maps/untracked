@@ -211,3 +211,10 @@ export const NamesTheStopNotServed: Story = {
     await expect(screen.getByText('Metro 21: Square Aubépine not served')).toBeVisible();
   }
 };
+
+export const KeepsTheMarkOfTheWarningSmallBesideTheLine: Story = {
+  args: { directions: warnedOf({ line: M21, level: 'interrupted' }) },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector(DOT)?.getBoundingClientRect().width).toBe(14));
+  }
+};
