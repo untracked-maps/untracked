@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Subject, startWith } from 'rxjs';
+  import { BehaviorSubject, Subject, startWith } from 'rxjs';
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import '#libraries/design/sheet-section.css';
@@ -25,6 +25,16 @@
 
   const cut = $derived(aboutCut(about, place.id, $whole));
 
+  const overflowing = new BehaviorSubject(false);
+
+  const measured =
+    (_: string | undefined) =>
+    (text: HTMLElement): (() => void) => {
+      const observer = new ResizeObserver(() => overflowing.next(text.scrollHeight > text.clientHeight));
+      observer.observe(text);
+      return (): void => observer.disconnect();
+    };
+
   const focusedOnceWhole = (text: HTMLElement): void => {
     asked.subscribe(() => text.focus());
   };
@@ -33,8 +43,8 @@
 {#if about !== undefined}
   <section class="sheet-section" aria-labelledby="{uid}-about">
     <h3 id="{uid}-about">{m.place_sheet_about()}</h3>
-    <p {@attach focusedOnceWhole} class={cut ? 'cut' : undefined} tabindex="-1">{about.text}</p>
-    {#if cut}
+    <p {@attach focusedOnceWhole} {@attach measured(about.text)} class={cut ? 'cut' : undefined} tabindex="-1">{about.text}</p>
+    {#if cut && $overflowing}
       <button type="button" onclick={(): void => asked.next(place.id)}>{m.place_sheet_about_more()}</button>
     {/if}
   </section>
