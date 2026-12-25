@@ -1,3 +1,9 @@
+## [1.108.23](https://github.com/untracked-maps/untracked/compare/v1.108.22...v1.108.23) (2026-12-25)
+
+### Bug Fixes
+
+* tell the opening hours, stations and corrections of a place right ([#653](https://github.com/untracked-maps/untracked/issues/653)) ([47c5183](https://github.com/untracked-maps/untracked/commit/47c518370de4a9cd0156868a94e16d89a83881bb)), closes [#511](https://github.com/untracked-maps/untracked/issues/511) [#527](https://github.com/untracked-maps/untracked/issues/527) [#512](https://github.com/untracked-maps/untracked/issues/512) [#514](https://github.com/untracked-maps/untracked/issues/514) [#515](https://github.com/untracked-maps/untracked/issues/515) [#516](https://github.com/untracked-maps/untracked/issues/516) [#589](https://github.com/untracked-maps/untracked/issues/589) [#591](https://github.com/untracked-maps/untracked/issues/591) [#592](https://github.com/untracked-maps/untracked/issues/592) [#618](https://github.com/untracked-maps/untracked/issues/618) [#618](https://github.com/untracked-maps/untracked/issues/618)
+
 ## [1.108.22](https://github.com/untracked-maps/untracked/compare/v1.108.21...v1.108.22) (2026-12-25)
 
 ### Bug Fixes
