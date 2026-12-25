@@ -251,9 +251,10 @@
     .grip {
       display: grid;
       place-items: start center;
-      inline-size: 100%;
+      inline-size: calc(100% - 7rem);
       block-size: 100%;
       padding: 0.5rem 0 0;
+      margin-inline: auto;
       cursor: pointer;
       background: none;
       border: 0;
