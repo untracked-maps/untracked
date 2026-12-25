@@ -86,6 +86,9 @@ describe('basemap style', () => {
       'boundary-region',
       'boundary-country',
       'boundary-city',
+      'water_name-point',
+      'water_name-line',
+      'waterway-line',
       'road-name-major',
       'road-name',
       'station-name',
@@ -108,7 +111,7 @@ describe('basemap style with imagery', () => {
       basemapStyle(ASSETS, LIGHT, IMAGERY)
         .layers.map(({ id }) => id)
         .slice(24, 27)
-    ).toStrictEqual(['boundary-city', 'photos', 'road-name-major']);
+    ).toStrictEqual(['boundary-city', 'photos', 'water_name-point']);
   });
 
   it('is a valid MapLibre style with imagery', () => {

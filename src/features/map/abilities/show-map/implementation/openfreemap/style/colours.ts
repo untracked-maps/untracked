@@ -24,6 +24,7 @@ type Colour =
   | 'roadLabel'
   | 'stationLabel'
   | 'water'
+  | 'waterLabel'
   | 'wood';
 
 type Palette = Readonly<Record<Colour, string>>;
@@ -54,6 +55,7 @@ const lightPalette: Palette = {
   roadLabel: '#6A6E73',
   stationLabel: '#2B4793',
   water: '#ABD4F2',
+  waterLabel: '#4A84B5',
   wood: '#C7E3BC'
 };
 
@@ -83,6 +85,7 @@ const darkPalette: Palette = {
   roadLabel: '#A3A8AE',
   stationLabel: '#9DB2F2',
   water: '#14304C',
+  waterLabel: '#7DB0DA',
   wood: '#1D2A23'
 };
 
