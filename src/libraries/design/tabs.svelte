@@ -113,7 +113,7 @@
     outline-offset: -3px;
   }
 
-  @media (width < 22.5rem) {
+  @media (width < 22.5rem), (width < 700px) and (orientation: landscape) {
     .tabs {
       padding-inline: 0;
     }
