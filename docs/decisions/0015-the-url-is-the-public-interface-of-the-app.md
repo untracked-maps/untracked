@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-26
 decision-makers:
   - marc-gavanier
 ---

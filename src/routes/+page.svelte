@@ -8,6 +8,7 @@
     combineLatest,
     defer,
     delay,
+    delayWhen,
     distinctUntilChanged,
     EMPTY,
     filter,
@@ -918,9 +919,9 @@
   };
 
   const closeEverything = (): void => {
+    data.spots.closeSheets();
     closeDirections();
     data.closing.closeAll();
-    data.spots.closeSheets();
     kindChoices.next(undefined);
     closeMyPlaces();
   };
@@ -933,9 +934,8 @@
 
   const openPasted = ({ fragment, link }: Pasted): void => {
     linkFollowed.next(fragment);
-    if (link !== undefined) {
-      data.links.follow(link);
-    }
+    listLinkKept.next(false);
+    data.links.follow(link);
     askForTrip(tripOfFragment(fragment));
   };
 
@@ -959,14 +959,28 @@
     }
   };
 
-  const followList = (fragment: string, shown: SharedList | TransferShown): void => {
+  type ListLinked = { readonly fragment: string; readonly makeRoom: () => void };
+
+  const leaveForList = (): void => {
     closeEverything();
+    data.links.follow(undefined);
+  };
+
+  const leaveRefusedList = (): void => {
+    if (listsReceived.value === undefined && transferReceived.value === undefined) {
+      listLinkKept.next(false);
+    }
+    addressesPasted.next();
+  };
+
+  const followList = (fragment: string, shown: SharedList | TransferShown): void => {
     linkFollowed.next(fragment);
     listLinkKept.next(true);
+    addressesPasted.next();
     shownReceived(shown);
   };
 
-  const listReceived = (fragment: string): Observable<unknown> =>
+  const listReceived = ({ fragment, makeRoom }: ListLinked): Observable<unknown> =>
     listLinks.pipe(
       switchMap(({ received, incompleteText, takenText }) =>
         received(fragment).pipe(
@@ -984,6 +998,7 @@
       ),
       tap(({ reception, incompleteText, taken }) => {
         if (reception.kind === 'received' || reception.kind === 'transferred') {
+          makeRoom();
           followList(
             fragment,
             reception.kind === 'received'
@@ -992,10 +1007,7 @@
           );
           return;
         }
-        if (fragment === linkFollowed.value) {
-          listLinkKept.next(false);
-        }
-        addressesPasted.next();
+        leaveRefusedList();
         if (reception.kind === 'incomplete') {
           data.notices.tell({ text: incompleteText(reception.link) });
         }
@@ -1003,9 +1015,10 @@
     );
 
   const listReceptions: Observable<unknown> = pasted.pipe(
-    map(({ fragment }) => fragment),
-    startWith(fragmentAtStart),
-    switchMap((fragment) => (holdsLink(fragment) ? listReceived(fragment) : EMPTY))
+    filter(({ opens, fragment }) => opens || holdsLink(fragment)),
+    map(({ fragment }): ListLinked => ({ fragment, makeRoom: leaveForList })),
+    startWith<ListLinked>({ fragment: fragmentAtStart, makeRoom: () => undefined }),
+    switchMap((linked) => (holdsLink(linked.fragment) ? listReceived(linked) : EMPTY))
   );
 
   const tellUndoable = (
@@ -3140,7 +3153,7 @@
           routesShown: merge(routesFramed, guidanceLeft)
         }),
         zoomOverlay(zooms),
-        jumpOverlay(pastedViews),
+        jumpOverlay(pastedViews.pipe(delayWhen(() => views.pipe(take(1))))),
         trackpadOverlay,
         missedTilesOverlay(connection.pipe(filter((told) => told === 'restored'))),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),

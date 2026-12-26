@@ -3,6 +3,7 @@ import {
   concatMap,
   defaultIfEmpty,
   EMPTY,
+  filter,
   map,
   merge,
   type Observable,
@@ -367,7 +368,7 @@ const sheetSections = (sheet: Observable<PlaceSheet>, zone: Zone): SheetSections
 
 type Links = {
   readonly followed: Observable<unknown>;
-  readonly follow: (link: Linked) => void;
+  readonly follow: (link: Linked | undefined) => void;
   readonly kept: Observable<boolean>;
   readonly share: (shared: LinkTarget & { readonly title: string }) => void;
   readonly shareList: (shared: { readonly title: string; readonly url: string }, copied: string) => void;
@@ -376,9 +377,9 @@ type Links = {
 const openedIdOf = (sheet: PlaceSheet): readonly string[] => (sheet.status === 'open' ? [sheet.place.id] : []);
 
 const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links => {
-  const follows = new Subject<Linked>();
+  const follows = new Subject<Linked | undefined>();
   const atStart$ = browser ? linkInUrl({ readFragment: locationFragment(location) })() : EMPTY;
-  const link$ = merge(atStart$, follows);
+  const link$ = merge(atStart$, follows.pipe(filter((link) => link !== undefined)));
   const copyText = clipboardCopy(browser ? navigator.clipboard : undefined);
   const share = linkSharing({ shareUrl: shareSheet(browser ? navigator : undefined), copyText }, notices.tell);
   return {
