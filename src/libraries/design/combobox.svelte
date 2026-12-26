@@ -311,7 +311,7 @@
   input {
     box-sizing: border-box;
     inline-size: 100%;
-    min-block-size: 2.75rem;
+    min-block-size: 2.875rem;
     padding: 0 var(--space-4) 0 0;
     font-size: var(--font-size-lead);
     color: var(--text);

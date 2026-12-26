@@ -79,7 +79,7 @@
   --control-height: 2.5rem;
   --control-size: 3rem;
   --picture-height: 4.625rem;
-  --top-bar-size: 2.75rem;
+  --top-bar-size: 2.875rem;
   --reading-width: 45rem;
   --lift: 0;
   --floats: visible;
@@ -127,7 +127,7 @@
 @supports (-webkit-touch-callout: none) and (anchor-name: --any) {
   @media (display-mode: standalone), (display-mode: fullscreen) {
     :root {
-      --covered-top: calc(env(safe-area-inset-top) + min(100 * env(safe-area-inset-top), 1.25rem));
+      --covered-top: calc(env(safe-area-inset-top) + min(100 * env(safe-area-inset-top), 1.1rem));
     }
   }
 }

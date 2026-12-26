@@ -51,7 +51,7 @@
 
   const PEEK_GAP = 6;
 
-  const NOTICE_ROOM = 76;
+  const NOTICE_ROOM = 87;
 
   const events = new Subject<SheetEvent>();
 

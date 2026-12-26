@@ -41,8 +41,9 @@
 
   button {
     display: grid;
+    flex: 0 1 2.75rem;
     place-items: center;
-    inline-size: 2.75rem;
+    min-inline-size: 0;
     block-size: 2.75rem;
     padding: 0;
     cursor: pointer;

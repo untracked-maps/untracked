@@ -34,7 +34,7 @@
     border-block-start: 1px solid var(--line);
   }
 
-  @media not ((hover: hover) and (pointer: fine)), (height < 21rem), (height < 26.5rem) and (width < 560px) {
+  @media not ((hover: hover) and (pointer: fine)), (height < 24.25rem), (height < 30.5rem) and (width < 560px) {
     div {
       display: none;
     }

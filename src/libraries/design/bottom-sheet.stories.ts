@@ -695,7 +695,7 @@ export const KeepsItsContentWhereItIsWhileItStaysFull: Story = {
 
 export const RisesTo80PixelsOfTheTopRatherThanStopInTheRoomOfNotice: Story = {
   ...NOTICE_STORY,
-  args: { ...NOTICE_STORY.args, children: content(438) },
+  args: { ...NOTICE_STORY.args, children: content(427) },
   play: async (context) => {
     await waitFor(() => expect(sheetNotice(context)).toHaveStyle({ blockSize: '560px' }));
   }
@@ -703,16 +703,16 @@ export const RisesTo80PixelsOfTheTopRatherThanStopInTheRoomOfNotice: Story = {
 
 export const StopsAtItsContentWhenThatLeavesTheRoomOfNoticeFree: Story = {
   ...NOTICE_STORY,
-  args: { ...NOTICE_STORY.args, children: content(436) },
+  args: { ...NOTICE_STORY.args, children: content(425) },
   play: async (context) => {
-    await waitFor(() => expect(sheetNotice(context)).toHaveStyle({ blockSize: '460px' }));
+    await waitFor(() => expect(sheetNotice(context)).toHaveStyle({ blockSize: '449px' }));
   }
 };
 
 export const PanelFixedOnTheLeftUnderTheSearchField: Story = {
   ...PANEL_STORY,
   play: async (context) => {
-    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ position: 'fixed', left: '16px', top: '76px' }));
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ position: 'fixed', left: '16px', top: '78px' }));
   }
 };
 
@@ -734,7 +734,7 @@ export const PanelKeepsTo58PercentOfNarrowerScreen: Story = {
 export const PanelStops16PixelsAboveTheBottomAndScrolls: Story = {
   ...PANEL_STORY,
   play: async (context) => {
-    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '708px', overflowY: 'auto' }));
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '706px', overflowY: 'auto' }));
   }
 };
 
@@ -750,7 +750,7 @@ export const PanelStaysWhereItIsWhenAskedDown: Story = {
   ...PANEL_STORY,
   args: { ...PANEL_STORY.args, lowerings },
   play: async (context) => {
-    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '708px' }));
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ blockSize: '706px' }));
     sheetPanel(context).scrollTo({ top: 300 });
     lowerings.next();
     await waited(100);
@@ -777,7 +777,7 @@ export const PanelIsAlsoTheLookOfPhoneHeldSideways: Story = {
   globals: { ...PANEL_STORY.globals, viewport: { value: 'squareScreen' } },
   play: async (context) => {
     await page.viewport(844, 390);
-    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ top: '76px' }));
+    await waitFor(() => expect(sheetPanel(context)).toHaveStyle({ top: '78px' }));
   }
 };
 

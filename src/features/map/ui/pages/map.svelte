@@ -260,25 +260,35 @@
     }
   }
 
-  @media (height < 27rem) and (hover: hover) and (pointer: fine) {
+  @media (height < 31rem) and (hover: hover) and (pointer: fine) {
     .install {
       display: none;
     }
   }
 
-  @media (width <= 759px) and (height < 37.5rem) {
+  @media (width <= 759px) and (height < 43.125rem) {
     .top:has(:global([data-notice-shown])) ~ .afloat .legend {
       display: none;
     }
   }
 
-  @media (width <= 639px) and (height < 43.75rem) {
+  @media (width <= 639px) and (height < 50.25rem) {
     :global(main:has([data-sheet-open])) :is(.install, .outage) {
       display: none;
     }
   }
 
-  @media (hover: hover) and (pointer: fine) and (height < 26.5rem) and (width < 425px) {
+  @media (hover: hover) and (pointer: fine) and (height < 24.25rem) and (width >= 560px) and (width < 700px) {
+    :global(main:has([data-sheet-open])) .afloat {
+      grid-template: "welcome" minmax(0, 1fr) "credit" auto "controls" auto / minmax(0, 1fr);
+    }
+
+    :global(main:has([data-sheet-open])) .credit {
+      margin-block-end: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (height < 30.5rem) and (width < 425px) {
     .afloat {
       grid-template: "welcome" minmax(0, 1fr) "controls" auto "credit" auto / minmax(0, 1fr);
       gap: 0;

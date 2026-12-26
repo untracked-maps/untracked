@@ -141,7 +141,7 @@
     padding-block-start: 0.625rem;
   }
 
-  @media (height < 27rem) {
+  @media (height < 31rem) {
     .more {
       padding: var(--space-2);
       margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2));

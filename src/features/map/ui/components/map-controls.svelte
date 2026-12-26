@@ -20,7 +20,7 @@
     justify-items: end;
   }
 
-  @media (height < 27rem) {
+  @media (height < 31rem) {
     .controls > :global(button:first-child) {
       grid-area: 1 / 1;
     }
@@ -30,7 +30,7 @@
     }
   }
 
-  @media (hover: hover) and (pointer: fine) and ((height < 21rem) or ((height < 26.5rem) and (width < 560px))) {
+  @media (hover: hover) and (pointer: fine) and ((height < 24.25rem) or ((height < 30.5rem) and (width < 560px))) {
     .controls {
       grid-auto-flow: column;
     }
@@ -45,7 +45,7 @@
     }
   }
 
-  @media (hover: hover) and (pointer: fine) and (height < 26.5rem) and (width < 425px) {
+  @media (hover: hover) and (pointer: fine) and (height < 30.5rem) and (width < 425px) {
     :global(main:has(+ footer > *)) .controls {
       justify-self: end;
       margin: 0 0 var(--space-3);
