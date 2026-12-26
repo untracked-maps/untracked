@@ -39,7 +39,7 @@
   @media (width <= 699px) and (orientation: portrait), (width <= 559px) {
     :global(main:has([data-sheet-at-top])) .notice {
       position: fixed;
-      inset: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) auto
+      inset: max(var(--edge), var(--covered-top)) max(var(--edge), env(safe-area-inset-right)) auto
         max(var(--edge), env(safe-area-inset-left));
       inline-size: auto;
       max-inline-size: 26.25rem;

@@ -175,3 +175,17 @@ export const TypingLeavesThePointerInUse: Story = {
     await expect(root).toHaveAttribute('data-pointed');
   }
 };
+
+export const StartsItsContentBelowWhatCoversTheTopOfTheScreen: Story = {
+  beforeEach: ({ canvasElement }) => {
+    canvasElement.style.setProperty('--covered-top', '103px');
+    return (): void => {
+      canvasElement.style.removeProperty('--covered-top');
+    };
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await waitFor(() =>
+      expect(canvas.getByRole('main').getBoundingClientRect().top - canvasElement.getBoundingClientRect().top).toBe(103)
+    );
+  }
+};

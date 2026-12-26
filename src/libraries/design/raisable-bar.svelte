@@ -103,7 +103,7 @@
     z-index: 3;
     display: flex;
     flex-direction: column;
-    max-block-size: calc(100dvh - max(var(--edge), env(safe-area-inset-top)));
+    max-block-size: calc(100dvh - max(var(--edge), var(--covered-top)));
     color: var(--text);
   }
 

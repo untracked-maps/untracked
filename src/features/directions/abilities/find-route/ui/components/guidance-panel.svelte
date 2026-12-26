@@ -157,7 +157,7 @@
         max(0.5rem, env(safe-area-inset-left)) -
         max(0.5rem, env(safe-area-inset-right))
       );
-      margin-block-start: calc(max(0.5rem, env(safe-area-inset-top)) - max(var(--edge-top), env(safe-area-inset-top)));
+      margin-block-start: calc(max(0.5rem, var(--covered-top)) - max(var(--edge-top), var(--covered-top)));
       margin-inline-start: calc(max(0.5rem, env(safe-area-inset-left)) - var(--edge-left));
     }
   }
@@ -173,7 +173,7 @@
     .panel {
       --lowered-bar: calc(5rem + env(safe-area-inset-bottom));
 
-      max-block-size: calc(100dvh - max(var(--edge), env(safe-area-inset-top)) - var(--lowered-bar) - var(--space-2));
+      max-block-size: calc(100dvh - max(var(--edge), var(--covered-top)) - var(--lowered-bar) - var(--space-2));
       overflow-y: auto;
     }
 

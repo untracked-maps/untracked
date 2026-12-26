@@ -1,3 +1,9 @@
+@property --covered-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -69,6 +75,7 @@
   --edge: 0.75rem;
   --edge-top: 0.625rem;
   --edge-bottom: 1.25rem;
+  --covered-top: env(safe-area-inset-top);
   --float-gap: 0.625rem;
   --radius-s: 0.75rem;
   --radius-m: 1rem;
@@ -120,5 +127,13 @@
     --edge-top: var(--edge);
     --edge-bottom: var(--edge);
     --sheet-close-lift: -0.25rem;
+  }
+}
+
+@supports (-webkit-touch-callout: none) and (anchor-name: --any) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    :root {
+      --covered-top: calc(env(safe-area-inset-top) + min(100 * env(safe-area-inset-top), 2.75rem));
+    }
   }
 }

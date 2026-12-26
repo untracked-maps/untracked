@@ -288,7 +288,7 @@
     dialog {
       inline-size: 100%;
       max-inline-size: 100%;
-      max-block-size: 92dvh;
+      max-block-size: min(92dvh, 100dvh - var(--covered-top));
       padding-block-end: calc(1.375rem + env(safe-area-inset-bottom));
       margin-block-end: 0;
       border-radius: 1.375rem 1.375rem 0 0;

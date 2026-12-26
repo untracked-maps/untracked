@@ -65,7 +65,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--float-gap);
     min-block-size: 100dvh;
-    padding: max(var(--edge-top), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    padding: max(var(--edge-top), var(--covered-top)) max(var(--edge), env(safe-area-inset-right))
       max(var(--edge-bottom), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
     pointer-events: none;
   }

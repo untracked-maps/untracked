@@ -19,6 +19,14 @@ describe('sheet heights', () => {
     expect(sheetHeights({ content: 2000, viewport: 844 }).full).toBe(764);
   });
 
+  it('leave more map above a full sheet where the top of the screen is covered further down', () => {
+    expect(sheetHeights({ content: 2000, viewport: 844, coveredTop: 103 }).full).toBe(741);
+  });
+
+  it('leave 80 px of map above a full sheet where the top is covered on less', () => {
+    expect(sheetHeights({ content: 2000, viewport: 844, coveredTop: 59 }).full).toBe(764);
+  });
+
   it('never make a full sheet taller than its content', () => {
     expect(sheetHeights({ content: 500, viewport: 844 }).full).toBe(500);
   });
@@ -169,6 +177,10 @@ describe('a sheet left on its strip', () => {
 describe('a sheet reaching the top', () => {
   it('reaches the top once it leaves 80 px of map above it', () => {
     expect(reachesTop(764, 844)).toBe(true);
+  });
+
+  it('reaches the top once it comes to what covers the top of the screen', () => {
+    expect(reachesTop(741, 844, 103)).toBe(true);
   });
 
   it('stays below the top while it leaves more than 80 px of map', () => {

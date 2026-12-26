@@ -23,7 +23,7 @@
   inset-block-start: 0;
   inset-inline: 0;
   z-index: 1;
-  padding: calc(1.3125rem + env(safe-area-inset-top)) 4rem 1.3125rem calc(1.125rem + env(safe-area-inset-left));
+  padding: calc(1.3125rem + var(--covered-top)) 4rem 1.3125rem calc(1.125rem + env(safe-area-inset-left));
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -62,7 +62,7 @@
 }
 
 .viewer-close {
-  inset-block-start: calc(0.625rem + env(safe-area-inset-top));
+  inset-block-start: calc(0.625rem + var(--covered-top));
   inset-inline-end: calc(0.75rem + env(safe-area-inset-right));
 }
 

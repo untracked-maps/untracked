@@ -248,7 +248,7 @@
   @media (height < 27rem) and (width >= 560px) and (orientation: landscape) {
     .recentre {
       position: fixed;
-      inset-block: max(var(--edge), env(safe-area-inset-top)) auto;
+      inset-block: max(var(--edge), var(--covered-top)) auto;
       inset-inline-start: calc(max(var(--edge), env(safe-area-inset-left)) + min(25rem, 58vw - 1rem) + var(--space-4));
       translate: none;
     }
