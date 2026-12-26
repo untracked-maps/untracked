@@ -73,6 +73,13 @@ input {
   outline-offset: 2px;
 }
 
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    min-block-size: 100vh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :not(#outweighed),
   :not(#outweighed)::before,
