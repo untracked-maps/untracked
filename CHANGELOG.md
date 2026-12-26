@@ -1,3 +1,9 @@
+## [1.108.45](https://github.com/untracked-maps/untracked/compare/v1.108.44...v1.108.45) (2026-12-26)
+
+### Bug Fixes
+
+* draw the map down to the bottom of an iPhone's screen ([#710](https://github.com/untracked-maps/untracked/issues/710)) ([9cc7c74](https://github.com/untracked-maps/untracked/commit/9cc7c74f36d46c2f49b775a4b2600e436af7ee9a)), closes [#706](https://github.com/untracked-maps/untracked/issues/706) [#705](https://github.com/untracked-maps/untracked/issues/705)
+
 ## [1.108.44](https://github.com/untracked-maps/untracked/compare/v1.108.43...v1.108.44) (2026-12-26)
 
 ### Bug Fixes
