@@ -91,25 +91,13 @@
     return marked === null ? undefined : marked.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
   };
 
-  const coveredTopOf = (element: HTMLElement): number =>
-    Number.parseFloat(getComputedStyle(element).getPropertyValue('--covered-top'));
-
   const measure = (content: HTMLElement) => (): void => {
     const peekEnd = endOf(content, '[data-sheet-actions]');
     const stripEnd = endOf(content, '[data-sheet-strip]');
     const bar = document.querySelector('[data-notice-under]');
     const noticeEnd = bar === null ? 0 : bar.getBoundingClientRect().bottom + NOTICE_ROOM;
     events.next(
-      sheetMeasured(
-        sheetHeights({
-          content: content.offsetHeight,
-          viewport: innerHeight,
-          peekEnd,
-          stripEnd,
-          noticeEnd,
-          coveredTop: coveredTopOf(content)
-        })
-      )
+      sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, stripEnd, noticeEnd }))
     );
   };
 
@@ -156,7 +144,7 @@
     (pixels: number, hidden: boolean) =>
     (element: HTMLElement): void => {
       element.style.setProperty('--sheet-height', `${pixels}px`);
-      element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight, coveredTopOf(element)));
+      element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight));
     };
 
   const atTopOf =
