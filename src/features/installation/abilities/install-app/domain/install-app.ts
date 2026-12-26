@@ -1,4 +1,17 @@
-import { concat, EMPTY, endWith, ignoreElements, map, merge, type Observable, of, startWith, switchMap, take } from 'rxjs';
+import {
+  concat,
+  EMPTY,
+  endWith,
+  ignoreElements,
+  map,
+  merge,
+  NEVER,
+  type Observable,
+  of,
+  startWith,
+  switchMap,
+  take
+} from 'rxjs';
 import type { Way } from './way';
 
 type System = 'iphone' | 'ipad' | 'android' | 'computer';
@@ -61,7 +74,7 @@ const explained = (way: Way | undefined, asks: Observable<unknown>): Observable<
       );
 
 const runningAsApp = ({ browser, keepData }: InstallAppPorts): Observable<Installation> =>
-  concat(of(NOTHING), browser().name === 'firefox' ? EMPTY : keepData().pipe(ignoreElements()));
+  concat(of(NOTHING), browser().name === 'firefox' ? EMPTY : keepData().pipe(ignoreElements()), NEVER);
 
 const installApp =
   (ports: InstallAppPorts) =>
