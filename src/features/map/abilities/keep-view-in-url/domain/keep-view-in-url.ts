@@ -53,17 +53,12 @@ const keepViewInUrl =
     linkKept$: Observable<string | undefined> = of(undefined),
     extras$: Observable<string> = of('')
   ): Observable<string> => {
-    const addresses$ = combineLatest([settledFragments(views$), linkKept$, extras$]).pipe(
-      skipWhile(isUntouchedLink),
-      map(addressOf),
-      distinctUntilChanged(),
-      shareReplay(1)
-    );
+    const asked$ = combineLatest([settledFragments(views$), linkKept$, extras$]).pipe(shareReplay(1));
     return merge(
-      addresses$,
+      asked$.pipe(skipWhile(isUntouchedLink), map(addressOf), distinctUntilChanged()),
       steps$.pipe(
-        withLatestFrom(addresses$),
-        map(([, address]) => address)
+        withLatestFrom(asked$),
+        map(([, asked]) => addressOf(asked))
       )
     ).pipe(concatMap(writeFragment));
   };

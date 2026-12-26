@@ -46,6 +46,7 @@
     ChosenEnd,
     Endpoint,
     Field,
+    Trip,
     Coordinates as TripPoint,
     TripTime
   } from '#features/directions/abilities/find-route/domain/trip';
@@ -69,8 +70,10 @@
   import { creditMap } from '#features/map/abilities/credit-map/domain/credit-map';
   import MapCredit from '#features/map/abilities/credit-map/ui/slots/map-credit.slot.svelte';
   import { keepViewInUrl, viewInUrl } from '#features/map/abilities/keep-view-in-url/domain/keep-view-in-url';
+  import { type Pasted, pastedInUrl } from '#features/map/abilities/keep-view-in-url/domain/pasted-link';
   import {
     locationFragment,
+    pastedFragments,
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
   import { locateAtOpening, type Opening } from '#features/map/abilities/locate-me/domain/locate-at-opening';
@@ -94,7 +97,7 @@
   import { showCompass } from '#features/map/abilities/show-compass/domain/show-compass';
   import { mapLibreOrientation } from '#features/map/abilities/show-compass/implementation/maplibre/map-orientation';
   import type { FramedView } from '#features/map/abilities/show-map/domain/frame-map';
-  import { type MapScene, showMap } from '#features/map/abilities/show-map/domain/show-map';
+  import { type MapScene, type MapView, showMap } from '#features/map/abilities/show-map/domain/show-map';
   import { shownAgain } from '#features/map/abilities/show-map/domain/shown-again';
   import { type MapMove, stopsByVisitor } from '#features/map/abilities/show-map/domain/visitor-stops';
   import { openFreeMapBasemap } from '#features/map/abilities/show-map/implementation/openfreemap/load-basemap';
@@ -105,6 +108,7 @@
   import { dimmedLayersOverlay } from '#features/map/abilities/show-map/ui/components/dimmed-layers-overlay';
   import { framingOverlay } from '#features/map/abilities/show-map/ui/components/framing-overlay';
   import { hiddenLayersOverlay } from '#features/map/abilities/show-map/ui/components/hidden-layers-overlay';
+  import { jumpOverlay } from '#features/map/abilities/show-map/ui/components/jump-overlay';
   import { missedTilesOverlay } from '#features/map/abilities/show-map/ui/components/missed-tiles-overlay';
   import { trackpadOverlay } from '#features/map/abilities/show-map/ui/components/trackpad-moves';
   import { type ZoomStep, zoomOverlay } from '#features/map/abilities/show-map/ui/components/zoom-overlay';
@@ -644,19 +648,37 @@
 
   const listsAtStart = browser && listsKept(local);
 
-  const listLinked = browser && holdsLink(location.hash.slice(1));
+  const fragmentAtStart = browser ? location.hash.slice(1) : '';
+
+  const listLinked = holdsLink(fragmentAtStart);
+
+  const pasted: Observable<Pasted> = browser
+    ? pastedInUrl({
+        readPasted: pastedFragments(globalThis, location),
+        opensElsewhere: (fragment) => tripOfFragment(fragment) !== undefined
+      })().pipe(share())
+    : NEVER;
+
+  const listsPasted: Observable<string> = pasted.pipe(
+    map(({ fragment }) => fragment),
+    filter(holdsLink)
+  );
 
   const listsReceived = new BehaviorSubject<SharedList | undefined>(undefined);
 
   const transferReceived = new BehaviorSubject<TransferShown | undefined>(undefined);
 
-  const linkFollowed = browser ? location.hash.slice(1) : '';
+  const linkFollowed = new BehaviorSubject(fragmentAtStart);
+
+  const addressesPasted = new Subject<void>();
+
+  const pastedViews = new Subject<MapView>();
 
   const listLinkKept = new BehaviorSubject(listLinked);
 
   const listOpenings = new Subject<string>();
 
-  const myPlacesWanted: Observable<unknown> = listsAtStart || listLinked ? of(true) : listEdits;
+  const myPlacesWanted: Observable<unknown> = listsAtStart || listLinked ? of(true) : merge(listEdits, listsPasted);
 
   const myPlacesOnMap: Observable<readonly MyPlace[]> = $derived(
     myPlacesWanted.pipe(
@@ -731,7 +753,6 @@
       whenOnline(() => import('#features/my-places/abilities/share-list/ui/components/list-link.presenter')),
       whenOnline(() => import('#features/my-places/abilities/keep-shortcuts/ui/components/taken-shortcuts.presenter'))
     ]);
-    const fragment = location.hash.slice(1);
     return {
       sharedLink: (list: SharedList) =>
         listShared({ knownPlaces: data.search.loadPlaces, writeLink: writtenLink(location.href) })(of(list)),
@@ -741,7 +762,7 @@
           writeTransfer: writtenTransfer(location.href),
           favouritesName: favouritesName()
         })(kept),
-      received: () =>
+      received: (fragment: string) =>
         receiveLink({
           knownPlaces: data.search.loadPlaces,
           readLink: linkRead(fragment),
@@ -896,38 +917,96 @@
     openMyPlaces();
   };
 
-  const listReceptions: Observable<unknown> = listLinked
-    ? listLinks.pipe(
-        switchMap(({ received, incompleteText, takenText }) =>
-          received().pipe(
-            switchMap((reception) =>
-              keptShortcuts.pipe(
-                take(1),
-                map((shortcuts) => ({
-                  reception,
-                  incompleteText,
-                  taken: (sent: Transfer) => takenText(shortcuts, sent.shortcuts)
-                }))
-              )
+  const closeEverything = (): void => {
+    closeDirections();
+    data.closing.closeAll();
+    data.spots.closeSheets();
+    kindChoices.next(undefined);
+    closeMyPlaces();
+  };
+
+  const askForTrip = (trip: Trip | undefined): void => {
+    if (trip !== undefined) {
+      tripRequests.next({ trip, mode: undefined });
+    }
+  };
+
+  const openPasted = ({ fragment, link }: Pasted): void => {
+    linkFollowed.next(fragment);
+    if (link !== undefined) {
+      data.links.follow(link);
+    }
+    askForTrip(tripOfFragment(fragment));
+  };
+
+  const showPasted = (link: Pasted): void => {
+    if (link.opens) {
+      closeEverything();
+    }
+    if (link.view !== undefined) {
+      pastedViews.next(link.view);
+    }
+    if (link.opens) {
+      openPasted(link);
+    }
+  };
+
+  const followPasted = (link: Pasted): void => {
+    replaceUrl(`#${link.fragment}`);
+    showPasted(link);
+    if (!holdsLink(link.fragment)) {
+      addressesPasted.next();
+    }
+  };
+
+  const followList = (fragment: string, shown: SharedList | TransferShown): void => {
+    closeEverything();
+    linkFollowed.next(fragment);
+    listLinkKept.next(true);
+    shownReceived(shown);
+  };
+
+  const listReceived = (fragment: string): Observable<unknown> =>
+    listLinks.pipe(
+      switchMap(({ received, incompleteText, takenText }) =>
+        received(fragment).pipe(
+          switchMap((reception) =>
+            keptShortcuts.pipe(
+              take(1),
+              map((shortcuts) => ({
+                reception,
+                incompleteText,
+                taken: (sent: Transfer) => takenText(shortcuts, sent.shortcuts)
+              }))
             )
           )
-        ),
-        tap(({ reception, incompleteText, taken }) => {
-          if (reception.kind === 'received' || reception.kind === 'transferred') {
-            shownReceived(
-              reception.kind === 'received'
-                ? reception.list
-                : { transfer: reception.transfer, shortcuts: taken(reception.transfer) }
-            );
-            return;
-          }
+        )
+      ),
+      tap(({ reception, incompleteText, taken }) => {
+        if (reception.kind === 'received' || reception.kind === 'transferred') {
+          followList(
+            fragment,
+            reception.kind === 'received'
+              ? reception.list
+              : { transfer: reception.transfer, shortcuts: taken(reception.transfer) }
+          );
+          return;
+        }
+        if (fragment === linkFollowed.value) {
           listLinkKept.next(false);
-          if (reception.kind === 'incomplete') {
-            data.notices.tell({ text: incompleteText(reception.link) });
-          }
-        })
-      )
-    : NEVER;
+        }
+        addressesPasted.next();
+        if (reception.kind === 'incomplete') {
+          data.notices.tell({ text: incompleteText(reception.link) });
+        }
+      })
+    );
+
+  const listReceptions: Observable<unknown> = pasted.pipe(
+    map(({ fragment }) => fragment),
+    startWith(fragmentAtStart),
+    switchMap((fragment) => (holdsLink(fragment) ? listReceived(fragment) : EMPTY))
+  );
 
   const tellUndoable = (
     told: ToldNotice | undefined,
@@ -1114,7 +1193,7 @@
       });
     };
 
-  const tripInPage = browser ? tripOfFragment(location.hash.slice(1)) : undefined;
+  const tripInPage = tripOfFragment(fragmentAtStart);
 
   const tripRequests = new BehaviorSubject<TripAsked | undefined>(
     tripInPage === undefined ? undefined : { trip: tripInPage, mode: undefined }
@@ -1649,8 +1728,10 @@
       data.sheetHeights.tallest.pipe(tap((height) => data.sheets.show(height))),
       keepViewInUrl({ writeFragment: replacedFragment(replaceUrl, () => location.pathname === page.url.pathname) })(
         views,
-        data.closing.steps,
-        combineLatest([data.links.kept, listLinkKept]).pipe(map(([place, list]) => (place || list ? linkFollowed : undefined))),
+        merge(data.closing.steps, addressesPasted),
+        combineLatest([data.links.kept, listLinkKept, linkFollowed]).pipe(
+          map(([place, list, link]) => (place || list ? link : undefined))
+        ),
         tripInUrl
       ),
       focusesAsked,
@@ -1696,6 +1777,7 @@
       myPlacesOpen.pipe(tap(data.closing.of('my places').onToggle)),
       districtSheetState.pipe(tap(({ status }) => data.closing.of('district').onToggle(status === 'open'))),
       data.links.followed,
+      pasted.pipe(tap(followPasted)),
       transitLinesChosen.noLinesHere.pipe(tap(() => data.notices.tell({ text: m.show_transit_lines_none_here() }))),
       bikeStations.outages.pipe(tap(() => data.notices.tell({ text: m.bike_stations_down() }))),
       bikeStations.touched.pipe(tap(tellBikeStation)),
@@ -3058,6 +3140,7 @@
           routesShown: merge(routesFramed, guidanceLeft)
         }),
         zoomOverlay(zooms),
+        jumpOverlay(pastedViews),
         trackpadOverlay,
         missedTilesOverlay(connection.pipe(filter((told) => told === 'restored'))),
         layersOverlay(layers.transitLinesOnMap, loadTransitLinesLayers, OTHER_ROUTE_LAYER),

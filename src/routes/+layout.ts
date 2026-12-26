@@ -16,6 +16,7 @@ import {
   anythingOpen,
   type Closable,
   closeWhatIsOpen,
+  everythingOpen,
   openings,
   type Report
 } from '#features/navigation/abilities/close-what-is-open/domain/close-what-is-open';
@@ -154,6 +155,7 @@ type Closing = {
   readonly closings: Observable<Closable>;
   readonly steps: Observable<unknown>;
   readonly openings: Observable<Closable>;
+  readonly closeAll: () => void;
   readonly leaveFor: (page: URL) => void;
   readonly anythingOpen: Observable<boolean>;
 };
@@ -169,13 +171,17 @@ const closingInThisBrowser = (): Closing => {
   anythingOpen(reports).subscribe(isAnythingOpen);
   const opened = new Subject<Closable>();
   openings(reports).subscribe(opened);
+  const clearances = new Subject<void>();
   const steps = historySteps(globalThis).pipe(share());
-  const closings = closeWhatIsOpen({ entry: historyEntry(addHistoryEntry, history) })({
-    reports,
-    escapes: escapePresses(globalThis),
-    steps,
-    departures
-  }).pipe(share());
+  const closings = merge(
+    closeWhatIsOpen({ entry: historyEntry(addHistoryEntry, history) })({
+      reports,
+      escapes: escapePresses(globalThis),
+      steps,
+      departures
+    }),
+    everythingOpen(reports, clearances)
+  ).pipe(share());
   return {
     of: (element) => ({
       onToggle: (open) => reports.next({ element, open }),
@@ -184,6 +190,7 @@ const closingInThisBrowser = (): Closing => {
     closings,
     steps,
     openings: opened,
+    closeAll: (): void => clearances.next(),
     leaveFor: (page): void => {
       steps.pipe(take(1)).subscribe(() => goTo(page));
       departures.next();
@@ -197,6 +204,7 @@ const closingWhilePrerendering: Closing = {
   closings: NEVER,
   steps: NEVER,
   openings: NEVER,
+  closeAll: () => undefined,
   leaveFor: () => undefined,
   anythingOpen: of(false)
 };

@@ -9,7 +9,8 @@ import {
   merge,
   type Observable,
   of,
-  scan
+  scan,
+  withLatestFrom
 } from 'rxjs';
 
 const CLOSING_ORDER = [
@@ -159,6 +160,15 @@ const closeWhatIsOpen =
       departures.pipe(map(() => DEPARTED))
     ).pipe(scan(next, NOTHING_OPEN), concatMap(applied(entry)));
 
+const inClosingOrder = (open: readonly Closable[]): readonly Closable[] =>
+  CLOSING_ORDER.filter((element) => open.includes(element));
+
+const everythingOpen = (reports: Observable<Report>, asks: Observable<unknown>): Observable<Closable> =>
+  asks.pipe(
+    withLatestFrom(reports.pipe(scan(openAfter, NOTHING_OPEN.open))),
+    concatMap(([, open]) => inClosingOrder(open))
+  );
+
 const anythingOpen = (reports: Observable<Report>): Observable<boolean> =>
   reports.pipe(
     scan(openAfter, NOTHING_OPEN.open),
@@ -180,4 +190,4 @@ const openings = (reports: Observable<Report>): Observable<Closable> =>
     filter((opening) => opening !== undefined)
   );
 
-export { anythingOpen, type Closable, closeWhatIsOpen, type HistoryEntry, openings, type Report };
+export { anythingOpen, type Closable, closeWhatIsOpen, everythingOpen, type HistoryEntry, openings, type Report };

@@ -77,6 +77,25 @@ describe('link kept in URL', () => {
     });
   });
 
+  it('is kept again once another link is followed', () => {
+    scheduler().run(({ cold, hot, expectObservable }) => {
+      expectObservable(
+        linkKept(cold('l 3ms m', { l: Link, m: { kind: 'place', id: 'lune' } }), {
+          open: hot('f t f', { f: false, t: true }),
+          place: NEVER
+        })
+      ).toBe('k 1ms g 1ms k', { k: true, g: false });
+    });
+  });
+
+  it('is not kept while the URL opens nothing', () => {
+    scheduler().run(({ hot, expectObservable }) => {
+      expectObservable(linkKept(hot('n', { n: undefined }), { open: hot('t', { t: true }), place: NEVER })).toBe('g', {
+        g: false
+      });
+    });
+  });
+
   it('is not kept without a link', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       expectObservable(linkKept(cold('|'), { open: hot('t', { t: true }), place: NEVER })).toBe('(g|)', { g: false });

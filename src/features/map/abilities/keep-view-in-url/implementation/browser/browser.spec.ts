@@ -1,8 +1,28 @@
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom, takeUntil, timer, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { locationFragment, replacedFragment } from './url-fragment';
+import { locationFragment, pastedFragments, replacedFragment } from './url-fragment';
 
 const onMap = (): boolean => true;
+
+const popped = (state: unknown): Event => Object.assign(new Event('popstate'), { state });
+
+const pastedBy = (event: Event): Promise<readonly string[]> => {
+  const target = new EventTarget();
+  const pasted = lastValueFrom(pastedFragments(target, { hash: '#place=flore' })().pipe(takeUntil(timer(10)), toArray()));
+  target.dispatchEvent(event);
+  return pasted;
+};
+
+const pastedBeforeTheRouter = (): readonly string[] => {
+  const heard: string[] = [];
+  const target = new EventTarget();
+  const subscription = pastedFragments(target, { hash: '#place=flore' })().subscribe((fragment) => {
+    heard.push(fragment);
+  });
+  target.dispatchEvent(popped(null));
+  subscription.unsubscribe();
+  return heard;
+};
 
 describe('location fragment', () => {
   it('is the hash of the location, without its sign', async () => {
@@ -45,5 +65,23 @@ describe('replaced fragment', () => {
     )('map=13/48.8566/2.3522');
 
     expect([await firstValueFrom(written, { defaultValue: 'nothing' }), ...urls]).toEqual(['nothing']);
+  });
+});
+
+describe('pasted fragments', () => {
+  it('are the hash of an address the app did not write', async () => {
+    expect(await pastedBy(popped(null))).toEqual(['place=flore']);
+  });
+
+  it('leave out the steps back and forward, on entries the app wrote', async () => {
+    expect(await pastedBy(popped({ index: 1 }))).toEqual([]);
+  });
+
+  it('leave out an event that tells no state', async () => {
+    expect(await pastedBy(new Event('popstate'))).toEqual([]);
+  });
+
+  it('wait until the router has handled the address', () => {
+    expect(pastedBeforeTheRouter()).toEqual([]);
   });
 });

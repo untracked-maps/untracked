@@ -22,4 +22,4 @@ const camerasOf = <Basemap>(scene$: Observable<MapScene<Basemap>>): Observable<C
     map(cameraOf)
   );
 
-export { camerasOf, viewOf };
+export { cameraOf, camerasOf, viewOf };

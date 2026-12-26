@@ -49,7 +49,7 @@ const keptUntilLeft = (link: Linked, { open, place }: SheetsOpen): Observable<bo
     )
   );
 
-const linkKept = (link$: Observable<Linked>, sheets: SheetsOpen): Observable<boolean> =>
+const linkKept = (link$: Observable<Linked | undefined>, sheets: SheetsOpen): Observable<boolean> =>
   link$.pipe(
     defaultIfEmpty(undefined),
     switchMap((link) => (link === undefined ? of(false) : keptUntilLeft(link, sheets)))
