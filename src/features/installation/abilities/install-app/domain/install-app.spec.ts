@@ -1,4 +1,4 @@
-import { EMPTY, NEVER, type Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, type Observable, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { type Browser, type InstallAppPorts, type Installation, installApp, type Offer } from './install-app';
 
@@ -109,5 +109,16 @@ describe('the installed app', () => {
 
   it('asks another browser to keep its data', () => {
     expect(askedToKeepIn(IPHONE)).toEqual(['keep']);
+  });
+
+  it('still tells a window opened later that there is nothing to install', () => {
+    const last = new BehaviorSubject<Installation>({});
+    installApp(portsWith({ isInstalledApp: () => true }))({ asks: NEVER }).subscribe(last);
+    const shown: Installation[] = [];
+    last.subscribe((installation) => {
+      shown.push(installation);
+    });
+
+    expect(shown).toEqual([{}]);
   });
 });
