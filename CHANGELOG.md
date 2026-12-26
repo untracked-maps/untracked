@@ -1,3 +1,9 @@
+## [1.108.46](https://github.com/untracked-maps/untracked/compare/v1.108.45...v1.108.46) (2026-12-26)
+
+### Bug Fixes
+
+* start the controls below the blur of an iPhone's installed app ([#715](https://github.com/untracked-maps/untracked/issues/715)) ([93bf142](https://github.com/untracked-maps/untracked/commit/93bf142a1ad1824949147fb413156fe0dee7e03c)), closes [#714](https://github.com/untracked-maps/untracked/issues/714)
+
 ## [1.108.45](https://github.com/untracked-maps/untracked/compare/v1.108.44...v1.108.45) (2026-12-26)
 
 ### Bug Fixes
