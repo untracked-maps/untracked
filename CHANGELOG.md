@@ -1,3 +1,9 @@
+## [1.108.43](https://github.com/untracked-maps/untracked/compare/v1.108.42...v1.108.43) (2026-12-26)
+
+### Bug Fixes
+
+* follow a link pasted into a tab where the app is open ([#708](https://github.com/untracked-maps/untracked/issues/708)) ([2021a4f](https://github.com/untracked-maps/untracked/commit/2021a4f72b196208a2141e4b919daef0f9b6b3e5))
+
 ## [1.108.42](https://github.com/untracked-maps/untracked/compare/v1.108.41...v1.108.42) (2026-12-26)
 
 ### Bug Fixes
