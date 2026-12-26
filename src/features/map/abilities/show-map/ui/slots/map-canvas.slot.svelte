@@ -99,7 +99,8 @@
 <style>
   .map {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
+    block-size: 100dvh;
     font: var(--font-size-small) / var(--line-height-body) var(--font-ui);
     pointer-events: auto;
     isolation: isolate;
