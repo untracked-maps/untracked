@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-26
 decision-makers:
   - marc-gavanier
 ---
@@ -42,6 +42,8 @@ The language is part of the path: the base language at the root, every other one
 
 The view of the map lives in the fragment, as OpenStreetMap writes it: the key of the map, then the zoom, the latitude and the longitude. The fragment is read as pairs of keys and values, so that a shared place or a shared spot adds its own key next to the view. One ability owns the format: it reads the view and the link that a URL asks for, checks them, and gives the fragments to write; an invalid fragment opens the default view. Its rules are scenarios.
 
+A link pasted into a tab where the app is already open is followed at once, by the same ability, without a reload. The browser gives a pasted address an entry of the history without a state, whereas SvelteKit's router writes one in each entry of its own: this tells a paste from the app's own changes and from the steps back and forward. The app then writes the router's state in the pasted entry, so that a step forward to it is not taken for another paste.
+
 ### The history through SvelteKit's router
 
 The app changes the URL and the history only through SvelteKit's router, never through the browser's history interface directly. Moving the map replaces the fragment without adding an entry, so that the back button never steps through every move. What opens over the map adds one shallow entry, so that the back button closes it before it leaves the app. One ability decides what closes, from what is open and from the steps in the history; the history is its port.
@@ -52,8 +54,8 @@ The app changes the URL and the history only through SvelteKit's router, never t
 - Good, because the fragment stays in the browser: neither the host of the site nor the services the page calls see what a link opens.
 - Good, because the format is OpenStreetMap's, and its checks are tested as rules of a domain.
 - Good, because SvelteKit's router keeps its state in every entry it creates.
+- Good, because a link pasted into an open tab is followed without a reload.
 - Bad, because the format is a public contract: a change of a key breaks every link already shared, and links of the former app open the default view.
-- Bad, because a fragment pasted into a tab where the app is already open is not followed until the page reloads, a defect tracked by #161.
 
 ## Pros and Cons of the Options
 
@@ -88,3 +90,4 @@ Links of the former app would keep working. But they were French words in an app
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-12-26, oertio: a link pasted into an open tab is followed at once (#161).

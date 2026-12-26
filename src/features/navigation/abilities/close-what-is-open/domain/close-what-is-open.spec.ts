@@ -1,7 +1,7 @@
 import { EMPTY, from, lastValueFrom, toArray } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
-import { anythingOpen, type Closable, closeWhatIsOpen, openings, type Report } from './close-what-is-open';
+import { anythingOpen, type Closable, closeWhatIsOpen, everythingOpen, openings, type Report } from './close-what-is-open';
 
 const REPORTS: Readonly<Record<string, Report>> = {
   a: { element: 'about', open: true },
@@ -149,5 +149,28 @@ describe('what opens', () => {
     ];
 
     expect(await lastValueFrom(openings(from(reports)).pipe(toArray()))).toEqual(['spot', 'about', 'spot']);
+  });
+});
+
+const expectEverything = (reports: string, asks: string, expected: string): void =>
+  new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ hot, expectObservable }) => {
+    expectObservable(everythingOpen(hot(reports, REPORTS), hot(asks))).toBe(expected, CLOSINGS);
+  });
+
+describe('everything that is open', () => {
+  it('is told at once, the element on top first', () => {
+    expectEverything('qsm', '---x', '---(msq)');
+  });
+
+  it('leaves out what has closed', () => {
+    expectEverything('qst', '---x', '---q');
+  });
+
+  it('is nothing before anything opens', () => {
+    expectEverything('-q', 'x', '');
+  });
+
+  it('is told only when asked', () => {
+    expectEverything('qs', '', '');
   });
 });

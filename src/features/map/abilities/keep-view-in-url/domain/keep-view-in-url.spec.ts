@@ -113,11 +113,23 @@ describe('keep view in URL, while a link is kept', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
       const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
         hot('v', { v: EIFFEL_TOWER }),
-        hot('400ms s'),
+        hot(''),
         hot('k', { k: 'place=paris-0001' })
       );
 
       expectObservable(kept$).toBe('');
+    });
+  });
+
+  it('writes the link kept on the entry the history stepped to', () => {
+    scheduler().run(({ cold, hot, expectObservable }) => {
+      const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
+        hot('v', { v: EIFFEL_TOWER }),
+        hot('400ms s'),
+        hot('k', { k: 'place=paris-0001' })
+      );
+
+      expectObservable(kept$).toBe('400ms l', { l: 'place=paris-0001' });
     });
   });
 

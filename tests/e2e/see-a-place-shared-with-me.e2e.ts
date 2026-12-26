@@ -68,8 +68,7 @@ journey('a visitor wants to see a place that was shared with them', async ({ pag
     await expect.poll(() => copied(page)).toBe(link);
   });
 
-  await journey.step('opens a link to a place that no longer exists', async () => {
-    await page.goto('about:blank');
+  await journey.step('pastes into the open tab a link to a place that no longer exists', async () => {
     await page.goto(link.replace(PLACE_OF_THE_LINK, 'place=nowhere'));
     await expect(page.getByRole('heading', { name: 'Place not found' })).toBeVisible();
   });

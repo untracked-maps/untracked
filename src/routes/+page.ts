@@ -1,11 +1,24 @@
-import { BehaviorSubject, concatMap, EMPTY, map, merge, type Observable, of, Subject, startWith, tap } from 'rxjs';
+import {
+  BehaviorSubject,
+  concatMap,
+  defaultIfEmpty,
+  EMPTY,
+  filter,
+  map,
+  merge,
+  type Observable,
+  of,
+  Subject,
+  startWith,
+  tap
+} from 'rxjs';
 import type { ColourScheme } from '#features/appearance/abilities/choose-theme/domain/choose-theme';
 import { BIKES, type Bike } from '#features/directions/domain/bike';
 import { MODES, type Mode } from '#features/directions/domain/mode';
 import { BASEMAPS, type Basemap, chooseBasemap } from '#features/map/abilities/choose-basemap/domain/choose-basemap';
 import { ignOrthophotos } from '#features/map/abilities/choose-basemap/implementation/ign/ign-orthophotos';
 import { linkInUrl, linkKept, placesLinked, pointsLinked } from '#features/map/abilities/keep-view-in-url/domain/followed-link';
-import { type LinkTarget, linkTo } from '#features/map/abilities/keep-view-in-url/domain/link-fragment';
+import { type Linked, type LinkTarget, linkTo } from '#features/map/abilities/keep-view-in-url/domain/link-fragment';
 import { locationFragment } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
 import type { OpeningNotice } from '#features/map/abilities/locate-me/domain/locate-at-opening';
 import type { Located } from '#features/map/abilities/locate-me/domain/locate-me';
@@ -355,6 +368,7 @@ const sheetSections = (sheet: Observable<PlaceSheet>, zone: Zone): SheetSections
 
 type Links = {
   readonly followed: Observable<unknown>;
+  readonly follow: (link: Linked | undefined) => void;
   readonly kept: Observable<boolean>;
   readonly share: (shared: LinkTarget & { readonly title: string }) => void;
   readonly shareList: (shared: { readonly title: string; readonly url: string }, copied: string) => void;
@@ -363,12 +377,18 @@ type Links = {
 const openedIdOf = (sheet: PlaceSheet): readonly string[] => (sheet.status === 'open' ? [sheet.place.id] : []);
 
 const sharedLinks = (places: PlaceSheets, spots: Spots, notices: Notices): Links => {
-  const link$ = browser ? linkInUrl({ readFragment: locationFragment(location) })() : EMPTY;
+  const follows = new Subject<Linked | undefined>();
+  const atStart$ = browser ? linkInUrl({ readFragment: locationFragment(location) })() : EMPTY;
+  const link$ = merge(atStart$, follows.pipe(filter((link) => link !== undefined)));
   const copyText = clipboardCopy(browser ? navigator.clipboard : undefined);
   const share = linkSharing({ shareUrl: shareSheet(browser ? navigator : undefined), copyText }, notices.tell);
   return {
     followed: merge(placesLinked(link$).pipe(tap(places.open)), pointsLinked(link$).pipe(tap(spots.inspect))),
-    kept: linkKept(link$, { open: spots.sheetOpen, place: places.sheet.pipe(concatMap(openedIdOf)) }),
+    follow: (link) => follows.next(link),
+    kept: linkKept(merge(atStart$.pipe(defaultIfEmpty(undefined)), follows), {
+      open: spots.sheetOpen,
+      place: places.sheet.pipe(concatMap(openedIdOf))
+    }),
     share: ({ title, ...target }) => share({ title, url: linkTo(location.href, target) }),
     shareList: share
   };
