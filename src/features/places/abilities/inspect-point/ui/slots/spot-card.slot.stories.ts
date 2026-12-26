@@ -511,3 +511,11 @@ export const OffersTheDirectionsToTheSpotByItsTitle: Story = {
     await expect(await canvas.findByRole('button', { name: 'To Rue de Rivoli at 48.86061' })).toBeVisible();
   }
 };
+
+export const HiddenWhileTheDirectionsCoverIt: Story = {
+  args: { covered: true },
+  play: async () => {
+    await waitFor(() => expect(sheet()).toBeInTheDocument());
+    expect(sheet()).not.toBeVisible();
+  }
+};

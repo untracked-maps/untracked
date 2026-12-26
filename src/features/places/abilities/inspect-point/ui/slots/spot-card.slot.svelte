@@ -20,6 +20,7 @@
 
   type Props = {
     readonly spot: Observable<InspectedSpot>;
+    readonly covered?: boolean;
     readonly onClose: () => void;
     readonly onSheetHeight?: (height: number) => void;
     readonly closings?: Observable<unknown>;
@@ -33,6 +34,7 @@
 
   const {
     spot,
+    covered = false,
     onClose,
     onSheetHeight,
     closings = NEVER,
@@ -61,6 +63,7 @@
       growLabel={m.sheet_grow()}
       reduceLabel={m.sheet_reduce()}
       contentLabel={m.sheet_content()}
+      {covered}
       {onClose}
       onHeight={onSheetHeight}
     >

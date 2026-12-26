@@ -38,6 +38,7 @@ It completes [0026](0026-tests-without-mocks-each-suite-proving-one-thing.md), w
 - **One thing proven**: what floats on the map is whole or absent, no name is cut, a target can be touched, the page never exceeds the screen, and the colours can be read. The suite tests no behaviour: a rule goes to a scenario, a display to a story.
 - **One general measure**: the same measure applies to every element of every screen. A screen has no measure and no exception of its own.
 - **What is accepted**: what is reached by scrolling, what an open sheet, list or window covers, and a shortened text whose button opens the whole of it. What a sheet covers by half is refused.
+- **The landmark in front**: what tells that a screen is there can be reached at each size. A sheet left open over the screen just asked for is refused, even when it covers it whole.
 - **A screen opened once, then resized**: opening the app is what takes time. At each size, the measure waits for the screen to be there and the animations to end, and repeats until it reads twice the same.
 - **A closed list of screens and sizes**: those of the plan. A new screen joins the list when it is shared by several features, not because it exists.
 - **It blocks**: it runs in the job of the journeys, on the same build, once they have passed: run together, the screens slow a journey past its time. The external services are refused or answered with an empty map.
@@ -49,7 +50,7 @@ It completes [0026](0026-tests-without-mocks-each-suite-proving-one-thing.md), w
 - Good, because dark, which stories check on a few components only, is checked on the screens most seen.
 - Bad, because the job of the journeys lasts about three minutes longer in CI, and becomes one of the slowest.
 - Bad, because the measure is code to maintain, and can be wrong in both directions.
-- Bad, because a state outside the nine screens is not measured: the first visit, the basemap out of order, the turned map, the sheet fully open, the guidance.
+- Bad, because a state outside these screens is not measured: the first visit, the basemap out of order, the turned map, the sheet fully open, the guidance.
 - Neutral, because only Chromium is measured: neither Safari, nor a real phone, nor the largest fonts of the system.
 
 ### Confirmation
@@ -83,3 +84,4 @@ Run on the app as it was before the corrections, the suite fails on the page tal
 ### History
 
 - 2026-12-23, oertio: first writing.
+- 2026-12-26, oertio: the directions to a spot join the screens, and the landmark of each screen is in front (#697).

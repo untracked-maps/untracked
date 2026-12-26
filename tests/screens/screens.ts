@@ -13,6 +13,8 @@ const DIRECTIONS = /^Itinéraire/u;
 
 const LIBRARY = /^Bibliothèque François-Mitterrand/u;
 
+const ADDRESS = /^Rue de Rivoli.*75001/u;
+
 const SEARCH = /^Rechercher un lieu/u;
 
 const SERVICES = /tiles\.openfreemap\.org|data\.geopf\.fr|data\.iledefrance-mobilites\.fr/u;
@@ -61,6 +63,13 @@ const directions = async (page: Page): Promise<void> => {
   await directionsTo(page).click();
 };
 
+const directionsToSpot = async (page: Page): Promise<void> => {
+  await home(page);
+  await search(page).fill('rue de rivoli');
+  await page.getByRole('option', { name: ADDRESS }).click();
+  await page.getByRole('button', { name: DIRECTIONS }).click();
+};
+
 const list = async (page: Page): Promise<void> => {
   await home(page);
   await button(page, 'Restaurants').click();
@@ -94,6 +103,7 @@ const SCREENS: readonly Screen[] = [
   { name: 'search', open: searchResults, landmark: results },
   { name: 'place', open: place, landmark: directionsTo },
   { name: 'directions', open: directions, landmark: (page): Locator => button(page, 'Aller') },
+  { name: 'directions to a spot', open: directionsToSpot, landmark: (page): Locator => button(page, 'Aller') },
   { name: 'list', open: list, landmark: heading('Restaurants') },
   { name: 'map types', open: mapTypes, landmark: (page): Locator => page.getByRole('radio', { name: 'Satellite' }) },
   {
