@@ -1,3 +1,9 @@
+## [1.108.47](https://github.com/untracked-maps/untracked/compare/v1.108.46...v1.108.47) (2026-12-26)
+
+### Bug Fixes
+
+* raise the search field to its former height on an iPhone ([#718](https://github.com/untracked-maps/untracked/issues/718)) ([347e785](https://github.com/untracked-maps/untracked/commit/347e78568266af6b475c7224c7327eb36f4fa63c)), closes [#717](https://github.com/untracked-maps/untracked/issues/717)
+
 ## [1.108.46](https://github.com/untracked-maps/untracked/compare/v1.108.45...v1.108.46) (2026-12-26)
 
 ### Bug Fixes
