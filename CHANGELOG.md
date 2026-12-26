@@ -1,3 +1,9 @@
+## [1.108.41](https://github.com/untracked-maps/untracked/compare/v1.108.40...v1.108.41) (2026-12-26)
+
+### Bug Fixes
+
+* hide the card of a spot while the directions are open ([#698](https://github.com/untracked-maps/untracked/issues/698)) ([ae09d28](https://github.com/untracked-maps/untracked/commit/ae09d28ed74f11994c7d391ab5796aec5c67e38e)), closes [#697](https://github.com/untracked-maps/untracked/issues/697)
+
 ## [1.108.40](https://github.com/untracked-maps/untracked/compare/v1.108.39...v1.108.40) (2026-12-25)
 
 ### Bug Fixes
