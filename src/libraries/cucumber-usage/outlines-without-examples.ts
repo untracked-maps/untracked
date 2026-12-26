@@ -37,10 +37,12 @@ const holdersOf = (child: FeatureChild): readonly ScenarioHolder[] =>
 const scenariosOf = (child: FeatureChild): readonly Scenario[] => holdersOf(child).flatMap(({ scenario }) => scenario ?? []);
 
 const describeOutlines = ({ uri, feature }: GherkinDocument): readonly string[] =>
-  (feature?.children ?? [])
-    .flatMap(scenariosOf)
-    .filter(lacksExamples)
-    .map(({ location, name }) => `${uri}:${location.line} ${name}`);
+  feature === undefined
+    ? []
+    : feature.children
+        .flatMap(scenariosOf)
+        .filter(lacksExamples)
+        .map(({ location, name }) => `${uri}:${location.line} ${name}`);
 
 const outlinesWithoutExamples = (messages: readonly CucumberMessage[]): readonly string[] =>
   messages.flatMap(({ gherkinDocument }) => (gherkinDocument === undefined ? [] : describeOutlines(gherkinDocument)));
