@@ -8,7 +8,6 @@ type SheetMeasures = {
   readonly peekEnd?: number | undefined;
   readonly stripEnd?: number | undefined;
   readonly noticeEnd?: number | undefined;
-  readonly coveredTop?: number | undefined;
 };
 
 const SHEET_STOPS: readonly SheetStop[] = ['strip', 'peek', 'half', 'full'];
@@ -19,10 +18,8 @@ const HALF_SHARE = 0.46;
 
 const DEFAULT_PEEK = 150;
 
-const heightAtTop = (viewport: number, coveredTop: number): number => viewport - Math.max(MAP_STRIP, coveredTop);
-
-const fullHeight = (content: number, viewport: number, noticeEnd: number, coveredTop: number): number => {
-  const reachingTop = heightAtTop(viewport, coveredTop);
+const fullHeight = (content: number, viewport: number, noticeEnd: number): number => {
+  const reachingTop = viewport - MAP_STRIP;
   return content > viewport - noticeEnd ? reachingTop : Math.min(content, reachingTop);
 };
 
@@ -31,12 +28,11 @@ const sheetHeights = ({
   viewport,
   peekEnd = DEFAULT_PEEK,
   stripEnd = peekEnd,
-  noticeEnd = 0,
-  coveredTop = 0
+  noticeEnd = 0
 }: SheetMeasures): SheetHeights => {
   const half = Math.min(content, Math.round(viewport * HALF_SHARE), viewport - noticeEnd);
   const peek = Math.min(half, peekEnd);
-  return { strip: Math.min(peek, stripEnd), peek, half, full: fullHeight(content, viewport, noticeEnd, coveredTop) };
+  return { strip: Math.min(peek, stripEnd), peek, half, full: fullHeight(content, viewport, noticeEnd) };
 };
 
 const stopAbove = (stop: SheetStop, heights: SheetHeights): SheetStop =>
@@ -50,7 +46,7 @@ const nearestStop = (height: number, heights: SheetHeights): SheetStop =>
     Math.abs(heights[candidate] - height) < Math.abs(heights[nearest] - height) ? candidate : nearest
   );
 
-const reachesTop = (height: number, viewport: number, coveredTop = 0): boolean => height >= heightAtTop(viewport, coveredTop);
+const reachesTop = (height: number, viewport: number): boolean => height >= viewport - MAP_STRIP;
 
 const hasGrip = (heights: SheetHeights): boolean => heights.full > heights.peek;
 
