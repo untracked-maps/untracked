@@ -40,7 +40,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:component": "vitest run --project component",
-    "test:cucumber": "NODE_OPTIONS='--import tsx' cucumber-js --format usage-json:.cucumber/usage.json && tsx src/libraries/cucumber-usage/cli.ts .cucumber/usage.json",
+    "test:cucumber": "NODE_OPTIONS='--import tsx' cucumber-js --format usage-json:.cucumber/usage.json --format message:.cucumber/messages.ndjson && tsx src/libraries/cucumber-usage/cli.ts .cucumber/usage.json .cucumber/messages.ndjson",
     "test:e2e": "playwright test",
     "test:lighthouse": "pnpm test:lighthouse:en && pnpm test:lighthouse:fr",
     "test:lighthouse:en": "lhci autorun --collect.url=http://localhost:4174/ --collect.url=http://localhost:4174/privacy --collect.settings.chromeFlags='--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --accept-lang=en'",

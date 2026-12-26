@@ -162,15 +162,16 @@
 
 #### Examples:
 
-| at       | told        |
-| -------- | ----------- |
-| 09:59:40 | at platform |
-| 10:00:29 | at platform |
-| 10:00:30 | 1 min       |
-| 10:02:00 | 2 min       |
-| 10:59:29 | 59 min      |
-| 10:59:30 | at 10:59:30 |
-| 11:20:00 | at 11:20:00 |
+- From the platform to beyond an hour
+  | at       | told        |
+  | -------- | ----------- |
+  | 09:59:40 | at platform |
+  | 10:00:29 | at platform |
+  | 10:00:30 | 1 min       |
+  | 10:02:00 | 2 min       |
+  | 10:59:29 | 59 min      |
+  | 10:59:30 | at 10:59:30 |
+  | 11:20:00 | at 11:20:00 |
 
 ## Rule: A line with real-time data says so
 
@@ -212,13 +213,14 @@
 
 #### Examples:
 
-| colour  | text    | shown   |
-| ------- | ------- | ------- |
-| #CF009E | #FFFFFF | #cf009e |
-| #5091CB | #FFFFFF | #4074a2 |
-| #FFCE00 | #000000 | #ffce00 |
-| #6E491E | #000000 | #927756 |
-| #FFFFFF | #FFFFFF | #ffffff |
+- Colours kept, darkened or lightened
+  | colour  | text    | shown   |
+  | ------- | ------- | ------- |
+  | #CF009E | #FFFFFF | #cf009e |
+  | #5091CB | #FFFFFF | #4074a2 |
+  | #FFCE00 | #000000 | #ffce00 |
+  | #6E491E | #000000 | #927756 |
+  | #FFFFFF | #FFFFFF | #ffffff |
 
 ### Scenario: A line without colours is grey with white text
 
