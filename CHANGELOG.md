@@ -1,3 +1,9 @@
+## [1.108.44](https://github.com/untracked-maps/untracked/compare/v1.108.43...v1.108.44) (2026-12-26)
+
+### Bug Fixes
+
+* fill « À propos » in the installed app ([#712](https://github.com/untracked-maps/untracked/issues/712)) ([3156a96](https://github.com/untracked-maps/untracked/commit/3156a968c758ed6a9bbda31fe8f611a408d47f1e)), closes [#709](https://github.com/untracked-maps/untracked/issues/709)
+
 ## [1.108.43](https://github.com/untracked-maps/untracked/compare/v1.108.42...v1.108.43) (2026-12-26)
 
 ### Bug Fixes
