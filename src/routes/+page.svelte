@@ -2977,6 +2977,7 @@
   {/snippet}
   {#snippet spotSheet()}
     <SpotCard
+      covered={$directing}
       spot={inspectedSpotState}
       onClose={data.spots.dismiss}
       onShare={data.links.share}
