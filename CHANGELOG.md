@@ -1,3 +1,9 @@
+## [1.108.42](https://github.com/untracked-maps/untracked/compare/v1.108.41...v1.108.42) (2026-12-26)
+
+### Bug Fixes
+
+* let the installed app fill the screen of an iPhone ([#706](https://github.com/untracked-maps/untracked/issues/706)) ([242bf8f](https://github.com/untracked-maps/untracked/commit/242bf8f5f9a4574960c3c1a2cb1bad39b4c27923)), closes [#88](https://github.com/untracked-maps/untracked/issues/88)
+
 ## [1.108.41](https://github.com/untracked-maps/untracked/compare/v1.108.40...v1.108.41) (2026-12-26)
 
 ### Bug Fixes
