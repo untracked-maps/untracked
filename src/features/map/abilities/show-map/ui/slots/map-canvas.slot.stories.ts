@@ -40,6 +40,21 @@ export const LetsOverlaysDrawOnTheMap: Story = {
   }
 };
 
+const inPageShorterThanTheScreen = (page: HTMLElement): (() => void) => {
+  page.setAttribute('style', 'position: relative; block-size: 50vh');
+  return () => page.removeAttribute('style');
+};
+
+export const ReachesTheBottomOfTheScreenWhereThePageIsShorter: Story = {
+  args: { label: 'Carte' },
+  beforeEach: ({ canvasElement }) => inPageShorterThanTheScreen(canvasElement),
+  play: async ({ canvas }) => {
+    const map = await canvas.findByRole('region', { name: 'Carte' });
+
+    expect(map.getBoundingClientRect().bottom).toBe(innerHeight);
+  }
+};
+
 export const ExplainsWhyTheMapIsMissingWhereTheBrowserCannotDrawIt: Story = {
   args: {
     label: 'Map',
