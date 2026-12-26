@@ -110,7 +110,7 @@
     "cspell": "10.5.2",
     "dependency-cruiser": "18.8.0",
     "fake-indexeddb": "6.2.9",
-    "fast-check": "4.10.3",
+    "fast-check": "5.0.1",
     "fontnik": "0.7.7",
     "html-validate": "11.21.1",
     "inter-ui": "4.1.1",
