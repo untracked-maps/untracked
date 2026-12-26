@@ -91,13 +91,25 @@
     return marked === null ? undefined : marked.getBoundingClientRect().top - content.getBoundingClientRect().top - PEEK_GAP;
   };
 
+  const coveredTopOf = (element: HTMLElement): number =>
+    Number.parseFloat(getComputedStyle(element).getPropertyValue('--covered-top'));
+
   const measure = (content: HTMLElement) => (): void => {
     const peekEnd = endOf(content, '[data-sheet-actions]');
     const stripEnd = endOf(content, '[data-sheet-strip]');
     const bar = document.querySelector('[data-notice-under]');
     const noticeEnd = bar === null ? 0 : bar.getBoundingClientRect().bottom + NOTICE_ROOM;
     events.next(
-      sheetMeasured(sheetHeights({ content: content.offsetHeight, viewport: innerHeight, peekEnd, stripEnd, noticeEnd }))
+      sheetMeasured(
+        sheetHeights({
+          content: content.offsetHeight,
+          viewport: innerHeight,
+          peekEnd,
+          stripEnd,
+          noticeEnd,
+          coveredTop: coveredTopOf(content)
+        })
+      )
     );
   };
 
@@ -144,7 +156,7 @@
     (pixels: number, hidden: boolean) =>
     (element: HTMLElement): void => {
       element.style.setProperty('--sheet-height', `${pixels}px`);
-      element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight));
+      element.toggleAttribute('data-sheet-at-top', !hidden && reachesTop(pixels, innerHeight, coveredTopOf(element)));
     };
 
   const atTopOf =
@@ -289,7 +301,7 @@
 
   @media (width >= 700px), (width >= 560px) and (orientation: landscape) {
     .sheet {
-      --top: max(var(--edge), env(safe-area-inset-top));
+      --top: max(var(--edge), var(--covered-top));
       position: fixed;
       inset-block-start: calc(var(--top) + var(--top-bar-size) + var(--space-4));
       inset-inline-start: max(var(--edge), env(safe-area-inset-left));

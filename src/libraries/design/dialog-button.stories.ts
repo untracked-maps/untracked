@@ -443,6 +443,21 @@ export const OnPhoneTakes92PercentOfTheHeightOfTheScreenAtMost: Story = {
   }
 };
 
+export const OnPhoneStaysBelowWhatCoversTheTopOfTheScreen: Story = {
+  ...FORMAT_STORY,
+  beforeEach: ({ canvasElement }) => {
+    canvasElement.style.setProperty('--covered-top', '103px');
+    return (): void => {
+      canvasElement.style.removeProperty('--covered-top');
+    };
+  },
+  play: async (context) => {
+    const dialog = await opened(context);
+
+    await waitFor(() => expect(box(dialog).top).toBe(103));
+  }
+};
+
 export const OnPhoneRoundsItsTopCornersBy22Pixels: Story = {
   ...FORMAT_STORY,
   play: async (context) => {

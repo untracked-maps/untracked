@@ -266,6 +266,20 @@ export const GripOffersToEnlargeSheetThatIsNotFull: Story = {
   }
 };
 
+export const FullSheetStopsBelowWhatCoversTheTopOfTheScreen: Story = {
+  ...MAIN_STORY,
+  args: { ...MAIN_STORY.args, opening: 'full' },
+  beforeEach: ({ canvasElement }) => {
+    canvasElement.style.setProperty('--covered-top', '103px');
+    return (): void => {
+      canvasElement.style.removeProperty('--covered-top');
+    };
+  },
+  play: async (context) => {
+    await sheetTall(context, '741px');
+  }
+};
+
 export const GripGrowsTheSheetToAllTheScreenBut80Pixels: Story = {
   ...MAIN_STORY,
   play: async (context) => {
