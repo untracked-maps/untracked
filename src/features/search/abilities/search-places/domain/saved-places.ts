@@ -1,5 +1,5 @@
 import { map, type Observable } from 'rxjs';
-import type { Found, Named } from '../../../domain/found';
+import { type Found, isSpot, type Named } from '../../../domain/found';
 import { type Coordinates, PLACE_KINDS, type Place, type PlaceKind } from '../../../domain/place';
 import { isDouble, isSameAs } from './doubles';
 import type { IndexPlaces } from './search-places';
@@ -43,7 +43,10 @@ const leadOf =
   (query: string, reference: Coordinates) =>
   (places: readonly Found[]): Shown => {
     const first = onlyAddresses(places) ? [] : find(query, reference).slice(0, MOST_FIRST);
-    const shown = [...first, ...places.filter((found) => !isDouble(first)(found))].slice(0, MOST_RESULTS);
+    const shown = [...first, ...places.filter((found) => !isDouble(first.filter((one) => !isSpot(one)))(found))].slice(
+      0,
+      MOST_RESULTS
+    );
     const lists = new Map(shown.flatMap(listOf(saved)));
     return lists.size === 0 ? { places: shown } : { places: shown, saved: lists };
   };

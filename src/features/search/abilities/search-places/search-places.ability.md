@@ -769,6 +769,18 @@
 - When the visitor enters "gladines"
 - Then "Chez Gladines" opens
 
+### Scenario: Enter opens the shared position found by the start of its name
+
+- Given the visitor saved the shared position "Chez Gladines" in Favoris at longitude 2.3500 and latitude 48.8270
+- When the visitor enters "gladin"
+- Then "Chez Gladines" opens
+
+### Scenario: A shared position does not hide the place of the same name
+
+- Given the visitor saved the shared position "Le Comptoir" in Favoris at longitude 2.3400 and latitude 48.8600
+- When the visitor searches for "le comptoir"
+- Then the places found are "Le Comptoir, Le Comptoir, Comptoir Général"
+
 ### Scenario: Three saved places at most come first, the nearest first
 
 - Given the visitor saved these places found online

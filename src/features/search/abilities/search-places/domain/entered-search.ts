@@ -38,7 +38,8 @@ const enteredOf = (search: EnteredSearch): Entered | undefined => {
     return { kind: 'category', category };
   }
   const bearing = candidates.filter(isPlace).filter(bears);
-  const spot = candidates.filter((found) => found.kind === 'shared-spot').find(bears);
+  const spots = candidates.filter((found) => found.kind === 'shared-spot');
+  const spot = bearing.length === 0 ? spots[0] : spots.find(bears);
   const single = spot ?? suggestions.slice(0, 1).find(isAddress);
   return single !== undefined && bearing.length < FEWEST_LISTED ? openedOf(single) : placesEntered(search, bearing);
 };

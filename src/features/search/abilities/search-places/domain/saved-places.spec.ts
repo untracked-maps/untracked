@@ -17,9 +17,18 @@ const GLADINES: SavedPlace = {
   list: { name: 'Restos', icon: 'utensils', colour: '#E0862F' }
 };
 
-const ledBy = async (saved: SavedPlace): Promise<readonly Found[]> => {
-  const mine = await firstValueFrom(mineOf((places) => of(() => places))(new Map(), [saved]));
-  return mine.lead('gladines', TOLBIAC)([]).places;
+const RESTAURANT: Found = {
+  id: 'gladines',
+  name: 'Chez Gladines',
+  kind: 'restaurant',
+  address: ADDRESS,
+  coordinates: TOLBIAC,
+  fame: 0
+};
+
+const ledBy = async (saved: SavedPlace, places: readonly Found[] = []): Promise<readonly Found[]> => {
+  const mine = await firstValueFrom(mineOf((indexed) => of(() => indexed))(new Map(), [saved]));
+  return mine.lead('gladines', TOLBIAC)(places).places;
 };
 
 describe('a shared position saved, in the search', () => {
@@ -33,5 +42,9 @@ describe('a shared position saved, in the search', () => {
     expect(await ledBy({ ...GLADINES, address: ADDRESS })).toEqual([
       { id: 'spot:48.83,2.36', name: 'Chez Gladines', kind: 'shared-spot', coordinates: TOLBIAC, fame: 0, address: ADDRESS }
     ]);
+  });
+
+  it('comes before the place of the same name without hiding it', async () => {
+    expect((await ledBy(GLADINES, [RESTAURANT])).map(({ kind }) => kind)).toEqual(['shared-spot', 'restaurant']);
   });
 });

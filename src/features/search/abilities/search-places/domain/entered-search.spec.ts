@@ -118,6 +118,14 @@ describe('what Enter opens alone', () => {
     expect(search('tolbiac', [GARCIA, TOLBIAC], [GARCIA])).toEqual({ kind: 'opened', found: GARCIA });
   });
 
+  it('opens the shared position partly typed when nothing else is found', () => {
+    expect(search('gladin', [], [GLADINES])).toEqual({ kind: 'opened', found: GLADINES });
+  });
+
+  it('opens the shared position partly typed rather than a place partly typed too', () => {
+    expect(search('gar', [GARCIA], [GARCIA, GLADINES])).toEqual({ kind: 'opened', found: GLADINES });
+  });
+
   it('leaves alone the shared position that does not bear the text', () => {
     expect(search('garcia', [GARCIA], [GARCIA, GLADINES])).toEqual({ kind: 'opened', found: GARCIA });
   });
