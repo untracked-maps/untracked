@@ -34,6 +34,10 @@ describe('the note of a place kept on this device', () => {
     expect(placeOf({ ...LOUVRE, note: 'Le soir' })).toStrictEqual([{ ...LOUVRE, note: 'Le soir' }]);
   });
 
+  it('is cut at 4,000 characters', () => {
+    expect(placeOf({ ...LOUVRE, note: 'a'.repeat(4001) })).toStrictEqual([{ ...LOUVRE, note: 'a'.repeat(4000) }]);
+  });
+
   it('is left out when it is empty', () => {
     expect(placeOf({ ...LOUVRE, note: '' })).toStrictEqual([LOUVRE]);
   });

@@ -1,3 +1,4 @@
+import { noteWritten } from '../../../../domain/notes';
 import type { Coordinates } from '../../../../domain/place-lists';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { GooglePlace } from '../../domain/google-places';
@@ -36,10 +37,7 @@ const NOTHING: Takeout = { lists: [], starred: [], labelled: [] };
 const textOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
 
-const notedOf = (written: string | undefined): Noted => {
-  const note = textOf(written);
-  return note === undefined ? {} : { note };
-};
+const notedOf = (written: unknown): Noted => noteWritten(textOf(written) ?? '');
 
 const placeOf = (name: string | undefined, coordinates: Coordinates | undefined, noted: Noted): readonly GooglePlace[] => {
   if (coordinates !== undefined) {

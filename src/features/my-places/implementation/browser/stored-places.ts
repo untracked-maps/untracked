@@ -1,4 +1,5 @@
 import { filter, fromEvent, type Observable } from 'rxjs';
+import { noteWritten } from '../../domain/notes';
 import type { Coordinates, PostalAddress, SavedPlace } from '../../domain/place-lists';
 
 type PlaceStorage = Pick<Storage, 'getItem' | 'setItem'>;
@@ -40,7 +41,7 @@ const addressOf = (value: unknown): Pick<SavedPlace, 'address'> => {
     : {};
 };
 
-const noteOf = (note: unknown): Pick<SavedPlace, 'note'> => (typeof note === 'string' && note !== '' ? { note } : {});
+const noteOf = (note: unknown): Pick<SavedPlace, 'note'> => (typeof note === 'string' ? noteWritten(note) : {});
 
 const placeOf = (value: unknown): readonly SavedPlace[] => {
   const { id, name, coordinates, kind, address, note } = fieldsOf(value);

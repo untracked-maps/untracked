@@ -14,21 +14,21 @@
 
   const uid = $props.id();
 
-  type Submitting = SubmitEvent & { readonly currentTarget: HTMLFormElement };
+  type Changing = Event & { readonly currentTarget: HTMLTextAreaElement };
 
-  const written = (event: Submitting): void => onNote(String(new FormData(event.currentTarget).get('note')));
+  const written = ({ currentTarget }: Changing): void => onNote(currentTarget.value);
 </script>
 
-<form method="dialog" onsubmit={written}>
+<form method="dialog">
   <label class="sheet-choices-title" for="{uid}-note">{m.save_place_note()}</label>
   <p class="sheet-choices-help" id="{uid}-help">{m.save_place_note_help()}</p>
   <textarea
     class="sheet-input"
     id="{uid}-note"
-    name="note"
     rows="3"
     maxlength={LONGEST_NOTE}
     value={note}
+    onchange={written}
     aria-describedby="{uid}-help"
   ></textarea>
   <button type="submit" class="sheet-submit">{m.save_place_note_save()}</button>

@@ -45,7 +45,7 @@ const listOf =
   ({ places, ...list }: ListLink) =>
   (known: readonly SavedPlace[]): Received => ({
     kind: 'received',
-    list: { ...list, places: places.map(resolvedIn(known)) }
+    list: { ...list, places: places.map(resolvedIn(known)).map(withoutNote) }
   });
 
 const listReceived = (readLink: ReadLink, knownPlaces: KnownPlaces): Observable<Received> =>

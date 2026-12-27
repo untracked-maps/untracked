@@ -5,10 +5,12 @@ const LONGEST_NOTE = 4000;
 
 const withoutNote = ({ note: _, ...place }: SavedPlace): SavedPlace => place;
 
-const withNote = (place: SavedPlace, typed: string): SavedPlace => {
-  const note = typed.slice(0, LONGEST_NOTE).trim();
-  return note === '' ? withoutNote(place) : { ...place, note };
+const noteWritten = (text: string): Pick<SavedPlace, 'note'> => {
+  const note = text.slice(0, LONGEST_NOTE).trim();
+  return note === '' ? {} : { note };
 };
+
+const withNote = (place: SavedPlace, typed: string): SavedPlace => ({ ...withoutNote(place), ...noteWritten(typed) });
 
 const placesOf = (lists: readonly { readonly places: readonly SavedPlace[] }[]): readonly SavedPlace[] =>
   lists.flatMap(({ places }) => places);
@@ -38,4 +40,4 @@ const notesKeptFrom = (known: readonly SavedPlace[]): ((lists: PlaceLists) => Pl
 const noteIn = (lists: PlaceLists, place: SavedPlace): string | undefined =>
   noteKeptFrom(placesOf(lists))(withoutNote(place)).note;
 
-export { LONGEST_NOTE, noteIn, noteKeptFrom, notesKeptFrom, placesOf, withNote, withoutNote };
+export { LONGEST_NOTE, noteIn, noteKeptFrom, notesKeptFrom, noteWritten, placesOf, withNote, withoutNote };

@@ -51,6 +51,13 @@ describe('a note written on a place saved', () => {
 });
 
 describe('a place that arrives with a note', () => {
+  it('does not bring back in another list a note erased', () => {
+    expect(placesAfter([FAVOURITES, MUSEUMS], { kind: 'touched', list: 'list-1', place: NOTED })?.at(-1)).toStrictEqual([
+      PALAIS,
+      LOUVRE
+    ]);
+  });
+
   it('leaves behind the note of a list shared', () => {
     const list = { name: 'Expos', icon: 'star', colour: '#E0862F', places: [NOTED] } as const;
     expect(placesAfter([MUSEUMS], { kind: 'received', list })?.at(-1)).toStrictEqual([PALAIS]);

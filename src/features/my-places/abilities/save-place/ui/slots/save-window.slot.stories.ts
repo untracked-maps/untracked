@@ -302,3 +302,15 @@ export const AsksForNoNoteOnPlaceNotSaved: Story = {
     expect(within(await opened(context)).queryByRole('textbox', { name: 'Your note' })).toBeNull();
   }
 };
+
+const FAVOURITES_ROW = /^Favourites/u;
+
+export const KeepsTheNoteWrittenWhenListIsTouched: Story = {
+  args: { lists: NOTED },
+  play: async (context) => {
+    const dialog = within(await opened(context));
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Your note' }), ', gratuit');
+    await userEvent.click(dialog.getByRole('button', { name: FAVOURITES_ROW }));
+    expect(edits.slice(-2).map(({ kind }) => kind)).toEqual(['noted', 'touched']);
+  }
+};
