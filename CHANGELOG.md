@@ -1,3 +1,9 @@
+# [1.113.0](https://github.com/untracked-maps/untracked/compare/v1.112.0...v1.113.0) (2026-12-27)
+
+### Features
+
+* find the shared positions saved by their name ([#737](https://github.com/untracked-maps/untracked/issues/737)) ([a062bee](https://github.com/untracked-maps/untracked/commit/a062bee462a828d9ea1d0bc27e04f3b1bb90737e)), closes [#728](https://github.com/untracked-maps/untracked/issues/728)
+
 # [1.112.0](https://github.com/untracked-maps/untracked/compare/v1.111.0...v1.112.0) (2026-12-27)
 
 ### Features
