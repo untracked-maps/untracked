@@ -239,13 +239,13 @@
     border-radius: var(--radius-m);
   }
 
-  @media (height < 27rem), (width < 22.5rem) {
+  @media (height < 31rem), (width < 22.5rem) {
     .figures strong {
       font-size: 1.25rem;
     }
   }
 
-  @media (height < 27rem) and (width >= 560px) and (orientation: landscape) {
+  @media (height < 31rem) and (width >= 560px) and (orientation: landscape) {
     .recentre {
       position: fixed;
       inset-block: max(var(--edge), var(--covered-top)) auto;

@@ -47,7 +47,7 @@
     }
   }
 
-  @media (height < 27rem) {
+  @media (height < 31rem) {
     :global(:has([data-list-open])) div.notice {
       position: fixed;
       inset: auto auto max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));

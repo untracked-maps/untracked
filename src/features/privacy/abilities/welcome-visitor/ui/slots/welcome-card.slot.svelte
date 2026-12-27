@@ -158,7 +158,7 @@
     }
   }
 
-  @media (width <= 36rem) and (height <= 40rem) {
+  @media (width <= 36rem) and (height <= 46rem) {
     ul {
       display: none;
     }

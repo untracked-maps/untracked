@@ -55,4 +55,14 @@
     color: var(--accent);
     background: var(--surface-action);
   }
+
+  @media (width < 700px) and (orientation: landscape) {
+    .actions {
+      grid-auto-columns: auto;
+    }
+
+    .actions > :global(*) {
+      font-size: 0.65625rem;
+    }
+  }
 </style>

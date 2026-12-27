@@ -36,7 +36,8 @@
 
   @media (width <= 640px) {
     p {
-      font-size: 0.6875rem;
+      padding-inline: var(--space-1);
+      font-size: 0.5875rem;
       letter-spacing: -0.01em;
     }
 

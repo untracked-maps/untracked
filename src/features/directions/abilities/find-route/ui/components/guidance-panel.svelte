@@ -169,7 +169,7 @@
     }
   }
 
-  @media (height < 27rem) {
+  @media (height < 31rem) {
     .panel {
       --lowered-bar: calc(5rem + env(safe-area-inset-bottom));
 

@@ -113,6 +113,17 @@
     outline-offset: -3px;
   }
 
+  @media (width < 22.5rem), (width < 700px) and (orientation: landscape) {
+    .tabs {
+      padding-inline: 0;
+    }
+
+    button {
+      gap: 2px;
+      font-size: var(--font-size-small);
+    }
+  }
+
   .none {
     inline-size: 0.5rem;
     border-block-start: 1.5px solid currentcolor;

@@ -74,9 +74,9 @@ export const TheFieldIsNotOutlinedForThePointer: Story = {
   }
 };
 
-export const TheFieldIs44PixelsHigh: Story = {
+export const TheFieldIs46PixelsHigh: Story = {
   play: () => {
-    expect(field().getBoundingClientRect().height).toBe(44);
+    expect(field().getBoundingClientRect().height).toBe(46);
   }
 };
 

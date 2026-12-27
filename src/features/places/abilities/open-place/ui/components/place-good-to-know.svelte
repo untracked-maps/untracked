@@ -40,7 +40,7 @@
 <style>
   ul {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(max(6.25rem, 40%), 1fr));
     gap: 0.5rem 0.75rem;
     padding: 0.75rem 0.875rem;
     margin: 0;

@@ -151,7 +151,7 @@
     color: inherit;
   }
 
-  @media (height < 27rem) {
+  @media (height < 31rem) {
     .list {
       max-block-size: none;
     }

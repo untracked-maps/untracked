@@ -7,7 +7,7 @@
   min-block-size: 3.125rem;
   padding: 0.3125rem 0.125rem;
   font: inherit;
-  font-size: clamp(0.65625rem, 3vw, 0.71875rem);
+  font-size: clamp(0.65625rem, 3.45vw, 0.71875rem);
   font-weight: var(--font-weight-strong);
   line-height: 1.1;
   white-space: nowrap;
@@ -43,7 +43,7 @@
   min-block-size: 2.875rem;
   padding: var(--space-1) 0.125rem;
   font: inherit;
-  font-size: clamp(0.65625rem, 3vw, 0.71875rem);
+  font-size: clamp(0.65625rem, 3.45vw, 0.71875rem);
   font-weight: var(--font-weight-strong);
   color: var(--text);
   text-decoration: none;
