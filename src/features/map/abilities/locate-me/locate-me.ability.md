@@ -97,6 +97,110 @@
 - Then the map stays where it opened
 - And the visitor is told nothing at opening
 
+## Rule: The installed app opened again starts on the visitor, not on its own last view
+
+### Scenario: The visitor closes the installed app and opens it again
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor opens the app on its own last view
+- Then the map opens on longitude 2.3499 and latitude 48.853
+- And the map opens at zoom level 15.5
+
+### Scenario: The phone reloads the installed app after a short absence
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor left the app 2 minutes ago
+- When the visitor opens the app on its own last view
+- Then the map opens where the address says
+
+### Scenario: The phone reloads the installed app after a long absence
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And the visitor left the app 10 minutes ago
+- When the visitor opens the app on its own last view
+- Then the map opens on longitude 2.3499 and latitude 48.853
+
+### Scenario: The visitor opens a link in the installed app
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor opens the app on an address that already shows something
+- Then the map opens where the address says
+
+### Scenario: The visitor reloads the page in a browser
+
+- Given the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor opens the app on its own last view
+- Then the map opens where the address says
+
+### Scenario: The visitor who has not allowed their position opens the installed app again
+
+- Given the visitor uses the installed app
+- And the visitor has not allowed their position yet
+- When the visitor opens the app on its own last view
+- Then the visitor is not asked for their position
+- And the map stays where it opened
+
+## Rule: The installed app centres on the visitor again after 10 minutes away
+
+### Scenario: The visitor comes back after a short absence
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor comes back to the app after 2 minutes
+- Then the map does not move
+
+### Scenario: The visitor comes back after a long absence
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor comes back to the app after 10 minutes
+- Then the map returns to longitude 2.3499 and latitude 48.853
+
+### Scenario: The visitor comes back to a sheet, directions or guidance
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- And something is open over the map
+- When the visitor comes back to the app after 10 minutes
+- Then the map does not move
+
+### Scenario: The visitor touches the map before it centres on them
+
+- Given the visitor uses the installed app
+- And the visitor has already allowed their position
+- And the position of the visitor has not arrived yet
+- When the visitor comes back to the app after 10 minutes
+- And the visitor moves the map
+- And the position of the visitor arrives at longitude 2.3499 and latitude 48.853
+- Then the map does not move
+
+### Scenario: The visitor who has not allowed their position comes back
+
+- Given the visitor uses the installed app
+- And the visitor has not allowed their position yet
+- When the visitor comes back to the app after 10 minutes
+- Then the visitor is not asked for their position
+- And the map does not move
+
+### Scenario: The visitor comes back to a tab of their browser
+
+- Given the visitor has already allowed their position
+- And the visitor stands at longitude 2.3499 and latitude 48.853
+- When the visitor comes back to the app after 10 minutes
+- Then the map does not move
+
 ## Rule: The map never asks for the position at opening
 
 ### Scenario: The visitor has not allowed their position yet

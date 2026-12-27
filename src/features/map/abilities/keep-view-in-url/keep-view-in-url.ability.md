@@ -146,3 +146,26 @@
 
 - When the visitor follows the link "map=17/48.8606/2.3376&place=paris-0001", asks for the trip "from=position", then closes it
 - Then the URL hash ends as "map=17/48.8606/2.3376&place=paris-0001"
+
+## Rule: The app tells the last view it wrote in the URL from a link
+
+### Scenario: The app opens again on the last view it wrote
+
+- Given a link whose hash is "map=17/48.8606/2.3376"
+- And the app last wrote the hash "map=17/48.8606/2.3376"
+- When the app opens on the link
+- Then the app knows the link as its own last view
+
+### Scenario: The visitor receives a link with a view
+
+- Given a link whose hash is "map=17/48.8606/2.3376"
+- And the app last wrote the hash "map=16/48.85837/2.29448"
+- When the app opens on the link
+- Then the app knows the link as a link received
+
+### Scenario: The app opens again on the link to a place it kept
+
+- Given a link whose hash is "map=17/48.8606/2.3376&place=paris-0001"
+- And the app last wrote the hash "map=17/48.8606/2.3376&place=paris-0001"
+- When the app opens on the link
+- Then the app knows the link as a link received
