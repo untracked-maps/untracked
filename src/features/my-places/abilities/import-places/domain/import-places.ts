@@ -37,7 +37,6 @@ type Imported =
       readonly kind: 'imported';
       readonly transfer: Transfer;
       readonly notFound: readonly string[];
-      readonly noted: boolean;
       readonly listsMissing: boolean;
     }
   | { readonly kind: 'unreadable' }
@@ -102,7 +101,6 @@ const importedOf =
         }
       },
       notFound: [...new Set(notFoundIn([...places.map(placing), ...home, ...work]))],
-      noted: places.some(({ noted }) => noted === true),
       listsMissing: lists.length === 0
     };
   };

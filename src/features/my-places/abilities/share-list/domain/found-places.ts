@@ -1,7 +1,7 @@
 import { catchError, map, type Observable, of } from 'rxjs';
 import type { SavedPlace } from '../../../domain/place-lists';
 import type { Transfer } from '../../../domain/transfer';
-import { isKnownIn, isWhole, type KnownPlaces, type LinkedPlace } from './linked-places';
+import { isKnownIn, isWhole, type KnownPlaces, type LinkedPlace, notedLike } from './linked-places';
 import { placesLinkedIn, type TransferLink, transferOf } from './transfer-places';
 
 type MissingFrom = 'home' | 'work' | { readonly name: string };
@@ -54,7 +54,7 @@ const foundOf =
   (link: TransferLink) =>
   (known: readonly SavedPlace[]): Found => {
     const isKnown = isKnownIn(known);
-    const today = (place: LinkedPlace): LinkedPlace => known.find(({ id }) => id === place.id) ?? place;
+    const today = (place: LinkedPlace): LinkedPlace => notedLike(known.find(({ id }) => id === place.id) ?? place, place);
     return { transfer: transferOf(knownPartOf(link, { isKnown, today }))(known), missing: missingIn(link, isKnown) };
   };
 

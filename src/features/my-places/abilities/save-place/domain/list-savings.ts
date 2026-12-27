@@ -1,3 +1,4 @@
+import { noteKeptFrom, placesOf } from '../../../domain/notes';
 import {
   FAVOURITES,
   holds,
@@ -34,7 +35,7 @@ const newList = (lists: PlaceLists, name: string): PlaceList => ({
 
 const withPlace = (lists: PlaceLists, { openedOn: _, ...list }: PlaceList, place: SavedPlace, today: string): PlaceList => ({
   ...list,
-  places: [savedOf(place), ...list.places],
+  places: [noteKeptFrom(placesOf(lists))(savedOf(place)), ...list.places],
   used: nextUseIn(lists),
   addedOn: today
 });

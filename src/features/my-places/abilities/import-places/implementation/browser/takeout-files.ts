@@ -8,7 +8,7 @@ type TakeoutEntry = { readonly name: string; readonly text: string };
 
 type ParseRows = (text: string) => readonly (readonly string[])[];
 
-type Noted = Pick<GooglePlace, 'noted'>;
+type Noted = Pick<GooglePlace, 'note'>;
 
 const URL_COLUMN = 2;
 
@@ -36,7 +36,10 @@ const NOTHING: Takeout = { lists: [], starred: [], labelled: [] };
 const textOf = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
 
-const notedOf = (note: string | undefined): Noted => (textOf(note) === undefined ? {} : { noted: true });
+const notedOf = (written: string | undefined): Noted => {
+  const note = textOf(written);
+  return note === undefined ? {} : { note };
+};
 
 const placeOf = (name: string | undefined, coordinates: Coordinates | undefined, noted: Noted): readonly GooglePlace[] => {
   if (coordinates !== undefined) {

@@ -4,6 +4,7 @@ import { FAVOURITES, FIRST_LISTS, type PlaceLists, type SavedPlace, type SharedL
 import type { TransferredList } from '../../../domain/transfer';
 import { type ChangeTold, changed, type ListChange, type ListRemoval, type RemovalTold, removed } from './list-changes';
 import { corrected, type PlaceCorrection } from './list-corrections';
+import { noted, type PlaceNoting } from './list-notes';
 import { type ReceivingTold, received } from './list-receivings';
 import { made, type SavingTold, touched } from './list-savings';
 import { type TransferTold, transferred } from './list-transfers';
@@ -17,7 +18,8 @@ type ListEdit =
   | { readonly kind: 'transferred'; readonly lists: readonly TransferredList[]; readonly shortcuts: boolean }
   | ListChange
   | ListRemoval
-  | PlaceCorrection;
+  | PlaceCorrection
+  | PlaceNoting;
 
 type RefusalTold = { readonly kind: 'refused'; readonly place: boolean };
 
@@ -61,7 +63,9 @@ type Dated = {
   readonly today: string;
 };
 
-type Undoable = Exclude<ListEdit, ListChange | PlaceCorrection | { readonly kind: 'undone' }>;
+type Lasting = ListChange | PlaceCorrection | PlaceNoting;
+
+type Undoable = Exclude<ListEdit, Lasting | { readonly kind: 'undone' }>;
 
 const editedWith =
   ({ favouritesName, sharedName }: Naming, today: string) =>
@@ -82,15 +86,26 @@ const editedWith =
     return list === undefined ? { lists } : touched(lists, list, edit.place, today);
   };
 
-const CHANGES: ReadonlySet<ListEdit['kind']> = new Set<ListChange['kind']>(['opened', 'renamed', 'restyled', 'hidden']);
+const LASTING: ReadonlySet<ListEdit['kind']> = new Set<Lasting['kind']>([
+  'opened',
+  'renamed',
+  'restyled',
+  'hidden',
+  'corrected',
+  'noted'
+]);
 
-const isChange = (edit: ListEdit): edit is ListChange => CHANGES.has(edit.kind);
+const isLasting = (edit: ListEdit): edit is Lasting => LASTING.has(edit.kind);
 
 const lastingOf = (
-  edit: ListChange | PlaceCorrection,
+  edit: Lasting,
   changing: { readonly favouritesName: string; readonly today: string }
-): ((lists: PlaceLists) => Edited) =>
-  edit.kind === 'corrected' ? (lists: PlaceLists): Edited => ({ lists: corrected(edit)(lists) }) : changed(edit, changing);
+): ((lists: PlaceLists) => Edited) => {
+  if (edit.kind === 'corrected') {
+    return (lists) => ({ lists: corrected(edit)(lists) });
+  }
+  return edit.kind === 'noted' ? (lists): Edited => ({ lists: noted(edit)(lists) }) : changed(edit, changing);
+};
 
 const undoableAfter = (kept: Kept, edited: Edited): Kept => {
   if (edited.told !== undefined) {
@@ -106,7 +121,7 @@ const keptAfter =
     if (edit.kind === 'undone') {
       return { lists: kept.before ?? kept.lists, before: undefined };
     }
-    if (isChange(edit) || edit.kind === 'corrected') {
+    if (isLasting(edit)) {
       const change = lastingOf(edit, { favouritesName, today });
       return { ...change(kept.lists), before: kept.before === undefined ? undefined : change(kept.before).lists };
     }

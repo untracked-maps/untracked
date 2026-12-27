@@ -172,19 +172,27 @@ export const StaysOpenWithoutName: Story = {
 
 export const AsksForNameWithoutOne: Story = {
   play: async (context) => {
-    await expect(within(await named(context, '   ')).getByRole('textbox')).toHaveAccessibleDescription('Give the list a name.');
+    await expect(
+      within(await named(context, '   ')).getByRole('textbox', { name: 'Name of the new list' })
+    ).toHaveAccessibleDescription('Give the list a name.');
   }
 };
 
 export const NamesHaveFortyCharactersAtMost: Story = {
   play: async (context) => {
-    await expect(within(await opened(context)).getByRole('textbox')).toHaveAttribute('maxlength', '40');
+    await expect(within(await opened(context)).getByRole('textbox', { name: 'Name of the new list' })).toHaveAttribute(
+      'maxlength',
+      '40'
+    );
   }
 };
 
 export const InvitesToMakeOneNewList: Story = {
   play: async (context) => {
-    await expect(within(await opened(context)).getByRole('textbox')).toHaveAttribute('placeholder', 'New list…');
+    await expect(within(await opened(context)).getByRole('textbox', { name: 'Name of the new list' })).toHaveAttribute(
+      'placeholder',
+      'New list…'
+    );
   }
 };
 
@@ -247,6 +255,50 @@ export const WritesTheNameOfListsIn16PxSoThatThePhoneDoesNotZoomIn: Story = {
   play: async (context) => {
     const dialog = await opened(context);
     dialog.style.fontSize = 'var(--font-size-body)';
-    await expect(within(dialog).getByRole('textbox')).toHaveStyle({ fontSize: '16px' });
+    await expect(within(dialog).getByRole('textbox', { name: 'Name of the new list' })).toHaveStyle({ fontSize: '16px' });
+  }
+};
+
+const NOTED = of([{ ...FAVOURITES, places: [{ ...PALAIS, note: 'Fermé le mardi' }] }]);
+
+export const ShowsTheNoteToChange: Story = {
+  args: { lists: NOTED },
+  play: async (context) => {
+    await expect(within(await opened(context)).getByRole('textbox', { name: 'Your note' })).toHaveValue('Fermé le mardi');
+  }
+};
+
+export const TellsTheNoteIsNeverShared: Story = {
+  args: { lists: NOTED },
+  play: async (context) => {
+    await expect(within(await opened(context)).getByRole('textbox', { name: 'Your note' })).toHaveAccessibleDescription(
+      'It stays yours: sharing a list never sends it.'
+    );
+  }
+};
+
+export const SavesTheNoteWritten: Story = {
+  args: { lists: NOTED },
+  play: async (context) => {
+    const dialog = within(await opened(context));
+    await userEvent.type(dialog.getByRole('textbox', { name: 'Your note' }), ' et le 1er mai');
+    await userEvent.click(dialog.getByRole('button', { name: 'Save the note' }));
+    expect(edits.at(-1)).toEqual({ kind: 'noted', place: PALAIS, note: 'Fermé le mardi et le 1er mai' });
+  }
+};
+
+export const ClosesOnceTheNoteIsSaved: Story = {
+  args: { lists: NOTED },
+  play: async (context) => {
+    const dialog = await opened(context);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save the note' }));
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+  }
+};
+
+export const AsksForNoNoteOnPlaceNotSaved: Story = {
+  args: { lists: of([{ ...FAVOURITES, places: [] }]) },
+  play: async (context) => {
+    expect(within(await opened(context)).queryByRole('textbox', { name: 'Your note' })).toBeNull();
   }
 };

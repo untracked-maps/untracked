@@ -25,6 +25,9 @@
     {#if details !== ''}
       <span class="details">{details}</span>
     {/if}
+    {#if place.note !== undefined}
+      <span class="note">{place.note}</span>
+    {/if}
   </span>
   {@render end()}
 </span>
@@ -59,6 +62,17 @@
   .name {
     font-size: 1rem;
     font-weight: var(--font-weight-medium);
+  }
+
+  .note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    margin-block-start: 0.125rem;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    font-size: 0.875rem;
+    white-space: pre-line;
   }
 
   .details {

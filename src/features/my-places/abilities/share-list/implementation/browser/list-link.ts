@@ -1,6 +1,6 @@
 import { defer, map, type Observable, of } from 'rxjs';
 import { eachOnce, LIST_COLOURS, LIST_ICONS, type ListIcon } from '../../../../domain/place-lists';
-import { fieldsOf, placeOf } from '../../../../implementation/browser/stored-places';
+import { fieldsOf, noteOf, placeOf } from '../../../../implementation/browser/stored-places';
 import type { LinkedPlace } from '../../domain/linked-places';
 import type { ListLink, ReadLink, WriteLink } from '../../domain/share-list';
 import { LIST_KEY } from './list-in-fragment';
@@ -25,9 +25,10 @@ const itemOf = (place: LinkedPlace): Item =>
         name: place.name,
         geo: { latitude: place.coordinates.latitude, longitude: place.coordinates.longitude },
         additionalType: place.kind,
-        address: place.address
+        address: place.address,
+        description: place.note
       }
-    : { '@type': 'Place', identifier: place.id };
+    : { '@type': 'Place', identifier: place.id, description: place.note };
 
 const itemListOf = ({ name, icon, colour, places }: ListLink): Item => ({
   '@type': 'ItemList',
@@ -63,14 +64,14 @@ const isIncomplete = (): never => {
 };
 
 const linkedOf = (value: unknown): LinkedPlace => {
-  const { '@type': type, identifier, name, geo, additionalType: kind, address } = fieldsOf(value);
+  const { '@type': type, identifier, name, geo, additionalType: kind, address, description: note } = fieldsOf(value);
   if (type !== 'Place' || typeof identifier !== 'string') {
     return isIncomplete();
   }
   if (name === undefined && geo === undefined) {
-    return { id: identifier };
+    return { id: identifier, ...noteOf(note) };
   }
-  const [place] = placeOf({ id: identifier, name, coordinates: geo, kind, address });
+  const [place] = placeOf({ id: identifier, name, coordinates: geo, kind, address, note });
   return place ?? isIncomplete();
 };
 

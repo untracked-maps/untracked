@@ -20,8 +20,7 @@ const coordinatesOf = (position: string): Coordinates => {
   return { latitude: Number(latitude), longitude: Number(longitude) };
 };
 
-const notedOf = (note: string | undefined): Pick<GooglePlace, 'noted'> =>
-  note === undefined || note === '' ? {} : { noted: true };
+const notedOf = (note: string | undefined): Pick<GooglePlace, 'note'> => (note === undefined || note === '' ? {} : { note });
 
 const placeOf = ({ place = '', position = '', note }: Readonly<Record<string, string>>): GooglePlace => {
   if (position === '') {
@@ -117,8 +116,9 @@ Then('they are told their lists are missing from the export', function theyAreTo
   assert.equal(importedOf(this).listsMissing, true);
 });
 
-Then('they are told their Google notes are not kept', function theyAreToldNotes(this: ImportWorld) {
-  assert.equal(importedOf(this).noted, true);
+Then('they receive {string} with the note {string}', function theyReceiveNoted(this: ImportWorld, name: string, note: string) {
+  const places = importedOf(this).transfer.lists.flatMap((list) => list.places);
+  assert.equal(places.find((place) => place.name === name)?.note, note);
 });
 
 Then('they are told the file could not be read', function theyAreToldUnreadable(this: ImportWorld) {

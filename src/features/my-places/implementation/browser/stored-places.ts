@@ -40,11 +40,13 @@ const addressOf = (value: unknown): Pick<SavedPlace, 'address'> => {
     : {};
 };
 
+const noteOf = (note: unknown): Pick<SavedPlace, 'note'> => (typeof note === 'string' && note !== '' ? { note } : {});
+
 const placeOf = (value: unknown): readonly SavedPlace[] => {
-  const { id, name, coordinates, kind, address } = fieldsOf(value);
+  const { id, name, coordinates, kind, address, note } = fieldsOf(value);
   const [read] = coordinatesOf(coordinates);
   return typeof id === 'string' && typeof name === 'string' && read !== undefined
-    ? [{ id, name, coordinates: read, ...kindOf(kind), ...addressOf(address) }]
+    ? [{ id, name, coordinates: read, ...kindOf(kind), ...addressOf(address), ...noteOf(note) }]
     : [];
 };
 
@@ -59,4 +61,4 @@ const parsed = (text: string | null): unknown => {
 const writtenElsewhere = (host: EventTarget, key: string): Observable<unknown> =>
   fromEvent<StorageEvent>(host, 'storage').pipe(filter(({ key: written }) => written === key || written === null));
 
-export { fieldsOf, type PlaceStorage, parsed, placeOf, writtenElsewhere };
+export { fieldsOf, noteOf, type PlaceStorage, parsed, placeOf, writtenElsewhere };

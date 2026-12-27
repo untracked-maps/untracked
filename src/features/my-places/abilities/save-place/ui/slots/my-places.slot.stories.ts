@@ -1660,3 +1660,18 @@ export const KeepsTheWayOutWhenNothingCanBeImported: Story = {
     await expect(await screen.findByRole('region', { name: IMPORT_WINDOW })).toBeVisible();
   }
 };
+
+const NOTED_PLACE: SavedPlace = {
+  id: 'c',
+  name: 'Chez C',
+  coordinates: { longitude: 2.35, latitude: 48.86 },
+  note: 'Réserver la terrasse'
+};
+
+export const ShowsTheNoteOfPlace: Story = {
+  args: { lists: of([{ list: { ...SUNDAY, places: [NOTED_PLACE] } }]) },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('Réserver la terrasse')).toBeVisible();
+  }
+};

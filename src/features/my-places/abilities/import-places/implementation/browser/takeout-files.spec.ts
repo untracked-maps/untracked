@@ -28,9 +28,11 @@ describe('reading the lists of an export', () => {
     expect(listed(text).lists).toStrictEqual([{ name: 'Provence', places: [{ coordinates: BAUX }] }]);
   });
 
-  it('tells a place with a note', () => {
+  it('keeps the note of a place', () => {
     const text = `${HEADER}Les Baux,"Au coucher, avec\nun pull",,,\n`;
-    expect(listed(text).lists).toStrictEqual([{ name: 'Provence', places: [{ name: 'Les Baux', noted: true }] }]);
+    expect(listed(text).lists).toStrictEqual([
+      { name: 'Provence', places: [{ name: 'Les Baux', note: 'Au coucher, avec\nun pull' }] }
+    ]);
   });
 });
 

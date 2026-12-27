@@ -2,11 +2,13 @@
   import '#libraries/design/sheet-choice.css';
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
-  import { holds, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
+  import { noteIn } from '../../../../domain/notes';
+  import { holds, listsHolding, type PlaceLists, type SavedPlace } from '../../../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
   import ListDot from './list-dot.svelte';
   import { listName, placesCounted } from './list-names.presenter';
   import NewListForm from './new-list-form.svelte';
+  import NoteForm from './note-form.svelte';
 
   type Props = {
     readonly lists: PlaceLists;
@@ -50,6 +52,9 @@
   </ul>
   <NewListForm onMake={made} closesDialog />
 </section>
+{#if listsHolding(lists, place).length > 0}
+  <NoteForm note={noteIn(lists, place)} onNote={(note): void => onEdit({ kind: 'noted', place, note })} />
+{/if}
 
 <style>
   ul {

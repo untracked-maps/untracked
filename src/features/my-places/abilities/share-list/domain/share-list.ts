@@ -1,4 +1,5 @@
 import { catchError, concat, concatMap, first, map, type Observable, of } from 'rxjs';
+import { withoutNote } from '../../../domain/notes';
 import type { SavedPlace, SharedList } from '../../../domain/place-lists';
 import type { Transfer } from '../../../domain/transfer';
 import { type KnownPlaces, knownFor, type LinkedPlace, linkedOf, resolvedIn } from './linked-places';
@@ -33,7 +34,7 @@ const NONE: Received = { kind: 'none' };
 
 const linkOf =
   ({ name, icon, colour, places }: SharedList) =>
-  (known: readonly SavedPlace[]): ListLink => ({ name, icon, colour, places: places.map(linkedOf(known)) });
+  (known: readonly SavedPlace[]): ListLink => ({ name, icon, colour, places: places.map(withoutNote).map(linkedOf(known)) });
 
 const shareList =
   ({ knownPlaces, writeLink }: ShareListPorts) =>

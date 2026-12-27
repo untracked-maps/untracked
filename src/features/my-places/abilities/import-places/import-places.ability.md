@@ -114,15 +114,15 @@
 - When the visitor imports the export
 - Then they receive the home "12 rue Bonaparte" and the work "8 rue de Rivoli"
 
-## Rule: What the app does not keep is told
+## Rule: The notes of the export stay on their places
 
-### Scenario: The notes of the places are not kept
+### Scenario: A place noted in Google Maps keeps its note
 
 - Given the export holds the list "Provence" with:
   | place | position | note |
   | Les Baux | 43.7442,4.7953 | Au coucher. |
 - When the visitor imports the export
-- Then they are told their Google notes are not kept
+- Then they receive "Les Baux" with the note "Au coucher."
 
 ## Rule: Only an export of 100 MB at most is read
 
