@@ -2,8 +2,9 @@
 
 > The visitor reaches the places they go to often in one gesture: Maison,
 > Travail, and shortcuts of their own, each with a name and an icon. A
-> shortcut takes a place or an address, chosen in the search or from a
-> place's sheet. The shortcuts are kept on this device and never leave it.
+> shortcut takes a place, an address or any spot of the map, chosen in the
+> search or from its sheet. The shortcuts are kept on this device and never
+> leave it.
 
 ## Rule: At first, Maison and Travail wait for an address
 

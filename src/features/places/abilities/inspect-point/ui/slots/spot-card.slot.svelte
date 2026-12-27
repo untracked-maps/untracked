@@ -16,7 +16,8 @@
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import { informationDay } from '../../../../ui/components/information-day.presenter';
   import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
-  import { spotCardOf } from '../components/spot-card.presenter';
+  import type { SavableSpot } from '../../domain/savable-spot';
+  import { savableIn, spotCardOf } from '../components/spot-card.presenter';
 
   type Props = {
     readonly spot: Observable<InspectedSpot>;
@@ -30,6 +31,8 @@
     readonly dateModified: string;
     readonly locale?: string;
     readonly directions?: Snippet<[destination: { readonly name: string; readonly coordinates: Coordinates }]>;
+    readonly save?: Snippet<[place: SavableSpot]>;
+    readonly saved?: Snippet<[place: SavableSpot]>;
   };
 
   const {
@@ -43,12 +46,16 @@
     vibrate,
     dateModified,
     locale = getLocale(),
-    directions
+    directions,
+    save,
+    saved
   }: Props = $props();
 
   const uid = $props.id();
 
   const card = $derived(spotCardOf($spot, () => $addressLine));
+
+  const savable = $derived(savableIn($spot, () => $addressLine));
 
   const date = $derived(informationDay(dateModified, locale));
 
@@ -79,9 +86,15 @@
             </hgroup>
             <CloseButton label={m.inspect_point_close()} onclick={onClose} />
           </div>
+          {#if savable !== undefined}
+            {@render saved?.(savable)}
+          {/if}
           {#if directions !== undefined}
             <div class="actions" data-sheet-actions>
               {@render directions({ name: card.title, coordinates: card.at })}
+              {#if savable !== undefined}
+                {@render save?.(savable)}
+              {/if}
             </div>
           {/if}
           <div class="sheet-secondary" data-sheet-actions={directions === undefined ? '' : undefined}>
@@ -117,6 +130,9 @@
 
   .actions {
     display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.375rem;
     margin-block-start: 0.875rem;
   }
 

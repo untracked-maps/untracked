@@ -5,6 +5,7 @@ import { createRawSnippet } from 'svelte';
 import { page } from 'vitest/browser';
 import { addressLine } from '#libraries/postal-address/address-line.presenter';
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
+import type { SavableSpot } from '../../domain/savable-spot';
 import SpotCard from './spot-card.slot.svelte';
 
 const LOUVRE: Coordinates = { longitude: 2.337_64, latitude: 48.860_61 };
@@ -517,5 +518,53 @@ export const HiddenWhileTheDirectionsCoverIt: Story = {
   play: async () => {
     await waitFor(() => expect(sheet()).toBeInTheDocument());
     expect(sheet()).not.toBeVisible();
+  }
+};
+
+const DIRECTIONS = 'Directions';
+
+const SAVE = /^Save/u;
+
+const DIRECTIONS_SAVING = createRawSnippet(() => ({
+  render: (): string => `<button type="button">${DIRECTIONS}</button>`
+}));
+
+const SAVE_SAVING = createRawSnippet((place: () => SavableSpot) => ({
+  render: (): string => `<button type="button">Save ${place().name}</button>`
+}));
+
+const SAVED_SAVING = createRawSnippet((place: () => SavableSpot) => ({
+  render: (): string => `<p>${place().name} is in Favourites</p>`
+}));
+
+const ARGS_SAVING = { directions: DIRECTIONS_SAVING, save: SAVE_SAVING, saved: SAVED_SAVING };
+
+export const OffersToSaveTheAddress: Story = {
+  args: ARGS_SAVING,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: 'Save Rue de Rivoli' })).toBeVisible();
+  }
+};
+
+export const SaysUnderItsTitleWhereTheAddressIsSaved: Story = {
+  args: ARGS_SAVING,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Rue de Rivoli is in Favourites')).toBeVisible();
+  }
+};
+
+export const DoesNotOfferToSaveSpotWhoseAddressIsLookedFor: Story = {
+  args: { ...ARGS_SAVING, spot: of<InspectedSpot>({ kind: 'looking', spot: LOUVRE }) },
+  play: async ({ canvas }) => {
+    await canvas.findByRole('button', { name: DIRECTIONS });
+    expect(canvas.queryByRole('button', { name: SAVE })).toBeNull();
+  }
+};
+
+export const DrawsTheButtonsSideBySide: Story = {
+  args: ARGS_SAVING,
+  play: async ({ canvas }) => {
+    const save = (await canvas.findByRole('button', { name: 'Save Rue de Rivoli' })).getBoundingClientRect();
+    expect(canvas.getByRole('button', { name: DIRECTIONS }).getBoundingClientRect().top).toBe(save.top);
   }
 };
