@@ -54,9 +54,9 @@ export const TurnsBlueWhileTheEditorIsOpen: Story = {
   }
 };
 
-export const Is24PixelsWide: Story = {
+export const Is26PixelsWide: Story = {
   play: ({ canvas }) => {
-    expect(canvas.getByRole('button', { name: NAME }).getBoundingClientRect().width).toBe(24);
+    expect(canvas.getByRole('button', { name: NAME }).getBoundingClientRect().width).toBe(26);
   }
 };
 

@@ -87,6 +87,7 @@
         <About
           privacyHref={localizeHref(resolve('/(content)/privacy'))}
           licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}
+          pictogramsLicenseHref={resolve('/licenses/[file]', { file: 'Apache-2.0.txt' })}
           deliveredSourceHref={`https://github.com/untracked-maps/untracked/tree/v${version}`}
           releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
           {version}

@@ -56,11 +56,12 @@
 
   type Props = {
     readonly licenseTextsHref: string;
+    readonly pictogramsLicenseHref: string;
     readonly deliveredSourceHref: string;
     readonly onBack: () => void;
   };
 
-  const { licenseTextsHref, deliveredSourceHref, onBack }: Props = $props();
+  const { licenseTextsHref, pictogramsLicenseHref, deliveredSourceHref, onBack }: Props = $props();
 
   const uid = $props.id();
 
@@ -98,6 +99,11 @@
         <a href={licenseTextsHref} data-sveltekit-reload>{m.about_license_texts()}</a>
         ·
         <a href={deliveredSourceHref} rel="external">{m.about_delivered_source()}</a>
+      {/snippet}
+    </ActionRow>
+    <ActionRow label={m.about_pictograms_license()}>
+      {#snippet detail()}
+        <a href={pictogramsLicenseHref} data-sveltekit-reload>{m.about_pictograms_license_text()}</a>
       {/snippet}
     </ActionRow>
   </ActionRows>

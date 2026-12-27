@@ -219,7 +219,7 @@
 
     .kinds {
       grid-area: 1 / 2;
-      margin-block-start: 0.4375rem;
+      margin-block-start: 0.375rem;
     }
 
     .top:has(:global([data-sheet-open])) .suggestion {

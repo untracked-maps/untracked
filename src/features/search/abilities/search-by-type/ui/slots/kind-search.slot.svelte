@@ -24,6 +24,7 @@
   import type { Place } from '../../../../domain/place';
   import CategoryDot from '../../../../ui/components/category-dot.svelte';
   import { nameIn } from '../../../../ui/components/category-names.presenter';
+  import CategoryPictogram from '../../../../ui/components/category-pictogram.svelte';
   import { detailsOf } from '../../../../ui/components/kind-labels.presenter';
   import type { TableFilter } from '../../domain/list-filters';
   import type { MomentChoice, WallClock } from '../../domain/moments';
@@ -176,7 +177,7 @@
             aria-disabled={!ready}
             onclick={toggle(category)}
           >
-            <CategoryDot {category} />
+            <CategoryPictogram {category} />
             {nameIn($choice)(category)}
           </button>
         </li>
@@ -293,9 +294,9 @@
     flex: none;
     gap: 0.3125rem;
     align-items: center;
-    min-block-size: 1.5rem;
-    padding: 0 0.5625rem 0 0.5rem;
-    font-size: 0.67rem;
+    min-block-size: 1.625rem;
+    padding: 0 0.625rem 0 0.5625rem;
+    font-size: 0.73rem;
     font-weight: 500;
     color: var(--text);
     white-space: nowrap;
@@ -311,16 +312,6 @@
     background: var(--category-pressed, color-mix(in srgb, var(--category-colour) 76%, black));
   }
 
-  .chip > :global(.dot:not([data-category="my-places"])) {
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-  }
-
-  .chip > :global(.dot[data-category="my-places"]) {
-    inline-size: 0.6875rem;
-    block-size: 0.6875rem;
-  }
-
   .place > :global(.dot) {
     justify-self: center;
     inline-size: 0.75rem;
@@ -328,10 +319,6 @@
     box-shadow:
       0 0 0 2px var(--surface),
       0 0 0 3px var(--line);
-  }
-
-  .chip[aria-pressed="true"] :global(.dot) {
-    background: var(--category-on-pressed, var(--text-on-accent));
   }
 
   .places {

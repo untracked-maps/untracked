@@ -1034,6 +1034,36 @@ export const ChipsBearTheNameTheVisitorGave: Story = {
   }
 };
 
+const pictogramOf = (name: string): Element => chip(name).querySelector('.pictogram') ?? document.body;
+
+export const PictogramOfChipIsHiddenFromAssistiveTechnologies: Story = {
+  play: async () => {
+    await expect(pictogramOf('Cafés')).toHaveAttribute('aria-hidden', 'true');
+  }
+};
+
+export const ChipOfTheOriginalRowBearsItsPictogram: Story = {
+  play: () => {
+    expect(pictogramOf('Cafés').querySelector('path')?.getBoundingClientRect().width).toBeGreaterThan(8);
+  }
+};
+
+export const ChipAddedByTheVisitorBearsItsPictogram: Story = {
+  args: { choice: of<CategoryChoice>([{ category: 'bakeries' }]) },
+  play: async () => {
+    await waitFor(() =>
+      expect(pictogramOf('Bakeries').querySelector('path')?.getBoundingClientRect().width).toBeGreaterThan(8)
+    );
+  }
+};
+
+export const PictogramTakesTheColourOfTheNameOfItsChip: Story = {
+  args: { search: of(FOUND) },
+  play: async () => {
+    await expect(pictogramOf('Cafés')).toHaveStyle({ fill: 'rgb(255, 255, 255)' });
+  }
+};
+
 export const ChipsLeaveRoomForWhatFollowsThem: Story = {
   args: { customise: createRawSnippet(() => ({ render: (): string => '<button type="button">More</button>' })) },
   play: async () => {
@@ -1042,7 +1072,7 @@ export const ChipsLeaveRoomForWhatFollowsThem: Story = {
 };
 
 const DOOR = createRawSnippet(() => ({
-  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 24px">More</button>'
+  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 26px">More</button>'
 }));
 
 const middleOf = (element: Element): number => {

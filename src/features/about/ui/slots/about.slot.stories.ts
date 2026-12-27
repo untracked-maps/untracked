@@ -16,6 +16,7 @@ const meta: Meta<typeof About> = {
   args: {
     privacyHref: '/privacy',
     licenseTextsHref: '/licenses/LGPL-3.0-only.txt',
+    pictogramsLicenseHref: '/licenses/Apache-2.0.txt',
     deliveredSourceHref: 'https://github.com/untracked-maps/untracked/tree/v1.2.3',
     releaseHref: 'https://github.com/untracked-maps/untracked/releases/tag/v1.2.3',
     version: '1.2.3',
@@ -260,10 +261,10 @@ export const MovesTheFocusToTheBackButton: Story = {
   }
 };
 
-export const ListsFifteenSourcesOfData: Story = {
+export const ListsSixteenSourcesOfData: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
-    expect(within(canvas.getByRole('region', { name: 'Data' })).getAllByRole('listitem')).toHaveLength(15);
+    expect(within(canvas.getByRole('region', { name: 'Data' })).getAllByRole('listitem')).toHaveLength(16);
   }
 };
 
@@ -329,6 +330,25 @@ export const LeadsToTheTextsOfTheLicences: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
     await expect(canvas.getByRole('link', { name: 'License texts' })).toHaveAttribute('href', '/licenses/LGPL-3.0-only.txt');
+  }
+};
+
+export const SaysThePictogramsAreUnderTheApacheLicense: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(
+      canvas.getByText('The pictograms of the categories are Google’s Material Symbols, under the Apache License 2.0')
+    ).toBeVisible();
+  }
+};
+
+export const LeadsToTheTextOfTheApacheLicense: Story = {
+  play: async ({ canvas }) => {
+    await openSources(canvas);
+    await expect(canvas.getByRole('link', { name: 'Text of the Apache License' })).toHaveAttribute(
+      'href',
+      '/licenses/Apache-2.0.txt'
+    );
   }
 };
 

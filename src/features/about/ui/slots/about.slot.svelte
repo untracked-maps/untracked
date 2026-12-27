@@ -14,6 +14,7 @@
   type Props = {
     readonly privacyHref: string;
     readonly licenseTextsHref: string;
+    readonly pictogramsLicenseHref: string;
     readonly deliveredSourceHref: string;
     readonly releaseHref: string;
     readonly version: string;
@@ -29,6 +30,7 @@
   const {
     privacyHref,
     licenseTextsHref,
+    pictogramsLicenseHref,
     deliveredSourceHref,
     releaseHref,
     version,
@@ -54,7 +56,7 @@
 <div>
   {#if $sourcesShown}
     {#await whenOnline(() => import('../components/open-sources.svelte')) then { default: OpenSources }}
-      <OpenSources {licenseTextsHref} {deliveredSourceHref} onBack={left} />
+      <OpenSources {licenseTextsHref} {pictogramsLicenseHref} {deliveredSourceHref} onBack={left} />
     {/await}
   {:else}
     <h3 class="list-heading">{m.about_privacy()}</h3>
