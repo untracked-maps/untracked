@@ -1042,7 +1042,7 @@ export const ChipsLeaveRoomForWhatFollowsThem: Story = {
 };
 
 const DOOR = createRawSnippet(() => ({
-  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 32px">More</button>'
+  render: (): string => '<button type="button" style="box-sizing: border-box; block-size: 24px">More</button>'
 }));
 
 const middleOf = (element: Element): number => {

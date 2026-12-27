@@ -291,11 +291,11 @@
   .chip {
     display: inline-flex;
     flex: none;
-    gap: 0.4375rem;
+    gap: 0.3125rem;
     align-items: center;
-    min-block-size: 2rem;
-    padding: 0 var(--space-3) 0 0.625rem;
-    font-size: 0.875rem;
+    min-block-size: 1.5rem;
+    padding: 0 0.5625rem 0 0.5rem;
+    font-size: 0.67rem;
     font-weight: 500;
     color: var(--text);
     white-space: nowrap;
@@ -309,6 +309,16 @@
   .chip[aria-pressed="true"] {
     color: var(--category-on-pressed, var(--text-on-accent));
     background: var(--category-pressed, color-mix(in srgb, var(--category-colour) 76%, black));
+  }
+
+  .chip > :global(.dot:not([data-category="my-places"])) {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+  }
+
+  .chip > :global(.dot[data-category="my-places"]) {
+    inline-size: 0.6875rem;
+    block-size: 0.6875rem;
   }
 
   .place > :global(.dot) {
