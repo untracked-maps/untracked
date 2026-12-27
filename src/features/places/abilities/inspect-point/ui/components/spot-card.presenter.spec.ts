@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Coordinates, PostalAddress } from '../../domain/inspect-point';
-import { savableIn, spotCardOf } from './spot-card.presenter';
+import { spotCardOf } from './spot-card.presenter';
 
 const LOUVRE: Coordinates = { longitude: 2.337_641, latitude: 48.860_609 };
 
@@ -178,17 +178,5 @@ describe('spot card presenter, for a shared position', () => {
 
   it('does not say an inspected spot is out of the cities covered', () => {
     expect(spotCardOf({ kind: 'no-address', spot: LOUVRE }, lineAs(''))?.outside).toBe(false);
-  });
-});
-
-describe('the spot of the card the visitor can save', () => {
-  it('is named by the street of its address', () => {
-    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => '1 Rue de Rivoli, 75001 Paris')?.name).toBe(
-      '1 Rue de Rivoli'
-    );
-  });
-
-  it('waits for the line of its address', () => {
-    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, undefined)).toBeUndefined();
   });
 });

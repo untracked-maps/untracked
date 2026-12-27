@@ -13,7 +13,7 @@ const STREET: PostalAddress = {
 
 const HOUSE: PostalAddress = { ...STREET, houseNumber: '12' };
 
-const ID = 'spot:48.83000,2.36001';
+const ID = 'spot:48.83,2.36001';
 
 const streetOf = ({ houseNumber = 'no number', street = '' }: PostalAddress): string => `${houseNumber} ${street}`;
 
@@ -61,7 +61,7 @@ describe('the spot the visitor can save', () => {
   it('is a position without an address', () => {
     expect(savableSpotOf({ kind: 'no-address', spot: SPOT }, streetOf)).toEqual({
       id: ID,
-      name: '48.83000, 2.36001',
+      name: '48.83, 2.36001',
       coordinates: SPOT,
       kind: 'spot'
     });
@@ -82,6 +82,21 @@ describe('the spot the visitor can save', () => {
     ).toEqual({ id: ID, name: 'Place Bellecour', coordinates: SPOT, kind: 'shared-spot' });
   });
 
+  it('is a shared position under its position, out of the cities covered and without a name', () => {
+    expect(savableSpotOf({ kind: 'no-address', spot: SPOT, shared: { outside: true } }, streetOf)).toEqual({
+      id: ID,
+      name: '48.83, 2.36001',
+      coordinates: SPOT,
+      kind: 'shared-spot'
+    });
+  });
+
+  it('is an address, for a shared position without a name in the cities covered', () => {
+    expect(savableSpotOf({ kind: 'address', spot: SPOT, address: HOUSE, shared: { outside: false } }, streetOf)?.kind).toBe(
+      'address'
+    );
+  });
+
   it('is none while the address of a shared position is looked for', () => {
     expect(
       savableSpotOf({ kind: 'looking', spot: SPOT, shared: { name: 'Chez Gladines', outside: false } }, streetOf)
@@ -95,7 +110,7 @@ describe('the spot the visitor can save', () => {
 
 describe('a saved place opened', () => {
   it('inspects a position again', () => {
-    expect(openedBy({ id: ID, name: '48.83000, 2.36001', coordinates: SPOT, kind: 'spot' })).toEqual([['inspect', SPOT]]);
+    expect(openedBy({ id: ID, name: '48.83, 2.36001', coordinates: SPOT, kind: 'spot' })).toEqual([['inspect', SPOT]]);
   });
 
   it('shows a shared position with its name', () => {

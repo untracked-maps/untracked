@@ -661,17 +661,24 @@
     tellUndoable(told, shortcutEdits, shownShortcuts);
   };
 
-  const openSaved = savedOpened<SavedPlace>({
-    inspect: (spot) => data.spots.inspect(spot),
-    locate: (address) => data.spots.locate(address),
-    share: (shared) => data.spots.share(shared),
-    place: (known) => data.places.open({ id: known.id, from: 'map', known })
-  });
+  const openSavedThen = (reached: (spot: TripPoint) => void): ((saved: SavedPlace) => void) =>
+    savedOpened<SavedPlace>({
+      inspect: (spot) => {
+        data.spots.inspect(spot);
+        reached(spot);
+      },
+      locate: (address) => {
+        data.spots.locate(address);
+        reached(address.spot);
+      },
+      share: (shared) => {
+        data.spots.share(shared);
+        reached(shared.spot);
+      },
+      place: (known) => data.places.open({ id: known.id, from: 'map', known })
+    });
 
-  const openListed = (place: SavedPlace): void => {
-    openSaved(place);
-    spotsReached.next(place.coordinates);
-  };
+  const openSaved = openSavedThen((spot) => spotsReached.next(spot));
 
   const openOnMap = (id: string): void => {
     const { known } = savedAs($myPlacesOnMap, id);
@@ -682,8 +689,10 @@
     }
   };
 
+  const openWithoutFlying = openSavedThen(() => undefined);
+
   const openShortcut = (place: SavedPlace): void => {
-    openSaved(place);
+    openWithoutFlying(place);
     goBySuggestion(place.name, place.coordinates);
   };
 
@@ -1334,7 +1343,7 @@
       )
     ),
     filter((card) => card !== undefined),
-    map(({ title, at }) => ({ name: title, at }))
+    map(({ name, at }) => ({ name, at }))
   );
 
   const spotsTaken = new Subject<TripPoint>();
@@ -2815,7 +2824,7 @@
         {position}
         {views}
         typeOf={knownTypeOf}
-        onOpenPlace={openListed}
+        onOpenPlace={openSaved}
         onFrame={(places): void => listsFramed.next(places)}
         covered={listsCovered}
         onSheetHeight={data.sheetHeights.of('my places')}

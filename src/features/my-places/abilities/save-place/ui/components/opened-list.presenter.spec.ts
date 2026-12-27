@@ -44,6 +44,21 @@ describe('the details of a place of the list', () => {
     expect(placeDetails(LOUVRE, 'Museum', cityOf)).toBe('Museum');
   });
 
+  it.each(['address', 'street'])('leave the street out of a saved %s, whose name says it', (kind) => {
+    const address = {
+      houseNumber: '12',
+      street: 'Rue de Tolbiac',
+      postalCode: '75013',
+      addressLocality: 'Paris',
+      addressCountry: 'FR'
+    };
+    const written = ({ houseNumber = '', street = '', postalCode, addressLocality, addressCountry }: typeof address): string =>
+      `${houseNumber}${street}${postalCode} ${addressLocality} ${addressCountry}`;
+    expect(
+      placeDetails({ ...LOUVRE, kind, address }, undefined, (shown) => written({ houseNumber: '', street: '', ...shown }))
+    ).toBe('75013 Paris FR');
+  });
+
   it('leave out an empty address', () => {
     expect(placeDetails(AT_HOME, 'Museum', () => '')).toBe('Museum');
   });

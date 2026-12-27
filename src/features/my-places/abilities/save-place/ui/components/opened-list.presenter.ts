@@ -14,10 +14,25 @@ const orderText = ({ list, nearest }: OpenedList): string => {
   return nearest === 'visitor' ? m.my_places_nearest_you({ places }) : m.my_places_by_distance({ places });
 };
 
-const placeDetails = (place: SavedPlace, type: string | undefined, line: AddressLine | undefined): string =>
-  [type, place.address === undefined ? undefined : line?.(place.address)]
+const NAMED_BY_ADDRESS: ReadonlySet<string | undefined> = new Set(['address', 'street']);
+
+type Address = NonNullable<SavedPlace['address']>;
+
+const localityOf = ({ postalCode, addressLocality, addressCountry }: Address): Address => ({
+  postalCode,
+  addressLocality,
+  addressCountry
+});
+
+const addressShown = ({ kind, address }: SavedPlace): Address | undefined =>
+  address !== undefined && NAMED_BY_ADDRESS.has(kind) ? localityOf(address) : address;
+
+const placeDetails = (place: SavedPlace, type: string | undefined, line: AddressLine | undefined): string => {
+  const address = addressShown(place);
+  return [type, address === undefined ? undefined : line?.(address)]
     .filter((detail) => detail !== undefined && detail !== '')
     .join(SEPARATOR);
+};
 
 const receivedText = (list: PlaceList): string => m.my_places_shared_count({ places: placesCounted(list) });
 

@@ -135,7 +135,7 @@
 ### Scenario: A spot without an address is saved under its position
 
 - When the visitor inspects the spot at longitude 2.6 and latitude 48.95
-- Then the spot can be saved as "48.95000, 2.60000"
+- Then the spot can be saved as "48.95, 2.6"
 
 ### Scenario: A shared position is saved under its name
 
@@ -183,6 +183,14 @@
 - And the visitor dismisses the spot
 - And the visitor opens the saved spot
 - Then the visitor is told that there is no address at longitude 2.6 and latitude 48.95
+
+### Scenario: A shared position without a name, out of the cities covered, opens as a shared position
+
+- When the visitor opens a shared position at longitude 4.8322 and latitude 45.7578
+- And the visitor saves the spot
+- And the visitor dismisses the spot
+- And the visitor opens the saved spot
+- Then the spot is the shared position "45.7578, 4.8322", out of the cities covered
 
 ### Scenario: A saved shared position opens with its name
 

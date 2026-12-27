@@ -82,11 +82,17 @@ const cardOf = (spot: ShownSpot, line: AddressLine | undefined): SpotCard => {
 };
 
 type ShownCard = SpotCard & {
+  readonly name: string;
   readonly at: Coordinates;
 };
 
-const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): ShownCard | undefined =>
-  spot.kind === 'none' ? undefined : { ...cardOf(spot, line()), at: spot.spot };
+const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): ShownCard | undefined => {
+  if (spot.kind === 'none') {
+    return;
+  }
+  const card = cardOf(spot, line());
+  return { ...card, name: spot.shared?.name ?? card.title, at: spot.spot };
+};
 
 const savableIn = (spot: InspectedSpot, line: AddressLine | undefined): SavableSpot | undefined =>
   savableSpotOf(spot, (address) => (line === undefined ? undefined : linesOf(line(address)).street));

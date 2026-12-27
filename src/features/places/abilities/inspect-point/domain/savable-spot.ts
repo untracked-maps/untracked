@@ -21,8 +21,9 @@ const DECIMALS = 5;
 
 const STREET_KINDS: ReadonlySet<string | undefined> = new Set(['address', 'street']);
 
-const positionOf = ({ latitude, longitude }: Coordinates): string =>
-  `${latitude.toFixed(DECIMALS)}, ${longitude.toFixed(DECIMALS)}`;
+const rounded = (degrees: number): number => Number(degrees.toFixed(DECIMALS));
+
+const positionOf = ({ latitude, longitude }: Coordinates): string => `${rounded(latitude)}, ${rounded(longitude)}`;
 
 const spotIdOf = (spot: Coordinates): string => `spot:${positionOf(spot).replace(' ', '')}`;
 
@@ -44,8 +45,8 @@ const savableSpotOf = (inspected: InspectedSpot, streetOf: StreetOf): SavableSpo
   const { spot: coordinates, shared } = inspected;
   const id = spotIdOf(coordinates);
   const addressed = inspected.kind === 'address' ? { address: inspected.address } : {};
-  if (shared?.name !== undefined) {
-    return { id, name: shared.name, coordinates, kind: 'shared-spot', ...addressed };
+  if (shared !== undefined && (shared.name !== undefined || shared.outside)) {
+    return { id, name: shared.name ?? positionOf(coordinates), coordinates, kind: 'shared-spot', ...addressed };
   }
   return inspected.kind === 'address'
     ? addressedOf(id, coordinates, inspected.address, streetOf)
