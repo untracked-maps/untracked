@@ -9,7 +9,7 @@ decision-makers:
 
 ## Context and Problem Statement
 
-Each category button under the search field bears a filled pictogram, in the colour of its category (#729, #734). The visitor can add any category to the row, so each one needs a drawing that tells it from the others. The pins of the map have pictograms, drawn for this app, but fewer than there are categories: several categories share one, and nine share the same bag.
+Each category button under the search field bears a pictogram (#729, #734). The visitor can add any category to the row, so each one needs a drawing that tells it from the others. The pins of the map have pictograms, drawn for this app, but fewer than there are categories: several categories share one, and nine share the same bag.
 
 Where do the pictograms of the categories come from, and when are they loaded?
 
@@ -47,7 +47,7 @@ The collection is under the Apache License 2.0, which asks for its text: the sit
 - Good, because a category is recognised by its drawing, before its name is read.
 - Good, because an update of the drawings comes as any update of a dependency.
 - Bad, because the drawings of the original row, about 2 kB compressed, load on every visit and appear just after the names.
-- Bad, because the button and the pins of a category can bear different drawings, though in the same colour.
+- Bad, because the button and the pins of a category can bear different drawings.
 - Bad, because a drawing added or updated has to be evened by hand.
 - Neutral, because a category the collection lacks, such as cheese, is drawn in the app.
 

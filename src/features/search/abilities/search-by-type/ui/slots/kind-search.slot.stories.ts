@@ -1076,6 +1076,45 @@ export const PictogramOfChipBearsTheColourOfItsCategory: Story = {
   }
 };
 
+const LINEAR_BELOW = 0.040_45;
+
+const linear = (channel: number): number => (channel <= LINEAR_BELOW ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+
+const luminanceOf = (colour: string): number => {
+  const pixel = new OffscreenCanvas(1, 1).getContext('2d');
+  Object.assign(pixel ?? {}, { fillStyle: colour });
+  pixel?.fillRect(0, 0, 1, 1);
+  const [red = 0, green = 0, blue = 0] = [...(pixel?.getImageData(0, 0, 1, 1).data ?? [])].map((value) => linear(value / 255));
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+};
+
+const inTheDark = (): (() => void) => {
+  document.documentElement.style.setProperty('color-scheme', 'dark');
+  return (): void => {
+    document.documentElement.style.removeProperty('color-scheme');
+  };
+};
+
+const contrastOfPictogram = (name: string): number => {
+  const inks = [getComputedStyle(pictogramOf(name)).fill, getComputedStyle(chip(name)).backgroundColor].map(luminanceOf);
+  return (Math.max(...inks) + 0.05) / (Math.min(...inks) + 0.05);
+};
+
+export const PictogramOfThePalestCategoryStandsOutFromItsChip: Story = {
+  args: { choice: of<CategoryChoice>([{ category: 'post-offices' }]) },
+  play: () => {
+    expect(contrastOfPictogram('Post offices')).toBeGreaterThan(3);
+  }
+};
+
+export const PictogramOfTheDarkestCategoryStandsOutFromItsChipInTheDark: Story = {
+  args: { choice: of<CategoryChoice>([{ category: 'police' }]) },
+  beforeEach: inTheDark,
+  play: () => {
+    expect(contrastOfPictogram('Police')).toBeGreaterThan(3);
+  }
+};
+
 export const PictogramOfChosenChipTakesTheColourOfItsName: Story = {
   args: { search: of(FOUND) },
   play: async () => {
