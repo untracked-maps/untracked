@@ -1,3 +1,9 @@
+# [1.109.0](https://github.com/untracked-maps/untracked/compare/v1.108.48...v1.109.0) (2026-12-27)
+
+### Features
+
+* centre the installed app on the visitor when it is opened again ([#724](https://github.com/untracked-maps/untracked/issues/724)) ([c1bb6b3](https://github.com/untracked-maps/untracked/commit/c1bb6b3ae13f20fc1c26b3b6ff25c3731b0eb28b)), closes [#722](https://github.com/untracked-maps/untracked/issues/722)
+
 ## [1.108.48](https://github.com/untracked-maps/untracked/compare/v1.108.47...v1.108.48) (2026-12-27)
 
 ### Bug Fixes
