@@ -9,7 +9,7 @@ decision-makers:
 
 ## Context and Problem Statement
 
-Each category button under the search field bears a pictogram in line, in the colour of its text (#729). The visitor can add any category to the row, so each one needs a drawing that tells it from the others. The pins of the map have pictograms, drawn for this app, but fewer than there are categories: several categories share one, and nine share the same bag.
+Each category button under the search field bears a pictogram (#729, #734). The visitor can add any category to the row, so each one needs a drawing that tells it from the others. The pins of the map have pictograms, drawn for this app, but fewer than there are categories: several categories share one, and nine share the same bag.
 
 Where do the pictograms of the categories come from, and when are they loaded?
 
@@ -34,6 +34,10 @@ Chosen option: « Material Symbols, as SVG files from a package », because it i
 
 Each drawing is imported by its name when the app is built, so that the rest of the collection never ships. None is written in the page: with the few of the original row, its compressed text outgrew what a server sends before the first acknowledgement, and the page showed a round trip later. Those few load as soon as the page runs, in a place kept for them; the others load together, once a visitor has added a category.
 
+### Each drawing is evened by a scale and a thickening
+
+The collection draws its symbols on one grid, but a filled envelope covers over three times the surface of a pair of glasses. The tables give each drawing the scale and the thickening that bring it close to the others, and a drawing too thin or reduced to a plain rectangle gives way to another of the collection.
+
 ### The licence is served by the site
 
 The collection is under the Apache License 2.0, which asks for its text: the site serves the one of the package, and the page about the app leads to it.
@@ -44,11 +48,12 @@ The collection is under the Apache License 2.0, which asks for its text: the sit
 - Good, because an update of the drawings comes as any update of a dependency.
 - Bad, because the drawings of the original row, about 2 kB compressed, load on every visit and appear just after the names.
 - Bad, because the button and the pins of a category can bear different drawings.
+- Bad, because a drawing added or updated has to be evened by hand.
 - Neutral, because a category the collection lacks, such as cheese, is drawn in the app.
 
 ### Confirmation
 
-The type of the tables fails the check when a category has no drawing; the size caps bound the code, and the cap on the time the page takes to show keeps the drawings out of it; the test of the licence texts reads the one of the package.
+The type of the tables fails the check when a category has no drawing; a story measures the share of its space that each drawing fills, and fails on one out of the common range; the size caps bound the code, and the cap on the time the page takes to show keeps the drawings out of it; the test of the licence texts reads the one of the package.
 
 ## Pros and Cons of the Options
 
@@ -58,7 +63,7 @@ Already in the app, and the same on the button and on the map. Several categorie
 
 ### Emojis
 
-No weight and no licence. Each system draws its own, in colours that the app does not choose, and the product owner preferred drawings in line.
+No weight and no licence. Each system draws its own, in colours that the app does not choose, and the product owner preferred simplified drawings.
 
 ## More Information
 

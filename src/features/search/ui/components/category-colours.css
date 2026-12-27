@@ -1,3 +1,14 @@
+[data-category] {
+  --pictogram-colour: light-dark(
+    var(--category-on-light, var(--category-colour)),
+    color-mix(in srgb, var(--category-colour) 60%, white)
+  );
+}
+
+[data-category][aria-pressed="true"] {
+  --pictogram-colour: currentcolor;
+}
+
 [data-category="restaurants"],
 [data-category="cafes"],
 [data-category="bars"],
@@ -44,6 +55,7 @@
   --category-colour: rgb(199 151 43);
   --category-pressed: var(--category-colour);
   --category-on-pressed: rgb(28 29 31);
+  --category-on-light: color-mix(in srgb, var(--category-colour) 85%, black);
 }
 
 [data-category="hairdressers"],
