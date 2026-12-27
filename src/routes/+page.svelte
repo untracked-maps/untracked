@@ -333,6 +333,8 @@
 
   const views = new ReplaySubject<MapMove>(1);
 
+  const movesFromNow = new Subject<MapMove>();
+
   const openings = new ReplaySubject<OpeningView>(1);
 
   const sheetOpened = (): Observable<unknown> =>
@@ -395,7 +397,7 @@
   const mapTouches = new Subject<unknown>();
 
   const mapTaken = installed
-    ? merge(stopsByVisitor(views), mapTouches, anythingOpen.pipe(filter(Boolean)))
+    ? merge(stopsByVisitor(movesFromNow), mapTouches, anythingOpen.pipe(filter(Boolean)))
     : stopsByVisitor(views);
 
   const openingOnVisitor = browser
@@ -3157,7 +3159,10 @@
         orientation.watch(shown);
       }}
       protocol={openFreeMapProtocol((url, init) => whenOnline(() => fetch(url, init)))}
-      onViewChange={(view): void => views.next(view)}
+      onViewChange={(view): void => {
+        views.next(view);
+        movesFromNow.next(view);
+      }}
       overlays={[
         placeDotsOverlay(
           (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindOnMap)).pipe(apartFromMyPlaces(myPlacesOnMap)),
