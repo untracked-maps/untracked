@@ -9,6 +9,8 @@
   };
 
   const { pictogram }: Props = $props();
+
+  const drawing = $derived(drawingOf(pictogram));
 </script>
 
-<path {...drawingOf(pictogram)} />
+<path d={drawing.path} transform={drawing.transform} stroke-width={drawing.thickening} />
