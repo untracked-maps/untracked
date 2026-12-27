@@ -1,5 +1,6 @@
 import { catchError, concatMap, defer, EMPTY, fromEvent, merge, type Observable, of } from 'rxjs';
 import type { InstallAppPorts, Offer } from '../../domain/install-app';
+import { isInstalledApp } from './is-installed-app';
 import { browserOf } from './this-browser';
 
 type OfferEvent = {
@@ -24,7 +25,7 @@ const offerOf = (value: unknown): readonly Offer[] =>
 
 const installationInBrowser = (host: Host, keptOffer: string): InstallAppPorts => ({
   browser: () => browserOf(host.navigator, `on${ANNOUNCEMENT}` in host),
-  isInstalledApp: () => host.navigator.standalone === true || host.matchMedia('(display-mode: standalone)').matches,
+  isInstalledApp: () => isInstalledApp(host),
   keepData: () => defer(() => host.navigator.storage?.persist() ?? EMPTY).pipe(catchError(() => EMPTY)),
   offers: () =>
     merge(

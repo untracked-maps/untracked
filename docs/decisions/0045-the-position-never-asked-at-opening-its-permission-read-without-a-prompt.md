@@ -1,6 +1,6 @@
 ---
 status: proposed
-date: 2026-12-06
+date: 2026-12-27
 decision-makers:
   - oertio
   - marc-gavanier
@@ -19,7 +19,7 @@ When is the visitor asked for their position, and how does the app know, at open
 - No prompt the visitor did not ask for, as browsers recommend.
 - The best-practices score of 1 that CI requires, with a real position service as with the fake one.
 - A visitor who already allowed the position sees what is around them at once.
-- A view, place, list or transfer in the address is never overridden.
+- What a link received shows is never overridden, nor, in a browser, the view of a reloaded page.
 
 ## Considered Options
 
@@ -36,7 +36,8 @@ The domain reads the permission's state through a port, whose browser adapter wi
 ### Consequences
 
 - Good, because no prompt comes before a gesture, and the audit `geolocation-on-start` passes with the real service.
-- Good, because a reloaded page, whose address holds its view, stays where it was.
+- Good, because a page reloaded in a browser, whose address holds its view, stays where it was.
+- Neutral, because the installed app, which has no address bar, does not hold to the last view it wrote in its own address, and reads the permission again when the visitor returns to it: still without a prompt.
 - Bad, because a visitor who never allowed the position is located only after a gesture of theirs.
 - Neutral, because the Permissions API is not in every browser: where it is missing, the adapter will answer « not allowed », and the arrow still locates.
 
@@ -61,3 +62,8 @@ The scenarios and unit tests of the ability that locates the visitor prove that 
 - [The ability that locates the visitor](../../src/features/map/abilities/locate-me/locate-me.ability.md)
 - [Lighthouse's audit `geolocation-on-start`](https://developer.chrome.com/docs/lighthouse/best-practices/geolocation-on-start)
 - [The Permissions API](https://www.w3.org/TR/permissions/)
+
+### History
+
+- 2026-12-06, oertio: first writing.
+- 2026-12-27, oertio: the last view of the installed app set apart from a link received.

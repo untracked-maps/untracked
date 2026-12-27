@@ -29,28 +29,46 @@ type Marbles = {
   readonly told?: readonly OpeningNotice[];
   readonly toldMarbles?: string;
   readonly moves?: string;
-  readonly addressShown?: boolean;
+  readonly address?: Parameters<ReturnType<typeof locateAtOpening>>[0]['address'];
+  readonly installed?: boolean;
+  readonly absence?: number;
 };
 
 const openingsOf = (
-  { permission, position = 'n|', told = [], toldMarbles = 'x|', moves = '', addressShown = false }: Marbles,
+  {
+    permission,
+    position = 'n|',
+    told = [],
+    toldMarbles = 'x|',
+    moves = '',
+    address = 'nothing',
+    installed = false,
+    absence
+  }: Marbles,
   expected: string
 ): void =>
   new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, hot, expectObservable }) => {
     const opening$ = locateAtOpening({
       readPermission: () => cold(permission, PERMISSIONS),
       locate: (): Observable<LocateResult> => cold(position, RESULTS),
-      toldBefore: (notice) => cold(toldMarbles, { x: told.includes(notice), y: true })
-    })({ addressShown, moves: moves === '' ? NEVER : hot(moves, { m: undefined }) });
+      toldBefore: (notice) => cold(toldMarbles, { x: told.includes(notice), y: true }),
+      absence: () => absence
+    })({ address, installed, moves: moves === '' ? NEVER : hot(moves, { m: undefined }) });
     expectObservable(opening$).toBe(expected, OPENINGS);
   });
 
-const subscriptionsOf = ({ permission, addressShown = false }: Marbles): number =>
+const subscriptionsOf = ({ permission, address = 'nothing' }: Marbles): number =>
   new TestScheduler((actual, wanted) => expect(actual).toEqual(wanted)).run(({ cold, flush }) => {
     const position = cold<LocateResult>('-n|', RESULTS);
     const read = cold(permission, PERMISSIONS);
-    locateAtOpening({ readPermission: () => read, locate: () => position, toldBefore: () => cold('x|', { x: false }) })({
-      addressShown,
+    locateAtOpening({
+      readPermission: () => read,
+      locate: () => position,
+      toldBefore: () => cold('x|', { x: false }),
+      absence: () => undefined
+    })({
+      address,
+      installed: true,
       moves: NEVER
     }).subscribe();
     flush();
@@ -112,10 +130,36 @@ describe('the map at opening without the position', () => {
 
 describe('the map at opening on an address that shows something', () => {
   it('keeps what the address shows', () => {
-    openingsOf({ permission: 'g|', addressShown: true }, '|');
+    openingsOf({ permission: 'g|', address: 'link' }, '|');
   });
 
   it('reads nothing when the address shows something', () => {
-    expect(subscriptionsOf({ permission: 'g|', addressShown: true })).toBe(0);
+    expect(subscriptionsOf({ permission: 'g|', address: 'link' })).toBe(0);
+  });
+});
+
+describe('the app opened again on its own last view', () => {
+  it('opens on the visitor when it is installed and was closed since', () => {
+    openingsOf({ permission: 'g|', address: 'last-view', installed: true }, '(f|)');
+  });
+
+  it('opens on the visitor when it is installed and was left for long', () => {
+    openingsOf({ permission: 'g|', address: 'last-view', installed: true, absence: 600_000 }, '(f|)');
+  });
+
+  it('keeps its view when it is installed and was left for a moment', () => {
+    openingsOf({ permission: 'g|', address: 'last-view', installed: true, absence: 599_999 }, '|');
+  });
+
+  it('keeps its view in a tab of the browser', () => {
+    openingsOf({ permission: 'g|', address: 'last-view' }, '|');
+  });
+
+  it('keeps what a link shows, installed and closed since', () => {
+    openingsOf({ permission: 'g|', address: 'link', installed: true }, '|');
+  });
+
+  it('opens on the visitor without an address, even left for a moment', () => {
+    openingsOf({ permission: 'g|', installed: true, absence: 1 }, '(f|)');
   });
 });

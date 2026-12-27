@@ -77,8 +77,9 @@
     pastedFragments,
     replacedFragment
   } from '#features/map/abilities/keep-view-in-url/implementation/browser/url-fragment';
+  import { centreOnReturn } from '#features/map/abilities/locate-me/domain/centre-on-return';
   import { locateAtOpening, type Opening } from '#features/map/abilities/locate-me/domain/locate-at-opening';
-  import { locateMe, type OpeningView } from '#features/map/abilities/locate-me/domain/locate-me';
+  import { type LocateResult, locateMe, type OpeningView } from '#features/map/abilities/locate-me/domain/locate-me';
   import { locatedPosition } from '#features/map/abilities/locate-me/domain/located-position';
   import { allowedPermission } from '#features/map/abilities/locate-me/implementation/in-memory/allowed-permission';
   import { fakeHeading } from '#features/map/abilities/locate-me/implementation/in-memory/fake-heading';
@@ -266,8 +267,13 @@
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
   import { SHARED_FRAGMENT } from '#configuration/share';
+  import { isInstalledApp } from '#features/installation/abilities/install-app/implementation/browser/is-installed-app';
   import { receiveShare } from '#features/installation/abilities/receive-share/domain/receive-share';
   import { sharedTextInBrowser } from '#features/installation/abilities/receive-share/implementation/browser/shared-text-in-browser';
+  import { addressAtOpening } from '#features/map/abilities/keep-view-in-url/domain/address-at-opening';
+  import { lastAddress } from '#features/map/abilities/keep-view-in-url/implementation/browser/last-address';
+  import { lastDeparture } from '#features/map/abilities/locate-me/implementation/browser/last-departure';
+  import { pageShown } from '#features/places/abilities/show-station/implementation/browser/page-shown';
   import { getLocale, localizeHref } from '#i18n/runtime';
   import { browser, version } from '$app/env';
   import { replaceState } from '$app/navigation';
@@ -327,6 +333,8 @@
 
   const views = new ReplaySubject<MapMove>(1);
 
+  const movesFromNow = new Subject<MapMove>();
+
   const openings = new ReplaySubject<OpeningView>(1);
 
   const sheetOpened = (): Observable<unknown> =>
@@ -373,12 +381,35 @@
 
   const textArrived = sharedText.sharedText() !== undefined;
 
+  const installed = browser && isInstalledApp(globalThis);
+
+  const addressWritten = lastAddress(local);
+
+  const departure = lastDeparture(session, now);
+
+  const findVisitor = {
+    readPermission: allowedPermission,
+    locate: (): Observable<LocateResult> => inMemoryLocate(data.position)()
+  };
+
+  const anythingOpen = defer(() => data.closing.anythingOpen);
+
+  const mapTouches = new Subject<unknown>();
+
+  const mapTaken = installed
+    ? merge(stopsByVisitor(movesFromNow), mapTouches, anythingOpen.pipe(filter(Boolean)))
+    : stopsByVisitor(views);
+
   const openingOnVisitor = browser
     ? locateAtOpening({
-        readPermission: allowedPermission,
-        locate: () => inMemoryLocate(data.position)(),
-        toldBefore: (notice) => data.openingNotices[notice].kept()
-      })({ addressShown: location.hash.slice(1) !== '', moves: stopsByVisitor(views) }).pipe(
+        ...findVisitor,
+        toldBefore: (notice) => data.openingNotices[notice].kept(),
+        absence: departure.absence
+      })({
+        address: addressAtOpening({ fragment: location.hash.slice(1), written: addressWritten.written() }),
+        installed,
+        moves: mapTaken
+      }).pipe(
         tap(toldAtOpening),
         map(({ view }) => view),
         filter((view) => view !== undefined),
@@ -393,6 +424,15 @@
         switchMap(() => openingOnVisitor)
       )
     : openingOnVisitor;
+
+  const returnToVisitor = browser
+    ? centreOnReturn({ ...findVisitor, now, keepDeparture: departure.keepDeparture })({
+        installed,
+        seen: pageShown(document),
+        open: anythingOpen,
+        moves: mapTaken
+      }).pipe(tap((view) => openings.next(view)))
+    : NEVER;
 
   const position = locatedPosition(located);
 
@@ -1746,7 +1786,7 @@
           map(([place, list, link]) => (place || list ? link : undefined))
         ),
         tripInUrl
-      ),
+      ).pipe(tap((fragment) => (installed ? addressWritten.keep(fragment) : undefined))),
       focusesAsked,
       fieldClosed,
       firstChosen,
@@ -3119,14 +3159,19 @@
         orientation.watch(shown);
       }}
       protocol={openFreeMapProtocol((url, init) => whenOnline(() => fetch(url, init)))}
-      onViewChange={(view): void => views.next(view)}
+      onViewChange={(view): void => {
+        views.next(view);
+        movesFromNow.next(view);
+      }}
       overlays={[
         placeDotsOverlay(
           (zoom$) => data.placesShown(zoom$, otherPlacesHidden(kindOnMap)).pipe(apartFromMyPlaces(myPlacesOnMap)),
           data.theme.colourScheme
         ),
         positionOverlay(located, fakeHeading()),
-        (): Observable<unknown> => openingView,
+        (shown): Observable<unknown> =>
+          fromEvent(shown.getCanvasContainer(), 'pointerdown').pipe(tap((touch) => mapTouches.next(touch))),
+        (): Observable<unknown> => merge(openingView, returnToVisitor),
         kindPlacesOverlay(kindOnMap, data.theme.colourScheme, myPlacesOnMap, openPlaceId),
         myPlacesOverlay({
           places: drawnOnMap,

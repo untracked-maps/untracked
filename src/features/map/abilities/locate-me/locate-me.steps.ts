@@ -18,7 +18,11 @@ type LocateMeWorld = World & {
   permission: PermissionState;
   toldBefore?: readonly OpeningNotice[];
   opening: Opening | undefined;
+  installed?: boolean;
+  absence?: number;
 };
+
+type Address = Parameters<ReturnType<typeof locateAtOpening>>[0]['address'];
 
 const ZOOM_BEFORE = 13;
 
@@ -53,15 +57,16 @@ const watched = (world: LocateMeWorld, openings: Observable<Opening>): Subject<n
   return requests;
 };
 
-const opened = (world: LocateMeWorld, addressShown: boolean): void => {
+const opened = (world: LocateMeWorld, address: Address): void => {
   world.moves = new Subject<void>();
   const openings = new Subject<Opening>();
   world.requests = watched(world, openings);
   locateAtOpening({
     readPermission: () => of(world.permission),
     locate: () => world.position,
-    toldBefore: (notice) => of((world.toldBefore ?? []).includes(notice))
-  })({ addressShown, moves: world.moves }).subscribe((opening) => {
+    toldBefore: (notice) => of((world.toldBefore ?? []).includes(notice)),
+    absence: () => world.absence
+  })({ address, installed: world.installed === true, moves: world.moves }).subscribe((opening) => {
     world.opening = opening;
     openings.next(opening);
   });
@@ -128,13 +133,13 @@ When('the visitor asks to be located', function theVisitorAsksToBeLocated(this: 
 });
 
 When('the visitor opens the app', function theVisitorOpensTheMap(this: LocateMeWorld) {
-  opened(this, false);
+  opened(this, 'nothing');
 });
 
 When(
   'the visitor opens the app on an address that already shows something',
   function theVisitorOpensAnAddressShowingSomething(this: LocateMeWorld) {
-    opened(this, true);
+    opened(this, 'link');
   }
 );
 
@@ -189,4 +194,4 @@ Then(
   }
 );
 
-export { type LocateMeWorld, pressed };
+export { type LocateMeWorld, opened, pressed };

@@ -1060,6 +1060,8 @@
   "privacy_installation_title": "Invitation à installer",
   "privacy_intro": "Untracked Maps ne garde rien sur vous. Pour afficher la carte, votre navigateur contacte les services ci-dessous ; chaque section dit ce que voit ce service.",
   "privacy_ip_and_area": "Votre adresse IP et la zone de la carte que vous regardez.",
+  "privacy_last_view": "Pour s’ouvrir sur votre position sans masquer un lien que vous suivez, l’app installée garde sur cet appareil la dernière vue de la carte, qui peut être le quartier où vous étiez, et, jusqu’à sa fermeture, l’heure à laquelle vous l’avez quittée. Rien n’est envoyé. Effacer les données du site dans le navigateur les efface.",
+  "privacy_last_view_title": "Dernière vue de la carte",
   "privacy_logs": "Journaux d’accès",
   "privacy_openfreemap_sees": "Votre adresse IP et la zone de la carte que vous regardez.",
   "privacy_openfreemap_why": "Pour dessiner le fond de carte.",

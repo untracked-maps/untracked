@@ -1,5 +1,6 @@
 import { EMPTY, filter, map, type Observable, switchMap, take, takeUntil } from 'rxjs';
-import type { Locate, Located, LocateResult } from './locate-me';
+import { isLongAbsence } from './absence';
+import type { Locate, Located, LocateResult, OpeningView } from './locate-me';
 
 type ReadPermission = () => Observable<PermissionState>;
 
@@ -7,20 +8,22 @@ type OpeningNotice = 'position-stays-on-device' | 'tap-to-locate';
 
 type ToldBefore = (notice: OpeningNotice) => Observable<boolean>;
 
-type LocateAtOpeningPorts = {
+type FindVisitorPorts = {
   readonly readPermission: ReadPermission;
   readonly locate: Locate;
-  readonly toldBefore: ToldBefore;
 };
+
+type LocateAtOpeningPorts = FindVisitorPorts & {
+  readonly toldBefore: ToldBefore;
+  readonly absence: () => number | undefined;
+};
+
+type Address = 'nothing' | 'last-view' | 'link';
 
 type LocateAtOpeningInputs = {
-  readonly addressShown: boolean;
+  readonly address: Address;
+  readonly installed: boolean;
   readonly moves: Observable<unknown>;
-};
-
-type OpeningView = {
-  readonly center: Located['position'];
-  readonly zoom: number;
 };
 
 type Opening = {
@@ -32,7 +35,16 @@ const OPENING_ZOOM = 15.5;
 
 const isLocated = (result: LocateResult): result is Located => result.kind === 'located';
 
-const openingOn = ({ position }: Located): Opening => ({ view: { center: position, zoom: OPENING_ZOOM } });
+const viewOn = ({ position }: Located): OpeningView => ({ center: position, zoom: OPENING_ZOOM });
+
+const viewFound = (locate: Locate): Observable<OpeningView> => locate().pipe(filter(isLocated), take(1), map(viewOn));
+
+const viewOnVisitor = ({ readPermission, locate }: FindVisitorPorts): Observable<OpeningView> =>
+  readPermission().pipe(
+    take(1),
+    filter((permission) => permission === 'granted'),
+    switchMap(() => viewFound(locate))
+  );
 
 const toldOnce =
   (toldBefore: ToldBefore, notice: OpeningNotice) =>
@@ -46,12 +58,20 @@ const openingWith =
   ({ locate, toldBefore }: LocateAtOpeningPorts) =>
   (permission: PermissionState): Observable<Opening> =>
     permission === 'granted'
-      ? locate().pipe(filter(isLocated), take(1), map(openingOn), switchMap(toldOnce(toldBefore, 'position-stays-on-device')))
+      ? viewFound(locate).pipe(
+          map((view): Opening => ({ view })),
+          switchMap(toldOnce(toldBefore, 'position-stays-on-device'))
+        )
       : toldOnce(toldBefore, 'tap-to-locate')({});
+
+const isKept = (address: Address, installed: boolean, absence: () => number | undefined): boolean =>
+  address === 'link' || (address === 'last-view' && !(installed && isLongAbsence(absence())));
 
 const locateAtOpening =
   (ports: LocateAtOpeningPorts) =>
-  ({ addressShown, moves }: LocateAtOpeningInputs): Observable<Opening> =>
-    addressShown ? EMPTY : ports.readPermission().pipe(take(1), switchMap(openingWith(ports)), takeUntil(moves));
+  ({ address, installed, moves }: LocateAtOpeningInputs): Observable<Opening> =>
+    isKept(address, installed, ports.absence)
+      ? EMPTY
+      : ports.readPermission().pipe(take(1), switchMap(openingWith(ports)), takeUntil(moves));
 
-export { locateAtOpening, type Opening, type OpeningNotice, type ReadPermission };
+export { type FindVisitorPorts, locateAtOpening, type Opening, type OpeningNotice, type ReadPermission, viewOnVisitor };

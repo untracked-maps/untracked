@@ -1060,6 +1060,8 @@
   "privacy_installation_title": "Invitation to install",
   "privacy_intro": "Untracked Maps keeps nothing about you. To show the map, your browser contacts the services below; each section says what that service sees.",
   "privacy_ip_and_area": "Your IP address and the area of the map you look at.",
+  "privacy_last_view": "To open on your position without covering a link you follow, the installed app keeps on this device the last view of the map, which may be the area around you, and, until it is closed, the time you left it. Nothing is sent. Clearing the site’s data in the browser deletes them.",
+  "privacy_last_view_title": "Last view of the map",
   "privacy_logs": "Access logs",
   "privacy_openfreemap_sees": "Your IP address and the area of the map you look at.",
   "privacy_openfreemap_why": "To draw the basemap.",
