@@ -1,5 +1,6 @@
 <script lang="ts">
   import { whenOnline } from '#libraries/network/when-online';
+  import './category-colours.css';
   import { CHIPS, type RowKey } from '../../domain/categories';
 
   type Props = {
@@ -26,6 +27,9 @@
     flex: none;
     inline-size: 0.875rem;
     block-size: 0.875rem;
-    fill: currentcolor;
+    overflow: visible;
+    fill: var(--pictogram-colour);
+    stroke: var(--pictogram-colour);
+    stroke-linejoin: round;
   }
 </style>

@@ -3,7 +3,7 @@ import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
-import type { CategoryChoice, CategoryKey } from '../../../../domain/categories';
+import { type CategoryChoice, type CategoryKey, ROW_KEYS } from '../../../../domain/categories';
 import type { Place } from '../../../../domain/place';
 import type { KindSearch } from '../../domain/search-by-type';
 import KindSearchPanel from './kind-search.slot.svelte';
@@ -1038,7 +1038,7 @@ const pictogramOf = (name: string): Element => chip(name).querySelector('.pictog
 
 const CUP = /^M190-120q/u;
 
-const CROISSANT = /^M805-261q/u;
+const CROISSANT = /^m829-247-/u;
 
 const pathOf = (name: string): string | null | undefined => chip(name).querySelector('.pictogram path')?.getAttribute('d');
 
@@ -1070,10 +1070,62 @@ export const PictogramIsDrawnInItsChip: Story = {
   }
 };
 
-export const PictogramTakesTheColourOfTheNameOfItsChip: Story = {
+export const PictogramOfChipBearsTheColourOfItsCategory: Story = {
+  play: async () => {
+    await expect(pictogramOf('Cafés')).toHaveStyle({ fill: 'rgb(232, 116, 47)' });
+  }
+};
+
+export const PictogramOfChosenChipTakesTheColourOfItsName: Story = {
   args: { search: of(FOUND) },
   play: async () => {
     await expect(pictogramOf('Cafés')).toHaveStyle({ fill: 'rgb(255, 255, 255)' });
+  }
+};
+
+const PICTOGRAM_UNITS = 960;
+
+const SAMPLE = 120;
+
+const CHANNELS = 4;
+
+const VISIBLE = 100;
+
+const canvasOfPictogram = (): OffscreenCanvasRenderingContext2D | null => {
+  const canvas = new OffscreenCanvas(SAMPLE, SAMPLE).getContext('2d');
+  canvas?.scale(SAMPLE / PICTOGRAM_UNITS, SAMPLE / PICTOGRAM_UNITS);
+  canvas?.translate(0, PICTOGRAM_UNITS);
+  return canvas;
+};
+
+const shareFilledBy = (path: SVGPathElement): number => {
+  const drawing = new Path2D();
+  drawing.addPath(new Path2D(path.getAttribute('d') ?? ''), path.transform.baseVal.consolidate()?.matrix);
+  const canvas = canvasOfPictogram();
+  canvas?.fill(drawing);
+  Object.assign(canvas ?? {}, { lineJoin: 'round', lineWidth: Number(path.getAttribute('stroke-width')) || Number.EPSILON });
+  canvas?.stroke(drawing);
+  const pixels = canvas?.getImageData(0, 0, SAMPLE, SAMPLE).data ?? [];
+  return [...pixels].filter((value, index) => index % CHANNELS === CHANNELS - 1 && value >= VISIBLE).length / SAMPLE ** 2;
+};
+
+const shareFilledIn = (button: Element): number => {
+  const path = button.querySelector<SVGPathElement>('.pictogram path');
+  return path ? shareFilledBy(path) : 0;
+};
+
+const unevenChips = (): readonly string[] =>
+  [...document.querySelectorAll('.chip')]
+    .map((button): readonly [string, number] => [button.textContent.trim(), shareFilledIn(button)])
+    .filter(([, share]) => share < 0.25 || share > 0.48)
+    .map(([name, share]) => `${name} ${share.toFixed(2)}`);
+
+const EVERY_CATEGORY: CategoryChoice = ROW_KEYS.map((category) => ({ category }));
+
+export const PictogramsOfTheCategoriesFillAboutTheSameShareOfTheirSpace: Story = {
+  args: { choice: of(EVERY_CATEGORY) },
+  play: async () => {
+    await waitFor(() => expect(unevenChips()).toEqual([]));
   }
 };
 
