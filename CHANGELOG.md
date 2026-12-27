@@ -1,3 +1,9 @@
+# [1.112.0](https://github.com/untracked-maps/untracked/compare/v1.111.0...v1.112.0) (2026-12-27)
+
+### Features
+
+* fill and even the pictograms, in the colour of their category ([#736](https://github.com/untracked-maps/untracked/issues/736)) ([b865c17](https://github.com/untracked-maps/untracked/commit/b865c179bebc4ca5534e5cb3d6da6094cdd7366f)), closes [#734](https://github.com/untracked-maps/untracked/issues/734)
+
 # [1.111.0](https://github.com/untracked-maps/untracked/compare/v1.110.0...v1.111.0) (2026-12-27)
 
 ### Features
