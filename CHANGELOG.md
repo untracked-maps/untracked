@@ -1,3 +1,9 @@
+## [1.109.1](https://github.com/untracked-maps/untracked/compare/v1.109.0...v1.109.1) (2026-12-27)
+
+### Bug Fixes
+
+* make the category buttons under the search field smaller ([#727](https://github.com/untracked-maps/untracked/issues/727)) ([6e2a752](https://github.com/untracked-maps/untracked/commit/6e2a752dcf75cd474d679db6253cd86686e9acd8)), closes [#726](https://github.com/untracked-maps/untracked/issues/726)
+
 # [1.109.0](https://github.com/untracked-maps/untracked/compare/v1.108.48...v1.109.0) (2026-12-27)
 
 ### Features
