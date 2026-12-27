@@ -261,7 +261,7 @@ export const MovesTheFocusToTheBackButton: Story = {
   }
 };
 
-export const ListsSixteenSourcesOfData: Story = {
+export const ListsSixteenRowsUnderData: Story = {
   play: async ({ canvas }) => {
     await openSources(canvas);
     expect(within(canvas.getByRole('region', { name: 'Data' })).getAllByRole('listitem')).toHaveLength(16);

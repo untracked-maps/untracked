@@ -1036,6 +1036,12 @@ export const ChipsBearTheNameTheVisitorGave: Story = {
 
 const pictogramOf = (name: string): Element => chip(name).querySelector('.pictogram') ?? document.body;
 
+const CUP = /^M190-120q/u;
+
+const CROISSANT = /^M805-261q/u;
+
+const pathOf = (name: string): string | null | undefined => chip(name).querySelector('.pictogram path')?.getAttribute('d');
+
 export const PictogramOfChipIsHiddenFromAssistiveTechnologies: Story = {
   play: async () => {
     await expect(pictogramOf('Cafés')).toHaveAttribute('aria-hidden', 'true');
@@ -1044,15 +1050,22 @@ export const PictogramOfChipIsHiddenFromAssistiveTechnologies: Story = {
 
 export const ChipOfTheOriginalRowBearsItsPictogram: Story = {
   play: () => {
-    expect(pictogramOf('Cafés').querySelector('path')?.getBoundingClientRect().width).toBeGreaterThan(8);
+    expect(pathOf('Cafés')).toMatch(CUP);
   }
 };
 
 export const ChipAddedByTheVisitorBearsItsPictogram: Story = {
   args: { choice: of<CategoryChoice>([{ category: 'bakeries' }]) },
   play: async () => {
+    await waitFor(() => expect(pathOf('Bakeries')).toMatch(CROISSANT));
+  }
+};
+
+export const PictogramIsDrawnInItsChip: Story = {
+  args: { choice: of<CategoryChoice>([{ category: 'bakeries' }]) },
+  play: async () => {
     await waitFor(() =>
-      expect(pictogramOf('Bakeries').querySelector('path')?.getBoundingClientRect().width).toBeGreaterThan(8)
+      expect(chip('Bakeries').querySelector('.pictogram path')?.getBoundingClientRect().width).toBeGreaterThan(8)
     );
   }
 };
