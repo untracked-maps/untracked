@@ -1,3 +1,9 @@
+# [1.111.0](https://github.com/untracked-maps/untracked/compare/v1.110.0...v1.111.0) (2026-12-27)
+
+### Features
+
+* save any spot of the map in a list or a shortcut ([#732](https://github.com/untracked-maps/untracked/issues/732)) ([a3c9c52](https://github.com/untracked-maps/untracked/commit/a3c9c52a152fe0df83dafa3333fd87209fb465ba)), closes [#352](https://github.com/untracked-maps/untracked/issues/352)
+
 # [1.110.0](https://github.com/untracked-maps/untracked/compare/v1.109.1...v1.110.0) (2026-12-27)
 
 ### Features
