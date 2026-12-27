@@ -113,3 +113,81 @@
 - When the visitor opens the shared position "Chez Gladines" at longitude 2.35107 and latitude 48.82712
 - And the visitor inspects the spot at longitude 2.3377 and latitude 48.8606
 - Then the spot is not a shared position
+
+## Rule: The visitor can save any spot, once its address is found or known to be missing
+
+> A saved spot takes the name a shared position came with, else its address,
+> else its position, so that two spots without an address stay told apart.
+
+### Background:
+
+- Given the detailed data covers the box "2.22,48.81,2.47,48.91"
+- And these addresses on the map
+  | number | street         | postcode | city  | longitude | latitude |
+  | ------ | -------------- | -------- | ----- | --------- | -------- |
+  | 12     | Rue de Tolbiac | 75013    | Paris | 2.3600    | 48.8300  |
+
+### Scenario: A spot with an address is saved under its address
+
+- When the visitor inspects the spot at longitude 2.36001 and latitude 48.83001
+- Then the spot can be saved as "12 Rue de Tolbiac"
+
+### Scenario: A spot without an address is saved under its position
+
+- When the visitor inspects the spot at longitude 2.6 and latitude 48.95
+- Then the spot can be saved as "48.95000, 2.60000"
+
+### Scenario: A shared position is saved under its name
+
+- When the visitor opens the shared position "Chez Gladines" at longitude 2.36001 and latitude 48.83001
+- Then the spot can be saved as "Chez Gladines"
+
+### Scenario: A shared position without a name is saved under its address
+
+- When the visitor opens a shared position at longitude 2.36001 and latitude 48.83001
+- Then the spot can be saved as "12 Rue de Tolbiac"
+
+### Scenario: A spot whose addresses cannot be loaded is saved under its position
+
+- Given the addresses on the map cannot be loaded
+- When the visitor inspects the spot at longitude 2.36001 and latitude 48.83001
+- Then the spot can be saved as "48.83001, 2.36001"
+
+### Scenario: A spot is not saved while its address is being looked for
+
+- Given the addresses on the map are on their way
+- When the visitor inspects the spot at longitude 2.36001 and latitude 48.83001
+- Then the spot cannot be saved yet
+
+## Rule: A saved spot opens again as it was saved
+
+### Background:
+
+- Given these addresses on the map
+  | number | street         | postcode | city  | longitude | latitude |
+  | ------ | -------------- | -------- | ----- | --------- | -------- |
+  | 12     | Rue de Tolbiac | 75013    | Paris | 2.3600    | 48.8300  |
+
+### Scenario: A saved address opens with its address
+
+- When the visitor inspects the spot at longitude 2.36001 and latitude 48.83001
+- And the visitor saves the spot
+- And the visitor dismisses the spot
+- And the visitor opens the saved spot
+- Then the visitor reads the address "Rue de Tolbiac" in "75013"
+
+### Scenario: A saved spot without an address opens at its position
+
+- When the visitor inspects the spot at longitude 2.6 and latitude 48.95
+- And the visitor saves the spot
+- And the visitor dismisses the spot
+- And the visitor opens the saved spot
+- Then the visitor is told that there is no address at longitude 2.6 and latitude 48.95
+
+### Scenario: A saved shared position opens with its name
+
+- When the visitor opens the shared position "Chez Gladines" at longitude 2.36001 and latitude 48.83001
+- And the visitor saves the spot
+- And the visitor dismisses the spot
+- And the visitor opens the saved spot
+- Then the spot is the shared position "Chez Gladines", out of the cities covered

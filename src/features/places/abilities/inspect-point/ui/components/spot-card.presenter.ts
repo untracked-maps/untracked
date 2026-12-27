@@ -1,6 +1,7 @@
 import { m } from '#i18n/messages';
 import type { AddressLine } from '#libraries/postal-address/address-line.presenter';
 import type { Coordinates, InspectedSpot } from '../../domain/inspect-point';
+import { type SavableSpot, savableSpotOf } from '../../domain/savable-spot';
 
 type ShownSpot = Exclude<InspectedSpot, { readonly kind: 'none' }>;
 
@@ -87,4 +88,7 @@ type ShownCard = SpotCard & {
 const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): ShownCard | undefined =>
   spot.kind === 'none' ? undefined : { ...cardOf(spot, line()), at: spot.spot };
 
-export { spotCardOf };
+const savableIn = (spot: InspectedSpot, line: AddressLine | undefined): SavableSpot | undefined =>
+  savableSpotOf(spot, (address) => (line === undefined ? undefined : linesOf(line(address)).street));
+
+export { savableIn, spotCardOf };

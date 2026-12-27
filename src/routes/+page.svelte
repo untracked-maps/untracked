@@ -174,9 +174,10 @@
   import { glancedPlaceOf, hoursShownIn } from '#features/places/abilities/glance-at-place/domain/glanced-place';
   import PlaceFreshness from '#features/places/abilities/glance-at-place/ui/slots/place-freshness.slot.svelte';
   import PlaceGlance from '#features/places/abilities/glance-at-place/ui/slots/place-glance.slot.svelte';
+  import { savedOpened } from '#features/places/abilities/inspect-point/domain/savable-spot';
   import { spotsTouched } from '#features/places/abilities/inspect-point/domain/spots-touched';
   import { inspectedSpotOverlay } from '#features/places/abilities/inspect-point/ui/components/inspected-spot-overlay';
-  import { spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
+  import { savableIn, spotCardOf } from '#features/places/abilities/inspect-point/ui/components/spot-card.presenter';
   import SpotCard from '#features/places/abilities/inspect-point/ui/slots/spot-card.slot.svelte';
   import {
     isOutOfArea,
@@ -460,7 +461,7 @@
 
   const textsTyped = new Subject<string>();
 
-  const pinsShared = new Subject<FramedView['at']>();
+  const spotsReached = new Subject<FramedView['at']>();
 
   const viewsShared = new Subject<FramedView>();
 
@@ -660,14 +661,30 @@
     tellUndoable(told, shortcutEdits, shownShortcuts);
   };
 
-  const openShortcut = (place: SavedPlace): void => {
-    const { id, name, kind, address, coordinates } = place;
-    if (kind !== undefined && address !== undefined && (kind === 'address' || kind === 'street')) {
-      data.openChosen({ id, name, kind, address, coordinates }, 'search');
+  const openSaved = savedOpened<SavedPlace>({
+    inspect: (spot) => data.spots.inspect(spot),
+    locate: (address) => data.spots.locate(address),
+    share: (shared) => data.spots.share(shared),
+    place: (known) => data.places.open({ id: known.id, from: 'map', known })
+  });
+
+  const openListed = (place: SavedPlace): void => {
+    openSaved(place);
+    spotsReached.next(place.coordinates);
+  };
+
+  const openOnMap = (id: string): void => {
+    const { known } = savedAs($myPlacesOnMap, id);
+    if (known === undefined) {
+      data.places.open({ id, from: 'map' });
     } else {
-      data.places.open({ id, from: 'map', known: place });
+      openSaved(known);
     }
-    goBySuggestion(name, coordinates);
+  };
+
+  const openShortcut = (place: SavedPlace): void => {
+    openSaved(place);
+    goBySuggestion(place.name, place.coordinates);
   };
 
   const searchOpened = (open: boolean): void => {
@@ -1166,7 +1183,7 @@
       choosePlace('search')(link.place);
     } else if (link.kind === 'pin') {
       data.spots.share({ spot: link.at, ...(link.name === undefined ? {} : { name: link.name }) });
-      pinsShared.next(link.at);
+      spotsReached.next(link.at);
     } else {
       viewsShared.next(link);
     }
@@ -1764,16 +1781,12 @@
       mapLink.received.pipe(withLatestFrom(textsReceived), tap(actOnReceived)),
       sharedToTheApp().pipe(tap((text) => textsReceived.next(text))),
       categoryChoice,
-      merge(placeSheetState.pipe(filter(({ status }) => status === 'open')), myPlacesOpen.pipe(filter(Boolean))).pipe(
+      merge(savingOffered, myPlacesOpen.pipe(filter(Boolean))).pipe(
         take(1),
         switchMap(() => shownLists),
         tap(tellSaved)
       ),
-      merge(
-        placeSheetState.pipe(filter(({ status }) => status === 'open')),
-        myPlacesOpen.pipe(filter(Boolean)),
-        searchWakes
-      ).pipe(
+      merge(savingOffered, myPlacesOpen.pipe(filter(Boolean)), searchWakes).pipe(
         take(1),
         switchMap(() => shownShortcuts),
         tap(tellShortcuts)
@@ -1851,6 +1864,13 @@
     data.spots.spot,
     data.districts.sheet
   ]);
+
+  const savingOffered: Observable<unknown> = $derived(
+    merge(
+      placeSheetState.pipe(filter(({ status }) => status === 'open')),
+      inspectedSpotState.pipe(filter(({ kind }) => kind !== 'none'))
+    )
+  );
 
   const placeOfSheet: Observable<Coordinates | undefined> = $derived(
     combineLatest([placeSheetState, inspectedSpotState]).pipe(
@@ -2795,7 +2815,7 @@
         {position}
         {views}
         typeOf={knownTypeOf}
-        onOpenPlace={(known): void => data.places.open({ id: known.id, from: 'map', known })}
+        onOpenPlace={openListed}
         onFrame={(places): void => listsFramed.next(places)}
         covered={listsCovered}
         onSheetHeight={data.sheetHeights.of('my places')}
@@ -3094,7 +3114,7 @@
     <SaveWindow
       id={SAVE_WINDOW}
       lists={placeLists}
-      place={openedPlaceOf($correctedSheet)}
+      place={openedPlaceOf($correctedSheet) ?? savableIn($inspectedSpotState, $addressLine)}
       onEdit={editLists}
       closable={data.closing.of('save window')}
       onHeight={saveMeasured}
@@ -3132,6 +3152,12 @@
             focusings={directionsLeft}
           />
         {/await}
+      {/snippet}
+      {#snippet save(place: SavedPlace)}
+        <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
+      {/snippet}
+      {#snippet saved(place: SavedPlace)}
+        <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
     </SpotCard>
   {/snippet}
@@ -3187,7 +3213,7 @@
           placesOpened: merge(
             placesOpenedAt(placeSheetState),
             addressesChosenAt(chosenPlaces),
-            pinsShared,
+            spotsReached,
             shownAgain({ shown: placeOfSheet, covered: directing })
           ),
           exitsTouched: data.station.touched,
@@ -3226,7 +3252,7 @@
           sheetOpen: data.spots.sheetOpen,
           picking: fieldPicking,
           directing,
-          onOpenPlace: (id) => data.places.open({ id, from: 'map', ...savedAs($myPlacesOnMap, id) }),
+          onOpenPlace: openOnMap,
           onInspect: data.spots.inspect,
           onClose: data.spots.closeSheets,
           onTakeSpot: (spot): void => spotsTaken.next(spot),
