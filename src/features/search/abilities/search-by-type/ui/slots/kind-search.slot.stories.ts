@@ -1049,8 +1049,8 @@ export const PictogramOfChipIsHiddenFromAssistiveTechnologies: Story = {
 };
 
 export const ChipOfTheOriginalRowBearsItsPictogram: Story = {
-  play: () => {
-    expect(pathOf('Cafés')).toMatch(CUP);
+  play: async () => {
+    await waitFor(() => expect(pathOf('Cafés')).toMatch(CUP));
   }
 };
 

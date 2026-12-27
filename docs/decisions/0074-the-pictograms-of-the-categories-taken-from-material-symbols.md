@@ -32,7 +32,7 @@ Chosen option: « Material Symbols, as SVG files from a package », because it i
 
 ### Only the drawings used are bundled
 
-Each drawing is imported by its name when the app is built, so that the rest of the collection never ships. The few of the original row load with the page; the others load on demand, together, once a visitor has added a category.
+Each drawing is imported by its name when the app is built, so that the rest of the collection never ships. None is written in the page: with the few of the original row, its compressed text outgrew what a server sends before the first acknowledgement, and the page showed a round trip later. Those few load as soon as the page runs, in a place kept for them; the others load together, once a visitor has added a category.
 
 ### The licence is served by the site
 
@@ -42,13 +42,13 @@ The collection is under the Apache License 2.0, which asks for its text: the sit
 
 - Good, because a category is recognised by its drawing, before its name is read.
 - Good, because an update of the drawings comes as any update of a dependency.
-- Bad, because the start-up of the map page carries the drawings of the original row, about 2 kB compressed.
+- Bad, because the drawings of the original row, about 2 kB compressed, load on every visit and appear just after the names.
 - Bad, because the button and the pins of a category can bear different drawings.
 - Neutral, because a category the collection lacks, such as cheese, is drawn in the app.
 
 ### Confirmation
 
-The type of the tables fails the check when a category has no drawing; the size caps bound what loads at start-up and on demand; the test of the licence texts reads the one of the package.
+The type of the tables fails the check when a category has no drawing; the size caps bound the code, and the cap on the time the page takes to show keeps the drawings out of it; the test of the licence texts reads the one of the package.
 
 ## Pros and Cons of the Options
 
