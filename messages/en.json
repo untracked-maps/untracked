@@ -27,6 +27,8 @@
   "about_openstreetmap_dated": "The free map, made by volunteers · places of {date}",
   "about_other_sources": "Other open sources",
   "about_other_sources_detail": "Transit, addresses, opening hours, photos",
+  "about_pictograms_license": "The pictograms of the categories are Google’s Material Symbols, under the Apache License 2.0",
+  "about_pictograms_license_text": "Text of the Apache License",
   "about_places_stay": "Your places stay on this device",
   "about_privacy": "Your privacy",
   "about_report": "Report a mistake on the map",

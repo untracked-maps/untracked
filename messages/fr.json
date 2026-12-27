@@ -27,6 +27,8 @@
   "about_openstreetmap_dated": "La carte libre, faite par des bénévoles · lieux du {date}",
   "about_other_sources": "Autres sources ouvertes",
   "about_other_sources_detail": "Transports, adresses, horaires, photos",
+  "about_pictograms_license": "Les pictogrammes des catégories sont les Material Symbols de Google, sous licence Apache 2.0",
+  "about_pictograms_license_text": "Texte de la licence Apache",
   "about_places_stay": "Vos lieux restent sur cet appareil",
   "about_privacy": "Votre vie privée",
   "about_report": "Signaler une erreur sur la carte",

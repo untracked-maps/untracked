@@ -31,8 +31,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
     padding: 0;
     color: var(--accent);
     pointer-events: auto;
@@ -49,8 +49,8 @@
   }
 
   svg {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
     fill: none;
     stroke: currentcolor;
     stroke-width: 2.2;
