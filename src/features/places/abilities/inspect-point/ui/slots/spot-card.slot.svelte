@@ -55,7 +55,7 @@
 
   const card = $derived(spotCardOf($spot, () => $addressLine));
 
-  const savable = $derived(savableIn($spot, $addressLine));
+  const savable = $derived(savableIn($spot, () => $addressLine));
 
   const date = $derived(informationDay(dateModified, locale));
 

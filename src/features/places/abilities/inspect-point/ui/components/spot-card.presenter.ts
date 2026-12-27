@@ -94,7 +94,10 @@ const spotCardOf = (spot: InspectedSpot, line: () => AddressLine | undefined): S
   return { ...card, name: spot.shared?.name ?? card.title, at: spot.spot };
 };
 
-const savableIn = (spot: InspectedSpot, line: AddressLine | undefined): SavableSpot | undefined =>
-  savableSpotOf(spot, (address) => (line === undefined ? undefined : linesOf(line(address)).street));
+const savableIn = (spot: InspectedSpot, lineLoaded: () => AddressLine | undefined): SavableSpot | undefined =>
+  savableSpotOf(spot, (address) => {
+    const line = lineLoaded();
+    return line === undefined ? undefined : linesOf(line(address)).street;
+  });
 
 export { savableIn, spotCardOf };

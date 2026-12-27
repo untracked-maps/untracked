@@ -27,10 +27,19 @@ describe('the name of the spot of a card, for the directions', () => {
 
 describe('the spot of the card the visitor can save', () => {
   it('is named by the street of its address', () => {
-    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, lineOf)?.name).toBe('1 Rue de Rivoli');
+    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => lineOf)?.name).toBe('1 Rue de Rivoli');
+  });
+
+  it('does not ask for the line of an address without a spot', () => {
+    const asked: string[] = [];
+    savableIn({ kind: 'none' }, () => {
+      asked.push('line');
+      return lineOf;
+    });
+    expect(asked).toEqual([]);
   });
 
   it('waits for the line of its address', () => {
-    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, undefined)).toBeUndefined();
+    expect(savableIn({ kind: 'address', spot: LOUVRE, address: RIVOLI }, () => undefined)).toBeUndefined();
   });
 });

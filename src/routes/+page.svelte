@@ -3123,7 +3123,7 @@
     <SaveWindow
       id={SAVE_WINDOW}
       lists={placeLists}
-      place={openedPlaceOf($correctedSheet) ?? savableIn($inspectedSpotState, $addressLine)}
+      place={openedPlaceOf($correctedSheet) ?? savableIn($inspectedSpotState, () => $addressLine)}
       onEdit={editLists}
       closable={data.closing.of('save window')}
       onHeight={saveMeasured}
