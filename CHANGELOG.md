@@ -1,3 +1,9 @@
+# [1.110.0](https://github.com/untracked-maps/untracked/compare/v1.109.1...v1.110.0) (2026-12-27)
+
+### Features
+
+* give each category button a pictogram, in a slightly larger row ([#730](https://github.com/untracked-maps/untracked/issues/730)) ([b6ef74f](https://github.com/untracked-maps/untracked/commit/b6ef74f198f14ba95ff6ba0144cf1fa34d886a8e)), closes [#729](https://github.com/untracked-maps/untracked/issues/729)
+
 ## [1.109.1](https://github.com/untracked-maps/untracked/compare/v1.109.0...v1.109.1) (2026-12-27)
 
 ### Bug Fixes
