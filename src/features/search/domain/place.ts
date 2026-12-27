@@ -96,7 +96,10 @@ type Place = {
 
 type LoadPlaces = () => Observable<readonly Place[]>;
 
-const namesOf = ({ name, alternateName = [] }: Place): readonly string[] => [name, ...alternateName];
+const namesOf = ({ name, alternateName = [] }: Pick<Place, 'name' | 'alternateName'>): readonly string[] => [
+  name,
+  ...alternateName
+];
 
 const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
 

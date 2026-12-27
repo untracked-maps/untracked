@@ -254,7 +254,7 @@
   import { searchPlaces } from '#features/search/abilities/search-places/domain/search-places';
   import SearchPlaces from '#features/search/abilities/search-places/ui/slots/search-places.slot.svelte';
   import { type CategoryKey, MY_PLACES } from '#features/search/domain/categories';
-  import { type Found, isAddress } from '#features/search/domain/found';
+  import { type Found, isPlace } from '#features/search/domain/found';
   import { m } from '#i18n/messages';
   import type { Closable } from '#libraries/design/closable';
   import type { ComboboxPanel } from '#libraries/design/combobox.presenter';
@@ -1570,7 +1570,7 @@
     (found: Found): void => {
       endChoices.next({
         field,
-        end: { kind: 'point', name: found.name, at: found.coordinates, ...(isAddress(found) ? {} : { id: found.id }) }
+        end: { kind: 'point', name: found.name, at: found.coordinates, ...(isPlace(found) ? { id: found.id } : {}) }
       });
       fieldEdits.next(undefined);
     };

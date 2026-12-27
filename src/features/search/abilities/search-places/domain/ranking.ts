@@ -1,21 +1,22 @@
 import { kilometresBetween } from '../../../domain/distance';
-import type { Coordinates, Place, PlaceKind } from '../../../domain/place';
+import type { Named } from '../../../domain/found';
+import type { Coordinates } from '../../../domain/place';
 import { normalised } from '../../../domain/text';
 import { textMatchOf } from '../../../domain/text-match';
 import { significantWordCountOf } from '../../../domain/words';
 
 type Candidate = {
-  readonly place: Place;
+  readonly place: Named;
   readonly qualities: readonly number[];
 };
 
 type Ranked = {
-  readonly place: Place;
+  readonly place: Named;
   readonly score: number;
   readonly strong: boolean;
 };
 
-const KIND_BONUSES: Readonly<Partial<Record<PlaceKind, number>>> = {
+const KIND_BONUSES: Readonly<Partial<Record<Named['kind'], number>>> = {
   attraction: 8,
   cinema: 3,
   'department-store': 4,
@@ -30,7 +31,7 @@ const KIND_BONUSES: Readonly<Partial<Record<PlaceKind, number>>> = {
   theatre: 4
 };
 
-const KINDS_FAME_DOES_NOT_EXCUSE: ReadonlySet<PlaceKind> = new Set<PlaceKind>([
+const KINDS_FAME_DOES_NOT_EXCUSE: ReadonlySet<Named['kind']> = new Set<Named['kind']>([
   'bakery',
   'bar',
   'beauty-salon',
@@ -62,16 +63,16 @@ const FAR_PENALTY_PER_KILOMETRE = 0.04;
 
 const FAR_PENALTY_LIMIT = 20;
 
-const startOf = (query: string, place: Place): number => {
+const startOf = (query: string, place: Named): number => {
   const name = normalised(place.name);
   const typed = normalised(query);
   return name === typed ? WHOLE_NAME : Number(name.startsWith(typed)) * NAME_START;
 };
 
-const excuseOf = ({ kind, fame }: Place): number =>
+const excuseOf = ({ kind, fame }: Named): number =>
   KINDS_FAME_DOES_NOT_EXCUSE.has(kind) ? 0 : Math.min(1, fame / FULL_EXCUSE_FAME);
 
-const distancePenaltyOf = (place: Place, reference: Coordinates): number => {
+const distancePenaltyOf = (place: Named, reference: Coordinates): number => {
   const kilometres = kilometresBetween(reference, place.coordinates);
   return (
     (Math.min(NEAR_PENALTY_LIMIT, kilometres * NEAR_PENALTY_PER_KILOMETRE) +

@@ -1,5 +1,5 @@
 import type { RowKey } from '../../../domain/categories';
-import { type Found, isAddress } from '../../../domain/found';
+import { type Found, isAddress, isPlace, type Named } from '../../../domain/found';
 import type { Coordinates, Place } from '../../../domain/place';
 
 type Entered =
@@ -17,30 +17,30 @@ type EnteredSearch = {
   readonly category: RowKey | undefined;
   readonly suggestions: readonly Found[];
   readonly candidates: readonly Found[];
-  readonly bears: (place: Place) => boolean;
+  readonly bears: (place: Named) => boolean;
 };
 
 const MOST_CANDIDATES = 400;
 
 const FEWEST_LISTED = 2;
 
-const isPlace = (found: Found): found is Place => !isAddress(found);
-
 const openedOf = (found: Found | undefined): Entered | undefined =>
   found === undefined ? undefined : { kind: 'opened', found };
 
-const enteredOf = ({ query, category, suggestions, candidates, bears }: EnteredSearch): Entered | undefined => {
+const placesEntered = ({ query, suggestions, candidates }: EnteredSearch, bearing: readonly Place[]): Entered | undefined => {
+  const listed = bearing.length >= FEWEST_LISTED ? bearing : candidates.filter(isPlace);
+  return listed.length < FEWEST_LISTED ? openedOf(suggestions[0] ?? listed[0]) : { kind: 'listed', query, places: listed };
+};
+
+const enteredOf = (search: EnteredSearch): Entered | undefined => {
+  const { category, suggestions, candidates, bears } = search;
   if (category !== undefined) {
     return { kind: 'category', category };
   }
-  const places = candidates.filter(isPlace);
-  const bearing = places.filter(bears);
-  const [first] = suggestions;
-  if (first !== undefined && isAddress(first) && bearing.length < FEWEST_LISTED) {
-    return openedOf(first);
-  }
-  const listed = bearing.length >= FEWEST_LISTED ? bearing : places;
-  return listed.length < FEWEST_LISTED ? openedOf(first ?? listed[0]) : { kind: 'listed', query, places: listed };
+  const bearing = candidates.filter(isPlace).filter(bears);
+  const spot = candidates.filter((found) => found.kind === 'shared-spot').find(bears);
+  const single = spot ?? suggestions.slice(0, 1).find(isAddress);
+  return single !== undefined && bearing.length < FEWEST_LISTED ? openedOf(single) : placesEntered(search, bearing);
 };
 
-export { type Entered, enteredOf, isPlace, MOST_CANDIDATES };
+export { type Entered, enteredOf, MOST_CANDIDATES };

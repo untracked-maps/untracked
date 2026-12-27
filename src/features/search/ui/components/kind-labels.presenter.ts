@@ -1,9 +1,9 @@
 import { m } from '#i18n/messages';
 import type { AddressLine } from '#libraries/postal-address/address-line.presenter';
-import { type AddressKind, isAddress } from '../../domain/found';
-import type { PlaceKind, PostalAddress } from '../../domain/place';
+import { type Found, isAddress } from '../../domain/found';
+import type { PostalAddress } from '../../domain/place';
 
-const KIND_LABELS: Readonly<Record<PlaceKind | AddressKind, () => string>> = {
+const KIND_LABELS: Readonly<Record<Found['kind'], () => string>> = {
   address: m.search_places_kind_address,
   atm: m.search_places_kind_atm,
   attraction: m.search_places_kind_attraction,
@@ -58,6 +58,7 @@ const KIND_LABELS: Readonly<Record<PlaceKind | AddressKind, () => string>> = {
   police: m.search_places_kind_police,
   'post-office': m.search_places_kind_post_office,
   restaurant: m.search_places_kind_restaurant,
+  'shared-spot': m.search_places_kind_shared_spot,
   school: m.search_places_kind_school,
   station: m.search_places_kind_station,
   stationery: m.search_places_kind_stationery,
@@ -73,8 +74,8 @@ const KIND_LABELS: Readonly<Record<PlaceKind | AddressKind, () => string>> = {
 };
 
 type Described = {
-  readonly kind: PlaceKind | AddressKind;
-  readonly address: PostalAddress;
+  readonly kind: Found['kind'];
+  readonly address?: PostalAddress;
   readonly metro?: true;
 };
 
@@ -84,13 +85,14 @@ const localityOf = ({ postalCode, addressLocality, addressCountry }: PostalAddre
   addressCountry
 });
 
-const shownOf = ({ kind, address }: Described): PostalAddress => (isAddress({ kind }) ? localityOf(address) : address);
-
 const detailsOf =
   (line: AddressLine | undefined) =>
   (described: Described): string => {
     const kind = described.metro === true ? m.station_type_metro() : KIND_LABELS[described.kind]();
-    return line === undefined ? kind : m.search_places_details({ kind, address: line(shownOf(described)) });
+    const { address } = described;
+    return line === undefined || address === undefined
+      ? kind
+      : m.search_places_details({ kind, address: line(isAddress(described) ? localityOf(address) : address) });
   };
 
 export { detailsOf };

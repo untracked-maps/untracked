@@ -1,5 +1,5 @@
 import { map, type Observable } from 'rxjs';
-import type { Found } from '../../../domain/found';
+import type { Found, Named } from '../../../domain/found';
 import { type Coordinates, PLACE_KINDS, type Place, type PlaceKind } from '../../../domain/place';
 import { isDouble, isSameAs } from './doubles';
 import type { IndexPlaces } from './search-places';
@@ -13,12 +13,16 @@ const KINDS: ReadonlySet<string> = new Set(PLACE_KINDS);
 
 const isPlaceKind = (kind: string | undefined): kind is PlaceKind => kind !== undefined && KINDS.has(kind);
 
-const foundOnline = ({ id, name, coordinates, kind, address }: SavedPlace): readonly Place[] =>
-  isPlaceKind(kind) && address !== undefined ? [{ id, name, kind, address, coordinates, fame: 0 }] : [];
+const foundOnline = ({ id, name, coordinates, kind, address }: SavedPlace): readonly Named[] => {
+  if (kind === 'shared-spot') {
+    return [{ id, name, kind, coordinates, fame: 0, ...(address === undefined ? {} : { address }) }];
+  }
+  return isPlaceKind(kind) && address !== undefined ? [{ id, name, kind, address, coordinates, fame: 0 }] : [];
+};
 
 const placesOfSaved =
   (known: ReadonlyMap<string, Place>) =>
-  (saved: SavedPlace): readonly Place[] => {
+  (saved: SavedPlace): readonly Named[] => {
     const place = known.get(saved.id);
     return place === undefined ? foundOnline(saved) : [place];
   };

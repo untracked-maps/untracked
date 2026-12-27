@@ -1,5 +1,5 @@
 import { kilometresBetween } from '../../../domain/distance';
-import { type Found, isAddress } from '../../../domain/found';
+import { type Found, isPlace } from '../../../domain/found';
 import type { Place, PlaceKind } from '../../../domain/place';
 import { normalised } from '../../../domain/text';
 
@@ -19,7 +19,7 @@ const KINDS_OF_NO_BRAND: readonly string[] = [
 
 const FARTHEST_NEIGHBOURS_IN_KILOMETRES = 0.5;
 
-const isBrandable = (found: Found): found is Place => !(isAddress(found) || KINDS_OF_NO_BRAND.includes(found.kind));
+const isBrandable = (found: Found): found is Place => isPlace(found) && !KINDS_OF_NO_BRAND.includes(found.kind);
 
 const countIn = (values: readonly string[], value: string): number => values.filter((other) => other === value).length;
 

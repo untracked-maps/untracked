@@ -1,6 +1,7 @@
 import { type Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
+import type { Named } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import { normalised } from '../../../domain/text';
 import { bearsEveryWord } from './bearing';
@@ -23,12 +24,12 @@ const SOUTH: { readonly center: Coordinates } = { center: { longitude: 2.19, lat
 
 const longitudesAway =
   (reference: Coordinates) =>
-  (left: Place, right: Place): number =>
+  (left: Named, right: Named): number =>
     Math.abs(left.coordinates.longitude - reference.longitude) - Math.abs(right.coordinates.longitude - reference.longitude);
 
 const nearestNamed =
-  (places: readonly Place[]): FindPlaces =>
-  (query, reference): readonly Place[] =>
+  (places: readonly Named[]): FindPlaces =>
+  (query, reference): readonly Named[] =>
     places.filter(({ name }) => normalised(name).split(' ').includes(query)).toSorted(longitudesAway(reference));
 
 const indexExactly: IndexPlaces = (places) => of(nearestNamed(places));

@@ -503,7 +503,12 @@ export const load: PageLoad = async ({ data, parent }): Promise<Loaded> => {
     ...sheetSections(places.sheet, data.zone),
     spots,
     districts,
-    openChosen: chosenOpened({ spot: spots.locate, district: alone.opening('district', districts.open), place: places.open }),
+    openChosen: chosenOpened({
+      spot: spots.locate,
+      shared: spots.share,
+      district: alone.opening('district', districts.open),
+      place: places.open
+    }),
     links: sharedLinks(places, spots, notices),
     placesShown: placesShownBeside(covered, places),
     layers: mapLayers(storages.local, theme.colourScheme),

@@ -1,6 +1,5 @@
 import type { RowKey } from '../../../domain/categories';
-import type { FindFound, Found } from '../../../domain/found';
-import type { Place } from '../../../domain/place';
+import type { FindFound, Found, Named } from '../../../domain/found';
 import type { Where, Zone } from '../../../domain/zone';
 import { type Entered, enteredOf, MOST_CANDIDATES } from './entered-search';
 import type { Index, SearchState } from './search-state';
@@ -17,7 +16,7 @@ const zonedWhereOf = (category: RowKey | undefined, where: Where | undefined): Z
 
 const enteredInZone =
   (query: string, what: string, zone: Zone) =>
-  (findPlaces: FindFound, bears: (place: Place) => boolean): Entered | undefined => {
+  (findPlaces: FindFound, bears: (place: Named) => boolean): Entered | undefined => {
     const entered = enteredOf({
       query,
       category: undefined,

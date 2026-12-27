@@ -151,7 +151,7 @@ Then('the first place found is {string}', function theFirstPlaceFoundIs(this: Se
 });
 
 Then('the first place found stands in {string}', function theFirstPlaceFoundStandsIn(this: SearchPlacesWorld, street: string) {
-  assert.equal(this.state.kind === 'found' && this.state.places[0]?.address.street, street);
+  assert.equal(this.state.kind === 'found' && this.state.places[0]?.address?.street, street);
 });
 
 Then('the place found after it is {string}', function thePlaceFoundAfterItIs(this: SearchPlacesWorld, name: string) {
