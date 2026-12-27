@@ -18,20 +18,20 @@ import {
   withLatestFrom
 } from 'rxjs';
 import type { RowKey } from '../../../domain/categories';
-import type { Found } from '../../../domain/found';
+import { type Found, isPlace, type Named } from '../../../domain/found';
 import type { Coordinates, LoadPlaces, Place } from '../../../domain/place';
 import type { Where } from '../../../domain/zone';
 import type { BearsEveryWord } from './bearing';
 import { brandOf } from './brand';
 import { countedInZone, zonedWhereOf } from './entered-in-zone';
 import { enteredOn } from './entered-on';
-import { type Entered, isPlace } from './entered-search';
+import type { Entered } from './entered-search';
 import type { AskOnline } from './online-answers';
 import { type Ready, readyOf } from './ready-with-mine';
 import type { FindPlaces, Index, IndexMine, Mine, SavedPlace, SearchState, Told } from './search-state';
 import { takenOn } from './taken-on';
 
-type IndexPlaces = (places: readonly Place[]) => Observable<FindPlaces>;
+type IndexPlaces = (places: readonly Named[]) => Observable<FindPlaces>;
 
 type LoadBearing = () => Observable<BearsEveryWord>;
 

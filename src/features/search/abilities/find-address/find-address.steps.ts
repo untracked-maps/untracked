@@ -96,7 +96,7 @@ When('the visitor looks up {string}', async function theVisitorLooksUp(this: Fin
 Then('the first result is {string}', function theFirstResultIs(this: FindAddressWorld, line: string) {
   const [first] = this.found;
   assert.equal(
-    first === undefined ? undefined : `${first.name}, ${first.address.postalCode} ${first.address.addressLocality}`,
+    first?.address === undefined ? undefined : `${first.name}, ${first.address.postalCode} ${first.address.addressLocality}`,
     line
   );
 });

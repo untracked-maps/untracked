@@ -1,4 +1,4 @@
-import type { Place } from '../../../domain/place';
+import type { Named } from '../../../domain/found';
 import { qualityOf, type Tolerance, toleranceFor } from '../../../domain/word-quality';
 
 type Lookup = {
@@ -8,14 +8,14 @@ type Lookup = {
 };
 
 type WordHit = {
-  readonly place: Place;
+  readonly place: Named;
   readonly term: string;
 };
 
 type FindWord = (word: string, lookup: Lookup) => readonly WordHit[];
 
 type WordMatch = {
-  readonly place: Place;
+  readonly place: Named;
   readonly quality: number;
 };
 

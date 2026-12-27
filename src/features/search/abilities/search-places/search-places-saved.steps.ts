@@ -41,6 +41,13 @@ Given('the visitor saved these places found online', function theVisitorSavedOnl
   saving(this, table.hashes().map(savedFromRow));
 });
 
+Given(
+  'the visitor saved the shared position {string} in Favoris at longitude {float} and latitude {float}',
+  function theVisitorSavedTheSharedPosition(this: SavedWorld, name: string, longitude: number, latitude: number) {
+    saving(this, [{ id: name, name, kind: 'shared-spot', coordinates: { longitude, latitude }, list: listNamed('Favoris') }]);
+  }
+);
+
 const listShownFor = (state: SearchState, name: string): string | undefined => {
   if (state.kind !== 'found') {
     return undefined;

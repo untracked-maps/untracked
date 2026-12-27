@@ -11,7 +11,7 @@ type ChosenWorld = World & {
   addressesShown: readonly Coordinates[];
 };
 
-const KINDS: ReadonlySet<string> = new Set([...PLACE_KINDS, ...ADDRESS_KINDS]);
+const KINDS: ReadonlySet<string> = new Set([...PLACE_KINDS, ...ADDRESS_KINDS, 'shared-spot']);
 
 const isKind = (kind: string): kind is Found['kind'] => KINDS.has(kind);
 
@@ -31,6 +31,9 @@ const pick = (world: ChosenWorld, kind: string, from: ChoiceOrigin): void => {
   chosenOpened({
     spot: ({ spot, address }) => {
       world.opened = `spot ${spot.latitude}, ${spot.longitude} ${address.postalCode} ${address.addressLocality}`;
+    },
+    shared: ({ spot, name }) => {
+      world.opened = `shared ${name} ${spot.latitude}, ${spot.longitude}`;
     },
     district: ({ name, postalCode, addressLocality }) => {
       world.opened = `district ${name} ${postalCode} ${addressLocality}`;
@@ -60,6 +63,13 @@ Then(
   'the card of the spot at {float}, {float} opens, at {string}',
   function theCardOfTheSpotOpens(this: ChosenWorld, latitude: number, longitude: number, place: string) {
     assert.equal(this.opened, `spot ${latitude}, ${longitude} ${place}`);
+  }
+);
+
+Then(
+  'the card of the shared position {string} opens at {float}, {float}',
+  function theCardOfTheSharedPositionOpens(this: ChosenWorld, name: string, latitude: number, longitude: number) {
+    assert.equal(this.opened, `shared ${name} ${latitude}, ${longitude}`);
   }
 );
 

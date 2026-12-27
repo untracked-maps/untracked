@@ -16,8 +16,10 @@ import {
   take
 } from 'rxjs';
 import type { Found } from '../../../domain/found';
+import type { PostalAddress } from '../../../domain/place';
 
-type RecentPlace = Pick<Found, 'id' | 'name' | 'kind' | 'address' | 'coordinates'> & {
+type RecentPlace = Pick<Found, 'id' | 'name' | 'kind' | 'coordinates'> & {
+  readonly address?: PostalAddress;
   readonly cuisine?: string;
   readonly metro?: true;
 };
@@ -62,7 +64,7 @@ const recentOf = ({
   kind,
   ...(cuisine === undefined ? {} : { cuisine }),
   ...(metro === undefined ? {} : { metro }),
-  address,
+  ...(address === undefined ? {} : { address }),
   coordinates: { longitude, latitude }
 });
 

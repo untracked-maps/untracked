@@ -87,7 +87,8 @@ describe('local recent searches kept by another version', () => {
   });
 
   it('skip a place without an address', async () => {
-    expect(await readFrom(storedWith([{ ...LOUVRE, address: null }]))).toEqual([]);
+    const { address: _address, ...withoutAddress } = LOUVRE;
+    expect(await readFrom(storedWith([withoutAddress]))).toEqual([]);
   });
 });
 

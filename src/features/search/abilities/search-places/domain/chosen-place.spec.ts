@@ -12,6 +12,7 @@ const GERMAIN = { longitude: 2.333, latitude: 48.854 };
 const CHOSEN: Readonly<Record<string, Chosen>> = {
   a: { kind: 'address', coordinates: BAC },
   s: { kind: 'street', coordinates: BAC },
+  g: { kind: 'shared-spot', coordinates: BAC },
   d: { kind: 'district', coordinates: GERMAIN },
   p: { kind: 'museum', coordinates: BAC }
 };
@@ -28,6 +29,12 @@ describe('where an address chosen stands', () => {
   it('is told for a street', () => {
     scheduler().run(({ cold, expectObservable }) => {
       expectObservable(addressesChosenAt(cold('s', CHOSEN))).toBe('b', { b: BAC });
+    });
+  });
+
+  it('is told for a shared position', () => {
+    scheduler().run(({ cold, expectObservable }) => {
+      expectObservable(addressesChosenAt(cold('g', CHOSEN))).toBe('b', { b: BAC });
     });
   });
 
@@ -51,11 +58,14 @@ const RESULT = {
   coordinates: BAC
 };
 
-const openedBy = (kind: string, from: ChoiceOrigin): unknown => {
+const openedWith = (chosen: Parameters<ReturnType<typeof chosenOpened>>[0], from: ChoiceOrigin): unknown => {
   const opened: unknown[] = [];
   chosenOpened({
     spot: (spot) => {
       opened.push({ spot });
+    },
+    shared: (shared) => {
+      opened.push({ shared });
     },
     district: (district) => {
       opened.push({ district });
@@ -63,9 +73,11 @@ const openedBy = (kind: string, from: ChoiceOrigin): unknown => {
     place: (place) => {
       opened.push({ place });
     }
-  })({ ...RESULT, kind }, from);
+  })(chosen, from);
   return opened;
 };
+
+const openedBy = (kind: string, from: ChoiceOrigin): unknown => openedWith({ ...RESULT, kind }, from);
 
 describe('what a result chosen opens', () => {
   it('is the card of the spot of an address, with its address', () => {
@@ -74,6 +86,16 @@ describe('what a result chosen opens', () => {
 
   it('is the card of the spot of a street, with its address', () => {
     expect(openedBy('street', 'search')).toEqual([{ spot: { spot: BAC, address: RESULT.address } }]);
+  });
+
+  it('is the card of a shared position, with its name', () => {
+    expect(openedBy('shared-spot', 'search')).toEqual([{ shared: { spot: BAC, name: 'Saint-Germain' } }]);
+  });
+
+  it('is the card of a shared position without an address', () => {
+    expect(openedWith({ id: 'gladines', name: 'Chez Gladines', kind: 'shared-spot', coordinates: BAC }, 'search')).toEqual([
+      { shared: { spot: BAC, name: 'Chez Gladines' } }
+    ]);
   });
 
   it('is the sheet of a district, named with its postal code and locality', () => {

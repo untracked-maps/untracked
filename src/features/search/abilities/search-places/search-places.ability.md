@@ -751,6 +751,36 @@
 - When the visitor searches for "comptoir"
 - Then the places found are "Le Comptoir, Comptoir Général"
 
+### Scenario: A shared position is found by the name it was saved under
+
+- Given the visitor saved the shared position "Chez Gladines" in Favoris at longitude 2.3500 and latitude 48.8270
+- When the visitor searches for "gladines"
+- Then the places found are "Chez Gladines"
+
+### Scenario: A shared position found tells the list it is in
+
+- Given the visitor saved the shared position "Chez Gladines" in Favoris at longitude 2.3500 and latitude 48.8270
+- When the visitor searches for "gladines"
+- Then "Chez Gladines" is said to be in "Favoris"
+
+### Scenario: Enter opens the shared position that bears the name
+
+- Given the visitor saved the shared position "Chez Gladines" in Favoris at longitude 2.3500 and latitude 48.8270
+- When the visitor enters "gladines"
+- Then "Chez Gladines" opens
+
+### Scenario: Enter opens the shared position found by the start of its name
+
+- Given the visitor saved the shared position "Chez Gladines" in Favoris at longitude 2.3500 and latitude 48.8270
+- When the visitor enters "gladin"
+- Then "Chez Gladines" opens
+
+### Scenario: A shared position does not hide the place of the same name
+
+- Given the visitor saved the shared position "Le Comptoir" in Favoris at longitude 2.3400 and latitude 48.8600
+- When the visitor searches for "le comptoir"
+- Then the places found are "Le Comptoir, Le Comptoir, Comptoir Général"
+
 ### Scenario: Three saved places at most come first, the nearest first
 
 - Given the visitor saved these places found online
@@ -836,6 +866,11 @@
 
 - When the visitor picks the result of kind "district" from the search
 - Then the sheet of the district "Saint-Germain" opens, in "75007 Paris"
+
+### Scenario: A shared position chosen opens its card, with its name
+
+- When the visitor picks the result of kind "shared-spot" from the search
+- Then the card of the shared position "Saint-Germain" opens at 48.8585, 2.3262
 
 ### Scenario: A place chosen opens its sheet, telling where it was chosen
 

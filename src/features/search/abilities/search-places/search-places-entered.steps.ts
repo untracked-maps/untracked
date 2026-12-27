@@ -9,8 +9,10 @@ import type { Where } from '../../domain/zone';
 import { bearsEveryWord } from './domain/bearing';
 import type { Entered } from './domain/entered-search';
 import { onlineAnswers, type SearchOnline } from './domain/online-answers';
+import { mineOf } from './domain/saved-places';
 import { searchPlaces } from './domain/search-places';
-import type { FindPlaces, SearchState } from './domain/search-state';
+import type { FindPlaces, SavedPlace, SearchState } from './domain/search-state';
+import { searchableIndexOf } from './implementation/minisearch/searchable-index';
 
 type EnteredWorld = World & {
   loadPlaces: () => Observable<readonly Place[]>;
@@ -22,6 +24,7 @@ type EnteredWorld = World & {
   entered: readonly Entered[];
   taken: readonly Found[];
   searchOnline?: SearchOnline;
+  saved?: readonly SavedPlace[];
 };
 
 const ZONE_HALF_SIDE = 0.05;
@@ -40,6 +43,7 @@ const searchOf = (world: EnteredWorld, pressed: string, query: string, cold: Col
     loadPlaces: world.loadPlaces,
     indexPlaces: () => of(world.findPlaces),
     loadBearing: () => of(bearsEveryWord),
+    indexMine: mineOf((places) => of(searchableIndexOf(places))),
     ...(searchOnline === undefined ? {} : { loadOnline: () => of(onlineAnswers({ searchOnline, covers: () => true })) })
   })({
     wake: of(undefined),
@@ -48,7 +52,8 @@ const searchOf = (world: EnteredWorld, pressed: string, query: string, cold: Col
     entered: cold(pressed, { e: query }),
     taking: cold(pressed, { e: query }),
     category: of(world.category),
-    where: of(world.where)
+    where: of(world.where),
+    saved: of(world.saved ?? [])
   });
 };
 

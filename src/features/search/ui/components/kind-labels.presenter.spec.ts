@@ -33,6 +33,14 @@ describe('the details of a result', () => {
     expect(detailsOf(lineOf)({ kind: 'street', address: RENNES })).toBe('Street · 75006 Paris');
   });
 
+  it('give the whole address of a shared position, whose name is another', () => {
+    expect(detailsOf(lineOf)({ kind: 'shared-spot', address: RENNES })).toBe('Shared position · 57 Rue de Rennes, 75006 Paris');
+  });
+
+  it('give the kind alone without an address', () => {
+    expect(detailsOf(lineOf)({ kind: 'shared-spot' })).toBe('Shared position');
+  });
+
   it('give the kind alone while the line of addresses is being loaded', () => {
     expect(detailsOf(undefined)({ kind: 'address', address: RENNES })).toBe('Address');
   });
