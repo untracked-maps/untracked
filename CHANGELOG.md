@@ -1,3 +1,9 @@
+## [1.108.48](https://github.com/untracked-maps/untracked/compare/v1.108.47...v1.108.48) (2026-12-27)
+
+### Bug Fixes
+
+* give the elements the sizes of the former app ([#721](https://github.com/untracked-maps/untracked/issues/721)) ([c0ebffb](https://github.com/untracked-maps/untracked/commit/c0ebffba857194cbdd4f9ef389f5930769dd5361))
+
 ## [1.108.47](https://github.com/untracked-maps/untracked/compare/v1.108.46...v1.108.47) (2026-12-26)
 
 ### Bug Fixes
