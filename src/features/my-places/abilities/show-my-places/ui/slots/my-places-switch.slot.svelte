@@ -15,8 +15,9 @@
 
 <div>
   <label for="{uid}-switch">{m.my_places_on_map()}</label>
-  <Switch id="{uid}-switch" on={shown} onSwitch={onToggle} />
+  <Switch id="{uid}-switch" describedBy="{uid}-help" on={shown} onSwitch={onToggle} />
 </div>
+<p id="{uid}-help">{m.my_places_on_map_help()}</p>
 
 <style>
   div {
@@ -32,5 +33,11 @@
     font-weight: var(--font-weight-strong);
     line-height: 1.75rem;
     cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--text-muted);
   }
 </style>

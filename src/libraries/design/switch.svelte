@@ -4,18 +4,28 @@
   type Props = {
     readonly id?: string;
     readonly label?: string;
+    readonly describedBy?: string;
     readonly on: boolean | undefined;
     readonly onSwitch: (on: boolean) => void;
   };
 
-  const { id, label, on, onSwitch }: Props = $props();
+  const { id, label, describedBy, on, onSwitch }: Props = $props();
 
   type Checking = Event & { readonly currentTarget: HTMLInputElement };
 
   const switched = (event: Checking): void => onSwitch(event.currentTarget.checked);
 </script>
 
-<input {id} type="checkbox" role="switch" checked={on} aria-checked={on} aria-label={label} onchange={switched} />
+<input
+  {id}
+  type="checkbox"
+  role="switch"
+  checked={on}
+  aria-checked={on}
+  aria-label={label}
+  aria-describedby={describedBy}
+  onchange={switched}
+/>
 
 <style>
   input {

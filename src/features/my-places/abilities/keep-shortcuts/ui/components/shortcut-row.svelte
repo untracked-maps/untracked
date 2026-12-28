@@ -25,6 +25,8 @@
 
   const { shortcuts, onEdit, onOpen, onWindow, vibrate, press, place, menuClosable }: Props = $props();
 
+  const uid = $props.id();
+
   type Shown = { readonly item: RowItem; readonly anchor: HTMLElement };
 
   const menu: { shown: Shown | undefined } = $state({ shown: undefined });
@@ -83,12 +85,14 @@
     };
 </script>
 
+<span hidden id="{uid}-menu-help">{m.shortcuts_menu_help()}</span>
 <ul aria-label={m.shortcuts_row()}>
   {#each rowOf(shortcuts) as item (item.key)}
     <li>
       <button
         type="button"
         aria-label={item.place === undefined ? undefined : m.shortcuts_label({ name: item.name, place: item.place.name })}
+        aria-describedby={item.place === undefined ? undefined : `${uid}-menu-help`}
         onclick={(): void => touched(item)}
         oncontextmenu={clicked(item)}
         onkeydown={keyed(item)}
