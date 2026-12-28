@@ -4,8 +4,7 @@ import { type Proposal, proposalsAmong, warned } from './transit-proposals';
 import type { Trip } from './trip';
 
 type Compared =
-  | { readonly kind: 'slower' | 'faster'; readonly minutes: number }
-  | { readonly kind: 'as long'; readonly longer: number };
+  { readonly kind: 'slower' | 'faster'; readonly minutes: number } | { readonly kind: 'as long'; readonly longer: number };
 
 type OtherRoute = {
   readonly rank: number;

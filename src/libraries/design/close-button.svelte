@@ -3,8 +3,7 @@
   import RoundButton from './round-button.svelte';
 
   type Action =
-    | { readonly onclick: () => void; readonly closes?: never }
-    | { readonly closes: string; readonly onclick?: never };
+    { readonly onclick: () => void; readonly closes?: never } | { readonly closes: string; readonly onclick?: never };
 
   type Props = Action & {
     readonly label: string;

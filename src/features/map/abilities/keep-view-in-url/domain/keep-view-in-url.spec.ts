@@ -1,4 +1,5 @@
-import { TestScheduler } from 'rxjs/testing';
+import type { Observable } from 'rxjs';
+import { type RunHelpers, TestScheduler } from 'rxjs/testing';
 import { describe, expect, it } from 'vitest';
 import { keepViewInUrl, viewInUrl } from './keep-view-in-url';
 import type { MapView } from './view-fragment';
@@ -108,14 +109,16 @@ describe('keep view in URL, after a step in the history', () => {
   });
 });
 
+const keptWithLink = (
+  { cold, hot }: Pick<RunHelpers, 'cold' | 'hot'>,
+  link$: Observable<string | undefined>
+): ReturnType<ReturnType<typeof keepViewInUrl>> =>
+  keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(hot('v', { v: EIFFEL_TOWER }), hot(''), link$);
+
 describe('keep view in URL, while a link is kept', () => {
   it('writes no view while the link is kept', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
-        hot('v', { v: EIFFEL_TOWER }),
-        hot(''),
-        hot('k', { k: 'place=paris-0001' })
-      );
+      const kept$ = keptWithLink({ cold, hot }, hot('k', { k: 'place=paris-0001' }));
 
       expectObservable(kept$).toBe('');
     });
@@ -135,11 +138,7 @@ describe('keep view in URL, while a link is kept', () => {
 
   it('writes the view once the link is let go', () => {
     scheduler().run(({ cold, hot, expectObservable }) => {
-      const kept$ = keepViewInUrl({ writeFragment: (fragment) => cold('(w|)', { w: fragment }) })(
-        hot('v', { v: EIFFEL_TOWER }),
-        hot(''),
-        hot('k 500ms g', { k: 'place=paris-0001', g: undefined })
-      );
+      const kept$ = keptWithLink({ cold, hot }, hot('k 500ms g', { k: 'place=paris-0001', g: undefined }));
 
       expectObservable(kept$).toBe('501ms f', { f: 'map=17/48.85837/2.29448' });
     });

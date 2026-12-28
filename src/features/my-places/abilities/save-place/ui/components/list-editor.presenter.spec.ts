@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../../domain/place-lists';
 import { colourChoices, deletionText, iconChoices, renameRefusal } from './list-editor.presenter';
 
-const LOUVRE: SavedPlace = { id: 'louvre', name: 'Louvre', coordinates: { longitude: 2.3376, latitude: 48.8606 } };
+const ORSAY: SavedPlace = { id: 'orsay', name: 'Orsay', coordinates: { longitude: 2.3266, latitude: 48.86 } };
 const FAVOURITES: PlaceList = { id: 'favourites', icon: 'heart', colour: '#D63A7A', places: [] };
-const MUSEUMS: PlaceList = { id: 'list-1', name: 'Musées', icon: 'star', colour: '#E0862F', places: [LOUVRE, LOUVRE] };
+const MUSEUMS: PlaceList = { id: 'list-1', name: 'Musées', icon: 'star', colour: '#E0862F', places: [ORSAY, ORSAY] };
 
 describe('the choices of a look', () => {
   it('name the ten pictograms', () => {
@@ -42,7 +42,7 @@ describe('the deletion of a list', () => {
   });
 
   it('says its only place leaves my places unless another list holds it', () => {
-    expect(deletionText({ ...MUSEUMS, places: [LOUVRE] })).toBe(
+    expect(deletionText({ ...MUSEUMS, places: [ORSAY] })).toBe(
       'Its place will leave My places too, unless it is in another list.'
     );
   });

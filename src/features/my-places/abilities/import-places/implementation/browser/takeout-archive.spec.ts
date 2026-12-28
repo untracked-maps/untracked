@@ -119,17 +119,17 @@ describe('reading the archive of a Google Maps export', () => {
 
 describe('the limits of an archive', () => {
   it('reads an archive whose files hold 100 MB in all', async () => {
-    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'b.csv': 'Titre' }), 50_000_000);
+    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'b.csv': 'Titre' }, STORED), 50_000_000);
     expect(read(archive(declared))).toStrictEqual(NOTHING);
   });
 
   it('refuses an archive whose files would hold more than 100 MB', async () => {
-    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'b.csv': 'Titre' }), 50_000_001);
+    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'b.csv': 'Titre' }, STORED), 50_000_001);
     expect(() => read(archive(declared))).toThrow('Not an export.');
   });
 
   it('counts only the files of the export against the limit', async () => {
-    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'Takeout/Photos/photo.jpg': 'JPEG' }), 100_000_000);
+    const declared = declaring(await zipped({ 'a.csv': 'Titre', 'Takeout/Photos/photo.jpg': 'JPEG' }, STORED), 100_000_000);
     expect(read(archive(declared))).toStrictEqual(NOTHING);
   });
 

@@ -70,7 +70,7 @@
 
 {#snippet rows(sources: readonly Source[])}
   {#each sources as { names, use } (use)}
-    {const [{ name, href }, ...others] = names}
+    {const [{ name, href }, ...others] = $derived(names)}
     {#if others.length > 0}
       <ActionRow detail={use}>
         {#snippet label()}

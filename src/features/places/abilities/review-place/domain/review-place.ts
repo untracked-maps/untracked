@@ -36,8 +36,7 @@ type Draft = {
 };
 
 type Ask =
-  | { readonly kind: 'publish'; readonly id: string; readonly draft: Draft }
-  | { readonly kind: 'remove'; readonly id: string };
+  { readonly kind: 'publish'; readonly id: string; readonly draft: Draft } | { readonly kind: 'remove'; readonly id: string };
 
 type Reviewing =
   | { readonly status: 'idle' }

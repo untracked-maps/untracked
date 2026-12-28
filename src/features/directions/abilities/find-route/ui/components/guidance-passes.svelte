@@ -113,22 +113,6 @@
     border-radius: var(--radius-m);
   }
 
-  .off button:focus-visible {
-    outline: 3px solid rgb(255 255 255);
-    outline-offset: 2px;
-  }
-
-  .passes {
-    position: sticky;
-    inset-block-end: 0;
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-2) var(--space-3);
-    background: var(--surface);
-  }
-
   .passes button {
     display: flex;
     gap: var(--space-1);
@@ -143,6 +127,22 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-m);
+  }
+
+  .off button:focus-visible {
+    outline: 3px solid rgb(255 255 255);
+    outline-offset: 2px;
+  }
+
+  .passes {
+    position: sticky;
+    inset-block-end: 0;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-3);
+    background: var(--surface);
   }
 
   .passes button[aria-disabled="true"] {

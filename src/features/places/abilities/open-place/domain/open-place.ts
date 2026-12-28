@@ -66,9 +66,7 @@ type OpenSheet = {
 };
 
 type PlaceSheet =
-  | { readonly status: 'closed' }
-  | OpenSheet
-  | { readonly status: 'missing' | 'unread'; readonly at?: Coordinates };
+  { readonly status: 'closed' } | OpenSheet | { readonly status: 'missing' | 'unread'; readonly at?: Coordinates };
 
 type LoadPlaces = () => Observable<readonly SheetPlace[]>;
 

@@ -27,8 +27,7 @@ type District = {
 };
 
 type DistrictSheet =
-  | { readonly status: 'closed' }
-  | { readonly status: 'open'; readonly district: District; readonly outline: Outline };
+  { readonly status: 'closed' } | { readonly status: 'open'; readonly district: District; readonly outline: Outline };
 
 type FramedDistrict = {
   readonly at: Coordinates;
