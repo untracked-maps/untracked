@@ -49,13 +49,13 @@ const newPlacesIn = (lists: PlaceLists, sent: readonly TransferredList[]): numbe
 const transferred = (
   lists: PlaceLists,
   sent: readonly TransferredList[],
-  shortcuts: boolean,
+  besides: boolean,
   transferring: Transferring
 ): Transferred => {
   const after = notesKeptFrom([...placesOf(lists), ...placesOf(sent)])(sent.reduce(joined(transferring), lists));
   return {
     lists: after,
-    told: { kind: 'transferred', places: newPlacesIn(lists, sent), updated: shortcuts || after !== lists }
+    told: { kind: 'transferred', places: newPlacesIn(lists, sent), updated: besides || after !== lists }
   };
 };
 

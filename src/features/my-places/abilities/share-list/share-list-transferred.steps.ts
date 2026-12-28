@@ -3,7 +3,7 @@ import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import type { PlaceList, SavedPlace } from '../../domain/place-lists';
 import type { Shortcuts } from '../../domain/shortcuts';
-import type { Transfer } from '../../domain/transfer';
+import type { SentCategory, Transfer } from '../../domain/transfer';
 import { type Received, receiveLink } from './domain/share-list';
 import { type TransferLink, transferPlaces } from './domain/transfer-places';
 
@@ -11,6 +11,7 @@ type TransferWorld = World & {
   known: readonly SavedPlace[];
   kept: readonly PlaceList[] | undefined;
   shortcuts: Shortcuts | undefined;
+  categories: readonly SentCategory[] | undefined;
   transferSent: TransferLink | undefined;
   transferLink: string | undefined;
   received: Received | undefined;
@@ -64,6 +65,10 @@ Given('their shortcut {string} leads to {string}', function theirShortcut(this: 
   };
 });
 
+Given('they added the categories {string}', function theyAdded(this: TransferWorld, categories: string) {
+  this.categories = categories.split(', ').map((category) => ({ category }));
+});
+
 When('the visitor transfers their places', async function theVisitorTransfers(this: TransferWorld) {
   this.transferLink = await firstValueFrom(
     transferPlaces({
@@ -73,7 +78,7 @@ When('the visitor transfers their places', async function theVisitorTransfers(th
         return of('https://example.org/#transfer=…');
       },
       favouritesName: 'Favoris'
-    })(of({ lists: this.kept ?? [], shortcuts: this.shortcuts ?? { own: [] } }))
+    })(of({ lists: this.kept ?? [], shortcuts: this.shortcuts ?? { own: [] }, categories: this.categories ?? [] }))
   );
 });
 
@@ -113,6 +118,15 @@ Then(
     assert.deepEqual(shortcuts, { home: placeNamed(home), own: [{ name, icon: 'sport', place: placeNamed(place) }] });
   }
 );
+
+Then('they receive the categories {string}', function theyReceiveCategories(this: TransferWorld, categories: string) {
+  assert.equal(
+    transferOf(this)
+      .categories?.map(({ category }) => category)
+      .join(', '),
+    categories
+  );
+});
 
 Then('there is no link to transfer', function thereIsNoLink(this: TransferWorld) {
   assert.deepEqual([this.transferLink, this.transferSent], [undefined, undefined]);

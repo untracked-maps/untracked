@@ -3,6 +3,7 @@ import { Then, When, type World } from '@cucumber/cucumber';
 import { firstValueFrom, type Observable, of, throwError } from 'rxjs';
 import type { PlaceList, SavedPlace } from '../../domain/place-lists';
 import type { Shortcuts } from '../../domain/shortcuts';
+import type { SentCategory } from '../../domain/transfer';
 import { backUpPlaces, type Opened, type Restored, restoreBackup } from './domain/back-up-places';
 import type { Missing } from './domain/found-places';
 import type { Received } from './domain/share-list';
@@ -12,6 +13,7 @@ type BackupWorld = World & {
   known: readonly SavedPlace[];
   kept: readonly PlaceList[] | undefined;
   shortcuts: Shortcuts | undefined;
+  categories: readonly SentCategory[] | undefined;
   files: ReadonlyMap<string, Opened> | undefined;
   unlocked: ReadonlyMap<string, string> | undefined;
   backup: string | undefined;
@@ -34,7 +36,13 @@ const backedUp = async (world: BackupWorld, date: string, password: string | und
         return of('locked');
       },
       favouritesName: 'Favoris'
-    })(of({ kept: { lists: world.kept ?? [], shortcuts: world.shortcuts ?? { own: [] } }, date, password }))
+    })(
+      of({
+        kept: { lists: world.kept ?? [], shortcuts: world.shortcuts ?? { own: [] }, categories: world.categories ?? [] },
+        date,
+        password
+      })
+    )
   );
 };
 

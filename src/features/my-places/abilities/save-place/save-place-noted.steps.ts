@@ -38,7 +38,7 @@ When(
     editing(this, {
       kind: 'transferred',
       lists: [{ name: list, icon: 'star', colour: '#E0862F', places }],
-      shortcuts: false
+      besides: false
     });
   }
 );

@@ -142,6 +142,7 @@
   import SavePlace from '#features/my-places/abilities/save-place/ui/slots/save-place.slot.svelte';
   import SaveWindow from '#features/my-places/abilities/save-place/ui/slots/save-window.slot.svelte';
   import type { BackupChosen, Restored } from '#features/my-places/abilities/share-list/domain/back-up-places';
+  import type { Kept } from '#features/my-places/abilities/share-list/domain/transfer-places';
   import { holdsLink } from '#features/my-places/abilities/share-list/implementation/browser/list-in-fragment';
   import { apartFromMyPlaces, savedAs } from '#features/my-places/abilities/show-my-places/domain/apart-from-my-places';
   import type { MyPlace } from '#features/my-places/abilities/show-my-places/domain/show-my-places';
@@ -151,7 +152,7 @@
   import MyPlacesSwitch from '#features/my-places/abilities/show-my-places/ui/slots/my-places-switch.slot.svelte';
   import type { Coordinates, PlaceLists, SavedPlace, SharedList } from '#features/my-places/domain/place-lists';
   import type { Shortcuts } from '#features/my-places/domain/shortcuts';
-  import type { Transfer } from '#features/my-places/domain/transfer';
+  import type { SentCategory, Transfer } from '#features/my-places/domain/transfer';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { tellConnection } from '#features/notices/abilities/tell-connection/domain/tell-connection';
   import type {
@@ -214,6 +215,7 @@
   import { welcomeVisitor } from '#features/privacy/abilities/welcome-visitor/domain/welcome-visitor';
   import { localAcknowledgement } from '#features/privacy/abilities/welcome-visitor/implementation/browser/local-acknowledgement';
   import WelcomeCard from '#features/privacy/abilities/welcome-visitor/ui/slots/welcome-card.slot.svelte';
+  import { addedCategories } from '#features/search/abilities/customise-categories/domain/category-transfers';
   import {
     type CategoryEdit,
     customiseCategories,
@@ -825,7 +827,7 @@
     return {
       sharedLink: (list: SharedList) =>
         listShared({ knownPlaces: data.search.loadPlaces, writeLink: writtenLink(location.href) })(of(list)),
-      transferLink: (kept: Observable<{ readonly lists: PlaceLists; readonly shortcuts: Shortcuts }>) =>
+      transferLink: (kept: Observable<Kept>) =>
         transferPlaces({
           knownPlaces: data.search.loadPlaces,
           writeTransfer: writtenTransfer(location.href),
@@ -848,11 +850,31 @@
       .subscribe((url) => data.links.shareList({ title, url }, copied));
   };
 
-  const transferLink = (): Observable<string | undefined> =>
-    combineLatest({ lists: placeLists, shortcuts: keptShortcuts }).pipe(
-      take(1),
-      switchMap((kept) => listLinks.pipe(switchMap(({ transferLink: linked }) => linked(of(kept)))))
+  const keptNow: Observable<Kept> = combineLatest({
+    lists: placeLists,
+    shortcuts: keptShortcuts,
+    categories: categoryChoice.pipe(map(addedCategories))
+  }).pipe(take(1));
+
+  const withCategories = (shown: TransferShown, sent: readonly SentCategory[]): Observable<TransferShown> =>
+    combineLatest([
+      categoryChoice.pipe(take(1)),
+      whenOnline(() => import('#features/search/abilities/customise-categories/ui/components/received-categories.presenter'))
+    ]).pipe(
+      map(([choice, { receivedCategoriesText }]) => ({ ...shown, categories: receivedCategoriesText(choice, sent) })),
+      catchError(() => EMPTY),
+      startWith(shown)
     );
+
+  const transferShown = transferReceived.pipe(
+    switchMap((shown) =>
+      shown?.transfer.categories === undefined ? of(shown) : withCategories(shown, shown.transfer.categories)
+    ),
+    shareReplay(1)
+  );
+
+  const transferLink = (): Observable<string | undefined> =>
+    keptNow.pipe(switchMap((kept) => listLinks.pipe(switchMap(({ transferLink: linked }) => linked(of(kept))))));
 
   const sendTransfer = ({ title, url, copied }: TransferSent): void => data.links.shareList({ title, url }, copied);
 
@@ -884,8 +906,6 @@
       })
     };
   }).pipe(shareReplay(1));
-
-  const keptNow = combineLatest({ lists: placeLists, shortcuts: keptShortcuts }).pipe(take(1));
 
   const backupDays = new Subject<string | undefined>();
 
@@ -1117,7 +1137,11 @@
       listOpenings.next(told.opens);
     }
     if (told?.joined) {
-      shortcutEdits.next({ kind: 'transferred', shortcuts: transferReceived.value?.transfer.shortcuts ?? { own: [] } });
+      const sent = transferReceived.value?.transfer;
+      shortcutEdits.next({ kind: 'transferred', shortcuts: sent?.shortcuts ?? { own: [] } });
+      if (sent?.categories !== undefined) {
+        categoryEdits.next({ kind: 'received', categories: sent.categories });
+      }
       listLeft();
     }
   };
@@ -2857,7 +2881,7 @@
         onShare={shareList}
         received={listsReceived}
         openings={listOpenings}
-        transferred={transferReceived}
+        transferred={transferShown}
         transfer={{ link: transferLink, onSend: sendTransfer }}
         transferClosable={data.closing.of('transfer window')}
         backup={browser ? { ...backup, importPlaces } : undefined}

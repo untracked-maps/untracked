@@ -3,6 +3,7 @@ import { Given, Then, When, type World } from '@cucumber/cucumber';
 import { type Observable, of, Subject, type Subscription, throwError } from 'rxjs';
 import { type CategoryChoice, isShown, MY_PLACES, ROW_KEYS, type RowKey, rowOf } from '../../domain/categories';
 import { GROUP_KEYS, type GroupKey } from './domain/category-groups';
+import { addedCategories, type SentCategory } from './domain/category-transfers';
 import { type CategoryEdit, customiseCategories } from './domain/customise-categories';
 
 type Visit = {
@@ -36,6 +37,11 @@ const groupOf = (value: string): GroupKey => {
 };
 
 const listed = (names: string): readonly string[] => names.split(', ');
+
+const sentOf = (text: string): SentCategory => {
+  const [category = text, name] = text.split(' as ');
+  return { category, ...(name === undefined ? {} : { name }) };
+};
 
 const storeOn =
   (world: CustomiseCategoriesWorld) =>
@@ -82,17 +88,6 @@ Given('no choice of categories on this device', function noChoice(this: Customis
 });
 
 Given(
-  'the categories {string} shown on this device',
-  function theCategoriesShown(this: CustomiseCategoriesWorld, names: string) {
-    const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
-    keptOn(this, [
-      ...listed(names).map((category) => ({ category })),
-      ...others.map((category) => ({ category, hidden: true }))
-    ]);
-  }
-);
-
-Given(
   'the categories {string} shown on this device, and no other',
   function theCategoriesShownAlone(this: CustomiseCategoriesWorld, names: string) {
     keptOn(
@@ -103,12 +98,13 @@ Given(
 );
 
 Given(
-  'the categories {string} shown on this device, and {string} hidden',
-  function theCategoriesShownAndHidden(this: CustomiseCategoriesWorld, names: string, hidden: string) {
+  /^the categories "(?<names>[^"]+)" shown on this device(?:, and "(?<hidden>[^"]+)" hidden)?$/u,
+  function theCategoriesShown(this: CustomiseCategoriesWorld, names: string, hidden: string | undefined) {
     const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
     keptOn(this, [
-      ...listed(names).map((category) => ({ category: categoryOf(category) })),
-      ...[categoryOf(hidden), ...others].map((category) => ({ category, hidden: true }))
+      ...listed(names).map((category) => ({ category })),
+      ...listed(hidden ?? '').map((category) => ({ category, hidden: true })),
+      ...others.map((category) => ({ category, hidden: true }))
     ]);
   }
 );
@@ -153,6 +149,10 @@ When(
   }
 );
 
+When('the visitor receives the categories {string}', function theVisitorReceives(this: CustomiseCategoriesWorld, sent: string) {
+  edited(this, { kind: 'received', categories: listed(sent).map(sentOf) });
+});
+
 When('the visitor goes back to the original categories', function theVisitorResets(this: CustomiseCategoriesWorld) {
   edited(this, { kind: 'reset' });
 });
@@ -171,6 +171,10 @@ Then('the row of categories is {string}', function theRowIs(this: CustomiseCateg
     rowOf(shown(this)).map(({ category }) => category),
     listed(names)
   );
+});
+
+Then('the categories sent to another device are {string}', function theSentAre(this: CustomiseCategoriesWorld, sent: string) {
+  assert.deepEqual(addedCategories(shown(this)), listed(sent).map(sentOf));
 });
 
 Then('the hidden categories start with {string}', function theHiddenStartWith(this: CustomiseCategoriesWorld, names: string) {

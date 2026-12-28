@@ -119,6 +119,15 @@
 - And they open its link on another device
 - Then they receive the home "Louvre" and the shortcut "Foot" to "Orsay"
 
+### Scenario: The categories the visitor added travel with the lists
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- And they added the categories "bakeries, parks"
+- When the visitor transfers their places
+- And they open its link on another device
+- Then they receive the categories "bakeries, parks"
+
 ### Scenario: A visitor with nothing saved has nothing to transfer
 
 - Given the app knows "Louvre"
@@ -153,6 +162,15 @@
 - When the visitor backs up their places on "2026-12-06"
 - And they restore the backup on another device
 - Then they receive the home "Louvre" and the shortcut "Foot" to "Orsay"
+
+### Scenario: The categories the visitor added are kept in the backup
+
+- Given the app knows "Louvre"
+- And their Favoris hold "Louvre"
+- And they added the categories "bakeries, parks"
+- When the visitor backs up their places on "2026-12-06"
+- And they restore the backup on another device
+- Then they receive the categories "bakeries, parks"
 
 ### Scenario: A visitor with nothing saved has nothing to back up
 
