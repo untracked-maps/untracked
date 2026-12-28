@@ -45,6 +45,12 @@
   [m.privacy_logs(), m.privacy_idfm_logs()]
 ])}
 
+<section aria-labelledby="kept">
+  <h2 id="kept">{m.privacy_kept_title()}</h2>
+  <p>{m.privacy_kept()}</p>
+  <p>{m.privacy_kept_erased()}</p>
+</section>
+
 <section aria-labelledby="voice">
   <h2 id="voice">{m.privacy_voice_title()}</h2>
   <p>{m.privacy_voice()}</p>
