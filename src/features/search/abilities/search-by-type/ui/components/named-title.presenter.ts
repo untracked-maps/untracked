@@ -1,4 +1,6 @@
 import { m } from '#i18n/messages';
+import type { ListKey } from '../../../../domain/categories';
+import { nameIn } from '../../../../ui/components/category-names.presenter';
 import type { TableFilter } from '../../domain/list-filters';
 import type { WallClock } from '../../domain/moments';
 import type { NamedCategory } from '../../domain/named-category';
@@ -18,10 +20,23 @@ const DISHES: Readonly<Record<string, () => string>> = {
   vegan: m.search_by_type_dish_vegan
 };
 
-const servedOf = (name: string, dish: string | undefined): string => {
+const isAbbreviation = (name: string): boolean => name === name.toLocaleUpperCase();
+
+const lowered = (name: string): string =>
+  isAbbreviation(name) ? name : `${name.charAt(0).toLocaleLowerCase()}${name.slice(1)}`;
+
+const isGivenByTheApp = (name: string, category: ListKey): boolean => category !== 'named' && name === nameIn([])(category);
+
+const casedIn = (title: string, name: string, category: ListKey): string =>
+  isGivenByTheApp(name, category) && !title.startsWith(name) ? title.replace(name, lowered(name)) : title;
+
+const dishNamed = (name: string, dish: string | undefined): string => {
   const plat = dish === undefined ? undefined : DISHES[dish]?.();
   return plat === undefined ? name : m.search_by_type_dish_named({ type: name, plat });
 };
+
+const servedOf = (name: string, dish: string | undefined, category: ListKey): string =>
+  casedIn(dishNamed(name, dish), name, category);
 
 const criterionOf =
   (accord: string) =>
@@ -32,12 +47,13 @@ const askedTitleOf = (named: NamedCategory, name: string, clock: WallClock): str
   const accord = m.search_by_type_agreement({ type: named.category });
   const active = named.active ?? [];
   const criteria = active.filter((filter) => filter !== 'vegetarian').map(criterionOf(accord));
-  return [
-    servedOf(name, named.dish),
-    ...(active.includes('vegetarian') ? [m.search_by_type_named_vegetarian({ accord })] : []),
+  const type = dishNamed(name, named.dish);
+  const title = [
+    active.includes('vegetarian') ? m.search_by_type_named_vegetarian({ accord, type }) : type,
     ...(named.when === undefined ? [] : [m.search_by_type_named_open({ accord, quand: whenTextOf(named.when, clock) })]),
     ...(criteria.length === 0 ? [] : [criteria.join(', ')])
   ].join(' ');
+  return casedIn(title, name, named.category);
 };
 
 const askedDetailsOf = (named: NamedCategory, details: string): string =>

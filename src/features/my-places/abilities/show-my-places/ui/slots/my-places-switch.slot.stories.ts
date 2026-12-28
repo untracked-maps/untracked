@@ -46,3 +46,11 @@ export const HidesMyPlacesWhenItsTextIsTouched: Story = {
     expect(toggles.at(-1)).toBe(false);
   }
 };
+
+export const SendsToTheListsThatNameThePlaces: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('switch', MY_PLACES)).toHaveAccessibleDescription(
+      'To go through them one by one, open a list in My places.'
+    );
+  }
+};
