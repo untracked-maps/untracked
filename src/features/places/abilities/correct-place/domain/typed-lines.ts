@@ -20,20 +20,10 @@ type Lines = {
 type Line = keyof Lines;
 
 type Refusal =
-  | 'empty'
-  | 'street'
-  | 'number'
-  | 'website'
-  | 'phone'
-  | 'choice'
-  | 'closed week'
-  | 'incomplete'
-  | 'overlap'
-  | 'overlap of days';
+  'empty' | 'street' | 'number' | 'website' | 'phone' | 'choice' | 'closed week' | 'incomplete' | 'overlap' | 'overlap of days';
 
 type Checked<Value> =
-  | { readonly status: 'checked'; readonly value: Value }
-  | { readonly status: 'refused'; readonly why: Refusal };
+  { readonly status: 'checked'; readonly value: Value } | { readonly status: 'refused'; readonly why: Refusal };
 
 const LINES: readonly Line[] = ['name', 'address', 'website', 'phone', 'openingHours', 'terrace', 'wheelchair'];
 

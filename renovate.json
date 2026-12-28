@@ -27,6 +27,11 @@
       "allowedVersions": "<7"
     },
     {
+      "description": "opening_hours 3.16.0 no longer knows New Year's Day as a public holiday of France: the next version may.",
+      "matchPackageNames": ["opening_hours"],
+      "allowedVersions": "!/^3\\.16\\.0$/"
+    },
+    {
       "description": "The Playwright image of the CI must match @playwright/test and playwright, whose browsers it carries: both move in one pull request.",
       "matchPackageNames": ["@playwright/test", "playwright", "mcr.microsoft.com/playwright"],
       "groupName": "Playwright"

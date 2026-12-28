@@ -33,3 +33,5 @@ coverage
 .idea
 .cucumber
 .vitest
+# Storybook
+.storybook/storybook.lock

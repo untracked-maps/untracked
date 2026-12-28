@@ -1,19 +1,7 @@
 import type { FakePlace } from './fake-place';
 
 type FakeFamily =
-  | 'bakery'
-  | 'bar'
-  | 'cafe'
-  | 'culture'
-  | 'food'
-  | 'fuel'
-  | 'health'
-  | 'money'
-  | 'nature'
-  | 'shop'
-  | 'sight'
-  | 'stay'
-  | 'train';
+  'bakery' | 'bar' | 'cafe' | 'culture' | 'food' | 'fuel' | 'health' | 'money' | 'nature' | 'shop' | 'sight' | 'stay' | 'train';
 
 type ShownOnMap = {
   readonly family?: FakeFamily;

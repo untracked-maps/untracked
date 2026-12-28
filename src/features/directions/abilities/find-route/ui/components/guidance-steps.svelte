@@ -98,6 +98,16 @@
     border-block-end: 1px solid var(--line);
   }
 
+  li:has(.passed) {
+    flex-wrap: wrap;
+  }
+
+  .passed li {
+    padding-block: var(--space-1);
+    font-size: var(--font-size-small);
+    border: 0;
+  }
+
   .steps > li:last-child {
     font-weight: var(--font-weight-strong);
     border-block-end: 0;
@@ -130,21 +140,11 @@
     color: var(--text-muted);
   }
 
-  li:has(.passed) {
-    flex-wrap: wrap;
-  }
-
   .passed {
     flex-basis: 100%;
     padding-inline-start: var(--space-4);
     font-weight: 400;
     color: var(--text);
-  }
-
-  .passed li {
-    padding-block: var(--space-1);
-    font-size: var(--font-size-small);
-    border: 0;
   }
 
   .current .length {

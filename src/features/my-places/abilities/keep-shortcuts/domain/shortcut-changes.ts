@@ -20,8 +20,7 @@ type Asked =
   | { readonly kind: 'new'; readonly name: string; readonly icon: ShortcutIcon };
 
 type Waiting =
-  | Exclude<Asked, { readonly kind: 'moved' }>
-  | { readonly kind: 'moved'; readonly id: string; readonly name: string };
+  Exclude<Asked, { readonly kind: 'moved' }> | { readonly kind: 'moved'; readonly id: string; readonly name: string };
 
 type ShortcutTold =
   | { readonly kind: 'type'; readonly shortcut: ShortcutNamed; readonly choose: boolean }
