@@ -5,11 +5,11 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/form-controls.css';
   import Thanks from '#libraries/design/thanks.svelte';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
-  import type { ParseHours } from '../../domain/read-week';
   import { LINES, type Line, type Lines } from '../../domain/typed-lines';
   import '../components/correction-controls.css';
   import CorrectionLine from '../components/correction-line.svelte';
@@ -19,10 +19,9 @@
   import { shownValueOf } from '../components/line-values.presenter';
   import ReportChoices, { type Reported } from '../components/report-choices.svelte';
 
-  type Resume = {
-    readonly place: string;
-    readonly changes: Lines;
-  };
+  const loadHoursEditor = onceOnline(() => Promise.all([loadParser(), import('../components/hours-editor.svelte')]));
+
+  type Resume = { readonly place: string; readonly changes: Lines };
 
   type Stage = 'edit' | 'question' | 'confirm' | 'thanks';
 
@@ -201,27 +200,22 @@
 </script>
 
 {#snippet hoursEditor()}
-  {const editorLoading = whenOnline(() => import('../components/hours-editor.svelte'))}
-  {#await loadParser() then { readableHours }}
-    {@render editor(readableHours, editorLoading)}
-  {/await}
-{/snippet}
-
-{#snippet editor(parse: ParseHours, loading: Promise<typeof import('../components/hours-editor.svelte')>)}
-  {#await loading then { default: HoursEditor }}
-    <HoursEditor
-      {parse}
-      name={place.name}
-      value={$draft.openingHours}
-      original={base.openingHours}
-      country={place.address?.addressCountry}
-      refusals={REFUSALS}
-      onConfirm={hoursConfirmed}
-      onCancel={hoursCancelled}
-      alone={$direct}
-      closable={hoursClosable}
-    />
-  {/await}
+  <OnDemand load={loadHoursEditor}>
+    {#snippet children([{ readableHours }, { default: HoursEditor }])}
+      <HoursEditor
+        parse={readableHours}
+        name={place.name}
+        value={$draft.openingHours}
+        original={base.openingHours}
+        country={place.address?.addressCountry}
+        refusals={REFUSALS}
+        onConfirm={hoursConfirmed}
+        onCancel={hoursCancelled}
+        alone={$direct}
+        closable={hoursClosable}
+      />
+    {/snippet}
+  </OnDemand>
 {/snippet}
 
 {#snippet change(line: Line)}

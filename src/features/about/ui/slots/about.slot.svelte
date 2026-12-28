@@ -6,10 +6,13 @@
   import ActionRow from '#libraries/design/action-row.svelte';
   import ActionRows from '#libraries/design/action-rows.svelte';
   import LineIcon from '#libraries/design/line-icon.svelte';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/list-heading.css';
   import '#libraries/design/tokens.css';
-  import { whenOnline } from '#libraries/network/when-online';
   import { openStreetMapDetail } from '../components/about.presenter';
+
+  const loadOpenSources = onceOnline(() => import('../components/open-sources.svelte'));
 
   type Props = {
     readonly privacyHref: string;
@@ -55,9 +58,11 @@
 
 <div>
   {#if $sourcesShown}
-    {#await whenOnline(() => import('../components/open-sources.svelte')) then { default: OpenSources }}
-      <OpenSources {licenseTextsHref} {pictogramsLicenseHref} {deliveredSourceHref} onBack={left} />
-    {/await}
+    <OnDemand load={loadOpenSources}>
+      {#snippet children({ default: OpenSources })}
+        <OpenSources {licenseTextsHref} {pictogramsLicenseHref} {deliveredSourceHref} onBack={left} />
+      {/snippet}
+    </OnDemand>
   {:else}
     <h3 class="list-heading">{m.about_privacy()}</h3>
     <ActionRows look="card">

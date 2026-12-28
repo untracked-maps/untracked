@@ -4,8 +4,9 @@
   import { getLocale } from '#i18n/runtime';
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
+  import OnDemand from '#libraries/design/on-demand.svelte';
   import Tabs from '#libraries/design/tabs.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import type { Bike } from '../../../../domain/bike';
   import type { Mode } from '../../../../domain/mode';
@@ -27,6 +28,12 @@
   import { clockText } from '../components/trip-time.presenter';
   import TripTimePill from '../components/trip-time.svelte';
   import RouteDetails from './route-details.slot.svelte';
+
+  const loadTransitModes = onceOnline(() => import('./transit-modes.slot.svelte'));
+
+  const loadTransitDetail = onceOnline(() => import('./transit-detail.slot.svelte'));
+
+  const loadTransitProposals = onceOnline(() => import('./transit-proposals.slot.svelte'));
 
   type Props = {
     readonly directions: Observable<Directions>;
@@ -202,9 +209,11 @@
             <BikeChoice bike={shown.bike} {onBike} />
           {/if}
           {#if shown.kind === 'routed' && shown.mode === 'transit'}
-            {#await whenOnline(() => import('./transit-modes.slot.svelte')) then { default: TransitModes }}
-              <TransitModes chosen={shown.lineKinds} {onKind} />
-            {/await}
+            <OnDemand load={loadTransitModes}>
+              {#snippet children({ default: TransitModes })}
+                <TransitModes chosen={shown.lineKinds} {onKind} />
+              {/snippet}
+            </OnDemand>
           {/if}
           {#if summary !== undefined}
             <div class="summary">
@@ -264,13 +273,17 @@
               {/if}
             </div>
             {#if detailed}
-              {#await whenOnline(() => import('./transit-detail.slot.svelte')) then { default: TransitDetail }}
-                <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} {onStep} />
-              {/await}
+              <OnDemand load={loadTransitDetail}>
+                {#snippet children({ default: TransitDetail })}
+                  <TransitDetail directions={shown} clock={{ locale, timeZone, now: now() }} {onDeparture} {onStep} />
+                {/snippet}
+              </OnDemand>
             {:else if proposing}
-              {#await whenOnline(() => import('./transit-proposals.slot.svelte')) then { default: TransitProposals }}
-                <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} onRoute={onDetail} />
-              {/await}
+              <OnDemand load={loadTransitProposals}>
+                {#snippet children({ default: TransitProposals })}
+                  <TransitProposals directions={shown} clock={{ locale, timeZone, now: now() }} onRoute={onDetail} />
+                {/snippet}
+              </OnDemand>
             {/if}
             <RouteDetails {others} {notes} {steps} {rental} {onRoute} />
           {:else if unrouted !== undefined}
@@ -284,7 +297,7 @@
                 <button type="button" class="retry" onclick={(): void => onMode('walk')}>{m.directions_walk_route()}</button>
               {:else}
                 <p class="status">{m.directions_down()}</p>
-                <button type="button" class="retry" onclick={(): void => onRetry(shown.mode)}>{m.directions_retry()}</button>
+                <button type="button" class="retry" onclick={(): void => onRetry(shown.mode)}>{m.load_retry()}</button>
               {/if}
               <div class="peek-end" data-sheet-actions></div>
             </div>

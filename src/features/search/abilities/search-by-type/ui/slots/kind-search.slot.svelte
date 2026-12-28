@@ -2,7 +2,8 @@
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { closedWhenAsked } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/sheet-heading.css';
   import '#libraries/design/text-lines.css';
   import '#libraries/design/text-link.css';
@@ -40,6 +41,14 @@
     titleOf
   } from '../components/kind-search.presenter';
   import { statusOf, subtitleOf } from '../components/kind-search-status.presenter';
+
+  const loadFilteredLine = onceOnline(() => import('../components/filtered-line.svelte'));
+
+  const loadServedOf = onceOnline(() => import('../components/named-title.presenter'));
+
+  const loadListFilters = onceOnline(() => import('../components/list-filters.svelte'));
+
+  const loadApartButton = onceOnline(() => import('../components/apart-button.svelte'));
 
   type Props = {
     readonly search: Observable<KindSearch>;
@@ -143,11 +152,14 @@
   {#if filters === undefined}
     {fallback}
   {:else}
-    {#await whenOnline(() => import('../components/filtered-line.svelte'))}
-      {fallback}
-    {:then { default: FilteredLine }}
-      <FilteredLine {filters} clock={$clock} {fallback} />
-    {/await}
+    <OnDemand load={loadFilteredLine}>
+      {#snippet otherwise()}
+        {fallback}
+      {/snippet}
+      {#snippet children({ default: FilteredLine })}
+        <FilteredLine {filters} clock={$clock} {fallback} />
+      {/snippet}
+    </OnDemand>
   {/if}
 {/snippet}
 
@@ -155,11 +167,14 @@
   {#if dish === undefined}
     {title}
   {:else}
-    {#await whenOnline(() => import('../components/named-title.presenter'))}
-      {title}
-    {:then { servedOf }}
-      {servedOf(title, dish, category)}
-    {/await}
+    <OnDemand load={loadServedOf}>
+      {#snippet otherwise()}
+        {title}
+      {/snippet}
+      {#snippet children({ servedOf })}
+        {servedOf(title, dish, category)}
+      {/snippet}
+    </OnDemand>
   {/if}
 {/snippet}
 
@@ -210,10 +225,12 @@
         {/if}
         <p class="sheet-subtitle">{@render lineOf(subtitleOf($search))}</p>
         {#if filters !== undefined}
-          {#await whenOnline(() => import('../components/list-filters.svelte')) then { default: ListFilters }}
-            <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
-            <div class="peek-end" data-sheet-actions></div>
-          {/await}
+          <OnDemand load={loadListFilters}>
+            {#snippet children({ default: ListFilters })}
+              <ListFilters {filters} clock={$clock} {onToggle} {onMoment} closable={momentMenu} />
+              <div class="peek-end" data-sheet-actions></div>
+            {/snippet}
+          </OnDemand>
         {/if}
         {#if $search.status === 'found'}
           <ul>
@@ -235,9 +252,11 @@
             {/each}
           </ul>
           {#if filters !== undefined}
-            {#await whenOnline(() => import('../components/apart-button.svelte')) then { default: ApartButton }}
-              <ApartButton {filters} {onApart} />
-            {/await}
+            <OnDemand load={loadApartButton} look="none">
+              {#snippet children({ default: ApartButton })}
+                <ApartButton {filters} {onApart} />
+              {/snippet}
+            </OnDemand>
           {/if}
         {/if}
       </section>

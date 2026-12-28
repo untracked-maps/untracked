@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/sheet-title.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, combineLatest, type Observable, startWith, take } from 'rxjs';
@@ -17,6 +18,8 @@
   import { listName } from './list-names.presenter';
   import { type ListShared, listShared, orderText, receivedText } from './opened-list.presenter';
   import PlaceLine from './place-line.svelte';
+
+  const loadListEditor = onceOnline(() => import('./list-editor.svelte'));
 
   type Props = {
     readonly list: PlaceList;
@@ -61,11 +64,13 @@
 
 <section class="opened" aria-label={listName(list)}>
   {#if $editing}
-    {#await whenOnline(() => import('./list-editor.svelte')) then { default: ListEditor }}
-      <div class="editing" {@attach raised}>
-        <ListEditor {list} {lists} {typeOf} {onEdit} {onBack} onDone={(): void => editing.next(false)} />
-      </div>
-    {/await}
+    <OnDemand load={loadListEditor}>
+      {#snippet children({ default: ListEditor })}
+        <div class="editing" {@attach raised}>
+          <ListEditor {list} {lists} {typeOf} {onEdit} {onBack} onDone={(): void => editing.next(false)} />
+        </div>
+      {/snippet}
+    </OnDemand>
   {:else}
     <div class={['heading', onAdd !== undefined && 'received']}>
       {#if onAdd === undefined}

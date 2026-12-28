@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
+
+  const loadListDot = onceOnline(() => import('../components/list-dot.svelte'));
 
   type Props = {
     readonly icon: string;
@@ -9,6 +12,8 @@
   const { icon, colour }: Props = $props();
 </script>
 
-{#await whenOnline(() => import('../components/list-dot.svelte')) then { default: ListDot }}
-  <ListDot list={{ icon, colour }} />
-{/await}
+<OnDemand load={loadListDot} look="none">
+  {#snippet children({ default: ListDot })}
+    <ListDot list={{ icon, colour }} />
+  {/snippet}
+</OnDemand>

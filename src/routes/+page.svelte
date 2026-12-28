@@ -266,9 +266,10 @@
   import IconButton from '#libraries/design/icon-button.svelte';
   import InstallIcon from '#libraries/design/install-icon.svelte';
   import LocateIcon from '#libraries/design/locate-icon.svelte';
+  import OnDemand from '#libraries/design/on-demand.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { onlineIn } from '#libraries/network/network';
-  import { whenOnline } from '#libraries/network/when-online';
+  import { onceOnline, whenOnline } from '#libraries/network/when-online';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
   import { SHARED_FRAGMENT } from '#configuration/share';
@@ -285,6 +286,84 @@
   import { resolve } from '$app/paths';
   import { page, updated } from '$app/state';
   import type { PageProps } from './$types';
+
+  const loadGuidance = onceOnline(() => import('#features/directions/abilities/find-route/ui/slots/guidance.slot.svelte'));
+
+  const loadDirectionsFields = onceOnline(
+    () => import('#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte')
+  );
+
+  const loadContributionsLine = onceOnline(
+    () => import('#features/places/abilities/earn-points/ui/slots/contributions-line.slot.svelte')
+  );
+
+  const loadMyReviews = onceOnline(() => import('#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte'));
+
+  const loadMyContributions = onceOnline(
+    () => import('#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte')
+  );
+
+  const loadHoursButton = onceOnline(
+    () => import('#features/places/abilities/correct-place/ui/slots/hours-button.slot.svelte')
+  );
+
+  const loadReviewsLink = onceOnline(() => import('#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte'));
+
+  const loadCorrectButton = onceOnline(
+    () => import('#features/places/abilities/correct-place/ui/slots/correct-button.slot.svelte')
+  );
+
+  const loadCorrections = onceOnline(() =>
+    Promise.all([
+      import('#features/places/abilities/correct-place/ui/slots/correct-footer.slot.svelte'),
+      import('#features/places/abilities/correct-place/ui/slots/correction-window.slot.svelte'),
+      import('#features/places/abilities/report-place/ui/slots/report-window.slot.svelte')
+    ])
+  );
+
+  const loadPointsGain = onceOnline(() => import('#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte'));
+
+  const loadReportReminder = onceOnline(
+    () => import('#features/places/abilities/report-place/ui/slots/report-reminder.slot.svelte')
+  );
+
+  const loadNearbyReview = onceOnline(
+    () => import('#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte')
+  );
+
+  const loadReviewsSection = onceOnline(() =>
+    Promise.all([
+      import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte'),
+      import('#features/places/abilities/review-place/ui/slots/review-window.slot.svelte')
+    ])
+  );
+
+  const loadLevelWindow = onceOnline(() => import('#features/places/abilities/earn-points/ui/slots/level-window.slot.svelte'));
+
+  const loadDirectionsButton = onceOnline(
+    () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
+  );
+
+  const loadUpdateBanner = onceOnline(
+    () => import('#features/updates/abilities/update-app/ui/slots/update-banner.slot.svelte')
+  );
+
+  const loadInstallReminder = onceOnline(
+    () => import('#features/installation/abilities/remind-to-install/ui/slots/install-reminder.slot.svelte')
+  );
+
+  const loadHowWasIt = onceOnline(() => import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte'));
+
+  const loadBikeLegend = onceOnline(() => import('#features/map/abilities/show-bike-lanes/ui/slots/bike-legend.slot.svelte'));
+
+  const loadCompassIcon = onceOnline(() => import('#libraries/design/compass-icon.svelte'));
+
+  const loadInstallSteps = onceOnline(() =>
+    Promise.all([
+      import('#features/installation/abilities/install-app/ui/slots/install-steps.slot.svelte'),
+      import('#features/installation/abilities/install-app/implementation/browser/this-browser')
+    ])
+  );
 
   const { data }: PageProps = $props();
 
@@ -1693,16 +1772,16 @@
     switchMap(({ routesOnMapOf, sameRoutesOnMap }) => routing.pipe(map(routesOnMapOf), distinctUntilChanged(sameRoutesOnMap)))
   );
 
-  const directionsSheet = (): Promise<
-    typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
-  > => whenOnline(() => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte'));
+  const directionsSheet = onceOnline(
+    () => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
+  );
 
   const tripsAwaited = {
     trips: tripRequests,
     opened: directing.pipe(
       switchMap(async (on) => {
         if (on) {
-          await directionsSheet();
+          await Promise.allSettled([directionsSheet()]);
         }
         return on;
       }),
@@ -1730,7 +1809,7 @@
     filter((routes) => routes !== undefined),
     map(routePointsOf),
     switchMap(async (points) => {
-      await directionsSheet();
+      await Promise.allSettled([directionsSheet()]);
       return points;
     })
   );
@@ -2708,78 +2787,78 @@
 <MapPage>
   {#snippet search()}
     {#if $guiding}
-      {#await whenOnline(
-        () => import('#features/directions/abilities/find-route/ui/slots/guidance.slot.svelte')
-      ) then { default: Guidance }}
-        <Guidance
-          directions={routing}
-          onFinish={(): void => guidanceAsked.next(false)}
-          onPass={(step): void => guidancePasses.next(step)}
-          onDeviate={(): void => guidanceDeviations.next()}
-          onReroute={(): void => guidanceReroutes.next()}
-          timeZone={data.zone.timeZone}
-          closings={data.closing.of('guidance').closings}
-          barClosable={data.closing.of('guidance bar')}
-          onBarHeight={data.sheetHeights.of('guidance')}
-          onFollow={(follow): void => guidanceFollows.next(follow)}
-          drifted={guidanceDrifts}
-          onRecentre={(): void => guidanceRecentres.next()}
-          voice={guidanceVoice}
-          onVoice={chooseVoice}
-        />
-      {/await}
+      <OnDemand load={loadGuidance}>
+        {#snippet children({ default: Guidance })}
+          <Guidance
+            directions={routing}
+            onFinish={(): void => guidanceAsked.next(false)}
+            onPass={(step): void => guidancePasses.next(step)}
+            onDeviate={(): void => guidanceDeviations.next()}
+            onReroute={(): void => guidanceReroutes.next()}
+            timeZone={data.zone.timeZone}
+            closings={data.closing.of('guidance').closings}
+            barClosable={data.closing.of('guidance bar')}
+            onBarHeight={data.sheetHeights.of('guidance')}
+            onFollow={(follow): void => guidanceFollows.next(follow)}
+            drifted={guidanceDrifts}
+            onRecentre={(): void => guidanceRecentres.next()}
+            voice={guidanceVoice}
+            onVoice={chooseVoice}
+          />
+        {/snippet}
+      </OnDemand>
     {:else if $directing}
-      {#await whenOnline(
-        () => import('#features/directions/abilities/find-route/ui/slots/directions-fields.slot.svelte')
-      ) then { default: DirectionsFields }}
-        <DirectionsFields
-          directions={routing}
-          editing={fieldEdits}
-          onEdit={(field): void => fieldEdits.next(field)}
-          onSwap={(): void => tripSwaps.next()}
-          onRemoveStop={(): void => stopRemovals.next()}
-          onClose={closeDirections}
-          focusings={directionsFocused}
-        >
-          {#snippet editor(field)}
-            <SearchPlaces
-              state={fieldSearch.states}
-              label={fieldLabels[field]()}
-              onWake={(): void => fieldWakes.next()}
-              onQuery={(query): void => fieldQueries.next(query)}
-              onChoose={chooseFound(field)}
-              onEnter={(text): void => fieldEntries.next(text)}
-              ready={browser}
-              onOpen={(open): void => fieldOpenings.next(open)}
-              closings={data.closing.of('directions field').closings}
-              focusings={fieldFocused}
-            >
-              {#snippet mark(list)}
-                <ListMark icon={list.icon} colour={list.colour} />
-              {/snippet}
-              {#snippet suggestions()}
-                <SuggestionButton
-                  name={m.directions_your_position()}
-                  details={m.directions_your_position_details()}
-                  onclick={chooseOwnPosition(field)}
-                >
-                  {#snippet icon()}
-                    <LocateIcon />
-                  {/snippet}
-                </SuggestionButton>
-                <ShortcutRow
-                  shortcuts={keptShortcuts}
-                  onEdit={editShortcuts}
-                  onOpen={chooseEnd(field)}
-                  onWindow={openShortcutWindow}
-                  vibrate={data.places.vibrate}
-                  menu={data.closing.of('shortcut menu')}
-                />
-              {/snippet}
-            </SearchPlaces>
-          {/snippet}
-        </DirectionsFields>
-      {/await}
+      <OnDemand load={loadDirectionsFields}>
+        {#snippet children({ default: DirectionsFields })}
+          <DirectionsFields
+            directions={routing}
+            editing={fieldEdits}
+            onEdit={(field): void => fieldEdits.next(field)}
+            onSwap={(): void => tripSwaps.next()}
+            onRemoveStop={(): void => stopRemovals.next()}
+            onClose={closeDirections}
+            focusings={directionsFocused}
+          >
+            {#snippet editor(field)}
+              <SearchPlaces
+                state={fieldSearch.states}
+                label={fieldLabels[field]()}
+                onWake={(): void => fieldWakes.next()}
+                onQuery={(query): void => fieldQueries.next(query)}
+                onChoose={chooseFound(field)}
+                onEnter={(text): void => fieldEntries.next(text)}
+                ready={browser}
+                onOpen={(open): void => fieldOpenings.next(open)}
+                closings={data.closing.of('directions field').closings}
+                focusings={fieldFocused}
+              >
+                {#snippet mark(list)}
+                  <ListMark icon={list.icon} colour={list.colour} />
+                {/snippet}
+                {#snippet suggestions()}
+                  <SuggestionButton
+                    name={m.directions_your_position()}
+                    details={m.directions_your_position_details()}
+                    onclick={chooseOwnPosition(field)}
+                  >
+                    {#snippet icon()}
+                      <LocateIcon />
+                    {/snippet}
+                  </SuggestionButton>
+                  <ShortcutRow
+                    shortcuts={keptShortcuts}
+                    onEdit={editShortcuts}
+                    onOpen={chooseEnd(field)}
+                    onWindow={openShortcutWindow}
+                    vibrate={data.places.vibrate}
+                    menu={data.closing.of('shortcut menu')}
+                  />
+                {/snippet}
+              </SearchPlaces>
+            {/snippet}
+          </DirectionsFields>
+        {/snippet}
+      </OnDemand>
     {:else}
       <SearchPlaces
         state={placeSearch.states}
@@ -2896,38 +2975,38 @@
         {contributionOpenings}
       >
         {#snippet contributions()}
-          {#await whenOnline(
-            () => import('#features/places/abilities/earn-points/ui/slots/contributions-line.slot.svelte')
-          ) then { default: ContributionsLine }}
-            <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
-          {/await}
+          <OnDemand load={loadContributionsLine}>
+            {#snippet children({ default: ContributionsLine })}
+              <ContributionsLine contributions={contributionsShown} onOpen={(): void => contributionOpenings.next()} />
+            {/snippet}
+          </OnDemand>
         {/snippet}
         {#snippet contributionsScreen(onBack: () => void)}
           {#if $reviewsWanted}
-            {#await whenOnline(
-              () => import('#features/places/abilities/earn-points/ui/slots/my-reviews.slot.svelte')
-            ) then { default: MyReviews }}
-              <MyReviews
-                reviews={reviewsShown}
-                onBack={(): void => reviewsAsked.next(false)}
-                onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
-              />
-            {/await}
+            <OnDemand load={loadMyReviews}>
+              {#snippet children({ default: MyReviews })}
+                <MyReviews
+                  reviews={reviewsShown}
+                  onBack={(): void => reviewsAsked.next(false)}
+                  onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
+                />
+              {/snippet}
+            </OnDemand>
           {:else}
-            {#await whenOnline(
-              () => import('#features/places/abilities/earn-points/ui/slots/my-contributions.slot.svelte')
-            ) then { default: MyContributions }}
-              <MyContributions
-                {onBack}
-                contributions={contributionsShown}
-                colour={shownColour}
-                onChoose={(colour: Colour): void => colourChoices.next(colour)}
-                toDo={toDoShown}
-                reviews={reviewsShown}
-                onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
-                onSeeReviews={(): void => reviewsAsked.next(true)}
-              />
-            {/await}
+            <OnDemand load={loadMyContributions}>
+              {#snippet children({ default: MyContributions })}
+                <MyContributions
+                  {onBack}
+                  contributions={contributionsShown}
+                  colour={shownColour}
+                  onChoose={(colour: Colour): void => colourChoices.next(colour)}
+                  toDo={toDoShown}
+                  reviews={reviewsShown}
+                  onOpenPlace={(id: string): void => data.places.open({ id, from: 'map' })}
+                  onSeeReviews={(): void => reviewsAsked.next(true)}
+                />
+              {/snippet}
+            </OnDemand>
           {/if}
         {/snippet}
         {#snippet shortcuts()}
@@ -2965,30 +3044,32 @@
   {/snippet}
   {#snippet placeSheet()}
     {#if $directing && !$guiding}
-      {#await directionsSheet() then { default: DirectionsSheet }}
-        <DirectionsSheet
-          directions={routing}
-          onMode={chooseMode}
-          onBike={chooseBike}
-          onKind={(kind): void => lineKindChoices.next(kind)}
-          onRoute={chooseRoute}
-          onDetail={(rank): void => proposalDetails.next(rank)}
-          onDeparture={(index): void => departureChoices.next(index)}
-          onStep={(step): void => stepFrames.next(step)}
-          onTime={(when): void => tripTimes.next(when)}
-          onStop={(): void => fieldEdits.next('via')}
-          onRetry={(mode): void => modeRetries.next(mode)}
-          onGo={startGuidance}
-          timeZone={data.zone.timeZone}
-          now={(): Date => new Date()}
-          timeClosable={data.closing.of('trip time window')}
-          detailClosable={data.closing.of('trip detail')}
-          onClose={closeDirections}
-          onSheetHeight={data.sheetHeights.of('directions')}
-          closings={data.closing.of('directions').closings}
-          focusings={directionsFocused}
-        />
-      {/await}
+      <OnDemand load={directionsSheet}>
+        {#snippet children({ default: DirectionsSheet })}
+          <DirectionsSheet
+            directions={routing}
+            onMode={chooseMode}
+            onBike={chooseBike}
+            onKind={(kind): void => lineKindChoices.next(kind)}
+            onRoute={chooseRoute}
+            onDetail={(rank): void => proposalDetails.next(rank)}
+            onDeparture={(index): void => departureChoices.next(index)}
+            onStep={(step): void => stepFrames.next(step)}
+            onTime={(when): void => tripTimes.next(when)}
+            onStop={(): void => fieldEdits.next('via')}
+            onRetry={(mode): void => modeRetries.next(mode)}
+            onGo={startGuidance}
+            timeZone={data.zone.timeZone}
+            now={(): Date => new Date()}
+            timeClosable={data.closing.of('trip time window')}
+            detailClosable={data.closing.of('trip detail')}
+            onClose={closeDirections}
+            onSheetHeight={data.sheetHeights.of('directions')}
+            closings={data.closing.of('directions').closings}
+            focusings={directionsFocused}
+          />
+        {/snippet}
+      </OnDemand>
     {/if}
     <PlaceSheetCard
       covered={$directing}
@@ -3007,140 +3088,128 @@
       {/snippet}
       {#snippet hours()}
         {#snippet editHours(known: boolean)}
-          {#await whenOnline(
-            () => import('#features/places/abilities/correct-place/ui/slots/hours-button.slot.svelte')
-          ) then { default: HoursButton }}
-            <HoursButton opens={CORRECTION_WINDOW} {known} />
-          {/await}
+          <OnDemand load={loadHoursButton} look="none">
+            {#snippet children({ default: HoursButton })}
+              <HoursButton opens={CORRECTION_WINDOW} {known} />
+            {/snippet}
+          </OnDemand>
         {/snippet}
         <OpeningHours hours={correctedHours} edit={isOutOfArea($correctedSheet) ? undefined : editHours} />
       {/snippet}
       {#snippet buttons()}
-        {#await whenOnline(
-          () => import('#features/places/abilities/show-reviews/ui/slots/reviews-link.slot.svelte')
-        ) then { default: ReviewsLink }}
-          <ReviewsLink reviews={placeReviews} />
-        {/await}
+        <OnDemand load={loadReviewsLink} look="none">
+          {#snippet children({ default: ReviewsLink })}
+            <ReviewsLink reviews={placeReviews} />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet correct()}
-        {#await whenOnline(
-          () => import('#features/places/abilities/correct-place/ui/slots/correct-button.slot.svelte')
-        ) then { default: CorrectButton }}
-          <CorrectButton opens={CORRECTION_WINDOW} />
-        {/await}
+        <OnDemand load={loadCorrectButton} look="none">
+          {#snippet children({ default: CorrectButton })}
+            <CorrectButton opens={CORRECTION_WINDOW} />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet footer()}
-        {#await whenOnline(
-          () => import('#features/places/abilities/correct-place/ui/slots/correct-footer.slot.svelte')
-        ) then { default: CorrectFooter }}
-          <CorrectFooter opens={CORRECTION_WINDOW} dateModified={FAKE_DATA_DATE} locale={getLocale()} />
-        {/await}
-        {#await whenOnline(
-          () => import('#features/places/abilities/correct-place/ui/slots/correction-window.slot.svelte')
-        ) then { default: CorrectionWindow }}
-          {#if correctedPlace !== undefined}
-            <CorrectionWindow
-              opens={CORRECTION_WINDOW}
-              place={correctedPlace}
-              account={openStreetMapAccount}
-              {correcting}
-              loadParser={loadHoursParser}
-              onAsk={(ask: CorrectionAsk): void => correctionAsks.next(ask)}
-              onSignIn={signInToOpenStreetMap}
-              onSignOut={signOutOfOpenStreetMap}
-              reports={REPORT_WINDOW}
-              onReport={(reason: Reason): void => reportReason.next(reason)}
-              closable={data.closing.of('correction window')}
-              hoursClosable={data.closing.of('hours editor')}
-              resumes={correctionResumes}
-              onResumed={(): void => correctionResumes.next(undefined)}
-            >
-              {#snippet gained()}
-                {#await whenOnline(
-                  () => import('#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte')
-                ) then { default: PointsGain }}
-                  <PointsGain gain={$correctionGain} closes={CORRECTION_WINDOW} onBadges={seeBadges} />
-                {/await}
-              {/snippet}
-            </CorrectionWindow>
-          {/if}
-        {/await}
-        {#await whenOnline(
-          () => import('#features/places/abilities/report-place/ui/slots/report-window.slot.svelte')
-        ) then { default: ReportWindow }}
-          {#if correctedPlace !== undefined}
-            <ReportWindow
-              opens={REPORT_WINDOW}
-              place={correctedPlace}
-              reason={$reportReason}
-              {reporting}
-              onSend={(ask: ReportAsk): void => reportAsks.next(ask)}
-              closable={data.closing.of('report window')}
-            >
-              {#snippet gained()}
-                {#await whenOnline(
-                  () => import('#features/places/abilities/earn-points/ui/slots/points-gain.slot.svelte')
-                ) then { default: PointsGain }}
-                  <PointsGain gain={$reportGain} closes={REPORT_WINDOW} onBadges={seeBadges} />
-                {/await}
-              {/snippet}
-            </ReportWindow>
-          {/if}
-        {/await}
+        <OnDemand load={loadCorrections}>
+          {#snippet children([{ default: CorrectFooter }, { default: CorrectionWindow }, { default: ReportWindow }])}
+            <CorrectFooter opens={CORRECTION_WINDOW} dateModified={FAKE_DATA_DATE} locale={getLocale()} />
+            {#if correctedPlace !== undefined}
+              <CorrectionWindow
+                opens={CORRECTION_WINDOW}
+                place={correctedPlace}
+                account={openStreetMapAccount}
+                {correcting}
+                loadParser={loadHoursParser}
+                onAsk={(ask: CorrectionAsk): void => correctionAsks.next(ask)}
+                onSignIn={signInToOpenStreetMap}
+                onSignOut={signOutOfOpenStreetMap}
+                reports={REPORT_WINDOW}
+                onReport={(reason: Reason): void => reportReason.next(reason)}
+                closable={data.closing.of('correction window')}
+                hoursClosable={data.closing.of('hours editor')}
+                resumes={correctionResumes}
+                onResumed={(): void => correctionResumes.next(undefined)}
+              >
+                {#snippet gained()}
+                  <OnDemand load={loadPointsGain} look="none">
+                    {#snippet children({ default: PointsGain })}
+                      <PointsGain gain={$correctionGain} closes={CORRECTION_WINDOW} onBadges={seeBadges} />
+                    {/snippet}
+                  </OnDemand>
+                {/snippet}
+              </CorrectionWindow>
+            {/if}
+            {#if correctedPlace !== undefined}
+              <ReportWindow
+                opens={REPORT_WINDOW}
+                place={correctedPlace}
+                reason={$reportReason}
+                {reporting}
+                onSend={(ask: ReportAsk): void => reportAsks.next(ask)}
+                closable={data.closing.of('report window')}
+              >
+                {#snippet gained()}
+                  <OnDemand load={loadPointsGain} look="none">
+                    {#snippet children({ default: PointsGain })}
+                      <PointsGain gain={$reportGain} closes={REPORT_WINDOW} onBadges={seeBadges} />
+                    {/snippet}
+                  </OnDemand>
+                {/snippet}
+              </ReportWindow>
+            {/if}
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet secondary()}
-        {#await whenOnline(
-          () => import('#features/places/abilities/report-place/ui/slots/report-reminder.slot.svelte')
-        ) then { default: ReportReminder }}
-          <ReportReminder reportedOn={$recalledReport} locale={getLocale()} />
-        {/await}
-        {#await whenOnline(
-          () => import('#features/places/abilities/show-reviews/ui/slots/nearby-review.slot.svelte')
-        ) then { default: NearbyReview }}
-          <NearbyReview reviews={placeReviews} opens={REVIEW_WINDOW} />
-        {/await}
+        <OnDemand load={loadReportReminder} look="none">
+          {#snippet children({ default: ReportReminder })}
+            <ReportReminder reportedOn={$recalledReport} locale={getLocale()} />
+          {/snippet}
+        </OnDemand>
+        <OnDemand load={loadNearbyReview} look="none">
+          {#snippet children({ default: NearbyReview })}
+            <NearbyReview reviews={placeReviews} opens={REVIEW_WINDOW} />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet reviews()}
-        {#await whenOnline(
-          () => import('#features/places/abilities/show-reviews/ui/slots/reviews.slot.svelte')
-        ) then { default: Reviews }}
-          <Reviews reviews={placeReviews} opens={REVIEW_WINDOW} today={$reviewDay ?? ''}>
-            {#snippet photos(paths: readonly string[])}
-              <PhotoStrip
-                photos={of(paths)}
-                name={openedPlaceOf($placeSheetState)?.name ?? ''}
-                source={photoSource}
-                closable={data.closing.of('photo viewer')}
-              />
-            {/snippet}
-          </Reviews>
-        {/await}
-        {#await whenOnline(
-          () => import('#features/places/abilities/review-place/ui/slots/review-window.slot.svelte')
-        ) then { default: ReviewWindow }}
-          <ReviewWindow
-            opens={REVIEW_WINDOW}
-            name={openedPlaceOf($placeSheetState)?.name ?? ''}
-            place={openedPlaceOf($placeSheetState)?.id}
-            yours={$placeReviews.status === 'rated' ? $placeReviews.yours : undefined}
-            {reviewing}
-            onAsk={(ask: Ask): void => reviewAsks.next(ask)}
-            closable={data.closing.of('review window')}
-            asks={ratingAsks}
-            onAsked={(): void => ratingAsks.next(undefined)}
-          />
-        {/await}
-        {#await whenOnline(
-          () => import('#features/places/abilities/earn-points/ui/slots/level-window.slot.svelte')
-        ) then { default: LevelWindow }}
-          <LevelWindow
-            opens={LEVEL_WINDOW}
-            levels={levelUps}
-            colour={shownColour}
-            onChoose={(colour: Colour): void => colourChoices.next(colour)}
-            closable={data.closing.of('level window')}
-          />
-        {/await}
+        <OnDemand load={loadReviewsSection}>
+          {#snippet children([{ default: Reviews }, { default: ReviewWindow }])}
+            <Reviews reviews={placeReviews} opens={REVIEW_WINDOW} today={$reviewDay ?? ''}>
+              {#snippet photos(paths: readonly string[])}
+                <PhotoStrip
+                  photos={of(paths)}
+                  name={openedPlaceOf($placeSheetState)?.name ?? ''}
+                  source={photoSource}
+                  closable={data.closing.of('photo viewer')}
+                />
+              {/snippet}
+            </Reviews>
+            <ReviewWindow
+              opens={REVIEW_WINDOW}
+              name={openedPlaceOf($placeSheetState)?.name ?? ''}
+              place={openedPlaceOf($placeSheetState)?.id}
+              yours={$placeReviews.status === 'rated' ? $placeReviews.yours : undefined}
+              {reviewing}
+              onAsk={(ask: Ask): void => reviewAsks.next(ask)}
+              closable={data.closing.of('review window')}
+              asks={ratingAsks}
+              onAsked={(): void => ratingAsks.next(undefined)}
+            />
+          {/snippet}
+        </OnDemand>
+        <OnDemand load={loadLevelWindow} look="none">
+          {#snippet children({ default: LevelWindow })}
+            <LevelWindow
+              opens={LEVEL_WINDOW}
+              levels={levelUps}
+              colour={shownColour}
+              onChoose={(colour: Colour): void => colourChoices.next(colour)}
+              closable={data.closing.of('level window')}
+            />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet freshness()}
         <PlaceFreshness glance={glanced} closable={data.closing.of('place window')} />
@@ -3159,15 +3228,15 @@
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
       {/snippet}
       {#snippet directions(place: SheetPlace)}
-        {#await whenOnline(
-          () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
-        ) then { default: DirectionsButton }}
-          <DirectionsButton
-            suggestion={shownSuggestionTo(place.coordinates)}
-            onOpen={openDirections(reviewable(place))}
-            focusings={directionsLeft}
-          />
-        {/await}
+        <OnDemand load={loadDirectionsButton} look="tile">
+          {#snippet children({ default: DirectionsButton })}
+            <DirectionsButton
+              suggestion={shownSuggestionTo(place.coordinates)}
+              onOpen={openDirections(reviewable(place))}
+              focusings={directionsLeft}
+            />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet saved(place: SavedPlace)}
         <SavePlace look="pill" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
@@ -3205,15 +3274,15 @@
       dateModified={FAKE_DATA_DATE}
     >
       {#snippet directions(destination: { readonly name: string; readonly coordinates: TripPoint })}
-        {#await whenOnline(
-          () => import('#features/directions/abilities/suggest-mode/ui/slots/directions-button.slot.svelte')
-        ) then { default: DirectionsButton }}
-          <DirectionsButton
-            suggestion={shownSuggestionTo(destination.coordinates)}
-            onOpen={openDirections(destination)}
-            focusings={directionsLeft}
-          />
-        {/await}
+        <OnDemand load={loadDirectionsButton} look="tile">
+          {#snippet children({ default: DirectionsButton })}
+            <DirectionsButton
+              suggestion={shownSuggestionTo(destination.coordinates)}
+              onOpen={openDirections(destination)}
+              focusings={directionsLeft}
+            />
+          {/snippet}
+        </OnDemand>
       {/snippet}
       {#snippet save(place: SavedPlace)}
         <SavePlace look="button" lists={placeLists} {place} opens={SAVE_WINDOW} shortcuts={shortcutsNamedFor} />
@@ -3329,11 +3398,11 @@
   {/snippet}
   {#snippet update()}
     {#if $updateOffered !== undefined}
-      {#await whenOnline(
-        () => import('#features/updates/abilities/update-app/ui/slots/update-banner.slot.svelte')
-      ) then { default: UpdateBanner }}
-        <UpdateBanner offered={updateOffered} onUpdate={askForUpdate} />
-      {/await}
+      <OnDemand load={loadUpdateBanner} look="none">
+        {#snippet children({ default: UpdateBanner })}
+          <UpdateBanner offered={updateOffered} onUpdate={askForUpdate} />
+        {/snippet}
+      </OnDemand>
     {/if}
   {/snippet}
   {#snippet welcome()}
@@ -3344,23 +3413,36 @@
       ready={browser}
       onInstall={$installable ? installFromWelcome : undefined}
     />
+    {#if $installExplained !== undefined}
+      <OnDemand load={loadInstallSteps}>
+        {#snippet children([{ default: InstallSteps }, { browserOf }])}
+          <InstallSteps
+            explained={installExplained}
+            system={browserOf(navigator, false).system}
+            {hasPlaces}
+            {copyLink}
+            closable={data.closing.of('install window')}
+          />
+        {/snippet}
+      </OnDemand>
+    {/if}
     {#if $installReminder}
-      {#await whenOnline(
-        () => import('#features/installation/abilities/remind-to-install/ui/slots/install-reminder.slot.svelte')
-      ) then { default: InstallReminder }}
-        <InstallReminder
-          icon={resolve('/icons/[file]', { file: 'icon-192.png' })}
-          onLater={(): void => installReminderAnswers.next()}
-          onInstall={installFromReminder}
-        />
-      {/await}
+      <OnDemand load={loadInstallReminder} look="none">
+        {#snippet children({ default: InstallReminder })}
+          <InstallReminder
+            icon={resolve('/icons/[file]', { file: 'icon-192.png' })}
+            onLater={(): void => installReminderAnswers.next()}
+            onInstall={installFromReminder}
+          />
+        {/snippet}
+      </OnDemand>
     {/if}
     {#if $howWasItShown.kind === 'asked'}
-      {#await whenOnline(
-        () => import('#features/places/abilities/ask-how-it-was/ui/slots/how-was-it.slot.svelte')
-      ) then { default: HowWasIt }}
-        <HowWasIt question={howWasItShown} onRate={rateHowItWas} onClose={(): void => howWasItAnswers.next()} />
-      {/await}
+      <OnDemand load={loadHowWasIt} look="none">
+        {#snippet children({ default: HowWasIt })}
+          <HowWasIt question={howWasItShown} onRate={rateHowItWas} onClose={(): void => howWasItAnswers.next()} />
+        {/snippet}
+      </OnDemand>
     {/if}
   {/snippet}
   {#snippet streetView()}
@@ -3374,11 +3456,11 @@
   {/snippet}
   {#snippet legend()}
     {#if $bikeLegendShown}
-      {#await whenOnline(
-        () => import('#features/map/abilities/show-bike-lanes/ui/slots/bike-legend.slot.svelte')
-      ) then { default: BikeLegend }}
-        <BikeLegend unfolded={layers.bikeLegend.kept()} onUnfold={layers.bikeLegend.keep} closable={bikeWindowClosable} />
-      {/await}
+      <OnDemand load={loadBikeLegend} look="none">
+        {#snippet children({ default: BikeLegend })}
+          <BikeLegend unfolded={layers.bikeLegend.kept()} onUnfold={layers.bikeLegend.keep} closable={bikeWindowClosable} />
+        {/snippet}
+      </OnDemand>
     {/if}
   {/snippet}
   {#snippet credits()}
@@ -3386,11 +3468,13 @@
   {/snippet}
   {#snippet compass()}
     {#if $compassNorth !== undefined}
-      {#await whenOnline(() => import('#libraries/design/compass-icon.svelte')) then { default: CompassIcon }}
-        <IconButton label={m.locate_me_north()} tone="neutral" onclick={pressCompass}>
-          <CompassIcon north={$compassNorth} />
-        </IconButton>
-      {/await}
+      <OnDemand load={loadCompassIcon} look="none">
+        {#snippet children({ default: CompassIcon })}
+          <IconButton label={m.locate_me_north()} tone="neutral" onclick={pressCompass}>
+            <CompassIcon north={$compassNorth} />
+          </IconButton>
+        {/snippet}
+      </OnDemand>
     {/if}
   {/snippet}
   {#snippet install()}
@@ -3399,20 +3483,6 @@
     {/if}
   {/snippet}
   {#snippet layersMenu()}
-    {#if $installExplained !== undefined}
-      {#await Promise.all([
-        whenOnline(() => import('#features/installation/abilities/install-app/ui/slots/install-steps.slot.svelte')),
-        whenOnline(() => import('#features/installation/abilities/install-app/implementation/browser/this-browser'))
-      ]) then [{ default: InstallSteps }, { browserOf }]}
-        <InstallSteps
-          explained={installExplained}
-          system={browserOf(navigator, false).system}
-          {hasPlaces}
-          {copyLink}
-          closable={data.closing.of('install window')}
-        />
-      {/await}
-    {/if}
     {#if !$guiding}
       <LayersMenu closable={data.closing.of('map menu')}>
         {#snippet basemap()}

@@ -27,8 +27,8 @@
   const ACTIONS: Readonly<Record<Rerouting, () => string>> = {
     asking: m.guidance_reroute,
     useless: m.directions_walk_route,
-    down: m.directions_retry,
-    none: m.directions_retry
+    down: m.load_retry,
+    none: m.load_retry
   };
 
   const NONE: Readonly<Record<Mode, () => string>> = {
