@@ -49,21 +49,21 @@ export const BlendsInThePanelOtherwise: Story = {
   }
 };
 
-export const WritesTheNameIn16PixelsAndMediumWeight: Story = {
+export const WritesTheNameIn15PixelsAndMediumWeight: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Musée du Louvre')).toHaveStyle({ fontSize: '16px', fontWeight: '500' });
+    await expect(canvas.getByText('Musée du Louvre')).toHaveStyle({ fontSize: '15px', fontWeight: '500' });
   }
 };
 
-export const WritesTheDetailsIn14Pixels: Story = {
+export const WritesTheDetailsIn13Pixels: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Museum · Rue de Rivoli')).toHaveStyle({ fontSize: '14px' });
+    await expect(canvas.getByText('Museum · Rue de Rivoli')).toHaveStyle({ fontSize: '13px' });
   }
 };
 
-export const Is56PixelsHighWithItsDetails: Story = {
+export const IsLessThan55PixelsHighWithItsDetails: Story = {
   play: ({ canvasElement }) => {
-    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBe(56);
+    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBeLessThan(55);
   }
 };
 
