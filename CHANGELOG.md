@@ -1,3 +1,9 @@
+# [1.117.0](https://github.com/untracked-maps/untracked/compare/v1.116.2...v1.117.0) (2026-12-28)
+
+### Features
+
+* transfer the categories the visitor added ([#758](https://github.com/untracked-maps/untracked/issues/758)) ([7448b74](https://github.com/untracked-maps/untracked/commit/7448b7495b0f92dc070200b5f4dfc723e5c9018e)), closes [#326](https://github.com/untracked-maps/untracked/issues/326)
+
 ## [1.116.2](https://github.com/untracked-maps/untracked/compare/v1.116.1...v1.116.2) (2026-12-28)
 
 ### Bug Fixes
