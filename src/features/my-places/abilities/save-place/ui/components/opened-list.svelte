@@ -7,6 +7,7 @@
   import { m } from '#i18n/messages';
   import { getLocale } from '#i18n/runtime';
   import BackLink from '#libraries/design/back-link.svelte';
+  import SwipeRow from '#libraries/design/swipe-row.svelte';
   import { distanceText } from '#libraries/distance-text/distance-text';
   import type { Coordinates, PlaceList, SavedPlace } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
@@ -95,13 +96,25 @@
       <ul>
         {#each opened.places as { place, metres } (place.id)}
           <li>
-            <button type="button" class="place" onclick={(): void => onOpenPlace(place)}>
-              <PlaceLine {list} {place} {typeOf}>
-                {#snippet end()}
-                  <span class="away">{distanceText(metres, getLocale())}</span>
-                {/snippet}
-              </PlaceLine>
-            </button>
+            {#snippet row()}
+              <button type="button" class="place" onclick={(): void => onOpenPlace(place)}>
+                <PlaceLine {list} {place} {typeOf}>
+                  {#snippet end()}
+                    <span class="away">{distanceText(metres, getLocale())}</span>
+                  {/snippet}
+                </PlaceLine>
+              </button>
+            {/snippet}
+            {#if onAdd === undefined}
+              <SwipeRow
+                label={m.my_places_take_out({ place: place.name })}
+                onUse={(): void => onEdit({ kind: 'takenOut', list: list.id, place })}
+              >
+                {@render row()}
+              </SwipeRow>
+            {:else}
+              {@render row()}
+            {/if}
           </li>
         {/each}
       </ul>

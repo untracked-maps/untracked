@@ -267,12 +267,16 @@
     }
 
     .scroller {
+      --sheet-row-pan: pan-x;
+
       block-size: 100%;
       overflow: hidden;
       touch-action: none;
     }
 
     .scrolls {
+      --sheet-row-pan: pan-x pan-y;
+
       overflow-y: auto;
       overscroll-behavior: contain;
       touch-action: pan-y;
