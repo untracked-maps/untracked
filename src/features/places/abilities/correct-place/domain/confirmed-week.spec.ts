@@ -47,6 +47,10 @@ describe('a confirmed week', () => {
     expect(confirmed(EMPTY_WEEK, ['9h-18h sauf dimanche'], 'FR')).toStrictEqual({ status: 'refused', why: 'closed week' });
   });
 
+  it('keeps the hours of a place never open beside none', () => {
+    expect(confirmed(EMPTY_WEEK, [undefined, 'off'], 'FR')).toStrictEqual({ status: 'checked', value: 'off' });
+  });
+
   it('is refused when empty without opening hours', () => {
     expect(confirmed(EMPTY_WEEK, [undefined], 'FR')).toStrictEqual({ status: 'refused', why: 'closed week' });
   });
