@@ -1,3 +1,9 @@
+## [1.116.1](https://github.com/untracked-maps/untracked/compare/v1.116.0...v1.116.1) (2026-12-28)
+
+### Bug Fixes
+
+* hold the search field in place when the list is swiped ([#751](https://github.com/untracked-maps/untracked/issues/751)) ([7e68be3](https://github.com/untracked-maps/untracked/commit/7e68be31722c05b7fe67863be1d4824fdd095ef9)), closes [#746](https://github.com/untracked-maps/untracked/issues/746) [#748](https://github.com/untracked-maps/untracked/issues/748) [#754](https://github.com/untracked-maps/untracked/issues/754)
+
 # [1.116.0](https://github.com/untracked-maps/untracked/compare/v1.115.0...v1.116.0) (2026-12-28)
 
 ### Features
