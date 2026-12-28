@@ -1,3 +1,9 @@
+## [1.118.1](https://github.com/untracked-maps/untracked/compare/v1.118.0...v1.118.1) (2026-12-28)
+
+### Bug Fixes
+
+* update the dependencies and Playwright ([#769](https://github.com/untracked-maps/untracked/issues/769)) ([1e76e26](https://github.com/untracked-maps/untracked/commit/1e76e26bf9ce3bda0c05b94cda9a408b282b93ce)), closes [#765](https://github.com/untracked-maps/untracked/issues/765) [#767](https://github.com/untracked-maps/untracked/issues/767)
+
 # [1.118.0](https://github.com/untracked-maps/untracked/compare/v1.117.0...v1.118.0) (2026-12-28)
 
 ### Features
