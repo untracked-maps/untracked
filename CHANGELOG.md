@@ -1,3 +1,9 @@
+## [1.116.2](https://github.com/untracked-maps/untracked/compare/v1.116.1...v1.116.2) (2026-12-28)
+
+### Bug Fixes
+
+* make the names in the search as large as its headings ([#752](https://github.com/untracked-maps/untracked/issues/752)) ([c7a8a4c](https://github.com/untracked-maps/untracked/commit/c7a8a4c6053e6e95889379243f4620ec53577dc8)), closes [#747](https://github.com/untracked-maps/untracked/issues/747)
+
 ## [1.116.1](https://github.com/untracked-maps/untracked/compare/v1.116.0...v1.116.1) (2026-12-28)
 
 ### Bug Fixes
