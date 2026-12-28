@@ -63,6 +63,12 @@
     list-style: none;
   }
 
+  li :global(.details) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   button {
     padding: 0;
     cursor: pointer;
