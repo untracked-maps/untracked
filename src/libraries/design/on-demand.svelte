@@ -37,7 +37,7 @@
 {:else if otherwise !== undefined}
   {@render otherwise()}
 {:else if $shown.kind === 'missed' && look === 'tile'}
-  <button type="button" class="sheet-action" aria-label="{m.load_missed()} {m.load_retry()}" onclick={retry}>
+  <button type="button" class="sheet-action" aria-label={`${m.load_missed()} ${m.load_retry()}`} onclick={retry}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 3.5v4h-4" />
     </svg>
