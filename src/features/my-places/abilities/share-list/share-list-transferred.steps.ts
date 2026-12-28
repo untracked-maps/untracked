@@ -121,3 +121,11 @@ Then('there is no link to transfer', function thereIsNoLink(this: TransferWorld)
 Then('they are told the transfer link is incomplete', function theyAreToldTransferIncomplete(this: TransferWorld) {
   assert.deepEqual(this.received, { kind: 'incomplete', link: 'transfer' });
 });
+
+Then('every place they receive bears the note {string}', function everyPlaceNoted(this: TransferWorld, note: string) {
+  const places = transferOf(this).lists.flatMap((list) => list.places);
+  assert.deepEqual(
+    places.map((place) => place.note),
+    places.map(() => note)
+  );
+});

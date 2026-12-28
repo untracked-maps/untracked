@@ -67,6 +67,13 @@ describe('receiving a list', () => {
     ).toStrictEqual<Received>({ kind: 'received', list: { ...MUSEUMS, places: [LOUVRE] } });
   });
 
+  it('leaves behind the note a link would bring', async () => {
+    expect(await receivedFrom(() => of({ ...MUSEUMS, places: [{ ...RODIN, note: 'Le jardin' }] }))).toStrictEqual({
+      kind: 'received',
+      list: { ...MUSEUMS, places: [RODIN] }
+    });
+  });
+
   it('does not load the places of the app when every place is whole', async () => {
     expect(
       await receivedFrom(

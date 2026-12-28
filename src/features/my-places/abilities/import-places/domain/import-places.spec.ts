@@ -109,6 +109,13 @@ describe('the places of an export', () => {
     });
   });
 
+  it('keeps the note of a place at its position', async () => {
+    const places: readonly GooglePlace[] = [{ ...BAUX, note: 'Au coucher.' }];
+    expect(await listed({ takeout: { lists: [{ name: 'Provence', places }] } })).toMatchObject({
+      transfer: { lists: [{ places: [{ ...BAUX_SAVED, note: 'Au coucher.' }] }] }
+    });
+  });
+
   it('tells no place not found when every place is found', async () => {
     expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [BAUX] }] } })).toMatchObject({ notFound: [] });
   });
@@ -122,14 +129,6 @@ describe('the places of an export', () => {
 });
 
 describe('what an import tells', () => {
-  it('tells no note when no place has one', async () => {
-    expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [BAUX] }] } })).toMatchObject({ noted: false });
-  });
-
-  it('tells a note of a starred place', async () => {
-    expect(await listed({ takeout: { starred: [{ ...BAUX, noted: true }] } })).toMatchObject({ noted: true });
-  });
-
   it('does not tell the lists missing when the export holds some', async () => {
     expect(await listed({ takeout: { lists: [{ name: 'Provence', places: [] }] } })).toMatchObject({ listsMissing: false });
   });
@@ -166,7 +165,6 @@ describe('the home and the work of an export', () => {
       kind: 'imported',
       transfer: { lists: [], shortcuts: { own: [] } },
       notFound: ['Chez moi'],
-      noted: false,
       listsMissing: true
     });
   });

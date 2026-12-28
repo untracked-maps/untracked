@@ -49,6 +49,19 @@ Given('their list {string} holds {string}', function theListHolds(this: ShareWor
   this.kept = [...(this.kept ?? []), { ...this.list, id: `list-${this.kept?.length ?? 0}` }];
 });
 
+Given(
+  'their list {string} holds {string}, each noted {string}',
+  function theListHoldsNoted(this: ShareWorld, name: string, names: string, note: string) {
+    this.list = {
+      name,
+      icon: 'star',
+      colour: '#E0862F',
+      places: placesIn(names).map((place) => Object.assign(place, { note }))
+    };
+    this.kept = [{ ...this.list, id: 'list-0' }];
+  }
+);
+
 Given('their list {string} holds no place', function theListHoldsNoPlace(this: ShareWorld, name: string) {
   this.list = { name, icon: 'star', colour: '#E0862F', places: [] };
 });

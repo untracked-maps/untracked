@@ -3,7 +3,6 @@ import { getLocale } from '#i18n/runtime';
 
 type ImportTold = {
   readonly notFound: readonly string[];
-  readonly noted: boolean;
   readonly listsMissing: boolean;
 };
 
@@ -35,9 +34,8 @@ const notFoundText = (names: readonly string[]): readonly string[] => {
   ];
 };
 
-const importTold = ({ notFound, noted, listsMissing }: ImportTold): readonly string[] => [
+const importTold = ({ notFound, listsMissing }: ImportTold): readonly string[] => [
   ...notFoundText(notFound),
-  ...(noted ? [m.my_places_import_notes()] : []),
   ...(listsMissing ? [m.my_places_import_no_lists()] : [])
 ];
 

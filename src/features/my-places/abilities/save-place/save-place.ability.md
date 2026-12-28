@@ -247,6 +247,50 @@
 - And the visitor undoes the last change
 - Then the list "Favoris" holds no place
 
+## Rule: A place saved carries one note, the same in every list
+
+### Scenario: The visitor writes a note on a place saved
+
+- Given "Grand Palais" saved in "Favoris, Restos" on this device
+- When the visitor writes the note "Fermé le mardi" on "Grand Palais"
+- Then "Grand Palais" bears the note "Fermé le mardi" in "Favoris"
+- And "Grand Palais" bears the note "Fermé le mardi" in "Restos"
+
+### Scenario: The visitor erases a note
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- And the visitor writes the note "Fermé le mardi" on "Grand Palais"
+- When the visitor writes the note " " on "Grand Palais"
+- Then "Grand Palais" bears no note in "Favoris"
+
+### Scenario: A place saved in one more list keeps its note
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- And the visitor writes the note "Fermé le mardi" on "Grand Palais"
+- When the visitor makes the list "Expos" for "Grand Palais"
+- Then "Grand Palais" bears the note "Fermé le mardi" in "Expos"
+
+### Scenario: The note is still there later
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- And the visitor writes the note "Fermé le mardi" on "Grand Palais"
+- When the visitor comes back to their places later
+- Then "Grand Palais" bears the note "Fermé le mardi" in "Favoris"
+
+### Scenario: A note received does not replace the visitor's
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- And the visitor writes the note "Fermé le mardi" on "Grand Palais"
+- When the visitor adds a transfer of "Grand Palais" noted "Billets en ligne" in "Expos"
+- Then "Grand Palais" bears the note "Fermé le mardi" in "Favoris"
+- And "Grand Palais" bears the note "Fermé le mardi" in "Expos"
+
+### Scenario: A note received completes a place without one
+
+- Given "Grand Palais" saved in "Favoris" on this device
+- When the visitor adds a transfer of "Grand Palais" noted "Billets en ligne" in "Favoris"
+- Then "Grand Palais" bears the note "Billets en ligne" in "Favoris"
+
 ## Rule: The lists are kept on this device
 
 ### Scenario: The visitor comes back

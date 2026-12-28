@@ -1,3 +1,4 @@
+import { notesKeptFrom, placesOf } from '../../../domain/notes';
 import { FAVOURITES, isNamed, type PlaceList, type PlaceLists, type SavedPlace, savedOf } from '../../../domain/place-lists';
 import { heldIn, samePlacesOnce } from '../../../domain/same-places';
 import type { TransferredList } from '../../../domain/transfer';
@@ -40,8 +41,6 @@ const joined =
     return missing.length === 0 ? lists : changedList(lists, filled(lists, target, missing, today));
   };
 
-const placesOf = (lists: readonly Pick<PlaceList, 'places'>[]): readonly SavedPlace[] => lists.flatMap(({ places }) => places);
-
 const newPlacesIn = (lists: PlaceLists, sent: readonly TransferredList[]): number => {
   const isHeld = heldIn(placesOf(lists));
   return samePlacesOnce(placesOf(sent).filter((place) => !isHeld(place))).length;
@@ -53,7 +52,7 @@ const transferred = (
   shortcuts: boolean,
   transferring: Transferring
 ): Transferred => {
-  const after = sent.reduce(joined(transferring), lists);
+  const after = notesKeptFrom([...placesOf(lists), ...placesOf(sent)])(sent.reduce(joined(transferring), lists));
   return {
     lists: after,
     told: { kind: 'transferred', places: newPlacesIn(lists, sent), updated: shortcuts || after !== lists }

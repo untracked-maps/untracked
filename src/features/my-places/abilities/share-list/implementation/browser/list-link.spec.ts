@@ -76,6 +76,17 @@ describe('reading the link of a list', () => {
     expect((await read(fragmentOf(await written({ ...MUSEUMS, places: [place] }))))?.places).toStrictEqual([place]);
   });
 
+  it('reads back the notes, of a place whole or not', async () => {
+    const noted: ListLink = {
+      ...MUSEUMS,
+      places: [
+        { id: 'paris-0001', note: 'Le soir' },
+        { ...RODIN, note: 'Le jardin' }
+      ]
+    };
+    expect(await read(fragmentOf(await written(noted)))).toStrictEqual(noted);
+  });
+
   it('reads back an empty list', async () => {
     expect(await read(fragmentOf(await written({ ...MUSEUMS, places: [] })))).toStrictEqual({ ...MUSEUMS, places: [] });
   });

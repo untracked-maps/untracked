@@ -17,6 +17,7 @@ type SavedPlace = {
   readonly coordinates: Coordinates;
   readonly kind?: string;
   readonly address?: PostalAddress;
+  readonly note?: string;
 };
 
 const LIST_ICONS = ['heart', 'flag', 'star', 'utensils', 'cup', 'bed', 'tree', 'bag', 'ticket', 'book'] as const;
@@ -96,12 +97,13 @@ const addressOf = ({ houseNumber, street, postalCode, addressLocality, addressCo
   addressCountry
 });
 
-const savedOf = ({ id, name, coordinates: { longitude, latitude }, kind, address }: SavedPlace): SavedPlace => ({
+const savedOf = ({ id, name, coordinates: { longitude, latitude }, kind, address, note }: SavedPlace): SavedPlace => ({
   id,
   name,
   coordinates: { longitude, latitude },
   ...(kind === undefined ? {} : { kind }),
-  ...(address === undefined ? {} : { address: addressOf(address) })
+  ...(address === undefined ? {} : { address: addressOf(address) }),
+  ...(note === undefined ? {} : { note })
 });
 
 const isNamed =

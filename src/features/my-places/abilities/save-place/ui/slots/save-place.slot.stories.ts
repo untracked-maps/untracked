@@ -146,3 +146,20 @@ export const NamesTheListsUntilTheShortcutsAreRead: Story = {
     await expect(await canvas.findByRole('button', { name: 'In Favourites' })).toBeVisible();
   }
 };
+
+const NOTED: PlaceList = { ...FAVOURITES, places: [{ ...PALAIS, note: 'Fermé le mardi' }] };
+
+export const TellsTheNoteOfThePlace: Story = {
+  args: { look: 'pill', lists: of([NOTED]) },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText('Your note: Fermé le mardi')).toBeVisible();
+  }
+};
+
+export const TellsNoNoteWithoutOne: Story = {
+  args: { look: 'pill', lists: of([SAVED]) },
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByRole('button');
+    expect(canvasElement.querySelector('p')).toBeNull();
+  }
+};

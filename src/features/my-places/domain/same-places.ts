@@ -18,6 +18,11 @@ const firstRankIn = (places: readonly SavedPlace[]): ((place: SavedPlace) => num
   };
 };
 
+const sameIn = (places: readonly SavedPlace[]): ((place: SavedPlace) => SavedPlace | undefined) => {
+  const firstRank = firstRankIn(places);
+  return (place) => places[firstRank(place)];
+};
+
 const heldIn = (places: readonly SavedPlace[]): ((place: SavedPlace) => boolean) => {
   const firstRank = firstRankIn(places);
   return (place) => Number.isFinite(firstRank(place));
@@ -28,4 +33,4 @@ const samePlacesOnce = <Place extends SavedPlace>(places: readonly Place[]): rea
   return places.filter((place, rank) => firstRank(place) === rank);
 };
 
-export { heldIn, samePlacesOnce };
+export { heldIn, sameIn, samePlacesOnce };

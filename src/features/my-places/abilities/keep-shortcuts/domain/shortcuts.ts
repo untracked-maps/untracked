@@ -1,3 +1,4 @@
+import { withoutNote } from '../../../domain/notes';
 import { isSamePlace, type SavedPlace, savedOf } from '../../../domain/place-lists';
 import type { OwnShortcut, ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 
@@ -39,12 +40,12 @@ const isFull = ({ own }: Shortcuts): boolean => own.length >= MOST_OWN_SHORTCUTS
 
 const withFixed = (shortcuts: Shortcuts, fixed: FixedShortcut, place: SavedPlace | undefined): Shortcuts => {
   const { [fixed]: _, ...others } = shortcuts;
-  return place === undefined ? others : { ...others, [fixed]: savedOf(place) };
+  return place === undefined ? others : { ...others, [fixed]: withoutNote(savedOf(place)) };
 };
 
 const withOwn = (shortcuts: Shortcuts, name: string, icon: ShortcutIcon, place: SavedPlace): Shortcuts => ({
   ...shortcuts,
-  own: [...shortcuts.own, { id: nextId(shortcuts.own), name, icon, place: savedOf(place) }]
+  own: [...shortcuts.own, { id: nextId(shortcuts.own), name, icon, place: withoutNote(savedOf(place)) }]
 });
 
 const changedOwn = (shortcuts: Shortcuts, id: string, change: (shortcut: OwnShortcut) => OwnShortcut): Shortcuts => ({

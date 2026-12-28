@@ -1,3 +1,4 @@
+import { withoutNote } from '../../../domain/notes';
 import { isSamePlace, type SavedPlace } from '../../../domain/place-lists';
 import type { ShortcutIcon, Shortcuts } from '../../../domain/shortcuts';
 import {
@@ -55,7 +56,7 @@ const fixedSet = (step: Step, fixed: FixedShortcut, place: SavedPlace): Step => 
 };
 
 const ownMoved = (step: Step, id: string, name: string, place: SavedPlace): Step => {
-  const shortcuts = changedOwn(step.shortcuts, id, (shortcut) => ({ ...shortcut, place }));
+  const shortcuts = changedOwn(step.shortcuts, id, (shortcut) => ({ ...shortcut, place: withoutNote(place) }));
   return undoable(step, shortcuts, { kind: 'set', shortcut: { name }, place: place.name, undoable: true });
 };
 

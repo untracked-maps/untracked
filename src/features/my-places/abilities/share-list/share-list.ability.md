@@ -58,6 +58,24 @@
 - Then its link sends "Musée Rodin" whole
 - And someone who opens its link receives the list "Musées" with "Louvre, Musée Rodin"
 
+## Rule: The notes stay with the visitor
+
+### Scenario: A list shared leaves the notes out
+
+- Given the app knows "Louvre"
+- And their list "Musées" holds "Louvre, Musée Rodin", each noted "Fermé le lundi"
+- When the visitor shares the list "Musées"
+- And someone opens its link
+- Then they receive the list "Musées" with "Louvre, Musée Rodin"
+
+### Scenario: A transfer carries the notes
+
+- Given the app knows "Louvre"
+- And their list "Musées" holds "Louvre, Musée Rodin", each noted "Fermé le lundi"
+- When the visitor transfers their places
+- And they open its link on another device
+- Then every place they receive bears the note "Fermé le lundi"
+
 ## Rule: A link is refused whole when any part is missing
 
 ### Scenario: A link cut on the way is refused

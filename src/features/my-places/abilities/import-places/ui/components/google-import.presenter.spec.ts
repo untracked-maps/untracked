@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { importedFromText, importTold, starredName } from './google-import.presenter';
 
-const NOTHING_TOLD = { notFound: [], noted: false, listsMissing: false };
+const NOTHING_TOLD = { notFound: [], listsMissing: false };
 
 describe('what an import tells', () => {
   it('tells nothing when every place was found and kept', () => {
@@ -32,9 +32,8 @@ describe('what an import tells', () => {
     ]);
   });
 
-  it('tells the notes are not kept, then the lists missing', () => {
-    expect(importTold({ notFound: [], noted: true, listsMissing: true })).toStrictEqual([
-      'Your Google notes are not kept.',
+  it('tells the lists missing', () => {
+    expect(importTold({ notFound: [], listsMissing: true })).toStrictEqual([
       'Your lists are not in this file: export again and tick “Saved” too.'
     ]);
   });

@@ -792,7 +792,7 @@ const LONG_TRANSFER_LINK = `https://example.org/#transfer=${'a'.repeat(1500)}`;
 
 const linkOf = (link: string | undefined) => (): Observable<string | undefined> => of(link);
 
-const TOO_LONG = /^Too many places for a QR code/u;
+const TOO_LONG = /^Too much for a QR code/u;
 
 const WARNING = /^This link holds all your places/u;
 
@@ -998,7 +998,7 @@ const FILE_FIELD = 'input[type=file]';
 
 const BACK_UP = /^Back up/u;
 
-const HOLDS = /^A file with your lists, Home, Work and your shortcuts/u;
+const HOLDS = /^A file with your lists, your notes, Home, Work and your shortcuts/u;
 
 const NOBODY_READS = /^Without this password, nobody can read the file/u;
 
@@ -1658,5 +1658,20 @@ export const KeepsTheWayOutWhenNothingCanBeImported: Story = {
   args: { importOpenings: of(undefined) },
   play: async () => {
     await expect(await screen.findByRole('region', { name: IMPORT_WINDOW })).toBeVisible();
+  }
+};
+
+const NOTED_PLACE: SavedPlace = {
+  id: 'c',
+  name: 'Chez C',
+  coordinates: { longitude: 2.35, latitude: 48.86 },
+  note: 'Réserver la terrasse'
+};
+
+export const ShowsTheNoteOfPlace: Story = {
+  args: { lists: of([{ list: { ...SUNDAY, places: [NOTED_PLACE] } }]) },
+  play: async () => {
+    await openSunday();
+    await expect(await screen.findByText('Réserver la terrasse')).toBeVisible();
   }
 };
