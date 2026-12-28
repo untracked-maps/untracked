@@ -10,7 +10,8 @@ const OUTDATED: Notice = {
   text: 'Saved in Favourites',
   action: { label: 'Undo', run: (): void => undefined, outdated: timer(2000) }
 };
-const TOLD: Readonly<Record<string, Notice>> = { c: COPIED, s: SAVED, u: CLEARED, o: OUTDATED };
+const LOADING: Notice = { text: 'Loading the route', until: timer(8000) };
+const TOLD: Readonly<Record<string, Notice>> = { l: LOADING, c: COPIED, s: SAVED, u: CLEARED, o: OUTDATED };
 const NOTICES: Readonly<Record<string, Notice | undefined>> = { ...TOLD, n: undefined };
 
 type Marbles = {
@@ -44,6 +45,10 @@ describe('a notice', () => {
 
   it('goes away once its action is outdated', () => {
     expectShown({ told: '-o' }, 'no 1999ms n');
+  });
+
+  it('shows until what it tells ends, however long that is', () => {
+    expectShown({ told: '-l' }, 'nl 7999ms n');
   });
 
   it('is replaced by the next one, whose time starts over', () => {

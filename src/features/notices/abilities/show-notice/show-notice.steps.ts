@@ -13,6 +13,7 @@ type NoticeWorld = World & {
   now?: number;
   steps?: readonly Step[];
   outdated?: Subject<void>;
+  waited?: Subject<void>;
 };
 
 const SECOND = 1000;
@@ -55,6 +56,16 @@ Given(
     tells(this, { text, action: { label, run: (): void => undefined, outdated } });
   }
 );
+
+Given('the app tells {string}, until the wait ends', function theAppTellsOfWait(this: NoticeWorld, text: string) {
+  const until = new Subject<void>();
+  this.waited = until;
+  tells(this, { text, until });
+});
+
+When('the wait ends', function theWaitEnds(this: NoticeWorld) {
+  happened(this, () => this.waited?.next());
+});
 
 When('{int} seconds pass', function secondsPass(this: NoticeWorld, seconds: number) {
   this.now = (this.now ?? 0) + seconds * SECOND;

@@ -53,6 +53,23 @@
 - When the network is back for the route
 - Then the route to "Boulangerie Lune" opens
 
+## Rule: The visitor is told that the route is coming when it takes long to open
+
+> The first route of a visit loads its screen, which takes seconds on a slow
+> network. A wait too short to be noticed tells nothing.
+
+### Scenario: The network is slow
+
+- Given the visitor has asked for directions to "Boulangerie Lune"
+- When the route has not opened after 2 seconds
+- Then the visitor is told that the route is loading
+
+### Scenario: The network is fast
+
+- Given the visitor has asked for directions to "Boulangerie Lune"
+- When the route opens after 200 milliseconds
+- Then the visitor is not told that the route is loading
+
 ## Rule: Without the position of the visitor, the visitor chooses where to start
 
 ### Scenario: The visitor refuses to share their position

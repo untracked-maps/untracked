@@ -9,6 +9,7 @@ type NoticeAction = {
 type Notice = {
   readonly text: string;
   readonly action?: NoticeAction;
+  readonly until?: Observable<unknown>;
 };
 
 type ShowNoticeInputs = {
@@ -20,12 +21,14 @@ const READING_TIME = 3500;
 
 const ACTING_TIME = 6000;
 
+const readIn = ({ action }: Notice): Observable<unknown> => timer(action === undefined ? READING_TIME : ACTING_TIME);
+
 const showNotice = ({ told, acted }: ShowNoticeInputs): Observable<Notice | undefined> =>
   told.pipe(
     switchMap((notice) =>
       merge(
         of(notice),
-        merge(timer(notice.action === undefined ? READING_TIME : ACTING_TIME), acted, notice.action?.outdated ?? NEVER).pipe(
+        merge(notice.until ?? readIn(notice), acted, notice.action?.outdated ?? NEVER).pipe(
           take(1),
           map(() => undefined)
         )
