@@ -1409,7 +1409,7 @@
   "shortcuts_icon_travel": "Voyage",
   "shortcuts_label": "{name} : itinéraire vers {place}",
   "shortcuts_menu": "Raccourci « {name} »",
-  "shortcuts_menu_help": "Appui long pour modifier, ou touche Menu ou Maj + F10 au clavier",
+  "shortcuts_menu_help": "Appui long pour modifier ; au clavier, touche Menu ou Maj + F10",
   "shortcuts_name": "Nom",
   "shortcuts_name_and_icon": "Nom et icône",
   "shortcuts_name_example": "Foot, Salle, Chez maman…",

@@ -116,7 +116,7 @@ export const NamesOneDefinedShortcutWithItsPlace: Story = {
 export const TellsHowToOpenTheMenu: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('button', HOME)).toHaveAccessibleDescription(
-      'Long press to edit, or the Menu key or Shift + F10 on a keyboard'
+      'Long press to edit; on a keyboard, Menu key or Shift + F10'
     );
   }
 };

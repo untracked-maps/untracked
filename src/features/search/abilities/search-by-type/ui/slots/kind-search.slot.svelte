@@ -151,14 +151,14 @@
   {/if}
 {/snippet}
 
-{#snippet titled(title: string, dish: string | undefined)}
+{#snippet titled(title: string, dish: string | undefined, category: ListKey)}
   {#if dish === undefined}
     {title}
   {:else}
     {#await whenOnline(() => import('../components/named-title.presenter'))}
       {title}
     {:then { servedOf }}
-      {servedOf(title, dish)}
+      {servedOf(title, dish, category)}
     {/await}
   {/if}
 {/snippet}
@@ -200,7 +200,7 @@
     >
       <section class="places" aria-labelledby="{uid}-title" {@attach closedWhenAsked(closings, closeFrom(shownCategory))}>
         <div class="sheet-heading">
-          <h2 id="{uid}-title">{@render titled(titleOf($search, $choice), dishOf($search))}</h2>
+          <h2 id="{uid}-title">{@render titled(titleOf($search, $choice), dishOf($search), shownCategory)}</h2>
           <CloseButton label={m.search_by_type_close()} onclick={close(shownCategory)} />
         </div>
         {#if shownCategory !== 'named' && addableIn($choice, shownCategory)}
