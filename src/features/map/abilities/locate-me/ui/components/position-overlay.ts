@@ -1,5 +1,5 @@
 import { type CameraOptions, type Map as MapLibreMap, Marker } from 'maplibre-gl';
-import { defer, filter, finalize, merge, type Observable, scan, tap } from 'rxjs';
+import { defer, EMPTY, filter, finalize, fromEvent, merge, type Observable, scan, switchMap, take, takeUntil, tap } from 'rxjs';
 import { m } from '#i18n/messages';
 import type { Followed } from '../../domain/follow-visitor';
 import { isFollowed, type LocateMeStatus } from '../../domain/locate-me';
@@ -22,16 +22,28 @@ const cameraOf = ({ center, zoom, bearing }: FollowedView): CameraOptions => ({
   ...(bearing === undefined ? {} : { bearing })
 });
 
-const moved = (map: MapLibreMap, { move, turn, view }: Followed, before: Followed | undefined): void => {
+const launched = (map: MapLibreMap, { move, view }: Followed): void => {
   const camera = cameraOf(view);
   if (move === 'flight') {
     map.flyTo(camera, TAKING_OVER);
   } else if (move === 'jump') {
     map.jumpTo(camera);
-  } else if (!isLeftToFinish(map, turn, before?.turn)) {
+  } else {
     map.easeTo(camera);
   }
 };
+
+const moved = (map: MapLibreMap, now: Followed): Observable<unknown> =>
+  defer(() => {
+    launched(map, now);
+    return map.isMoving()
+      ? fromEvent(map, 'resize').pipe(
+          takeUntil(fromEvent(map, 'moveend')),
+          take(1),
+          switchMap(() => moved(map, now))
+        )
+      : EMPTY;
+  });
 
 const span = (className: string): HTMLElement => {
   const element = document.createElement('span');
@@ -60,10 +72,9 @@ const positionOverlay =
         status$.pipe(
           filter(isFollowed),
           scan<Followed, Shown, undefined>((shown, now) => ({ now, before: shown?.now }), undefined),
-          tap(({ now, before }) => {
-            marker.setLngLat([now.view.center.longitude, now.view.center.latitude]).addTo(map);
-            moved(map, now, before);
-          })
+          tap(({ now }) => marker.setLngLat([now.view.center.longitude, now.view.center.latitude]).addTo(map)),
+          filter(({ now, before }) => now.move !== 'glide' || !isLeftToFinish(map, now.turn, before?.turn)),
+          switchMap(({ now }) => moved(map, now))
         ),
         heading$.pipe(
           tap((heading) => {
