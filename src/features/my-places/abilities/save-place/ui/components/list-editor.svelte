@@ -1,14 +1,14 @@
 <script lang="ts">
   import BackLink from '#libraries/design/back-link.svelte';
-  import DialogButton from '#libraries/design/dialog-button.svelte';
   import LineIcon from '#libraries/design/line-icon.svelte';
   import '#libraries/design/tokens.css';
   import { m } from '#i18n/messages';
   import { FAVOURITES, type PlaceList } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
+  import ListDeletion from './list-deletion.svelte';
   import ListDot from './list-dot.svelte';
-  import { colourChoices, deletionText, iconChoices, renameRefusal } from './list-editor.presenter';
+  import { colourChoices, iconChoices, renameRefusal } from './list-editor.presenter';
   import { favouritesName, listName } from './list-names.presenter';
   import NewListForm from './new-list-form.svelte';
   import PlaceLine from './place-line.svelte';
@@ -37,8 +37,6 @@
 
   const restyled = (look: Pick<PlaceList, 'icon' | 'colour'>): void =>
     onEdit({ kind: 'restyled', list: list.id, icon: look.icon, colour: look.colour });
-
-  const deleted = (): void => onEdit({ kind: 'deleted', list: list.id });
 </script>
 
 <div class="bar">
@@ -113,18 +111,7 @@
     <button type="button" class="delete" commandfor="{uid}-deletion" command="show-modal">
       {m.my_places_delete_list({ list: listName(list) })}
     </button>
-    <DialogButton
-      id="{uid}-deletion"
-      trigger="none"
-      title={m.my_places_delete_question({ list: listName(list) })}
-      description={deletionText(list)}
-      closeLabel={m.my_places_transfer_close()}
-    >
-      <form method="dialog">
-        <button type="submit" class="confirm" onclick={deleted}>{m.my_places_delete()}</button>
-        <button type="submit" class="cancel">{m.my_places_cancel()}</button>
-      </form>
-    </DialogButton>
+    <ListDeletion id="{uid}-deletion" {list} {onEdit} />
   </div>
 {/if}
 
@@ -295,35 +282,17 @@
     block-size: 1.1875rem;
   }
 
-  .delete,
-  .confirm,
-  .cancel {
-    inline-size: 100%;
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    overflow-wrap: anywhere;
-    cursor: pointer;
-    border: 0;
-    border-radius: 0.875rem;
-  }
-
   .delete {
+    inline-size: 100%;
     padding: 0.8125rem;
     margin-block: 1.125rem 0.5rem;
+    font: inherit;
+    font-weight: var(--font-weight-strong);
     color: var(--closed);
+    overflow-wrap: anywhere;
+    cursor: pointer;
     background: var(--surface-sunken);
-  }
-
-  .confirm {
-    min-block-size: 2.875rem;
-    font-weight: 650;
-    color: var(--text-on-accent);
-    background: rgb(197 34 31);
-  }
-
-  .cancel {
-    min-block-size: 2.75rem;
-    color: var(--accent);
-    background: none;
+    border: 0;
+    border-radius: 0.875rem;
   }
 </style>
