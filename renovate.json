@@ -40,11 +40,6 @@
       "description": "The Playwright image of the CI must match @playwright/test and playwright, whose browsers it carries: both move in one pull request.",
       "matchPackageNames": ["@playwright/test", "playwright", "mcr.microsoft.com/playwright"],
       "groupName": "Playwright"
-    },
-    {
-      "description": "Microsoft's registry gives no release date: with the default, the image would wait for its ten days forever.",
-      "matchPackageNames": ["mcr.microsoft.com/playwright"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ],
   "commitBody": "Update proposed by Renovate. The pull request lists the release notes of\neach updated package.",
