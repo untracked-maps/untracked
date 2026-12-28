@@ -17,6 +17,7 @@
     OPEN,
     optionIdOf
   } from './combobox.presenter';
+  import ComboboxResults from './combobox-results.svelte';
   import { fingerWatched } from './finger-used';
   import { fittedHint } from './fitted-hint';
   import './panel-note.css';
@@ -115,8 +116,6 @@
     typeText(text);
   };
 
-  const typeInto = (_: HTMLElement, text: string): void => type(text);
-
   const clear = (): void => type('');
 
   const choose = (chosen: Option): void => {
@@ -206,7 +205,7 @@
   onfocusout={leave}
   {@attach closedWhenAsked(closings, closeNow)}
   {@attach followed(focusings, focusField)}
-  {@attach followed(typings, typeInto)}
+  {@attach followed(typings, (_: HTMLElement, text: string): void => type(text))}
   {@attach secondTouchDropped(globalThis)}
   {@attach fingerWatched(fingerUsed)}
 >
@@ -241,7 +240,7 @@
       </button>
     {/if}
   </span>
-  <div class="results">
+  <ComboboxResults>
     {#if $combobox.open && lead !== undefined}
       <div class="panel" {@attach hostedIn}>
         {@render lead({ settle, type, focusField })}
@@ -273,7 +272,7 @@
     {#if note !== ''}
       <p role="status" class="panel-note">{note}</p>
     {/if}
-  </div>
+  </ComboboxResults>
 </div>
 
 <style>
@@ -352,20 +351,6 @@
   input::placeholder {
     color: var(--text-muted);
     opacity: 1;
-  }
-
-  .results {
-    position: relative;
-    max-block-size: 60dvh;
-    padding-block: 0.375rem var(--space-2);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-block-start: 1px solid var(--line);
-  }
-
-  .results:not(:has(> .panel > :global(*), > [role="listbox"]:not([hidden]), > p:not(.announced):not(:empty))) {
-    padding: 0;
-    border: 0;
   }
 
   [role="listbox"][hidden] {
