@@ -32,11 +32,6 @@
       "allowedVersions": "!/^3\\.16\\.0$/"
     },
     {
-      "description": "Since Svelte 5.59.2, a component loaded on demand that fails to load replaces the whole page by an error: it waits until each of them says what to show then.",
-      "matchPackageNames": ["svelte"],
-      "allowedVersions": "<5.59.2"
-    },
-    {
       "description": "The Playwright image of the CI must match @playwright/test and playwright, whose browsers it carries: both move in one pull request.",
       "matchPackageNames": ["@playwright/test", "playwright", "mcr.microsoft.com/playwright"],
       "groupName": "Playwright"
