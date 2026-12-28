@@ -201,13 +201,14 @@
 </script>
 
 {#snippet hoursEditor()}
+  {const editorLoading = whenOnline(() => import('../components/hours-editor.svelte'))}
   {#await loadParser() then { readableHours }}
-    {@render editor(readableHours)}
+    {@render editor(readableHours, editorLoading)}
   {/await}
 {/snippet}
 
-{#snippet editor(parse: ParseHours)}
-  {#await whenOnline(() => import('../components/hours-editor.svelte')) then { default: HoursEditor }}
+{#snippet editor(parse: ParseHours, loading: Promise<typeof import('../components/hours-editor.svelte')>)}
+  {#await loading then { default: HoursEditor }}
     <HoursEditor
       {parse}
       name={place.name}
