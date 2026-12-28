@@ -14,7 +14,11 @@
   const { shown, onEdit, onIgnore }: Props = $props();
 
   const added = (): void => {
-    onEdit({ kind: 'transferred', lists: shown.transfer.lists, shortcuts: shown.shortcuts !== undefined });
+    onEdit({
+      kind: 'transferred',
+      lists: shown.transfer.lists,
+      besides: shown.shortcuts !== undefined || shown.categories !== undefined
+    });
   };
 </script>
 
@@ -23,6 +27,9 @@
   <p>{transferHolds(shown.transfer.lists)}</p>
   {#if shown.shortcuts !== undefined}
     <p>{shown.shortcuts}</p>
+  {/if}
+  {#if shown.categories !== undefined}
+    <p>{shown.categories}</p>
   {/if}
   {#each shown.told ?? [] as told (told)}
     <p class="told">{told}</p>

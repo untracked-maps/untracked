@@ -13,7 +13,8 @@ const TRANSFER: TransferLink = {
   ],
   home: { id: 'paris-0001' },
   work: RODIN,
-  own: [{ name: 'Foot', icon: 'sport', place: RODIN }]
+  own: [{ name: 'Foot', icon: 'sport', place: RODIN }],
+  categories: [{ category: 'bakeries', name: 'Du pain' }, { category: 'parks' }]
 };
 
 const PLACE = { '@type': 'Place', identifier: 'paris-0001' };
@@ -121,5 +122,19 @@ describe('the link of a transfer', () => {
   it('is refused when it is cut on the way', async () => {
     const value = new URLSearchParams(fragmentOf(await written())).get('transfer') ?? '';
     await expect(read(`transfer=${value.slice(0, value.length - 3)}`)).rejects.toThrow();
+  });
+});
+
+describe('the categories in the link of a transfer', () => {
+  it('are absent when none was added', async () => {
+    expect(await read(fragmentOf(await written({ lists: [], own: [], categories: [] })))).toStrictEqual({ lists: [], own: [] });
+  });
+
+  it.each([
+    ['of another type', { '@type': 'Thing', identifier: 'parks' }],
+    ['without an identifier', { '@type': 'ListItem', name: 'Parcs' }]
+  ])('are refused with one %s', async (_, category) => {
+    const categories = { '@type': 'ItemList', itemListElement: [category] };
+    await expect(read(await linkOfJson({ ...TRANSFER_JSON, categories }))).rejects.toThrow('The link is incomplete.');
   });
 });

@@ -12,6 +12,7 @@ type TransferSent = {
 type TransferShown = {
   readonly transfer: Transfer;
   readonly shortcuts: string | undefined;
+  readonly categories?: string | undefined;
   readonly from?: string;
   readonly told?: readonly string[];
 };

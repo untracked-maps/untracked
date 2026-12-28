@@ -1,8 +1,9 @@
 # Feature: Customise the categories
 
 > The visitor chooses which categories the row under the search field shows,
-> in which order and under which name. The choice is kept on this device and
-> never leaves it.
+> in which order and under which name. The choice is kept on this device. Only
+> the categories the visitor added leave it, in the transfer or the backup they
+> make.
 
 ## Rule: At first, the row shows the categories of the former app
 
@@ -215,6 +216,38 @@
 - And the visitor goes back to the original categories
 - And the visitor takes the last change back
 - Then the category "cafes" is named "Mes cafés"
+
+## Rule: The categories the visitor added travel with their places
+
+### Scenario: Only the categories added are sent
+
+- Given no choice of categories on this device
+- When the visitor shows the category "bakeries"
+- And the visitor names the category "bakeries" "Du pain"
+- And the visitor hides the category "cafes"
+- And the visitor names the category "metro" "Mon métro"
+- Then the categories sent to another device are "bakeries as Du pain"
+
+### Scenario: The categories received join the end of the row
+
+- Given the categories "my-places, pharmacies, parks" shown on this device
+- When the visitor receives the categories "bakeries as Du pain, parks, toilets"
+- Then the row of categories is "my-places, pharmacies, parks, bakeries, toilets"
+- And the category "bakeries" is named "Du pain"
+
+### Scenario: A name given on this device stays
+
+- Given no choice of categories on this device
+- When the visitor names the category "bakeries" "Mon pain"
+- And the visitor receives the categories "bakeries as Du pain"
+- Then the row of categories is "my-places, restaurants, cafes, metro, pharmacies, bakeries"
+- And the category "bakeries" is named "Mon pain"
+
+### Scenario: A category received that this version does not know is left out
+
+- Given no choice of categories on this device
+- When the visitor receives the categories "cinemas-drive-in, bakeries, bakeries"
+- Then the row of categories is "my-places, restaurants, cafes, metro, pharmacies, bakeries"
 
 ## Rule: The choice is kept on this device
 

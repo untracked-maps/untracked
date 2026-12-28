@@ -23,12 +23,14 @@ import {
   type RowKey
 } from '../../../domain/categories';
 import { categoriesOf, EDITABLE, type GroupKey } from './category-groups';
+import { categoriesMissing, isMissingFrom, type SentCategory } from './category-transfers';
 
 type CategoryEdit =
   | { readonly kind: 'shown'; readonly category: RowKey; readonly shown: boolean }
   | { readonly kind: 'moved'; readonly category: RowKey; readonly by: -1 | 1 }
   | { readonly kind: 'named'; readonly category: RowKey; readonly name: string }
   | { readonly kind: 'group'; readonly group: GroupKey; readonly shown: boolean }
+  | { readonly kind: 'received'; readonly categories: readonly SentCategory[] }
   | { readonly kind: 'reset' }
   | { readonly kind: 'undone' };
 
@@ -80,11 +82,6 @@ const ORIGINAL_CHOICE: CategoryChoice = [
   ...EDITABLE.filter((category) => !CHIPS.includes(category)).map((category) => customisedOf(category, undefined, false))
 ];
 
-const isMissingFrom =
-  (choice: CategoryChoice) =>
-  ({ category }: CustomisedCategory): boolean =>
-    choice.every((customised) => customised.category !== category);
-
 const isLead = ({ category }: CustomisedCategory): boolean => category === MY_PLACES;
 
 const choiceFrom = (stored: CategoryChoice): CategoryChoice => {
@@ -133,6 +130,11 @@ const namedAs = (choice: CategoryChoice, category: RowKey, name: string): Catego
     customised.category === category ? customisedOf(category, name, isShown(customised)) : customised
   );
 
+const receivedIn = (choice: CategoryChoice, sent: readonly SentCategory[]): CategoryChoice => {
+  const missing = categoriesMissing(choice, sent).map((customised) => shownAs(customised, true));
+  return [...choice.filter(isShown), ...missing, ...choice.filter(isHidden).filter(isMissingFrom(missing))];
+};
+
 const changed = (choice: CategoryChoice, edit: CategoryEdit): CategoryChoice => {
   switch (edit.kind) {
     case 'shown':
@@ -143,6 +145,8 @@ const changed = (choice: CategoryChoice, edit: CategoryEdit): CategoryChoice => 
       return namedAs(choice, edit.category, edit.name);
     case 'group':
       return switchedIn(choice, categoriesOf(edit.group), edit.shown);
+    case 'received':
+      return receivedIn(choice, edit.categories);
     default:
       return ORIGINAL_CHOICE;
   }

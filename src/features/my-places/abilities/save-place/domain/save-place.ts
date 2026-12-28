@@ -15,7 +15,7 @@ type ListEdit =
   | { readonly kind: 'made'; readonly name: string; readonly place?: SavedPlace }
   | { readonly kind: 'undone' }
   | { readonly kind: 'received'; readonly list: SharedList }
-  | { readonly kind: 'transferred'; readonly lists: readonly TransferredList[]; readonly shortcuts: boolean }
+  | { readonly kind: 'transferred'; readonly lists: readonly TransferredList[]; readonly besides: boolean }
   | ListChange
   | ListRemoval
   | PlaceCorrection
@@ -71,7 +71,7 @@ const editedWith =
   ({ favouritesName, sharedName }: Naming, today: string) =>
   (lists: PlaceLists, edit: Undoable): Edited => {
     if (edit.kind === 'transferred') {
-      return transferred(lists, edit.lists, edit.shortcuts, { favouritesName, today });
+      return transferred(lists, edit.lists, edit.besides, { favouritesName, today });
     }
     if (edit.kind === 'received') {
       return received(lists, edit.list, { favouritesName, sharedName, today });

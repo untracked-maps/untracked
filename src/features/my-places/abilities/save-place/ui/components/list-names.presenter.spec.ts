@@ -129,7 +129,7 @@ describe('what the visitor is told after a transfer', () => {
   });
 
   it('says a transfer updated their places without a new place', () => {
-    expect(toldNotice({ kind: 'transferred', places: 0, updated: true }).text).toBe('My places updated');
+    expect(toldNotice({ kind: 'transferred', places: 0, updated: true }).text).toBe('This device is up to date');
   });
 
   it('says a transfer found everything already there', () => {

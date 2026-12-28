@@ -13,9 +13,15 @@ type SentShortcuts = {
   readonly own: readonly SentShortcut[];
 };
 
+type SentCategory = {
+  readonly category: string;
+  readonly name?: string;
+};
+
 type Transfer = {
   readonly lists: readonly TransferredList[];
   readonly shortcuts: SentShortcuts;
+  readonly categories?: readonly SentCategory[];
 };
 
-export type { SentShortcut, SentShortcuts, Transfer, TransferredList };
+export type { SentCategory, SentShortcut, SentShortcuts, Transfer, TransferredList };

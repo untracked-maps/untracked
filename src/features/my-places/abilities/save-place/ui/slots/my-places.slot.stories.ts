@@ -969,6 +969,11 @@ export const TitlesTheTransferReceived: Story = {
   }
 };
 
+const editOnceAdded = async (): Promise<(typeof edits)[number] | undefined> => {
+  await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
+  return edits.at(-1);
+};
+
 export const CountsThePlacesTransferred: Story = {
   args: { transferred: of(TRANSFER_SHOWN) },
   play: async () => {
@@ -991,19 +996,31 @@ export const NamesNoShortcutWhenNoneIsTransferred: Story = {
   }
 };
 
+export const CountsTheCategoriesTransferred: Story = {
+  args: { transferred: of({ ...TRANSFER_SHOWN, categories: '2 categories to add to the bar' }) },
+  play: async () => {
+    await expect(await screen.findByText('2 categories to add to the bar')).toBeVisible();
+  }
+};
+
+export const TellsWhenCategoriesComeWithoutShortcuts: Story = {
+  args: { transferred: of({ ...TRANSFER_SHOWN, shortcuts: undefined, categories: '2 categories to add to the bar' }) },
+  play: async () => {
+    expect(await editOnceAdded()).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, besides: true });
+  }
+};
+
 export const AddsTheListsTransferred: Story = {
   args: { transferred: of(TRANSFER_SHOWN) },
   play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
-    expect(edits.at(-1)).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, shortcuts: true });
+    expect(await editOnceAdded()).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, besides: true });
   }
 };
 
 export const AddsNoShortcutWhenNoneIsTransferred: Story = {
   args: { transferred: of({ ...TRANSFER_SHOWN, shortcuts: undefined }) },
   play: async () => {
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to this device' }));
-    expect(edits.at(-1)).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, shortcuts: false });
+    expect(await editOnceAdded()).toStrictEqual({ kind: 'transferred', lists: TRANSFER.lists, besides: false });
   }
 };
 
@@ -1032,7 +1049,7 @@ const FILE_FIELD = 'input[type=file]';
 
 const BACK_UP = /^Back up/u;
 
-const HOLDS = /^A file with your lists, your notes, Home, Work and your shortcuts/u;
+const HOLDS = /^A file with your lists, your notes, Home, Work, your shortcuts and the categories you added/u;
 
 const NOBODY_READS = /^Without this password, nobody can read the file/u;
 

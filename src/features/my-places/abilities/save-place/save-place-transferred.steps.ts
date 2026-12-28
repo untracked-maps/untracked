@@ -35,9 +35,9 @@ const listWritten = (written: string): TransferredList => {
   return { name, icon: 'star', colour: '#E0862F', places: places.split(', ').map(placeNamed) };
 };
 
-const transferred = (world: TransferredWorld, lists: readonly TransferredList[], shortcuts = false): void => {
+const transferred = (world: TransferredWorld, lists: readonly TransferredList[], besides = false): void => {
   assert.ok(world.visit, 'The visitor is not visiting');
-  world.visit.edits.next({ kind: 'transferred', lists, shortcuts });
+  world.visit.edits.next({ kind: 'transferred', lists, besides });
 };
 
 const toldOf = (world: TransferredWorld): Told | undefined => world.shown.at(-1)?.told;

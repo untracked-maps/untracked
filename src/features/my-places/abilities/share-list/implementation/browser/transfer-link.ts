@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs';
 import { SHORTCUT_ICONS, type ShortcutIcon } from '../../../../domain/shortcuts';
+import type { SentCategory } from '../../../../domain/transfer';
 import { fieldsOf } from '../../../../implementation/browser/stored-places';
 import type { LinkedPlace } from '../../domain/linked-places';
 import type { LinkedList, LinkedShortcut, ReadTransfer, TransferLink, WriteTransfer } from '../../domain/transfer-places';
@@ -30,13 +31,24 @@ const fixedItems = (identifier: Fixed, place: LinkedPlace | undefined): readonly
 
 const ownItem = ({ name, icon, place }: LinkedShortcut): Item => ({ '@type': 'ListItem', name, icon, item: itemOf(place) });
 
-const transferItemOf = ({ lists, home, work, own }: TransferLink): Item => ({
+const categoriesItem = (categories: readonly SentCategory[] = []): Item =>
+  categories.length === 0
+    ? {}
+    : {
+        categories: {
+          '@type': 'ItemList',
+          itemListElement: categories.map(({ category, ...given }) => ({ '@type': 'ListItem', identifier: category, ...given }))
+        }
+      };
+
+const transferItemOf = ({ lists, home, work, own, categories }: TransferLink): Item => ({
   '@type': 'ItemList',
   itemListElement: lists.map(listItemOf),
   shortcuts: {
     '@type': 'ItemList',
     itemListElement: [...fixedItems('home', home), ...fixedItems('work', work), ...own.map(ownItem)]
-  }
+  },
+  ...categoriesItem(categories)
 });
 
 const itemsOf = (value: unknown): readonly unknown[] => {
@@ -62,9 +74,21 @@ const withShortcut = (read: ShortcutsRead, value: unknown): ShortcutsRead => {
     : isIncomplete();
 };
 
+const categoryOf = (value: unknown): SentCategory => {
+  const { '@type': type, identifier: category, name } = fieldsOf(value);
+  if (type !== 'ListItem' || typeof category !== 'string') {
+    return isIncomplete();
+  }
+  return typeof name === 'string' ? { category, name } : { category };
+};
+
+const categoriesIn = (value: unknown): Pick<TransferLink, 'categories'> =>
+  value === undefined ? {} : { categories: itemsOf(value).map(categoryOf) };
+
 const transferLinkOf = (value: unknown): TransferLink => ({
   lists: itemsOf(value).map(linkedListOf),
-  ...itemsOf(fieldsOf(value)['shortcuts']).reduce(withShortcut, { own: [] })
+  ...itemsOf(fieldsOf(value)['shortcuts']).reduce(withShortcut, { own: [] }),
+  ...categoriesIn(fieldsOf(value)['categories'])
 });
 
 const writtenTransfer =

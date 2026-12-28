@@ -19,10 +19,10 @@ const PORTS = {
   storedLists: (): Observable<PlaceLists> => of([])
 };
 
-const lastAfter = (stored: PlaceLists, lists: readonly TransferredList[], shortcuts = false): Promise<SavedLists> =>
+const lastAfter = (stored: PlaceLists, lists: readonly TransferredList[], besides = false): Promise<SavedLists> =>
   lastValueFrom(
     savePlace({ ...PORTS, storedLists: () => of(stored) })({
-      edits: of<ListEdit>({ kind: 'transferred', lists, shortcuts }),
+      edits: of<ListEdit>({ kind: 'transferred', lists, besides }),
       elsewhere: EMPTY
     })
   );

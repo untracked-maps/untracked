@@ -189,3 +189,10 @@ describe('restoring places the app may still know', () => {
     expect(await restored({ knownPlaces: () => throwError(() => new Error('Offline.')) })).toStrictEqual(RESTORED);
   });
 });
+
+describe('the categories of a backup', () => {
+  it('are given back', async () => {
+    const categories = [{ category: 'parks' }];
+    expect(await earlier({ lists: [], own: [], categories })).toMatchObject({ transfer: { categories } });
+  });
+});

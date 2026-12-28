@@ -43,7 +43,8 @@ type Matching = {
   readonly today: (place: LinkedPlace) => LinkedPlace;
 };
 
-const knownPartOf = ({ lists, home, work, own }: TransferLink, { isKnown, today }: Matching): TransferLink => ({
+const knownPartOf = ({ lists, home, work, own, ...link }: TransferLink, { isKnown, today }: Matching): TransferLink => ({
+  ...link,
   lists: lists.map((list) => ({ ...list, places: list.places.filter(isKnown).map(today) })),
   ...(home !== undefined && isKnown(home) ? { home: today(home) } : {}),
   ...(work !== undefined && isKnown(work) ? { work: today(work) } : {}),

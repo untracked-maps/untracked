@@ -2,6 +2,7 @@ import { firstValueFrom, NEVER, type Observable, of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { PlaceList, SavedPlace } from '../../../domain/place-lists';
 import type { Shortcuts } from '../../../domain/shortcuts';
+import type { SentCategory } from '../../../domain/transfer';
 import { type Received, receiveLink } from './share-list';
 import { type TransferLink, transferPlaces, transferRead } from './transfer-places';
 
@@ -20,14 +21,19 @@ const LINK: TransferLink = {
   work: PICASSO,
   own: [{ name: 'Piscine', icon: 'sport', place: PICASSO }]
 };
+const ADDED: readonly SentCategory[] = [{ category: 'bakeries', name: 'Du pain' }, { category: 'parks' }];
 
-const linkWritten = async (lists: readonly PlaceList[], shortcuts: Shortcuts): Promise<string | undefined> =>
+const linkWritten = async (
+  lists: readonly PlaceList[],
+  shortcuts: Shortcuts,
+  categories: { readonly categories?: readonly SentCategory[] } = {}
+): Promise<string | undefined> =>
   firstValueFrom(
     transferPlaces({
       knownPlaces: () => of([ORSAY]),
       writeTransfer: (link) => of(JSON.stringify(link)),
       favouritesName: 'Favoris'
-    })(of({ lists, shortcuts }))
+    })(of({ lists, shortcuts, ...categories }))
   );
 
 const receivedFrom = (
@@ -45,6 +51,16 @@ describe('transferring their places', () => {
         own: [{ id: 'shortcut-2', name: 'Piscine', icon: 'sport', place: PICASSO }]
       })
     ).toBe(JSON.stringify(LINK));
+  });
+
+  it('sends the categories added', async () => {
+    expect(await linkWritten([PARKS], NO_SHORTCUT, { categories: ADDED })).toBe(
+      JSON.stringify({ lists: LINK.lists.slice(1), own: [], categories: ADDED })
+    );
+  });
+
+  it('sends nothing when only categories were added', async () => {
+    expect(await linkWritten([EMPTY], NO_SHORTCUT, { categories: ADDED })).toBeUndefined();
   });
 
   it('sends nothing when nothing is saved', async () => {
@@ -71,6 +87,13 @@ describe('transferring their places', () => {
 });
 
 describe('receiving a transfer', () => {
+  it('gives the categories sent', async () => {
+    expect(await receivedFrom(of({ lists: [], own: [], categories: ADDED }))).toStrictEqual<Received>({
+      kind: 'transferred',
+      transfer: { lists: [], shortcuts: { own: [] }, categories: ADDED }
+    });
+  });
+
   it('finds the places sent by their identifier', async () => {
     expect(await receivedFrom(of(LINK))).toStrictEqual<Received>({
       kind: 'transferred',

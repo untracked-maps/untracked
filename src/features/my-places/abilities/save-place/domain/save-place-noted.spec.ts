@@ -70,7 +70,7 @@ describe('a place that arrives with a note', () => {
 
   it('updates the lists of a transfer that brings nothing but notes', () => {
     const lists = [{ name: 'Musées', icon: 'star', colour: '#E0862F', places: [{ ...LOUVRE, note: 'Le soir' }] }] as const;
-    expect(shownAfter([FAVOURITES, MUSEUMS], { kind: 'transferred', lists, shortcuts: false })?.told).toEqual({
+    expect(shownAfter([FAVOURITES, MUSEUMS], { kind: 'transferred', lists, besides: false })?.told).toEqual({
       kind: 'transferred',
       places: 0,
       updated: true
