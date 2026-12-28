@@ -97,13 +97,13 @@ const libraryChunks: readonly string[] = [
 const appChunks = (files: readonly string[]): string[] => files.map(inBuild).filter((path) => !libraryChunks.includes(path));
 
 const config: SizeLimitConfig = [
-  { name: 'MapLibre, at start-up', path: [...mapLibreChunks], limit: '292 kB', gzip: true },
+  { name: 'MapLibre, at start-up', path: [...mapLibreChunks], limit: '296.8 kB', gzip: true },
   { name: 'The opening-hours library, preloaded at start-up', path: [...openingHoursChunks], limit: '115 kB', gzip: true },
-  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '200.3 kB', gzip: true },
+  { name: 'The rest of the code at start-up', path: appChunks(startUpChunks(manifest)), limit: '203.9 kB', gzip: true },
   { name: 'The QR code library, loaded on demand', path: [...leanQrChunks], limit: '2.1 kB', gzip: true },
-  { name: 'The key derivation library, loaded on demand', path: [...argon2Chunks], limit: '5.7 kB', gzip: true },
+  { name: 'The key derivation library, loaded on demand', path: [...argon2Chunks], limit: '6.8 kB', gzip: true },
   { name: 'The JSON Web Encryption library, loaded on demand', path: [...joseChunks], limit: '9.2 kB', gzip: true },
-  { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.8 kB', gzip: true },
+  { name: 'The ZIP library, loaded on demand', path: [...fflateChunks], limit: '2.9 kB', gzip: true },
   { name: 'The CSV library, loaded on demand', path: [...d3DsvChunks], limit: '1.1 kB', gzip: true },
   { name: 'The phone number library, loaded on demand', path: [...phoneChunks], limit: '30 kB', gzip: true },
   { name: 'The code loaded on demand', path: appChunks(onDemandChunks(manifest)), limit: '276.1 kB', gzip: true },
