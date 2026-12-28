@@ -20,6 +20,7 @@
   import ComboboxResults from './combobox-results.svelte';
   import { fingerWatched } from './finger-used';
   import { fittedHint } from './fitted-hint';
+  import { leftForElsewhere } from './left-for-elsewhere';
   import './panel-note.css';
   import SearchIcon from './search-icon.svelte';
   import { secondTouchDropped } from './second-touch';
@@ -138,17 +139,17 @@
     }
   };
 
-  const close = (current: Combobox<Option>): void => {
+  const close = (current: Combobox<Option>, root: HTMLElement): void => {
     if (current.open) {
-      focusField();
+      if (root.matches(':focus-within')) {
+        focusField();
+      }
       events.next(CLOSE);
       tellTextIsLeft(current);
     } else {
       settleUnfocused('');
     }
   };
-
-  const closeNow = (): void => close($combobox);
 
   const isOpen = $derived(isInUse($combobox));
 
@@ -179,15 +180,14 @@
     open();
   };
 
-  const leave = (event: FocusEvent & { readonly currentTarget: HTMLElement }): void => {
-    if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) {
-      events.next(CLOSE);
-    }
-  };
+  const leave = (): void => events.next(CLOSE);
 
   const keepFocus = (event: MouseEvent): void => event.preventDefault();
 
-  const left = (field: HTMLInputElement): void => field.blur();
+  const left = (field: HTMLInputElement): void => {
+    field.blur();
+    leave();
+  };
 
   const hostedIn = (element: HTMLElement): (() => void) => on(element, 'mousedown', keepFocus);
 
@@ -202,8 +202,8 @@
 <div
   class="combobox"
   data-list-open={$combobox.open || undefined}
-  onfocusout={leave}
-  {@attach closedWhenAsked(closings, closeNow)}
+  {@attach leftForElsewhere(globalThis, leave)}
+  {@attach closedWhenAsked(closings, (root: HTMLElement): void => close($combobox, root))}
   {@attach followed(focusings, focusField)}
   {@attach followed(typings, (_: HTMLElement, text: string): void => type(text))}
   {@attach secondTouchDropped(globalThis)}
@@ -240,7 +240,7 @@
       </button>
     {/if}
   </span>
-  <ComboboxResults>
+  <ComboboxResults open={$combobox.open}>
     {#if $combobox.open && lead !== undefined}
       <div class="panel" {@attach hostedIn}>
         {@render lead({ settle, type, focusField })}
