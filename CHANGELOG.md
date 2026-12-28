@@ -1,3 +1,9 @@
+# [1.114.0](https://github.com/untracked-maps/untracked/compare/v1.113.0...v1.114.0) (2026-12-28)
+
+### Features
+
+* write a note on a saved place ([#740](https://github.com/untracked-maps/untracked/issues/740)) ([57a7802](https://github.com/untracked-maps/untracked/commit/57a7802d40c623820d624eee3f48c01b692cd0f5)), closes [#334](https://github.com/untracked-maps/untracked/issues/334)
+
 # [1.113.0](https://github.com/untracked-maps/untracked/compare/v1.112.0...v1.113.0) (2026-12-27)
 
 ### Features
