@@ -1,9 +1,12 @@
 <script lang="ts">
   import type { Observable } from 'rxjs';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import type { SavedPlace } from '../../../../domain/place-lists';
   import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
+
+  const loadShortcutChoices = onceOnline(() => import('../components/shortcut-choices.svelte'));
 
   type Props = {
     readonly place: SavedPlace;
@@ -17,7 +20,9 @@
 </script>
 
 {#if $shortcuts !== undefined}
-  {#await whenOnline(() => import('../components/shortcut-choices.svelte')) then { default: ShortcutChoices }}
-    <ShortcutChoices {place} shortcuts={$shortcuts} {dialog} {onEdit} {onOther} />
-  {/await}
+  <OnDemand load={loadShortcutChoices}>
+    {#snippet children({ default: ShortcutChoices })}
+      <ShortcutChoices {place} shortcuts={$shortcuts} {dialog} {onEdit} {onOther} />
+    {/snippet}
+  </OnDemand>
 {/if}

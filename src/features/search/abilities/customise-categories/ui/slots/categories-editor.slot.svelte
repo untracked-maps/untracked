@@ -1,6 +1,7 @@
 <script lang="ts">
   import DialogButton from '#libraries/design/dialog-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/tokens.css';
   import { type Observable, of } from 'rxjs';
   import type { Snippet } from 'svelte';
@@ -8,6 +9,8 @@
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import type { CategoryChoice } from '../../../../domain/categories';
   import type { CategoryEdit } from '../../domain/customise-categories';
+
+  const loadCategoryEditor = onceOnline(() => import('../components/category-editor.svelte'));
 
   type Props = {
     readonly id: string;
@@ -31,9 +34,11 @@
   {closable}
 >
   {#if $open}
-    {#await whenOnline(() => import('../components/category-editor.svelte')) then { default: CategoryEditor }}
-      <CategoryEditor {choice} {onEdit} {onTell} />
-    {/await}
+    <OnDemand load={loadCategoryEditor}>
+      {#snippet children({ default: CategoryEditor })}
+        <CategoryEditor {choice} {onEdit} {onTell} />
+      {/snippet}
+    </OnDemand>
     {#if notice !== undefined}
       <div class="notice" data-window-notice>
         <div>{@render notice()}</div>

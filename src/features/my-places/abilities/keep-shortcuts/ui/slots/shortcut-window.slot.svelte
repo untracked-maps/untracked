@@ -3,10 +3,13 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
   import type { WindowMode } from '../components/shortcuts.presenter';
+
+  const loadShortcutForm = onceOnline(() => import('../components/shortcut-form.svelte'));
 
   type Props = {
     readonly id: string;
@@ -51,8 +54,10 @@
 
 <DialogButton {id} trigger="none" title={TITLES[asked.mode.kind]()} closeLabel={m.shortcuts_close()} closable={told}>
   {#if $open}
-    {#await whenOnline(() => import('../components/shortcut-form.svelte')) then { default: ShortcutForm }}
-      <ShortcutForm mode={asked.mode} {onEdit} addressLine={$addressLine} />
-    {/await}
+    <OnDemand load={loadShortcutForm}>
+      {#snippet children({ default: ShortcutForm })}
+        <ShortcutForm mode={asked.mode} {onEdit} addressLine={$addressLine} />
+      {/snippet}
+    </OnDemand>
   {/if}
 </DialogButton>

@@ -261,6 +261,13 @@ rules:
       - "!src/routes/**"
     pattern: '^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)*\.[a-z]+$'
 
+  - id: what-loads-on-demand
+    kind: file_content_forbidden
+    level: error
+    message: "What loads on demand goes through on-demand.svelte, which tells a file that did not come: a bare {#await} erases the page (decision 0071)"
+    paths: ["src/**/*.svelte"]
+    pattern: '\{#await'
+
   - id: folders-in-kebab-case
     kind: dir_absent
     level: error

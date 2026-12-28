@@ -2,7 +2,8 @@
   import BottomSheet from '#libraries/design/bottom-sheet.svelte';
   import { type Closable, closedWhenAsked, NEVER_ASKED } from '#libraries/design/closable';
   import CloseButton from '#libraries/design/close-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import '#libraries/design/sheet-heading.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject, filter, map, merge, NEVER, type Observable } from 'rxjs';
@@ -14,6 +15,14 @@
   import type { Backup, DataShown, Transfer } from '../components/data-screen.presenter';
   import type { ListShared } from '../components/opened-list.presenter';
   import type { TransferShown } from '../components/transfer.presenter';
+
+  const loadTransferReceived = onceOnline(() => import('../components/transfer-received.svelte'));
+
+  const loadOpenedList = onceOnline(() => import('../components/opened-list.svelte'));
+
+  const loadMyPlacesLists = onceOnline(() => import('../components/my-places-lists.svelte'));
+
+  const loadDataScreen = onceOnline(() => import('../components/data-screen.svelte'));
 
   type Framed = readonly [Coordinates, ...Coordinates[]];
 
@@ -163,57 +172,65 @@
       </div>
       <div class="lists">
         {#if $transferred !== undefined}
-          {#await whenOnline(() => import('../components/transfer-received.svelte')) then { default: TransferReceived }}
-            <TransferReceived shown={$transferred} {onEdit} onIgnore={closed} />
-          {/await}
+          <OnDemand load={loadTransferReceived}>
+            {#snippet children({ default: TransferReceived })}
+              <TransferReceived shown={$transferred} {onEdit} onIgnore={closed} />
+            {/snippet}
+          </OnDemand>
         {:else if opened !== undefined}
-          {#await whenOnline(() => import('../components/opened-list.svelte')) then { default: OpenedList }}
-            <OpenedList
-              list={opened}
-              lists={shownLists}
-              {position}
-              {views}
-              {typeOf}
-              {onEdit}
-              {onOpenPlace}
-              {onFrame}
-              onBack={(): void => openedId.next(undefined)}
-              onRaised={(isRaised: boolean): void => listStop.next(isRaised ? 'full' : 'peek')}
-              {onShare}
-              onAdd={adding($received)}
-            />
-          {/await}
+          <OnDemand load={loadOpenedList}>
+            {#snippet children({ default: OpenedList })}
+              <OpenedList
+                list={opened}
+                lists={shownLists}
+                {position}
+                {views}
+                {typeOf}
+                {onEdit}
+                {onOpenPlace}
+                {onFrame}
+                onBack={(): void => openedId.next(undefined)}
+                onRaised={(isRaised: boolean): void => listStop.next(isRaised ? 'full' : 'peek')}
+                {onShare}
+                onAdd={adding($received)}
+              />
+            {/snippet}
+          </OnDemand>
         {:else if $screen === 'lists'}
           {@render shortcuts?.()}
-          {#await whenOnline(() => import('../components/my-places-lists.svelte')) then { default: MyPlacesLists }}
-            <MyPlacesLists
-              lists={shownLists}
-              {onEdit}
-              onOpen={openList}
-              {customise}
-              {contributions}
-              transfers={transfer !== undefined}
-              backup={backup === undefined ? undefined : { last: $lastBackup }}
-              onScreen={(shown): void => screen.next(shown)}
-            />
-          {/await}
+          <OnDemand load={loadMyPlacesLists}>
+            {#snippet children({ default: MyPlacesLists })}
+              <MyPlacesLists
+                lists={shownLists}
+                {onEdit}
+                onOpen={openList}
+                {customise}
+                {contributions}
+                transfers={transfer !== undefined}
+                backup={backup === undefined ? undefined : { last: $lastBackup }}
+                onScreen={(shown): void => screen.next(shown)}
+              />
+            {/snippet}
+          </OnDemand>
         {:else if $screen === 'contributions'}
           {@render contributionsScreen?.(toLists)}
         {:else}
-          {#await whenOnline(() => import('../components/data-screen.svelte')) then { default: DataScreen }}
-            <DataScreen
-              screen={$screen}
-              {transfer}
-              {backup}
-              closable={{
-                transfer: transferClosable,
-                backup: backupClosable,
-                restore: restoreClosable,
-                import: importClosable
-              }[$screen]}
-              onBack={toLists}
-            />
-          {/await}
+          <OnDemand load={loadDataScreen}>
+            {#snippet children({ default: DataScreen })}
+              <DataScreen
+                screen={$screen}
+                {transfer}
+                {backup}
+                closable={{
+                  transfer: transferClosable,
+                  backup: backupClosable,
+                  restore: restoreClosable,
+                  import: importClosable
+                }[$screen]}
+                onBack={toLists}
+              />
+            {/snippet}
+          </OnDemand>
         {/if}
       </div>
     </section>

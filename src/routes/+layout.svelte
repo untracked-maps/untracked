@@ -6,14 +6,17 @@
   import LanguageLinks from '#features/languages/ui/slots/language-links.slot.svelte';
   import { localizeHref } from '#i18n/runtime';
   import type { Closable } from '#libraries/design/closable';
+  import OnDemand from '#libraries/design/on-demand.svelte';
   import { forgetMissedStyles } from '#libraries/network/network';
-  import { whenOnline } from '#libraries/network/when-online';
+  import { onceOnline, whenOnline } from '#libraries/network/when-online';
   import { APP_STARTED } from '#libraries/start-recovery/start-recovery';
   import { browser, version } from '$app/env';
   import { beforeNavigate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import type { LayoutProps } from './$types';
+
+  const loadAbout = onceOnline(() => import('#features/about/ui/slots/about.slot.svelte'));
 
   const { children, data }: LayoutProps = $props();
 
@@ -83,25 +86,27 @@
 
   {#snippet about()}
     {#if $aboutOpen}
-      {#await whenOnline(() => import('#features/about/ui/slots/about.slot.svelte')) then { default: About }}
-        <About
-          privacyHref={localizeHref(resolve('/(content)/privacy'))}
-          licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}
-          pictogramsLicenseHref={resolve('/licenses/[file]', { file: 'Apache-2.0.txt' })}
-          deliveredSourceHref={`https://github.com/untracked-maps/untracked/tree/v${version}`}
-          releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
-          {version}
-          {placesDate}
-          {sourcesShown}
-          onSources={(shown: boolean): void => sourcesShown.next(shown)}
-          onInstall={onMap && $installation.way !== undefined ? install : undefined}
-          onImport={browser && onMap ? importGoogle : undefined}
-        >
-          {#snippet languages()}
-            <LanguageLinks path={page.url.pathname} />
-          {/snippet}
-        </About>
-      {/await}
+      <OnDemand load={loadAbout}>
+        {#snippet children({ default: About })}
+          <About
+            privacyHref={localizeHref(resolve('/(content)/privacy'))}
+            licenseTextsHref={resolve('/licenses/[file]', { file: 'LGPL-3.0-only.txt' })}
+            pictogramsLicenseHref={resolve('/licenses/[file]', { file: 'Apache-2.0.txt' })}
+            deliveredSourceHref={`https://github.com/untracked-maps/untracked/tree/v${version}`}
+            releaseHref={`https://github.com/untracked-maps/untracked/releases/tag/v${version}`}
+            {version}
+            {placesDate}
+            {sourcesShown}
+            onSources={(shown: boolean): void => sourcesShown.next(shown)}
+            onInstall={onMap && $installation.way !== undefined ? install : undefined}
+            onImport={browser && onMap ? importGoogle : undefined}
+          >
+            {#snippet languages()}
+              <LanguageLinks path={page.url.pathname} />
+            {/snippet}
+          </About>
+        {/snippet}
+      </OnDemand>
     {/if}
   {/snippet}
 </AppLayout>

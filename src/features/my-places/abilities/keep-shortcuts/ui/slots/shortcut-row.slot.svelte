@@ -3,11 +3,14 @@
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import { longPress, type Vibrate } from '#libraries/design/long-press';
   import { menuBelow } from '#libraries/design/menu-below';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import type { SavedPlace } from '../../../../domain/place-lists';
   import type { Shortcuts } from '../../../../domain/shortcuts';
   import type { ShortcutEdit } from '../../domain/keep-shortcuts';
   import type { WindowMode } from '../components/shortcuts.presenter';
+
+  const loadShortcutRow = onceOnline(() => import('../components/shortcut-row.svelte'));
 
   type Props = {
     readonly shortcuts: Observable<Shortcuts>;
@@ -22,16 +25,18 @@
 </script>
 
 {#if $shortcuts !== undefined}
-  {#await whenOnline(() => import('../components/shortcut-row.svelte')) then { default: ShortcutRow }}
-    <ShortcutRow
-      shortcuts={$shortcuts}
-      {onEdit}
-      {onOpen}
-      {onWindow}
-      {vibrate}
-      press={longPress}
-      place={menuBelow}
-      menuClosable={menu}
-    />
-  {/await}
+  <OnDemand load={loadShortcutRow}>
+    {#snippet children({ default: ShortcutRow })}
+      <ShortcutRow
+        shortcuts={$shortcuts}
+        {onEdit}
+        {onOpen}
+        {onWindow}
+        {vibrate}
+        press={longPress}
+        place={menuBelow}
+        menuClosable={menu}
+      />
+    {/snippet}
+  </OnDemand>
 {/if}

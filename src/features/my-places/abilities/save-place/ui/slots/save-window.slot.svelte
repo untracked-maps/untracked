@@ -4,9 +4,12 @@
   import { m } from '#i18n/messages';
   import { type Closable, NEVER_ASKED } from '#libraries/design/closable';
   import DialogButton from '#libraries/design/dialog-button.svelte';
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import type { PlaceLists, SavedPlace } from '../../../../domain/place-lists';
   import type { ListEdit } from '../../domain/save-place';
+
+  const loadSaveChoices = onceOnline(() => import('../components/save-choices.svelte'));
 
   type Props = {
     readonly id: string;
@@ -42,9 +45,11 @@
   {onHeight}
 >
   {#if $open && place !== undefined}
-    {#await whenOnline(() => import('../components/save-choices.svelte')) then { default: SaveChoices }}
-      <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />
-    {/await}
+    <OnDemand load={loadSaveChoices}>
+      {#snippet children({ default: SaveChoices })}
+        <SaveChoices lists={$lists ?? []} {place} dialog={id} {onEdit} />
+      {/snippet}
+    </OnDemand>
     {@render also?.(place)}
   {/if}
 </DialogButton>

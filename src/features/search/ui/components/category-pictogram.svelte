@@ -1,7 +1,12 @@
 <script lang="ts">
-  import { whenOnline } from '#libraries/network/when-online';
+  import OnDemand from '#libraries/design/on-demand.svelte';
+  import { onceOnline } from '#libraries/network/when-online';
   import './category-colours.css';
   import { CHIPS, type RowKey } from '../../domain/categories';
+
+  const loadOriginalPictogram = onceOnline(() => import('./original-pictogram.svelte'));
+
+  const loadAddedPictogram = onceOnline(() => import('./added-pictogram.svelte'));
 
   type Props = {
     readonly category: RowKey;
@@ -12,13 +17,17 @@
 
 <svg class="pictogram" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
   {#if CHIPS.includes(category)}
-    {#await whenOnline(() => import('./original-pictogram.svelte')) then { default: OriginalPictogram }}
-      <OriginalPictogram {category} />
-    {/await}
+    <OnDemand load={loadOriginalPictogram} look="none">
+      {#snippet children({ default: OriginalPictogram })}
+        <OriginalPictogram {category} />
+      {/snippet}
+    </OnDemand>
   {:else}
-    {#await whenOnline(() => import('./added-pictogram.svelte')) then { default: AddedPictogram }}
-      <AddedPictogram {category} />
-    {/await}
+    <OnDemand load={loadAddedPictogram} look="none">
+      {#snippet children({ default: AddedPictogram })}
+        <AddedPictogram {category} />
+      {/snippet}
+    </OnDemand>
   {/if}
 </svg>
 

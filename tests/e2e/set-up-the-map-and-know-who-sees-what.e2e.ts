@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page, type Route } from '@playwright/test';
 import { about, journey, openedByTheLouvre } from './journey';
 
 const ONLY_ITS_OWN_SCRIPTS = /script-src 'self' 'sha256-/u;
@@ -22,6 +22,10 @@ const hiddenHeight = (menu: Locator): Promise<number> =>
 const categories = (page: Page): Locator => page.getByRole('dialog', { name: 'Categories' });
 
 const OTHER_SOURCES = /^Other open sources/u;
+
+const FILES_OF_THE_APP = '**/_app/immutable/**';
+
+const missed = (route: Route): Promise<void> => route.abort();
 
 const aboutButton = (page: Page): Locator => page.getByRole('button', { name: 'About this map' });
 
@@ -81,8 +85,12 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await page.keyboard.press('Escape');
   });
 
-  await journey.step('reads the texts of the licences from About', async () => {
+  await journey.step('loads About again after its file was missed, then reads the texts of the licences', async () => {
+    await page.route(FILES_OF_THE_APP, missed);
     await aboutButton(page).click();
+    await expect(about(page).getByRole('alert')).toContainText('This content could not load.');
+    await page.unroute(FILES_OF_THE_APP, missed);
+    await about(page).getByRole('button', { name: 'Try again' }).click();
     await about(page).getByRole('button', { name: OTHER_SOURCES }).click();
     await page.getByRole('dialog', { name: 'Open sources' }).getByRole('link', { name: 'License texts' }).click();
     await expect(page.locator('body')).toContainText('GNU LESSER GENERAL PUBLIC LICENSE');
