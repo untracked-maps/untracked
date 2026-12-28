@@ -544,6 +544,46 @@ export const TheListClosesOnceTheFocusLeaves: Story = {
   }
 };
 
+export const TheListStaysOpenWhenOnlyTheKeyboardCloses: Story = {
+  play: async () => {
+    await typed();
+    field().blur();
+    await expect(field()).toHaveAttribute('aria-expanded', 'true');
+  }
+};
+
+export const TheListLeftOpenClosesOncePressedElsewhere: Story = {
+  play: async ({ canvasElement }) => {
+    await typed();
+    field().blur();
+    await userEvent.click(canvasElement.appendChild(document.createElement('p')));
+    await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
+  }
+};
+
+const keyboardClosed = new Subject<void>();
+
+export const AskedToCloseOnceTheKeyboardIsClosedItLeavesTheFieldAlone: Story = {
+  args: { closings: keyboardClosed },
+  play: async () => {
+    await typed();
+    field().blur();
+    keyboardClosed.next();
+    await expect(field()).not.toHaveFocus();
+  }
+};
+
+const listLeavings = new Subject<void>();
+
+export const AskedToLeaveTheListCloses: Story = {
+  args: { leavings: listLeavings },
+  play: async () => {
+    await typed();
+    listLeavings.next();
+    await waitFor(() => expect(field()).toHaveAttribute('aria-expanded', 'false'));
+  }
+};
+
 const uses: boolean[] = [];
 
 export const ItsParentIsToldWhenItIsInUse: Story = {
