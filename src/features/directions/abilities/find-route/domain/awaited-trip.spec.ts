@@ -38,6 +38,10 @@ describe('a trip asked for', () => {
     expectFrom(awaitedTrips, { trips: 't', opened: 'n 99ms y' }, '');
   });
 
+  it('is not told awaited when its screen cannot be loaded', () => {
+    expectFrom(awaitedTrips, { trips: 't', opened: 'n 99ms #' }, '');
+  });
+
   it('is not told awaited when it is given up at once', () => {
     expectFrom(awaitedTrips, { trips: 't 99ms n', opened: 'n' }, '');
   });
@@ -50,6 +54,10 @@ describe('the wait for a trip', () => {
 
   it('ends when the trip opens', () => {
     expectFrom(tripAwaitEnds, { trips: 't', opened: 'n-y' }, '--(w|)');
+  });
+
+  it('ends when the screen of the trip cannot be loaded', () => {
+    expectFrom(tripAwaitEnds, { trips: 't', opened: 'n-#' }, '--(w|)');
   });
 
   it('ends when the trip is given up', () => {
