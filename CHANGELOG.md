@@ -1,3 +1,14 @@
+# [1.115.0](https://github.com/untracked-maps/untracked/compare/v1.114.0...v1.115.0) (2026-12-28)
+
+### Bug Fixes
+
+* keep the visitor centred when the map changes size in flight ([#743](https://github.com/untracked-maps/untracked/issues/743)) ([7efdf45](https://github.com/untracked-maps/untracked/commit/7efdf45037d1d20de778a6024938cb7ac851ea9c)), closes [#723](https://github.com/untracked-maps/untracked/issues/723)
+* tell that the first route is loading ([#742](https://github.com/untracked-maps/untracked/issues/742)) ([92d68f0](https://github.com/untracked-maps/untracked/commit/92d68f08e826d3d83a50a435b7148efdbcb1e3d2)), closes [#701](https://github.com/untracked-maps/untracked/issues/701)
+
+### Features
+
+* swipe a row to take a place out or to delete a list ([#744](https://github.com/untracked-maps/untracked/issues/744)) ([2416bfb](https://github.com/untracked-maps/untracked/commit/2416bfb19beb58ce89f52fce0d42173d9d57f466))
+
 # [1.114.0](https://github.com/untracked-maps/untracked/compare/v1.113.0...v1.114.0) (2026-12-28)
 
 ### Features
