@@ -128,6 +128,17 @@ Work on a branch named after the change's [Conventional Commits](https://www.con
 
 Use whatever tools you like, AI included. You are responsible for what you submit and must understand it; the same checks apply, whatever helped write it.
 
+## Issues
+
+Each issue is classified when it is opened, along the axes large projects use:
+
+- **Category**: GitHub's issue type, `Bug`, `Feature` or `Task`, never a label that repeats it, such as `bug` or `enhancement`.
+- **Area**: one or two `area: …` labels, for the part of the app or of the code it touches. An issue that touches no single part has none.
+- **Priority**: a label from `P0` to `P3`, set by the maintainer or the product owner.
+- **Status**: `question` while a decision is missing, removed once it is taken; `status: blocked` when the work waits for something that no issue tracks. When an issue tracks it, GitHub's « blocked by » link says so instead.
+
+The maintainer's tickets are the ones assigned to them, and a parent ticket is one with sub-issues: neither has a label. The issues opened by CI and by Renovate are left as they are.
+
 ## Questions and rule changes
 
 Nothing waits for the maintainer's review: a pull request that respects the rules is merged once its checks are green, and the maintainer reads it afterwards.
