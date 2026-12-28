@@ -40,4 +40,10 @@
     font-size: 0.75rem;
     color: var(--text-muted);
   }
+
+  @media (height < 31rem) {
+    p {
+      display: none;
+    }
+  }
 </style>
