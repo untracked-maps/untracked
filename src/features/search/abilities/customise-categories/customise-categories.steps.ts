@@ -82,17 +82,6 @@ Given('no choice of categories on this device', function noChoice(this: Customis
 });
 
 Given(
-  'the categories {string} shown on this device',
-  function theCategoriesShown(this: CustomiseCategoriesWorld, names: string) {
-    const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
-    keptOn(this, [
-      ...listed(names).map((category) => ({ category })),
-      ...others.map((category) => ({ category, hidden: true }))
-    ]);
-  }
-);
-
-Given(
   'the categories {string} shown on this device, and no other',
   function theCategoriesShownAlone(this: CustomiseCategoriesWorld, names: string) {
     keptOn(
@@ -103,12 +92,13 @@ Given(
 );
 
 Given(
-  'the categories {string} shown on this device, and {string} hidden',
-  function theCategoriesShownAndHidden(this: CustomiseCategoriesWorld, names: string, hidden: string) {
+  /^the categories "(?<names>[^"]+)" shown on this device(?:, and "(?<hidden>[^"]+)" hidden)?$/u,
+  function theCategoriesShown(this: CustomiseCategoriesWorld, names: string, hidden: string | undefined) {
     const others = ROW_KEYS.filter((category) => category !== MY_PLACES && !listed(names).includes(category));
     keptOn(this, [
-      ...listed(names).map((category) => ({ category: categoryOf(category) })),
-      ...[categoryOf(hidden), ...others].map((category) => ({ category, hidden: true }))
+      ...listed(names).map((category) => ({ category })),
+      ...listed(hidden ?? '').map((category) => ({ category, hidden: true })),
+      ...others.map((category) => ({ category, hidden: true }))
     ]);
   }
 );
