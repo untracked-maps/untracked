@@ -3,14 +3,17 @@
   import ActionRows from '#libraries/design/action-rows.svelte';
   import ChevronIcon from '#libraries/design/chevron-icon.svelte';
   import LineIcon from '#libraries/design/line-icon.svelte';
+  import SwipeRow from '#libraries/design/swipe-row.svelte';
   import '#libraries/design/sheet-section.css';
   import '#libraries/design/tokens.css';
   import { BehaviorSubject } from 'rxjs';
   import type { Snippet } from 'svelte';
   import { m } from '#i18n/messages';
+  import { FAVOURITES } from '../../../../domain/place-lists';
   import type { ListInUse } from '../../domain/lists-in-use';
   import type { ListEdit } from '../../domain/save-place';
   import type { DataShown } from './data-screen.presenter';
+  import ListDeletion from './list-deletion.svelte';
   import ListDot from './list-dot.svelte';
   import { favouritesName, listName, placesCounted } from './list-names.presenter';
   import { foldedOf, isFoldable, lastDoneText, refusalOf } from './my-places.presenter';
@@ -30,6 +33,8 @@
   const { lists, onEdit, onOpen, customise, contributions, transfers, backup, onScreen }: Props = $props();
 
   const uid = $props.id();
+
+  const deletionOf = (list: string): string => `${uid}-${list}`;
 
   const unfolded = new BehaviorSubject(false);
 
@@ -51,15 +56,25 @@
   <ul id="{uid}-rows">
     {#each folded.shown as inUse (inUse.list.id)}
       <li>
-        <button type="button" class="row" onclick={(): void => onOpen(inUse.list.id)}>
-          <ListDot list={inUse.list} />
-          <span class="name">{listName(inUse.list)}</span>
-          <span class="count">{placesCounted(inUse.list)}</span>
-          {#if lastDoneText(inUse) !== undefined}
-            <span class="added">{lastDoneText(inUse)}</span>
-          {/if}
-          <span class="chevron"><ChevronIcon /></span>
-        </button>
+        {#snippet row()}
+          <button type="button" class="row" onclick={(): void => onOpen(inUse.list.id)}>
+            <ListDot list={inUse.list} />
+            <span class="name">{listName(inUse.list)}</span>
+            <span class="count">{placesCounted(inUse.list)}</span>
+            {#if lastDoneText(inUse) !== undefined}
+              <span class="added">{lastDoneText(inUse)}</span>
+            {/if}
+            <span class="chevron"><ChevronIcon /></span>
+          </button>
+        {/snippet}
+        {#if inUse.list.id === FAVOURITES}
+          {@render row()}
+        {:else}
+          <SwipeRow label={m.my_places_delete_list({ list: listName(inUse.list) })} opens={deletionOf(inUse.list.id)}>
+            {@render row()}
+          </SwipeRow>
+          <ListDeletion id={deletionOf(inUse.list.id)} list={inUse.list} {onEdit} />
+        {/if}
       </li>
     {/each}
   </ul>
@@ -144,6 +159,10 @@
     background: none;
     border: 0;
     border-block-end: 1px solid var(--line);
+  }
+
+  .row:focus-visible {
+    outline-offset: -3px;
   }
 
   .row:has(.added) :is(:global(.dot), .count, .chevron) {

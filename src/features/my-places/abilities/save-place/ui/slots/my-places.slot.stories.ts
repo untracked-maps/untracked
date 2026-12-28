@@ -710,6 +710,40 @@ export const KeepsTheListWhenTheDeletionIsCancelled: Story = {
   }
 };
 
+const swipedToTheEnd = async (label: string): Promise<void> => {
+  const row = (await screen.findByRole('button', { name: label })).parentElement;
+  row?.scrollTo({ left: row.scrollWidth, behavior: 'instant' });
+};
+
+export const TakesOutPlaceSwipedToTheEnd: Story = {
+  play: async () => {
+    await openSunday();
+    await swipedToTheEnd('Take Chez A out of the list');
+    await waitFor(() => expect(edits.at(-1)).toMatchObject({ kind: 'takenOut', list: 'list-1', place: { id: 'a' } }));
+  }
+};
+
+export const AsksBeforeDeletingTheListSwipedToTheEnd: Story = {
+  play: async () => {
+    await swipedToTheEnd('Delete the list “Restos du dimanche”');
+    await expect(await screen.findByRole('dialog', { name: 'Delete the list “Restos du dimanche”?' })).toBeVisible();
+  }
+};
+
+export const LeavesFavouritesWithoutBin: Story = {
+  play: async () => {
+    expect(within((await rows())[0] ?? document.body).getAllByRole('button')).toHaveLength(1);
+  }
+};
+
+export const LeavesTheListReceivedWithoutBin: Story = {
+  args: { received: of({ name: 'Expos', icon: 'star', colour: '#2A5BD7', places: SUNDAY.places }) },
+  play: async () => {
+    const [place] = await within(await screen.findByRole('region', { name: 'Expos' })).findAllByRole('listitem');
+    expect(within(place ?? document.body).getAllByRole('button')).toHaveLength(1);
+  }
+};
+
 export const EditsFavouritesWithoutNameNorDeletion: Story = {
   play: async () => {
     await openFavourites();
