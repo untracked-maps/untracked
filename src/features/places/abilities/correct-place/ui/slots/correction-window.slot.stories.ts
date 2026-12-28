@@ -3,6 +3,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { expect, screen, waitFor, within } from 'storybook/test';
 import { userEvent as keyboard } from 'vitest/browser';
 import type { Account, Ask, Correcting, Place } from '../../domain/correct-place';
+import { parsedHours } from '../../domain/read-week';
 import type { Lines } from '../../domain/typed-lines';
 import CorrectionWindow from './correction-window.slot.svelte';
 
@@ -55,6 +56,7 @@ const meta: Meta<typeof CorrectionWindow> = {
     onSignOut: () => {
       signOuts.push('out');
     },
+    loadParser: () => Promise.resolve({ readableHours: parsedHours }),
     reports: 'report-window',
     onReport: (reason) => {
       reported.push(reason);
@@ -486,7 +488,10 @@ export const ShowsTheOpeningHoursInPlainWords: Story = {
 };
 
 export const SaysOpeningHoursCannotBeRead: Story = {
-  args: { place: { ...PLACE, tags: { ['opening_hours']: '9h-18h sauf dimanche' } } },
+  args: {
+    loadParser: () => Promise.resolve({ readableHours: () => undefined }),
+    place: { ...PLACE, tags: { ['opening_hours']: '9h-18h sauf dimanche' } }
+  },
   play: async ({ canvasElement }) => {
     const dialog = await opened(canvasElement);
     await expect(await within(dialog).findByText('Opening hours cannot be read')).toBeVisible();

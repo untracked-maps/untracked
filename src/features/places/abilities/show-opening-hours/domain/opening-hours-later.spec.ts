@@ -27,10 +27,8 @@ type Asked = {
   readonly where?: Where;
 };
 
-const later = ({ value, time, daysAhead, minutes, where = PARIS }: Asked): OpeningStatus | undefined => {
-  const hours = readOpeningHours(value, where);
-  return hours === undefined ? undefined : statusLater(hours, time, { daysAhead, minutes });
-};
+const later = ({ value, time, daysAhead, minutes, where = PARIS }: Asked): OpeningStatus =>
+  statusLater(readOpeningHours(value, where), time, { daysAhead, minutes });
 
 describe('the opening status at a later moment', () => {
   it('is open at ten o’clock when the place opens at nine', () => {
@@ -101,10 +99,8 @@ describe('the opening status at a later moment', () => {
 
 const WEDNESDAY_AFTERNOON_IN_PARIS = Date.parse('2026-11-25T14:00:00Z');
 
-const during = (value: string, daysAhead: number): OpeningStatus | undefined => {
-  const hours = readOpeningHours(value, PARIS);
-  return hours === undefined ? undefined : statusLater(hours, WEDNESDAY_AFTERNOON_IN_PARIS, { daysAhead });
-};
+const during = (value: string, daysAhead: number): OpeningStatus =>
+  statusLater(readOpeningHours(value, PARIS), WEDNESDAY_AFTERNOON_IN_PARIS, { daysAhead });
 
 describe('the opening status during a day', () => {
   it('is open from the first opening of that day', () => {

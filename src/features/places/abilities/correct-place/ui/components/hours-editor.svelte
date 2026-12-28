@@ -22,13 +22,14 @@
     withoutBreak,
     withTime
   } from '../../domain/opening-week';
-  import { readWeek } from '../../domain/read-week';
+  import { type ParseHours, readWeek } from '../../domain/read-week';
   import type { Refusal } from '../../domain/typed-lines';
   import './correction-controls.css';
   import EditActions from './edit-actions.svelte';
   import { dayNameOf, previewTextOf, shortDayOf } from './hours-text.presenter';
 
   type Props = {
+    readonly parse: ParseHours;
     readonly name: string;
     readonly value: string | undefined;
     readonly original: string | undefined;
@@ -40,7 +41,18 @@
     readonly closable?: Closable;
   };
 
-  const { name, value, original, country, alone, onConfirm, onCancel, refusals, closable = NEVER_ASKED }: Props = $props();
+  const {
+    parse,
+    name,
+    value,
+    original,
+    country,
+    alone,
+    onConfirm,
+    onCancel,
+    refusals,
+    closable = NEVER_ASKED
+  }: Props = $props();
 
   const COPIED_FOR = 1500;
 
@@ -52,7 +64,7 @@
 
   const QUARTERS = Array.from({ length: HOUR / QUARTER }, (_, rank) => rank * QUARTER);
 
-  const read = $derived(readWeek(value, country));
+  const read = $derived(readWeek(parse)(value, country));
 
   const week = new BehaviorSubject<Week>(untrack(() => read.week));
 
@@ -91,7 +103,7 @@
 
   const confirmed = (event: SubmitEvent): void => {
     event.preventDefault();
-    const result = confirmedWeek(week.value, [original, value], country);
+    const result = confirmedWeek(parse)(week.value, [original, value], country);
     if (result.status === 'refused') {
       refusal.next(result.why);
       return;
