@@ -39,6 +39,7 @@
   import { FAKE_CONFLICTS, FAKE_DATA_DATE } from '#configuration/fake-openstreetmap';
   import { WELCOME_STORAGE_KEY } from '#configuration/welcome';
   import ThemeSwitcher from '#features/appearance/abilities/choose-theme/ui/slots/theme-switcher.slot.svelte';
+  import { awaitedTrips, tripAwaitEnds } from '#features/directions/abilities/find-route/domain/awaited-trip';
   import type { Directions, TripAsked } from '#features/directions/abilities/find-route/domain/find-route';
   import { givenUpTrips, turnedElsewhere } from '#features/directions/abilities/find-route/domain/given-up-trip';
   import type { LineKind } from '#features/directions/abilities/find-route/domain/itinerary';
@@ -1670,6 +1671,26 @@
   const directionsSheet = (): Promise<
     typeof import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte')
   > => whenOnline(() => import('#features/directions/abilities/find-route/ui/slots/directions-sheet.slot.svelte'));
+
+  const tripsAwaited = {
+    trips: tripRequests,
+    opened: directing.pipe(
+      switchMap(async (on) => {
+        if (on) {
+          await directionsSheet();
+        }
+        return on;
+      }),
+      shareReplay(1)
+    )
+  };
+
+  $effect(() => {
+    const subscription = awaitedTrips(tripsAwaited).subscribe(() => {
+      data.notices.tell({ text: m.directions_loading(), until: tripAwaitEnds(tripsAwaited) });
+    });
+    return (): void => subscription.unsubscribe();
+  });
 
   const routesFramed: Observable<readonly [TripPoint, ...TripPoint[]]> = routing.pipe(
     first(({ kind }) => kind === 'routed'),

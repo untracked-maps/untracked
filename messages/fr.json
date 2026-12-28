@@ -405,6 +405,7 @@
   "directions_line_tram": "T {ligne}",
   "directions_line_tram_spoken": "Tram {ligne}",
   "directions_lines_then": "{start} puis {end}",
+  "directions_loading": "Chargement de l’itinéraire…",
   "directions_map_hint": "Ou touchez la carte pour choisir un point.",
   "directions_minutes": "{minutes} min",
   "directions_modes": "Mode de déplacement",

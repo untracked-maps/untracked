@@ -50,6 +50,21 @@
 - And the action of the notice becomes outdated
 - Then the visitor reads no notice
 
+## Rule: A notice that tells a wait shows until the wait ends
+
+### Scenario: The wait goes on
+
+- Given the app tells "Loading the route", until the wait ends
+- When 20 seconds pass
+- Then the visitor reads "Loading the route"
+
+### Scenario: The wait ends
+
+- Given the app tells "Loading the route", until the wait ends
+- When 1 seconds pass
+- And the wait ends
+- Then the visitor reads no notice
+
 ## Rule: A new notice replaces the one shown, and its time starts over
 
 ### Scenario: Something else happens while a notice shows
