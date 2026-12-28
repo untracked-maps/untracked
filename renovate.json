@@ -13,6 +13,7 @@
     {
       "description": "The best practices preset lowers the age of npm packages to three days in a rule, which wins over the setting above: this rule gives back the ten days pnpm asks for.",
       "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
       "minimumReleaseAge": "10 days"
     },
     {
