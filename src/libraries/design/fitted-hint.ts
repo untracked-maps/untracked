@@ -1,15 +1,25 @@
 import { type ComboboxHints, hintThatFits } from './combobox.presenter';
 
 const roomIn = (input: HTMLInputElement, style: CSSStyleDeclaration): number =>
-  input.clientWidth - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd);
+  input.getBoundingClientRect().width - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd);
+
+const drawnWidth =
+  (input: HTMLInputElement, style: CSSStyleDeclaration) =>
+  (text: string): number => {
+    const ruler = document.createElement('span');
+    ruler.textContent = text;
+    const { fontFamily, fontSize, fontWeight, fontOpticalSizing, letterSpacing } = style;
+    const drawn = { fontFamily, fontSize, fontWeight, fontOpticalSizing, letterSpacing };
+    Object.assign(ruler.style, drawn, { position: 'absolute', whiteSpace: 'nowrap' });
+    input.after(ruler);
+    const { width } = ruler.getBoundingClientRect();
+    ruler.remove();
+    return width;
+  };
 
 const refitted = (input: HTMLInputElement, hints: () => ComboboxHints, show: (hint: string) => void) => (): void => {
-  const canvas = document.createElement('canvas').getContext('2d');
   const style = getComputedStyle(input);
-  if (canvas !== null) {
-    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    show(hintThatFits(hints(), roomIn(input, style), (text) => canvas.measureText(text).width));
-  }
+  show(hintThatFits(hints(), roomIn(input, style), drawnWidth(input, style)));
 };
 
 const fittedHint =
