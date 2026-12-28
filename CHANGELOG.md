@@ -1,3 +1,9 @@
+# [1.116.0](https://github.com/untracked-maps/untracked/compare/v1.115.0...v1.116.0) (2026-12-28)
+
+### Features
+
+* tell screen readers of the shortcut menu and of the lists ([#750](https://github.com/untracked-maps/untracked/issues/750)) ([1eb6c0d](https://github.com/untracked-maps/untracked/commit/1eb6c0dd6d4513afe1de71bec5ad22befcf43441)), closes [#310](https://github.com/untracked-maps/untracked/issues/310) [#295](https://github.com/untracked-maps/untracked/issues/295) [#274](https://github.com/untracked-maps/untracked/issues/274)
+
 # [1.115.0](https://github.com/untracked-maps/untracked/compare/v1.114.0...v1.115.0) (2026-12-28)
 
 ### Bug Fixes
