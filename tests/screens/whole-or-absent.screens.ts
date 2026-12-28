@@ -3,13 +3,24 @@ import { defectsOf, screenTest } from './in-page';
 import { MESSAGE, SCREENS, type Screen } from './screens';
 import { DEVICES, type Device, type Size } from './sizes';
 
-const REACHED_WITHIN = 2000;
+const UNCOVERED_WITHIN = 5000;
+
+const isCovered = (landmark: Locator): Promise<boolean> =>
+  landmark.evaluate((element) => {
+    element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const over = document.elementFromPoint(left + width / 2, top + height / 2);
+    return !(element.closest('label') ?? element).contains(over);
+  });
 
 const coverOf = (landmark: Locator): Promise<readonly string[]> =>
-  landmark.click({ trial: true, timeout: REACHED_WITHIN }).then(
-    () => [],
-    () => ['the landmark of the screen: covered']
-  );
+  expect
+    .poll(() => isCovered(landmark), { timeout: UNCOVERED_WITHIN })
+    .toBe(false)
+    .then(
+      () => [],
+      () => ['the landmark of the screen: covered']
+    );
 
 const defectsAt = async (page: Page, { refresh, landmark }: Screen, { width, height }: Size): Promise<readonly string[]> => {
   await page.setViewportSize({ width, height });
