@@ -1,3 +1,9 @@
+# [1.118.0](https://github.com/untracked-maps/untracked/compare/v1.117.0...v1.118.0) (2026-12-28)
+
+### Features
+
+* say what the browser keeps on the device ([#763](https://github.com/untracked-maps/untracked/issues/763)) ([fcc86f7](https://github.com/untracked-maps/untracked/commit/fcc86f7a2a074e59e6643886b3a5535c68e18519)), closes [#287](https://github.com/untracked-maps/untracked/issues/287)
+
 # [1.117.0](https://github.com/untracked-maps/untracked/compare/v1.116.2...v1.117.0) (2026-12-28)
 
 ### Features
