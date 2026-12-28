@@ -167,4 +167,4 @@ const apartButtonOf = (filters: Filters): ApartButton | undefined => {
   return count === 0 ? undefined : { label: labelOf(apartShown, active.length === 0)({ count }), note: apartNoteOf(filters) };
 };
 
-export { apartButtonOf, CRITERIA, dayChoiceOf, filteredLineOf, filterNameOf, hourOf, momentLabelOf, whenTextOf };
+export { apartButtonOf, CRITERIA, capitalised, dayChoiceOf, filteredLineOf, filterNameOf, hourOf, momentLabelOf, whenTextOf };

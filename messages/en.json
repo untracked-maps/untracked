@@ -1207,7 +1207,7 @@
   "search_by_type_named_vegetarian": [
     {
       "match": {
-        "accord=*": "vegetarian"
+        "accord=*": "Vegetarian {type}"
       }
     }
   ],

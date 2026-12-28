@@ -12,17 +12,25 @@ describe('the title of a category asked with more', () => {
   });
 
   it('says the dish before the category', () => {
-    expect(titled({ category: 'restaurants', dish: 'italian' })).toBe('Italian Restaurants');
+    expect(titled({ category: 'restaurants', dish: 'italian' })).toBe('Italian restaurants');
   });
 
   it('says the category alone for a dish it cannot name', () => {
     expect(titled({ category: 'restaurants', dish: 'sushi' })).toBe('Restaurants');
   });
 
-  it('says vegetarian after the category, and the other criteria after the moment', () => {
+  it('says vegetarian before the category, and the other criteria after the moment', () => {
     expect(
       titled({ category: 'restaurants', when: { kind: 'day', daysAhead: 1 }, active: ['terrace', 'vegetarian', 'wheelchair'] })
-    ).toBe('Restaurants vegetarian open tomorrow with a terrace, wheelchair accessible');
+    ).toBe('Vegetarian restaurants open tomorrow with a terrace, wheelchair accessible');
+  });
+
+  it('says vegetarian before the dish', () => {
+    expect(titled({ category: 'restaurants', dish: 'italian', active: ['vegetarian'] })).toBe('Vegetarian Italian restaurants');
+  });
+
+  it('keeps the capitals of an abbreviation', () => {
+    expect(askedTitleOf({ category: 'diy', active: ['vegetarian'] }, 'DIY', WEDNESDAY)).toBe('Vegetarian DIY');
   });
 
   it('says the criteria alone', () => {

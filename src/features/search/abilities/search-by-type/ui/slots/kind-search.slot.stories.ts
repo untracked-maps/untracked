@@ -1248,14 +1248,14 @@ export const ListAddsTheCategoryOnceAsked: Story = {
 export const TitleSaysTheCuisineAsked: Story = {
   args: { search: of<KindSearch>({ ...FOUND, category: 'restaurants', dish: 'italian' }) },
   play: async () => {
-    await expect(await screen.findByRole('region', { name: 'Italian Restaurants' })).toHaveTextContent('Café Garcia');
+    await expect(await screen.findByRole('region', { name: 'Italian restaurants' })).toHaveTextContent('Café Garcia');
   }
 };
 
 export const TitleSaysTheCuisineNoPlaceNearServes: Story = {
   args: { search: of<KindSearch>({ status: 'none-near', category: 'restaurants', dish: 'greek' }) },
   play: async () => {
-    await expect(await screen.findByRole('region', { name: 'Greek Restaurants' })).toHaveTextContent('None in this area');
+    await expect(await screen.findByRole('region', { name: 'Greek restaurants' })).toHaveTextContent('None in this area');
   }
 };
 

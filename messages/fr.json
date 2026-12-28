@@ -1238,10 +1238,10 @@
   "search_by_type_named_vegetarian": [
     {
       "match": {
-        "accord=*": "végétariens",
-        "accord=fp": "végétariennes",
-        "accord=fs": "végétarienne",
-        "accord=ms": "végétarien"
+        "accord=*": "{type} végétariens",
+        "accord=fp": "{type} végétariennes",
+        "accord=fs": "{type} végétarienne",
+        "accord=ms": "{type} végétarien"
       }
     }
   ],
