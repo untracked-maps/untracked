@@ -175,6 +175,27 @@ export const SaysTheReportsStayOnTheDeviceForThirtyDays: Story = {
   }
 };
 
+const keptIn = (canvasElement: HTMLElement): HTMLElement =>
+  within(canvasElement).getByRole('region', { name: 'What your browser keeps' });
+
+export const SaysTheAppSetsNoCookie: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(keptIn(canvasElement)).toHaveTextContent('The app sets no cookie.');
+  }
+};
+
+export const SaysTheSavedPlacesStayOnTheDevice: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(keptIn(canvasElement)).toHaveTextContent('stay in the storage of your browser, on this device');
+  }
+};
+
+export const SaysHowToKeepThePlacesBeforeErasingThem: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(keptIn(canvasElement)).toHaveTextContent('back them up first from “My places”');
+  }
+};
+
 const POINTS_KEPT =
   /Your points, your badges and the colour of your position stay on this device: nothing is sent, there is no ranking/u;
 
