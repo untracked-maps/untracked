@@ -134,7 +134,6 @@ export const TheHintIsMeasuredAsTheFieldDrawsIt: Story = {
 export const TheHintIsMeasuredInTheFontOfTheField: Story = {
   args: { hints: HINTS },
   play: async ({ canvasElement }) => {
-    field().style.setProperty('font-optical-sizing', 'none');
     field().style.setProperty('font-size', '2rem');
     narrowed(canvasElement, '30rem');
     await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Fruit'));
