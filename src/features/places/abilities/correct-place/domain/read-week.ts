@@ -9,6 +9,8 @@ type ReadWeek = {
   readonly readable: boolean;
 };
 
+type ParseHours = (value: string, country: string | undefined) => OpeningHours | undefined;
+
 type Interval = readonly [from: Date, to: Date, unknown: boolean, comment: string | undefined];
 
 const ALL_WEEK = '24/7';
@@ -53,43 +55,40 @@ const dayOf = (intervals: readonly Interval[], start: Date): Day => {
     .map(([from, to]) => ({ from: openingOf(from), to: closingOf(to) }));
 };
 
-const attempted = (value: string, country: string | undefined): OpeningHours | undefined => {
-  try {
-    return new OpeningHours(
-      value,
-      country === undefined ? undefined : { ...ANYWHERE, address: { [COUNTRY_CODE]: country.toLowerCase(), state: country } }
-    );
-  } catch {
-    return undefined;
-  }
-};
+const parsedHours = (value: string, country: string | undefined): OpeningHours =>
+  new OpeningHours(
+    value,
+    country === undefined ? undefined : { ...ANYWHERE, address: { [COUNTRY_CODE]: country.toLowerCase(), state: country } }
+  );
 
 const intervalsOf = (read: OpeningHours | undefined): readonly Interval[] =>
   read?.getOpenIntervals(dayAfter(MONDAY, -1), dayAfter(MONDAY, DAYS_IN_WEEK + 1)) ?? [];
 
-const isTheSameEveryWeek = (value: string, country: string | undefined): boolean =>
-  !SUN.test(value) && attempted(value.replaceAll('PH', 'Mo'), country)?.isWeekStable() === true;
+const isTheSameEveryWeek = (parse: ParseHours, value: string, country: string | undefined): boolean =>
+  !SUN.test(value) && parse(value.replaceAll('PH', 'Mo'), country)?.isWeekStable() === true;
 
-const isWrittenWhole = (intervals: readonly Interval[], week: Week): boolean =>
-  JSON.stringify(intervals) === JSON.stringify(intervalsOf(attempted(writtenWeek(week), undefined)));
+const isWrittenWhole = (parse: ParseHours, intervals: readonly Interval[], week: Week): boolean =>
+  JSON.stringify(intervals) === JSON.stringify(intervalsOf(parse(writtenWeek(week), undefined)));
 
-const readWeek = (value: string | undefined, country?: string): ReadWeek => {
-  if (value === undefined) {
-    return { ...UNREADABLE, readable: true };
-  }
-  const read = attempted(value, country);
-  if (read === undefined) {
-    return UNREADABLE;
-  }
-  const intervals = intervalsOf(read);
-  const days = Array.from({ length: DAYS_IN_WEEK }, (_, rank) => dayOf(intervals, dayAfter(MONDAY, rank)));
-  const week = { days, allDay: value.trim() === ALL_WEEK };
-  return {
-    week,
-    holidays: PUBLIC_HOLIDAYS.test(value),
-    simplified: !(isTheSameEveryWeek(value, country) && isWrittenWhole(intervals, week)),
-    readable: true
+const readWeek =
+  (parse: ParseHours) =>
+  (value: string | undefined, country?: string): ReadWeek => {
+    if (value === undefined) {
+      return { ...UNREADABLE, readable: true };
+    }
+    const read = parse(value, country);
+    if (read === undefined) {
+      return UNREADABLE;
+    }
+    const intervals = intervalsOf(read);
+    const days = Array.from({ length: DAYS_IN_WEEK }, (_, rank) => dayOf(intervals, dayAfter(MONDAY, rank)));
+    const week = { days, allDay: value.trim() === ALL_WEEK };
+    return {
+      week,
+      holidays: PUBLIC_HOLIDAYS.test(value),
+      simplified: !(isTheSameEveryWeek(parse, value, country) && isWrittenWhole(parse, intervals, week)),
+      readable: true
+    };
   };
-};
 
-export { readWeek };
+export { type ParseHours, parsedHours, readWeek };

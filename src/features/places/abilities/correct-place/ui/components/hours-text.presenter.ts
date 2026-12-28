@@ -2,6 +2,7 @@ import { combineLatest, distinctUntilChanged, from, map, type Observable, startW
 import { m } from '#i18n/messages';
 import { whenOnline } from '#libraries/network/when-online';
 import type { Week } from '../../domain/opening-week';
+import type { ParseHours } from '../../domain/read-week';
 import type { Lines } from '../../domain/typed-lines';
 import { type Group, previewOf, type Range } from '../../domain/written-week';
 
@@ -60,12 +61,21 @@ const groupOf = (group: Group): string => {
 const previewTextOf = (week: Week): string =>
   week.allDay ? m.hours_editor_all_week() : previewOf(week).map(groupOf).join(' · ');
 
-const hoursTextOf = async (value: string | undefined, country: string | undefined): Promise<string | undefined> => {
+type LoadParser = () => Promise<{ readonly readableHours: ParseHours }>;
+
+const hoursTextOf = async (
+  loadParser: LoadParser,
+  value: string | undefined,
+  country: string | undefined
+): Promise<string | undefined> => {
   if (value === undefined) {
     return undefined;
   }
-  const { readWeek } = await whenOnline(() => import('../../domain/read-week'));
-  const { week, readable } = readWeek(value, country);
+  const [{ readWeek }, { readableHours }] = await Promise.all([
+    whenOnline(() => import('../../domain/read-week')),
+    loadParser()
+  ]);
+  const { week, readable } = readWeek(readableHours)(value, country);
   return readable ? previewTextOf(week) : m.hours_editor_unreadable();
 };
 
@@ -75,20 +85,21 @@ type HoursShown = {
 };
 
 const hoursShownOf = (
+  loadParser: LoadParser,
   base: string | undefined,
   drafts: Observable<Lines>,
   country: string | undefined
 ): Observable<HoursShown> =>
   combineLatest([
-    from(hoursTextOf(base, country)),
+    from(hoursTextOf(loadParser, base, country)),
     drafts.pipe(
       map(({ openingHours }) => openingHours),
       distinctUntilChanged(),
-      switchMap((draft) => from(hoursTextOf(draft, country)))
+      switchMap((draft) => from(hoursTextOf(loadParser, draft, country)))
     )
   ]).pipe(
     map(([shownBase, shownDraft]) => ({ base: shownBase, draft: shownDraft })),
     startWith({})
   );
 
-export { dayNameOf, hoursShownOf, previewTextOf, shortDayOf };
+export { dayNameOf, hoursShownOf, type LoadParser, previewTextOf, shortDayOf };

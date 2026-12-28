@@ -13,6 +13,7 @@ import {
 import { readWeek } from './domain/read-week';
 import type { Checked } from './domain/typed-lines';
 import { checkedWeek } from './domain/written-week';
+import { readableHours } from './implementation/library/readable-hours';
 
 type Read = { readonly kept: string; readonly read: string };
 
@@ -31,7 +32,7 @@ const TOOLS: Readonly<Record<string, (week: Week) => Week>> = {
 
 const valueIn = (text: string | undefined): string | undefined => (text === undefined || text === '' ? undefined : text);
 
-const weekOf = (text: string | undefined): Week => readWeek(valueIn(text), 'FR').week;
+const weekOf = (text: string | undefined): Week => readWeek(readableHours)(valueIn(text), 'FR').week;
 
 const keptAs = (checked: Checked<string>): string =>
   checked.status === 'checked' ? checked.value : `refused as ${checked.why}`;
@@ -40,7 +41,7 @@ const keptOf = (week: Week): string => keptAs(checkedWeek(week));
 
 const readOf = (text: string | undefined): string => {
   const value = valueIn(text);
-  const { week, holidays, simplified, readable } = readWeek(value, 'FR');
+  const { week, holidays, simplified, readable } = readWeek(readableHours)(value, 'FR');
   if (!readable) {
     return 'unreadable';
   }
@@ -98,7 +99,7 @@ When(
     this.reads = readsOf(table, (row) => {
       const hours = row['opening hours'];
       const touched = (valueIn(row['touched'])?.split(', ') ?? []).map((day) => WEEKDAYS.indexOf(day));
-      return keptAs(confirmedWeek(touched.reduce(openedOrClosed, weekOf(hours)), [hours], 'FR'));
+      return keptAs(confirmedWeek(readableHours)(touched.reduce(openedOrClosed, weekOf(hours)), [hours], 'FR'));
     });
   }
 );

@@ -68,18 +68,10 @@ const locationOf = ({ coordinates, country }: Where): Location | undefined =>
         address: { [COUNTRY_CODE]: country.code.toLowerCase(), state: country.region }
       };
 
-const attempted = (read: () => OpeningHours): OpeningHours | undefined => {
-  try {
-    return read();
-  } catch {
-    return undefined;
-  }
-};
-
-const readOpeningHours = (value: string, where: Where): OsmOpeningHours | undefined => {
-  const hours = attempted(() => new OpeningHours(value, locationOf(where)));
-  return hours === undefined ? undefined : { [READ]: hours, timeZone: where.timeZone };
-};
+const readOpeningHours = (value: string, where: Where): OsmOpeningHours => ({
+  [READ]: new OpeningHours(value, locationOf(where)),
+  timeZone: where.timeZone
+});
 
 type Asked = {
   readonly from: Date;

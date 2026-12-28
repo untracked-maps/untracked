@@ -2,16 +2,9 @@ import assert from 'node:assert/strict';
 import { type DataTable, Given, Then, When, type World } from '@cucumber/cucumber';
 import { lastValueFrom, of } from 'rxjs';
 import type { ClockTime, Moment } from './domain/change-moment';
-import {
-  type DayHours,
-  type OpeningStatus,
-  readOpeningHours,
-  statusAt,
-  statusLater,
-  type Where,
-  weekAt
-} from './domain/opening-hours';
+import type { DayHours, OpeningStatus, Where } from './domain/opening-hours';
 import { type HoursPlace, type HoursView, showOpeningHours } from './domain/show-opening-hours';
+import { lazyOpeningHours } from './implementation/lazy/lazy-opening-hours';
 
 type HoursWorld = World & {
   place: HoursPlace;
@@ -99,7 +92,7 @@ Given(
 
 const lastViewOf = (moment: string, ...opened: readonly HoursPlace[]): Promise<HoursView> =>
   lastValueFrom(
-    showOpeningHours({ loadHoursReader: () => of({ readOpeningHours, statusAt, statusLater, weekAt }) })({
+    showOpeningHours({ loadHoursReader: lazyOpeningHours })({
       opened: of(...opened),
       time: of(Date.parse(moment))
     })

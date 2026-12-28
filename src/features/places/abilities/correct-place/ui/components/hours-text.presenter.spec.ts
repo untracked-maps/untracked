@@ -2,7 +2,10 @@ import { firstValueFrom, lastValueFrom, of, take, toArray } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getLocale, overwriteGetLocale } from '#i18n/runtime';
 import { EMPTY_WEEK, type Week } from '../../domain/opening-week';
-import { dayNameOf, hoursShownOf, previewTextOf, shortDayOf } from './hours-text.presenter';
+import { parsedHours } from '../../domain/read-week';
+import { dayNameOf, hoursShownOf, type LoadParser, previewTextOf, shortDayOf } from './hours-text.presenter';
+
+const LOADED: LoadParser = () => Promise.resolve({ readableHours: parsedHours });
 
 const NINE_TO_NOON: Week = {
   ...EMPTY_WEEK,
@@ -82,22 +85,31 @@ describe('the preview of a week in French', () => {
 
 describe('the opening hours shown', () => {
   it('start empty', async () => {
-    expect(await firstValueFrom(hoursShownOf('Mo 09:00-12:00', of({}), 'FR'))).toStrictEqual({});
+    expect(await firstValueFrom(hoursShownOf(LOADED, 'Mo 09:00-12:00', of({}), 'FR'))).toStrictEqual({});
   });
 
   it('give the hours of the place and of the draft', async () => {
-    expect(await lastValueFrom(hoursShownOf('Mo 09:00-12:00', of({ openingHours: 'Tu 10:00-11:00' }), 'FR'))).toStrictEqual({
+    expect(
+      await lastValueFrom(hoursShownOf(LOADED, 'Mo 09:00-12:00', of({ openingHours: 'Tu 10:00-11:00' }), 'FR'))
+    ).toStrictEqual({
       base: 'Mon 9:00–12:00 · Tue–Sun closed',
       draft: 'Mon closed · Tue 10:00–11:00 · Wed–Sun closed'
     });
   });
 
   it('give nothing for a place without hours nor draft', async () => {
-    expect(await lastValueFrom(hoursShownOf(undefined, of({}), 'FR'))).toStrictEqual({ base: undefined, draft: undefined });
+    expect(await lastValueFrom(hoursShownOf(LOADED, undefined, of({}), 'FR'))).toStrictEqual({
+      base: undefined,
+      draft: undefined
+    });
   });
 
   it('say hours cannot be read', async () => {
-    expect(await lastValueFrom(hoursShownOf('9h-18h sauf dimanche', of({}), 'FR'))).toStrictEqual({
+    expect(
+      await lastValueFrom(
+        hoursShownOf(() => Promise.resolve({ readableHours: () => undefined }), '9h-18h sauf dimanche', of({}), 'FR')
+      )
+    ).toStrictEqual({
       base: 'Opening hours cannot be read',
       draft: undefined
     });
@@ -107,6 +119,7 @@ describe('the opening hours shown', () => {
     expect(
       await lastValueFrom(
         hoursShownOf(
+          LOADED,
           undefined,
           of({ openingHours: 'Mo 09:00-12:00' }, { openingHours: 'Mo 09:00-12:00', name: 'B' }),
           'FR'

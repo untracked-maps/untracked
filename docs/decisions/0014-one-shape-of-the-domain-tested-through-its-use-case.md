@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-28
 decision-makers:
   - marc-gavanier
 ---
@@ -34,7 +34,7 @@ Chosen option: « One shape of the domain, tested through its use case, with dou
 
 ### A pure domain
 
-The domain reads no clock: the present comes as an input, as a stream when it changes. It holds no default value, neither for a port nor for an input: what the entry point can set is an input, anything else a constant of the domain. It throws no exception: an outcome the domain expects, such as a refused permission or a source that cannot be reached, is a value it returns. No lint rule checks it yet. Target, tracked by #147.
+The domain reads no clock: the present comes as an input, as a stream when it changes. A fixed duration, such as the pause that ends a typing, is a rule of the domain and stays in it, written with a time operator of RxJS: virtual time runs it in a test without a mock. It holds no default value, neither for a port nor for an input: what the entry point can set is an input, anything else a constant of the domain. It throws no exception: an outcome the domain expects, such as a refused permission or a source that cannot be reached, is a value it returns. When a library that implements a standard throws on what it cannot read, the adapter catches the error and gives the domain nothing. No lint rule checks it yet. Target, tracked by #147.
 
 ### Tested through the use case
 
@@ -89,3 +89,4 @@ Small tests close to the code. But a branch reached only by a scenario is not ch
 
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-11-28, marc-gavanier: coverage measured file by file, by the unit tests alone.
+- 2026-12-28, oertio: a fixed duration stays in the domain (#222), the error of a library is caught by the adapter (#221).

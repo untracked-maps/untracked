@@ -164,6 +164,7 @@
     Correcting,
     Ask as CorrectionAsk
   } from '#features/places/abilities/correct-place/domain/correct-place';
+  import type { ParseHours } from '#features/places/abilities/correct-place/domain/read-week';
   import type { Lines } from '#features/places/abilities/correct-place/domain/typed-lines';
   import type { Colour } from '#features/places/abilities/earn-points/domain/colour';
   import type { Kind } from '#features/places/abilities/earn-points/domain/counted';
@@ -2116,6 +2117,9 @@
     )
   );
 
+  const loadHoursParser = (): Promise<{ readonly readableHours: ParseHours }> =>
+    whenOnline(() => import('#features/places/abilities/correct-place/implementation/library/readable-hours'));
+
   const signInToOpenStreetMap = (resume: Resume): void => {
     correctionModules.pipe(take(1)).subscribe(([, , service]) => {
       service.keepDraft(resume);
@@ -3013,6 +3017,7 @@
               place={correctedPlace}
               account={openStreetMapAccount}
               {correcting}
+              loadParser={loadHoursParser}
               onAsk={(ask: CorrectionAsk): void => correctionAsks.next(ask)}
               onSignIn={signInToOpenStreetMap}
               onSignOut={signOutOfOpenStreetMap}

@@ -13,10 +13,8 @@ const VANCOUVER: Where = {
   coordinates: { latitude: 49.2827, longitude: -123.1207 }
 };
 
-const weekOfPlace = (value: string, iso: string, where: Where = PARIS): readonly WeekDay[] => {
-  const hours = readOpeningHours(value, where);
-  return hours === undefined ? [] : weekAt(hours, Date.parse(iso));
-};
+const weekOfPlace = (value: string, iso: string, where: Where = PARIS): readonly WeekDay[] =>
+  weekAt(readOpeningHours(value, where), Date.parse(iso));
 
 const weekOf = (value: string, iso: string): readonly DayHours[] => weekOfPlace(value, iso).map(({ hours }) => hours);
 

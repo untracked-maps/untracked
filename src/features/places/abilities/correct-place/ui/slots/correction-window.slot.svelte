@@ -9,10 +9,11 @@
   import '#libraries/design/form-controls.css';
   import Thanks from '#libraries/design/thanks.svelte';
   import { type Account, type Ask, type Correcting, changesOf, countOf, linesOf, type Place } from '../../domain/correct-place';
+  import type { ParseHours } from '../../domain/read-week';
   import { LINES, type Line, type Lines } from '../../domain/typed-lines';
   import '../components/correction-controls.css';
   import CorrectionLine from '../components/correction-line.svelte';
-  import { hoursShownOf } from '../components/hours-text.presenter';
+  import { hoursShownOf, type LoadParser } from '../components/hours-text.presenter';
   import LineEditor from '../components/line-editor.svelte';
   import { ADD_HOURS, lineTexts } from '../components/line-texts.presenter';
   import { shownValueOf } from '../components/line-values.presenter';
@@ -35,6 +36,7 @@
     readonly onAsk: (ask: Ask) => void;
     readonly onSignIn: (resume: Resume) => void;
     readonly onSignOut: () => void;
+    readonly loadParser: LoadParser;
     readonly reports: string;
     readonly onReport: (reason: Reported) => void;
     readonly closable?: Closable;
@@ -52,6 +54,7 @@
     onAsk,
     onSignIn,
     onSignOut,
+    loadParser,
     reports,
     onReport,
     closable = NEVER_ASKED,
@@ -83,7 +86,7 @@
 
   const count = $derived(countOf(changes));
 
-  const hoursShown = $derived(hoursShownOf(base.openingHours, draft, place.address?.addressCountry));
+  const hoursShown = $derived(hoursShownOf(loadParser, base.openingHours, draft, place.address?.addressCountry));
 
   const shownOf = (line: Line, lines: Lines): string | undefined =>
     line === 'openingHours' && lines.openingHours !== undefined
@@ -172,13 +175,11 @@
 
   const addingHours = $derived($direct && $editing === 'openingHours');
 
-  const editHeading = (): Heading =>
-    addingHours
-      ? { title: m.hours_editor_title({ name: place.name }), description: m.hours_editor_subtitle() }
-      : { title: m.correct_title({ name: place.name }), description: m.correct_subtitle() };
-
   const HEADINGS: Readonly<Record<Stage, () => Heading>> = {
-    edit: editHeading,
+    edit: () =>
+      addingHours
+        ? { title: m.hours_editor_title({ name: place.name }), description: m.hours_editor_subtitle() }
+        : { title: m.correct_title({ name: place.name }), description: m.correct_subtitle() },
     question: () => ({ title: m.correct_report_what(), description: place.name }),
     confirm: () => ({ title: count === 1 ? m.correct_confirm_one() : m.correct_confirm_many() }),
     thanks: () => ({ title: m.correct_thanks() })
@@ -200,8 +201,16 @@
 </script>
 
 {#snippet hoursEditor()}
-  {#await whenOnline(() => import('../components/hours-editor.svelte')) then { default: HoursEditor }}
+  {const editorLoading = whenOnline(() => import('../components/hours-editor.svelte'))}
+  {#await loadParser() then { readableHours }}
+    {@render editor(readableHours, editorLoading)}
+  {/await}
+{/snippet}
+
+{#snippet editor(parse: ParseHours, loading: Promise<typeof import('../components/hours-editor.svelte')>)}
+  {#await loading then { default: HoursEditor }}
     <HoursEditor
+      {parse}
       name={place.name}
       value={$draft.openingHours}
       original={base.openingHours}
