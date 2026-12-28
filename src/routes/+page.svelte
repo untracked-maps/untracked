@@ -2001,15 +2001,18 @@
     welcomeCard.shown.pipe(
       first((shown) => !shown),
       switchMap(() =>
-        whenOnline(() => import('#features/search/abilities/search-by-type/ui/components/typed-examples-in-field'))
+        Promise.all([
+          whenOnline(() => import('#libraries/design/typed-examples-in-field')),
+          whenOnline(() => import('#features/search/abilities/search-by-type/ui/components/search-examples.presenter'))
+        ])
       ),
-      switchMap(({ typedExamplesIn }) =>
+      switchMap(([{ typedExamplesIn }, { exampleForms }]) =>
         typedExamplesIn({
           field,
           style: getComputedStyle(field),
           canvas: document.createElement('canvas').getContext('2d'),
           media: globalThis
-        })(of(undefined), searchWakes)
+        })(exampleForms())(of(undefined), searchWakes)
       )
     );
 

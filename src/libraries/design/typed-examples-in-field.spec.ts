@@ -21,7 +21,7 @@ const browserOf = (canvas: FieldBrowser['canvas'], matches = false): FieldBrowse
 const framesOf = (browser: FieldBrowser): readonly string[] => {
   const frames: string[] = [];
   new TestScheduler((actual, expected) => expect(actual).toEqual(expected)).run(({ flush }) => {
-    typedExamplesIn(browser)(of(undefined), NEVER).subscribe((frame) => {
+    typedExamplesIn(browser)({ long: [LONG], short: [SHORT] })(of(undefined), NEVER).subscribe((frame) => {
       frames.push(frame);
     });
     flush();

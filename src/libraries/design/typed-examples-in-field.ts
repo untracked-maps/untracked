@@ -1,6 +1,5 @@
 import type { Observable } from 'rxjs';
-import { m } from '#i18n/messages';
-import { typedExamples } from '../../domain/typed-examples';
+import { type ExampleForms, typedExamples } from './typed-examples';
 
 type FieldBrowser = {
   readonly field: Pick<HTMLInputElement, 'clientWidth'>;
@@ -19,10 +18,10 @@ const fitsIn = ({ field, style, canvas }: FieldBrowser): ((text: string) => bool
 
 const typedExamplesIn =
   (browser: FieldBrowser) =>
+  (forms: ExampleForms) =>
   (start: Observable<void>, stop: Observable<void>): Observable<string> =>
-    typedExamples({ fits: fitsIn(browser), still: browser.media.matchMedia('(prefers-reduced-motion: reduce)').matches })({
-      long: [m.search_examples_restaurant(), m.search_examples_bakery()],
-      short: [m.search_examples_pizzeria_short(), m.search_examples_bakery_short()]
-    })({ start, stop });
+    typedExamples({ fits: fitsIn(browser), still: browser.media.matchMedia('(prefers-reduced-motion: reduce)').matches })(
+      forms
+    )({ start, stop });
 
 export { type FieldBrowser, typedExamplesIn };

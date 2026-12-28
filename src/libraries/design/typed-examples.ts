@@ -62,4 +62,4 @@ const typedExamples =
           endWith('')
         );
 
-export { typedExamples };
+export { type ExampleForms, typedExamples };
