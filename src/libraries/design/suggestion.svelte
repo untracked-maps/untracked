@@ -45,6 +45,14 @@
     }
   }
 
+  .text-lines > .name {
+    font-size: var(--font-size-body);
+  }
+
+  .text-lines > .details {
+    font-size: 0.8125rem;
+  }
+
   .badge {
     display: grid;
     place-items: center;
