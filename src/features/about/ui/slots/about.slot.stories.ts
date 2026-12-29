@@ -15,6 +15,7 @@ const meta: Meta<typeof About> = {
   beforeEach: () => sourcesShown.next(false),
   args: {
     privacyHref: '/privacy',
+    licensesHref: '/software-licenses',
     licenseTextsHref: '/licenses/LGPL-3.0-only.txt',
     pictogramsLicenseHref: '/licenses/Apache-2.0.txt',
     deliveredSourceHref: 'https://github.com/untracked-maps/untracked/tree/v1.2.3',
@@ -323,6 +324,12 @@ export const SaysTheOpeningHoursAreReadByOpeningHoursUnderTheLgpl: Story = {
     await expect(
       canvas.getByText('Opening hours are read by opening_hours, © the opening_hours.js contributors, under the LGPL 3.0')
     ).toBeVisible();
+  }
+};
+
+export const LeadsToTheLicencesOfTheSoftware: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'Licenses' })).toHaveAttribute('href', '/software-licenses');
   }
 };
 

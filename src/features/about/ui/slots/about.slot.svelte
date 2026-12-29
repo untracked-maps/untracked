@@ -16,6 +16,7 @@
 
   type Props = {
     readonly privacyHref: string;
+    readonly licensesHref: string;
     readonly licenseTextsHref: string;
     readonly pictogramsLicenseHref: string;
     readonly deliveredSourceHref: string;
@@ -32,6 +33,7 @@
 
   const {
     privacyHref,
+    licensesHref,
     licenseTextsHref,
     pictogramsLicenseHref,
     deliveredSourceHref,
@@ -134,6 +136,11 @@
       <ActionRow label={m.about_source_code()} href="https://github.com/untracked-maps/untracked" tint="grey" chevron>
         {#snippet icon()}
           <LineIcon drawing="code" />
+        {/snippet}
+      </ActionRow>
+      <ActionRow label={m.licenses_title()} href={licensesHref} tint="grey" chevron>
+        {#snippet icon()}
+          <LineIcon drawing="layers" />
         {/snippet}
       </ActionRow>
       <ActionRow label={m.about_write()} detail={CONTACT} href="mailto:{CONTACT}" tint="grey" chevron>
