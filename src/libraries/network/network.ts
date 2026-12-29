@@ -40,6 +40,21 @@ const whenOnlineIn =
   <Loaded>(load: () => Promise<Loaded>): Promise<Loaded> =>
     loadedFrom(host, pause)(load, 0);
 
+const LOAD_MISSED = 'load-missed';
+
+const loadsMissedIn = (host: EventTarget): Observable<unknown> => fromEvent(host, LOAD_MISSED);
+
+const tellingMissedLoads =
+  (host: Partial<Pick<EventTarget, 'dispatchEvent'>>, whenOnline: WhenOnline): WhenOnline =>
+  async <Loaded>(load: () => Promise<Loaded>): Promise<Loaded> => {
+    try {
+      return await whenOnline(load);
+    } catch (missed) {
+      host.dispatchEvent?.(new Event(LOAD_MISSED));
+      throw missed;
+    }
+  };
+
 const isStyleSheet = (target: EventTarget | null): target is HTMLLinkElement =>
   target !== null && 'rel' in target && target.rel === 'stylesheet';
 
@@ -50,4 +65,4 @@ const forgetMissedStyles = (page: EventTarget): Observable<unknown> =>
     tap((link) => link.remove())
   );
 
-export { forgetMissedStyles, onlineIn, type WhenOnline, whenOnlineIn };
+export { forgetMissedStyles, loadsMissedIn, onlineIn, tellingMissedLoads, type WhenOnline, whenOnlineIn };

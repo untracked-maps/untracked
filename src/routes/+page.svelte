@@ -153,6 +153,7 @@
   import type { Coordinates, PlaceLists, SavedPlace, SharedList } from '#features/my-places/domain/place-lists';
   import type { Shortcuts } from '#features/my-places/domain/shortcuts';
   import type { SentCategory, Transfer } from '#features/my-places/domain/transfer';
+  import { offerReload } from '#features/notices/abilities/offer-reload/domain/offer-reload';
   import NoticeCard from '#features/notices/abilities/show-notice/ui/slots/notice.slot.svelte';
   import { tellConnection } from '#features/notices/abilities/tell-connection/domain/tell-connection';
   import type {
@@ -269,7 +270,7 @@
   import OnDemand from '#libraries/design/on-demand.svelte';
   import SuggestionButton from '#libraries/design/suggestion-button.svelte';
   import { onlineIn } from '#libraries/network/network';
-  import { onceOnline, whenOnline } from '#libraries/network/when-online';
+  import { onceOnline, quietlyWhenOnline, whenOnline } from '#libraries/network/when-online';
   import { addressLine } from '#libraries/postal-address/address-line.presenter';
   import '#libraries/design/tokens.css';
   import { SHARED_FRAGMENT } from '#configuration/share';
@@ -2734,9 +2735,9 @@
   const updateModules = browser
     ? defer(() =>
         Promise.all([
-          whenOnline(() => import('#features/updates/abilities/update-app/domain/update-app')),
-          whenOnline(() => import('#features/updates/abilities/update-app/implementation/browser/update-in-browser')),
-          whenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'))
+          quietlyWhenOnline(() => import('#features/updates/abilities/update-app/domain/update-app')),
+          quietlyWhenOnline(() => import('#features/updates/abilities/update-app/implementation/browser/update-in-browser')),
+          quietlyWhenOnline(() => import('#features/places/abilities/ask-how-it-was/implementation/browser/app-returns'))
         ])
       ).pipe(
         map(([{ updateApp, updateNow }, { updateInBrowser }, { appReturns }]) => {
@@ -2763,6 +2764,26 @@
     )
   );
 
+  const RELOAD_NOTICE = {
+    text: m.app_part_missed(),
+    action: { label: m.app_reload(), run: (): void => location.reload() }
+  };
+
+  const reloadOffered: Observable<boolean> = $derived(
+    offerReload({ online: () => (browser ? onlineIn(globalThis) : NEVER) })({
+      missed: data.partsMissed,
+      busy: combineLatest([data.notices.shown, updateOffered.pipe(startWith(false))]).pipe(
+        map(([notice, isUpdateOffered]) => notice !== undefined || isUpdateOffered)
+      )
+    })
+  );
+
+  const noticeShown = $derived(
+    combineLatest([data.notices.shown, reloadOffered]).pipe(
+      map(([notice, isReloadOffered]) => notice ?? (isReloadOffered ? RELOAD_NOTICE : undefined))
+    )
+  );
+
   const updateRefused: Observable<unknown> = updateModules.pipe(
     switchMap(({ refused }) => refused),
     tap(() => data.notices.tell({ text: m.update_unreachable() }))
@@ -2781,7 +2802,7 @@
 </script>
 
 {#snippet noticeCard()}
-  <NoticeCard shown={data.notices.shown} onAct={data.notices.act} />
+  <NoticeCard shown={noticeShown} onAct={data.notices.act} />
 {/snippet}
 
 <MapPage>
@@ -3315,7 +3336,7 @@
         basemap.watch(shown);
         orientation.watch(shown);
       }}
-      protocol={openFreeMapProtocol((url, init) => whenOnline(() => fetch(url, init)))}
+      protocol={openFreeMapProtocol((url, init) => quietlyWhenOnline(() => fetch(url, init)))}
       onViewChange={(view): void => {
         views.next(view);
         movesFromNow.next(view);

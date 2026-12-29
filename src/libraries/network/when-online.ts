@@ -1,12 +1,14 @@
-import { type WhenOnline, whenOnlineIn } from './network';
+import { tellingMissedLoads, type WhenOnline, whenOnlineIn } from './network';
 
 const PAUSE_BETWEEN_TRIES = 1000;
 
-const whenOnline: WhenOnline = whenOnlineIn(globalThis, PAUSE_BETWEEN_TRIES);
+const quietlyWhenOnline: WhenOnline = whenOnlineIn(globalThis, PAUSE_BETWEEN_TRIES);
+
+const whenOnline: WhenOnline = tellingMissedLoads(globalThis, quietlyWhenOnline);
 
 const onceOnline =
   <Loaded>(load: () => Promise<Loaded>) =>
   (): Promise<Loaded> =>
-    whenOnline(load);
+    quietlyWhenOnline(load);
 
-export { onceOnline, whenOnline };
+export { onceOnline, quietlyWhenOnline, whenOnline };

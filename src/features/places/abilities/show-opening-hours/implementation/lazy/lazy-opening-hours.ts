@@ -1,5 +1,5 @@
 import { from, ignoreElements, map, type Observable, switchMap, take } from 'rxjs';
-import { whenOnline } from '#libraries/network/when-online';
+import { quietlyWhenOnline, whenOnline } from '#libraries/network/when-online';
 import type { HoursReader, LoadHoursReader } from '../../domain/show-opening-hours';
 
 type ReadHours = HoursReader['readOpeningHours'];
@@ -19,13 +19,15 @@ const readerWithoutError = (reader: HoursReader): HoursReader => ({
   readOpeningHours: withoutError(reader.readOpeningHours)
 });
 
-const lazyOpeningHours: LoadHoursReader = (): Observable<HoursReader> =>
-  from(whenOnline(() => import('../../domain/opening-hours'))).pipe(map(readerWithoutError));
+const readerLoadedBy = (load: typeof whenOnline): Observable<HoursReader> =>
+  from(load(() => import('../../domain/opening-hours'))).pipe(map(readerWithoutError));
+
+const lazyOpeningHours: LoadHoursReader = (): Observable<HoursReader> => readerLoadedBy(whenOnline);
 
 const preloadedOpeningHours = (shown: Observable<unknown>): Observable<never> =>
   shown.pipe(
     take(1),
-    switchMap(() => lazyOpeningHours()),
+    switchMap(() => readerLoadedBy(quietlyWhenOnline)),
     ignoreElements()
   );
 

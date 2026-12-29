@@ -8,7 +8,7 @@
   import type { Closable } from '#libraries/design/closable';
   import OnDemand from '#libraries/design/on-demand.svelte';
   import { forgetMissedStyles } from '#libraries/network/network';
-  import { onceOnline, whenOnline } from '#libraries/network/when-online';
+  import { onceOnline, quietlyWhenOnline } from '#libraries/network/when-online';
   import { APP_STARTED } from '#libraries/start-recovery/start-recovery';
   import { browser, version } from '$app/env';
   import { beforeNavigate } from '$app/navigation';
@@ -63,7 +63,7 @@
   });
 
   const placesDate = dateThePlaces({
-    dataset: prerenderedDataset((url) => whenOnline(() => fetch(url)), resolve('/data/dataset.json'))
+    dataset: prerenderedDataset((url) => quietlyWhenOnline(() => fetch(url)), resolve('/data/dataset.json'))
   })({ opened: aboutOpen });
 
   const installation = $derived(data.install.installation);
