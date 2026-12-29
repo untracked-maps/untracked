@@ -57,6 +57,8 @@
   "about_write": "Nous écrire",
   "app_description": "Des cartes basées sur OpenStreetMap qui ne vous pistent pas.",
   "app_name": "Untracked Maps",
+  "app_part_missed": "Une partie de l’app n’a pas pu se charger.",
+  "app_reload": "Recharger",
   "badge_arrondissement": "{count}e\u00a0arr.",
   "badge_arrondissement_first": "{count}er\u00a0arr.",
   "badge_cartographer": "Cartographe du quartier",

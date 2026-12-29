@@ -57,6 +57,8 @@
   "about_write": "Write to us",
   "app_description": "Maps based on OpenStreetMap that do not track you.",
   "app_name": "Untracked Maps",
+  "app_part_missed": "A part of the app could not load.",
+  "app_reload": "Reload",
   "badge_arrondissement": "arr. {count}",
   "badge_arrondissement_first": "arr. {count}",
   "badge_cartographer": "Neighbourhood mapmaker",

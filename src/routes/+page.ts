@@ -129,7 +129,7 @@ import { getLocale } from '#i18n/runtime';
 import { type TallestSheet, tallestSheet } from '#libraries/design/tallest-sheet';
 import type { DeviceStorage } from '#libraries/device-storage/device-storage';
 import { fetchedOnce } from '#libraries/fetched-once/fetched-once';
-import { whenOnline } from '#libraries/network/when-online';
+import { quietlyWhenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
 import { resolve } from '$app/paths';
 import type { PageLoad } from './$types';
@@ -255,7 +255,7 @@ const SHOWN_FIRST = [true, false] as const;
 
 const NOT_TOLD_YET = [false, true] as const;
 
-const fetchFile = (url: string): Promise<Response> => whenOnline(() => fetch(url));
+const fetchFile = (url: string): Promise<Response> => quietlyWhenOnline(() => fetch(url));
 
 const now = (): number => Date.now();
 

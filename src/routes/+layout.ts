@@ -1,4 +1,17 @@
-import { BehaviorSubject, defer, filter, merge, NEVER, type Observable, of, Subject, share, switchMap, take } from 'rxjs';
+import {
+  BehaviorSubject,
+  defer,
+  filter,
+  merge,
+  NEVER,
+  type Observable,
+  of,
+  ReplaySubject,
+  Subject,
+  share,
+  switchMap,
+  take
+} from 'rxjs';
 import { INSTALL_OFFER } from '#configuration/installation';
 import { THEME_STORAGE_KEY } from '#configuration/theme';
 import {
@@ -26,6 +39,7 @@ import { historySteps } from '#features/navigation/abilities/close-what-is-open/
 import { getLocale, locales } from '#i18n/runtime';
 import { type Closable as ClosableElement, NEVER_ASKED } from '#libraries/design/closable';
 import { type DeviceStorage, deviceStorage, storageInMemory } from '#libraries/device-storage/device-storage';
+import { loadsMissedIn } from '#libraries/network/network';
 import { whenOnline } from '#libraries/network/when-online';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
@@ -150,6 +164,12 @@ const installWhilePrerendering: Install = {
   ask: () => undefined
 };
 
+const partsMissedInThisBrowser = (): Observable<unknown> => {
+  const missed = new ReplaySubject<unknown>(1);
+  loadsMissedIn(globalThis).subscribe(missed);
+  return missed;
+};
+
 type Closing = {
   readonly of: (element: Closable) => ClosableElement;
   readonly closings: Observable<Closable>;
@@ -220,10 +240,12 @@ export const load: LayoutLoad = (): {
   readonly closing: Closing;
   readonly googleImport: GoogleImport;
   readonly install: Install;
+  readonly partsMissed: Observable<unknown>;
 } => {
   const storages = browser ? storagesOnThisDevice() : storagesWhilePrerendering();
   return {
     storages,
+    partsMissed: browser ? partsMissedInThisBrowser() : NEVER,
     install: browser ? installOnThisDevice() : installWhilePrerendering,
     googleImport: googleImport(),
     closing: browser ? closingInThisBrowser() : closingWhilePrerendering,

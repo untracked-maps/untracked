@@ -71,8 +71,9 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(page.getByRole('list', { name: 'Kinds of places' })).toHaveText(ROW_WITH_BAKERIES);
   });
 
-  await journey.step('keeps its choices after a reload', async () => {
-    await page.reload();
+  await journey.step('keeps its choices after the reload offered on the signal of a missed part', async () => {
+    await page.evaluate(() => dispatchEvent(new Event('load-missed')));
+    await page.getByRole('button', { name: 'Reload' }).click();
     await expect(page.getByRole('button', { name: 'Bakeries' })).toBeVisible();
     await page.getByRole('button', { name: 'Map type' }).click();
     await expect(mapType(page).getByRole('radio', { name: 'Transit' })).toBeChecked();
