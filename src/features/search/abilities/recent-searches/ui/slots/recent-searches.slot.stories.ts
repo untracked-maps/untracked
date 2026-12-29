@@ -66,6 +66,22 @@ export const TellTheKindAndTheAddressOfEachPlace: Story = {
   }
 };
 
+export const KeepTheAddressOnOneLine: Story = {
+  args: { recents: of([LOUVRE]) },
+  play: async ({ canvasElement }) => {
+    canvasElement.style.setProperty('inline-size', '12rem');
+    const address = await screen.findByText('Museum · Rue de Rivoli, 75001 Paris');
+    expect(address.getBoundingClientRect().height).toBe(18);
+  }
+};
+
+export const ShortenLongAddresses: Story = {
+  args: { recents: of([LOUVRE]) },
+  play: async () => {
+    await expect(screen.getByText('Museum · Rue de Rivoli, 75001 Paris')).toHaveStyle({ textOverflow: 'ellipsis' });
+  }
+};
+
 const chosen = new ReplaySubject<RecentPlace>(1);
 
 export const PassOnThePlaceChosen: Story = {

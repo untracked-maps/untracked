@@ -61,9 +61,9 @@ export const WritesTheDetailsIn13Pixels: Story = {
   }
 };
 
-export const IsLessThan55PixelsHighWithItsDetails: Story = {
+export const Is57PixelsHighWithItsDetails: Story = {
   play: ({ canvasElement }) => {
-    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBeLessThan(55);
+    expect(canvasElement.querySelector('.suggestion')?.getBoundingClientRect().height).toBe(57);
   }
 };
 

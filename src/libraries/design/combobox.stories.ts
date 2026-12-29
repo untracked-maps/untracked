@@ -122,6 +122,30 @@ export const TheFieldHintsShortlyWhenTheLongHintDoesNotFit: Story = {
   }
 };
 
+export const TheHintIsMeasuredAsTheFieldDrawsIt: Story = {
+  args: { hints: HINTS },
+  play: async ({ canvasElement }) => {
+    field().style.setProperty('letter-spacing', '1rem');
+    narrowed(canvasElement, '30rem');
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Fruit'));
+  }
+};
+
+export const TheHintIsMeasuredInTheFontOfTheField: Story = {
+  args: { hints: HINTS },
+  play: async ({ canvasElement }) => {
+    field().style.setProperty('font-size', '2rem');
+    narrowed(canvasElement, '30rem');
+    await waitFor(() => expect(field()).toHaveAttribute('placeholder', 'Fruit'));
+  }
+};
+
+export const TheFieldWritesIn16Pixels: Story = {
+  play: async () => {
+    await expect(field()).toHaveStyle({ fontSize: '16px' });
+  }
+};
+
 export const TheHintIsMeasuredAgainWhenTheFieldWidens: Story = {
   args: { hints: HINTS },
   play: async ({ canvasElement }) => {

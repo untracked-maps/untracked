@@ -138,7 +138,7 @@
   ul {
     display: flex;
     gap: 0.875rem;
-    padding: 0.5rem calc(var(--sheet-gutter) + 0.125rem) 0.375rem;
+    padding: 0.75rem var(--sheet-gutter) 0.5rem;
     margin: 0;
     overflow-x: auto;
     list-style: none;

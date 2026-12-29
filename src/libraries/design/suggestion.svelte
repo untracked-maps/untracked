@@ -47,10 +47,12 @@
 
   .text-lines > .name {
     font-size: var(--font-size-body);
+    line-height: 1.25rem;
   }
 
   .text-lines > .details {
     font-size: 0.8125rem;
+    line-height: 1.125rem;
   }
 
   .badge {

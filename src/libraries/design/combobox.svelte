@@ -312,7 +312,7 @@
     inline-size: 100%;
     min-block-size: 2.875rem;
     padding: 0 var(--space-4) 0 0;
-    font-size: var(--font-size-lead);
+    font-size: 1rem;
     color: var(--text);
     outline: none;
     background: none;
