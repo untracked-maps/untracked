@@ -5,6 +5,7 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { playwright } from '@vitest/browser-playwright';
+import type { Plugin } from 'vite';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
 import { INSTALL_OFFER_BEFORE_START } from '#configuration/installation';
@@ -12,6 +13,7 @@ import { SHARED_TEXT_BEFORE_START } from '#configuration/share';
 import { THEME_BEFORE_FIRST_PAINT } from '#configuration/theme';
 import { WELCOME_BEFORE_FIRST_PAINT } from '#configuration/welcome';
 import { kitBasePath, type Locales, localeUrlPatterns } from '#libraries/base-path/base-path';
+import { listLicenses } from '#libraries/license-texts/shipped-licenses';
 import { RECOVER_BEFORE_START } from '#libraries/start-recovery/start-recovery';
 
 const PATH_SEPARATOR = /[/\\]/u;
@@ -49,8 +51,20 @@ const reduceMotion: BrowserCommand<[reduced: boolean]> = async ({ page }, reduce
   await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
 };
 
+const LICENSES_LISTED_WITH_THE_BROWSER_FILES: Plugin = {
+  name: 'untracked:list-licenses',
+  applyToEnvironment: ({ name }) => name === 'client',
+  writeBundle: async ({ dir = '' }, bundle) =>
+    listLicenses(
+      dir,
+      Object.values(bundle).flatMap((file) => (file.type === 'chunk' ? file.moduleIds : [])),
+      ['node_modules/inter-ui']
+    )
+};
+
 const config: ViteUserConfig = defineConfig({
   plugins: [
+    LICENSES_LISTED_WITH_THE_BROWSER_FILES,
     sveltekit({
       compilerOptions: {
         runes: ({ filename }) => (filename.split(PATH_SEPARATOR).includes('node_modules') ? undefined : true),

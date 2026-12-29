@@ -97,8 +97,12 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await expect(page.locator('body')).toContainText('GNU LESSER GENERAL PUBLIC LICENSE');
   });
 
-  await journey.step('switches to French', async () => {
+  await journey.step('reads the licence of the map library, then switches to French', async () => {
     await page.goBack();
+    await aboutButton(page).click();
+    await about(page).getByRole('link', { name: 'Licenses' }).click();
+    await page.getByText('maplibre-gl').click();
+    await expect(page.getByText('MapLibre contributors')).toBeVisible();
     await aboutButton(page).click();
     await about(page).getByRole('link', { name: 'Français' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');

@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-11-28
+date: 2026-12-29
 decision-makers:
   - marc-gavanier
 ---
@@ -51,7 +51,7 @@ The code is under the AGPL-3.0-only. GitHub's dependency review refuses a pull r
 
 ### The notices that licences ask for are served by the site
 
-A library whose licence asks for a notice has it served by the site: the notice of the opening-hours library and the texts of the GPL and the LGPL can be read from the published site. The target is a Licences page, linked from the page about the app, built from the bundler's list of licences, with hand-written blocks for what it does not list, such as the font. Target, tracked by #131.
+A library whose licence asks for a notice has it served by the site: the notice of the opening-hours library and the texts of the GPL and the LGPL can be read from the published site. The Licences page, linked from the page about the app, names each package that ships, with its version, its licence and its text. The build writes that list from the modules the bundler puts in the browser's files, and adds the font, whose files are no modules; a package without a licence text stops the build. The list is the project's own, since Vite's reads the first entry of a package named like a licence, a folder included, and fails on the opening-hours library. The notice of that library, which the LGPL asks for, is written by hand at the top of the page.
 
 ### Consequences
 
@@ -66,7 +66,7 @@ A library whose licence asks for a notice has it served by the site: the notice 
 
 ### Confirmation
 
-pnpm's settings refuse what the policy refuses at each install; the CI workflow runs OSV-Scanner, CodeQL and dependency review; the licence texts the site serves are tested.
+pnpm's settings refuse what the policy refuses at each install; the CI workflow runs OSV-Scanner, CodeQL and dependency review; the licence texts the site serves and the list of what ships are tested.
 
 ## Pros and Cons of the Options
 
@@ -110,3 +110,4 @@ npm's historic behaviour, which needs no list. It is the way worms spread; the l
 ### History
 
 - 2026-11-28, marc-gavanier: first writing.
+- 2026-12-29, oertio: the Licences page is served.
