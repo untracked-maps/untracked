@@ -1,3 +1,9 @@
+# [1.120.0](https://github.com/untracked-maps/untracked/compare/v1.119.1...v1.120.0) (2026-12-29)
+
+### Features
+
+* offer to reload the app when a part of it was missed ([#776](https://github.com/untracked-maps/untracked/issues/776)) ([8ef0ef2](https://github.com/untracked-maps/untracked/commit/8ef0ef21bfcbaa260452773d1fde7333b1eabb7f)), closes [#773](https://github.com/untracked-maps/untracked/issues/773)
+
 ## [1.119.1](https://github.com/untracked-maps/untracked/compare/v1.119.0...v1.119.1) (2026-12-29)
 
 ### Bug Fixes
