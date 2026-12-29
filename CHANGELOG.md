@@ -1,3 +1,9 @@
+# [1.121.0](https://github.com/untracked-maps/untracked/compare/v1.120.0...v1.121.0) (2026-12-29)
+
+### Features
+
+* list the licences of the software the app is built with ([#778](https://github.com/untracked-maps/untracked/issues/778)) ([cbf7cdf](https://github.com/untracked-maps/untracked/commit/cbf7cdf111ecee7eca7f51933434bcc544d80e29)), closes [#131](https://github.com/untracked-maps/untracked/issues/131)
+
 # [1.120.0](https://github.com/untracked-maps/untracked/compare/v1.119.1...v1.120.0) (2026-12-29)
 
 ### Features
