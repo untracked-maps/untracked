@@ -101,8 +101,8 @@ journey('a visitor wants to set up the map and know who sees what', async ({ pag
     await page.goBack();
     await aboutButton(page).click();
     await about(page).getByRole('link', { name: 'Licenses' }).click();
-    await page.getByText('maplibre-gl').click();
-    await expect(page.getByText('MapLibre contributors')).toBeVisible();
+    await page.getByText('maplibre-gl', { exact: true }).click();
+    await expect(page.getByText('Copyright (c) 2023, MapLibre contributors')).toBeVisible();
     await aboutButton(page).click();
     await about(page).getByRole('link', { name: 'Français' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');

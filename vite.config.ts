@@ -55,11 +55,11 @@ const LICENSES_LISTED_WITH_THE_BROWSER_FILES: Plugin = {
   name: 'untracked:list-licenses',
   applyToEnvironment: ({ name }) => name === 'client',
   writeBundle: async ({ dir = '' }, bundle) =>
-    listLicenses(
-      dir,
-      Object.values(bundle).flatMap((file) => (file.type === 'chunk' ? file.moduleIds : [])),
-      ['node_modules/inter-ui']
-    )
+    listLicenses(dir, {
+      modules: Object.values(bundle).flatMap((file) => (file.type === 'chunk' ? file.moduleIds : [])),
+      besides: ['node_modules/inter-ui', 'node_modules/@inlang/paraglide-js'],
+      holdingTheirDependencies: ['node_modules/maplibre-gl', 'node_modules/@fragaria/address-formatter']
+    })
 };
 
 const config: ViteUserConfig = defineConfig({
