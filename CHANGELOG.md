@@ -1,3 +1,9 @@
+# [1.119.0](https://github.com/untracked-maps/untracked/compare/v1.118.1...v1.119.0) (2026-12-29)
+
+### Features
+
+* tell what did not load, with a button to try again ([#774](https://github.com/untracked-maps/untracked/issues/774)) ([90edd85](https://github.com/untracked-maps/untracked/commit/90edd8576e40bf09dce61ecd9c65f0df9754ab96)), closes [#767](https://github.com/untracked-maps/untracked/issues/767)
+
 ## [1.118.1](https://github.com/untracked-maps/untracked/compare/v1.118.0...v1.118.1) (2026-12-28)
 
 ### Bug Fixes
