@@ -1,6 +1,7 @@
 <script lang="ts">
   import { m } from '#i18n/messages';
   import { localizeHref } from '#i18n/runtime';
+  import PageHeading from '#libraries/design/page-heading.svelte';
   import '#libraries/design/tokens.css';
 
   const title = `${m.privacy_title()} · ${m.app_name()}`;
@@ -10,8 +11,7 @@
   <title>{title}</title>
 </svelte:head>
 
-<a class="back" href={localizeHref('/')}>{m.privacy_back()}</a>
-<h1>{m.privacy_title()}</h1>
+<PageHeading title={m.privacy_title()} backHref={localizeHref('/')} backLabel={m.privacy_back()} />
 <p class="intro">{m.privacy_intro()}</p>
 
 {#snippet service(id: string, name: string, href: string, facts: readonly (readonly [string, string])[])}
@@ -102,22 +102,6 @@
 </section>
 
 <style>
-  .back {
-    gap: var(--space-1);
-    min-block-size: 2.75rem;
-    text-decoration: none;
-  }
-
-  .back::before {
-    content: "‹" / "";
-  }
-
-  h1 {
-    margin-block: 0.375rem 1.25rem;
-    font-size: 1.75rem;
-    font-weight: var(--font-weight-bold);
-  }
-
   .intro {
     font-size: 1.125rem;
     line-height: 1.5;
