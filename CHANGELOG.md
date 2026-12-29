@@ -1,3 +1,9 @@
+## [1.119.1](https://github.com/untracked-maps/untracked/compare/v1.119.0...v1.119.1) (2026-12-29)
+
+### Bug Fixes
+
+* show the hint of the search field whole ([#772](https://github.com/untracked-maps/untracked/issues/772)) ([7db43f1](https://github.com/untracked-maps/untracked/commit/7db43f150f81ca43f88ee5e89c95c8e8ef251d8e)), closes [#771](https://github.com/untracked-maps/untracked/issues/771)
+
 # [1.119.0](https://github.com/untracked-maps/untracked/compare/v1.118.1...v1.119.0) (2026-12-29)
 
 ### Features
