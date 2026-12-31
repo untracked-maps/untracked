@@ -34,14 +34,25 @@ const sameAs =
 
 const describeInstalled = ({ name, version, license }: InstalledLicense): string => `${name}@${version} under ${license}`;
 
+const outsideOf =
+  (others: readonly InstalledLicense[]) =>
+  (one: InstalledLicense): boolean =>
+    !others.some(sameAs(one));
+
 const licenseRefusals = (
   list: LicenseList,
   allowed: readonly string[],
   exceptions: readonly InstalledLicense[]
-): readonly string[] =>
-  installedIn(list)
-    .filter(({ license }) => !isAllowed(license, allowed))
-    .filter((installed) => !exceptions.some(sameAs(installed)))
-    .map((installed) => `${describeInstalled(installed)}: a licence outside the allow-list, without an exception`);
+): readonly string[] => {
+  const refused = installedIn(list).filter(({ license }) => !isAllowed(license, allowed));
+  return [
+    ...refused
+      .filter(outsideOf(exceptions))
+      .map((installed) => `${describeInstalled(installed)}: a licence outside the allow-list, without an exception`),
+    ...exceptions
+      .filter(outsideOf(refused))
+      .map((exception) => `${describeInstalled(exception)}: an exception no longer needed`)
+  ];
+};
 
 export { type InstalledLicense, type LicenseList, licenseRefusals };

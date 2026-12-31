@@ -71,3 +71,29 @@ describe('exceptions to the allow-list', () => {
     ).toContain('tool@1.0.0 under WTFPL: a licence outside the allow-list, without an exception');
   });
 });
+
+describe('exceptions no longer needed', () => {
+  it('refuses an exception for a package no longer installed', () => {
+    expect(licenseRefusals({}, ALLOWED, [{ name: 'tool', version: '1.0.0', license: 'WTFPL' }])).toEqual([
+      'tool@1.0.0 under WTFPL: an exception no longer needed'
+    ]);
+  });
+
+  it('refuses an exception for a version no longer installed', () => {
+    expect(
+      licenseRefusals(listed('WTFPL', 'tool', ['2.0.0']), ALLOWED, [{ name: 'tool', version: '1.0.0', license: 'WTFPL' }])
+    ).toContain('tool@1.0.0 under WTFPL: an exception no longer needed');
+  });
+
+  it('refuses an exception for a licence the package no longer states', () => {
+    expect(
+      licenseRefusals(listed('CC-BY-4.0', 'tool', ['1.0.0']), ALLOWED, [{ name: 'tool', version: '1.0.0', license: 'WTFPL' }])
+    ).toContain('tool@1.0.0 under WTFPL: an exception no longer needed');
+  });
+
+  it('refuses an exception for a licence the allow-list now covers', () => {
+    expect(
+      licenseRefusals(listed('MIT', 'tool', ['1.0.0']), ALLOWED, [{ name: 'tool', version: '1.0.0', license: 'MIT' }])
+    ).toEqual(['tool@1.0.0 under MIT: an exception no longer needed']);
+  });
+});
