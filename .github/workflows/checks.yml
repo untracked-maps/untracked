@@ -39,11 +39,14 @@ jobs:
       - name: Unused code
         if: ${{ !cancelled() }}
         run: pnpm lint:unused
+      - name: Licences
+        if: ${{ !cancelled() }}
+        run: pnpm lint:licences
       - name: Hygiene
         if: ${{ !cancelled() }}
         run: >-
           pnpm exec prek run --all-files --show-diff-on-failure
-          --skip biome --skip architecture --skip no-generated-code-in-src --skip gitleaks
+          --skip biome --skip architecture --skip licences --skip no-generated-code-in-src --skip gitleaks
       - name: Scenarios
         if: ${{ !cancelled() }}
         run: pnpm test:cucumber

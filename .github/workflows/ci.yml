@@ -90,14 +90,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Packages excepted from the licence check
+        id: exceptions
+        run: >-
+          echo "purls=$(jq -r 'map("pkg:npm/" + (.name | sub("^@"; "%40"))) | unique | join(",")' .github/license-exceptions.json)"
+          >> "$GITHUB_OUTPUT"
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           vulnerability-check: false
           config-file: ./.github/dependency-review.yml
-          allow-dependencies-licenses: >-
-            pkg:npm/sentry, pkg:npm/npm, pkg:npm/argparse, pkg:npm/caniuse-lite, pkg:npm/spdx-exceptions,
-            pkg:npm/%40cspell/dict-django, pkg:npm/%40cspell/dict-en-common-misspellings,
-            pkg:npm/normalize-package-data, pkg:npm/fontnik, pkg:npm/inter-ui, pkg:npm/spdx-ranges
+          allow-dependencies-licenses: ${{ steps.exceptions.outputs.purls }}
 
   links:
     name: Links
