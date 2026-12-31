@@ -189,7 +189,7 @@ overrides:
   glob@<14.0.6: 14.0.9
   basic-ftp@<6.2.4: 6.2.6
   cross-spawn@>=7.0.0 <7.1.0: 7.1.2
-  ws@>=8.0.0 <8.23.0: 8.23.3
+  ws@>=8.0.0 <8.23.0: 8.23.4
   semver@>=7.0.0 <7.8.6: 7.8.6
 
 importers:
@@ -6653,6 +6653,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   wsl-utils@0.1.0:
     resolution: {integrity: sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==}
     engines: {node: '>=18'}
@@ -12394,7 +12406,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.6
       use-sync-external-store: 1.7.0(react@19.3.1)
-      ws: 8.23.3
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - react
@@ -12969,6 +12981,8 @@ snapshots:
   ws@8.23.0: {}
 
   ws@8.23.3: {}
+
+  ws@8.23.4: {}
 
   wsl-utils@0.1.0:
     dependencies:
