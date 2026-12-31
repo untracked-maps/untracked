@@ -28,7 +28,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - Routes are the only place where features meet and where adapters are passed to abilities ([0010](docs/decisions/0010-only-entry-points-compose.md)).
 - The Content Security Policy in `vite.config.ts` allows only the site itself: a feature that calls an external service adds it to `connect-src` ([0019](docs/decisions/0019-a-strict-content-security-policy-built-from-hashes.md)), and to the "Who sees what" page, with what it sees and why ([0018](docs/decisions/0018-the-browser-talks-only-to-declared-services.md)).
 - Every displayed text is a message in `messages/<locale>.json`, called through `m.<key>()` ([0016](docs/decisions/0016-translations-compiled-by-paraglide-without-a-redirect-by-language.md)).
-- No comments in code or configuration, which alint refuses; the reasoning goes in the commit message or a decision of `docs/decisions`. The only exceptions are what tools read: the version annotation next to a pinned hash, `# frozen: vX.Y.Z` in `.pre-commit-config.yaml` and `# vX.Y.Z` after a `uses:` SHA, and the shebang of a script.
+- No comments in code, configuration or Markdown, which alint refuses; the reasoning goes in the commit message or a decision of `docs/decisions`. The only exceptions are what tools read: the version annotation next to a pinned hash, `# frozen: vX.Y.Z` in `.pre-commit-config.yaml` and `# vX.Y.Z` after a `uses:` SHA, and the shebang of a script.
 
 ## Writing tests
 

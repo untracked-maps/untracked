@@ -308,6 +308,14 @@ rules:
       - "**/*.{ts,js,mjs,cjs,svelte,css,html,json,jsonc,grit}"
     pattern: '(?m)(^|[\s{(\[,;])(//|/\*)|<!--'
 
+  - id: no-comment-in-markdown
+    kind: file_content_forbidden
+    level: error
+    message: "No hidden comment in Markdown: what a reader should know is written as text, the reasoning in the commit message or a decision of docs/decisions (decision 0027)"
+    paths:
+      - "**/*.md"
+    pattern: "<!--"
+
   - id: no-comment-in-configuration
     kind: for_each_match
     level: error

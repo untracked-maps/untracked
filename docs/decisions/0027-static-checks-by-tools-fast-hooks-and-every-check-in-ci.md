@@ -45,7 +45,7 @@ Biome lints and formats the whole repository, Svelte files included, with its re
 
 ### Deterministic checks beyond linting
 
-Each kind of mistake that types and lint leave is caught by a tool of its own: unused files, exports and dependencies; duplicated code; the built HTML against the standard; French spelling, and English spelling elsewhere; a missing translation; broken links between Markdown files at each commit, and every link weekly; unused step definitions of the scenarios; generated files under the source; comments in code and configuration, by the rules of alint ([0008](0008-the-structure-and-names-of-files-checked-by-alint.md)), which keep only what tools read, the version next to a pinned hash and the shebang of a script; secrets; the syntax and security of workflows; the format of commit messages.
+Each kind of mistake that types and lint leave is caught by a tool of its own: unused files, exports and dependencies; duplicated code; the built HTML against the standard; French spelling, and English spelling elsewhere; a missing translation; broken links between Markdown files at each commit, and every link weekly; unused step definitions of the scenarios; generated files under the source; comments in code, configuration and Markdown, by the rules of alint ([0008](0008-the-structure-and-names-of-files-checked-by-alint.md)), which keep only what tools read, the version next to a pinned hash and the shebang of a script; secrets; the syntax and security of workflows; the format of commit messages.
 
 ### Hooks of a few seconds, every check in CI
 
@@ -109,4 +109,4 @@ A failing test is seen before the push. Every push waits for minutes of checks t
 
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-11-29, marc-gavanier: revision, the hooks reduced to checks of a few seconds.
-- 2026-12-31, marc-gavanier: comments in code and configuration refused by alint.
+- 2026-12-31, marc-gavanier: comments in code, configuration and Markdown refused by alint.
