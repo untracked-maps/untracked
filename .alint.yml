@@ -299,3 +299,24 @@ rules:
     level: error
     message: "Two paths never differ only by their case: macOS and Windows do not tell them apart"
     paths: ["**"]
+
+  - id: no-comment-in-code
+    kind: file_content_forbidden
+    level: error
+    message: "No comment in code: the reasoning goes in the commit message or a decision of docs/decisions (decision 0027)"
+    paths:
+      - "**/*.{ts,js,mjs,cjs,svelte,css,html,json,jsonc,grit}"
+    pattern: '(?m)(^|[\s{(\[,;])(//|/\*)|<!--'
+
+  - id: no-comment-in-configuration
+    kind: for_each_match
+    level: error
+    message: "No comment in configuration: the reasoning goes in the commit message or a decision of docs/decisions; only the version after a pinned hash and the shebang stay, since tools read them (decision 0027)"
+    paths:
+      - "**/*.{yml,yaml,toml,sh,txt}"
+      - "**/.gitignore"
+      - ".editorconfig"
+    select: '(^|\s)\x23|^\s*;'
+    require:
+      matches:
+        - '^\x23!/usr/bin/env [a-z]+$|^\s*(- )?uses: [\w./-]+@[0-9a-f]{40} \x23 v?\d+(\.\d+)*$|^\s*rev: [0-9a-f]{40} \x23 frozen: v\d+(\.\d+)*$'
