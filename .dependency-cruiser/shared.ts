@@ -87,6 +87,11 @@ export const BUILD_TIME_DEPENDENCIES: readonly {
     allowed: ['yaml']
   },
   {
+    name: 'license-check-dependencies',
+    from: '^src/libraries/license-check/',
+    allowed: ['spdx-satisfies', 'yaml']
+  },
+  {
     name: 'prerendered-endpoints-dependencies',
     from: '^src/routes/.+/[+]server[.]ts$',
     allowed: ['@sveltejs/kit']
