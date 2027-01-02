@@ -1,4 +1,6 @@
 version: 1
+extends:
+  - .alint/no-tool-silenced.yml
 rules:
   - id: root-entries-classified
     kind: cross_file
@@ -33,6 +35,7 @@ rules:
       - ".devcontainer/*"
       - ".vscode/*"
       - ".claude/*"
+      - ".alint/*"
       - "!.github/{actions,workflows}"
       - "!.claude/{agents,skills}"
       - "!.claude/skills/*"

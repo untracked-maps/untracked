@@ -1,0 +1,12 @@
+test_version: 1
+name: words accepted by a cspell directive are refused
+given:
+  tree:
+    src/a.ts: "\x2f/ cspell:word\x73 quuz\n"
+  config_file: no-tool-silenced.yml
+when: [check]
+expect:
+  - exit: policy_failure
+    violations:
+      - rule: no-tool-silenced
+        path: src/a.ts

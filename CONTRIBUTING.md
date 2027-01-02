@@ -91,7 +91,7 @@ pnpm preview
 | `pnpm lint:generated`            | Fails when git ignores a file under `src`, where generated code never goes         |
 | `pnpm lint:duplication`          | Fails on duplicated code                                                           |
 | `pnpm lint:spelling`             | Checks the spelling of the French messages                                         |
-| `pnpm lint:structure`            | Checks where each kind of file lies and how it is named, with alint                |
+| `pnpm lint:structure`            | Checks where files lie and how they are named with alint, and tests its rules      |
 | `pnpm lint:html`                 | Validates the built pages, after `pnpm build`                                      |
 | `pnpm test`                      | Runs unit and component tests                                                      |
 | `pnpm test:unit`                 | Runs the unit tests, without a browser, with coverage file by file                 |

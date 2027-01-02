@@ -1,0 +1,10 @@
+test_version: 1
+name: prose that says to ignore something passes
+given:
+  tree:
+    docs/a.md: "Ignore the warnings of the previous release, and disable nothing.\n"
+  config_file: no-tool-silenced.yml
+when: [check]
+expect:
+  - exit: success
+    violations: []
