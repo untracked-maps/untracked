@@ -29,7 +29,7 @@ While working, run the fast checks on what you touch: `pnpm check`, Biome, and `
 - The Content Security Policy in `vite.config.ts` allows only the site itself: a feature that calls an external service adds it to `connect-src` ([0019](docs/decisions/0019-a-strict-content-security-policy-built-from-hashes.md)), and to the "Who sees what" page, with what it sees and why ([0018](docs/decisions/0018-the-browser-talks-only-to-declared-services.md)).
 - Every displayed text is a message in `messages/<locale>.json`, called through `m.<key>()` ([0016](docs/decisions/0016-translations-compiled-by-paraglide-without-a-redirect-by-language.md)).
 - No comments in code or configuration; the reasoning goes in the commit message or a decision of `docs/decisions`. The one exception is the version annotation next to a pinned hash: `# frozen: vX.Y.Z` in `.pre-commit-config.yaml` and `# vX.Y.Z` after a `uses:` SHA.
-- No directive silences a tool (`biome-ignore`, `@ts-ignore`, `@ts-expect-error`, `svelte-ignore`, a coverage or Stryker ignore…): fix the code, or change the rule in the tool's configuration with its reason in the commit. alint refuses them in every file but Markdown.
+- No directive silences a tool, in code, configuration or Markdown (`biome-ignore`, `@ts-expect-error`, `svelte-ignore`, a coverage, Stryker, cspell, markdownlint or remark directive, a knip tag…): fix the code, or change the rule in the tool's configuration with its reason in the commit. alint refuses a comment that opens with a tool's name and a disable, ignore or allow, in every file, with the rule and its tests in `.alint`.
 
 ## Writing tests
 

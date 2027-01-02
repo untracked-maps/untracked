@@ -37,7 +37,8 @@
     "CONTRIBUTING.md",
     "SECURITY.md",
     "docs",
-    ".alint.yml"
+    ".alint.yml",
+    ".alint"
   ],
   "others": [
     ".vscode",

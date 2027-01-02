@@ -34,7 +34,7 @@
     "lint:html": "html-validate \"build/**/*.html\"",
     "lint:links": "remark --quiet --frail --no-stdout --ignore-path .gitignore .",
     "lint:spelling": "cspell --no-progress",
-    "lint:structure": "alint check",
+    "lint:structure": "alint check && alint test .alint",
     "lint:unused": "knip && knip --production",
     "prepare": "paraglide-js compile --project ./project.inlang --outdir ./.paraglide --strategy url baseLocale --emit-ts-declarations --silent && svelte-kit sync",
     "preview": "vite preview",

@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - id: no-tool-silenced
+    kind: file_content_forbidden
+    level: error
+    message: "No directive silences a tool: fix the code, or change the rule in the tool's configuration with its reason in the commit"
+    paths: ["**"]
+    pattern: "(?im)(//|/\\*+|<!--|\\x23)[ \\t]*\\[?[ \\t]*[@a-z][a-z0-9_.-]*[ \\t]*[:-]?[ \\t]*(disable|ignore|nocheck|allow|expect-error|configure-file)\\b|(c-?spell|spell-?checker)[ \\t]*:[ \\t]*(words|flagwords|dictionaries|locale|language|ignoreregexp)|^[ \\t]*(/\\*\\*|\\*)[ \\t]*@(public|internal|beta)\\b"

@@ -1,4 +1,6 @@
 version: 1
+extends:
+  - .alint/no-tool-silenced.yml
 rules:
   - id: root-entries-classified
     kind: cross_file
@@ -33,6 +35,7 @@ rules:
       - ".devcontainer/*"
       - ".vscode/*"
       - ".claude/*"
+      - ".alint/*"
       - "!.github/{actions,workflows}"
       - "!.claude/{agents,skills}"
       - "!.claude/skills/*"
@@ -267,16 +270,6 @@ rules:
     message: "What loads on demand goes through on-demand.svelte, which tells a file that did not come: a bare {#await} erases the page (decision 0071)"
     paths: ["src/**/*.svelte"]
     pattern: '\{#await'
-
-  - id: no-tool-silenced
-    kind: file_content_forbidden
-    level: error
-    message: "No directive silences a tool: fix the code, or change the rule in the tool's configuration with its reason in the commit"
-    paths:
-      - "**"
-      - "!**/*.md"
-      - "!.alint.yml"
-    pattern: "(?i)biome-ignore|@ts-(ignore|expect-error|nocheck)|eslint-disable|svelte-ignore|(istanbul|v8|c8) ignore|stryker disable"
 
   - id: folders-in-kebab-case
     kind: dir_absent

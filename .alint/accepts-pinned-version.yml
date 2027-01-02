@@ -1,0 +1,10 @@
+test_version: 1
+name: the version annotation of a pinned hash passes
+given:
+  tree:
+    .pre-commit-config.yaml: "rev: 530a344f \x23 frozen: v1.53.0\n"
+  config_file: no-tool-silenced.yml
+when: [check]
+expect:
+  - exit: success
+    violations: []

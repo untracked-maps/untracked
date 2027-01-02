@@ -1,0 +1,10 @@
+test_version: 1
+name: code without a directive passes
+given:
+  tree:
+    src/a.ts: "export const disabled = true;\n"
+  config_file: no-tool-silenced.yml
+when: [check]
+expect:
+  - exit: success
+    violations: []
