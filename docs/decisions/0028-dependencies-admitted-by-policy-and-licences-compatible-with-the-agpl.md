@@ -1,6 +1,6 @@
 ---
 status: accepted
-date: 2026-12-29
+date: 2026-12-31
 decision-makers:
   - marc-gavanier
 ---
@@ -47,7 +47,7 @@ OSV-Scanner reads a CycloneDX SBOM of the lockfile: a vulnerability in a product
 
 ### Licences compatible with the AGPL
 
-The code is under the AGPL-3.0-only. GitHub's dependency review refuses a pull request that adds a dependency whose licence is outside a list compatible with it; a development dependency under another licence, which never ships, is allowed by name.
+The code is under the AGPL-3.0-only. One allow-list of licences compatible with it holds for every installed package, development tools included. A check of the whole tree reads the licence each package states, as pnpm lists them, and refuses a package whose licence expression the list does not satisfy: one allowed licence of a choice is enough, a combination needs them all, and a licence that is no SPDX expression is refused. A package under another licence, such as a development tool that never ships, is excepted by its name, its exact version and the licence examined; a new version, a changed licence or a package gone fails the check until its exception is revised or removed, so that no exception outlives its examination. GitHub's dependency review applies the same list and exceptions to the dependencies a pull request adds, before the check sees the tree.
 
 ### The notices that licences ask for are served by the site
 
@@ -58,15 +58,17 @@ A library whose licence asks for a notice has it served by the site: the notice 
 - Good, because a trapped version withdrawn within the release age never reaches a machine, CI or the browser.
 - Good, because no package runs code at install without a decision.
 - Good, because a vulnerable production dependency fails the build, and every release says what it ships.
-- Good, because the licence of a new dependency is checked before it is merged, and the published site carries the notices it owes.
+- Good, because the licence of every installed package is checked, not only of the dependencies a pull request adds, and the published site carries the notices it owes.
+- Good, because an exception holds for the version examined only, and fails once it is no longer needed.
 - Bad, because a security fix waits for the release age too, unless its exact version is excluded.
 - Bad, because the exclusions and the allowed install scripts are kept by hand, and a forgotten exclusion leaves a door open.
+- Bad, because a package that states no licence, or one that is no SPDX expression, fails the check until it is excepted, even when its files hold a licence text.
 - Bad, because Renovate is a third-party application with write access to the repository.
 - Neutral, because the licence of the code is a choice of the project as much as a constraint of architecture: it is recorded here for what it asks of the dependencies.
 
 ### Confirmation
 
-pnpm's settings refuse what the policy refuses at each install; the CI workflow runs OSV-Scanner, CodeQL and dependency review; the licence texts the site serves and the list of what ships are tested.
+pnpm's settings refuse what the policy refuses at each install; the CI workflow runs OSV-Scanner, CodeQL, dependency review and the check of the licences, which the commit hooks also run when the lockfile, the allow-list or the exceptions change; the licence texts the site serves and the list of what ships are tested.
 
 ## Pros and Cons of the Options
 
@@ -89,6 +91,9 @@ npm's historic behaviour, which needs no list. It is the way worms spread; the l
 - [The settings of pnpm](../../pnpm-workspace.yaml)
 - [The settings of Renovate](../../renovate.json)
 - [The security checks](../../.github/workflows/ci.yml)
+- [The allow-list of licences](../../.github/dependency-review.yml)
+- [The exceptions to the allow-list](../../.github/license-exceptions.json)
+- [The check of the licences](../../src/libraries/license-check/)
 - [Scorecard](../../.github/workflows/scorecard.yml)
 - [The release, with its SBOM](../../.github/workflows/release.yml)
 - [The licence](../../LICENSE)
@@ -103,6 +108,8 @@ npm's historic behaviour, which needs no list. It is the way worms spread; the l
 - [CodeQL](https://codeql.github.com/)
 - [OpenSSF Scorecard](https://scorecard.dev/)
 - [CycloneDX](https://cyclonedx.org/)
+- [pnpm licenses](https://pnpm.io/cli/licenses)
+- [SPDX license expressions](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/)
 - [GNU AGPL v3](https://www.gnu.org/licenses/agpl-3.0.html)
 - [GNU LGPL v3, section 4](https://www.gnu.org/licenses/lgpl-3.0.html)
 - [#131: a Licences page linked from About](https://github.com/untracked-maps/untracked/issues/131)
@@ -111,3 +118,4 @@ npm's historic behaviour, which needs no list. It is the way worms spread; the l
 
 - 2026-11-28, marc-gavanier: first writing.
 - 2026-12-29, oertio: the Licences page is served.
+- 2026-12-31, marc-gavanier: the licence of every installed package is checked, each exception pinned to its version.

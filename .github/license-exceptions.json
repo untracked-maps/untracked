@@ -1,0 +1,13 @@
+[
+  { "name": "@cspell/dict-django", "version": "4.1.7", "license": "WTFPL" },
+  { "name": "@cspell/dict-en-common-misspellings", "version": "2.2.10", "license": "CC-BY-SA-4.0" },
+  { "name": "argparse", "version": "2.0.1", "license": "Python-2.0" },
+  { "name": "argparse", "version": "3.0.4", "license": "PSF-2.0" },
+  { "name": "caniuse-lite", "version": "1.0.30001820", "license": "CC-BY-4.0" },
+  { "name": "fontnik", "version": "0.7.7", "license": "BSD" },
+  { "name": "inter-ui", "version": "4.1.1", "license": "OFL-1.1" },
+  { "name": "npm", "version": "12.2.3", "license": "Artistic-2.0" },
+  { "name": "spdx-exceptions", "version": "2.5.0", "license": "CC-BY-3.0" },
+  { "name": "spdx-ranges", "version": "2.1.1", "license": "(MIT AND CC-BY-3.0)" },
+  { "name": "suncalc", "version": "2.1.4", "license": "Unknown" }
+]

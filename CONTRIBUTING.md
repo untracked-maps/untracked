@@ -93,6 +93,7 @@ pnpm preview
 | `pnpm lint:spelling`             | Checks the spelling of the French messages                                         |
 | `pnpm lint:structure`            | Checks where each kind of file lies and how it is named, with alint                |
 | `pnpm lint:html`                 | Validates the built pages, after `pnpm build`                                      |
+| `pnpm lint:licences`             | Checks the licence of every installed package against the allow-list               |
 | `pnpm test`                      | Runs unit and component tests                                                      |
 | `pnpm test:unit`                 | Runs the unit tests, without a browser, with coverage file by file                 |
 | `pnpm test:component`            | Runs the component tests, in Chromium                                              |
