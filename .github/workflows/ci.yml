@@ -51,7 +51,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm sbom --sbom-format cyclonedx --sbom-spec-version 1.6 --prod > production.cdx.json
-      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: --lockfile=production.cdx.json
 
@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm sbom --sbom-format cyclonedx --sbom-spec-version 1.6 > all.cdx.json
-      - uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+      - uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: --lockfile=all.cdx.json --format=sarif --output=osv.sarif
       - if: always()
